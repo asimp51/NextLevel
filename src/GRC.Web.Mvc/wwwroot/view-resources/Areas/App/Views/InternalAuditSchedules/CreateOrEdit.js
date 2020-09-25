@@ -1,0 +1,153 @@
+﻿(function () {
+    $(function () {
+        var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
+
+        var _$internalAuditScheduleInformationForm = $('form[name=InternalAuditScheduleInformationsForm]');
+        _$internalAuditScheduleInformationForm.validate();
+
+		
+   
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+      
+        var arrows;
+        if (KTUtil.isRTL()) {
+            arrows = {
+                leftArrow: '<i class="la la-angle-right"></i>',
+                rightArrow: '<i class="la la-angle-left"></i>'
+            }
+        } else {
+            arrows = {
+                leftArrow: '<i class="la la-angle-left"></i>',
+                rightArrow: '<i class="la la-angle-right"></i>'
+            }
+        }
+        // inline picker
+        $('#kt_datepicker_6').datepicker({
+            rtl: KTUtil.isRTL(),
+            // weekStart: "MM / YYYY",
+            todayHighlight: true,
+            templates: arrows
+        });
+
+        $('#InternalAuditSchedule_Date').datepicker({
+            rtl: KTUtil.isRTL(),
+            //todayBtn: "linked",
+            //clearBtn: true,
+       //     todayHighlight: true,
+            templates: arrows
+        });
+        // Dual Listbox
+        var listBoxes = $(".dual-listbox");
+
+        listBoxes.each(function () {
+            var $this = $(this);
+            // get titles
+            var availableTitle = ($this.attr("data-available-title") != null) ? $this.attr("data-available-title") : "Available options";
+            var selectedTitle = ($this.attr("data-selected-title") != null) ? $this.attr("data-selected-title") : "Selected options";
+
+            // get button labels
+            var addLabel = ($this.attr("data-add") != null) ? $this.attr("data-add") : "Add";
+            var removeLabel = ($this.attr("data-remove") != null) ? $this.attr("data-remove") : "Remove";
+            var addAllLabel = ($this.attr("data-add-all") != null) ? $this.attr("data-add-all") : "Add All";
+            var removeAllLabel = ($this.attr("data-remove-all") != null) ? $this.attr("data-remove-all") : "Remove All";
+
+            // get options
+            //var options = [];
+            //$this.children("option").each(function () {
+            //    var value = $(this).val();
+            //    var label = $(this).text();
+            //    options.push({
+            //        text: label,
+            //        value: value
+            //    });
+            //});
+
+            // get search option
+            var search = "false"; //($this.attr("data-search") != null) ? $this.attr("data-search") : "";
+
+            // init dual listbox
+            var dualListBox = new DualListbox($this.get(0), {
+                addEvent: function (value) {
+                    console.log(value);
+                },
+                removeEvent: function (value) {
+                    console.log(value);
+                },
+                availableTitle: availableTitle,
+                selectedTitle: selectedTitle,
+                addButtonText: addLabel,
+                removeButtonText: removeLabel,
+                addAllButtonText: addAllLabel,
+                removeAllButtonText: removeAllLabel,
+              //  options: options,
+            });
+
+            if (search == "false") {
+                dualListBox.search.classList.add("dual-listbox__search--hidden");
+            }
+        });
+
+        function save(successCallback) {
+            if (!_$internalAuditScheduleInformationForm.valid()) {
+                return;
+            }
+            debugger;
+            var MemberedOrganizationUnits=[];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
+            var MemberedAuditCriteria = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+          
+            $("#MemberedOrganizationUnits :selected").each(function () {
+                MemberedOrganizationUnits.push(this.value);
+            });
+            $("#MemberedAuditCriteria :selected").each(function () {
+                MemberedAuditCriteria.push(this.value);
+            });
+            //             var items = $("select#boxvie option");
+
+            //$.each(items, function (index, elem) {
+            //    //this will log the value for each item inside the boxview2 list
+            //    console.log(elem.val);
+            //});
+            var internalAuditSchedule = _$internalAuditScheduleInformationForm.serializeFormToObject();
+            internalAuditSchedule.Date = $("#InternalAuditSchedule_Date").val(),
+            internalAuditSchedule.AuditTypeId = $("#InternalAuditSchedule_AuditTypeId").val(),
+             internalAuditSchedule.MemberedOrganizationUnits = MemberedOrganizationUnits,
+              internalAuditSchedule.MemberedAuditCriteria = MemberedAuditCriteria,
+            abp.ui.setBusy();
+            _internalAuditSchedulesService.createOrEdit(
+               internalAuditSchedule
+
+
+			 ).done(function () {
+               abp.notify.info(app.localize('SavedSuccessfully'));
+               abp.event.trigger('app.createOrEditInternalAuditScheduleModalSaved');
+               
+               if(typeof(successCallback)==='function'){
+                    successCallback();
+               }
+			 }).always(function () {
+			    abp.ui.clearBusy();
+			});
+        };
+        
+        function clearForm(){
+            _$internalAuditScheduleInformationForm[0].reset();
+        }
+        
+        $('#saveBtn').click(function(){
+            save(function(){
+                window.location="/App/InternalAuditSchedules";
+            });
+        });
+        
+        $('#saveAndNewBtn').click(function(){
+            save(function(){
+                if (!$('input[name=id]').val()) {//if it is create page
+                   clearForm();
+                }
+            });
+        });
+    });
+})();

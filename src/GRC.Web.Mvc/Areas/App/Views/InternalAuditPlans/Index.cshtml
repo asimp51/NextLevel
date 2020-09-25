@@ -1,0 +1,229 @@
+﻿@using GRC.Authorization
+@using GRC.InternalAudit.Dtos
+@using GRC.Web.Areas.App.Startup
+@model IList<GetInternalAuditScheduleForViewDto>
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditPlans;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/InternalAuditPlans/Index.js" asp-append-version="true"></script>
+}
+<div class="content d-flex flex-column flex-column-fluid">
+
+    @*<abp-page-subheader title="@L("InternalAuditPlans")" description="@L("InternalAuditPlansHeaderInfo")">
+             <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+
+             @if (IsGranted(AppPermissions.Pages_InternalAuditPlans_Create))
+             {
+                 <a href="\App\InternalAuditPlans\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewInternalAuditPlan")</a>
+             }
+        </abp-page-subheader>*@
+    <div class="@(await GetContainerClass())">
+        <div class="card card-custom gutter-b">
+            <div class="card-body">
+                <div class="example-preview">
+
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <!--begin::Card-->
+                            <div class="card card-custom card-stretch">
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        @*<span class="card-icon">
+                                                <i class="flaticon2-chat-1 text-primary"></i>
+                                            </span>*@
+                                        <h3 class="card-label"><small>Internal Audit</small></h3>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    @foreach (var item in Model)
+                                    {
+                                        @if (item.InternalAuditSchedule.AuditType == "Internal Audit")
+                                        {
+                                            <label class="radio">
+                                                <input type="radio" checked="checked" disabled name="radios">
+                                                <span></span><a href="/App/InternalAuditPlans/CreateOrEdit/?Id=&InternalAuditScheduleId=@item.InternalAuditSchedule.Id">@item.OrganizationUnit</a>
+                                            </label> <br />
+                                        }
+                                    }
+                                </div>
+                            </div>
+                            <!--end::Card-->
+                        </div>
+                        <div class="col-lg-4">
+                            <!--begin::Card-->
+                            <div class="card card-custom card-stretch">
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        <h3 class="card-label"><small>Operational Audit</small></h3>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    ...
+                                </div>
+                            </div>
+                            <!--end::Card-->
+                        </div>
+                        <div class="col-lg-4">
+                            <!--begin::Card-->
+                            <div class="card card-custom card-stretch">
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        <h3 class="card-label"><small>Financial Audit</small></h3>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    ...
+                                </div>
+                            </div>
+                            <!--end::Card-->
+                        </div>
+                    </div>
+                    <div class="example example-compact mt-2 mb-10">
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <!--begin::Card-->
+                            <div class="card card-custom card-stretch">
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        @*<span class="card-icon">
+                                                <i class="flaticon2-chat-1 text-primary"></i>
+                                            </span>*@
+                                        <h3 class="card-label"><small>External Audit</small></h3>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    ...
+                                </div>
+                            </div>
+                            <!--end::Card-->
+                        </div>
+                        <div class="col-lg-4">
+                            <!--begin::Card-->
+                            <div class="card card-custom card-stretch">
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        <h3 class="card-label"><small>Customer Audit</small></h3>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    ...
+                                </div>
+                            </div>
+                            <!--end::Card-->
+                        </div>
+                        <div class="col-lg-4">
+                            <!--begin::Card-->
+                            <div class="card card-custom card-stretch">
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        <h3 class="card-label"><small>Supplier Audit</small></h3>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    ...
+                                </div>
+                            </div>
+                            <!--end::Card-->
+                        </div>
+                    </div>
+
+                </div>
+                @*<div class="form">
+                        <div class="row align-items-center mb-4">
+                            <div class="col-xl-12">
+                                <div class="form-group align-items-center">
+                                    <div class="input-group">
+                                        <input type="text" id="InternalAuditPlansTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                        <span class="input-group-btn">
+                                            <button id="GetInternalAuditPlansButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                        <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                            <div class="col-md-12">
+                                <div class="kt-separator kt-separator--border-dashed"></div>
+                            </div>
+
+                                    <div class="col-md-3">
+                                         <div class="form-group">
+                                            <label  for="MinInternalAuditScheduleIdFilterId">@L("MinMax") @L("InternalAuditScheduleId")</label>
+                                            <div class="input-group">
+                                                <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minInternalAuditScheduleIdFilter" id="MinInternalAuditScheduleIdFilterId"/>
+                                                <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxInternalAuditScheduleIdFilter"  id="MaxInternalAuditScheduleIdFilterId"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="DescriptionFilterId">@L("Description")</label>
+                                            <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label for="MinEndTimeFilterId">@L("EndTimeRange")</label>
+                                                <div class="input-group">
+                                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinEndTimeFilterId">
+                                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxEndTimeFilterId">
+                                                </div>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label for="MinStartDateFilterId">@L("StartDateRange")</label>
+                                                <div class="input-group">
+                                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinStartDateFilterId">
+                                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxStartDateFilterId">
+                                                </div>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label for="MinStartTimeFilterId">@L("StartTimeRange")</label>
+                                                <div class="input-group">
+                                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinStartTimeFilterId">
+                                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxStartTimeFilterId">
+                                                </div>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="InternalAuditScheduleOrganizationNameFilterId">(@L("InternalAuditSchedule")) @L("OrganizationName")</label>
+                                            <input type="text" class="form-control" name="internalAuditScheduleOrganizationNameFilter" id="InternalAuditScheduleOrganizationNameFilterId">
+                                        </div>
+                                    </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-xl-12">
+                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                            </div>
+                        </div>
+                    <div class="row align-items-center">
+                        <table id="InternalAuditPlansTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>@L("Actions")</th>
+                                        <th>@L("InternalAuditScheduleId")</th>
+                                        <th>@L("Description")</th>
+                                        <th>@L("EndTime")</th>
+                                        <th>@L("StartDate")</th>
+                                        <th>@L("StartTime")</th>
+                                        <th>@L("InternalAuditScheduleOrganizationName")</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>*@
+            </div>
+        </div>
+    </div>
+</div>

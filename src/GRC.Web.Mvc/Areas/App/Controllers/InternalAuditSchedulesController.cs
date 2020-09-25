@@ -1,0 +1,177 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using GRC.Web.Areas.App.Models.InternalAuditSchedules;
+using GRC.Web.Controllers;
+using GRC.Authorization;
+using GRC.InternalAudit;
+using GRC.InternalAudit.Dtos;
+using Abp.Application.Services.Dto;
+using Abp.Extensions;
+using GRC.Organizations;
+using GRC.LookUps;
+using Abp.Domain.Repositories;
+using Abp.Organizations;
+using System.Collections.Generic;
+using GRC.LookUps.Dtos;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+
+namespace GRC.Web.Areas.App.Controllers
+{
+    [Area("App")]
+    [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules)]
+    public class InternalAuditSchedulesController : GRCControllerBase
+    {
+		//private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
+		//private readonly IOrganizationUnitAppService  _organizationUnitAppService;
+		//private readonly IInternalAuditScheduleDepartmentsesAppService _internalAuditScheduleDepartmentsesAppService;
+		//private readonly ILTAuditCriteriasAppService _ltAuditCriteriasAppService;
+		//private readonly ILTAuditTypesAppService _ltAuditTypesAppService;
+		//private readonly IInternalAuditScheduleAuditCriteriasesAppService _internalAuditScheduleAuditCriteriasesAppService;
+
+
+		//public InternalAuditSchedulesController(IInternalAuditScheduleAuditCriteriasesAppService internalAuditScheduleAuditCriteriasesAppService, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IOrganizationUnitAppService organizationUnitAppService, IInternalAuditScheduleDepartmentsesAppService internalAuditScheduleDepartmentsesAppService, ILTAuditTypesAppService ltAuditTypesAppService, ILTAuditCriteriasAppService ltAuditCriteriasAppService)
+		//{
+		//	_internalAuditSchedulesAppService = internalAuditSchedulesAppService;
+		//	_organizationUnitAppService = organizationUnitAppService;
+		//	_internalAuditScheduleDepartmentsesAppService = internalAuditScheduleDepartmentsesAppService;
+		//	_ltAuditCriteriasAppService = ltAuditCriteriasAppService;
+		//	_ltAuditTypesAppService = ltAuditTypesAppService;
+		//	_internalAuditScheduleAuditCriteriasesAppService = internalAuditScheduleAuditCriteriasesAppService;
+
+		//}
+
+		private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
+		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+		private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
+		private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
+		private readonly IRepository<LTAuditType, int> _lookup_ltAuditTypeRepository;
+		private readonly IRepository<InternalAuditScheduleAuditCriterias> _internalAuditScheduleAuditCriteriasRepository;
+
+
+		public InternalAuditSchedulesController(IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository)
+		{
+			_internalAuditSchedulesAppService = internalAuditSchedulesAppService;
+			_organizationUnitRepository = organizationUnitRepository;
+			_internalAuditScheduleDepartmentsRepository = internalAuditScheduleDepartmentRepository;
+			_ltAuditCriteriaRepository = ltAuditCriteriaRepository;
+			_lookup_ltAuditTypeRepository = lookup_ltAuditTypeRepository;
+			_internalAuditScheduleAuditCriteriasRepository = internalAuditScheduleAuditCriteriaRepository;
+
+		}
+		public ActionResult Index()
+        {
+            var model = new InternalAuditSchedulesViewModel
+			{
+				FilterText = ""
+			};
+
+            return View(model);
+        } 
+       
+[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
+			public async Task<ActionResult> CreateOrEdit(int? id)
+			{
+			GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput;
+			List<OrganizationUnit> OrganizationUnits = null;
+			List<LTAuditCriteriaLTAuditTypeLookupTableDto> AuditCriterias = null;
+			List<long> MemberedOrganizationUnits = null;
+			List<int> MemberedAuditCriteria = null;
+			if (id.HasValue){
+				getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)id });
+				OrganizationUnits = _organizationUnitRepository.GetAllList();
+				AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
+								  join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
+								  where o1.AuditTypeName == "Internal Audit"
+								  select new LTAuditCriteriaLTAuditTypeLookupTableDto
+								  {
+									  Id = o.Id,
+									  DisplayName = o.AuditCriteriaName
+
+								  }).ToList();
+
+				MemberedAuditCriteria = (from o in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+										 where o.InternalAuditScheduleId == id
+										 select o.LTAuditCriteriaId).ToList();
+
+				MemberedOrganizationUnits = (from o in _internalAuditScheduleDepartmentsRepository.GetAll()
+											 where o.InternalAuditScheduleId == id
+											 select o.OrganizationUnitId).ToList();
+			}
+				else {
+				getInternalAuditScheduleForEditOutput = new GetInternalAuditScheduleForEditOutput
+				{
+					InternalAuditSchedule = new CreateOrEditInternalAuditScheduleDto()
+				};
+				OrganizationUnits = _organizationUnitRepository.GetAllList();
+				AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
+								  join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
+								  where o1.AuditTypeName == "Internal Audit"
+								  select new LTAuditCriteriaLTAuditTypeLookupTableDto
+								  {
+									  Id = o.Id,
+									  DisplayName = o.AuditCriteriaName
+
+								  }).ToList();
+
+				getInternalAuditScheduleForEditOutput.InternalAuditSchedule.Date = DateTime.Now;
+			}
+
+			var viewModel = new CreateOrEditInternalAuditScheduleViewModel()
+			{
+				InternalAuditSchedule = getInternalAuditScheduleForEditOutput.InternalAuditSchedule,
+				AllOrganizationUnits = OrganizationUnits,
+				AuditCriteria = AuditCriterias,
+				MemberedOrganizationUnits = MemberedOrganizationUnits,
+				MemberedAuditCriteria = MemberedAuditCriteria
+
+			};
+
+			return View(viewModel);
+			}
+
+
+		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
+		public async Task<PartialViewResult> CreateOrEditByAudit(int? id, int auditTypeId)
+		{
+			GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput;
+
+			if (id.HasValue)
+			{
+				getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)id });
+			}
+			else
+			{
+				getInternalAuditScheduleForEditOutput = new GetInternalAuditScheduleForEditOutput
+				{
+					InternalAuditSchedule = new CreateOrEditInternalAuditScheduleDto()
+				};
+				getInternalAuditScheduleForEditOutput.InternalAuditSchedule.Date = DateTime.Now;
+			}
+
+			var viewModel = new CreateOrEditInternalAuditScheduleViewModel()
+			{
+				InternalAuditSchedule = getInternalAuditScheduleForEditOutput.InternalAuditSchedule,
+			};
+
+			return PartialView("CreateOrEditByAudit", viewModel);
+		}
+
+
+		public async Task<ActionResult> ViewInternalAuditSchedule(int id)
+        {
+			var getInternalAuditScheduleForViewDto = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForView(id);
+
+            var model = new InternalAuditScheduleViewModel()
+            {
+                InternalAuditSchedule = getInternalAuditScheduleForViewDto.InternalAuditSchedule
+            };
+
+            return View(model);
+        }
+
+
+    }
+}

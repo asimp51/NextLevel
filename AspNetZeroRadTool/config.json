@@ -1,0 +1,31 @@
+﻿{
+  "CompanyName": "",
+  "ProjectName": "GRC",
+  "ProjectType": "Mvc",
+  "ProjectVersion":"v8.9.0",
+  "ApplicationAreaName": "App",
+  "LicenseCode": "bOaoXXC96KXNsdUenc2wQ8efyuNF",
+  "AngularSrcPath": "\\..\\..\\angular\\src\\",
+  "AngularMergedSrcPath": "\\..\\src\\GRC.Web.Host\\src\\",
+  "CoreSrcPath": "\\..\\src\\",
+  "FileLocations":{
+	"DbContext" : "GRC.EntityFrameworkCore\\EntityFrameworkCore\\GRCDbContext.cs",
+	"CustomDtoMapper" : "GRC.Application\\CustomDtoMapper.cs",
+	"AppAuthorizationProvider" : "GRC.Core\\Authorization\\AppAuthorizationProvider.cs",
+	"EntityHistoryHelper" : "GRC.Core\\EntityHistory\\EntityHistoryHelper.cs",
+	"AppPermissions" : "GRC.Core\\Authorization\\AppPermissions.cs",
+	"LocalizationFile" : "GRC.Core\\Localization\\GRC\\GRC.xml",
+	"EntityFrameWorkProjectFolder" : "GRC.EntityFrameworkCore",
+	"Mvc":{
+		"AppNavigationProvider" : "GRC.Web.Mvc\\Areas\\App\\Startup\\AppNavigationProvider.cs",
+		"AppPageNames" : "GRC.Web.Mvc\\Areas\\App\\Startup\\AppPageNames.cs",
+		"BundleConfig" : "GRC.Web.Mvc\\bundles.json"
+	},
+	"Angular":{ 
+		"AppNavigationService" : "app\\shared\\layout\\nav\\app-navigation.service.ts",
+		"ServiceProxies" : "shared\\service-proxies\\service-proxy.module.ts",
+		"Module" : "app\\main\\main.module.ts",
+		"RoutingModule" : "app\\main\\main-routing.module.ts"
+	}
+  }
+}

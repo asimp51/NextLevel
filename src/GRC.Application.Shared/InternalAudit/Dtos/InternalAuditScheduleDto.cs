@@ -1,0 +1,28 @@
+﻿
+using System;
+using Abp.Application.Services.Dto;
+
+namespace GRC.InternalAudit.Dtos
+{
+    public class InternalAuditScheduleDto : EntityDto
+    {
+		public int AuditTypeId { get; set; }
+		public string AuditType { get; set; }
+
+
+		public string AuditLocation { get; set; }
+
+		public string AuditPurpose { get; set; }
+
+		public int? CustomerId { get; set; }
+
+		public DateTime Date { get; set; }
+
+		public string OrganizationName { get; set; }
+
+		public int? SupplierId { get; set; }
+
+
+
+	}
+}

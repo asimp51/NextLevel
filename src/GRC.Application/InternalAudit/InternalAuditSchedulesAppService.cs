@@ -1,0 +1,234 @@
+﻿
+
+using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.InternalAudit.Exporting;
+using GRC.InternalAudit.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Abp.Organizations;
+using GRC.LookUps;
+
+namespace GRC.InternalAudit
+{
+	[AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules)]
+    public class InternalAuditSchedulesAppService : GRCAppServiceBase, IInternalAuditSchedulesAppService
+    {
+		private readonly IRepository<InternalAuditSchedule> _internalAuditScheduleRepository;
+		private readonly IInternalAuditSchedulesExcelExporter _internalAuditSchedulesExcelExporter;
+		private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
+		private readonly IRepository<InternalAuditScheduleAuditCriterias> _internalAuditScheduleAuditCriteriasRepository;
+		private readonly IRepository<LTAuditType> _ltAuditTypeRepository;
+		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+		private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
+
+		public InternalAuditSchedulesAppService(IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository)
+		{
+			_internalAuditScheduleRepository = internalAuditScheduleRepository;
+			_internalAuditSchedulesExcelExporter = internalAuditSchedulesExcelExporter;
+			_internalAuditScheduleDepartmentsRepository = internalAuditScheduleDepartmentsRepository;
+			_internalAuditScheduleAuditCriteriasRepository = internalAuditScheduleAuditCriteriasRepository;
+			_ltAuditTypeRepository = ltAuditTypeRepository;
+			_organizationUnitRepository = organizationUnitRepository;
+			_ltAuditCriteriaRepository = ltAuditCriteriaRepository;
+
+
+		}
+
+		public async Task<PagedResultDto<GetInternalAuditScheduleForViewDto>> GetAll(GetAllInternalAuditSchedulesInput input)
+         {
+			
+			var filteredInternalAuditSchedules = _internalAuditScheduleRepository.GetAll()
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.AuditLocation.Contains(input.Filter) || e.AuditPurpose.Contains(input.Filter) || e.OrganizationName.Contains(input.Filter))
+						.WhereIf(input.MinAuditTypeIdFilter != null, e => e.AuditTypeId >= input.MinAuditTypeIdFilter)
+						.WhereIf(input.MaxAuditTypeIdFilter != null, e => e.AuditTypeId <= input.MaxAuditTypeIdFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AuditLocationFilter),  e => e.AuditLocation == input.AuditLocationFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AuditPurposeFilter),  e => e.AuditPurpose == input.AuditPurposeFilter)
+						.WhereIf(input.MinCustomerIdFilter != null, e => e.CustomerId >= input.MinCustomerIdFilter)
+						.WhereIf(input.MaxCustomerIdFilter != null, e => e.CustomerId <= input.MaxCustomerIdFilter)
+						.WhereIf(input.MinDateFilter != null, e => e.Date >= input.MinDateFilter)
+						.WhereIf(input.MaxDateFilter != null, e => e.Date <= input.MaxDateFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationNameFilter),  e => e.OrganizationName == input.OrganizationNameFilter)
+						.WhereIf(input.MinSupplierIdFilter != null, e => e.SupplierId >= input.MinSupplierIdFilter)
+						.WhereIf(input.MaxSupplierIdFilter != null, e => e.SupplierId <= input.MaxSupplierIdFilter);
+
+			var pagedAndFilteredInternalAuditSchedules = filteredInternalAuditSchedules
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+			var internalAuditSchedules = from o in pagedAndFilteredInternalAuditSchedules
+										 let Department = from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+														  join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
+														  where o.Id == o1.InternalAuditScheduleId
+														  select o2.DisplayName
+										 let Criteria = from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+														join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
+														where o.Id == o1.InternalAuditScheduleId
+														select o2.AuditCriteriaName
+														// join o1 in _internalAuditScheduleDepartmentRepository.GetAll() on o.Id equals o1.InternalAuditScheduleId
+														//join o2 in _internalAuditScheduleAuditCriteriaRepository.GetAll() on o.Id equals o2.InternalAuditScheduleId
+
+										 select new GetInternalAuditScheduleForViewDto()
+										 {
+											 InternalAuditSchedule = new InternalAuditScheduleDto
+											 {
+												 AuditType = (from o1 in _ltAuditTypeRepository.GetAll() where o1.Id == o.AuditTypeId select o1.AuditTypeName).FirstOrDefault(),
+												 AuditLocation = o.AuditLocation,
+												 AuditPurpose = o.AuditPurpose,
+												 CustomerId = o.CustomerId,
+												 Date = o.Date,
+												 OrganizationName = o.OrganizationName,
+												 SupplierId = o.SupplierId,
+												 Id = o.Id
+											 },
+											 AuditCriteria = string.Join(", ", Criteria),
+											 OrganizationUnit = string.Join(", ", Department),
+
+											 //LTAuditCriteria = new LTAuditCriteriaDto
+											 //{
+											 // AuditCriteriaName = (from o1 in _ltAuditCriteriaRepository.GetAll() where (o1.Id == o2.LTAuditCriteriaId) select o1.AuditCriteriaName).FirstOrDefault()
+											 //},
+											 //OrganizationUnit = new OrganizationUnitDto
+											 //{
+											 // DisplayName = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o1.Id select o1.DisplayName).FirstOrDefault()
+											 //}
+
+										 };
+
+			var totalCount = await filteredInternalAuditSchedules.CountAsync();
+
+			return new PagedResultDto<GetInternalAuditScheduleForViewDto>(
+				totalCount,
+				await internalAuditSchedules.ToListAsync()
+			);
+		}
+
+		public async Task<GetInternalAuditScheduleForViewDto> GetInternalAuditScheduleForView(int id)
+         {
+            var internalAuditSchedule = await _internalAuditScheduleRepository.GetAsync(id);
+
+            var output = new GetInternalAuditScheduleForViewDto { InternalAuditSchedule = ObjectMapper.Map<InternalAuditScheduleDto>(internalAuditSchedule) };
+			
+            return output;
+         }
+		 
+		 [AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Edit)]
+		 public async Task<GetInternalAuditScheduleForEditOutput> GetInternalAuditScheduleForEdit(EntityDto input)
+         {
+            var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.Id);
+           
+		    var output = new GetInternalAuditScheduleForEditOutput {InternalAuditSchedule = ObjectMapper.Map<CreateOrEditInternalAuditScheduleDto>(internalAuditSchedule)};
+			
+            return output;
+         }
+
+		 public async Task<object> CreateOrEdit(CreateOrEditInternalAuditScheduleDto input)
+         {
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+			var internalAuditSchedule = ObjectMapper.Map<InternalAuditSchedule>(input);
+
+			var Id = await _internalAuditScheduleRepository.InsertOrUpdateAndGetIdAsync(internalAuditSchedule);
+
+			foreach (var item in input.MemberedOrganizationUnits)
+			{
+				var internalAuditScheduleDepartment = new InternalAuditScheduleDepartments();
+				internalAuditScheduleDepartment.InternalAuditScheduleId = Id;
+				internalAuditScheduleDepartment.OrganizationUnitId = Convert.ToInt64(item);
+
+				await _internalAuditScheduleDepartmentsRepository.InsertAsync(internalAuditScheduleDepartment);
+			}
+			foreach (var item in input.MemberedAuditCriteria)
+			{
+				var internalAuditScheduleAuditCriteria = new InternalAuditScheduleAuditCriterias();
+				internalAuditScheduleAuditCriteria.InternalAuditScheduleId = Id;
+				internalAuditScheduleAuditCriteria.LTAuditCriteriaId = Convert.ToInt32(item);
+
+				await _internalAuditScheduleAuditCriteriasRepository.InsertAsync(internalAuditScheduleAuditCriteria);
+			}
+			return Id;
+
+       	}
+
+	[AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create)]
+		 protected virtual async Task Create(CreateOrEditInternalAuditScheduleDto input)
+         {
+            var internalAuditSchedule = ObjectMapper.Map<InternalAuditSchedule>(input);
+
+			
+			if (AbpSession.TenantId != null)
+			{
+				internalAuditSchedule.TenantId = (int?) AbpSession.TenantId;
+			}
+		
+
+            await _internalAuditScheduleRepository.InsertAsync(internalAuditSchedule);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Edit)]
+		 protected virtual async Task Update(CreateOrEditInternalAuditScheduleDto input)
+         {
+            var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync((int)input.Id);
+             ObjectMapper.Map(input, internalAuditSchedule);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Delete)]
+         public async Task Delete(EntityDto input)
+         {
+            await _internalAuditScheduleRepository.DeleteAsync(input.Id);
+         } 
+
+		public async Task<FileDto> GetInternalAuditSchedulesToExcel(GetAllInternalAuditSchedulesForExcelInput input)
+         {
+			
+			var filteredInternalAuditSchedules = _internalAuditScheduleRepository.GetAll()
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.AuditLocation.Contains(input.Filter) || e.AuditPurpose.Contains(input.Filter) || e.OrganizationName.Contains(input.Filter))
+						.WhereIf(input.MinAuditTypeIdFilter != null, e => e.AuditTypeId >= input.MinAuditTypeIdFilter)
+						.WhereIf(input.MaxAuditTypeIdFilter != null, e => e.AuditTypeId <= input.MaxAuditTypeIdFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AuditLocationFilter),  e => e.AuditLocation == input.AuditLocationFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AuditPurposeFilter),  e => e.AuditPurpose == input.AuditPurposeFilter)
+						.WhereIf(input.MinCustomerIdFilter != null, e => e.CustomerId >= input.MinCustomerIdFilter)
+						.WhereIf(input.MaxCustomerIdFilter != null, e => e.CustomerId <= input.MaxCustomerIdFilter)
+						.WhereIf(input.MinDateFilter != null, e => e.Date >= input.MinDateFilter)
+						.WhereIf(input.MaxDateFilter != null, e => e.Date <= input.MaxDateFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationNameFilter),  e => e.OrganizationName == input.OrganizationNameFilter)
+						.WhereIf(input.MinSupplierIdFilter != null, e => e.SupplierId >= input.MinSupplierIdFilter)
+						.WhereIf(input.MaxSupplierIdFilter != null, e => e.SupplierId <= input.MaxSupplierIdFilter);
+
+			var query = (from o in filteredInternalAuditSchedules
+                         select new GetInternalAuditScheduleForViewDto() { 
+							InternalAuditSchedule = new InternalAuditScheduleDto
+							{
+                                AuditTypeId = o.AuditTypeId,
+                                AuditLocation = o.AuditLocation,
+                                AuditPurpose = o.AuditPurpose,
+                                CustomerId = o.CustomerId,
+                                Date = o.Date,
+                                OrganizationName = o.OrganizationName,
+                                SupplierId = o.SupplierId,
+                                Id = o.Id
+							}
+						 });
+
+
+            var internalAuditScheduleListDtos = await query.ToListAsync();
+
+            return _internalAuditSchedulesExcelExporter.ExportToFile(internalAuditScheduleListDtos);
+         }
+
+
+    }
+}

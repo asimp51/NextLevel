@@ -1,0 +1,270 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.InternalAuditPlans
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditInternalAuditPlanViewModel
+@using GRC.Web.TagHelpers
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditPlans;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/InternalAuditPlans/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+    <div class="kt-subheader kt-grid__item">
+        <div class="@(await GetContainerClass())">
+            <div class="kt-subheader__main">
+                <h3 class="kt-subheader__title">
+                    <span>@(Model.IsEditMode ? (L("EditInternalAuditPlan")) : L("CreateNewInternalAuditPlan"))</span>
+                </h3>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <div class="kt-subheader__breadcrumbs">
+                    <a href="/App/InternalAuditPlans" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("InternalAuditPlans")</a>
+                    <span class="kt-subheader__breadcrumbs-separator"></span>
+                    <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                        @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-1 col-xl-1">
+
+        </div>
+        <div class="col-lg-10 col-xl-10">
+            <div class="card card-custom gutter-b example example-compact">
+
+                <div class="card-body">
+                    <div class="example-preview">
+                        <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+                            <div class="card card-custom gutter-b">
+                                <div class="card-body">
+                                    <div class="example-preview">
+                                        <div class="kt-portlet__body">
+                                            <div class="kt-portlet__head">
+                                                <div class="kt-portlet__head-label">
+                                                    <h3 class="kt-portlet__head-title">
+                                                        Internal Audit Plan
+                                                    </h3>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <div class="col-lg-2">
+                                                    @*<div class="form-group">
+
+                        <label>Id:</label>
+                        <input type="text" readonly class="form-control" placeholder="Auto Generated Id" name="Id" value="0" />
+                        <input type="hidden" id="InternalAuditSchedule_AuditTypeId" name="AuditTypeId" value="1" />
+
+                    </div>*@
+                                                    <div class="form-group">
+
+                                                        <label class="">Id:</label>
+                                                        <input type="text" readonly class="form-control" placeholder="Auto Generated Id" name="Id" value="@Model.InternalAuditSchedule.Id" />
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-5">
+                                                    <label class="">Departments:</label>
+
+                                                    <select id="MemberedOrganizationUnits" class="form-control" multiple>
+                                                        @foreach (var flag in Model.AllOrganizationUnits)
+                                                        {
+
+                                                            if (Model.MemberedOrganizationUnits.Contains(flag.Id))
+                                                            {
+                                                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                            }
+
+                                                        }
+                                                    </select>
+                                                </div>
+                                                <div class="col-lg-5">
+                                                    <label class="">Audit Criteria:</label>
+
+                                                    <select id="MemberedAuditCriteria" class="form-control" multiple>
+                                                        @foreach (var flag in Model.AuditCriteria)
+                                                        {
+
+                                                            if (Model.MemberedAuditCriteria.Contains(flag.Id))
+                                                            {
+                                                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                            }
+
+                                                        }
+                                                    </select>
+                                                </div>
+
+                                            </div>
+
+
+                                        </div>
+
+                                        <hr />
+                                        <div class="kt-portlet__head">
+                                            <div class="kt-portlet__head-label">
+                                                <h3 class="kt-portlet__head-title">
+                                                    Create Audit Plan
+                                                </h3>
+                                            </div>
+                                        </div>
+
+                                        <form name="InternalAuditPlanInformationsForm" role="form" novalidate class="form-validation">
+                                            <div class="card-body">
+                                                <div class="form">
+                                                    <div id="InternalAuditPlanInformationsTab">
+                                                        @if (Model.IsEditMode)
+                                                        {
+                                                            <input type="hidden" name="id" value="@Model.InternalAuditPlan.Id" />
+                                                        }
+
+                                                        <div class="form-group row">
+
+
+                                                            <label for="InternalAuditPlan_StartDate" class="col-2 col-form-label">@L("StartDate")</label>
+                                                            <div class="col-4">
+                                                                <input class="form-control m-input date-picker" id="InternalAuditPlan_StartDate" type="text" name="startDate" value="@Model.InternalAuditPlan.StartDate" />
+                                                            </div>
+                                                            <label for="InternalAuditPlan_EndDate" class="col-2 col-form-label">@L("EndDate")</label>
+                                                            <div class="col-4">
+                                                                <input class="form-control m-input date-picker" id="InternalAuditPlan_EndDate" type="text" name="startTime" value="@Model.InternalAuditPlan.EndDate" />
+                                                            </div>
+
+                                                        </div>
+
+                                                        <div class="form-group row">
+
+
+                                                            <label for="InternalAuditPlan_StartDate" class="col-2 col-form-label">@L("Auditor")</label>
+                                                            <div class="col-4">
+                                                                <select id="MemberedAuditor" class="form-control">
+                                                                    @foreach (var flag in Model.Auditor)
+                                                                    {
+
+                                                                        if (Model.MemberedAuditor!=null && Model.MemberedAuditor.Contains(flag.Id))
+                                                                        {
+                                                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option value="@flag.Id">@flag.FullName</option>
+
+                                                                        }
+
+                                                                    }
+                                                                </select>
+                                                            </div>
+                                                            <label for="InternalAuditPlan_EndDate" class="col-2 col-form-label">@L("AuditTeam")</label>
+                                                            <div class="col-4">
+                                                                <select id="MemberedAuditTeam" class="form-control" multiple>
+                                                                    @foreach (var flag in Model.AuditTeam)
+                                                                    {
+
+                                                                        if (Model.MemberedAuditTeam != null && Model.MemberedAuditTeam.Contains(flag.Id))
+                                                                        {
+                                                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option value="@flag.Id">@flag.FullName</option>
+
+                                                                        }
+
+                                                                    }
+                                                                </select>
+                                                            </div>
+
+                                                        </div>
+
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="card-footer">
+                                                <div class="row align-items-center">
+                                                    <div class="col-lg-12">
+                                                        <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                                        @if (!Model.IsEditMode)
+                                                        {
+                                                            <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+
+                                        <div class="kt-portlet__head">
+                                            <div class="kt-portlet__head-label">
+                                                <h3 class="kt-portlet__head-title">
+                                                    Create Audit Plan Activity
+                                                </h3>
+                                            </div>
+                                        </div>
+
+
+                                        <form name="InternalAuditPlanInformationsForm" role="form" novalidate class="form-validation repeater" style="display:none">
+                                            <div id="kt_repeater_1">
+                                                <div class="form-group row">
+                                                    @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
+                                                    <div data-repeater-list="Repeated" class="col-lg-10">
+                                                        <div data-repeater-item="" class="form-group row">
+                                                            <div class="col-lg-2">
+                                                                <div class="input-group">
+
+                                                                    <label class="form-control" for="dayName" name="dayName" id="dayName">Day 1</label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-4">
+                                                                <div class="input-group">
+
+                                                                    <input type="text" class="form-control" placeholder="Date" name="InternalAuditPlan_StartDate" id="InternalAuditPlan_StartDate">
+                                                                    @*<div class="input-group-prepend">
+                                        <span class="input-group-text">
+                                            <i class="la la-calendar"></i>
+                                        </span>
+                                    </div>*@
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-4">
+                                                                <a href="javascript:;" data-repeater-Add="" class="btn font-weight-bold btn btn-outline-brand add" id="addplan" name="addplan">
+                                                                    <i class="la la-plus"></i>Add Day 1 Audit Activity
+                                                                </a>
+                                                            </div>
+                                                            <div class="col-lg-2">
+                                                                <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
+                                                                    <i class="la la-trash-o"></i>Delete
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row">
+                                                    <div class="col-lg-2"></div>
+                                                    <div class="col">
+                                                        <div data-repeater-create="" class="btn font-weight-bold btn btn-outline-primary">
+                                                            <i class="la la-plus"></i>Add
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-1 col-xl-1">
+
+        </div>
+    </div>
+</div>

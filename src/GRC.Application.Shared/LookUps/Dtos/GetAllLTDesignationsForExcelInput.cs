@@ -1,0 +1,15 @@
+﻿using Abp.Application.Services.Dto;
+using System;
+
+namespace GRC.LookUps.Dtos
+{
+    public class GetAllLTDesignationsForExcelInput
+    {
+		public string Filter { get; set; }
+
+		public string DesignationTitleFilter { get; set; }
+
+
+
+    }
+}

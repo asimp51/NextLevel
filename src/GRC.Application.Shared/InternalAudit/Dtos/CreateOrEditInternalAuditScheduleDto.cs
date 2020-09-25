@@ -1,0 +1,41 @@
+﻿
+using System;
+using Abp.Application.Services.Dto;
+using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
+
+namespace GRC.InternalAudit.Dtos
+{
+    public class CreateOrEditInternalAuditScheduleDto : EntityDto<int?>
+    {
+
+		public int AuditTypeId { get; set; }
+		
+		
+		[StringLength(InternalAuditScheduleConsts.MaxAuditLocationLength, MinimumLength = InternalAuditScheduleConsts.MinAuditLocationLength)]
+		public string AuditLocation { get; set; }
+		
+		
+		[StringLength(InternalAuditScheduleConsts.MaxAuditPurposeLength, MinimumLength = InternalAuditScheduleConsts.MinAuditPurposeLength)]
+		public string AuditPurpose { get; set; }
+		
+		
+		public int? CustomerId { get; set; }
+		
+		
+		public DateTime Date { get; set; }
+		
+		
+		[StringLength(InternalAuditScheduleConsts.MaxOrganizationNameLength, MinimumLength = InternalAuditScheduleConsts.MinOrganizationNameLength)]
+		public string OrganizationName { get; set; }
+		
+		
+		public int? SupplierId { get; set; }
+
+		public List<string> MemberedOrganizationUnits { get; set; }
+
+
+		public List<string> MemberedAuditCriteria { get; set; }
+
+	}
+}

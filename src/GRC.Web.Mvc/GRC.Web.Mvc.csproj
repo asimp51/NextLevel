@@ -1,0 +1,211 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <Import Project="..\..\common.props"></Import>
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <AspNetCoreHostingModel>OutOfProcess</AspNetCoreHostingModel>
+    <AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
+    <PreserveCompilationContext>true</PreserveCompilationContext>
+    <AssemblyName>GRC.Web.Mvc</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <PackageId>GRC.Web.Mvc</PackageId>
+    <UserSecretsId>MyCompanyName-GRC-894FDFC1-6482-4A56-926A-3C46C9FE0329</UserSecretsId>
+    <RootNamespace>GRC.Web</RootNamespace>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+    <TypeScriptCompileBlocked>true</TypeScriptCompileBlocked>
+    <TypeScriptToolsVersion>3.3</TypeScriptToolsVersion>
+    <PreserveCompilationReferences>true</PreserveCompilationReferences>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <DockerfileContext>..\..</DockerfileContext>
+    <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="App_Data\**" />
+    <Content Remove="App_Data\**" />
+    <EmbeddedResource Remove="App_Data\**" />
+    <None Remove="App_Data\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="wwwroot\swagger\ui\index.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="wwwroot\swagger\ui\index.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="wwwroot\assets\Jcrop\demos\crop.php" />
+    <None Include="wwwroot\assets\Jcrop\Gruntfile.js" />
+    <None Include="wwwroot\assets\Jcrop\js\Jcrop.js" />
+    <None Include="wwwroot\assets\Jcrop\js\Jcrop.min.js" />
+    <None Include="wwwroot\assets\Jcrop\js\jquery.color.js" />
+    <None Include="wwwroot\assets\Jcrop\js\jquery.min.js" />
+    <None Include="wwwroot\assets\Jcrop\README.md" />
+    <None Include="wwwroot\assets\js\pages\builderc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\advanced\column-renderingc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\advanced\column-visibilityc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\advanced\footer-callbackc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\advanced\multiple-controlsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\advanced\row-callbackc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\advanced\row-groupingc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\basic\basicc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\basic\headersc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\basic\paginationsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\basic\scrollablec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\data-sources\ajax-client-sidec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\data-sources\ajax-server-sidec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\data-sources\htmlc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\data-sources\javascriptc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\extensions\buttonsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\extensions\colreorderc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\extensions\keytablec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\extensions\responsivec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\extensions\rowgroupc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\extensions\rowreorderc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\extensions\scrollerc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\extensions\selectc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\search-options\advanced-searchc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\datatables\search-options\column-searchc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\file-upload\dropzonejsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\file-upload\image-inputc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\file-upload\uppyc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\editors\bootstrap-markdownc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\editors\ckeditor-balloon-blockc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\editors\ckeditor-balloonc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\editors\ckeditor-classicc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\editors\ckeditor-documentc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\editors\ckeditor-inlinec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\editors\quillc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\editors\summernotec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\editors\tinymcec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\validation\form-controlsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\validation\form-widgetsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\autosizec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\bootstrap-datepicker.min.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\bootstrap-daterangepickerc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\bootstrap-datetimepickerc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\bootstrap-maxlengthc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\bootstrap-multipleselectsplitterc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\bootstrap-selectc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\bootstrap-switchc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\bootstrap-timepickerc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\bootstrap-touchspinc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\clipboardc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\form-repeaterc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\input-maskc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\ion-range-sliderc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\nouisliderc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\select2c3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\tagifyc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\forms\widgets\typeaheadc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\advanced\column-renderingc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\advanced\column-widthc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\advanced\modalc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\advanced\record-selectionc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\advanced\row-detailsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\advanced\verticalc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\api\eventsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\api\methodsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\base\data-ajaxc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\base\data-jsonc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\base\data-localc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\base\html-tablec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\base\local-sortc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\base\translationc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\child\data-ajaxc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\crud\ktdatatable\child\data-localc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\chat\chatc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\contacts\add-contactc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\contacts\edit-contactc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\contacts\list-columnsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\contacts\list-datatablec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\education\school\calendarc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\education\school\libraryc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\education\school\studentsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\education\school\teachersc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\education\student\calendarc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\education\student\profilec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\inbox\inboxc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\login\login-3c3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\login\login-4c3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\login\login-generalc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\profile\profilec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\projects\add-projectc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\projects\list-datatablec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\todo\todoc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\user\add-userc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\user\edit-userc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\user\list-datatablec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\wizard\wizard-1c3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\wizard\wizard-2c3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\wizard\wizard-3c3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\wizard\wizard-4c3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\wizard\wizard-5c3e8.js" />
+    <None Include="wwwroot\assets\js\pages\custom\wizard\wizard-6c3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\calendar\background-eventsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\calendar\basicc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\calendar\external-eventsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\calendar\googlec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\calendar\list-viewc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\cards\draggablec3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\cards\toolsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\charts\amcharts\chartsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\charts\amcharts\mapsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\charts\amcharts\stock-chartsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\charts\apexchartsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\charts\flotchartsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\charts\google-chartsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\custom\spinnersc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\maps\google-mapsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\maps\jqvmapc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\maps\leafletc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\miscellaneous\blockuic3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\miscellaneous\bootstrap-notifyc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\miscellaneous\cropperc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\miscellaneous\dual-listbox.min.js" />
+    <None Include="wwwroot\assets\js\pages\features\miscellaneous\idle-timerc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\miscellaneous\kanban-boardc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\miscellaneous\session-timeoutc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\miscellaneous\sticky-panelsc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\miscellaneous\sweetalert2c3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\miscellaneous\toastrc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\features\miscellaneous\treeviewc3e8.js" />
+    <None Include="wwwroot\assets\js\pages\widgetsc3e8.js" />
+    <None Include="wwwroot\assets\js\scripts.bundlec3e8.js" />
+    <None Include="wwwroot\Plugins\.gitkeep" />
+    <None Update="Dockerfile">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="log4net.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="wwwroot\**\*;Areas\**\*;Views\**\*">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GRC.Web.Core\GRC.Web.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Abp.Castle.Log4Net" Version="5.9.0" />
+    <PackageReference Include="AspNetCore.HealthChecks.UI" Version="3.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Twitter" Version="3.1.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="3.1.4" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.10.8" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.4" />
+  </ItemGroup>
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="xcopy /s /Y /R /i &quot;$(SolutionDir)licensed\Abp.AspNetZeroCore.dll&quot; &quot;$(OutDir)&quot;" />
+  </Target>
+
+</Project>

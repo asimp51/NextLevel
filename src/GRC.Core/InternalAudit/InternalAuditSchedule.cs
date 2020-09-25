@@ -1,0 +1,34 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Domain.Entities.Auditing;
+using Abp.Domain.Entities;
+
+namespace GRC.InternalAudit
+{
+	[Table("InternalAuditSchedules")]
+    public class InternalAuditSchedule : FullAuditedEntity , IMayHaveTenant
+    {
+			public int? TenantId { get; set; }
+			
+
+		public virtual int AuditTypeId { get; set; }
+		
+		[StringLength(InternalAuditScheduleConsts.MaxAuditLocationLength, MinimumLength = InternalAuditScheduleConsts.MinAuditLocationLength)]
+		public virtual string AuditLocation { get; set; }
+		
+		[StringLength(InternalAuditScheduleConsts.MaxAuditPurposeLength, MinimumLength = InternalAuditScheduleConsts.MinAuditPurposeLength)]
+		public virtual string AuditPurpose { get; set; }
+		
+		public virtual int? CustomerId { get; set; }
+		
+		public virtual DateTime Date { get; set; }
+		
+		[StringLength(InternalAuditScheduleConsts.MaxOrganizationNameLength, MinimumLength = InternalAuditScheduleConsts.MinOrganizationNameLength)]
+		public virtual string OrganizationName { get; set; }
+		
+		public virtual int? SupplierId { get; set; }
+		
+
+    }
+}

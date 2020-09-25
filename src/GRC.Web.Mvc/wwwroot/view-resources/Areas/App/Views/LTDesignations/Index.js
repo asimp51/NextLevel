@@ -1,0 +1,155 @@
+﻿(function () {
+    $(function () {
+
+        var _$ltDesignationsTable = $('#LTDesignationsTable');
+        var _ltDesignationsService = abp.services.app.ltDesignations;
+		
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.Administration.LTDesignations.Create'),
+            edit: abp.auth.hasPermission('Pages.Administration.LTDesignations.Edit'),
+            'delete': abp.auth.hasPermission('Pages.Administration.LTDesignations.Delete')
+        };
+
+               
+
+		 var _viewLTDesignationModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/LTDesignations/ViewltDesignationModal',
+            modalClass: 'ViewLTDesignationModal'
+        });
+
+		
+		
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+        }
+
+        var dataTable = _$ltDesignationsTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _ltDesignationsService.getAll,
+                inputFilter: function () {
+                    return {
+					filter: $('#LTDesignationsTableFilter').val(),
+					designationTitleFilter: $('#DesignationTitleFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+						{
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    window.location="/App/LTDesignations/ViewLTDesignation/" + data.record.ltDesignation.id;
+                                }
+                        },
+						{
+                            text: app.localize('Edit'),
+                            visible: function () {
+                                return _permissions.edit;
+                            },
+                            action: function (data) {
+                            window.location="/App/LTDesignations/CreateOrEdit/" + data.record.ltDesignation.id;                                
+                            }
+                        }, 
+						{
+                            text: app.localize('Delete'),
+                            visible: function () {
+                                return _permissions.delete;
+                            },
+                            action: function (data) {
+                                deleteLTDesignation(data.record.ltDesignation);
+                            }
+                        }]
+                    }
+                },
+					{
+						targets: 1,
+						 data: "ltDesignation.designationTitle",
+						 name: "designationTitle"   
+					}
+            ]
+        });
+
+        function getLTDesignations() {
+            dataTable.ajax.reload();
+        }
+
+        function deleteLTDesignation(ltDesignation) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _ltDesignationsService.delete({
+                            id: ltDesignation.id
+                        }).done(function () {
+                            getLTDesignations(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+		$('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+                
+
+		$('#ExportToExcelButton').click(function () {
+            _ltDesignationsService
+                .getLTDesignationsToExcel({
+				filter : $('#LTDesignationsTableFilter').val(),
+					designationTitleFilter: $('#DesignationTitleFilterId').val()
+				})
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditLTDesignationModalSaved', function () {
+            getLTDesignations();
+        });
+
+		$('#GetLTDesignationsButton').click(function (e) {
+            e.preventDefault();
+            getLTDesignations();
+        });
+
+		$(document).keypress(function(e) {
+		  if(e.which === 13) {
+			getLTDesignations();
+		  }
+		});
+    });
+})();

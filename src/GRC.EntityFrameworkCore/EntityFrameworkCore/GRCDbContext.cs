@@ -1,0 +1,344 @@
+﻿using GRC.InternalAudit;
+using GRC.MRM;
+using GRC.InternalAudit;
+using GRC.LookUps;
+using Abp.IdentityServer4;
+using Abp.Organizations;
+using Abp.Zero.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using GRC.Authorization.Delegation;
+using GRC.Authorization.Roles;
+using GRC.Authorization.Users;
+using GRC.Chat;
+using GRC.Editions;
+using GRC.Friendships;
+using GRC.MultiTenancy;
+using GRC.MultiTenancy.Accounting;
+using GRC.MultiTenancy.Payments;
+using GRC.Storage;
+
+
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
+using GRC.Organizations;
+
+namespace GRC.EntityFrameworkCore
+{
+    public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
+    {
+        public virtual DbSet<InternalAuditActivityAuditTeam> InternalAuditActivityAuditTeams { get; set; }
+
+        public virtual DbSet<InternalAuditActivityAuditor> InternalAuditActivityAuditors { get; set; }
+
+        public virtual DbSet<InternalAuditActivity> InternalAuditActivities { get; set; }
+
+        public virtual DbSet<InternalAuditPlanAuditTeam> InternalAuditPlanAuditTeams { get; set; }
+
+        public virtual DbSet<InternalAuditPlanAuditor> InternalAuditPlanAuditors { get; set; }
+
+        public virtual DbSet<InternalAuditPlan> InternalAuditPlans { get; set; }
+
+        public virtual DbSet<InternalAuditScheduleAuditCriterias> InternalAuditScheduleAuditCriteriases { get; set; }
+
+        public virtual DbSet<InternalAuditScheduleDepartments> InternalAuditScheduleDepartmentses { get; set; }
+
+        public virtual DbSet<MeetingAgendas> MeetingAgendas { get; set; }
+
+        public virtual DbSet<InternalAuditSchedule> InternalAuditSchedules { get; set; }
+
+        public virtual DbSet<LTMeetingType> LTMeetingTypes { get; set; }
+
+        public virtual DbSet<LTAuditCriteria> LTAuditCriterias { get; set; }
+
+        public virtual DbSet<LTAuditType> LTAuditTypes { get; set; }
+
+        public virtual DbSet<LTDesignation> LTDesignations { get; set; }
+
+
+
+      
+
+        /* Define an IDbSet for each entity of the application */
+
+        //Master Entities
+
+        //public DbSet<AssetType> AssetTypes { get; set; }
+        //public DbSet<AuditType> AuditTypes { get; set; }
+        //public DbSet<AuditCriteria> AuditCriterias { get; set; }
+        //public DbSet<ManagementSystemType> ManagementSystemTypes { get; set; }
+        //public DbSet<ProductStage> ProductStages { get; set; }
+        //public DbSet<ResourceType> ResourceTypes { get; set; }
+        //public DbSet<Site> Sites { get; set; }
+
+
+
+
+
+
+
+
+
+
+        // Audit Entities
+        //public DbSet<InternalAuditPlan> InternalAuditPlans { get; set; }
+        //public DbSet<InternalAuditSchedule> InternalAuditSchedules { get; set; }
+        //public DbSet<MasterInternalAuditChecklist> MasterInternalAuditChecklists { get; set; }
+        //public DbSet<MasterInternalAuditChecklistQuestion> MasterInternalAuditChecklistQuestions { get; set; }
+
+        //// Non Conformance Entities
+
+        //public DbSet<NC> NCs { get; set; }
+        //public DbSet<NCCost> NCCosts { get; set; }
+
+        //// Context Of Organization Entities
+
+        //public DbSet<COO> COOs { get; set; }
+        //public DbSet<ExternalContext> ExternalContexts { get; set; }
+        //public DbSet<InternalContext> InternalContexts { get; set; }
+        //public DbSet<InterestedParty> InterestedParties { get; set; }
+        //public DbSet<Scope> Scopes { get; set; }
+        //public DbSet<LifeCycleManagement> LifeCycleManagements { get; set; }
+
+        //// Risk And Opportunity Entities
+
+        //public DbSet<RiskOpportunity> RiskOpportunities { get; set; }
+
+
+        //// HR Entities
+
+        //public DbSet<Designation> Designations { get; set; }
+        //public DbSet<Training> Trainings { get; set; }
+        //public DbSet<Trainee> Trainees { get; set; }
+        //public DbSet<IdealCompetence> IdealCompetences { get; set; }
+        //public DbSet<IdealCompetencelist> IdealCompetencelists { get; set; }
+
+
+        //// Marketing Entities
+
+        //public DbSet<Enquiry> Enquiries { get; set; }
+        //public DbSet<EnquiryFollowUp> EnquiryFollowUps { get; set; }
+        //public DbSet<EnquiryInternalProposal> EnquiryInternalProposals { get; set; }
+        //public DbSet<CustomerFeedback> CustomerFeedbacks { get; set; }
+
+        //// DAD Entities
+
+        //public DbSet<DAD> DADs { get; set; }
+        //public DbSet<DADPlanning> DADPlannings { get; set; }
+        //public DbSet<DADinput> DADinputs { get; set; }
+        //public DbSet<DADOutput> DADOutputs { get; set; }
+        //public DbSet<DADReview> DADReviews { get; set; }
+        //public DbSet<DADVerification> DADVerifications { get; set; }
+        //public DbSet<DADValidation> DADValidation { get; set; }
+        //public DbSet<DADChange> DADChanges { get; set; }
+
+
+        //// Operations Entities
+
+        //public DbSet<ProcessIdentification> ProcessIdentifications { get; set; }
+        //public DbSet<Procedure> Procedures { get; set; }
+        //public DbSet<Input> Inputs { get; set; }
+        //public DbSet<Output> Outputs { get; set; }
+        //public DbSet<ProcessEffectiveness> ProcessEffectivenesses { get; set; }
+        //public DbSet<RawMaterial> RawMaterials { get; set; }
+        //public DbSet<Product> Products { get; set; }
+        //public DbSet<WorkOrder> WorkOrders { get; set; }
+        //public DbSet<OperationPlanning> OperationPlannings { get; set; }
+        //public DbSet<ProcessValidation> ProcessValidations { get; set; }
+        //public DbSet<ProcessControl> ProcessControls { get; set; }
+        //public DbSet<ExecutionPlan> ExecutionPlans { get; set; }
+        //public DbSet<ExecutionPlanProcess> ExecutionPlanProcesses { get; set; }
+        //public DbSet<Equipment> Equipments { get; set; }
+        //public DbSet<CalibrationSchedule> CalibrationSchedules { get; set; }
+        //public DbSet<CalibrationScheduleItem> CalibrationScheduleItems { get; set; }
+        //public DbSet<PreventiveMaintenanceSchedule> PreventiveMaintenanceSchedules { get; set; }
+        //public DbSet<PreventiveMaintenanceScheduleItem> PreventiveMaintenanceScheduleItems { get; set; }
+        //public DbSet<BreakdownRecord> BreakdownRecords { get; set; }
+        //public DbSet<ExternalProperty> ExternalProperties { get; set; }
+        //public DbSet<KPI> KPIs { get; set; }
+        //public DbSet<ChangeManagement> ChangeManagements { get; set; }
+
+        //// PolicyAndObjective Entities
+
+        //public DbSet<Policy> Policies { get; set; }
+        //public DbSet<Objective> Objectives { get; set; }
+
+        //// PolicyAndObjective Entities
+
+        //public DbSet<ManagementReviewMeeting> ManagementReviewMeetings { get; set; }
+        //public DbSet<ManagementReviewMeetingAgenda> ManagementReviewMeetingAgendas { get; set; }
+
+
+        //// Purchase Entities
+
+        //public DbSet<Supplier> Suppliers { get; set; }
+        //public DbSet<SupplierReevaluation> SupplierReevaluations { get; set; }
+        //public DbSet<SupplierReevaluationParameter> SupplierReevaluationParameters { get; set; }
+        //public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
+        //public DbSet<PurchaseOrderItem> PurchaseOrderItems { get; set; }
+
+
+        //// Quality Entities
+
+        //public DbSet<IncomingInspectionQP> IncomingInspectionQPs { get; set; }
+        //public DbSet<IncomingInspectionQPParameter> IncomingInspectionQPParameters { get; set; }
+        //public DbSet<InProcessQP> InProcessQPs { get; set; }
+        //public DbSet<InProcessQPParameter> InProcessQPParameters { get; set; }
+        //public DbSet<FinalInspectionQP> FinalInspectionQPs { get; set; }
+        //public DbSet<FinalInspectionQPParameter> FinalInspectionQPParameters { get; set; }
+
+       
+        //// DocumentedInformation Entities
+        // public DbSet<Documentation> Documentations { get; set; }
+
+
+        //Core System Entities
+
+        public virtual DbSet<OrganizationUnitExtended> OrganizationUnit { get; set; }
+
+
+
+
+
+        // Task Entities
+
+
+        public virtual DbSet<BinaryObject> BinaryObjects { get; set; }
+
+        public virtual DbSet<Friendship> Friendships { get; set; }
+
+        public virtual DbSet<ChatMessage> ChatMessages { get; set; }
+
+        public virtual DbSet<SubscribableEdition> SubscribableEditions { get; set; }
+
+        public virtual DbSet<SubscriptionPayment> SubscriptionPayments { get; set; }
+
+        public virtual DbSet<Invoice> Invoices { get; set; }
+
+        public virtual DbSet<PersistedGrantEntity> PersistedGrants { get; set; }
+
+        public virtual DbSet<SubscriptionPaymentExtensionData> SubscriptionPaymentExtensionDatas { get; set; }
+
+        public virtual DbSet<UserDelegation> UserDelegations { get; set; }
+
+        public GRCDbContext(DbContextOptions<GRCDbContext> options)
+            : base(options)
+        {
+
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+           
+           
+           
+           
+           
+           
+           
+            modelBuilder.Entity<InternalAuditActivityAuditTeam>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalAuditActivityAuditor>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalAuditActivity>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalAuditPlanAuditTeam>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalAuditPlanAuditor>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalAuditPlan>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalAuditScheduleAuditCriterias>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalAuditScheduleDepartments>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<MeetingAgendas>(m =>
+            {
+                m.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalAuditSchedule>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<LTMeetingType>(l =>
+            {
+                l.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<LTAuditCriteria>(l =>
+            {
+                l.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<LTAuditType>(l =>
+            {
+                l.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<LTDesignation>(l =>
+            {
+                l.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<BinaryObject>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
+            });
+
+            modelBuilder.Entity<ChatMessage>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId, e.UserId, e.ReadState });
+                b.HasIndex(e => new { e.TenantId, e.TargetUserId, e.ReadState });
+                b.HasIndex(e => new { e.TargetTenantId, e.TargetUserId, e.ReadState });
+                b.HasIndex(e => new { e.TargetTenantId, e.UserId, e.ReadState });
+            });
+
+            modelBuilder.Entity<Friendship>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId, e.UserId });
+                b.HasIndex(e => new { e.TenantId, e.FriendUserId });
+                b.HasIndex(e => new { e.FriendTenantId, e.UserId });
+                b.HasIndex(e => new { e.FriendTenantId, e.FriendUserId });
+            });
+
+            modelBuilder.Entity<Tenant>(b =>
+            {
+                b.HasIndex(e => new { e.SubscriptionEndDateUtc });
+                b.HasIndex(e => new { e.CreationTime });
+            });
+
+            modelBuilder.Entity<SubscriptionPayment>(b =>
+            {
+                b.HasIndex(e => new { e.Status, e.CreationTime });
+                b.HasIndex(e => new { PaymentId = e.ExternalPaymentId, e.Gateway });
+            });
+
+            modelBuilder.Entity<SubscriptionPaymentExtensionData>(b =>
+            {
+                b.HasQueryFilter(m => !m.IsDeleted)
+                    .HasIndex(e => new { e.SubscriptionPaymentId, e.Key, e.IsDeleted })
+                    .IsUnique();
+            });
+
+            modelBuilder.Entity<UserDelegation>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId, e.SourceUserId });
+                b.HasIndex(e => new { e.TenantId, e.TargetUserId });
+            });
+
+            modelBuilder.ConfigurePersistedGrantEntity();
+        }
+    }
+}

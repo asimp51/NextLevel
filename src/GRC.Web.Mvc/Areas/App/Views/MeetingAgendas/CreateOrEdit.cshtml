@@ -1,0 +1,99 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.MeetingAgendas
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditMeetingAgendaViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.MeetingAgendas;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/MeetingAgendas/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditMeetingAgenda")) : L("CreateNewMeetingAgenda"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/MeetingAgendas" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("MeetingAgendas")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="MeetingAgendaInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                    <div id="MeetingAgendaInformationsTab">
+                        @if (Model.IsEditMode)
+                        {
+                            <input type="hidden" name="id" value="@Model.MeetingAgenda.Id" />
+                        }
+
+
+                        <div class="form-group">
+                            <label for="ltMeetingTypeId">@L("LTMeetingType")</label>
+                            @Html.DropDownList("ltMeetingTypeId", new SelectList(Model.MeetingAgendaLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.MeetingAgenda.LTMeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control", @required = "required" })
+                        </div>
+
+                        <div id="kt_repeater_1">
+                            <div class="form-group row">
+                                <label class="col-lg-2 col-form-label text-right" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
+                                <div data-repeater-list="" class="col-lg-10">
+                                    <div data-repeater-item="" class="form-group row align-items-center">
+                                        <div class="col-md-8">
+                                            <textarea class="form-control" id="MeetingAgenda_MeetingAgenda" value="@Model.MeetingAgenda.MeetingAgenda" type="text" name="meetingAgenda" maxlength="@GRC.MRM.MeetingAgendaConsts.MaxMeetingAgendaLength" minlength="@GRC.MRM.MeetingAgendaConsts.MinMeetingAgendaLength" ></textarea>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-sm font-weight-bolder btn btn-label-danger">
+                                                <i class="la la-trash-o"></i>Delete
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-lg-2 col-form-label text-right"></label>
+                                <div class="col-lg-4">
+                                    <a href="javascript:;" data-repeater-create="" class="btn btn-bold btn-sm btn-label-brand">
+                                        <i class="la la-plus"></i>Add
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                       
+
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div>
