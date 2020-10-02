@@ -24,13 +24,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="App_Data\**" />
-    <Content Remove="App_Data\**" />
-    <EmbeddedResource Remove="App_Data\**" />
-    <None Remove="App_Data\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Content Remove="wwwroot\swagger\ui\index.html" />
   </ItemGroup>
 
@@ -200,8 +193,35 @@
     <PackageReference Include="AspNetCore.HealthChecks.UI" Version="3.1.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Twitter" Version="3.1.4" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="3.1.4" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.10.8" />
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.4" />
+    <PackageReference Include="Microsoft.Win32.Registry" Version="4.7.0" />
+    <PackageReference Include="System.Drawing.Common" Version="4.7.0" />
+    <PackageReference Include="System.Security.Permissions" Version="4.7.0" />
+    <PackageReference Include="System.Security.Principal.Windows" Version="4.7.0" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="4.7.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="GleamTech.Common">
+      <HintPath>C:\Users\Infovision\Documents\Vuze Downloads\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="GleamTech.DocumentUltimate">
+      <HintPath>C:\Users\Infovision\Documents\Vuze Downloads\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.DocumentUltimate.dll</HintPath>
+    </Reference>
+    <Reference Include="GleamTech.FileUltimate">
+      <HintPath>C:\Users\Infovision\Documents\Vuze Downloads\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.FileUltimate.dll</HintPath>
+    </Reference>
+    <Reference Include="GleamTech.ImageUltimate">
+      <HintPath>C:\Users\Infovision\Documents\Vuze Downloads\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.ImageUltimate.dll</HintPath>
+    </Reference>
+    <Reference Include="GleamTech.VideoUltimate">
+      <HintPath>C:\Users\Infovision\Documents\Vuze Downloads\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.VideoUltimate.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">

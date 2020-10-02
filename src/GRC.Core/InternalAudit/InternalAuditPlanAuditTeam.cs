@@ -7,9 +7,8 @@ using Abp.Domain.Entities;
 namespace GRC.InternalAudit
 {
 	[Table("InternalAuditPlanAuditTeams")]
-    public class InternalAuditPlanAuditTeam : Entity , IMayHaveTenant
+    public class InternalAuditPlanAuditTeam : Entity 
     {
-			public int? TenantId { get; set; }
 			
 
 		public virtual int InternalAuditPlanId { get; set; }

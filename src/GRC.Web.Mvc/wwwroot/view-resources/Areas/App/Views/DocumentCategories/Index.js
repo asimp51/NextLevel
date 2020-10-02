@@ -1,0 +1,155 @@
+﻿(function () {
+    $(function () {
+
+        var _$documentCategoriesTable = $('#DocumentCategoriesTable');
+        var _documentCategoriesService = abp.services.app.documentCategories;
+		
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.DocumentCategories.Create'),
+            edit: abp.auth.hasPermission('Pages.DocumentCategories.Edit'),
+            'delete': abp.auth.hasPermission('Pages.DocumentCategories.Delete')
+        };
+
+               
+
+		 var _viewDocumentCategoryModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/DocumentCategories/ViewdocumentCategoryModal',
+            modalClass: 'ViewDocumentCategoryModal'
+        });
+
+		
+		
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+        }
+
+        var dataTable = _$documentCategoriesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _documentCategoriesService.getAll,
+                inputFilter: function () {
+                    return {
+					filter: $('#DocumentCategoriesTableFilter').val(),
+					documentCategoryNameFilter: $('#DocumentCategoryNameFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+						{
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    window.location="/App/DocumentCategories/ViewDocumentCategory/" + data.record.documentCategory.id;
+                                }
+                        },
+						{
+                            text: app.localize('Edit'),
+                            visible: function () {
+                                return _permissions.edit;
+                            },
+                            action: function (data) {
+                            window.location="/App/DocumentCategories/CreateOrEdit/" + data.record.documentCategory.id;                                
+                            }
+                        }, 
+						{
+                            text: app.localize('Delete'),
+                            visible: function () {
+                                return _permissions.delete;
+                            },
+                            action: function (data) {
+                                deleteDocumentCategory(data.record.documentCategory);
+                            }
+                        }]
+                    }
+                },
+					{
+						targets: 1,
+						 data: "documentCategory.documentCategoryName",
+						 name: "documentCategoryName"   
+					}
+            ]
+        });
+
+        function getDocumentCategories() {
+            dataTable.ajax.reload();
+        }
+
+        function deleteDocumentCategory(documentCategory) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _documentCategoriesService.delete({
+                            id: documentCategory.id
+                        }).done(function () {
+                            getDocumentCategories(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+		$('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+                
+
+		$('#ExportToExcelButton').click(function () {
+            _documentCategoriesService
+                .getDocumentCategoriesToExcel({
+				filter : $('#DocumentCategoriesTableFilter').val(),
+					documentCategoryNameFilter: $('#DocumentCategoryNameFilterId').val()
+				})
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditDocumentCategoryModalSaved', function () {
+            getDocumentCategories();
+        });
+
+		$('#GetDocumentCategoriesButton').click(function (e) {
+            e.preventDefault();
+            getDocumentCategories();
+        });
+
+		$(document).keypress(function(e) {
+		  if(e.which === 13) {
+			getDocumentCategories();
+		  }
+		});
+    });
+})();

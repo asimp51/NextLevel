@@ -7,7 +7,6 @@ using Abp.Linq.Extensions;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Domain.Repositories;
-using GRC.InternalAudit.Exporting;
 using GRC.InternalAudit.Dtos;
 using GRC.Dto;
 using Abp.Application.Services.Dto;
@@ -22,14 +21,15 @@ namespace GRC.InternalAudit
     public class InternalAuditPlansAppService : GRCAppServiceBase, IInternalAuditPlansAppService
     {
 		 private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
-		 private readonly IInternalAuditPlansExcelExporter _internalAuditPlansExcelExporter;
-		 
+		private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
+		private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
 
-		  public InternalAuditPlansAppService(IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansExcelExporter internalAuditPlansExcelExporter ) 
+		public InternalAuditPlansAppService(IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository) 
 		  {
 			_internalAuditPlanRepository = internalAuditPlanRepository;
-			_internalAuditPlansExcelExporter = internalAuditPlansExcelExporter;
-			
+			_internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
+			_internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
+
 		  }
 
 		 public async Task<PagedResultDto<GetInternalAuditPlanForViewDto>> GetAll(GetAllInternalAuditPlansInput input)
@@ -86,15 +86,76 @@ namespace GRC.InternalAudit
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditInternalAuditPlanDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditInternalAuditPlanDto input)
          {
-            if(input.Id == null){
-				await Create(input);
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+			
+				var internalAuditPlan = ObjectMapper.Map<InternalAuditPlan>(input);
+				var id = await _internalAuditPlanRepository.InsertOrUpdateAndGetIdAsync(internalAuditPlan);
+			if (input.Id == null)
+			{
+				foreach (var item in input.MemberedAuditor)
+				{
+					var InternalAuditPlanAuditor = new InternalAuditPlanAuditor();
+					InternalAuditPlanAuditor.InternalAuditPlanId = id;
+					InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
+
+					await _internalAuditPlanAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
+				}
+				foreach (var item in input.MemberedAuditTeam)
+				{
+					var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
+					InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
+					InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
+
+					await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
+				}
 			}
-			else{
-				await Update(input);
+            else
+            {
+				
+					var InternalAuditPlanAuditors = (from a in _internalAuditPlanAuditorRepository.GetAll()
+													join i in _internalAuditPlanRepository.GetAll() on a.InternalAuditPlanId equals i.Id
+													where a.InternalAuditPlanId == input.Id
+													select a).ToList();
+				foreach (var item in InternalAuditPlanAuditors)
+				{
+					 _internalAuditPlanAuditorRepository.Delete(item);
+
+				}
+				var InternalAuditPlanAuditTeams = (from a in _internalAuditPlanAuditTeamRepository.GetAll()
+												join i in _internalAuditPlanRepository.GetAll() on a.InternalAuditPlanId equals i.Id
+												where a.InternalAuditPlanId == input.Id
+												   select a).ToList();
+				foreach (var item in InternalAuditPlanAuditTeams)
+				{
+					 _internalAuditPlanAuditTeamRepository.Delete(item);
+				}
+				foreach (var item in input.MemberedAuditor)
+				{
+					var InternalAuditPlanAuditor = new InternalAuditPlanAuditor();
+					InternalAuditPlanAuditor.InternalAuditPlanId = id;
+					InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
+
+					await _internalAuditPlanAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
+				}
+				foreach (var item in input.MemberedAuditTeam)
+				{
+					var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
+					InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
+					InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
+
+					await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
+				}
 			}
-         }
+
+			return id;
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_InternalAuditPlans_Create)]
 		 protected virtual async Task Create(CreateOrEditInternalAuditPlanDto input)
@@ -102,13 +163,10 @@ namespace GRC.InternalAudit
             var internalAuditPlan = ObjectMapper.Map<InternalAuditPlan>(input);
 
 			
-			if (AbpSession.TenantId != null)
-			{
-				internalAuditPlan.TenantId = (int?) AbpSession.TenantId;
-			}
+			
 		
 
-            await _internalAuditPlanRepository.InsertAsync(internalAuditPlan);
+            await _internalAuditPlanRepository.InsertOrUpdateAndGetIdAsync(internalAuditPlan);
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_InternalAuditPlans_Edit)]
@@ -123,36 +181,5 @@ namespace GRC.InternalAudit
          {
             await _internalAuditPlanRepository.DeleteAsync(input.Id);
          } 
-
-		public async Task<FileDto> GetInternalAuditPlansToExcel(GetAllInternalAuditPlansForExcelInput input)
-         {
-			
-			var filteredInternalAuditPlans = _internalAuditPlanRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
-						.WhereIf(input.MinInternalAuditScheduleIdFilter != null, e => e.InternalAuditScheduleId >= input.MinInternalAuditScheduleIdFilter)
-						.WhereIf(input.MaxInternalAuditScheduleIdFilter != null, e => e.InternalAuditScheduleId <= input.MaxInternalAuditScheduleIdFilter)
-						.WhereIf(input.MinStartDateFilter != null, e => e.StartDate >= input.MinStartDateFilter)
-						.WhereIf(input.MaxStartDateFilter != null, e => e.StartDate <= input.MaxStartDateFilter)
-						.WhereIf(input.MinEndDateFilter != null, e => e.EndDate >= input.MinEndDateFilter)
-						.WhereIf(input.MaxEndDateFilter != null, e => e.EndDate <= input.MaxEndDateFilter);
-
-			var query = (from o in filteredInternalAuditPlans
-                         select new GetInternalAuditPlanForViewDto() { 
-							InternalAuditPlan = new InternalAuditPlanDto
-							{
-                                InternalAuditScheduleId = o.InternalAuditScheduleId,
-                                StartDate = o.StartDate,
-                                EndDate = o.EndDate,
-                                Id = o.Id
-							}
-						 });
-
-
-            var internalAuditPlanListDtos = await query.ToListAsync();
-
-            return _internalAuditPlansExcelExporter.ExportToFile(internalAuditPlanListDtos);
-         }
-
-
     }
 }

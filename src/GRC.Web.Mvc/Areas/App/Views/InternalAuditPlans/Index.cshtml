@@ -20,210 +20,336 @@
              }
         </abp-page-subheader>*@
     <div class="@(await GetContainerClass())">
-        <div class="card card-custom gutter-b">
-            <div class="card-body">
-                <div class="example-preview">
+        <div class="kt-portlet__body kt-portlet kt-iconbox kt-iconbox--brand kt-iconbox--animate-slower">
+            <!--begin::Accordion-->
+            <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample6">
+                <div class="card">
+                    <div class="card-header" id="headingOne6">
+                        <div class="card-title" data-toggle="collapse" data-target="#collapseOne6" aria-expanded="true" aria-controls="collapseOne6">
+                            <i class="flaticon-pie-chart-1"></i> Internal Audit
+                        </div>
+                    </div>
+                    <div id="collapseOne6" class="collapse show" aria-labelledby="headingOne6" data-parent="#accordionExample6" style="">
+                        <div class="card-body">
+                            @foreach (var item in Model)
+                            {
+                                @if (item.InternalAuditSchedule.AuditType == "Internal Audit")
+                                {
+                                    
+                            <div class="kt-widget5">
+                                <div class="kt-widget5__item">
+                                    <div class="kt-widget5__content">
+                                        @*<div class="kt-widget5__pic">
+                                            <img class="kt-widget7__img" src="../../../../themes/metronic/theme/default/demo1/dist/assets/media/products/product27.jpg" alt="">
+                                        </div>*@
+                                        <div class="kt-widget5__section">
+                                            <a class="btn btn-outline-primary btn-shadow mr-2" href="/App/InternalAuditPlans/CreateOrEdit/?Id=@item.InternalAuditPlan&InternalAuditScheduleId=@item.InternalAuditSchedule.Id">@(item.InternalAuditPlan=="" ?  ("Create Audit Plan") : ("Edit Audit Plan"))</a>
 
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <!--begin::Card-->
-                            <div class="card card-custom card-stretch">
-                                <div class="card-header">
-                                    <div class="card-title">
-                                        @*<span class="card-icon">
-                                                <i class="flaticon2-chat-1 text-primary"></i>
-                                            </span>*@
-                                        <h3 class="card-label"><small>Internal Audit</small></h3>
+                                            <p class="kt-widget5__desc">
+                                                @item.OrganizationUnit (@item.InternalAuditSchedule.Date.ToString("MMMM dd yyyy"))
+                                            </p>
+                                            @*<div class="kt-widget5__info">
+                                                <span> <button type="button" class="btn btn-primary"><i class="fa fa-dollar-sign"></i> Get Report</button> </span>
+                                                <span class="kt-font-info">Keenthemes</span>
+                                                <span>Released:</span>
+                                                <span class="kt-font-info">23.08.17</span>
+                                            </div>*@
+                                        </div>
+                                    </div>
+                                    <div class="kt-widget5__content">
+                                        <div class="kt-widget5__stats">
+                                            <span class="kt-widget5__number"><button type="button" class="btn btn-primary"><i class="fa fa-dollar-sign"></i> Get Report</button></span>
+                                            @*<span class="kt-widget5__sales">sales</span>*@
+                                        </div>
+                                        <div class="kt-widget5__stats">
+                                            @*<span class="kt-widget5__number">Status</span>*@
+                                            @*<span class="kt-widget5__votes">Not Completed</span>*@
+                                            <span class="kt-badge kt-badge--inline kt-badge--success">@(item.InternalAuditPlan=="" ?  ("New") : ("Completed"))</span>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="card-body">
-                                    @foreach (var item in Model)
-                                    {
-                                        @if (item.InternalAuditSchedule.AuditType == "Internal Audit")
-                                        {
-                                            <label class="radio">
-                                                <input type="radio" checked="checked" disabled name="radios">
-                                                <span></span><a href="/App/InternalAuditPlans/CreateOrEdit/?Id=&InternalAuditScheduleId=@item.InternalAuditSchedule.Id">@item.OrganizationUnit</a>
-                                            </label> <br />
-                                        }
-                                    }
-                                </div>
-                            </div>
-                            <!--end::Card-->
-                        </div>
-                        <div class="col-lg-4">
-                            <!--begin::Card-->
-                            <div class="card card-custom card-stretch">
-                                <div class="card-header">
-                                    <div class="card-title">
-                                        <h3 class="card-label"><small>Operational Audit</small></h3>
-                                    </div>
-                                </div>
-                                <div class="card-body">
-                                    ...
-                                </div>
-                            </div>
-                            <!--end::Card-->
-                        </div>
-                        <div class="col-lg-4">
-                            <!--begin::Card-->
-                            <div class="card card-custom card-stretch">
-                                <div class="card-header">
-                                    <div class="card-title">
-                                        <h3 class="card-label"><small>Financial Audit</small></h3>
-                                    </div>
-                                </div>
-                                <div class="card-body">
-                                    ...
-                                </div>
-                            </div>
-                            <!--end::Card-->
-                        </div>
-                    </div>
-                    <div class="example example-compact mt-2 mb-10">
-                    </div>
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <!--begin::Card-->
-                            <div class="card card-custom card-stretch">
-                                <div class="card-header">
-                                    <div class="card-title">
-                                        @*<span class="card-icon">
-                                                <i class="flaticon2-chat-1 text-primary"></i>
-                                            </span>*@
-                                        <h3 class="card-label"><small>External Audit</small></h3>
-                                    </div>
-                                </div>
-                                <div class="card-body">
-                                    ...
-                                </div>
-                            </div>
-                            <!--end::Card-->
-                        </div>
-                        <div class="col-lg-4">
-                            <!--begin::Card-->
-                            <div class="card card-custom card-stretch">
-                                <div class="card-header">
-                                    <div class="card-title">
-                                        <h3 class="card-label"><small>Customer Audit</small></h3>
-                                    </div>
-                                </div>
-                                <div class="card-body">
-                                    ...
-                                </div>
-                            </div>
-                            <!--end::Card-->
-                        </div>
-                        <div class="col-lg-4">
-                            <!--begin::Card-->
-                            <div class="card card-custom card-stretch">
-                                <div class="card-header">
-                                    <div class="card-title">
-                                        <h3 class="card-label"><small>Supplier Audit</small></h3>
-                                    </div>
-                                </div>
-                                <div class="card-body">
-                                    ...
-                                </div>
-                            </div>
-                            <!--end::Card-->
-                        </div>
-                    </div>
 
+
+
+                            </div>
+                                }
+                                            }
+                        </div>
+                    </div>
                 </div>
-                @*<div class="form">
-                        <div class="row align-items-center mb-4">
-                            <div class="col-xl-12">
-                                <div class="form-group align-items-center">
-                                    <div class="input-group">
-                                        <input type="text" id="InternalAuditPlansTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
-                                        <span class="input-group-btn">
-                                            <button id="GetInternalAuditPlansButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
+                <div class="card">
+                    <div class="card-header" id="headingTwo6">
+                        <div class="card-title collapsed" data-toggle="collapse" data-target="#collapseTwo6" aria-expanded="false" aria-controls="collapseTwo6">
+                            <i class="flaticon2-notification"></i> Operational Audit
                         </div>
                     </div>
-                        <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
-                            <div class="col-md-12">
-                                <div class="kt-separator kt-separator--border-dashed"></div>
-                            </div>
+                    <div id="collapseTwo6" class="collapse" aria-labelledby="headingTwo6" data-parent="#accordionExample6" style="">
+                        <div class="card-body">
+                            Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header" id="headingThree6">
+                        <div class="card-title collapsed" data-toggle="collapse" data-target="#collapseThree6" aria-expanded="false" aria-controls="collapseThree6">
+                            <i class="flaticon2-chart"></i> Financial Audit
+                        </div>
+                    </div>
+                    <div id="collapseThree6" class="collapse" aria-labelledby="headingThree6" data-parent="#accordionExample6">
+                        <div class="card-body">
+                            Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header" id="headingFour6">
+                        <div class="card-title" data-toggle="collapse" data-target="#collapseFour6" aria-expanded="true" aria-controls="collapseFour6">
+                            <i class="flaticon-pie-chart-1"></i> External Audit
+                        </div>
+                    </div>
+                    <div id="collapseFour6" class="collapse" aria-labelledby="headingFour6" data-parent="#accordionExample6" style="">
+                        <div class="card-body">
+                            Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header" id="headingFive6">
+                        <div class="card-title collapsed" data-toggle="collapse" data-target="#collapseFive6" aria-expanded="false" aria-controls="collapseFive6">
+                            <i class="flaticon2-notification"></i> Customer Audit
+                        </div>
+                    </div>
+                    <div id="collapseFive6" class="collapse" aria-labelledby="headingFive6" data-parent="#accordionExample6" style="">
+                        <div class="card-body">
+                            Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header" id="headingSix6">
+                        <div class="card-title collapsed" data-toggle="collapse" data-target="#collapseSix6" aria-expanded="false" aria-controls="collapseSix6">
+                            <i class="flaticon2-chart"></i> Supplier Audit
+                        </div>
+                    </div>
+                    <div id="collapseSix6" class="collapse" aria-labelledby="headingSix6" data-parent="#accordionExample6">
+                        <div class="card-body">
+                            Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--end::Accordion-->
+        </div>
+        <!--<div class="card card-custom gutter-b">
+        <div class="card-body">
+            <div class="example-preview">
 
-                                    <div class="col-md-3">
-                                         <div class="form-group">
-                                            <label  for="MinInternalAuditScheduleIdFilterId">@L("MinMax") @L("InternalAuditScheduleId")</label>
-                                            <div class="input-group">
-                                                <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minInternalAuditScheduleIdFilter" id="MinInternalAuditScheduleIdFilterId"/>
-                                                <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxInternalAuditScheduleIdFilter"  id="MaxInternalAuditScheduleIdFilterId"/>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="form-group">
-                                            <label for="DescriptionFilterId">@L("Description")</label>
-                                            <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                            <div class="form-group">
-                                                <label for="MinEndTimeFilterId">@L("EndTimeRange")</label>
-                                                <div class="input-group">
-                                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinEndTimeFilterId">
-                                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
-                                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxEndTimeFilterId">
-                                                </div>
-                                            </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                            <div class="form-group">
-                                                <label for="MinStartDateFilterId">@L("StartDateRange")</label>
-                                                <div class="input-group">
-                                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinStartDateFilterId">
-                                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
-                                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxStartDateFilterId">
-                                                </div>
-                                            </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                            <div class="form-group">
-                                                <label for="MinStartTimeFilterId">@L("StartTimeRange")</label>
-                                                <div class="input-group">
-                                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinStartTimeFilterId">
-                                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
-                                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxStartTimeFilterId">
-                                                </div>
-                                            </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="form-group">
-                                            <label for="InternalAuditScheduleOrganizationNameFilterId">(@L("InternalAuditSchedule")) @L("OrganizationName")</label>
-                                            <input type="text" class="form-control" name="internalAuditScheduleOrganizationNameFilter" id="InternalAuditScheduleOrganizationNameFilterId">
-                                        </div>
-                                    </div>
-                        </div>
-                        <div class="row mb-4">
-                            <div class="col-xl-12">
-                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
-                            </div>
-                        </div>
-                    <div class="row align-items-center">
-                        <table id="InternalAuditPlansTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
-                            <thead>
-                                <tr>
-                                    <th>@L("Actions")</th>
-                                        <th>@L("InternalAuditScheduleId")</th>
-                                        <th>@L("Description")</th>
-                                        <th>@L("EndTime")</th>
-                                        <th>@L("StartDate")</th>
-                                        <th>@L("StartTime")</th>
-                                        <th>@L("InternalAuditScheduleOrganizationName")</th>
-                                </tr>
-                            </thead>
-                        </table>
-                    </div>*@
+                <div class="row">
+                    <div class="col-lg-12">
+                        <!--begin::Card-->
+        <!--<div class="card card-custom card-stretch">
+        <div class="card-header">
+            <div class="card-title">
+                <span class="card-icon">
+                        <i class="flaticon2-chat-1 text-primary"></i>
+                    </span>
+                <h3 class="card-label"><small>Internal Audit</small></h3>
             </div>
         </div>
+        <div class="card-body">
+            @foreach (var item in Model)
+                                        {
+                                            @if (item.InternalAuditSchedule.AuditType == "Internal Audit")
+                {
+                    <label class="radio">
+                        <input type="radio" @item.InternalAuditPlan ?  (checked="" : checked="checked")  disabled name="radios">
+                        <span></span><a href="/App/InternalAuditPlans/CreateOrEdit/?Id=@item.InternalAuditPlan&InternalAuditScheduleId=@item.InternalAuditSchedule.Id">@item.OrganizationUnit</a>
+                    </label> <br />
+                }
+                                }
+        </div>
+    </div>-->
+        <!--end::Card-->
+        <!--</div>
+
     </div>
-</div>
+    <div class="row">
+        <div class="col-lg-12">-->
+        <!--begin::Card-->
+        <!--<div class="card card-custom card-stretch">
+        <div class="card-header">
+            <div class="card-title">
+                <h3 class="card-label"><small>Operational Audit</small></h3>
+            </div>
+        </div>
+        <div class="card-body">
+            ...
+        </div>
+    </div>-->
+        <!--end::Card-->
+        <!--</div>
+
+    </div>
+    <div class="row">
+        <div class="col-lg-12">-->
+        <!--begin::Card-->
+        <!--<div class="card card-custom card-stretch">
+        <div class="card-header">
+            <div class="card-title">
+                <h3 class="card-label"><small>Financial Audit</small></h3>
+            </div>
+        </div>
+        <div class="card-body">
+            ...
+        </div>
+    </div>-->
+        <!--end::Card-->
+        <!--</div>
+
+    </div>
+    <div class="example example-compact mt-2 mb-10">
+    </div>
+    <div class="row">
+        <div class="col-lg-4">-->
+        <!--begin::Card-->
+        <!--<div class="card card-custom card-stretch">
+        <div class="card-header">
+            <div class="card-title">-->
+        @*<span class="card-icon">
+            <i class="flaticon2-chat-1 text-primary"></i>
+        </span>*@
+        <!--<h3 class="card-label"><small>External Audit</small></h3>
+            </div>
+        </div>
+        <div class="card-body">
+            ...
+        </div>
+    </div>-->
+        <!--end::Card-->
+        <!--</div>
+    <div class="col-lg-4">-->
+        <!--begin::Card-->
+        <!--<div class="card card-custom card-stretch">
+        <div class="card-header">
+            <div class="card-title">
+                <h3 class="card-label"><small>Customer Audit</small></h3>
+            </div>
+        </div>
+        <div class="card-body">
+            ...
+        </div>
+    </div>-->
+        <!--end::Card-->
+        <!--</div>
+    <div class="col-lg-4">-->
+        <!--begin::Card-->
+        <!--<div class="card card-custom card-stretch">
+        <div class="card-header">
+            <div class="card-title">
+                <h3 class="card-label"><small>Supplier Audit</small></h3>
+            </div>
+        </div>
+        <div class="card-body">
+            ...
+        </div>
+    </div>-->
+        <!--end::Card-->
+        <!--</div>
+        </div>
+
+    </div>-->
+        @*<div class="form">
+            <div class="row align-items-center mb-4">
+                <div class="col-xl-12">
+                    <div class="form-group align-items-center">
+                        <div class="input-group">
+                            <input type="text" id="InternalAuditPlansTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                            <span class="input-group-btn">
+                                <button id="GetInternalAuditPlansButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+            <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                <div class="col-md-12">
+                    <div class="kt-separator kt-separator--border-dashed"></div>
+                </div>
+
+                        <div class="col-md-3">
+                             <div class="form-group">
+                                <label  for="MinInternalAuditScheduleIdFilterId">@L("MinMax") @L("InternalAuditScheduleId")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minInternalAuditScheduleIdFilter" id="MinInternalAuditScheduleIdFilterId"/>
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxInternalAuditScheduleIdFilter"  id="MaxInternalAuditScheduleIdFilterId"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="DescriptionFilterId">@L("Description")</label>
+                                <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="MinEndTimeFilterId">@L("EndTimeRange")</label>
+                                    <div class="input-group">
+                                        <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinEndTimeFilterId">
+                                        <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                        <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxEndTimeFilterId">
+                                    </div>
+                                </div>
+                        </div>
+                        <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="MinStartDateFilterId">@L("StartDateRange")</label>
+                                    <div class="input-group">
+                                        <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinStartDateFilterId">
+                                        <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                        <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxStartDateFilterId">
+                                    </div>
+                                </div>
+                        </div>
+                        <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="MinStartTimeFilterId">@L("StartTimeRange")</label>
+                                    <div class="input-group">
+                                        <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinStartTimeFilterId">
+                                        <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                        <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxStartTimeFilterId">
+                                    </div>
+                                </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="InternalAuditScheduleOrganizationNameFilterId">(@L("InternalAuditSchedule")) @L("OrganizationName")</label>
+                                <input type="text" class="form-control" name="internalAuditScheduleOrganizationNameFilter" id="InternalAuditScheduleOrganizationNameFilterId">
+                            </div>
+                        </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col-xl-12">
+                    <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                    <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                </div>
+            </div>
+        <div class="row align-items-center">
+            <table id="InternalAuditPlansTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                <thead>
+                    <tr>
+                        <th>@L("Actions")</th>
+                            <th>@L("InternalAuditScheduleId")</th>
+                            <th>@L("Description")</th>
+                            <th>@L("EndTime")</th>
+                            <th>@L("StartDate")</th>
+                            <th>@L("StartTime")</th>
+                            <th>@L("InternalAuditScheduleOrganizationName")</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>*@
+    </div>
+        </div>
+ 

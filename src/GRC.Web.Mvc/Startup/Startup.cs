@@ -43,6 +43,7 @@ using GRC.Web.HealthCheck;
 using Owl.reCAPTCHA;
 using HealthChecksUISettings = HealthChecks.UI.Configuration.Settings;
 using Microsoft.AspNetCore.Server.Kestrel.Https;
+using GleamTech.AspNet.Core;
 
 namespace GRC.Web.Startup
 {
@@ -154,6 +155,7 @@ namespace GRC.Web.Startup
             {
                 options.ViewLocationExpanders.Add(new RazorViewLocationExpander());
             });
+            services.AddGleamTech();
 
             //Configure Abp and Dependency Injection
             return services.AddAbp<GRCWebMvcModule>(options =>
@@ -186,8 +188,9 @@ namespace GRC.Web.Startup
                 app.UseStatusCodePagesWithRedirects("~/Error?statusCode={0}");
                 app.UseExceptionHandler("/Error");
             }
+            app.UseGleamTech();
 
-          //  app.UseHttpsRedirection();
+            //  app.UseHttpsRedirection();
 
             app.UseStaticFiles();
             app.UseRouting();

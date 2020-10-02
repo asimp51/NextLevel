@@ -2,6 +2,7 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace GRC.InternalAudit.Dtos
 {
@@ -15,8 +16,11 @@ namespace GRC.InternalAudit.Dtos
 		
 		
 		public DateTime EndDate { get; set; }
-		
-		
 
-    }
+		public List<long> MemberedAuditor { get; set; }
+
+		public List<long> MemberedAuditTeam { get; set; }
+
+
+	}
 }

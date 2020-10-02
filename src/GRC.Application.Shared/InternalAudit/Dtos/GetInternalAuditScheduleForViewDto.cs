@@ -7,5 +7,7 @@
         public string AuditCriteria { get; set; }
 
         public string OrganizationUnit { get; set; }
+        public string InternalAuditPlan { get; set; }
+
     }
 }

@@ -99,10 +99,6 @@ namespace GRC.InternalAudit
             var internalAuditActivityAuditTeam = ObjectMapper.Map<InternalAuditActivityAuditTeam>(input);
 
 			
-			if (AbpSession.TenantId != null)
-			{
-				internalAuditActivityAuditTeam.TenantId = (int?) AbpSession.TenantId;
-			}
 		
 
             await _internalAuditActivityAuditTeamRepository.InsertAsync(internalAuditActivityAuditTeam);

@@ -16,11 +16,9 @@ namespace GRC.InternalAudit
 
 		Task<GetInternalAuditPlanForEditOutput> GetInternalAuditPlanForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditInternalAuditPlanDto input);
+		Task<object> CreateOrEdit(CreateOrEditInternalAuditPlanDto input);
 
 		Task Delete(EntityDto input);
-
-		Task<FileDto> GetInternalAuditPlansToExcel(GetAllInternalAuditPlansForExcelInput input);
 
 		
     }

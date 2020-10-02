@@ -1,4 +1,6 @@
-﻿using GRC.InternalAudit.Dtos;
+﻿using GRC.DocumentControl.Dtos;
+using GRC.DocumentControl;
+using GRC.InternalAudit.Dtos;
 using GRC.InternalAudit;
 using GRC.MRM.Dtos;
 using GRC.MRM;
@@ -53,6 +55,16 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditDocumentManagementDto, DocumentManagement>().ReverseMap();
+            configuration.CreateMap<DocumentManagementDto, DocumentManagement>().ReverseMap();
+            configuration.CreateMap<CreateOrEditDisposalMethodDto, DisposalMethod>().ReverseMap();
+            configuration.CreateMap<DisposalMethodDto, DisposalMethod>().ReverseMap();
+            configuration.CreateMap<CreateOrEditMediaTypeDto, MediaType>().ReverseMap();
+            configuration.CreateMap<MediaTypeDto, MediaType>().ReverseMap();
+            configuration.CreateMap<CreateOrEditDocumentCategoryDto, DocumentCategory>().ReverseMap();
+            configuration.CreateMap<DocumentCategoryDto, DocumentCategory>().ReverseMap();
+            configuration.CreateMap<CreateOrEditDocumentTypeDto, DocumentType>().ReverseMap();
+            configuration.CreateMap<DocumentTypeDto, DocumentType>().ReverseMap();
             configuration.CreateMap<CreateOrEditInternalAuditActivityAuditTeamDto, InternalAuditActivityAuditTeam>().ReverseMap();
             configuration.CreateMap<InternalAuditActivityAuditTeamDto, InternalAuditActivityAuditTeam>().ReverseMap();
             configuration.CreateMap<CreateOrEditInternalAuditActivityAuditorDto, InternalAuditActivityAuditor>().ReverseMap();

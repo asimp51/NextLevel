@@ -1,0 +1,188 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.DocumentManagements
+@using GRC.Web.Areas.App.Startup
+@model DocumentManagementsViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.DocumentManagements;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/DocumentManagements/Index.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("DocumentManagements")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("DocumentManagementsHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+            @if (IsGranted(AppPermissions.Pages_DocumentManagements_Create))
+                            {
+                                <a href="\App\DocumentManagements\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewDocumentManagement")</a>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">
+                        <div class="form-group align-items-center">
+                            <div class="input-group">
+                                <input type="text" id="DocumentManagementsTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                <span class="input-group-btn">
+                                    <button id="GetDocumentManagementsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinDocumentTypeIdFilterId">@L("MinMax") @L("DocumentTypeId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minDocumentTypeIdFilter" id="MinDocumentTypeIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxDocumentTypeIdFilter"  id="MaxDocumentTypeIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="DocumentNameFilterId">@L("DocumentName")</label>
+									<input type="text" class="form-control" name="documentNameFilter" id="DocumentNameFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinDocumentCategoryIdFilterId">@L("MinMax") @L("DocumentCategoryId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minDocumentCategoryIdFilter" id="MinDocumentCategoryIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxDocumentCategoryIdFilter"  id="MaxDocumentCategoryIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinDepartmentIdFilterId">@L("MinMax") @L("DepartmentId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minDepartmentIdFilter" id="MinDepartmentIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxDepartmentIdFilter"  id="MaxDepartmentIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinAuthorFilterId">@L("MinMax") @L("Author")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minAuthorFilter" id="MinAuthorFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxAuthorFilter"  id="MaxAuthorFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinReviewerFilterId">@L("MinMax") @L("Reviewer")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minReviewerFilter" id="MinReviewerFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxReviewerFilter"  id="MaxReviewerFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinApproverFilterId">@L("MinMax") @L("Approver")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minApproverFilter" id="MinApproverFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxApproverFilter"  id="MaxApproverFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="DocumentFreeStyleFilterId">@L("DocumentFreeStyle")</label>
+									<input type="text" class="form-control" name="documentFreeStyleFilter" id="DocumentFreeStyleFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="FilePathFilterId">@L("FilePath")</label>
+									<input type="text" class="form-control" name="filePathFilter" id="FilePathFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="RecordLocationFilterId">@L("RecordLocation")</label>
+									<input type="text" class="form-control" name="recordLocationFilter" id="RecordLocationFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinRetentionFilterId">@L("RetentionRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinRetentionFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxRetentionFilterId">
+										</div>
+									</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinMediaTypeIdFilterId">@L("MinMax") @L("MediaTypeId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minMediaTypeIdFilter" id="MinMediaTypeIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxMediaTypeIdFilter"  id="MaxMediaTypeIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="DocumentManagementsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th>@L("Actions")</th>
+								<th>@L("DocumentTypeId")</th>
+								<th>@L("DocumentName")</th>
+								<th>@L("DocumentCategoryId")</th>
+								<th>@L("DepartmentId")</th>
+								<th>@L("Author")</th>
+								<th>@L("Reviewer")</th>
+								<th>@L("Approver")</th>
+								<th>@L("DocumentFreeStyle")</th>
+								<th>@L("FilePath")</th>
+								<th>@L("RecordLocation")</th>
+								<th>@L("Retention")</th>
+								<th>@L("MediaTypeId")</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>

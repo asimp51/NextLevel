@@ -43,8 +43,8 @@ namespace GRC.InternalAudit.Exporting
 
                     AddObjects(
                         sheet, 2, internalAuditActivities,
-                        _ => _timeZoneConverter.Convert(_.InternalAuditActivity.StartTime, _abpSession.TenantId, _abpSession.GetUserId()),
-                        _ => _timeZoneConverter.Convert(_.InternalAuditActivity.EndTime, _abpSession.TenantId, _abpSession.GetUserId()),
+                    //    _ => _timeZoneConverter.Convert(_.InternalAuditActivity.StartTime, _abpSession.TenantId, _abpSession.GetUserId()),
+                      //  _ => _timeZoneConverter.Convert(_.InternalAuditActivity.EndTime, _abpSession.TenantId, _abpSession.GetUserId()),
                         _ => _.InternalAuditActivity.Description,
                         _ => _.InternalAuditActivity.InternalAuditPlanId
                         );

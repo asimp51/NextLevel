@@ -2,18 +2,24 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace GRC.InternalAudit.Dtos
 {
     public class CreateOrEditInternalAuditActivityDto : EntityDto<int?>
     {
 
-		public DateTime StartTime { get; set; }
+		public TimeSpan StartTime { get; set; }
 		
 		
-		public DateTime EndTime { get; set; }
-		
-		
+		public TimeSpan EndTime { get; set; }
+
+		public string StartT { get; set; }
+
+
+		public string EndT { get; set; }
+
+
 		[StringLength(InternalAuditActivityConsts.MaxDescriptionLength, MinimumLength = InternalAuditActivityConsts.MinDescriptionLength)]
 		public string Description { get; set; }
 		
@@ -21,6 +27,11 @@ namespace GRC.InternalAudit.Dtos
 		public int InternalAuditPlanId { get; set; }
 		
 		
+		public DateTime DayDate { get; set; }
+		public List<long> MemberedActivityAuditor { get; set; }
 
-    }
+		public List<long> MemberedActivityAuditTeam { get; set; }
+
+
+	}
 }

@@ -3765,7 +3765,7 @@ input[type="button"].btn-block {
   flex-direction: column;
   min-width: 0;
   word-wrap: break-word;
-  background-color: #fff;
+  /* background-color: #fff; */
   background-clip: border-box;
   border: 1px solid #ebedf2;
   border-radius: 0.25rem;
@@ -8106,15 +8106,18 @@ a.text-dark:hover, a.text-dark:focus {
       justify-content: flex-start;
       -webkit-box-align: center;
       -ms-flex-align: center;
-      align-items: center; }
+      align-items: center;
+      }
       .accordion .card .card-header .card-title > i {
         margin-right: 1rem;
         font-size: 1.4rem;
-        color: #5d78ff; }
+        /* color: #5d78ff; */
+        }
       .accordion .card .card-header .card-title.collapsed {
         color: #595d6e; }
         .accordion .card .card-header .card-title.collapsed > i {
-          color: #74788d; }
+          /* color: #74788d; */
+          }
       .accordion .card .card-header .card-title:after {
         right: 1rem; }
   .accordion .card .card-body {
@@ -8234,8 +8237,9 @@ a.text-dark:hover, a.text-dark:focus {
     .accordion.accordion-solid .card .card-header .card-title {
       font-size: 1.1rem;
       padding: 1.25rem;
-      background-color: #f7f8fa;
-      border-radius: 4px; }
+      background-color: #9B784E;
+      border-radius: 4px;
+      }
       .accordion.accordion-solid .card .card-header .card-title.collapsed {
         border-bottom-left-radius: 0;
         border-bottom-right-radius: 0; }
@@ -8266,8 +8270,9 @@ a.text-dark:hover, a.text-dark:focus {
       content: ""; }
 
 .accordion.accordion-toggle-plus .card .card-header .card-title {
-  color: #5d78ff;
-  position: relative; }
+  color: #FFF;
+  position: relative;
+  }
   .accordion.accordion-toggle-plus .card .card-header .card-title:after {
     position: absolute;
     font-family: "LineAwesome";
@@ -8279,12 +8284,15 @@ a.text-dark:hover, a.text-dark:focus {
     font-smoothing: antialiased;
     content: "";
     font-size: 1.2rem;
-    color: #5d78ff; }
+    /* color: #070707; */
+    }
   .accordion.accordion-toggle-plus .card .card-header .card-title.collapsed {
-    color: #74788d; }
+    /* color: #74788d; */
+    }
     .accordion.accordion-toggle-plus .card .card-header .card-title.collapsed:after {
-      color: #74788d;
-      content: ""; }
+      /* color: #74788d; */
+      content: "";
+      }
 
 .accordion.accordion-svg-icon .card {
   border-top: 0; }

@@ -1,19 +1,19 @@
 {
-  "IsRegenerate": false,
+  "IsRegenerate": true,
   "MenuPosition": "main",
   "RelativeNamespace": "InternalAudit",
   "EntityName": "InternalAuditActivity",
   "EntityNamePlural": "InternalAuditActivities",
   "TableName": "InternalAuditActivities",
   "PrimaryKeyType": "int",
-  "BaseClass": "FullAuditedEntity",
+  "BaseClass": "AuditedEntity",
   "EntityHistory": false,
   "AutoMigration": true,
   "UpdateDatabase": true,
-  "CreateUserInterface": true,
+  "CreateUserInterface": false,
   "CreateViewOnly": true,
-  "CreateExcelExport": true,
-  "IsNonModalCRUDPage": true,
+  "CreateExcelExport": false,
+  "IsNonModalCRUDPage": false,
   "PagePermission": {
     "Host": true,
     "Tenant": true
@@ -22,8 +22,8 @@
     {
       "Name": "StartTime",
       "Type": "DateTime",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -41,8 +41,8 @@
     {
       "Name": "EndTime",
       "Type": "DateTime",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -79,8 +79,8 @@
     {
       "Name": "InternalAuditPlanId",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -92,6 +92,25 @@
       "UserInterface": {
         "AdvancedFilter": true,
         "List": true,
+        "CreateOrUpdate": true
+      }
+    },
+    {
+      "Name": "DayDate",
+      "Type": "DateTime",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0,
+        "MaximumValue": 0
+      },
+      "Required": false,
+      "Nullable": false,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": false,
+        "List": false,
         "CreateOrUpdate": true
       }
     }

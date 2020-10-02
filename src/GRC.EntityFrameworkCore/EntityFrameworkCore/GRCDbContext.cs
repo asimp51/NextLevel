@@ -1,4 +1,5 @@
-﻿using GRC.InternalAudit;
+﻿using GRC.DocumentControl;
+using GRC.InternalAudit;
 using GRC.MRM;
 using GRC.InternalAudit;
 using GRC.LookUps;
@@ -25,6 +26,16 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<DocumentManagement> DocumentManagements { get; set; }
+
+        public virtual DbSet<DisposalMethod> DisposalMethods { get; set; }
+
+        public virtual DbSet<MediaType> MediaTypes { get; set; }
+
+        public virtual DbSet<DocumentCategory> DocumentCategories { get; set; }
+
+        public virtual DbSet<DocumentType> DocumentTypes { get; set; }
+
         public virtual DbSet<InternalAuditActivityAuditTeam> InternalAuditActivityAuditTeams { get; set; }
 
         public virtual DbSet<InternalAuditActivityAuditor> InternalAuditActivityAuditors { get; set; }
@@ -236,37 +247,36 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<InternalAuditActivityAuditTeam>(i =>
+          
+
+           
+           
+           
+           
+           
+            modelBuilder.Entity<InternalAuditActivity>(i =>
             {
                 i.HasIndex(e => new { e.TenantId });
             });
- modelBuilder.Entity<InternalAuditActivityAuditor>(i =>
+ modelBuilder.Entity<DocumentManagement>(d =>
             {
-                i.HasIndex(e => new { e.TenantId });
+                d.HasIndex(e => new { e.TenantId });
             });
- modelBuilder.Entity<InternalAuditActivity>(i =>
+ modelBuilder.Entity<DisposalMethod>(d =>
             {
-                i.HasIndex(e => new { e.TenantId });
+                d.HasIndex(e => new { e.TenantId });
             });
- modelBuilder.Entity<InternalAuditPlanAuditTeam>(i =>
+ modelBuilder.Entity<MediaType>(m =>
             {
-                i.HasIndex(e => new { e.TenantId });
+                m.HasIndex(e => new { e.TenantId });
             });
- modelBuilder.Entity<InternalAuditPlanAuditor>(i =>
+ modelBuilder.Entity<DocumentCategory>(d =>
             {
-                i.HasIndex(e => new { e.TenantId });
+                d.HasIndex(e => new { e.TenantId });
             });
- modelBuilder.Entity<InternalAuditPlan>(i =>
+ modelBuilder.Entity<DocumentType>(d =>
             {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InternalAuditScheduleAuditCriterias>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InternalAuditScheduleDepartments>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
+                d.HasIndex(e => new { e.TenantId });
             });
  modelBuilder.Entity<MeetingAgendas>(m =>
             {

@@ -4,6 +4,11 @@
     {
         public static class Common
         {
+            public const string DocumentManagements = "DocumentControl.DocumentManagements";
+            public const string DisposalMethods = "DocumentControl.DisposalMethods";
+            public const string MediaTypes = "DocumentControl.MediaTypes";
+            public const string DocumentCategories = "DocumentControl.DocumentCategories";
+            public const string DocumentTypes = "DocumentControl.DocumentTypes";
             public const string InternalAuditActivityAuditTeams = "InternalAudit.InternalAuditActivityAuditTeams";
             public const string InternalAuditActivityAuditors = "InternalAudit.InternalAuditActivityAuditors";
             public const string InternalAuditActivities = "InternalAudit.InternalAuditActivities";

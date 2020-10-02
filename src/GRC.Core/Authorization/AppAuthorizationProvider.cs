@@ -30,6 +30,41 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var documentManagements = pages.CreateChildPermission(AppPermissions.Pages_DocumentManagements, L("DocumentManagements"));
+            documentManagements.CreateChildPermission(AppPermissions.Pages_DocumentManagements_Create, L("CreateNewDocumentManagement"));
+            documentManagements.CreateChildPermission(AppPermissions.Pages_DocumentManagements_Edit, L("EditDocumentManagement"));
+            documentManagements.CreateChildPermission(AppPermissions.Pages_DocumentManagements_Delete, L("DeleteDocumentManagement"));
+
+
+
+            var disposalMethods = pages.CreateChildPermission(AppPermissions.Pages_DisposalMethods, L("DisposalMethods"));
+            disposalMethods.CreateChildPermission(AppPermissions.Pages_DisposalMethods_Create, L("CreateNewDisposalMethod"));
+            disposalMethods.CreateChildPermission(AppPermissions.Pages_DisposalMethods_Edit, L("EditDisposalMethod"));
+            disposalMethods.CreateChildPermission(AppPermissions.Pages_DisposalMethods_Delete, L("DeleteDisposalMethod"));
+
+
+
+            var mediaTypes = pages.CreateChildPermission(AppPermissions.Pages_MediaTypes, L("MediaTypes"));
+            mediaTypes.CreateChildPermission(AppPermissions.Pages_MediaTypes_Create, L("CreateNewMediaType"));
+            mediaTypes.CreateChildPermission(AppPermissions.Pages_MediaTypes_Edit, L("EditMediaType"));
+            mediaTypes.CreateChildPermission(AppPermissions.Pages_MediaTypes_Delete, L("DeleteMediaType"));
+
+
+
+            var documentCategories = pages.CreateChildPermission(AppPermissions.Pages_DocumentCategories, L("DocumentCategories"));
+            documentCategories.CreateChildPermission(AppPermissions.Pages_DocumentCategories_Create, L("CreateNewDocumentCategory"));
+            documentCategories.CreateChildPermission(AppPermissions.Pages_DocumentCategories_Edit, L("EditDocumentCategory"));
+            documentCategories.CreateChildPermission(AppPermissions.Pages_DocumentCategories_Delete, L("DeleteDocumentCategory"));
+
+
+
+            var documentTypes = pages.CreateChildPermission(AppPermissions.Pages_DocumentTypes, L("DocumentTypes"));
+            documentTypes.CreateChildPermission(AppPermissions.Pages_DocumentTypes_Create, L("CreateNewDocumentType"));
+            documentTypes.CreateChildPermission(AppPermissions.Pages_DocumentTypes_Edit, L("EditDocumentType"));
+            documentTypes.CreateChildPermission(AppPermissions.Pages_DocumentTypes_Delete, L("DeleteDocumentType"));
+
+
+
             var internalAuditActivityAuditTeams = pages.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityAuditTeams, L("InternalAuditActivityAuditTeams"));
             internalAuditActivityAuditTeams.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityAuditTeams_Create, L("CreateNewInternalAuditActivityAuditTeam"));
             internalAuditActivityAuditTeams.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityAuditTeams_Edit, L("EditInternalAuditActivityAuditTeam"));

@@ -69,9 +69,9 @@
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
                             {
-                                text: app.localize('View'),
+                                text: app.localize('CreateNewInternalAuditPlan'),
                                 action: function (data) {
-                                    window.location = "/App/InternalAuditSchedules/ViewInternalAuditSchedule/" + data.record.internalAuditSchedule.id;
+                                    window.location = "/App/InternalAuditPlans/CreateOrEdit/?Id=&InternalAuditScheduleId=" + data.record.internalAuditSchedule.id ;
                                 }
                             },
                             {

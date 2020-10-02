@@ -99,10 +99,7 @@ namespace GRC.InternalAudit
             var internalAuditScheduleAuditCriterias = ObjectMapper.Map<InternalAuditScheduleAuditCriterias>(input);
 
 			
-			if (AbpSession.TenantId != null)
-			{
-				internalAuditScheduleAuditCriterias.TenantId = (int?) AbpSession.TenantId;
-			}
+		
 		
 
             await _internalAuditScheduleAuditCriteriasRepository.InsertAsync(internalAuditScheduleAuditCriterias);

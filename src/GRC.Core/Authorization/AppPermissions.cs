@@ -6,6 +6,31 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_DocumentManagements = "Pages.DocumentManagements";
+        public const string Pages_DocumentManagements_Create = "Pages.DocumentManagements.Create";
+        public const string Pages_DocumentManagements_Edit = "Pages.DocumentManagements.Edit";
+        public const string Pages_DocumentManagements_Delete = "Pages.DocumentManagements.Delete";
+
+        public const string Pages_DisposalMethods = "Pages.DisposalMethods";
+        public const string Pages_DisposalMethods_Create = "Pages.DisposalMethods.Create";
+        public const string Pages_DisposalMethods_Edit = "Pages.DisposalMethods.Edit";
+        public const string Pages_DisposalMethods_Delete = "Pages.DisposalMethods.Delete";
+
+        public const string Pages_MediaTypes = "Pages.MediaTypes";
+        public const string Pages_MediaTypes_Create = "Pages.MediaTypes.Create";
+        public const string Pages_MediaTypes_Edit = "Pages.MediaTypes.Edit";
+        public const string Pages_MediaTypes_Delete = "Pages.MediaTypes.Delete";
+
+        public const string Pages_DocumentCategories = "Pages.DocumentCategories";
+        public const string Pages_DocumentCategories_Create = "Pages.DocumentCategories.Create";
+        public const string Pages_DocumentCategories_Edit = "Pages.DocumentCategories.Edit";
+        public const string Pages_DocumentCategories_Delete = "Pages.DocumentCategories.Delete";
+
+        public const string Pages_DocumentTypes = "Pages.DocumentTypes";
+        public const string Pages_DocumentTypes_Create = "Pages.DocumentTypes.Create";
+        public const string Pages_DocumentTypes_Edit = "Pages.DocumentTypes.Edit";
+        public const string Pages_DocumentTypes_Delete = "Pages.DocumentTypes.Delete";
+
         public const string Pages_InternalAuditActivityAuditTeams = "Pages.InternalAuditActivityAuditTeams";
         public const string Pages_InternalAuditActivityAuditTeams_Create = "Pages.InternalAuditActivityAuditTeams.Create";
         public const string Pages_InternalAuditActivityAuditTeams_Edit = "Pages.InternalAuditActivityAuditTeams.Edit";

@@ -23,6 +23,46 @@ namespace GRC.Web.Areas.App.Startup
                     )
                 )
 .                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.DocumentManagements,
+                        L("DocumentManagements"),
+                        url: "App/DocumentManagements",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.DisposalMethods,
+                        L("DisposalMethods"),
+                        url: "App/DisposalMethods",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.MediaTypes,
+                        L("MediaTypes"),
+                        url: "App/MediaTypes",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MediaTypes)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.DocumentCategories,
+                        L("DocumentCategories"),
+                        url: "App/DocumentCategories",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentCategories)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.DocumentTypes,
+                        L("DocumentTypes"),
+                        url: "App/DocumentTypes",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentTypes)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
                         AppPageNames.Common.InternalAuditPlans,
                         L("InternalAuditPlans"),
                         url: "App/InternalAuditPlans",
