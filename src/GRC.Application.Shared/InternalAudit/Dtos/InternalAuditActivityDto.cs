@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.InternalAudit.Dtos
@@ -13,6 +14,15 @@ namespace GRC.InternalAudit.Dtos
 		public string Description { get; set; }
 
 		public int InternalAuditPlanId { get; set; }
+
+		public DateTime DayDate { get; set; }
+
+
+	}
+	public class InternalAuditActivityDtoNew 
+	{
+		public List<InternalAuditActivityDto> InternalAuditActivityDto { get; set; }
+
 
 		public DateTime DayDate { get; set; }
 

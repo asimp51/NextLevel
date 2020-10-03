@@ -36,14 +36,14 @@ namespace GRC.InternalAudit
          {
 			
 			var filteredInternalAuditActivities = _internalAuditActivityRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter))
+						//.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter))
 						//.WhereIf(input.MinStartTimeFilter != null, e => e.StartTime >= input.MinStartTimeFilter)
 						//.WhereIf(input.MaxStartTimeFilter != null, e => e.StartTime <= input.MaxStartTimeFilter)
 						//.WhereIf(input.MinEndTimeFilter != null, e => e.EndTime >= input.MinEndTimeFilter)
 						//.WhereIf(input.MaxEndTimeFilter != null, e => e.EndTime <= input.MaxEndTimeFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
-						.WhereIf(input.MinInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId >= input.MinInternalAuditPlanIdFilter)
-						.WhereIf(input.MaxInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId <= input.MaxInternalAuditPlanIdFilter);
+						//.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
+					//	.WhereIf(input.MinInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId >= input.MinInternalAuditPlanIdFilter)
+						.WhereIf(input.InternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId == input.InternalAuditPlanIdFilter);
 
 			var pagedAndFilteredInternalAuditActivities = filteredInternalAuditActivities
                 .OrderBy(input.Sorting ?? "id asc")
@@ -57,7 +57,8 @@ namespace GRC.InternalAudit
                                 EndTime = o.EndTime,
                                 Description = o.Description,
                                 InternalAuditPlanId = o.InternalAuditPlanId,
-                                Id = o.Id
+                                Id = o.Id,
+								DayDate=o.DayDate
 							}
 						};
 
@@ -160,7 +161,7 @@ namespace GRC.InternalAudit
 				{
 					var InternalAuditPlanAuditTeam = new InternalAuditActivityAuditTeam();
 					InternalAuditPlanAuditTeam.InternalAuditActivityId = Id;
-					InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
+					InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt64(item);
 
 					await _internalAuditActivityAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
 				}

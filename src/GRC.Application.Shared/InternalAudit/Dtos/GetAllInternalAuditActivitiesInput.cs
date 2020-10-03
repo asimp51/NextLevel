@@ -17,8 +17,9 @@ namespace GRC.InternalAudit.Dtos
 
 		public int? MaxInternalAuditPlanIdFilter { get; set; }
 		public int? MinInternalAuditPlanIdFilter { get; set; }
+		public int? InternalAuditPlanIdFilter { get; set; }
 
 
 
-    }
+	}
 }

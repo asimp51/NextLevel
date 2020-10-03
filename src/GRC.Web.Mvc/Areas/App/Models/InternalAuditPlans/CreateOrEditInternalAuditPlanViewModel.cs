@@ -14,7 +14,7 @@ namespace GRC.Web.Areas.App.Models.InternalAuditPlans
        public CreateOrEditInternalAuditPlanDto InternalAuditPlan { get; set; }
         public List<OrganizationUnit> AllOrganizationUnits { get; set; }
         public CreateOrEditInternalAuditScheduleDto InternalAuditSchedule { get; set; }
-        public List<InternalAuditActivity> InterAuditPlanActivity { get; set; }
+        public List<InternalAuditActivityDtoNew> InterAuditPlanActivity { get; set; }
 
         public List<long> MemberedOrganizationUnits { get; set; }
 

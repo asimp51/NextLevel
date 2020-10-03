@@ -6,6 +6,11 @@
 @model CreateOrEditInternalAuditActivityViewModel
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("CreateAuditPlanActivityModal")))
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/InternalAuditPlans/_GetAuditPlanActivityModel.js" asp-append-version="true"></script>
+
+}
 
 <div class="modal-body">
     <form name="InternalAuditActivityInformationsForm" role="form" novalidate class="form-validation">
@@ -118,12 +123,8 @@
             </div>
         </div>
     </form>
-
-</div>
-@if (Model.IsEditMode)
-{
     <div>
-        <div class="row align-items-center">
+        <div style="margin-top: 10px;">
             <table id="InternalAuditActivitiesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
                 <thead>
                     <tr>
@@ -139,6 +140,10 @@
         </div>
 
     </div>
-}
+
+</div>
+@*@if (Model.IsEditMode)
+    {*@
+@*}*@
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

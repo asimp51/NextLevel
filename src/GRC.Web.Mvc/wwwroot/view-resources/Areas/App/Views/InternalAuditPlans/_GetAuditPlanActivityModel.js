@@ -3,10 +3,16 @@
     app.modals.CreateOrEditAuditActivityModal = function () {
 
         var _modalManager;
+        var _$internalAuditActivitiesTable = $('#InternalAuditActivitiesTable');
+
         var _internalAuditActivitiesService = abp.services.app.internalAuditActivities;
 
         var _$internalAuditActivityInformationForm =null
-
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.InternalAuditActivities.Create'),
+            edit: abp.auth.hasPermission('Pages.InternalAuditActivities.Edit'),
+            'delete': abp.auth.hasPermission('Pages.InternalAuditActivities.Delete')
+        };
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -119,17 +125,175 @@
 
             $('#saveBtnA').click(function () {
                 save(function () {
+                    getInternalAuditActivities()
                  //   window.location = "/App/InternalAuditActivities";
                 });
             });
 
             $('#saveAndNewBtnA').click(function () {
                 save(function () {
+                    getInternalAuditActivities()
                     if (!$('input[name=id]').val()) {//if it is create page
                         clearForm();
                     }
                 });
             });
+
+
+
+            //var getDateFilter = function (element) {
+            //    if (element.data("DateTimePicker").date() == null) {
+            //        return null;
+            //    }
+            //    return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+            //}
+
+            var dataTable = _$internalAuditActivitiesTable.DataTable({
+                paging: true,
+                serverSide: true,
+                responsive: true,
+                processing: true,
+                order: [[0, "asc"]],
+                listAction: {
+                    ajaxFunction: _internalAuditActivitiesService.getAll,
+                    inputFilter: function () {
+                        return {
+                            InternalAuditPlanIdFilter:$('#InternalAuditPlan_Id').val()
+                    //        filter: $('#InternalAuditActivitiesTableFilter').val(),
+                    //        minStartTimeFilter: getDateFilter($('#MinStartTimeFilterId')),
+                    //        maxStartTimeFilter: getDateFilter($('#MaxStartTimeFilterId')),
+                    //        minEndTimeFilter: getDateFilter($('#MinEndTimeFilterId')),
+                    //        maxEndTimeFilter: getDateFilter($('#MaxEndTimeFilterId')),
+                    //        descriptionFilter: $('#DescriptionFilterId').val(),
+                    //        minInternalAuditPlanIdFilter: $('#MinInternalAuditPlanIdFilterId').val(),
+                    //        maxInternalAuditPlanIdFilter: $('#MaxInternalAuditPlanIdFilterId').val()
+                        };
+                    }
+                },
+                columnDefs: [
+                    {
+                       // width: 120,
+                        targets: 4,
+                        data: null,
+                        orderable: false,
+                        autoWidth: false,
+                        defaultContent: '',
+                        rowAction: {
+                            cssClass: 'btn btn-brand dropdown-toggle',
+                            text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                            items: [
+                                {
+                                    text: app.localize('View'),
+                                    action: function (data) {
+                                        window.location = "/App/InternalAuditActivities/ViewInternalAuditActivity/" + data.record.internalAuditActivity.id;
+                                    }
+                                },
+                                {
+                                    text: app.localize('Edit'),
+                                    visible: function () {
+                                        return _permissions.edit;
+                                    },
+                                    action: function (data) {
+                                        window.location = "/App/InternalAuditActivities/CreateOrEdit/" + data.record.internalAuditActivity.id;
+                                    }
+                                },
+                                {
+                                    text: app.localize('Delete'),
+                                    visible: function () {
+                                        return _permissions.delete;
+                                    },
+                                    action: function (data) {
+                                        deleteInternalAuditActivity(data.record.internalAuditActivity);
+                                    }
+                                }]
+                        }
+                    },
+                    {
+                        targets: 0,
+                        visible:false,
+                        data: "internalAuditActivity.dayDate",
+                        name: "dayDate",
+                        render: function (dayDate) {
+                            if (dayDate) {
+                                return moment(dayDate).format('MMMM Do YYYY');
+                            }
+                            return "";
+                        }
+                    },
+                    {
+                        targets: 1,
+                        data: "internalAuditActivity.startTime",
+                        name: "startTime",
+                        format: 'HH:mm A'
+                        //render: function (startTime) {
+                        //    debugger;
+                        //    if (startTime) {
+                        //        return moment(startTime).format('HH:mm');
+                        //    }
+                        //    return "";
+                        //}
+
+                    },
+                    {
+                        targets: 2,
+                        data: "internalAuditActivity.endTime",
+                        name: "endTime",
+                        format: 'HH:mm A'
+                        //render: function (endTime) {
+                        //    if (endTime) {
+                        //        return moment(endTime).format('hh:mm');
+                        //    }
+                        //    return "";
+                        //}
+
+                    },
+                    {
+                        targets: 3,
+                        data: "internalAuditActivity.description",
+                        name: "description"
+                    },
+                 
+                ],
+
+                 drawCallback: function (settings) {
+                    var api = this.api();
+                    var rows = api.rows({ page: 'current' }).nodes();
+                    var last = null;
+
+                     api.column(0, { page: 'current' }).data().each(function (group, i) {
+                         debugger;
+                        if (last !== group) {
+
+                            $(rows).eq(i).before(
+                                '<tr class="group"><td colspan="4" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + moment(group).format('MMMM Do YYYY')  + '</td></tr>'
+                            );
+
+                            last = group;
+                        }
+                    });
+                }
+            });
+
+            function getInternalAuditActivities() {
+                dataTable.ajax.reload();
+            }
+
+            function deleteInternalAuditActivity(internalAuditActivity) {
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            _internalAuditActivitiesService.delete({
+                                id: internalAuditActivity.id
+                            }).done(function () {
+                                getInternalAuditActivities(true);
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            });
+                        }
+                    }
+                );
+            }
         };
 
            
