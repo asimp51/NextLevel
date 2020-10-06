@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ChecklistQuestionOrganizationProcesses
+@model CreateOrEditChecklistQuestionOrganizationProcessModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditChecklistQuestionOrganizationProcess")) : L("CreateNewChecklistQuestionOrganizationProcess")))
+
+<div class="modal-body">
+        <div id="ChecklistQuestionOrganizationProcessInformationsTab">
+            <form name="ChecklistQuestionOrganizationProcessInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.ChecklistQuestionOrganizationProcess.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="ChecklistQuestionOrganizationProcess_ChecklistQuestionId">@L("ChecklistQuestionId")</label>
+									<input class="form-control m-input" id="ChecklistQuestionOrganizationProcess_ChecklistQuestionId" value="@Model.ChecklistQuestionOrganizationProcess.ChecklistQuestionId.ToString(CultureInfo.InvariantCulture)" type="number" name="checklistQuestionId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ChecklistQuestionOrganizationProcess_OrganizationProcessId">@L("OrganizationProcessId")</label>
+									<input class="form-control m-input" id="ChecklistQuestionOrganizationProcess_OrganizationProcessId" value="@Model.ChecklistQuestionOrganizationProcess.OrganizationProcessId.ToString(CultureInfo.InvariantCulture)" type="number" name="organizationProcessId"  />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

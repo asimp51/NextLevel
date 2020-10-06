@@ -30,6 +30,41 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var managementSystemTypes = pages.CreateChildPermission(AppPermissions.Pages_ManagementSystemTypes, L("ManagementSystemTypes"));
+            managementSystemTypes.CreateChildPermission(AppPermissions.Pages_ManagementSystemTypes_Create, L("CreateNewManagementSystemType"));
+            managementSystemTypes.CreateChildPermission(AppPermissions.Pages_ManagementSystemTypes_Edit, L("EditManagementSystemType"));
+            managementSystemTypes.CreateChildPermission(AppPermissions.Pages_ManagementSystemTypes_Delete, L("DeleteManagementSystemType"));
+
+
+
+            var organizationProcesses = pages.CreateChildPermission(AppPermissions.Pages_OrganizationProcesses, L("OrganizationProcesses"));
+            organizationProcesses.CreateChildPermission(AppPermissions.Pages_OrganizationProcesses_Create, L("CreateNewOrganizationProcess"));
+            organizationProcesses.CreateChildPermission(AppPermissions.Pages_OrganizationProcesses_Edit, L("EditOrganizationProcess"));
+            organizationProcesses.CreateChildPermission(AppPermissions.Pages_OrganizationProcesses_Delete, L("DeleteOrganizationProcess"));
+
+
+
+            var checklistQuestionOrganizationProcesses = pages.CreateChildPermission(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses, L("ChecklistQuestionOrganizationProcesses"));
+            checklistQuestionOrganizationProcesses.CreateChildPermission(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses_Create, L("CreateNewChecklistQuestionOrganizationProcess"));
+            checklistQuestionOrganizationProcesses.CreateChildPermission(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses_Edit, L("EditChecklistQuestionOrganizationProcess"));
+            checklistQuestionOrganizationProcesses.CreateChildPermission(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses_Delete, L("DeleteChecklistQuestionOrganizationProcess"));
+
+
+
+            var checklistQuestions = pages.CreateChildPermission(AppPermissions.Pages_ChecklistQuestions, L("ChecklistQuestions"));
+            checklistQuestions.CreateChildPermission(AppPermissions.Pages_ChecklistQuestions_Create, L("CreateNewChecklistQuestion"));
+            checklistQuestions.CreateChildPermission(AppPermissions.Pages_ChecklistQuestions_Edit, L("EditChecklistQuestion"));
+            checklistQuestions.CreateChildPermission(AppPermissions.Pages_ChecklistQuestions_Delete, L("DeleteChecklistQuestion"));
+
+
+
+            var checklistMasters = pages.CreateChildPermission(AppPermissions.Pages_ChecklistMasters, L("ChecklistMasters"));
+            checklistMasters.CreateChildPermission(AppPermissions.Pages_ChecklistMasters_Create, L("CreateNewChecklistMaster"));
+            checklistMasters.CreateChildPermission(AppPermissions.Pages_ChecklistMasters_Edit, L("EditChecklistMaster"));
+            checklistMasters.CreateChildPermission(AppPermissions.Pages_ChecklistMasters_Delete, L("DeleteChecklistMaster"));
+
+
+
             var documentManagements = pages.CreateChildPermission(AppPermissions.Pages_DocumentManagements, L("DocumentManagements"));
             documentManagements.CreateChildPermission(AppPermissions.Pages_DocumentManagements_Create, L("CreateNewDocumentManagement"));
             documentManagements.CreateChildPermission(AppPermissions.Pages_DocumentManagements_Edit, L("EditDocumentManagement"));

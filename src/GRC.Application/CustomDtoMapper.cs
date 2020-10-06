@@ -55,6 +55,16 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditManagementSystemTypeDto, ManagementSystemType>().ReverseMap();
+            configuration.CreateMap<ManagementSystemTypeDto, ManagementSystemType>().ReverseMap();
+            configuration.CreateMap<CreateOrEditOrganizationProcessDto, OrganizationProcess>().ReverseMap();
+            configuration.CreateMap<OrganizationProcessDto, OrganizationProcess>().ReverseMap();
+            configuration.CreateMap<CreateOrEditChecklistQuestionOrganizationProcessDto, ChecklistQuestionOrganizationProcess>().ReverseMap();
+            configuration.CreateMap<ChecklistQuestionOrganizationProcessDto, ChecklistQuestionOrganizationProcess>().ReverseMap();
+            configuration.CreateMap<CreateOrEditChecklistQuestionDto, ChecklistQuestion>().ReverseMap();
+            configuration.CreateMap<ChecklistQuestionDto, ChecklistQuestion>().ReverseMap();
+            configuration.CreateMap<CreateOrEditChecklistMasterDto, ChecklistMaster>().ReverseMap();
+            configuration.CreateMap<ChecklistMasterDto, ChecklistMaster>().ReverseMap();
             configuration.CreateMap<CreateOrEditDocumentManagementDto, DocumentManagement>().ReverseMap();
             configuration.CreateMap<DocumentManagementDto, DocumentManagement>().ReverseMap();
             configuration.CreateMap<CreateOrEditDisposalMethodDto, DisposalMethod>().ReverseMap();

@@ -26,6 +26,16 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ManagementSystemType> ManagementSystemTypes { get; set; }
+
+        public virtual DbSet<OrganizationProcess> OrganizationProcesses { get; set; }
+
+        public virtual DbSet<ChecklistQuestionOrganizationProcess> ChecklistQuestionOrganizationProcesses { get; set; }
+
+        public virtual DbSet<ChecklistQuestion> ChecklistQuestions { get; set; }
+
+        public virtual DbSet<ChecklistMaster> ChecklistMasters { get; set; }
+
         public virtual DbSet<DocumentManagement> DocumentManagements { get; set; }
 
         public virtual DbSet<DisposalMethod> DisposalMethods { get; set; }
@@ -254,7 +264,32 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<InternalAuditActivity>(i =>
+           
+           
+           
+           
+           
+            modelBuilder.Entity<ManagementSystemType>(m =>
+            {
+                m.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<OrganizationProcess>(o =>
+            {
+                o.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ChecklistQuestionOrganizationProcess>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ChecklistQuestion>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ChecklistMaster>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalAuditActivity>(i =>
             {
                 i.HasIndex(e => new { e.TenantId });
             });

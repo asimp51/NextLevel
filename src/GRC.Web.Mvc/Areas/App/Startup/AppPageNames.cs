@@ -4,6 +4,11 @@
     {
         public static class Common
         {
+            public const string ManagementSystemTypes = "LookUps.ManagementSystemTypes";
+            public const string OrganizationProcesses = "InternalAudit.OrganizationProcesses";
+            public const string ChecklistQuestionOrganizationProcesses = "InternalAudit.ChecklistQuestionOrganizationProcesses";
+            public const string ChecklistQuestions = "InternalAudit.ChecklistQuestions";
+            public const string ChecklistMasters = "InternalAudit.ChecklistMasters";
             public const string DocumentManagements = "DocumentControl.DocumentManagements";
             public const string DisposalMethods = "DocumentControl.DisposalMethods";
             public const string MediaTypes = "DocumentControl.MediaTypes";

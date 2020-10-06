@@ -1,0 +1,18 @@
+﻿using Abp.Application.Services.Dto;
+using System;
+
+namespace GRC.InternalAudit.Dtos
+{
+    public class GetAllChecklistMastersForExcelInput
+    {
+		public string Filter { get; set; }
+
+		public string MainClauseTitleFilter { get; set; }
+
+		public int? MaxManagementSystemTypeIdFilter { get; set; }
+		public int? MinManagementSystemTypeIdFilter { get; set; }
+
+
+
+    }
+}

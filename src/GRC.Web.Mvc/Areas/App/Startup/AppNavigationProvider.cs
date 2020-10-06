@@ -23,6 +23,46 @@ namespace GRC.Web.Areas.App.Startup
                     )
                 )
 .                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ManagementSystemTypes,
+                        L("ManagementSystemTypes"),
+                        url: "App/ManagementSystemTypes",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementSystemTypes)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.OrganizationProcesses,
+                        L("OrganizationProcesses"),
+                        url: "App/OrganizationProcesses",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_OrganizationProcesses)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ChecklistQuestionOrganizationProcesses,
+                        L("ChecklistQuestionOrganizationProcesses"),
+                        url: "App/ChecklistQuestionOrganizationProcesses",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ChecklistQuestions,
+                        L("ChecklistQuestions"),
+                        url: "App/ChecklistQuestions",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistQuestions)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ChecklistMasters,
+                        L("ChecklistMasters"),
+                        url: "App/ChecklistMasters",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistMasters)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
                         AppPageNames.Common.DocumentManagements,
                         L("DocumentManagements"),
                         url: "App/DocumentManagements",

@@ -1,0 +1,22 @@
+﻿using GRC.InternalAudit.Dtos;
+
+using Abp.Extensions;
+using System.Collections.Generic;
+using GRC.LookUps;
+using GRC.InternalAudit;
+
+namespace GRC.Web.Areas.App.Models.ChecklistMasters
+{
+    public class CreateOrEditChecklistMasterViewModel
+    {
+       public CreateOrEditChecklistMasterDto ChecklistMaster { get; set; }
+
+        public List<ManagementSystemType> ManagementSystemType { get; set; }
+
+        public List<ChecklistQuestion> ChecklistQuestion { get; set; }
+        public List<OrganizationProcess> OrganizationProcess { get; set; }
+
+
+        public bool IsEditMode => ChecklistMaster.Id.HasValue;
+    }
+}

@@ -6,6 +6,31 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_ManagementSystemTypes = "Pages.ManagementSystemTypes";
+        public const string Pages_ManagementSystemTypes_Create = "Pages.ManagementSystemTypes.Create";
+        public const string Pages_ManagementSystemTypes_Edit = "Pages.ManagementSystemTypes.Edit";
+        public const string Pages_ManagementSystemTypes_Delete = "Pages.ManagementSystemTypes.Delete";
+
+        public const string Pages_OrganizationProcesses = "Pages.OrganizationProcesses";
+        public const string Pages_OrganizationProcesses_Create = "Pages.OrganizationProcesses.Create";
+        public const string Pages_OrganizationProcesses_Edit = "Pages.OrganizationProcesses.Edit";
+        public const string Pages_OrganizationProcesses_Delete = "Pages.OrganizationProcesses.Delete";
+
+        public const string Pages_ChecklistQuestionOrganizationProcesses = "Pages.ChecklistQuestionOrganizationProcesses";
+        public const string Pages_ChecklistQuestionOrganizationProcesses_Create = "Pages.ChecklistQuestionOrganizationProcesses.Create";
+        public const string Pages_ChecklistQuestionOrganizationProcesses_Edit = "Pages.ChecklistQuestionOrganizationProcesses.Edit";
+        public const string Pages_ChecklistQuestionOrganizationProcesses_Delete = "Pages.ChecklistQuestionOrganizationProcesses.Delete";
+
+        public const string Pages_ChecklistQuestions = "Pages.ChecklistQuestions";
+        public const string Pages_ChecklistQuestions_Create = "Pages.ChecklistQuestions.Create";
+        public const string Pages_ChecklistQuestions_Edit = "Pages.ChecklistQuestions.Edit";
+        public const string Pages_ChecklistQuestions_Delete = "Pages.ChecklistQuestions.Delete";
+
+        public const string Pages_ChecklistMasters = "Pages.ChecklistMasters";
+        public const string Pages_ChecklistMasters_Create = "Pages.ChecklistMasters.Create";
+        public const string Pages_ChecklistMasters_Edit = "Pages.ChecklistMasters.Edit";
+        public const string Pages_ChecklistMasters_Delete = "Pages.ChecklistMasters.Delete";
+
         public const string Pages_DocumentManagements = "Pages.DocumentManagements";
         public const string Pages_DocumentManagements_Create = "Pages.DocumentManagements.Create";
         public const string Pages_DocumentManagements_Edit = "Pages.DocumentManagements.Edit";

@@ -1,0 +1,83 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.ChecklistQuestions
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditChecklistQuestionViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.ChecklistQuestions;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/ChecklistQuestions/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditChecklistQuestion")) : L("CreateNewChecklistQuestion"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/ChecklistQuestions" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("ChecklistQuestions")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="ChecklistQuestionInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="ChecklistQuestionInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.ChecklistQuestion.Id" />
+                            }
+
+				            
+
+				            
+								<div class="form-group">
+									<label for="ChecklistQuestion_ChecklistMasterId">@L("ChecklistMasterId")</label>
+									<input class="form-control m-input" id="ChecklistQuestion_ChecklistMasterId" value="@Model.ChecklistQuestion.ChecklistMasterId.ToString(CultureInfo.InvariantCulture)" type="number" name="checklistMasterId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ChecklistQuestion_Question">@L("Question")</label>
+									<input class="form-control" id="ChecklistQuestion_Question" value="@Model.ChecklistQuestion.Question" type="text" name="question"   maxlength="@GRC.InternalAudit.ChecklistQuestionConsts.MaxQuestionLength"  minlength="@GRC.InternalAudit.ChecklistQuestionConsts.MinQuestionLength"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ChecklistQuestion_ClauseNo">@L("ClauseNo")</label>
+									<input class="form-control" id="ChecklistQuestion_ClauseNo" value="@Model.ChecklistQuestion.ClauseNo" type="text" name="clauseNo"   maxlength="@GRC.InternalAudit.ChecklistQuestionConsts.MaxClauseNoLength"  minlength="@GRC.InternalAudit.ChecklistQuestionConsts.MinClauseNoLength"  />
+								</div>
+					                   
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div>
