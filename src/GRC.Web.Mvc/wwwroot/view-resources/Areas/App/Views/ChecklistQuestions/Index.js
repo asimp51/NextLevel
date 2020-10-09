@@ -41,10 +41,9 @@
                 inputFilter: function () {
                     return {
 					filter: $('#ChecklistQuestionsTableFilter').val(),
-					minChecklistMasterIdFilter: $('#MinChecklistMasterIdFilterId').val(),
-					maxChecklistMasterIdFilter: $('#MaxChecklistMasterIdFilterId').val(),
-					questionFilter: $('#QuestionFilterId').val(),
-					clauseNoFilter: $('#ClauseNoFilterId').val()
+					minChecklistSubClauseIdFilter: $('#MinChecklistSubClauseIdFilterId').val(),
+					maxChecklistSubClauseIdFilter: $('#MaxChecklistSubClauseIdFilterId').val(),
+					questionFilter: $('#QuestionFilterId').val()
                     };
                 }
             },
@@ -88,18 +87,13 @@
                 },
 					{
 						targets: 1,
-						 data: "checklistQuestion.checklistMasterId",
-						 name: "checklistMasterId"   
+						 data: "checklistQuestion.checklistSubClauseId",
+						 name: "checklistSubClauseId"   
 					},
 					{
 						targets: 2,
 						 data: "checklistQuestion.question",
 						 name: "question"   
-					},
-					{
-						targets: 3,
-						 data: "checklistQuestion.clauseNo",
-						 name: "clauseNo"   
 					}
             ]
         });
@@ -143,10 +137,9 @@
             _checklistQuestionsService
                 .getChecklistQuestionsToExcel({
 				filter : $('#ChecklistQuestionsTableFilter').val(),
-					minChecklistMasterIdFilter: $('#MinChecklistMasterIdFilterId').val(),
-					maxChecklistMasterIdFilter: $('#MaxChecklistMasterIdFilterId').val(),
-					questionFilter: $('#QuestionFilterId').val(),
-					clauseNoFilter: $('#ClauseNoFilterId').val()
+					minChecklistSubClauseIdFilter: $('#MinChecklistSubClauseIdFilterId').val(),
+					maxChecklistSubClauseIdFilter: $('#MaxChecklistSubClauseIdFilterId').val(),
+					questionFilter: $('#QuestionFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

@@ -35,16 +35,14 @@ namespace GRC.InternalAudit.Exporting
 
                     AddHeader(
                         sheet,
-                        L("ChecklistMasterId"),
-                        L("Question"),
-                        L("ClauseNo")
+                        L("ChecklistSubClauseId"),
+                        L("Question")
                         );
 
                     AddObjects(
                         sheet, 2, checklistQuestions,
-                        _ => _.ChecklistQuestion.ChecklistMasterId,
-                        _ => _.ChecklistQuestion.Question,
-                        _ => _.ChecklistQuestion.ClauseNo
+                        _ => _.ChecklistQuestion.ChecklistSubClauseId,
+                        _ => _.ChecklistQuestion.Question
                         );
 
 					

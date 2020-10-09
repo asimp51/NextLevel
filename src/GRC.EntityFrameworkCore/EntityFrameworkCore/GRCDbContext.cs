@@ -26,6 +26,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ChecklistSubClause> ChecklistSubClauses { get; set; }
+
         public virtual DbSet<ManagementSystemType> ManagementSystemTypes { get; set; }
 
         public virtual DbSet<OrganizationProcess> OrganizationProcesses { get; set; }
@@ -269,7 +271,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<ManagementSystemType>(m =>
+           
+            modelBuilder.Entity<ChecklistSubClause>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ManagementSystemType>(m =>
             {
                 m.HasIndex(e => new { e.TenantId });
             });

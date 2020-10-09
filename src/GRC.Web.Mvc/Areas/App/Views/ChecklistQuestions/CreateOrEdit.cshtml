@@ -49,18 +49,13 @@
 
 				            
 								<div class="form-group">
-									<label for="ChecklistQuestion_ChecklistMasterId">@L("ChecklistMasterId")</label>
-									<input class="form-control m-input" id="ChecklistQuestion_ChecklistMasterId" value="@Model.ChecklistQuestion.ChecklistMasterId.ToString(CultureInfo.InvariantCulture)" type="number" name="checklistMasterId"  />
+									<label for="ChecklistQuestion_ChecklistSubClauseId">@L("ChecklistSubClauseId")</label>
+									<input class="form-control m-input" id="ChecklistQuestion_ChecklistSubClauseId" value="@Model.ChecklistQuestion.ChecklistSubClauseId.ToString(CultureInfo.InvariantCulture)" type="number" name="checklistSubClauseId"  />
 								</div>
 					
 								<div class="form-group">
 									<label for="ChecklistQuestion_Question">@L("Question")</label>
 									<input class="form-control" id="ChecklistQuestion_Question" value="@Model.ChecklistQuestion.Question" type="text" name="question"   maxlength="@GRC.InternalAudit.ChecklistQuestionConsts.MaxQuestionLength"  minlength="@GRC.InternalAudit.ChecklistQuestionConsts.MinQuestionLength"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="ChecklistQuestion_ClauseNo">@L("ClauseNo")</label>
-									<input class="form-control" id="ChecklistQuestion_ClauseNo" value="@Model.ChecklistQuestion.ClauseNo" type="text" name="clauseNo"   maxlength="@GRC.InternalAudit.ChecklistQuestionConsts.MaxClauseNoLength"  minlength="@GRC.InternalAudit.ChecklistQuestionConsts.MinClauseNoLength"  />
 								</div>
 					                   
                     </div>

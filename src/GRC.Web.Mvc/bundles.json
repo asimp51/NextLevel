@@ -169,8 +169,12 @@
         "wwwroot/lib/easySelect/easySelect.js",
         "wwwroot/lib/jquery-repeater/jquery.repeater.js",
         "wwwroot/lib/ckeditor/ckeditor-document.bundle.js",
-        "wwwroot/lib/fullcalendar/fullcalendar.bundle.js"
-       
+        "wwwroot/lib/fullcalendar/fullcalendar.bundle.js",
+        "wwwroot/lib/easyResponsiveTabs/src/jquery.easyResponsiveTabs.js",
+        "wwwroot/lib/Filterable-Accordion-List/js/list-els-acc.js",
+        "wwwroot/lib/Filterable-Accordion-List/js/tag-filter.js"
+
+
       ]
     },
     {
@@ -444,7 +448,9 @@
         "node_modules/cookieconsent/build/cookieconsent.min.css",
         "node_modules/bootstrap-datepicker/dist/css/bootstrap-datepicker.min.css",
         "wwwroot/lib/easySelect/easySelectStyle.css",
-        "wwwroot/lib/fullcalendar/fullcalendar.bundle.css"
+        "wwwroot/lib/fullcalendar/fullcalendar.bundle.css",
+        "wwwroot/lib/easyResponsiveTabs/src/easy-responsive-tabs.css"
+
       ]
     },
     {

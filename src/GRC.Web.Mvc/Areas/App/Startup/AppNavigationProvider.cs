@@ -23,6 +23,14 @@ namespace GRC.Web.Areas.App.Startup
                     )
                 )
 .                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ChecklistSubClauses,
+                        L("ChecklistSubClauses"),
+                        url: "App/ChecklistSubClauses",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistSubClauses)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
                         AppPageNames.Common.ManagementSystemTypes,
                         L("ManagementSystemTypes"),
                         url: "App/ManagementSystemTypes",

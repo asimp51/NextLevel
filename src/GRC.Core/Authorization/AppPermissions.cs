@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_ChecklistSubClauses = "Pages.ChecklistSubClauses";
+        public const string Pages_ChecklistSubClauses_Create = "Pages.ChecklistSubClauses.Create";
+        public const string Pages_ChecklistSubClauses_Edit = "Pages.ChecklistSubClauses.Edit";
+        public const string Pages_ChecklistSubClauses_Delete = "Pages.ChecklistSubClauses.Delete";
+
         public const string Pages_ManagementSystemTypes = "Pages.ManagementSystemTypes";
         public const string Pages_ManagementSystemTypes_Create = "Pages.ManagementSystemTypes.Create";
         public const string Pages_ManagementSystemTypes_Edit = "Pages.ManagementSystemTypes.Edit";

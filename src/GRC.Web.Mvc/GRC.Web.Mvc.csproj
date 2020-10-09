@@ -24,6 +24,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="App_Data\Logs\**" />
+    <Content Remove="App_Data\Logs\**" />
+    <EmbeddedResource Remove="App_Data\Logs\**" />
+    <None Remove="App_Data\Logs\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Remove="wwwroot\swagger\ui\index.html" />
   </ItemGroup>
 
@@ -222,6 +229,10 @@
     <Reference Include="GleamTech.VideoUltimate">
       <HintPath>C:\Users\Infovision\Documents\Vuze Downloads\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.VideoUltimate.dll</HintPath>
     </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="App_Data\" />
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">

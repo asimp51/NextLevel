@@ -7,12 +7,10 @@ namespace GRC.InternalAudit.Dtos
     {
 		public string Filter { get; set; }
 
-		public int? MaxChecklistMasterIdFilter { get; set; }
-		public int? MinChecklistMasterIdFilter { get; set; }
+		public int? MaxChecklistSubClauseIdFilter { get; set; }
+		public int? MinChecklistSubClauseIdFilter { get; set; }
 
 		public string QuestionFilter { get; set; }
-
-		public string ClauseNoFilter { get; set; }
 
 
 

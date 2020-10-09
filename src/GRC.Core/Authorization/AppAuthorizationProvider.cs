@@ -30,6 +30,13 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var checklistSubClauses = pages.CreateChildPermission(AppPermissions.Pages_ChecklistSubClauses, L("ChecklistSubClauses"));
+            checklistSubClauses.CreateChildPermission(AppPermissions.Pages_ChecklistSubClauses_Create, L("CreateNewChecklistSubClause"));
+            checklistSubClauses.CreateChildPermission(AppPermissions.Pages_ChecklistSubClauses_Edit, L("EditChecklistSubClause"));
+            checklistSubClauses.CreateChildPermission(AppPermissions.Pages_ChecklistSubClauses_Delete, L("DeleteChecklistSubClause"));
+
+
+
             var managementSystemTypes = pages.CreateChildPermission(AppPermissions.Pages_ManagementSystemTypes, L("ManagementSystemTypes"));
             managementSystemTypes.CreateChildPermission(AppPermissions.Pages_ManagementSystemTypes_Create, L("CreateNewManagementSystemType"));
             managementSystemTypes.CreateChildPermission(AppPermissions.Pages_ManagementSystemTypes_Edit, L("EditManagementSystemType"));

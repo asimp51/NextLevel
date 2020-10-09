@@ -1992,12 +1992,8 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<int>("ChecklistMasterId")
+                    b.Property<int>("ChecklistSubClauseId")
                         .HasColumnType("int");
-
-                    b.Property<string>("ClauseNo")
-                        .HasColumnType("varchar(100) CHARACTER SET utf8mb4")
-                        .HasMaxLength(100);
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime(6)");
@@ -2045,6 +2041,41 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("ChecklistQuestionOrganizationProcesses");
+                });
+
+            modelBuilder.Entity("GRC.InternalAudit.ChecklistSubClause", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int>("ChecklistMasterId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SubClause")
+                        .HasColumnType("varchar(100) CHARACTER SET utf8mb4")
+                        .HasMaxLength(100);
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("ChecklistSubClauses");
                 });
 
             modelBuilder.Entity("GRC.InternalAudit.InternalAuditActivity", b =>

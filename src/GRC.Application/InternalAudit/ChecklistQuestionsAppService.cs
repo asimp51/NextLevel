@@ -36,11 +36,10 @@ namespace GRC.InternalAudit
          {
 			
 			var filteredChecklistQuestions = _checklistQuestionRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Question.Contains(input.Filter) || e.ClauseNo.Contains(input.Filter))
-						.WhereIf(input.MinChecklistMasterIdFilter != null, e => e.ChecklistMasterId >= input.MinChecklistMasterIdFilter)
-						.WhereIf(input.MaxChecklistMasterIdFilter != null, e => e.ChecklistMasterId <= input.MaxChecklistMasterIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.QuestionFilter),  e => e.Question == input.QuestionFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ClauseNoFilter),  e => e.ClauseNo == input.ClauseNoFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Question.Contains(input.Filter))
+						.WhereIf(input.MinChecklistSubClauseIdFilter != null, e => e.ChecklistSubClauseId >= input.MinChecklistSubClauseIdFilter)
+						.WhereIf(input.MaxChecklistSubClauseIdFilter != null, e => e.ChecklistSubClauseId <= input.MaxChecklistSubClauseIdFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.QuestionFilter),  e => e.Question == input.QuestionFilter);
 
 			var pagedAndFilteredChecklistQuestions = filteredChecklistQuestions
                 .OrderBy(input.Sorting ?? "id asc")
@@ -50,9 +49,8 @@ namespace GRC.InternalAudit
                          select new GetChecklistQuestionForViewDto() {
 							ChecklistQuestion = new ChecklistQuestionDto
 							{
-                                ChecklistMasterId = o.ChecklistMasterId,
+                                ChecklistSubClauseId = o.ChecklistSubClauseId,
                                 Question = o.Question,
-                                ClauseNo = o.ClauseNo,
                                 Id = o.Id
 							}
 						};
@@ -126,19 +124,17 @@ namespace GRC.InternalAudit
          {
 			
 			var filteredChecklistQuestions = _checklistQuestionRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Question.Contains(input.Filter) || e.ClauseNo.Contains(input.Filter))
-						.WhereIf(input.MinChecklistMasterIdFilter != null, e => e.ChecklistMasterId >= input.MinChecklistMasterIdFilter)
-						.WhereIf(input.MaxChecklistMasterIdFilter != null, e => e.ChecklistMasterId <= input.MaxChecklistMasterIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.QuestionFilter),  e => e.Question == input.QuestionFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ClauseNoFilter),  e => e.ClauseNo == input.ClauseNoFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Question.Contains(input.Filter))
+						.WhereIf(input.MinChecklistSubClauseIdFilter != null, e => e.ChecklistSubClauseId >= input.MinChecklistSubClauseIdFilter)
+						.WhereIf(input.MaxChecklistSubClauseIdFilter != null, e => e.ChecklistSubClauseId <= input.MaxChecklistSubClauseIdFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.QuestionFilter),  e => e.Question == input.QuestionFilter);
 
 			var query = (from o in filteredChecklistQuestions
                          select new GetChecklistQuestionForViewDto() { 
 							ChecklistQuestion = new ChecklistQuestionDto
 							{
-                                ChecklistMasterId = o.ChecklistMasterId,
+                                ChecklistSubClauseId = o.ChecklistSubClauseId,
                                 Question = o.Question,
-                                ClauseNo = o.ClauseNo,
                                 Id = o.Id
 							}
 						 });

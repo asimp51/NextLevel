@@ -1,6 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="GRC.LookUps.ManagementSystemType">ManagementSystemType</text>
+  <texts>    <text name="ChecklistSubClause">Checklist sub clause</text>
+    <text name="GRC.InternalAudit.ChecklistSubClause">ChecklistSubClause</text>
+    <text name="SubClause">Sub clause</text>
+    <text name="ChecklistSubClausesHeaderInfo">Checklist sub clauses header info</text>
+    <text name="CreateNewChecklistSubClause">Create new checklist sub clause</text>
+    <text name="EditChecklistSubClause">Edit checklist sub clause</text>
+    <text name="DeleteChecklistSubClause">Delete checklist sub clause</text>
+    <text name="ChecklistSubClauses">Checklist sub clauses</text>
+    <text name="ChecklistSubClauseId">Checklist sub clause id</text>
+    <text name="SubClauseNo">Sub clause no</text>
+    <text name="GRC.LookUps.ManagementSystemType">ManagementSystemType</text>
     <text name="ManagementSystemName">Management system name</text>
     <text name="ManagementSystemShortName">Management system short name</text>
     <text name="ManagementSystemTypesHeaderInfo">Management system types header info</text>

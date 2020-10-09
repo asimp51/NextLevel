@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string ChecklistSubClauses = "InternalAudit.ChecklistSubClauses";
             public const string ManagementSystemTypes = "LookUps.ManagementSystemTypes";
             public const string OrganizationProcesses = "InternalAudit.OrganizationProcesses";
             public const string ChecklistQuestionOrganizationProcesses = "InternalAudit.ChecklistQuestionOrganizationProcesses";

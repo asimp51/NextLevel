@@ -9,7 +9,11 @@ using GRC.InternalAudit;
 using GRC.InternalAudit.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
-
+using Abp.Domain.Repositories;
+using GRC.LookUps;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Dynamic.Core;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -17,10 +21,19 @@ namespace GRC.Web.Areas.App.Controllers
     public class ChecklistMastersController : GRCControllerBase
     {
         private readonly IChecklistMastersAppService _checklistMastersAppService;
+        private readonly IRepository<ManagementSystemType> _managementSystemTypeRepository;
+        private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
+        private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
+        private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
 
-        public ChecklistMastersController(IChecklistMastersAppService checklistMastersAppService)
+        public ChecklistMastersController(IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository ,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ManagementSystemType> managementSystemTypeRepository,IChecklistMastersAppService checklistMastersAppService)
         {
             _checklistMastersAppService = checklistMastersAppService;
+            _managementSystemTypeRepository = managementSystemTypeRepository;
+            _organizationProcessRepository = organizationProcessRepository;
+            _checklistQuestionRepository = checklistQuestionRepository;
+            _checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
+
         }
 
         public ActionResult Index()
@@ -37,20 +50,35 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetChecklistMasterForEditOutput getChecklistMasterForEditOutput;
+            ManagementSystemType ManagementSystemType = new ManagementSystemType();
+            List<ManagementSystemType> ManagementSystemTypeList = new List<ManagementSystemType>();
 
-				if (id.HasValue){
+            List<ChecklistMasterDto> ChecklistMaster = null;
+            List<ChecklistQuestionDto> ChecklistQuestion = null;
+            List<ChecklistQuestionOrganizationProcessDto> ChecklistQuestionOrganizationProcess = null;
+            List<OrganizationProcess> OrganizationProcess = null;
+
+
+            if (id.HasValue){
 					getChecklistMasterForEditOutput = await _checklistMastersAppService.GetChecklistMasterForEdit(new EntityDto { Id = (int) id });
 				}
-				else {
-					getChecklistMasterForEditOutput = new GetChecklistMasterForEditOutput{
+
+				else 
+            {
+                OrganizationProcess = _organizationProcessRepository.GetAllList();
+                ManagementSystemTypeList = _managementSystemTypeRepository.GetAllList();
+
+                getChecklistMasterForEditOutput = new GetChecklistMasterForEditOutput{
 						ChecklistMaster = new CreateOrEditChecklistMasterDto()
 					};
 				}
 
-				var viewModel = new CreateOrEditChecklistMasterViewModel()
-				{
-					ChecklistMaster = getChecklistMasterForEditOutput.ChecklistMaster,                
-				};
+            var viewModel = new CreateOrEditChecklistMasterViewModel()
+            {
+                ChecklistMaster = getChecklistMasterForEditOutput.ChecklistMaster,
+                ManagementSystemType = ManagementSystemTypeList,
+                OrganizationProcess= OrganizationProcess
+            };
 
 				return View(viewModel);
 			}
