@@ -1,4 +1,4 @@
-﻿using Abp.AspNetZeroCore;
+﻿//using Abp.AspNetZeroCore;
 using Abp.Events.Bus;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
@@ -30,7 +30,7 @@ namespace GRC.Migrator
             Configuration.DefaultNameOrConnectionString = _appConfiguration.GetConnectionString(
                 GRCConsts.ConnectionStringName
                 );
-            Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
+          //  Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
 
             Configuration.BackgroundJobs.IsJobExecutionEnabled = false;
             Configuration.ReplaceService(typeof(IEventBus), () =>

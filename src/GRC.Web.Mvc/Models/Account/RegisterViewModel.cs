@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using Abp.AspNetZeroCore.Validation;
+//using Abp.AspNetZeroCore.Validation;
 using Abp.Auditing;
 using Abp.Authorization.Users;
 using Abp.Extensions;
 using GRC.Authorization.Users;
 using GRC.Security;
+using GRC.Validation;
 
 namespace GRC.Web.Models.Account
 {
