@@ -13,7 +13,6 @@
 
         $('.add').click(function (e) {
             debugger;
-            debugger;
             var name = $(this)[0].name;
             var id = name.substring(0, (name.length - 9));
 
@@ -23,7 +22,9 @@
             }
             else {
                 ($("div[name='" + id + "[invalid-feedback]']")).hide()
-                _createModal.open({ id:0, auditPlanid: $("#InternalAuditPlan_Id").val() });
+                _createModal.open({ id: $("a[name='" + id + "[addplan]']").attr("data-id"), auditPlanid: $("#InternalAuditPlan_Id").val() });
+                $("#hfInternalAuditPlanActivity_DayDate").val("")
+
                 $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val())
             }
 
@@ -102,7 +103,8 @@
                     }
                     else {
                         ($("div[name='" + id + "[invalid-feedback]']")).hide()
-                        _createModal.open({ id:0, auditPlanid: $("#InternalAuditPlan_Id").val() });
+                        _createModal.open({ id: null, auditPlanid: $("#InternalAuditPlan_Id").val() });
+                        $("#hfInternalAuditPlanActivity_DayDate").val("")
                         $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val())
                     }
 

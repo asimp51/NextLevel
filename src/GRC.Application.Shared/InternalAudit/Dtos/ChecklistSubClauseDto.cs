@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.InternalAudit.Dtos
@@ -9,8 +10,9 @@ namespace GRC.InternalAudit.Dtos
 		public string SubClause { get; set; }
 
 		public int ChecklistMasterId { get; set; }
+        public int Count { get; set; }
 
-
+        public ChecklistQuestionDto[] ChecklistQuestion { get; set; }
 
     }
 }

@@ -199,6 +199,8 @@
     <PackageReference Include="Abp.AspNetZeroCore" Version="2.1.0" />
     <PackageReference Include="Abp.Castle.Log4Net" Version="5.9.0" />
     <PackageReference Include="AspNetCore.HealthChecks.UI" Version="3.1.0" />
+    <PackageReference Include="ExcelDataReader" Version="3.6.0" />
+    <PackageReference Include="ExcelDataReader.DataSet" Version="3.6.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Twitter" Version="3.1.4" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="3.1.4" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.0">
@@ -215,25 +217,25 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="GleamTech.Common">
-      <HintPath>C:\Users\Infovision\Documents\Vuze Downloads\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.Common.dll</HintPath>
-    </Reference>
-    <Reference Include="GleamTech.DocumentUltimate">
-      <HintPath>C:\Users\Infovision\Documents\Vuze Downloads\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.DocumentUltimate.dll</HintPath>
-    </Reference>
-    <Reference Include="GleamTech.FileUltimate">
-      <HintPath>C:\Users\Infovision\Documents\Vuze Downloads\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.FileUltimate.dll</HintPath>
-    </Reference>
-    <Reference Include="GleamTech.ImageUltimate">
-      <HintPath>C:\Users\Infovision\Documents\Vuze Downloads\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.ImageUltimate.dll</HintPath>
-    </Reference>
-    <Reference Include="GleamTech.VideoUltimate">
-      <HintPath>C:\Users\Infovision\Documents\Vuze Downloads\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.VideoUltimate.dll</HintPath>
-    </Reference>
+    <Folder Include="App_Data\" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="App_Data\" />
+    <Reference Include="GleamTech.Common">
+      <HintPath>..\..\..\..\..\Learning Material\Utilities\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="GleamTech.DocumentUltimate">
+      <HintPath>..\..\..\..\..\Learning Material\Utilities\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.DocumentUltimate.dll</HintPath>
+    </Reference>
+    <Reference Include="GleamTech.FileUltimate">
+      <HintPath>..\..\..\..\..\Learning Material\Utilities\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.FileUltimate.dll</HintPath>
+    </Reference>
+    <Reference Include="GleamTech.ImageUltimate">
+      <HintPath>..\..\..\..\..\Learning Material\Utilities\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.ImageUltimate.dll</HintPath>
+    </Reference>
+    <Reference Include="GleamTech.VideoUltimate">
+      <HintPath>..\..\..\..\..\Learning Material\Utilities\[FTUApps.com] - GleamTech FileUltimate v7.5.0.0 + Crack\Bin\netstandard2.0\GleamTech.VideoUltimate.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">

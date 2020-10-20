@@ -12,6 +12,7 @@ namespace GRC.Web.Areas.App.Models.ChecklistMasters
        public CreateOrEditChecklistMasterDto ChecklistMaster { get; set; }
         public List<ChecklistMasterDto> ChecklistMasterList { get; set; }
         public List<ManagementSystemType> ManagementSystemType { get; set; }
+        public List<ChecklistSubClause> ChecklistSubClause { get; set; }
 
         public List<ChecklistQuestion> ChecklistQuestion { get; set; }
         public List<OrganizationProcess> OrganizationProcess { get; set; }

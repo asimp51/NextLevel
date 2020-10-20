@@ -191,7 +191,7 @@ namespace GRC.Web.Startup
             }
             app.UseGleamTech();
 
-            //  app.UseHttpsRedirection();
+            app.UseHttpsRedirection();
 
             app.UseStaticFiles();
             app.UseRouting();
@@ -290,7 +290,7 @@ namespace GRC.Web.Startup
         {
             services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
             {
-                options.Listen(new System.Net.IPEndPoint(System.Net.IPAddress.Any, 5080),
+                options.Listen(new System.Net.IPEndPoint(System.Net.IPAddress.Any, 443),
                     listenOptions =>
                     {
                         var certPassword = _appConfiguration.GetValue<string>("Kestrel:Certificates:Default:Password");

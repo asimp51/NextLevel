@@ -10352,7 +10352,8 @@ input.btn.btn-label-skype {
   justify-content: center;
   padding: 0; }
   .btn.btn-icon.btn-circle {
-    border-radius: 50%; }
+    border-radius: 50%;
+    }
   .btn.btn-icon i {
     padding: 0;
     margin: 0;
@@ -10361,8 +10362,9 @@ input.btn.btn-label-skype {
   .btn.btn-icon [class*=" socicon-"] {
     line-height: 1; }
   .btn.btn-icon {
-    height: 3rem;
-    width: 3rem; }
+    height: 2rem;
+    width: 2rem;
+    }
   .btn.btn-icon.btn-sm, .btn-group-sm > .btn.btn-icon {
     height: 2.5rem;
     width: 2.5rem; }
@@ -24478,7 +24480,7 @@ strong {
     margin: 0.1rem 0.4rem 0.1rem 0;
     position: relative;
     float: left/*rtl:right*/; }
-    .select2-container--default .select2-selection--multiple .select2-selection__rendered .select2-selection__choice .select2-selection__choice__remove {
+    .select2-container--default .select2-selection--multiple .select2-selection__rendered .select2-selection__choice .select2-selection__choice__remove  {
       font-family: "LineAwesome";
       text-decoration: inherit;
       text-rendering: optimizeLegibility;
@@ -24577,7 +24579,8 @@ select.select2 {
     background: #f7f8fa;
     border: 1px solid #ebedf2; }
     .select2-container--default .select2-selection--multiple .select2-selection__rendered .select2-selection__choice .select2-selection__choice__remove {
-      color: #74788d; }
+      color: #74788d;
+      }
   .select2-container--default .select2-selection--multiple .select2-selection__rendered .select2-search__field::-moz-placeholder {
     color: #74788d;
     opacity: 1; }

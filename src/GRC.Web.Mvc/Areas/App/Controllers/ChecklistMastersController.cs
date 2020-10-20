@@ -14,6 +14,9 @@ using GRC.LookUps;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
+using ExcelDataReader;
+using System.IO;
+
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -53,9 +56,11 @@ namespace GRC.Web.Areas.App.Controllers
             ManagementSystemType ManagementSystemType = new ManagementSystemType();
             List<ManagementSystemType> ManagementSystemTypeList = new List<ManagementSystemType>();
 
-            List<ChecklistMasterDto> ChecklistMaster = null;
-            List<ChecklistQuestionDto> ChecklistQuestion = null;
-            List<ChecklistQuestionOrganizationProcessDto> ChecklistQuestionOrganizationProcess = null;
+            List<ChecklistMaster> ChecklistMaster = null;
+            List<ChecklistQuestion> ChecklistQuestion = null;
+            List<ChecklistSubClause> ChecklistSubClause = null;
+
+            List<int> ChecklistQuestionOrganizationProcess = null;
             List<OrganizationProcess> OrganizationProcess = null;
 
 
@@ -77,12 +82,118 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 ChecklistMaster = getChecklistMasterForEditOutput.ChecklistMaster,
                 ManagementSystemType = ManagementSystemTypeList,
+                ChecklistSubClause= ChecklistSubClause,
+                ChecklistQuestion = ChecklistQuestion,
                 OrganizationProcess= OrganizationProcess
             };
 
 				return View(viewModel);
 			}
-			
+
+
+        //[HttpPost]
+        //public ActionResult UploadExcelFile(HttpPostedFileBase file)
+        //{
+        //    string Html = string.Empty;
+        //    decimal? Amount = 0;
+        //    if (ModelState.IsValid)
+        //    {
+        //        if ((file != null) && (file.ContentLength > 0) && !string.IsNullOrEmpty(file.FileName))
+        //        {
+        //            Stream stream = file.InputStream;
+
+        //            // We return the interface, so that
+        //            IExcelDataReader reader = null;
+
+
+        //            if (file.FileName.EndsWith(".xls"))
+        //            {
+        //                reader = ExcelReaderFactory.CreateBinaryReader(stream);
+        //            }
+        //            else if (file.FileName.EndsWith(".xlsx"))
+        //            {
+        //                reader = ExcelReaderFactory.CreateOpenXmlReader(stream);
+        //            }
+        //            else
+        //            {
+        //                ModelState.AddModelError("File", "This file format is not supported");
+        //                return View();
+        //            }
+
+
+        //            var result = reader.AsDataSet(new ExcelDataSetConfiguration()
+        //            {
+        //                ConfigureDataTable = (_) => new ExcelDataTableConfiguration()
+        //                {
+        //                    UseHeaderRow = true
+        //                }
+        //            });
+        //            int Count = result.Tables[0].Rows.Count;
+        //            for (int i = 0; i < result.Tables[0].Rows.Count; i++)
+        //            {
+        //                string itemCode = result.Tables[0].Rows[i]["Item Code"].ToString();
+        //                string itemVariant = result.Tables[0].Rows[i]["Item Variant(Barcode)"].ToString();
+        //                string newVariant = string.Empty;
+        //                if (itemCode == itemVariant)
+        //                {
+        //                    newVariant = itemCode + "_" + result.Tables[0].Rows[i]["Color ID"].ToString() + "_" + result.Tables[0].Rows[i]["Size ID"].ToString();
+        //                }
+        //                else if (itemVariant == "")
+        //                {
+        //                    newVariant = itemCode + "_" + result.Tables[0].Rows[i]["Color ID"].ToString() + "_" + result.Tables[0].Rows[i]["Size ID"].ToString();
+
+        //                }
+        //                else
+        //                {
+        //                    newVariant = itemVariant;
+        //                }
+        //                Amount += Convert.ToDecimal(result.Tables[0].Rows[i]["Unit Cost"].ToString()) * Convert.ToInt32(result.Tables[0].Rows[i]["Qty Ordered"].ToString());
+        //                Html += "<tr>" +
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Item Code"].ToString() + "</label><input type='hidden' name =Code" + i + " value=" + result.Tables[0].Rows[i]["Item Code"].ToString() + "></td>" +
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Item Name"].ToString() + "</label><input type='hidden' name =Name" + i + " value=" + result.Tables[0].Rows[i]["Item Name"].ToString() + "></td>" +
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Category ID"].ToString() + "</label><input type='hidden' name =Category" + i + " value=" + result.Tables[0].Rows[i]["Category ID"].ToString() + "></td>" +
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Season ID"].ToString() + "</label><input type='hidden' name =Season" + i + " value=" + result.Tables[0].Rows[i]["Season ID"].ToString() + "></td>" +
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Exit ID"].ToString() + "</label><input type='hidden' name =Exit" + i + " value=" + result.Tables[0].Rows[i]["Exit ID"].ToString() + "></td>" +
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Collection ID"].ToString() + "</label><input type='hidden' name =Collection" + i + " value=" + result.Tables[0].Rows[i]["Collection ID"].ToString() + "></td>" +
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Group ID"].ToString() + "</label><input type='hidden' name =Group" + i + " value=" + result.Tables[0].Rows[i]["Group ID"].ToString() + "></td>" +
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Measurment ID"].ToString() + "</label><input type='hidden' name =Measurment" + i + " value=" + result.Tables[0].Rows[i]["Measurment ID"].ToString() + "></td>" +
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["isTax"].ToString() + "</label><input type='hidden' name =Tax" + i + " value=" + result.Tables[0].Rows[i]["isTax"].ToString() + "></td>" +
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Color ID"].ToString() + "</label><input type='hidden' name =Color" + i + " value=" + result.Tables[0].Rows[i]["Color ID"].ToString() + "></td>" +
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Size ID"].ToString() + "</label><input type='hidden' name =Size" + i + " value=" + result.Tables[0].Rows[i]["Size ID"].ToString() + "></td>" +
+        //                 "<td style='text-align:center'><label>" + newVariant + "</label><input type='hidden' name =Variant" + i + " value=" + newVariant + "></td>" +
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Qty Ordered"].ToString() + "</label><input type='hidden' name =Qty" + i + " value=" + result.Tables[0].Rows[i]["Qty Ordered"].ToString() + "></td>" +
+        //                 //   "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["QtyOnHand"].ToString() + "</label><input type='hidden' name =QtyOnHand" + i + " value=" + result.Tables[0].Rows[i]["QtyOnHand"].ToString() + "></td>" +
+        //                 //   "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["QtyOnTrial"].ToString() + "</label><input type='hidden' name =QtyOnTrial" + i + " value=" + result.Tables[0].Rows[i]["QtyOnTrial"].ToString() + "></td>" +
+        //                 //   "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["QtyInOrder"].ToString() + "</label><input type='hidden' name =QtyInOrder" + i + " value=" + result.Tables[0].Rows[i]["QtyInOrder"].ToString() + "></td>" +
+        //                 //   "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["QtyBooked"].ToString() + "</label><input type='hidden' name =QtyBooked" + i + " value=" + result.Tables[0].Rows[i]["QtyBooked"].ToString() + "></td>" +
+        //                 //   "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["ReorderLevel"].ToString() + "</label><input type='hidden' name =ReorderLevel" + i + " value=" + result.Tables[0].Rows[i]["ReorderLevel"].ToString() + "></td>" +
+        //                 //   "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["ReorderQty"].ToString() + "</label><input type='hidden' name =ReorderQty" + i + " value=" + result.Tables[0].Rows[i]["ReorderQty"].ToString() + "></td>" +
+
+        //                 "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Unit Cost"].ToString() + "</label><input type='hidden' name =Cost" + i + " value=" + result.Tables[0].Rows[i]["Unit Cost"].ToString() + "></td>" +
+        //                  "<td style='text-align:center'><label>" + result.Tables[0].Rows[i]["Sale price"].ToString() + "</label><input type='hidden' name =Sale" + i + " value=" + result.Tables[0].Rows[i]["Sale price"].ToString() + "></td>" +
+
+        //                 "</tr>";
+        //            }
+        //            JsonResult json = Json(new
+        //            {
+        //                data = Html,
+        //                Count = Count,
+        //                Amount = Amount
+
+        //            });
+        //         //   json.MaxJsonLength = int.MaxValue;
+        //            return json;
+
+        //        }
+        //        else
+        //        {
+        //            ModelState.AddModelError("File", "Please Upload Your file");
+        //        }
+        //    }
+        //    return View();
+        //}
+
+
 
         public async Task<ActionResult> ViewChecklistMaster(int id)
         {

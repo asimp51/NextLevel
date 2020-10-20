@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.InternalAudit.Dtos
@@ -10,7 +11,9 @@ namespace GRC.InternalAudit.Dtos
 
 		public string Question { get; set; }
 
+        public int Count { get; set; }
 
+        public ChecklistQuestionOrganizationProcessDto[] SelectedChecklistQuestionOrganizationProcess { get; set; }
 
     }
 }

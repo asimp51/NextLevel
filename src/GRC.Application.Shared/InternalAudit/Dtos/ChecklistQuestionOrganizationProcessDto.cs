@@ -10,6 +10,7 @@ namespace GRC.InternalAudit.Dtos
 
 		public int OrganizationProcessId { get; set; }
 
+        public int Count { get; set; }
 
 
     }
