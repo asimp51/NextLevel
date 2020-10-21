@@ -62,7 +62,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/ChecklistMasters/ViewChecklistMaster/" + data.record.checklistMaster.id;
+                                    window.location = "/App/ChecklistMasters/ViewChecklistMaster/" + data.record.checklistMaster.managementSystemTypeId;
                                 }
                         },
 						{
@@ -71,7 +71,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/ChecklistMasters/CreateOrEdit/" + data.record.checklistMaster.id;                                
+                                window.location = "/App/ChecklistMasters/CreateOrEdit/" + data.record.checklistMaster.managementSystemTypeId;                                
                             }
                         }, 
 						{

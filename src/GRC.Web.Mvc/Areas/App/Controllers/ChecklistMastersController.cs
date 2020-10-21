@@ -24,14 +24,20 @@ namespace GRC.Web.Areas.App.Controllers
     public class ChecklistMastersController : GRCControllerBase
     {
         private readonly IChecklistMastersAppService _checklistMastersAppService;
+        private readonly IRepository<ChecklistMaster> _checklistMastersRepository;
+
         private readonly IRepository<ManagementSystemType> _managementSystemTypeRepository;
         private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
+        private readonly IRepository<ChecklistSubClause> _checklistSubClauseRepository;
+
         private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
         private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
 
-        public ChecklistMastersController(IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository ,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ManagementSystemType> managementSystemTypeRepository,IChecklistMastersAppService checklistMastersAppService)
+        public ChecklistMastersController(IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ChecklistMaster> checklistMastersRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository ,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ManagementSystemType> managementSystemTypeRepository,IChecklistMastersAppService checklistMastersAppService)
         {
             _checklistMastersAppService = checklistMastersAppService;
+            _checklistMastersRepository = checklistMastersRepository;
+            _checklistSubClauseRepository = checklistSubClauseRepository;
             _managementSystemTypeRepository = managementSystemTypeRepository;
             _organizationProcessRepository = organizationProcessRepository;
             _checklistQuestionRepository = checklistQuestionRepository;
@@ -52,39 +58,78 @@ namespace GRC.Web.Areas.App.Controllers
 [AbpMvcAuthorize(AppPermissions.Pages_ChecklistMasters_Create, AppPermissions.Pages_ChecklistMasters_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
-				GetChecklistMasterForEditOutput getChecklistMasterForEditOutput;
+            CreateOrEditChecklistMasterDto getChecklistMasterForEditOutput;
             ManagementSystemType ManagementSystemType = new ManagementSystemType();
             List<ManagementSystemType> ManagementSystemTypeList = new List<ManagementSystemType>();
 
-            List<ChecklistMaster> ChecklistMaster = null;
-            List<ChecklistQuestion> ChecklistQuestion = null;
-            List<ChecklistSubClause> ChecklistSubClause = null;
+            List<ChecklistMasterDto> ChecklistMaster = null;
+            List<ChecklistQuestionDto> ChecklistQuestion = null;
+            ChecklistMasterDto ChecklistMasterSingle = new ChecklistMasterDto();
 
+            List<ChecklistSubClauseDto> ChecklistSubClause = null;
+            List<ChecklistQuestionOrganizationProcessDto> SelectedChecklistQuestionOrganizationProcess = null;
             List<int> ChecklistQuestionOrganizationProcess = null;
             List<OrganizationProcess> OrganizationProcess = null;
+            
+                if (id.HasValue)
+                {
+                ChecklistMaster = ObjectMapper.Map<List<ChecklistMasterDto>>((from o in _checklistMastersRepository.GetAllList()
+                                                                              where o.ManagementSystemTypeId == id
+                                                                              select o).ToList());
+                for (int i = 0; i < ChecklistMaster.Count; i++)
+                {
+                    ChecklistSubClause = ObjectMapper.Map<List<ChecklistSubClauseDto>>((from o in _checklistSubClauseRepository.GetAllList()
+                                                                                        where o.ChecklistMasterId == ChecklistMaster[i].Id
+                                                                                        select o).ToList());
+                    ChecklistMaster[i].ChecklistSubClause = new List<ChecklistSubClauseDto>();
+                    ChecklistMaster[i].ChecklistSubClause.AddRange(ChecklistSubClause);
+
+                    for (int j = 0; j < ChecklistSubClause.Count; j++)
+                    {
+
+                        ChecklistQuestion = ObjectMapper.Map<List<ChecklistQuestionDto>>((from o in _checklistQuestionRepository.GetAllList()
+                                                                                          where o.ChecklistSubClauseId == ChecklistSubClause[j].Id
+                                                                                          select o).ToList());
+                        ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion = new List<ChecklistQuestionDto>();
+                        ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion.AddRange(ChecklistQuestion);
+
+                        for (int k = 0; k < ChecklistQuestion.Count; k++)
+                        {
+                            SelectedChecklistQuestionOrganizationProcess = ObjectMapper.Map<List<ChecklistQuestionOrganizationProcessDto>>((from o in _checklistQuestionOrganizationProcessRepository.GetAllList()
+                                                                                                                                            where o.ChecklistQuestionId == ChecklistQuestion[k].Id
+                                                                                                                                            select o).ToList());
+                            ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess = new List<ChecklistQuestionOrganizationProcessDto>();
+                            ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.AddRange(SelectedChecklistQuestionOrganizationProcess);
 
 
-            if (id.HasValue){
-					getChecklistMasterForEditOutput = await _checklistMastersAppService.GetChecklistMasterForEdit(new EntityDto { Id = (int) id });
-				}
+                           
+                        }
+
+                    }
+                    OrganizationProcess = _organizationProcessRepository.GetAllList();
+                    ManagementSystemTypeList = _managementSystemTypeRepository.GetAllList();
+                }
+                getChecklistMasterForEditOutput = new CreateOrEditChecklistMasterDto
+                    {
+                        ChecklistMasterList = ChecklistMaster
+                    };
+                }
 
 				else 
             {
                 OrganizationProcess = _organizationProcessRepository.GetAllList();
                 ManagementSystemTypeList = _managementSystemTypeRepository.GetAllList();
 
-                getChecklistMasterForEditOutput = new GetChecklistMasterForEditOutput{
-						ChecklistMaster = new CreateOrEditChecklistMasterDto()
-					};
-				}
+                    getChecklistMasterForEditOutput = new CreateOrEditChecklistMasterDto();
+           	}
 
             var viewModel = new CreateOrEditChecklistMasterViewModel()
             {
-                ChecklistMaster = getChecklistMasterForEditOutput.ChecklistMaster,
+                ManagementSystemTypeId = id.Value,
+                ChecklistMasterList= getChecklistMasterForEditOutput.ChecklistMasterList,
                 ManagementSystemType = ManagementSystemTypeList,
-                ChecklistSubClause= ChecklistSubClause,
-                ChecklistQuestion = ChecklistQuestion,
-                OrganizationProcess= OrganizationProcess
+                OrganizationProcess= OrganizationProcess,
+                
             };
 
 				return View(viewModel);

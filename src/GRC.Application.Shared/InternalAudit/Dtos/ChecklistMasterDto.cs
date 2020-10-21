@@ -12,7 +12,7 @@ namespace GRC.InternalAudit.Dtos
 		public int ManagementSystemTypeId { get; set; }
 
         public int Count { get; set; }
-        public ChecklistSubClauseDto[] ChecklistSubClause { get; set; }
+        public List<ChecklistSubClauseDto> ChecklistSubClause { get; set; }
 
        
     }

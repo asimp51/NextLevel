@@ -108,7 +108,7 @@ namespace GRC.InternalAudit
 
 
 					clmId = await _checklistMasterRepository.InsertOrUpdateAndGetIdAsync(checklistMaster);
-					for(int j= 0 ; j < input.ChecklistMasterList[i].ChecklistSubClause.Length ; j++)
+					for(int j= 0 ; j < input.ChecklistMasterList[i].ChecklistSubClause.Count; j++)
 					{
 
 					
@@ -117,7 +117,7 @@ namespace GRC.InternalAudit
 
 							cIsd = await _checklistSubClauseRepository.InsertOrUpdateAndGetIdAsync(ChecklistSubClause);
 
-						for (int k = 0; k < input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Length; k++)
+						for (int k = 0; k < input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count; k++)
 						{
 							
 								var ChecklistQuestion = ObjectMapper.Map<ChecklistQuestion>(input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k]);
@@ -125,7 +125,7 @@ namespace GRC.InternalAudit
 
 								cIq = await _checklistQuestionRepository.InsertOrUpdateAndGetIdAsync(ChecklistQuestion);
 
-							for (int l = 0; l < input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.Length; l++)
+							for (int l = 0; l < input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.Count; l++)
 							{
 								
 									var SelectedChecklistQuestionOrganizationProcess = ObjectMapper.Map<ChecklistQuestionOrganizationProcess>(input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess[l]);

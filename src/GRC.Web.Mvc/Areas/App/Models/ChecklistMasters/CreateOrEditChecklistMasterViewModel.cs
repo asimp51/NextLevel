@@ -9,7 +9,11 @@ namespace GRC.Web.Areas.App.Models.ChecklistMasters
 {
     public class CreateOrEditChecklistMasterViewModel
     {
-       public CreateOrEditChecklistMasterDto ChecklistMaster { get; set; }
+        public int ManagementSystemTypeId { get; set; }
+
+
+         public List<ChecklistQuestionOrganizationProcessDto> SelectedChecklistQuestionOrganizationProcess { get; set; }
+        public CreateOrEditChecklistMasterDto ChecklistMaster { get; set; }
         public List<ChecklistMasterDto> ChecklistMasterList { get; set; }
         public List<ManagementSystemType> ManagementSystemType { get; set; }
         public List<ChecklistSubClause> ChecklistSubClause { get; set; }
@@ -20,6 +24,6 @@ namespace GRC.Web.Areas.App.Models.ChecklistMasters
 
         public int? SelectedManagementSystemType { get; set; }
 
-        public bool IsEditMode => ChecklistMaster.Id.HasValue;
+        public bool IsEditMode => ManagementSystemTypeId==0 ? false : true;
     }
 }
