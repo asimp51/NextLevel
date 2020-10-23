@@ -1,6 +1,6 @@
 ﻿(function () {
     $(function () {
-        var _ltMeetingTypesService = abp.services.app.lLMeetingTypes;
+        var _ltMeetingTypesService = abp.services.app.lTMeetingTypes;
 
         var _$ltMeetingTypeInformationForm = $('form[name=LTMeetingTypeInformationsForm]');
         _$ltMeetingTypeInformationForm.validate();

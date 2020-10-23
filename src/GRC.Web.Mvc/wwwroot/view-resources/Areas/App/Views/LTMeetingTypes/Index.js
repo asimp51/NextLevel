@@ -2,7 +2,7 @@
     $(function () {
 
         var _$ltMeetingTypesTable = $('#LTMeetingTypesTable');
-        var _ltMeetingTypesService = abp.services.app.lLMeetingTypes;
+        var _ltMeetingTypesService = abp.services.app.lTMeetingTypes;
 		
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,

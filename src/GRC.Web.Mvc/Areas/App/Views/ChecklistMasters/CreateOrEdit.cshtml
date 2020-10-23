@@ -47,29 +47,31 @@
                             }
 
 
-                            <div class="form-group row">
+                        <div class="form-group row">
 
-                                <label class="col-3 col-form-label" for="ManagementSystemTypeId">@L("ManagementSystemTypeId")</label>
-                                <div class="col-3">
-                                    <select id="ChecklistMaster_ManagementSystemTypeId" name="ManagementSystemTypeId" class="form-control">
-                                        @foreach (var flag in Model.ManagementSystemType)
+                            <label class="col-2 col-form-label" for="ManagementSystemTypeId">@L("ManagementSystemType")</label>
+                            <div class="col-4">
+                                <select id="ChecklistMaster_ManagementSystemTypeId" name="ManagementSystemTypeId" class="form-control">
+                                    @foreach (var flag in Model.ManagementSystemType)
+                                    {
+
+                                        if (Model.SelectedManagementSystemType != null && Model.SelectedManagementSystemType == flag.Id)
                                         {
-
-                                            if (Model.SelectedManagementSystemType != null && Model.SelectedManagementSystemType == flag.Id)
-                                            {
-                                                <option value="@flag.Id" selected="selected">@flag.ManagementSystemName</option>
-                                            }
-                                            else
-                                            {
-                                                <option value="@flag.Id">@flag.ManagementSystemName</option>
-
-                                            }
+                                            <option value="@flag.Id" selected="selected">@flag.ManagementSystemName</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@flag.Id">@flag.ManagementSystemName</option>
 
                                         }
-                                    </select>
-                                </div>
 
+                                    }
+                                </select>
                             </div>
+
+                           
+
+                        </div>
 
                             @*<div class="form-group">
                 <label for="ChecklistMaster_MainClauseTitle">@L("MainClauseTitle")</label>
@@ -81,11 +83,11 @@
                         </div>
                      
                         <div class="repeater">
-                            @if(Model.ChecklistMasterList.Count() > 0)
+                            @if(Model.ChecklistMasterList!=null && Model.ChecklistMasterList.Count() > 0)
                             {
 
 
-                                <div data-repeater-create="" class="btn btn-icon btn-outline-primary btn-circle mr-2">
+                                <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                     <i class="la la-plus"></i>
                                 </div>
                                 <label class="col-2 col-form-label">
@@ -94,7 +96,7 @@
                                 @for(int i = 0; i < Model.ChecklistMasterList.Count; i++)
                                 {
                                     <div data-repeater-list="Repeated0">
-                                        <a href="#demo" data-target="" class="btn btn-icon btn-outline-primary btn-circle mr-2" data-toggle="collapse" aria-expanded="true">
+                                        <a href="#demo" data-target="" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
                                             <i class="icon-xl far fa-caret-square-down"></i>
                                         </a>
                                         <div id="demo" data-repeater-item class="collapse show">
@@ -111,17 +113,17 @@
 
                                                 </div>
                                                 <div class="col-lg-2">
-                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger btn-circle btn-sm mr-2">
+                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                                         <i class="la la-trash-o"></i>
                                                     </a>
                                                 </div>
                                             </div>
                                             <!-- innner repeater -->
                                             <div class="inner-repeater">
-                                                <a href="#demo1" class="btn btn-icon btn-outline-primary btn-circle mr-2" data-toggle="collapse" aria-expanded="true">
+                                                <a href="#demo1" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
                                                     <i class="icon-xl far fa-caret-square-down"></i>
                                                 </a>
-                                                <div data-repeater-create="" class="btn btn-icon btn-outline-primary btn-circle mr-2">
+                                                <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                                     <i class="la la-plus"></i>
                                                 </div>
                                                 <label class="col-2 col-form-label">Sub Clause:</label>
@@ -137,7 +139,7 @@
 
                                                                 </div>
                                                                 <div class="col-lg-2">
-                                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger btn-circle btn-sm mr-2">
+                                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                                                         <i class="la la-trash-o"></i>
                                                                     </a>
                                                                 </div>
@@ -147,10 +149,10 @@
 
                                                             <!-- innner repeater1 -->
                                                             <div class="inner-repeater1">
-                                                                <a href="#demo2" class="btn btn-icon btn-outline-primary btn-circle mr-2" data-toggle="collapse" aria-expanded="true">
+                                                                <a href="#demo2" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
                                                                     <i class="icon-xl far fa-caret-square-down"></i>
                                                                 </a>
-                                                                <div data-repeater-create="" class="btn btn-icon btn-outline-primary btn-circle mr-2">
+                                                                <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                                                     <i class="la la-plus"></i>
                                                                 </div>
                                                                 <label class="col-2 col-form-label">Question:</label>
@@ -188,7 +190,7 @@
                                                                                 </select>
                                                                             </div>
                                                                             <div class="col-lg-2">
-                                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger btn-circle btn-sm mr-2">
+                                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                                                                     <i class="la la-trash-o"></i>
                                                                                 </a>
                                                                             </div>
@@ -226,14 +228,14 @@
                               }
                                         else
                             {
-                                <div data-repeater-create="" class="btn btn-icon btn-outline-primary btn-circle mr-2">
+                                <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                     <i class="la la-plus"></i>
                                 </div>
                                 <label class="col-2 col-form-label">
                                     Main Clause:
                                 </label>
                                 <div data-repeater-list="Repeated0">
-                                    <a href="#demo" data-target="" class="btn btn-icon btn-outline-primary btn-circle mr-2" data-toggle="collapse" aria-expanded="true">
+                                    <a href="#demo" data-target="" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
                                         <i class="icon-xl far fa-caret-square-down"></i>
                                     </a>
                                     <div id="demo" data-repeater-item class="collapse show">
@@ -250,17 +252,17 @@
 
                                             </div>
                                             <div class="col-lg-2">
-                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger btn-circle btn-sm mr-2">
+                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                                     <i class="la la-trash-o"></i>
                                                 </a>
                                             </div>
                                         </div>
                                         <!-- innner repeater -->
                                         <div class="inner-repeater">
-                                            <a href="#demo1" class="btn btn-icon btn-outline-primary btn-circle mr-2" data-toggle="collapse" aria-expanded="true">
+                                            <a href="#demo1" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
                                                 <i class="icon-xl far fa-caret-square-down"></i>
                                             </a>
-                                            <div data-repeater-create="" class="btn btn-icon btn-outline-primary btn-circle mr-2">
+                                            <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                                 <i class="la la-plus"></i>
                                             </div>
                                             <label class="col-2 col-form-label">Sub Clause:</label>
@@ -274,7 +276,7 @@
 
                                                         </div>
                                                         <div class="col-lg-2">
-                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger btn-circle btn-sm mr-2">
+                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                                                 <i class="la la-trash-o"></i>
                                                             </a>
                                                         </div>
@@ -284,10 +286,10 @@
 
                                                     <!-- innner repeater1 -->
                                                     <div class="inner-repeater1">
-                                                        <a href="#demo2" class="btn btn-icon btn-outline-primary btn-circle mr-2" data-toggle="collapse" aria-expanded="true">
+                                                        <a href="#demo2" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
                                                             <i class="icon-xl far fa-caret-square-down"></i>
                                                         </a>
-                                                        <div data-repeater-create="" class="btn btn-icon btn-outline-primary btn-circle mr-2">
+                                                        <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                                             <i class="la la-plus"></i>
                                                         </div>
                                                         <label class="col-2 col-form-label">Question:</label>
@@ -319,7 +321,7 @@
                                                                         </select>
                                                                     </div>
                                                                     <div class="col-lg-2">
-                                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger btn-circle btn-sm mr-2">
+                                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                                                             <i class="la la-trash-o"></i>
                                                                         </a>
                                                                     </div>

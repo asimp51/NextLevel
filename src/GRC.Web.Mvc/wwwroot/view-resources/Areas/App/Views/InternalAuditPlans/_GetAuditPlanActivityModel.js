@@ -170,10 +170,14 @@
                         };
                     }
                 },
+                order: [[0, 'asc']],
+                rowGroup: {
+                    dataSrc: 0
+                },
                 columnDefs: [
                     {
                        // width: 120,
-                        targets: 4,
+                        targets: -1,
                         data: null,
                         orderable: false,
                         autoWidth: false,
@@ -183,6 +187,7 @@
                             text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                             items: [
                                 {
+
                                     text: app.localize('View'),
                                     action: function (data) {
                                         window.location = "/App/InternalAuditActivities/ViewInternalAuditActivity/" + data.record.internalAuditActivity.id;
@@ -255,23 +260,23 @@
                  
                 ],
 
-                 drawCallback: function (settings) {
-                    var api = this.api();
-                    var rows = api.rows({ page: 'current' }).nodes();
-                    var last = null;
+                // drawCallback: function (settings) {
+                //    var api = this.api();
+                //    var rows = api.rows({ page: 'current' }).nodes();
+                //    var last = null;
 
-                     api.column(0, { page: 'current' }).data().each(function (group, i) {
-                         debugger;
-                        if (last !== group) {
+                //     api.column(0, { page: 'current' }).data().each(function (group, i) {
+                //         debugger;
+                //        if (last !== group) {
 
-                            $(rows).eq(i).before(
-                                '<tr class="group"><td colspan="4" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + moment(group).format('MMMM Do YYYY')  + '</td></tr>'
-                            );
+                //            $(rows).eq(i).before(
+                //                '<tr class="group"><td colspan="4" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + moment(group).format('MMMM Do YYYY')  + '</td></tr>'
+                //            );
 
-                            last = group;
-                        }
-                    });
-                }
+                //            last = group;
+                //        }
+                //    });
+                //}
             });
 
             function getInternalAuditActivities() {

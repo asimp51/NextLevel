@@ -172,7 +172,9 @@
         "wwwroot/lib/fullcalendar/fullcalendar.bundle.js",
         "wwwroot/lib/easyResponsiveTabs/src/jquery.easyResponsiveTabs.js",
         "wwwroot/lib/Filterable-Accordion-List/js/list-els-acc.js",
-        "wwwroot/lib/Filterable-Accordion-List/js/tag-filter.js"
+        "wwwroot/lib/Filterable-Accordion-List/js/tag-filter.js",
+        "node_modules/swiper/swiper-bundle.min.js",
+        "wwwroot/lib/datatables/**/*.js"
 
 
       ]
@@ -449,8 +451,9 @@
         "node_modules/bootstrap-datepicker/dist/css/bootstrap-datepicker.min.css",
         "wwwroot/lib/easySelect/easySelectStyle.css",
         "wwwroot/lib/fullcalendar/fullcalendar.bundle.css",
-        "wwwroot/lib/easyResponsiveTabs/src/easy-responsive-tabs.css"
-
+        "wwwroot/lib/easyResponsiveTabs/src/easy-responsive-tabs.css",
+        "wwwroot/lib/Filterable-Accordion-List/style.css",
+        "node_modules/swiper/swiper-bundle.min.css"
       ]
     },
     {
