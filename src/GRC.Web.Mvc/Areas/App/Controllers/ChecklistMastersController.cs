@@ -17,6 +17,10 @@ using System.Linq.Dynamic.Core;
 using ExcelDataReader;
 using System.IO;
 using Microsoft.AspNetCore.Http;
+using GRC.LookUps.Dtos;
+using Newtonsoft.Json;
+using Abp.Web.Models;
+
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -111,10 +115,11 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 [AbpMvcAuthorize(AppPermissions.Pages_ChecklistMasters_Create, AppPermissions.Pages_ChecklistMasters_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+        [DontWrapResult]
+        public async Task<ActionResult> CreateOrEdit(int? id)
 			{
             CreateOrEditChecklistMasterDto getChecklistMasterForEditOutput;
-            ManagementSystemType ManagementSystemType = new ManagementSystemType();
+            ManagementSystemTypeDto ManagementSystemType = new ManagementSystemTypeDto();
             List<ManagementSystemType> ManagementSystemTypeList = new List<ManagementSystemType>();
 
             List<ChecklistMasterDto> ChecklistMaster = null;
@@ -127,7 +132,7 @@ namespace GRC.Web.Areas.App.Controllers
             List<OrganizationProcess> OrganizationProcess = null;
             if (TempData["ChecklistMaster"] != null)
             {
-                ChecklistMaster = (List<ChecklistMasterDto>)TempData["ChecklistMaster"];
+                ChecklistMaster = JsonConvert.DeserializeObject<List<ChecklistMasterDto>>(TempData["ChecklistMaster"].ToString());
                 OrganizationProcess = _organizationProcessRepository.GetAllList();
                 ManagementSystemTypeList = _managementSystemTypeRepository.GetAllList();
                 getChecklistMasterForEditOutput = new CreateOrEditChecklistMasterDto
@@ -202,17 +207,13 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [HttpPost]
-        public ActionResult UploadExcelFile()
+        public JsonResult UploadExcelFile()
         {
-            
-            string Html = string.Empty;
-            decimal? Amount = 0;
-             IFormFile file = Request.Form.Files[0];
-            List<ChecklistMasterDto> ChecklistMaster = new List<ChecklistMasterDto>();
-            List<ChecklistQuestionDto> ChecklistQuestion = null;
 
-            List<ChecklistSubClauseDto> ChecklistSubClause = null;
-            List<ChecklistQuestionOrganizationProcessDto> SelectedChecklistQuestionOrganizationProcess = null;
+
+            IFormFile file = Request.Form.Files[0];
+            List<ChecklistMasterDto> ChecklistMaster = new List<ChecklistMasterDto>();
+
             if (file.Length > 0)
             {
                 //string sFileExtension = Path.GetExtension(file.FileName).ToLower();
@@ -248,7 +249,7 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         reader = ExcelReaderFactory.CreateOpenXmlReader(stream);
                     }
-                   
+
 
 
                     var result = reader.AsDataSet(new ExcelDataSetConfiguration()
@@ -274,9 +275,9 @@ namespace GRC.Web.Areas.App.Controllers
 
 
                         }
-                        for (int z=1;z<10; z++)
+                        for (int z = 1; z < 10; z++)
                         {
-                            
+
                             if (z == 1)
                             {
                                 if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
@@ -377,20 +378,17 @@ namespace GRC.Web.Areas.App.Controllers
                                 }
                             }
                         }
-                       
-                       
-                
+
+
+
                     }
                 }
 
-                TempData["ChecklistMaster"] = ChecklistMaster;
+                TempData["ChecklistMaster"] = JsonConvert.SerializeObject(ChecklistMaster);
             }
-            JsonResult json = Json(new
-            {
-                noerror = true
 
-            });
-            return json;
+
+            return Json(true);
         }
 
 

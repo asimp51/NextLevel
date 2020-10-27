@@ -146,48 +146,43 @@
                 });
         });
 
-        $('#btnupload').on('click', function () {
-            var fileExtension = ['xls', 'xlsx'];
-            var filename = $('#fileupload').val();
-            if (filename.length == 0) {
-                alert("Please select a file.");
-                return false;
-            }
-            else {
-                var extension = filename.replace(/^.*\./, '');
-                if ($.inArray(extension, fileExtension) == -1) {
-                    alert("Please select only excel files.");
-                    return false;
-                }
-            }
-            var fdata = new FormData();
-            var fileUpload = $("#fileupload").get(0);
-            var files = fileUpload.files;
-            fdata.append(files[0].name, files[0]);
-            $.ajax({
-                type: "POST",
-                dataType: 'json',
-                url: abp.appPath + 'App/ChecklistMasters/UploadExcelFile',
-                //beforeSend: function (xhr) {
-                //    xhr.setRequestHeader("XSRF-TOKEN",
-                //        $('input:hidden[name="__RequestVerificationToken"]').val());
-                //},
-                data: fdata,
-                contentType: false,
-                processData: false,
-                success: function (response) {
-                    if (response)
-                        window.location = "/App/ChecklistMasters/CreateOrEdit/";
-                    else {
-                        alert('Some error occured while uploading');
+        //$('#btnupload').on('click', function () {
+        //    var fileExtension = ['xls', 'xlsx'];
+        //    var filename = $('#fileupload').val();
+        //    if (filename.length == 0) {
+        //        alert("Please select a file.");
+        //        return false;
+        //    }
+        //    else {
+        //        var extension = filename.replace(/^.*\./, '');
+        //        if ($.inArray(extension, fileExtension) == -1) {
+        //            alert("Please select only excel files.");
+        //            return false;
+        //        }
+        //    }
+        //    var fdata = new FormData();
+        //    var fileUpload = $("#fileupload").get(0);
+        //    var files = fileUpload.files;
+        //    fdata.append(files[0].name, files[0]);
+        //    abp.ajax({
+        //        type: "POST",
+        //        dataType: 'json',
+        //        url: abp.appPath + 'App/ChecklistMasters/UploadExcelFile',
+        //        data: fdata,
+        //        contentType: false,
+        //        processData: false,
+        //    }).done(function (data) {
+        //        console.log(data)
+        //        if (data)
+        //            window.location = "/App/ChecklistMasters/CreateOrEdit/";
+        //        else {
+        //            alert('Some error occured while uploading');
 
-                    }
-                },
-                error: function (e) {
-                    $('#divPrint').html(e.responseText);
-                }
-            });
-        })
+        //        }
+        //       // abp.notify.success('Created new person with id = ' + data.personId);
+        //    });
+
+        //})
 
 
         abp.event.on('app.createOrEditChecklistMasterModalSaved', function () {

@@ -42,9 +42,17 @@
                 },
 
                 hide: function (deleteElement) {
-                    if (confirm('Are you sure you want to delete this element?')) {
-                        $(this).slideUp(deleteElement);
-                    }
+                    abp.message.confirm(
+                        'Are you sure you want to delete this element?',
+                        function (isConfirmed) {
+                            if (isConfirmed) {
+                                $(this).slideUp(deleteElement);
+                            }
+                        }
+                    );
+                    //if (confirm('Are you sure you want to delete this element?')) {
+                    //    $(this).slideUp(deleteElement);
+                    //}
                 },
                 repeaters: [{
                     // (Required)
@@ -81,9 +89,17 @@
                     },
 
                     hide: function (deleteElement) {
-                        if (confirm('Are you sure you want to delete this element?')) {
-                            $(this).slideUp(deleteElement);
-                        }
+                        abp.message.confirm(
+                            'Are you sure you want to delete this element?',
+                            function (isConfirmed) {
+                                if (isConfirmed) {
+                                    $(this).slideUp(deleteElement);
+                                }
+                            }
+                        );
+                        //if (confirm('Are you sure you want to delete this element?')) {
+                        //    $(this).slideUp(deleteElement);
+                        //}
                     },
                 }]
             }],
@@ -94,9 +110,17 @@
             },
 
             hide: function (deleteElement) {
-                if (confirm('Are you sure you want to delete this element?')) {
-                    $(this).slideUp(deleteElement);
-                }
+                abp.message.confirm(
+                    'Are you sure you want to delete this element?',
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            $(this).slideUp(deleteElement);
+                        }
+                    }
+                );
+                //if (confirm('Are you sure you want to delete this element?')) {
+                //    $(this).slideUp(deleteElement);
+                //}
             }
         });
 
@@ -215,14 +239,12 @@
                     ChecklistQuestion = [];
 
                     for (k in checklistMaster.Repeated0[i].Repeated1[j].Repeated2) {
-                        debugger;
                         var json2 = {};
                         json2["Question"] = checklistMaster.Repeated0[i].Repeated1[j].Repeated2[k].Question || '';
                         ChecklistQuestion.push(json2);
                         ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion = ChecklistQuestion;
                         SelectedChecklistQuestionOrganizationProcess = [];
                         for (l in checklistMaster.Repeated0[i].Repeated1[j].Repeated2[k].OrganizationProcess) {
-                            debugger
                             var json3 = {};
                             json3["OrganizationProcessId"] = checklistMaster.Repeated0[i].Repeated1[j].Repeated2[k].OrganizationProcess[l] || '';
                             SelectedChecklistQuestionOrganizationProcess.push(json3);

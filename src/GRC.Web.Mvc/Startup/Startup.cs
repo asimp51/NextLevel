@@ -68,7 +68,9 @@ namespace GRC.Web.Startup
 #if DEBUG
                 .AddRazorRuntimeCompilation()
 #endif
-                .AddNewtonsoftJson();
+                .AddNewtonsoftJson()
+                .AddSessionStateTempDataProvider();
+
             if (bool.Parse(_appConfiguration["KestrelServer:IsEnabled"]))
             {
                 ConfigureKestrel(services);

@@ -3,7 +3,7 @@
 
         var _$internalAuditPlansTable = $('#InternalAuditPlansTable');
         var _internalAuditPlansService = abp.services.app.internalAuditPlans;
-		
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,21 +15,63 @@
             'delete': abp.auth.hasPermission('Pages.InternalAuditPlans.Delete')
         };
 
-               
 
-		 var _viewInternalAuditPlanModal = new app.ModalManager({
+
+        var _viewInternalAuditPlanModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/InternalAuditPlans/ViewinternalAuditPlanModal',
             modalClass: 'ViewInternalAuditPlanModal'
         });
 
-		
-		
+        $('#parentHorizontalTab').easyResponsiveTabs({
+            type: 'default', //Types: default, vertical, accordion
+            width: 'auto', //auto or any width like 600px
+            fit: true, // 100% fit in a container
+            closed: 'accordion', // Start closed if in accordion view
+            tabidentify: 'hor_1', // The tab groups identifier
+            activate: function (event) { // Callback function if tab is switched
+                var $tab = $(this);
+                var $info = $('#nested-tabInfo');
+                var $name = $('span', $info);
+
+                $name.text($tab.text());
+
+                $info.show();
+            }
+        });
+
+        $('.ChildVerticalTab').easyResponsiveTabs({
+            type: 'vertical',
+            width: 'auto',
+            fit: true,
+            tabidentify: 'ver_1', // The tab groups identifier
+            activetab_bg: '#fff', // background color for active tabs in this group
+            inactive_bg: '#F5F5F5', // background color for inactive tabs in this group
+            active_border_color: '#c1c1c1', // border color for active tabs heads in this group
+            active_content_border_color: '#5AB1D0' // border color for active tabs contect in this group so that it matches the tab head border
+        });
+
+
+        var swiper = new Swiper('.swiper-container', {
+            watchOverflow: true,
+            cssMode: true,
+            mousewheel: true,
+            keyboard: true,
+            pagination: {
+                el: '.swiper-pagination',
+                type: 'fraction',
+            },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+        });
+
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
         var dataTable = _$internalAuditPlansTable.DataTable({
@@ -40,13 +82,13 @@
                 ajaxFunction: _internalAuditPlansService.getAll,
                 inputFilter: function () {
                     return {
-					filter: $('#InternalAuditPlansTableFilter').val(),
-					minInternalAuditScheduleIdFilter: $('#MinInternalAuditScheduleIdFilterId').val(),
-					maxInternalAuditScheduleIdFilter: $('#MaxInternalAuditScheduleIdFilterId').val(),
-					minStartDateFilter:  getDateFilter($('#MinStartDateFilterId')),
-					maxStartDateFilter:  getDateFilter($('#MaxStartDateFilterId')),
-					minEndDateFilter:  getDateFilter($('#MinEndDateFilterId')),
-					maxEndDateFilter:  getDateFilter($('#MaxEndDateFilterId'))
+                        filter: $('#InternalAuditPlansTableFilter').val(),
+                        minInternalAuditScheduleIdFilter: $('#MinInternalAuditScheduleIdFilterId').val(),
+                        maxInternalAuditScheduleIdFilter: $('#MaxInternalAuditScheduleIdFilterId').val(),
+                        minStartDateFilter: getDateFilter($('#MinStartDateFilterId')),
+                        maxStartDateFilter: getDateFilter($('#MaxStartDateFilterId')),
+                        minEndDateFilter: getDateFilter($('#MinEndDateFilterId')),
+                        maxEndDateFilter: getDateFilter($('#MaxEndDateFilterId'))
                     };
                 }
             },
@@ -62,61 +104,61 @@
                         cssClass: 'btn btn-brand dropdown-toggle',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
-						{
+                            {
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/InternalAuditPlans/ViewInternalAuditPlan/" + data.record.internalAuditPlan.id;
+                                    window.location = "/App/InternalAuditPlans/ViewInternalAuditPlan/" + data.record.internalAuditPlan.id;
                                 }
-                        },
-						{
-                            text: app.localize('Edit'),
-                            visible: function () {
-                                return _permissions.edit;
                             },
-                            action: function (data) {
-                            window.location="/App/InternalAuditPlans/CreateOrEdit/" + data.record.internalAuditPlan.id;                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            visible: function () {
-                                return _permissions.delete;
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/InternalAuditPlans/CreateOrEdit/" + data.record.internalAuditPlan.id;
+                                }
                             },
-                            action: function (data) {
-                                deleteInternalAuditPlan(data.record.internalAuditPlan);
-                            }
-                        }]
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteInternalAuditPlan(data.record.internalAuditPlan);
+                                }
+                            }]
                     }
                 },
-					{
-						targets: 1,
-						 data: "internalAuditPlan.internalAuditScheduleId",
-						 name: "internalAuditScheduleId"   
-					},
-					{
-						targets: 2,
-						 data: "internalAuditPlan.startDate",
-						 name: "startDate" ,
-					render: function (startDate) {
-						if (startDate) {
-							return moment(startDate).format('L');
-						}
-						return "";
-					}
-			  
-					},
-					{
-						targets: 3,
-						 data: "internalAuditPlan.endDate",
-						 name: "endDate" ,
-					render: function (endDate) {
-						if (endDate) {
-							return moment(endDate).format('L');
-						}
-						return "";
-					}
-			  
-					}
+                {
+                    targets: 1,
+                    data: "internalAuditPlan.internalAuditScheduleId",
+                    name: "internalAuditScheduleId"
+                },
+                {
+                    targets: 2,
+                    data: "internalAuditPlan.startDate",
+                    name: "startDate",
+                    render: function (startDate) {
+                        if (startDate) {
+                            return moment(startDate).format('L');
+                        }
+                        return "";
+                    }
+
+                },
+                {
+                    targets: 3,
+                    data: "internalAuditPlan.endDate",
+                    name: "endDate",
+                    render: function (endDate) {
+                        if (endDate) {
+                            return moment(endDate).format('L');
+                        }
+                        return "";
+                    }
+
+                }
             ]
         });
 
@@ -141,7 +183,7 @@
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
+        $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -153,19 +195,19 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
 
-		$('#ExportToExcelButton').click(function () {
+
+        $('#ExportToExcelButton').click(function () {
             _internalAuditPlansService
                 .getInternalAuditPlansToExcel({
-				filter : $('#InternalAuditPlansTableFilter').val(),
-					minInternalAuditScheduleIdFilter: $('#MinInternalAuditScheduleIdFilterId').val(),
-					maxInternalAuditScheduleIdFilter: $('#MaxInternalAuditScheduleIdFilterId').val(),
-					minStartDateFilter:  getDateFilter($('#MinStartDateFilterId')),
-					maxStartDateFilter:  getDateFilter($('#MaxStartDateFilterId')),
-					minEndDateFilter:  getDateFilter($('#MinEndDateFilterId')),
-					maxEndDateFilter:  getDateFilter($('#MaxEndDateFilterId'))
-				})
+                    filter: $('#InternalAuditPlansTableFilter').val(),
+                    minInternalAuditScheduleIdFilter: $('#MinInternalAuditScheduleIdFilterId').val(),
+                    maxInternalAuditScheduleIdFilter: $('#MaxInternalAuditScheduleIdFilterId').val(),
+                    minStartDateFilter: getDateFilter($('#MinStartDateFilterId')),
+                    maxStartDateFilter: getDateFilter($('#MaxStartDateFilterId')),
+                    minEndDateFilter: getDateFilter($('#MinEndDateFilterId')),
+                    maxEndDateFilter: getDateFilter($('#MaxEndDateFilterId'))
+                })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
@@ -175,15 +217,15 @@
             getInternalAuditPlans();
         });
 
-		$('#GetInternalAuditPlansButton').click(function (e) {
+        $('#GetInternalAuditPlansButton').click(function (e) {
             e.preventDefault();
             getInternalAuditPlans();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getInternalAuditPlans();
-		  }
-		});
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getInternalAuditPlans();
+            }
+        });
     });
 })();

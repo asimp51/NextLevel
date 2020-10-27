@@ -83,7 +83,7 @@
                         </div>
                      
                         <div class="repeater">
-                            @if(Model.ChecklistMasterList!=null && Model.ChecklistMasterList.Count() > 0)
+                            @if (Model.ChecklistMasterList != null && Model.ChecklistMasterList.Count() > 0)
                             {
 
 
@@ -93,9 +93,10 @@
                                 <label class="col-2 col-form-label">
                                     Main Clause:
                                 </label>
-                                @for(int i = 0; i < Model.ChecklistMasterList.Count; i++)
-                                {
-                                    <div data-repeater-list="Repeated0">
+                                <div data-repeater-list="Repeated0">
+                                    @for (int i = 0; i < Model.ChecklistMasterList.Count; i++)
+                                    {
+
                                         <a href="#demo" data-target="" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
                                             <i class="icon-xl far fa-caret-square-down"></i>
                                         </a>
@@ -127,9 +128,10 @@
                                                     <i class="la la-plus"></i>
                                                 </div>
                                                 <label class="col-2 col-form-label">Sub Clause:</label>
-                                                @for (int j = 0; j < Model.ChecklistMasterList[i].ChecklistSubClause.Count; j++)
-                                                {
-                                                    <div data-repeater-list="Repeated1">
+                                                <div data-repeater-list="Repeated1">
+                                                    @for (int j = 0; j < Model.ChecklistMasterList[i].ChecklistSubClause.Count; j++)
+                                                    {
+
                                                         <div id="demo1" data-repeater-item class="collapse show">
                                                             <div class="form-group row">
 
@@ -156,77 +158,81 @@
                                                                     <i class="la la-plus"></i>
                                                                 </div>
                                                                 <label class="col-2 col-form-label">Question:</label>
-                                                                @for (int k = 0; k < Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count; k++)
-                                                                {
                                                                 <div data-repeater-list="Repeated2">
-                                                                    <div id="demo2" data-repeater-item class="collapse show">
-                                                                        <div class="form-group row">
+                                                                    @for (int k = 0; k < Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count; k++)
+                                                                    {
 
-                                                                            <div class="col-lg-4">
+                                                                        <div id="demo2" data-repeater-item class="collapse show">
+                                                                            <div class="form-group row">
 
-                                                                                <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question" data="@Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question">@Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question</textarea>
-                                                                            </div>
-                                                                            <div class="col-md-4">
+                                                                                <div class="col-lg-4">
 
-                                                                                <select class="form-control sel" name="OrganizationProcess" id="OrganizationProcess" multiple>
-                                                                                    @foreach (var flag in Model.OrganizationProcess)
-                                                                                    {
+                                                                                    <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question" data="@Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question">@Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question</textarea>
+                                                                                </div>
+                                                                                <div class="col-md-4">
 
-                                                                                        int Id = flag.Id;
-                                                                                        string OrganizationProcessName = flag.OrganizationProcessName;
-                                                                                        for (int l = 0; l < Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.Count; l++)
+                                                                                    <select class="form-control sel" name="OrganizationProcess" id="OrganizationProcess" multiple>
+                                                                                        @foreach (var flag in Model.OrganizationProcess)
                                                                                         {
-                                                                                            if (Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess != null && Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess[l].OrganizationProcessId == Id)
+
+                                                                                            int Id = flag.Id;
+                                                                                            string OrganizationProcessName = flag.OrganizationProcessName;
+                                                                                            for (int l = 0; l < Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.Count; l++)
                                                                                             {
-                                                                                                <option value="@Id" selected="selected">@OrganizationProcessName</option>
+                                                                                                if (Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess != null && Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess[l].OrganizationProcessId == Id)
+                                                                                                {
+                                                                                                    <option value="@Id" selected="selected">@OrganizationProcessName</option>
+                                                                                                }
                                                                                             }
-                                                                                        }
 
                                                                                             <option value="@Id">@OrganizationProcessName</option>
 
 
 
-                                                                                    }
-                                                                                </select>
+                                                                                        }
+                                                                                    </select>
+                                                                                </div>
+                                                                                <div class="col-lg-2">
+                                                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                                                                        <i class="la la-trash-o"></i>
+                                                                                    </a>
+                                                                                </div>
                                                                             </div>
-                                                                            <div class="col-lg-2">
-                                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                                                                                    <i class="la la-trash-o"></i>
-                                                                                </a>
-                                                                            </div>
+
+
+
+
                                                                         </div>
 
 
-
-
-                                                                    </div>
-
+                                                                    }
                                                                 </div>
-                                                                }
                                                             </div>
 
                                                         </div>
 
                                                         <hr />
-                                                    </div>
-                                                }
-                                                    <!--hide the Sub clause here for time being-->
-                                                    @*<div class="form-group row">
-                <div class="col-lg-2"></div>
-                <div class="col">
-                    <div data-repeater-create="" class="btn font-weight-bold btn btn-outline-primary">
-                        <i class="la la-plus"></i>Add Sub Clause
-                    </div>
-                </div>
-            </div>*@
 
+                                                    }
                                                 </div>
+                                                <!--hide the Sub clause here for time being-->
+                                                @*<div class="form-group row">
+                                <div class="col-lg-2"></div>
+                                <div class="col">
+                                    <div data-repeater-create="" class="btn font-weight-bold btn btn-outline-primary">
+                                        <i class="la la-plus"></i>Add Sub Clause
+                                    </div>
+                                </div>
+                            </div>*@
+
+                                            </div>
 
                                         </div>
-                                    </div>
-                                 }
-                              }
-                                        else
+
+                                    }
+                                </div>
+                            }
+                            else
                             {
                                 <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                     <i class="la la-plus"></i>

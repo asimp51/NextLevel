@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using Microsoft.AspNetCore.Hosting;
 using GRC.Web.Helpers;
+using System;
 
 namespace GRC.Web.Startup
 {
@@ -19,6 +20,7 @@ namespace GRC.Web.Startup
                 {
                     opt.AddServerHeader = false;
                     opt.Limits.MaxRequestLineSize = 16 * 1024;
+                    opt.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(30);
                 })
                 .UseContentRoot(Directory.GetCurrentDirectory())
                 .UseIIS()
