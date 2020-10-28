@@ -36,7 +36,7 @@
                     down: 'la la-angle-down'
                 }
             });
-            modal.find("#MemberedActivityAuditor,#MemberedActivityAuditTeam").select2()
+            modal.find("#MemberedActivityAuditor,#MemberedActivityAuditTeam").selectpicker()
 
             modal.find(".modal-title").append(" - " + $("#hfInternalAuditPlanActivity_DayDate").val())
 

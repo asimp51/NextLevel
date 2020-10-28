@@ -50,10 +50,18 @@
             active_content_border_color: '#5AB1D0' // border color for active tabs contect in this group so that it matches the tab head border
         });
 
+        var uppy = Uppy.Core()
+            .use(Uppy.Dashboard, {
+                inline: true,
+                target: '#drag-drop-area'
+            })
+            .use(Uppy.Tus, { endpoint: 'https://master.tus.io/files/' })
 
+        uppy.on('complete', (result) => {
+            console.log('Upload complete! We’ve uploaded these files:', result.successful)
+        })
         var swiper = new Swiper('.swiper-container', {
             watchOverflow: true,
-            cssMode: true,
             mousewheel: true,
             keyboard: true,
             pagination: {
@@ -65,8 +73,7 @@
                 prevEl: '.swiper-button-prev',
             },
         });
-
-
+        swiper.init()
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;

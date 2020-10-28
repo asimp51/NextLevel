@@ -132,7 +132,7 @@
         });
 
 
-        $("#MemberedAuditCriteria,#MemberedOrganizationUnits,#MemberedAuditTeam,#MemberedAuditor").select2()
+        $("#MemberedAuditCriteria,#MemberedOrganizationUnits,#MemberedAuditTeam,#MemberedAuditor").selectpicker()
 
         //$("#MemberedAuditCriteria,#MemberedOrganizationUnits").easySelect({
         //    buttons: true,
