@@ -22,6 +22,46 @@
 //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)
 //                    )
 //                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.AgendaTasks,
+                        L("AgendaTasks"),
+                        url: "App/AgendaTasks",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AgendaTasks)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.AgendaMinutes,
+                        L("AgendaMinutes"),
+                        url: "App/AgendaMinutes",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AgendaMinutes)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ManagementReviewParticipants,
+                        L("ManagementReviewParticipants"),
+                        url: "App/ManagementReviewParticipants",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviewParticipants)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ManagementReviewAgendas,
+                        L("ManagementReviewAgendas"),
+                        url: "App/ManagementReviewAgendas",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviewAgendas)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ManagementReviews,
+                        L("ManagementReviews"),
+                        url: "App/ManagementReviews",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)
+                    )
+                )
 //.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.ChecklistSubClauses,
 //                        L("ChecklistSubClauses"),

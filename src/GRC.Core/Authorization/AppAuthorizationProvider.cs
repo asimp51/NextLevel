@@ -30,6 +30,41 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var agendaTasks = pages.CreateChildPermission(AppPermissions.Pages_AgendaTasks, L("AgendaTasks"));
+            agendaTasks.CreateChildPermission(AppPermissions.Pages_AgendaTasks_Create, L("CreateNewAgendaTask"));
+            agendaTasks.CreateChildPermission(AppPermissions.Pages_AgendaTasks_Edit, L("EditAgendaTask"));
+            agendaTasks.CreateChildPermission(AppPermissions.Pages_AgendaTasks_Delete, L("DeleteAgendaTask"));
+
+
+
+            var agendaMinutes = pages.CreateChildPermission(AppPermissions.Pages_AgendaMinutes, L("AgendaMinutes"));
+            agendaMinutes.CreateChildPermission(AppPermissions.Pages_AgendaMinutes_Create, L("CreateNewAgendaMinute"));
+            agendaMinutes.CreateChildPermission(AppPermissions.Pages_AgendaMinutes_Edit, L("EditAgendaMinute"));
+            agendaMinutes.CreateChildPermission(AppPermissions.Pages_AgendaMinutes_Delete, L("DeleteAgendaMinute"));
+
+
+
+            var managementReviewParticipants = pages.CreateChildPermission(AppPermissions.Pages_ManagementReviewParticipants, L("ManagementReviewParticipants"));
+            managementReviewParticipants.CreateChildPermission(AppPermissions.Pages_ManagementReviewParticipants_Create, L("CreateNewManagementReviewParticipant"));
+            managementReviewParticipants.CreateChildPermission(AppPermissions.Pages_ManagementReviewParticipants_Edit, L("EditManagementReviewParticipant"));
+            managementReviewParticipants.CreateChildPermission(AppPermissions.Pages_ManagementReviewParticipants_Delete, L("DeleteManagementReviewParticipant"));
+
+
+
+            var managementReviewAgendas = pages.CreateChildPermission(AppPermissions.Pages_ManagementReviewAgendas, L("ManagementReviewAgendas"));
+            managementReviewAgendas.CreateChildPermission(AppPermissions.Pages_ManagementReviewAgendas_Create, L("CreateNewManagementReviewAgenda"));
+            managementReviewAgendas.CreateChildPermission(AppPermissions.Pages_ManagementReviewAgendas_Edit, L("EditManagementReviewAgenda"));
+            managementReviewAgendas.CreateChildPermission(AppPermissions.Pages_ManagementReviewAgendas_Delete, L("DeleteManagementReviewAgenda"));
+
+
+
+            var managementReviews = pages.CreateChildPermission(AppPermissions.Pages_ManagementReviews, L("ManagementReviews"));
+            managementReviews.CreateChildPermission(AppPermissions.Pages_ManagementReviews_Create, L("CreateNewManagementReview"));
+            managementReviews.CreateChildPermission(AppPermissions.Pages_ManagementReviews_Edit, L("EditManagementReview"));
+            managementReviews.CreateChildPermission(AppPermissions.Pages_ManagementReviews_Delete, L("DeleteManagementReview"));
+
+
+
             var checklistSubClauses = pages.CreateChildPermission(AppPermissions.Pages_ChecklistSubClauses, L("ChecklistSubClauses"));
             checklistSubClauses.CreateChildPermission(AppPermissions.Pages_ChecklistSubClauses_Create, L("CreateNewChecklistSubClause"));
             checklistSubClauses.CreateChildPermission(AppPermissions.Pages_ChecklistSubClauses_Edit, L("EditChecklistSubClause"));

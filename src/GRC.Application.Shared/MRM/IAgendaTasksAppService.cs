@@ -1,0 +1,27 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.Application.Services;
+using Abp.Application.Services.Dto;
+using GRC.MRM.Dtos;
+using GRC.Dto;
+
+
+namespace GRC.MRM
+{
+    public interface IAgendaTasksAppService : IApplicationService 
+    {
+        Task<PagedResultDto<GetAgendaTaskForViewDto>> GetAll(GetAllAgendaTasksInput input);
+
+        Task<GetAgendaTaskForViewDto> GetAgendaTaskForView(int id);
+
+		Task<GetAgendaTaskForEditOutput> GetAgendaTaskForEdit(EntityDto input);
+
+		Task CreateOrEdit(CreateOrEditAgendaTaskDto input);
+
+		Task Delete(EntityDto input);
+
+		Task<FileDto> GetAgendaTasksToExcel(GetAllAgendaTasksForExcelInput input);
+
+		
+    }
+}

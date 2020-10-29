@@ -55,6 +55,16 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditAgendaTaskDto, AgendaTask>().ReverseMap();
+            configuration.CreateMap<AgendaTaskDto, AgendaTask>().ReverseMap();
+            configuration.CreateMap<CreateOrEditAgendaMinuteDto, AgendaMinute>().ReverseMap();
+            configuration.CreateMap<AgendaMinuteDto, AgendaMinute>().ReverseMap();
+            configuration.CreateMap<CreateOrEditManagementReviewParticipantDto, ManagementReviewParticipant>().ReverseMap();
+            configuration.CreateMap<ManagementReviewParticipantDto, ManagementReviewParticipant>().ReverseMap();
+            configuration.CreateMap<CreateOrEditManagementReviewAgendaDto, ManagementReviewAgenda>().ReverseMap();
+            configuration.CreateMap<ManagementReviewAgendaDto, ManagementReviewAgenda>().ReverseMap();
+            configuration.CreateMap<CreateOrEditManagementReviewDto, ManagementReview>().ReverseMap();
+            configuration.CreateMap<ManagementReviewDto, ManagementReview>().ReverseMap();
             configuration.CreateMap<CreateOrEditChecklistSubClauseDto, ChecklistSubClause>().ReverseMap();
             configuration.CreateMap<ChecklistSubClauseDto, ChecklistSubClause>().ReverseMap();
             configuration.CreateMap<CreateOrEditManagementSystemTypeDto, ManagementSystemType>().ReverseMap();

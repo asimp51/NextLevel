@@ -26,6 +26,16 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<AgendaTask> AgendaTasks { get; set; }
+
+        public virtual DbSet<AgendaMinute> AgendaMinutes { get; set; }
+
+        public virtual DbSet<ManagementReviewParticipant> ManagementReviewParticipants { get; set; }
+
+        public virtual DbSet<ManagementReviewAgenda> ManagementReviewAgendas { get; set; }
+
+        public virtual DbSet<ManagementReview> ManagementReviews { get; set; }
+
         public virtual DbSet<ChecklistSubClause> ChecklistSubClauses { get; set; }
 
         public virtual DbSet<ManagementSystemType> ManagementSystemTypes { get; set; }
@@ -272,7 +282,32 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<ChecklistSubClause>(c =>
+           
+           
+           
+           
+           
+            modelBuilder.Entity<AgendaTask>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<AgendaMinute>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ManagementReviewParticipant>(m =>
+            {
+                m.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ManagementReviewAgenda>(m =>
+            {
+                m.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ManagementReview>(m =>
+            {
+                m.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ChecklistSubClause>(c =>
             {
                 c.HasIndex(e => new { e.TenantId });
             });

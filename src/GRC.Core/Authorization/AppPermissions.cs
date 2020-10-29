@@ -6,6 +6,31 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_AgendaTasks = "Pages.AgendaTasks";
+        public const string Pages_AgendaTasks_Create = "Pages.AgendaTasks.Create";
+        public const string Pages_AgendaTasks_Edit = "Pages.AgendaTasks.Edit";
+        public const string Pages_AgendaTasks_Delete = "Pages.AgendaTasks.Delete";
+
+        public const string Pages_AgendaMinutes = "Pages.AgendaMinutes";
+        public const string Pages_AgendaMinutes_Create = "Pages.AgendaMinutes.Create";
+        public const string Pages_AgendaMinutes_Edit = "Pages.AgendaMinutes.Edit";
+        public const string Pages_AgendaMinutes_Delete = "Pages.AgendaMinutes.Delete";
+
+        public const string Pages_ManagementReviewParticipants = "Pages.ManagementReviewParticipants";
+        public const string Pages_ManagementReviewParticipants_Create = "Pages.ManagementReviewParticipants.Create";
+        public const string Pages_ManagementReviewParticipants_Edit = "Pages.ManagementReviewParticipants.Edit";
+        public const string Pages_ManagementReviewParticipants_Delete = "Pages.ManagementReviewParticipants.Delete";
+
+        public const string Pages_ManagementReviewAgendas = "Pages.ManagementReviewAgendas";
+        public const string Pages_ManagementReviewAgendas_Create = "Pages.ManagementReviewAgendas.Create";
+        public const string Pages_ManagementReviewAgendas_Edit = "Pages.ManagementReviewAgendas.Edit";
+        public const string Pages_ManagementReviewAgendas_Delete = "Pages.ManagementReviewAgendas.Delete";
+
+        public const string Pages_ManagementReviews = "Pages.ManagementReviews";
+        public const string Pages_ManagementReviews_Create = "Pages.ManagementReviews.Create";
+        public const string Pages_ManagementReviews_Edit = "Pages.ManagementReviews.Edit";
+        public const string Pages_ManagementReviews_Delete = "Pages.ManagementReviews.Delete";
+
         public const string Pages_ChecklistSubClauses = "Pages.ChecklistSubClauses";
         public const string Pages_ChecklistSubClauses_Create = "Pages.ChecklistSubClauses.Create";
         public const string Pages_ChecklistSubClauses_Edit = "Pages.ChecklistSubClauses.Edit";

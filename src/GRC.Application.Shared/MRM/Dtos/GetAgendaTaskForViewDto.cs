@@ -1,0 +1,9 @@
+﻿namespace GRC.MRM.Dtos
+{
+    public class GetAgendaTaskForViewDto
+    {
+		public AgendaTaskDto AgendaTask { get; set; }
+
+
+    }
+}

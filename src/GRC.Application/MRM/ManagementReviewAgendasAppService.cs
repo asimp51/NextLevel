@@ -1,0 +1,150 @@
+﻿
+
+using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.MRM.Exporting;
+using GRC.MRM.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+
+namespace GRC.MRM
+{
+	[AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas)]
+    public class ManagementReviewAgendasAppService : GRCAppServiceBase, IManagementReviewAgendasAppService
+    {
+		 private readonly IRepository<ManagementReviewAgenda> _managementReviewAgendaRepository;
+		 private readonly IManagementReviewAgendasExcelExporter _managementReviewAgendasExcelExporter;
+		 
+
+		  public ManagementReviewAgendasAppService(IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IManagementReviewAgendasExcelExporter managementReviewAgendasExcelExporter ) 
+		  {
+			_managementReviewAgendaRepository = managementReviewAgendaRepository;
+			_managementReviewAgendasExcelExporter = managementReviewAgendasExcelExporter;
+			
+		  }
+
+		 public async Task<PagedResultDto<GetManagementReviewAgendaForViewDto>> GetAll(GetAllManagementReviewAgendasInput input)
+         {
+			
+			var filteredManagementReviewAgendas = _managementReviewAgendaRepository.GetAll()
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Agenda.Contains(input.Filter))
+						.WhereIf(input.MinManagementReviewIdFilter != null, e => e.ManagementReviewId >= input.MinManagementReviewIdFilter)
+						.WhereIf(input.MaxManagementReviewIdFilter != null, e => e.ManagementReviewId <= input.MaxManagementReviewIdFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AgendaFilter),  e => e.Agenda == input.AgendaFilter);
+
+			var pagedAndFilteredManagementReviewAgendas = filteredManagementReviewAgendas
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+			var managementReviewAgendas = from o in pagedAndFilteredManagementReviewAgendas
+                         select new GetManagementReviewAgendaForViewDto() {
+							ManagementReviewAgenda = new ManagementReviewAgendaDto
+							{
+                                ManagementReviewId = o.ManagementReviewId,
+                                Agenda = o.Agenda,
+                                Id = o.Id
+							}
+						};
+
+            var totalCount = await filteredManagementReviewAgendas.CountAsync();
+
+            return new PagedResultDto<GetManagementReviewAgendaForViewDto>(
+                totalCount,
+                await managementReviewAgendas.ToListAsync()
+            );
+         }
+		 
+		 public async Task<GetManagementReviewAgendaForViewDto> GetManagementReviewAgendaForView(int id)
+         {
+            var managementReviewAgenda = await _managementReviewAgendaRepository.GetAsync(id);
+
+            var output = new GetManagementReviewAgendaForViewDto { ManagementReviewAgenda = ObjectMapper.Map<ManagementReviewAgendaDto>(managementReviewAgenda) };
+			
+            return output;
+         }
+		 
+		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Edit)]
+		 public async Task<GetManagementReviewAgendaForEditOutput> GetManagementReviewAgendaForEdit(EntityDto input)
+         {
+            var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync(input.Id);
+           
+		    var output = new GetManagementReviewAgendaForEditOutput {ManagementReviewAgenda = ObjectMapper.Map<CreateOrEditManagementReviewAgendaDto>(managementReviewAgenda)};
+			
+            return output;
+         }
+
+		 public async Task CreateOrEdit(CreateOrEditManagementReviewAgendaDto input)
+         {
+            if(input.Id == null){
+				await Create(input);
+			}
+			else{
+				await Update(input);
+			}
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Create)]
+		 protected virtual async Task Create(CreateOrEditManagementReviewAgendaDto input)
+         {
+            var managementReviewAgenda = ObjectMapper.Map<ManagementReviewAgenda>(input);
+
+			
+			if (AbpSession.TenantId != null)
+			{
+				managementReviewAgenda.TenantId = (int?) AbpSession.TenantId;
+			}
+		
+
+            await _managementReviewAgendaRepository.InsertAsync(managementReviewAgenda);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Edit)]
+		 protected virtual async Task Update(CreateOrEditManagementReviewAgendaDto input)
+         {
+            var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync((int)input.Id);
+             ObjectMapper.Map(input, managementReviewAgenda);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Delete)]
+         public async Task Delete(EntityDto input)
+         {
+            await _managementReviewAgendaRepository.DeleteAsync(input.Id);
+         } 
+
+		public async Task<FileDto> GetManagementReviewAgendasToExcel(GetAllManagementReviewAgendasForExcelInput input)
+         {
+			
+			var filteredManagementReviewAgendas = _managementReviewAgendaRepository.GetAll()
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Agenda.Contains(input.Filter))
+						.WhereIf(input.MinManagementReviewIdFilter != null, e => e.ManagementReviewId >= input.MinManagementReviewIdFilter)
+						.WhereIf(input.MaxManagementReviewIdFilter != null, e => e.ManagementReviewId <= input.MaxManagementReviewIdFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AgendaFilter),  e => e.Agenda == input.AgendaFilter);
+
+			var query = (from o in filteredManagementReviewAgendas
+                         select new GetManagementReviewAgendaForViewDto() { 
+							ManagementReviewAgenda = new ManagementReviewAgendaDto
+							{
+                                ManagementReviewId = o.ManagementReviewId,
+                                Agenda = o.Agenda,
+                                Id = o.Id
+							}
+						 });
+
+
+            var managementReviewAgendaListDtos = await query.ToListAsync();
+
+            return _managementReviewAgendasExcelExporter.ExportToFile(managementReviewAgendaListDtos);
+         }
+
+
+    }
+}
