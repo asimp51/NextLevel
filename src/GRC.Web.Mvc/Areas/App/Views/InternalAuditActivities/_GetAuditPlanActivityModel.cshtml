@@ -59,7 +59,7 @@
 
                         <label for="InternalAuditPlan_StartDate" class="col-2 col-form-label">@L("Auditor")</label>
                         <div class="col-4">
-                            <select id="MemberedActivityAuditor" class="form-control">
+                            <select id="MemberedActivityAuditor" class="form-control" data-live-search="true">
                                 @foreach (var flag in Model.Auditor)
                                 {
 
@@ -78,17 +78,17 @@
                         </div>
                         <label for="InternalAuditPlan_EndDate" class="col-2 col-form-label">@L("AuditTeam")</label>
                         <div class="col-4">
-                            <select id="MemberedActivityAuditTeam" class="form-control" multiple>
+                            <select id="MemberedActivityAuditTeam" class="form-control" multiple data-live-search="true">
                                 @foreach (var flag in Model.AuditTeam)
                                 {
-
-                                    if (Model.MemberedPlanAuditTeam != null && Model.MemberedPlanAuditTeam.Contains(flag.Id))
+                                    long id = flag.Id;
+                                    if (Model.MemberedPlanAuditTeam != null && Model.MemberedPlanAuditTeam.Contains(id))
                                     {
-                                        <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                        <option value="@id" selected="selected">@flag.FullName</option>
                                     }
                                     else
                                     {
-                                        <option value="@flag.Id">@flag.FullName</option>
+                                        <option value="@id">@flag.FullName</option>
 
                                     }
 

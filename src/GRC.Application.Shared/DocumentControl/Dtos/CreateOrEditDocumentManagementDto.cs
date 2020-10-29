@@ -23,9 +23,6 @@ namespace GRC.DocumentControl.Dtos
 		public long Author { get; set; }
 		
 		
-		public long Reviewer { get; set; }
-		
-		
 		public long Approver { get; set; }
 		
 		
@@ -43,6 +40,9 @@ namespace GRC.DocumentControl.Dtos
 		
 		
 		public int MediaTypeId { get; set; }
+		
+		
+		public DateTime? EffectiveDate { get; set; }
 		
 		
 

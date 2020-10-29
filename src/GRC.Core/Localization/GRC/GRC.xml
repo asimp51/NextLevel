@@ -1,6 +1,27 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="AgendaTask">Agenda task</text>
+  <texts>    <text name="EffectiveDate">Effective date</text>
+    <text name="EffectiveDateRange">Effective date range</text>
+    <text name="DocumentFlowLine">Document flow line</text>
+    <text name="GRC.DocumentControl.DocumentFlowLine">DocumentFlowLine</text>
+    <text name="Comment">Comment</text>
+    <text name="ReviewerApproverId">Reviewer approver id</text>
+    <text name="AttachedFile">Attached file</text>
+    <text name="DocumentFlowLinesHeaderInfo">Document flow lines header info</text>
+    <text name="CreateNewDocumentFlowLine">Create new document flow line</text>
+    <text name="EditDocumentFlowLine">Edit document flow line</text>
+    <text name="DeleteDocumentFlowLine">Delete document flow line</text>
+    <text name="DocumentFlowLines">Document flow lines</text>
+    <text name="DocumentManagementReviewer">Document management reviewer</text>
+    <text name="GRC.DocumentControl.DocumentManagementReviewer">DocumentManagementReviewer</text>
+    <text name="DocumentManagementId">Document management id</text>
+    <text name="ReviewerId">Reviewer id</text>
+    <text name="DocumentManagementReviewersHeaderInfo">Document management reviewers header info</text>
+    <text name="CreateNewDocumentManagementReviewer">Create new document management reviewer</text>
+    <text name="EditDocumentManagementReviewer">Edit document management reviewer</text>
+    <text name="DeleteDocumentManagementReviewer">Delete document management reviewer</text>
+    <text name="DocumentManagementReviewers">Document management reviewers</text>
+    <text name="AgendaTask">Agenda task</text>
     <text name="GRC.MRM.AgendaTask">AgendaTask</text>
     <text name="AgendaMinuteId">Agenda minute id</text>
     <text name="TaskDetail">Task detail</text>

@@ -40,7 +40,6 @@ namespace GRC.DocumentControl.Exporting
                         L("DocumentCategoryId"),
                         L("DepartmentId"),
                         L("Author"),
-                        L("Reviewer"),
                         L("Approver"),
                         L("DocumentFreeStyle"),
                         L("FilePath"),
@@ -56,7 +55,6 @@ namespace GRC.DocumentControl.Exporting
                         _ => _.DocumentManagement.DocumentCategoryId,
                         _ => _.DocumentManagement.DepartmentId,
                         _ => _.DocumentManagement.Author,
-                        _ => _.DocumentManagement.Reviewer,
                         _ => _.DocumentManagement.Approver,
                         _ => _.DocumentManagement.DocumentFreeStyle,
                         _ => _.DocumentManagement.FilePath,
@@ -68,9 +66,9 @@ namespace GRC.DocumentControl.Exporting
 					
 					for (var i = 1; i <= documentManagements.Count; i++)
                     {
-                        SetCellDataFormat(sheet.GetRow(i).Cells[11], "yyyy-mm-dd");
+                        SetCellDataFormat(sheet.GetRow(i).Cells[10], "yyyy-mm-dd");
                     }
-                    sheet.AutoSizeColumn(11);
+                    sheet.AutoSizeColumn(10);
                 });
         }
     }

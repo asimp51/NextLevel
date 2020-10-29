@@ -16,8 +16,6 @@ namespace GRC.DocumentControl.Dtos
 
 		public long Author { get; set; }
 
-		public long Reviewer { get; set; }
-
 		public long Approver { get; set; }
 
 		public string DocumentFreeStyle { get; set; }

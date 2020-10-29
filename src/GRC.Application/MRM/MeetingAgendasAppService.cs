@@ -101,15 +101,28 @@ namespace GRC.MRM
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditMeetingAgendaDto input)
+		 public async Task CreateOrEdit(List<CreateOrEditMeetingAgendaDto> input)
          {
-            if(input.Id == null){
-				await Create(input);
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+
+			var meetingAgenda = ObjectMapper.Map<List<MeetingAgendas>>(input);
+
+			foreach (var itm in meetingAgenda)
+			{
+				if (AbpSession.TenantId != null)
+				{
+					itm.TenantId = (int?)AbpSession.TenantId;
+				}
+
+
+				await _meetingAgendaRepository.InsertOrUpdateAsync(itm);
 			}
-			else{
-				await Update(input);
-			}
-         }
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_MeetingAgendas_Create)]
 		 protected virtual async Task Create(CreateOrEditMeetingAgendaDto input)

@@ -50,8 +50,6 @@
 					maxDepartmentIdFilter: $('#MaxDepartmentIdFilterId').val(),
 					minAuthorFilter: $('#MinAuthorFilterId').val(),
 					maxAuthorFilter: $('#MaxAuthorFilterId').val(),
-					minReviewerFilter: $('#MinReviewerFilterId').val(),
-					maxReviewerFilter: $('#MaxReviewerFilterId').val(),
 					minApproverFilter: $('#MinApproverFilterId').val(),
 					maxApproverFilter: $('#MaxApproverFilterId').val(),
 					documentFreeStyleFilter: $('#DocumentFreeStyleFilterId').val(),
@@ -129,31 +127,26 @@
 					},
 					{
 						targets: 6,
-						 data: "documentManagement.reviewer",
-						 name: "reviewer"   
-					},
-					{
-						targets: 7,
 						 data: "documentManagement.approver",
 						 name: "approver"   
 					},
 					{
-						targets: 8,
+						targets: 7,
 						 data: "documentManagement.documentFreeStyle",
 						 name: "documentFreeStyle"   
 					},
 					{
-						targets: 9,
+						targets: 8,
 						 data: "documentManagement.filePath",
 						 name: "filePath"   
 					},
 					{
-						targets: 10,
+						targets: 9,
 						 data: "documentManagement.recordLocation",
 						 name: "recordLocation"   
 					},
 					{
-						targets: 11,
+						targets: 10,
 						 data: "documentManagement.retention",
 						 name: "retention" ,
 					render: function (retention) {
@@ -165,7 +158,7 @@
 			  
 					},
 					{
-						targets: 12,
+						targets: 11,
 						 data: "documentManagement.mediaTypeId",
 						 name: "mediaTypeId"   
 					}
@@ -220,8 +213,6 @@
 					maxDepartmentIdFilter: $('#MaxDepartmentIdFilterId').val(),
 					minAuthorFilter: $('#MinAuthorFilterId').val(),
 					maxAuthorFilter: $('#MaxAuthorFilterId').val(),
-					minReviewerFilter: $('#MinReviewerFilterId').val(),
-					maxReviewerFilter: $('#MaxReviewerFilterId').val(),
 					minApproverFilter: $('#MinApproverFilterId').val(),
 					maxApproverFilter: $('#MaxApproverFilterId').val(),
 					documentFreeStyleFilter: $('#DocumentFreeStyleFilterId').val(),

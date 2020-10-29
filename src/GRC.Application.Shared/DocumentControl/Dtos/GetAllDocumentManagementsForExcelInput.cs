@@ -21,9 +21,6 @@ namespace GRC.DocumentControl.Dtos
 		public long? MaxAuthorFilter { get; set; }
 		public long? MinAuthorFilter { get; set; }
 
-		public long? MaxReviewerFilter { get; set; }
-		public long? MinReviewerFilter { get; set; }
-
 		public long? MaxApproverFilter { get; set; }
 		public long? MinApproverFilter { get; set; }
 

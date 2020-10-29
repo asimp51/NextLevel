@@ -17,7 +17,7 @@ namespace GRC.MRM
 
 		Task<GetMeetingAgendaForEditOutput> GetMeetingAgendaForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditMeetingAgendaDto input);
+		Task CreateOrEdit(List<CreateOrEditMeetingAgendaDto> input);
 
 		Task Delete(EntityDto input);
 

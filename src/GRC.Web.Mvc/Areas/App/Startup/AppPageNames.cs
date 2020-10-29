@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string DocumentFlowLines = "DocumentControl.DocumentFlowLines";
+            public const string DocumentManagementReviewers = "DocumentControl.DocumentManagementReviewers";
             public const string AgendaTasks = "MRM.AgendaTasks";
             public const string AgendaMinutes = "MRM.AgendaMinutes";
             public const string ManagementReviewParticipants = "MRM.ManagementReviewParticipants";

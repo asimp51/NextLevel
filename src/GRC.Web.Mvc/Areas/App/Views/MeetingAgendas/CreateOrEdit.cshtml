@@ -54,14 +54,14 @@
                         <div id="kt_repeater_1">
                             <div class="form-group row">
                                 <label class="col-lg-2 col-form-label text-right" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
-                                <div data-repeater-list="" class="col-lg-10">
+                                <div data-repeater-list="Repeated0" class="col-lg-10">
                                     <div data-repeater-item="" class="form-group row align-items-center">
                                         <div class="col-md-8">
-                                            <textarea class="form-control" id="MeetingAgenda_MeetingAgenda" value="@Model.MeetingAgenda.MeetingAgenda" type="text" name="meetingAgenda" maxlength="@GRC.MRM.MeetingAgendaConsts.MaxMeetingAgendaLength" minlength="@GRC.MRM.MeetingAgendaConsts.MinMeetingAgendaLength" ></textarea>
+                                            <textarea class="form-control" id="MeetingAgenda" value="@Model.MeetingAgenda.MeetingAgenda" type="text" name="MeetingAgenda" maxlength="@GRC.MRM.MeetingAgendaConsts.MaxMeetingAgendaLength" minlength="@GRC.MRM.MeetingAgendaConsts.MinMeetingAgendaLength" ></textarea>
                                         </div>
                                         <div class="col-md-4">
-                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-sm font-weight-bolder btn btn-label-danger">
-                                                <i class="la la-trash-o"></i>Delete
+                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                                <i class="la la-trash-o"></i>
                                             </a>
                                         </div>
                                     </div>

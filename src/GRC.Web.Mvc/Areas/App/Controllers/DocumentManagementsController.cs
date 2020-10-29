@@ -9,8 +9,6 @@ using GRC.DocumentControl;
 using GRC.DocumentControl.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
-using GleamTech.FileUltimate.AspNet.UI;
-using GleamTech.AspNet.UI;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -48,44 +46,17 @@ namespace GRC.Web.Areas.App.Controllers
 						DocumentManagement = new CreateOrEditDocumentManagementDto()
 					};
 				getDocumentManagementForEditOutput.DocumentManagement.Retention = DateTime.Now;
+				getDocumentManagementForEditOutput.DocumentManagement.EffectiveDate = DateTime.Now;
 				}
 
 				var viewModel = new CreateOrEditDocumentManagementViewModel()
 				{
-					DocumentManagement = getDocumentManagementForEditOutput.DocumentManagement,     
-                    FileManager= GetFileManagerModel()
-                };
+					DocumentManagement = getDocumentManagementForEditOutput.DocumentManagement,                
+				};
 
 				return View(viewModel);
 			}
-
-        public async Task<ActionResult> FileManagerPartialView()
-        {
-            var fileManager = GetFileManagerModel();
-
-            return PartialView(fileManager);
-        }
-
-        private FileManager GetFileManagerModel()
-        {
-            var fileManager = new FileManager
-            {
-                Width = CssLength.Percentage(100),
-                DisplayLanguage = "en"
-            };
-            fileManager.RootFolders.Add(new FileManagerRootFolder
-            {
-                Name = "Root Folder 1",
-                Location = @"H"
-            });
-            fileManager.RootFolders[0].AccessControls.Add(new FileManagerAccessControl
-            {
-                Path = @"\",
-                AllowedPermissions = FileManagerPermissions.Full
-            });
-
-            return fileManager;
-        }
+			
 
         public async Task<ActionResult> ViewDocumentManagement(int id)
         {

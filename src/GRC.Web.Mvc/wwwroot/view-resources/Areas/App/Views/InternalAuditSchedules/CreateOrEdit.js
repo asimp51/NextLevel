@@ -5,13 +5,13 @@
         var _$internalAuditScheduleInformationForm = $('form[name=InternalAuditScheduleInformationsForm]');
         _$internalAuditScheduleInformationForm.validate();
 
-		
-   
+
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
         });
-      
+
         var arrows;
         if (KTUtil.isRTL()) {
             arrows = {
@@ -25,20 +25,23 @@
             }
         }
         // inline picker
-        $('#kt_datepicker_6').datepicker({
-            rtl: KTUtil.isRTL(),
-            // weekStart: "MM / YYYY",
-            todayHighlight: true,
-            templates: arrows
+        //$('#kt_datepicker_6').datepicker({
+        //    rtl: KTUtil.isRTL(),
+        //    // weekStart: "MM / YYYY",
+        //    todayHighlight: true,
+        //    templates: arrows
+        //});
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
         });
-
-        $('#InternalAuditSchedule_Date').datepicker({
-            rtl: KTUtil.isRTL(),
-            //todayBtn: "linked",
-            //clearBtn: true,
-       //     todayHighlight: true,
-            templates: arrows
-        });
+        // $('.date-picker').datepicker({
+        //     rtl: KTUtil.isRTL(),
+        //     //todayBtn: "linked",
+        //     //clearBtn: true,
+        ////     todayHighlight: true,
+        //     templates: arrows
+        // });
         // Dual Listbox
         var listBoxes = $(".dual-listbox");
 
@@ -82,7 +85,7 @@
                 removeButtonText: removeLabel,
                 addAllButtonText: addAllLabel,
                 removeAllButtonText: removeAllLabel,
-              //  options: options,
+                //  options: options,
             });
 
             if (search == "false") {
@@ -95,9 +98,9 @@
                 return;
             }
             debugger;
-            var MemberedOrganizationUnits=[];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
+            var MemberedOrganizationUnits = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
             var MemberedAuditCriteria = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
-          
+
             $("#MemberedOrganizationUnits :selected").each(function () {
                 MemberedOrganizationUnits.push(this.value);
             });
@@ -112,40 +115,40 @@
             //});
             var internalAuditSchedule = _$internalAuditScheduleInformationForm.serializeFormToObject();
             internalAuditSchedule.Date = $("#InternalAuditSchedule_Date").val(),
-            internalAuditSchedule.AuditTypeId = $("#InternalAuditSchedule_AuditTypeId").val(),
-             internalAuditSchedule.MemberedOrganizationUnits = MemberedOrganizationUnits,
-              internalAuditSchedule.MemberedAuditCriteria = MemberedAuditCriteria,
-            abp.ui.setBusy();
+                internalAuditSchedule.AuditTypeId = $("#InternalAuditSchedule_AuditTypeId").val(),
+                internalAuditSchedule.MemberedOrganizationUnits = MemberedOrganizationUnits,
+                internalAuditSchedule.MemberedAuditCriteria = MemberedAuditCriteria,
+                abp.ui.setBusy();
             _internalAuditSchedulesService.createOrEdit(
-               internalAuditSchedule
+                internalAuditSchedule
 
 
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
-               abp.event.trigger('app.createOrEditInternalAuditScheduleModalSaved');
-               
-               if(typeof(successCallback)==='function'){
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.createOrEditInternalAuditScheduleModalSaved');
+
+                if (typeof (successCallback) === 'function') {
                     successCallback();
-               }
-			 }).always(function () {
-			    abp.ui.clearBusy();
-			});
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
         };
-        
-        function clearForm(){
+
+        function clearForm() {
             _$internalAuditScheduleInformationForm[0].reset();
         }
-        
-        $('#saveBtn').click(function(){
-            save(function(){
-                window.location="/App/InternalAuditSchedules";
+
+        $('#saveBtn').click(function () {
+            save(function () {
+                window.location = "/App/InternalAuditSchedules";
             });
         });
-        
-        $('#saveAndNewBtn').click(function(){
-            save(function(){
+
+        $('#saveAndNewBtn').click(function () {
+            save(function () {
                 if (!$('input[name=id]').val()) {//if it is create page
-                   clearForm();
+                    clearForm();
                 }
             });
         });

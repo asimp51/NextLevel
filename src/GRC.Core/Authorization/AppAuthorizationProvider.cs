@@ -30,6 +30,20 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var documentFlowLines = pages.CreateChildPermission(AppPermissions.Pages_DocumentFlowLines, L("DocumentFlowLines"));
+            documentFlowLines.CreateChildPermission(AppPermissions.Pages_DocumentFlowLines_Create, L("CreateNewDocumentFlowLine"));
+            documentFlowLines.CreateChildPermission(AppPermissions.Pages_DocumentFlowLines_Edit, L("EditDocumentFlowLine"));
+            documentFlowLines.CreateChildPermission(AppPermissions.Pages_DocumentFlowLines_Delete, L("DeleteDocumentFlowLine"));
+
+
+
+            var documentManagementReviewers = pages.CreateChildPermission(AppPermissions.Pages_DocumentManagementReviewers, L("DocumentManagementReviewers"));
+            documentManagementReviewers.CreateChildPermission(AppPermissions.Pages_DocumentManagementReviewers_Create, L("CreateNewDocumentManagementReviewer"));
+            documentManagementReviewers.CreateChildPermission(AppPermissions.Pages_DocumentManagementReviewers_Edit, L("EditDocumentManagementReviewer"));
+            documentManagementReviewers.CreateChildPermission(AppPermissions.Pages_DocumentManagementReviewers_Delete, L("DeleteDocumentManagementReviewer"));
+
+
+
             var agendaTasks = pages.CreateChildPermission(AppPermissions.Pages_AgendaTasks, L("AgendaTasks"));
             agendaTasks.CreateChildPermission(AppPermissions.Pages_AgendaTasks_Create, L("CreateNewAgendaTask"));
             agendaTasks.CreateChildPermission(AppPermissions.Pages_AgendaTasks_Edit, L("EditAgendaTask"));

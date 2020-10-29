@@ -22,8 +22,6 @@ namespace GRC.DocumentControl
 		
 		public virtual long Author { get; set; }
 		
-		public virtual long Reviewer { get; set; }
-		
 		public virtual long Approver { get; set; }
 		
 		[StringLength(DocumentManagementConsts.MaxDocumentFreeStyleLength, MinimumLength = DocumentManagementConsts.MinDocumentFreeStyleLength)]
@@ -36,6 +34,8 @@ namespace GRC.DocumentControl
 		public virtual DateTime Retention { get; set; }
 		
 		public virtual int MediaTypeId { get; set; }
+		
+		public virtual DateTime? EffectiveDate { get; set; }
 		
 
     }

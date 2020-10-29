@@ -46,8 +46,6 @@ namespace GRC.DocumentControl
 						.WhereIf(input.MaxDepartmentIdFilter != null, e => e.DepartmentId <= input.MaxDepartmentIdFilter)
 						.WhereIf(input.MinAuthorFilter != null, e => e.Author >= input.MinAuthorFilter)
 						.WhereIf(input.MaxAuthorFilter != null, e => e.Author <= input.MaxAuthorFilter)
-						.WhereIf(input.MinReviewerFilter != null, e => e.Reviewer >= input.MinReviewerFilter)
-						.WhereIf(input.MaxReviewerFilter != null, e => e.Reviewer <= input.MaxReviewerFilter)
 						.WhereIf(input.MinApproverFilter != null, e => e.Approver >= input.MinApproverFilter)
 						.WhereIf(input.MaxApproverFilter != null, e => e.Approver <= input.MaxApproverFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentFreeStyleFilter),  e => e.DocumentFreeStyle == input.DocumentFreeStyleFilter)
@@ -71,7 +69,6 @@ namespace GRC.DocumentControl
                                 DocumentCategoryId = o.DocumentCategoryId,
                                 DepartmentId = o.DepartmentId,
                                 Author = o.Author,
-                                Reviewer = o.Reviewer,
                                 Approver = o.Approver,
                                 DocumentFreeStyle = o.DocumentFreeStyle,
                                 FilePath = o.FilePath,
@@ -161,8 +158,6 @@ namespace GRC.DocumentControl
 						.WhereIf(input.MaxDepartmentIdFilter != null, e => e.DepartmentId <= input.MaxDepartmentIdFilter)
 						.WhereIf(input.MinAuthorFilter != null, e => e.Author >= input.MinAuthorFilter)
 						.WhereIf(input.MaxAuthorFilter != null, e => e.Author <= input.MaxAuthorFilter)
-						.WhereIf(input.MinReviewerFilter != null, e => e.Reviewer >= input.MinReviewerFilter)
-						.WhereIf(input.MaxReviewerFilter != null, e => e.Reviewer <= input.MaxReviewerFilter)
 						.WhereIf(input.MinApproverFilter != null, e => e.Approver >= input.MinApproverFilter)
 						.WhereIf(input.MaxApproverFilter != null, e => e.Approver <= input.MaxApproverFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentFreeStyleFilter),  e => e.DocumentFreeStyle == input.DocumentFreeStyleFilter)
@@ -182,7 +177,6 @@ namespace GRC.DocumentControl
                                 DocumentCategoryId = o.DocumentCategoryId,
                                 DepartmentId = o.DepartmentId,
                                 Author = o.Author,
-                                Reviewer = o.Reviewer,
                                 Approver = o.Approver,
                                 DocumentFreeStyle = o.DocumentFreeStyle,
                                 FilePath = o.FilePath,

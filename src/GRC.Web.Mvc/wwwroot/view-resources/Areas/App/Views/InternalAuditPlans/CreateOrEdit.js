@@ -49,22 +49,25 @@
             }
         }
         // inline picker
-        $('#kt_datepicker_6').datepicker({
-            rtl: KTUtil.isRTL(),
-            // weekStart: "MM / YYYY",
-            todayHighlight: true,
-            templates: arrows
+        //$('#kt_datepicker_6').datepicker({
+        //    rtl: KTUtil.isRTL(),
+        //    // weekStart: "MM / YYYY",
+        //    todayHighlight: true,
+        //    templates: arrows
+        //});
+
+        //$('#InternalAuditPlan_StartDate,#InternalAuditPlan_EndDate,#InternalAuditPlanActivity_DayDate').datepicker({
+        //    rtl: KTUtil.isRTL(),
+        //    //todayBtn: "linked",
+        //    //clearBtn: true,
+        //    //     todayHighlight: true,
+        //    templates: arrows
+        //});
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
         });
-
-        $('#InternalAuditPlan_StartDate,#InternalAuditPlan_EndDate,#InternalAuditPlanActivity_DayDate').datepicker({
-            rtl: KTUtil.isRTL(),
-            //todayBtn: "linked",
-            //clearBtn: true,
-            //     todayHighlight: true,
-            templates: arrows
-        });
-
-
 
 
         $('#kt_repeater_1').repeater({
@@ -85,12 +88,9 @@
                 var repeaterItems = $('label[for="dayName"]').length;
                 $(this).find('label').text("Day " + repeaterItems);
                 $(this).find("a[id='addplan'").html("<i class='la la-plus'></i> Add Day " + repeaterItems + " Audit Activity");
-                $(this).find("input[id='InternalAuditPlanActivity_DayDate']").datepicker({
-                    rtl: KTUtil.isRTL(),
-                    //todayBtn: "linked",
-                    //clearBtn: true,
-                    //     todayHighlight: true,
-                    templates: arrows
+                $(this).find("input[id='InternalAuditPlanActivity_DayDate']").datetimepicker({
+                    locale: abp.localization.currentLanguage.name,
+                    format: 'L'
                 });
                 $('.add').click(function () {
                     debugger;

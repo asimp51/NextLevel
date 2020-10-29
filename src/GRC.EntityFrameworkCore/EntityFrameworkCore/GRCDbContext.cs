@@ -26,6 +26,10 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<DocumentFlowLine> DocumentFlowLines { get; set; }
+
+        public virtual DbSet<DocumentManagementReviewer> DocumentManagementReviewers { get; set; }
+
         public virtual DbSet<AgendaTask> AgendaTasks { get; set; }
 
         public virtual DbSet<AgendaMinute> AgendaMinutes { get; set; }
@@ -287,7 +291,17 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<AgendaTask>(a =>
+           
+           
+            modelBuilder.Entity<DocumentFlowLine>(d =>
+            {
+                d.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<DocumentManagementReviewer>(d =>
+            {
+                d.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<AgendaTask>(a =>
             {
                 a.HasIndex(e => new { e.TenantId });
             });

@@ -12,16 +12,7 @@
             format: 'L'
         });
       
-        DecoupledEditor
-            .create(document.querySelector('#DocumentManagement_DocumentFreeStyle'))
-            .then(editor => {
-                const toolbarContainer = document.querySelector('#toolbar-container');
-
-                toolbarContainer.appendChild(editor.ui.view.toolbar.element);
-            })
-            .catch(error => {
-                console.error(error);
-            });
+	    
 
         function save(successCallback) {
             if (!_$documentManagementInformationForm.valid()) {

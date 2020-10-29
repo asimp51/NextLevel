@@ -1,5 +1,4 @@
-﻿@using GleamTech.AspNet.Core
-@using GleamTech.FileUltimate.AspNet.UI
+﻿
 @using System.Globalization
 @using GRC.Authorization
 @using GRC.Web.Areas.App.Models.DocumentManagements
@@ -13,36 +12,117 @@
 {
     <script abp-src="/view-resources/Areas/App/Views/DocumentManagements/CreateOrEdit.js" asp-append-version="true"></script>
 }
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
 
 
-    <div class="kt-subheader kt-grid__item">
-        <div class="@(await GetContainerClass())">
-            <div class="kt-subheader__main">
-                <h3 class="kt-subheader__title">
-                    <span>@(Model.IsEditMode ? (L("EditDocumentManagement")) : L("CreateNewDocumentManagement"))</span>
-                </h3>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <div class="kt-subheader__breadcrumbs">
-                    <a href="/App/DocumentManagements" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("DocumentManagements")</a>
-                    <span class="kt-subheader__breadcrumbs-separator"></span>
-                    <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
-                        @(Model.IsEditMode ? (L("Edit")) : L("Create"))
-                    </a>
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditDocumentManagement")) : L("CreateNewDocumentManagement"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/DocumentManagements" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("DocumentManagements")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
                 </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="DocumentManagementInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="DocumentManagementInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.DocumentManagement.Id" />
+                            }
+
+				            
+
+				            
+								<div class="form-group">
+									<label for="DocumentManagement_DocumentTypeId">@L("DocumentTypeId")</label>
+									<input class="form-control m-input" id="DocumentManagement_DocumentTypeId" value="@Model.DocumentManagement.DocumentTypeId.ToString(CultureInfo.InvariantCulture)" type="number" name="documentTypeId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentManagement_DocumentName">@L("DocumentName")</label>
+									<input class="form-control" id="DocumentManagement_DocumentName" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentManagement_DocumentCategoryId">@L("DocumentCategoryId")</label>
+									<input class="form-control m-input" id="DocumentManagement_DocumentCategoryId" value="@Model.DocumentManagement.DocumentCategoryId.ToString(CultureInfo.InvariantCulture)" type="number" name="documentCategoryId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentManagement_DepartmentId">@L("DepartmentId")</label>
+									<input class="form-control m-input" id="DocumentManagement_DepartmentId" value="@Model.DocumentManagement.DepartmentId.ToString(CultureInfo.InvariantCulture)" type="number" name="departmentId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentManagement_Author">@L("Author")</label>
+									<input class="form-control m-input" id="DocumentManagement_Author" value="@Model.DocumentManagement.Author.ToString(CultureInfo.InvariantCulture)" type="number" name="author"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentManagement_Approver">@L("Approver")</label>
+									<input class="form-control m-input" id="DocumentManagement_Approver" value="@Model.DocumentManagement.Approver.ToString(CultureInfo.InvariantCulture)" type="number" name="approver"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentManagement_DocumentFreeStyle">@L("DocumentFreeStyle")</label>
+									<input class="form-control" id="DocumentManagement_DocumentFreeStyle" value="@Model.DocumentManagement.DocumentFreeStyle" type="text" name="documentFreeStyle"   maxlength="@GRC.DocumentControl.DocumentManagementConsts.MaxDocumentFreeStyleLength"  minlength="@GRC.DocumentControl.DocumentManagementConsts.MinDocumentFreeStyleLength"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentManagement_FilePath">@L("FilePath")</label>
+									<input class="form-control" id="DocumentManagement_FilePath" value="@Model.DocumentManagement.FilePath" type="text" name="filePath"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentManagement_RecordLocation">@L("RecordLocation")</label>
+									<input class="form-control" id="DocumentManagement_RecordLocation" value="@Model.DocumentManagement.RecordLocation" type="text" name="recordLocation"     />
+								</div>
+					
+								<div class="form-group position-relative">
+									<label for="DocumentManagement_Retention">@L("Retention")</label>
+									<input class="form-control m-input date-picker" id="DocumentManagement_Retention" type="text" name="retention" value="@Model.DocumentManagement.Retention"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentManagement_MediaTypeId">@L("MediaTypeId")</label>
+									<input class="form-control m-input" id="DocumentManagement_MediaTypeId" value="@Model.DocumentManagement.MediaTypeId.ToString(CultureInfo.InvariantCulture)" type="number" name="mediaTypeId"  />
+								</div>
+					
+								<div class="form-group position-relative">
+									<label for="DocumentManagement_EffectiveDate">@L("EffectiveDate")</label>
+									<input class="form-control m-input date-picker" id="DocumentManagement_EffectiveDate" type="text" name="effectiveDate" value="@Model.DocumentManagement.EffectiveDate"/>
+								</div>
+					                   
+                    </div>
+			    </div>            
             </div>
-        </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
     </div>
-
-
-    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-        <div class="kt-portlet kt-portlet--mobile">
-            <form name="DocumentManagementInformationsForm" role="form" novalidate class="form-validation">
-                
-
-               @await Html.PartialAsync("FileManagerPartialView", Model.FileManager)
-
-            </form>
-        </div>
-    </div>
+  </div>
 </div>

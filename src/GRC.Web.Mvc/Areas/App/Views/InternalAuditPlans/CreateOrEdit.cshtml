@@ -74,7 +74,7 @@
                                                 <div class="col-lg-5">
                                                     <label class="">Departments:</label>
 
-                                                    <select id="MemberedOrganizationUnits" class="form-control" multiple>
+                                                    <select id="MemberedOrganizationUnits" class="form-control" multiple data-live-search="true">
                                                         @foreach (var flag in Model.AllOrganizationUnits)
                                                         {
 
@@ -89,7 +89,7 @@
                                                 <div class="col-lg-5">
                                                     <label class="">Audit Criteria:</label>
 
-                                                    <select id="MemberedAuditCriteria" class="form-control" multiple>
+                                                    <select id="MemberedAuditCriteria" class="form-control" multiple data-live-search="true">
                                                         @foreach (var flag in Model.AuditCriteria)
                                                         {
 
@@ -130,11 +130,11 @@
 
                                                             <label for="InternalAuditPlan_StartDate" class="col-2 col-form-label">@L("StartDate")</label>
                                                             <div class="col-4">
-                                                                <input class="form-control" id="InternalAuditPlan_StartDate" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate.ToString("MM/dd/yyyy")" />
+                                                                <input class="form-control date-picker" id="InternalAuditPlan_StartDate" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate.ToString("MM/dd/yyyy")" />
                                                             </div>
                                                             <label for="InternalAuditPlan_EndDate" class="col-2 col-form-label">@L("EndDate")</label>
                                                             <div class="col-4">
-                                                                <input class="form-control" id="InternalAuditPlan_EndDate" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate.ToString("MM/dd/yyyy")" . />
+                                                                <input class="form-control date-picker" id="InternalAuditPlan_EndDate" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate.ToString("MM/dd/yyyy")" . />
                                                             </div>
 
                                                         </div>
@@ -144,7 +144,7 @@
 
                                                             <label for="InternalAuditPlan_StartDate" class="col-2 col-form-label">@L("Auditor")</label>
                                                             <div class="col-4">
-                                                                <select id="MemberedAuditor" class="form-control">
+                                                                <select id="MemberedAuditor" class="form-control" data-live-search="true">
                                                                     @foreach (var flag in Model.Auditor)
                                                                     {
 
@@ -163,7 +163,7 @@
                                                             </div>
                                                             <label for="InternalAuditPlan_EndDate" class="col-2 col-form-label">@L("AuditTeam")</label>
                                                             <div class="col-4">
-                                                                <select id="MemberedAuditTeam" class="form-control" multiple>
+                                                                <select id="MemberedAuditTeam" class="form-control" multiple data-live-search="true">
                                                                     @foreach (var flag in Model.AuditTeam)
                                                                     {
 
@@ -230,7 +230,7 @@
                                                         <div class="col-lg-4">
                                                             <div class="input-group">
 
-                                                                <input type="text" class="form-control" required placeholder="Date" name="InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate" value="@itm.DayDate.ToString("MM/dd/yyyy")">
+                                                                <input type="text" class="form-control date-picker" required placeholder="Date" name="InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate" value="@itm.DayDate.ToString("MM/dd/yyyy")">
 
                                                                 <div class="input-group-prepend">
                                                                     <span class="input-group-text">
@@ -272,7 +272,7 @@
                                                             <div class="col-lg-4">
                                                                 <div class="input-group">
 
-                                                                    <input type="text" class="form-control" required placeholder="Date" name="InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate">
+                                                                    <input type="text" class="form-control date-picker" required placeholder="Date" name="InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate">
 
                                                                     <div class="input-group-prepend">
                                                                         <span class="input-group-text">
