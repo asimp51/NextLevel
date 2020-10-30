@@ -9,6 +9,16 @@ using GRC.MRM;
 using GRC.MRM.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using Abp.Organizations;
+using System.Collections.Generic;
+using GRC.Dto;
+using GRC.LookUps.Dtos;
+using Abp.Domain.Repositories;
+using GRC.LookUps;
+using GRC.Authorization.Users;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using GRC.Web.Areas.App.Models.MeetingAgendas;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -17,10 +27,22 @@ namespace GRC.Web.Areas.App.Controllers
     public class ManagementReviewsController : GRCControllerBase
     {
         private readonly IManagementReviewsAppService _managementReviewsAppService;
+        private readonly IRepository<OrganizationUnit,long> _organizationUnitRepository;
+        private readonly IRepository<LTMeetingType> _lookup_ltMeetingTypeRepository;
+        private readonly IRepository<User,long> _userRepository;
+        private readonly IRepository<ManagementReviewParticipant> _managementReviewParticipantRepository;
+        private readonly IRepository<MeetingAgendas> _meetingAgendaRepository;
+        private readonly IRepository<ManagementReviewAgenda> _managementReviewAgendaRepository;
 
-        public ManagementReviewsController(IManagementReviewsAppService managementReviewsAppService)
+        public ManagementReviewsController(IRepository<ManagementReviewAgenda> managementReviewAgendaRepository,IRepository<MeetingAgendas> meetingAgendaRepository,IRepository<ManagementReviewParticipant> managementReviewParticipantRepository,IRepository<User, long> userRepository, IRepository<LTMeetingType> lookup_ltMeetingTypeRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IManagementReviewsAppService managementReviewsAppService)
         {
             _managementReviewsAppService = managementReviewsAppService;
+            _organizationUnitRepository = organizationUnitRepository;
+            _lookup_ltMeetingTypeRepository = lookup_ltMeetingTypeRepository;
+            _userRepository = userRepository;
+            _managementReviewParticipantRepository = managementReviewParticipantRepository;
+            _meetingAgendaRepository = meetingAgendaRepository;
+            _managementReviewAgendaRepository = managementReviewAgendaRepository;
         }
 
         public ActionResult Index()
@@ -37,25 +59,55 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetManagementReviewForEditOutput getManagementReviewForEditOutput;
-
-				if (id.HasValue){
+            List<OrganizationUnitDto> OrganizationUnits = null;
+            List<LTMeetingTypeDto> MeetingType = null;
+            List<User> Participants = null;
+            List<ManagementReviewAgendaDto> Agenda = null;
+            List<long> MemberedParticipant = null;
+            if (id.HasValue){
 					getManagementReviewForEditOutput = await _managementReviewsAppService.GetManagementReviewForEdit(new EntityDto { Id = (int) id });
-				}
+                MemberedParticipant = (from o in _managementReviewParticipantRepository.GetAll()
+                                         where o.ManagementReviewId== id
+                                       select Convert.ToInt64(o.ParticipantId)).ToList();
+                Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(from o in _managementReviewAgendaRepository.GetAll()
+                          where o.ManagementReviewId == id
+                          select o).ToList();
+
+            }
 				else {
 					getManagementReviewForEditOutput = new GetManagementReviewForEditOutput{
 						ManagementReview = new CreateOrEditManagementReviewDto()
 					};
 				getManagementReviewForEditOutput.ManagementReview.MeetingDate = DateTime.Now;
 				}
-
-				var viewModel = new CreateOrEditManagementReviewViewModel()
+            Participants = _userRepository.GetAllList();
+            OrganizationUnits = ObjectMapper.Map<List<OrganizationUnitDto>>(_organizationUnitRepository.GetAllList());
+            MeetingType = ObjectMapper.Map<List<LTMeetingTypeDto>>(_lookup_ltMeetingTypeRepository.GetAllList());
+            var viewModel = new CreateOrEditManagementReviewViewModel()
 				{
-					ManagementReview = getManagementReviewForEditOutput.ManagementReview,                
-				};
+					ManagementReview = getManagementReviewForEditOutput.ManagementReview,  
+                    Department= OrganizationUnits,
+                    MeetingType= MeetingType,
+                    Participant= Participants,
+                    Agenda=Agenda,
+                    MemberedParticipant=MemberedParticipant
+            };
 
 				return View(viewModel);
 			}
-			
+
+
+
+        [HttpPost]
+        public async Task<PartialViewResult> GetAgenda(int? id)
+        {
+            var viewModel = ObjectMapper.Map<List<MeetingAgendaDto>>(from o in  await _meetingAgendaRepository.GetAllListAsync()
+                             where o.LTMeetingTypeId == id
+                             select o).ToList();
+
+            return PartialView("_GetAgenda", viewModel);
+        }
+
 
         public async Task<ActionResult> ViewManagementReview(int id)
         {

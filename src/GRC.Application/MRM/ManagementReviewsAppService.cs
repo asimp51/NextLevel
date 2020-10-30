@@ -23,13 +23,22 @@ namespace GRC.MRM
     {
 		 private readonly IRepository<ManagementReview> _managementReviewRepository;
 		 private readonly IManagementReviewsExcelExporter _managementReviewsExcelExporter;
-		 
+		private readonly IRepository<AgendaMinute> _agendaMinuteRepository;
+		private readonly IRepository<AgendaTask> _agendaTaskRepository;
+		private readonly IRepository<ManagementReviewAgenda> _managementReviewAgendaRepository;
+		private readonly IRepository<ManagementReviewParticipant> _managementReviewParticipantRepository;
 
-		  public ManagementReviewsAppService(IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter ) 
+
+		public ManagementReviewsAppService(IRepository<AgendaTask> agendaTaskRepository,IRepository<ManagementReviewParticipant> managementReviewParticipantRepository,IRepository<ManagementReviewAgenda> managementReviewAgendaRepository,IRepository<AgendaMinute> agendaMinuteRepository,IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter ) 
 		  {
 			_managementReviewRepository = managementReviewRepository;
 			_managementReviewsExcelExporter = managementReviewsExcelExporter;
-			
+			_agendaMinuteRepository = agendaMinuteRepository;
+			_agendaTaskRepository = agendaTaskRepository;
+			_managementReviewAgendaRepository = managementReviewAgendaRepository;
+			_managementReviewParticipantRepository = managementReviewParticipantRepository;
+
+
 		  }
 
 		 public async Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input)
@@ -88,14 +97,39 @@ namespace GRC.MRM
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditManagementReviewDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditManagementReviewDto input)
          {
-            if(input.Id == null){
-				await Create(input);
+   //         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+			
+				var managementReview = ObjectMapper.Map<ManagementReview>(input);
+
+
+				if (AbpSession.TenantId != null)
+				{
+					managementReview.TenantId = (int?)AbpSession.TenantId;
+				}
+
+
+			var id =await _managementReviewRepository.InsertOrUpdateAndGetIdAsync(managementReview);
+			foreach (var itm in input.Participant)
+			{
+				var ManagementReviewParticipant = new ManagementReviewParticipant();
+				ManagementReviewParticipant.ManagementReviewId = id;
+				ManagementReviewParticipant.ParticipantId = itm;
+				await _managementReviewParticipantRepository.InsertAsync(ManagementReviewParticipant);
 			}
-			else{
-				await Update(input);
+			foreach (var itm in input.Agenda)
+            {
+				itm.ManagementReviewId = id;
+				var Agenda = ObjectMapper.Map<ManagementReviewAgenda>(itm);
+				await _managementReviewAgendaRepository.InsertAsync(Agenda);
 			}
+			return id;
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_ManagementReviews_Create)]

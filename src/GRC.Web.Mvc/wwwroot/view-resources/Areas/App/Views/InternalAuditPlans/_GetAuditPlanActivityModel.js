@@ -118,6 +118,9 @@
                 abp.notify.info(app.localize('SavedSuccessfully'));
               //  _modalManager.close();
                 abp.event.trigger('app.createOrEditInternalAuditActivityModalSaved');
+                if (typeof (successCallback) === 'function') {
+                    debugger;
+                    successCallback();
             }).always(function () {
                 _modalManager.setBusy(false);
             });

@@ -62,14 +62,49 @@
                                                     <div class="col-lg-3">
                                                         <div class="form-group">
                                                             <label for="ManagementReview_MeetingType">@L("MeetingType")</label>
-                                                            <input class="form-control m-input" id="ManagementReview_MeetingType" value="@Model.ManagementReview.MeetingType.ToString(CultureInfo.InvariantCulture)" type="number" name="meetingType" />
+                                                            <select id="MeetingType" name="meetingType" class="form-control selectpicker" data-live-search="true">
+                                                                <option value="">Please Select</option>
+
+                                                                @foreach (var flag in Model.MeetingType)
+                                                                {
+
+                                                                    if (Model.ManagementReview.MeetingType != null && Model.ManagementReview.MeetingType == flag.Id)
+                                                                    {
+                                                                        <option value="@flag.Id" selected="selected">@flag.MeetingTypeName</option>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <option value="@flag.Id">@flag.MeetingTypeName</option>
+
+                                                                    }
+
+                                                                }
+                                                            </select>
                                                         </div>
                                                     </div>
 
                                                     <div class="col-lg-3">
                                                         <div class="form-group">
                                                             <label for="ManagementReview_Department">@L("Department")</label>
-                                                            <input class="form-control m-input" id="ManagementReview_Department" value="@Model.ManagementReview.Department.ToString(CultureInfo.InvariantCulture)" type="number" name="department" />
+                                                            <select id="Department" name="department" class="form-control selectpicker" data-live-search="true">
+                                                                <option value="">Please Select</option>
+
+                                                                @foreach (var flag in Model.Department)
+                                                                {
+
+                                                                    if (Model.ManagementReview.Department != null && Model.ManagementReview.Department == flag.Id)
+                                                                    {
+                                                                        <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <option value="@flag.Id">@flag.DisplayName</option>
+
+                                                                    }
+
+                                                                }
+                                                            </select>
+
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-3">
@@ -88,13 +123,73 @@
                                                 <div class="form-group row">
                                                     <label class="col-2 col-form-label">Participants</label>
                                                     <div class="col-10">
-                                                        <input type="text" id="InternalAuditSchedule_Date" class="form-control" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="10/07/2020" aria-describedby="InternalAuditSchedule_Date-error" aria-invalid="false">
+                                                        <select id="Participant" class="form-control selectpicker" data-live-search="true" multiple>
+                                                            @foreach (var flag in Model.Participant)
+                                                            {
+
+                                                                if (Model.MemberedParticipant != null && Model.MemberedParticipant.Contains(flag.Id))
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.FullName</option>
+
+                                                                }
+
+                                                            }
+                                                        </select>
                                                     </div>
 
 
                                                 </div>
+                                                @if (Model.IsEditMode)
+                                                {
+                                            <div id="kt_repeater_1">
+                                                <div class="form-group row">
+                                                    <label class="col-2 col-form-label" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
+                                                    <div data-repeater-list="Repeated" class="col-lg-10">
+
+                                                        @foreach (var itm in Model.Agenda)
+                                                        {
+                                                        <div data-repeater-item="" class="form-group row align-items-center">
+                                                            <div class="col-md-8">
+                                                                <textarea class="form-control" id="MeetingAgenda" value="@itm.Agenda" type="text" name="MeetingAgenda">@itm.Agenda</textarea>
+                                                            </div>
+                                                            <div class="col-md-2">
+                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                                                    <i class="la la-trash-o"></i>
+                                                                </a>
+                                                                <a href="#" onclick="AddNote(@itm.Id) return false;" class="btn btn-icon btn-outline-brand  btn-sm mr-2">
+                                                                    <i class="la la-plus"></i>
+                                                                </a>
+                                                            </div>
+                                                            </div>
+
+                                                        }
+
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row">
+                                                    <label class="col-lg-2 col-form-label text-right"></label>
+                                                    <div class="col-lg-4">
+                                                        <a href="javascript:;" data-repeater-create="" class="btn btn-bold btn-sm btn-label-brand">
+                                                            <i class="la la-plus"></i>Add
+                                                        </a>
+                                                    </div>
+                                                </div>
+
+                                            </div>                                     
+                                            }
+                                                else
+                                                {
+                                                <div id="ManagementAgenda">
+
+                                                </div>
+                                                }
                                             </div>
                                     </div>
+                                        </div>
                                     <div class="kt-portlet__foot">
                                         <div class="row align-items-center">
                                             <div class="col-lg-12">

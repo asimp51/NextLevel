@@ -22,7 +22,7 @@
             format: 'L'
         });
 
-        $("#ChecklistMaster_ManagementSystemTypeId").selectpicker()
+        $("#ChecklistMaster_ManagementSystemTypeId,.selectpicker").selectpicker()
 
         var $repeater = $('.repeater').repeater({
             repeaters: [{
@@ -68,7 +68,7 @@
                     },
                     show: function () {
 
-
+                        $(".selectpicker").selectpicker()
                         //$(this).find("select").select2()
 
                         //    $('.select2-container').remove();
