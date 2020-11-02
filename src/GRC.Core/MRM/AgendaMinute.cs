@@ -18,6 +18,8 @@ namespace GRC.MRM
 		
 		public virtual string FilePath { get; set; }
 		
+		public virtual bool AssignTask { get; set; }
+		
 
     }
 }

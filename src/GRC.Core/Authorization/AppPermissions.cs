@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_DocumentChangeRights = "Pages.DocumentChangeRights";
+        public const string Pages_DocumentChangeRights_Create = "Pages.DocumentChangeRights.Create";
+        public const string Pages_DocumentChangeRights_Edit = "Pages.DocumentChangeRights.Edit";
+        public const string Pages_DocumentChangeRights_Delete = "Pages.DocumentChangeRights.Delete";
+
+        public const string Pages_DocumentViewRights = "Pages.DocumentViewRights";
+        public const string Pages_DocumentViewRights_Create = "Pages.DocumentViewRights.Create";
+        public const string Pages_DocumentViewRights_Edit = "Pages.DocumentViewRights.Edit";
+        public const string Pages_DocumentViewRights_Delete = "Pages.DocumentViewRights.Delete";
+
         public const string Pages_DocumentFlowLines = "Pages.DocumentFlowLines";
         public const string Pages_DocumentFlowLines_Create = "Pages.DocumentFlowLines.Create";
         public const string Pages_DocumentFlowLines_Edit = "Pages.DocumentFlowLines.Edit";

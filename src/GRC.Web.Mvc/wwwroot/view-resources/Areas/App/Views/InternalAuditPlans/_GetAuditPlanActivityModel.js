@@ -40,52 +40,7 @@
 
             modal.find(".modal-title").append(" - " + $("#hfInternalAuditPlanActivity_DayDate").val())
 
-        //    var $subscriptionEndDateDiv = modal.find('input[name=SubscriptionEndDateUtc]').parent('div');
-        //    var isUnlimitedInput = modal.find('#CreateTenant_IsUnlimited');
-          
-
-        //    var $isInTrialPeriodInputDiv = modal.find('#EditTenant_IsInTrialPeriod').closest('div');
-        //    var $isInTrialPeriodInput = modal.find('#EditTenant_IsInTrialPeriod');
-        //    function toggleIsInTrialPeriod() {
-        //        if (isUnlimitedInput.is(':checked')) {
-        //            $isInTrialPeriodInputDiv.slideUp('fast');
-        //            $isInTrialPeriodInput.prop("checked", false);
-        //        } else {
-        //            $isInTrialPeriodInputDiv.slideDown('fast');
-        //        }
-        //    }
-
-        //    isUnlimitedInput.change(function () {
-        //        toggleSubscriptionEndDateDiv();
-        //        toggleIsInTrialPeriod();
-        //    });
-
-        //    var $editionCombobox = modal.find('#EditionId');
-        //    var $isInTrialCheckbox = modal.find('#EditTenant_IsInTrialPeriod');
-        //    $editionCombobox.change(function () {
-        //        var isFree = $('option:selected', this).attr('data-isfree') === "True";
-        //        var selectedValue = $('option:selected', this).val();
-        //        if (isFree) {
-        //            $isInTrialCheckbox.closest('div').slideUp('fast');
-        //        } else {
-        //            $isInTrialCheckbox.closest('div').slideDown('fast');
-        //        }
-
-        //        if (selectedValue <= 0) {
-        //            modal.find('.subscription-component').slideUp('fast');
-        //            if (!isUnlimitedInput.is(':checked')) {
-        //                $subscriptionEndDateDiv.slideDown('fast');
-        //            }
-        //        } else {
-        //            modal.find('.subscription-component').slideDown('fast');
-        //        }
-        //    });
-
-        //    $editionCombobox.trigger('change');
-        //    toggleSubscriptionEndDateDiv();
-        //    toggleIsInTrialPeriod();
-        //};
-
+     
             function save(successCallback) {
                 debugger;
             if (!_$internalAuditActivityInformationForm.valid()) {
@@ -121,6 +76,7 @@
                 if (typeof (successCallback) === 'function') {
                     debugger;
                     successCallback();
+                }
             }).always(function () {
                 _modalManager.setBusy(false);
             });

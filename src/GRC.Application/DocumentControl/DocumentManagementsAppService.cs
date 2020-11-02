@@ -36,7 +36,7 @@ namespace GRC.DocumentControl
          {
 			
 			var filteredDocumentManagements = _documentManagementRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter) || e.DocumentTemplateType.Contains(input.Filter))
 						.WhereIf(input.MinDocumentTypeIdFilter != null, e => e.DocumentTypeId >= input.MinDocumentTypeIdFilter)
 						.WhereIf(input.MaxDocumentTypeIdFilter != null, e => e.DocumentTypeId <= input.MaxDocumentTypeIdFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter),  e => e.DocumentName == input.DocumentNameFilter)
@@ -148,7 +148,7 @@ namespace GRC.DocumentControl
          {
 			
 			var filteredDocumentManagements = _documentManagementRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter) || e.DocumentTemplateType.Contains(input.Filter))
 						.WhereIf(input.MinDocumentTypeIdFilter != null, e => e.DocumentTypeId >= input.MinDocumentTypeIdFilter)
 						.WhereIf(input.MaxDocumentTypeIdFilter != null, e => e.DocumentTypeId <= input.MaxDocumentTypeIdFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter),  e => e.DocumentName == input.DocumentNameFilter)

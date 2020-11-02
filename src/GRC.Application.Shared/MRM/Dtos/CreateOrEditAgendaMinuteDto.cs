@@ -17,6 +17,9 @@ namespace GRC.MRM.Dtos
 		public string FilePath { get; set; }
 		
 		
+		public bool AssignTask { get; set; }
+		
+		
 
     }
 }

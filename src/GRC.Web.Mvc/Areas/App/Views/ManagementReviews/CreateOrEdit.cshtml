@@ -53,6 +53,7 @@
                                                 @if (Model.IsEditMode)
                                                 {
                                                     <input type="hidden" name="id" value="@Model.ManagementReview.Id" />
+                                                    <input type="hidden" id="IsEdit" value="true" />
                                                 }
 
 
@@ -160,7 +161,7 @@
                                                                 <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                                                     <i class="la la-trash-o"></i>
                                                                 </a>
-                                                                <a href="#" onclick="AddNote(@itm.Id) return false;" class="btn btn-icon btn-outline-brand  btn-sm mr-2">
+                                                                <a href="#" id="@itm.Id" class="btn btn-icon btn-outline-brand  btn-sm mr-2 addNote">
                                                                     <i class="la la-plus"></i>
                                                                 </a>
                                                             </div>

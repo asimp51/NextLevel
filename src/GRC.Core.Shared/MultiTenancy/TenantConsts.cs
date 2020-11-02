@@ -9,5 +9,6 @@
         public const int MaxNameLength = 128;
 
         public const int DefaultTenantId = 1;
+
     }
 }

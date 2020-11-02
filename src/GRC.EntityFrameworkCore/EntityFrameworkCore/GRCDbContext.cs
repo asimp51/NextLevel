@@ -26,6 +26,10 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<DocumentChangeRight> DocumentChangeRights { get; set; }
+
+        public virtual DbSet<DocumentViewRight> DocumentViewRights { get; set; }
+
         public virtual DbSet<DocumentFlowLine> DocumentFlowLines { get; set; }
 
         public virtual DbSet<DocumentManagementReviewer> DocumentManagementReviewers { get; set; }
@@ -293,7 +297,17 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<DocumentFlowLine>(d =>
+           
+           
+            modelBuilder.Entity<DocumentChangeRight>(d =>
+            {
+                d.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<DocumentViewRight>(d =>
+            {
+                d.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<DocumentFlowLine>(d =>
             {
                 d.HasIndex(e => new { e.TenantId });
             });

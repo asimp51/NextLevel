@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.AgendaMinutes.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/AgendaMinutes/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaMinutes/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditAgendaMinuteModal'
+        });       
 
 		 var _viewAgendaMinuteModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/AgendaMinutes/ViewagendaMinuteModal',
@@ -62,7 +66,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/AgendaMinutes/ViewAgendaMinute/" + data.record.agendaMinute.id;
+                                    _viewAgendaMinuteModal.open({ id: data.record.agendaMinute.id });
                                 }
                         },
 						{
@@ -71,7 +75,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/AgendaMinutes/CreateOrEdit/" + data.record.agendaMinute.id;                                
+                            _createOrEditModal.open({ id: data.record.agendaMinute.id });                                
                             }
                         }, 
 						{
@@ -131,7 +135,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewAgendaMinuteButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _agendaMinutesService

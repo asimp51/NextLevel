@@ -15,7 +15,7 @@
         $(".selectpicker").selectpicker();
 
 
-        $("#ManagementReview_MeetingType").on("change", function () {
+        $("#MeetingType").on("change", function () {
             debugger;
             var id = this.value;
             $.ajax({
@@ -52,6 +52,19 @@
         });
 
 
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/AgendaMinutes/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaMinutes/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditAgendaMinuteModal'
+        });
+
+
+        function AddNote(id) {
+
+            _createModal.open({ id: id });
+
+        }
+
 
 
         function save(successCallback) {
@@ -68,13 +81,16 @@
 
             managementReview.Participant = Participant,
                 Agenda = [];
-            for (i in managementReview.Repeated0) {
+            for (i in managementReview.Repeated) {
                 var json = {};
-                json["MeetingAgenda"] = meetingAgenda.Repeated0[i].MeetingAgenda || '';
+                json["Agenda"] = managementReview.Repeated[i].MeetingAgenda || '';
                 Agenda.push(json);
             }
 
             managementReview.Agenda = Agenda,
+                managementReview.Department = $("#Department").val(),
+                managementReview.MeetingType = $("#MeetingType").val(),
+
                 abp.ui.setBusy();
             _managementReviewsService.createOrEdit(
                 managementReview
@@ -96,10 +112,10 @@
         }
 
         $('#saveBtn').click(function () {
-            save(function () {
+            save(function (data) {
                 debugger;
 
-                window.location = "/App/ManagementReviews/?id=";
+                window.location = "/App/ManagementReviews/CreateOrEdit?id=" + data;
             });
         });
 

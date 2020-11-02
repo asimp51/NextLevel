@@ -1741,6 +1741,28 @@ namespace GRC.Migrations
                     b.ToTable("DocumentCategories");
                 });
 
+            modelBuilder.Entity("GRC.DocumentControl.DocumentChangeRight", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int>("DocumentManagementId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("DocumentChangeRights");
+                });
+
             modelBuilder.Entity("GRC.DocumentControl.DocumentFlowLine", b =>
                 {
                     b.Property<int>("Id")
@@ -1810,6 +1832,9 @@ namespace GRC.Migrations
                         .HasMaxLength(65000);
 
                     b.Property<string>("DocumentName")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<string>("DocumentTemplateType")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");
 
                     b.Property<int>("DocumentTypeId")
@@ -1909,6 +1934,28 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("DocumentTypes");
+                });
+
+            modelBuilder.Entity("GRC.DocumentControl.DocumentViewRight", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int>("DocumentManagementId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("DocumentViewRights");
                 });
 
             modelBuilder.Entity("GRC.DocumentControl.MediaType", b =>
@@ -2645,6 +2692,9 @@ namespace GRC.Migrations
 
                     b.Property<int>("AgendaId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("AssignTask")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("FilePath")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");

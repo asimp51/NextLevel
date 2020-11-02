@@ -37,6 +37,8 @@ namespace GRC.DocumentControl
 		
 		public virtual DateTime? EffectiveDate { get; set; }
 		
+		public virtual string DocumentTemplateType { get; set; }
+		
 
     }
 }

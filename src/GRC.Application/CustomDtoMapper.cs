@@ -55,6 +55,10 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditDocumentChangeRightDto, DocumentChangeRight>().ReverseMap();
+            configuration.CreateMap<DocumentChangeRightDto, DocumentChangeRight>().ReverseMap();
+            configuration.CreateMap<CreateOrEditDocumentViewRightDto, DocumentViewRight>().ReverseMap();
+            configuration.CreateMap<DocumentViewRightDto, DocumentViewRight>().ReverseMap();
             configuration.CreateMap<CreateOrEditDocumentFlowLineDto, DocumentFlowLine>().ReverseMap();
             configuration.CreateMap<DocumentFlowLineDto, DocumentFlowLine>().ReverseMap();
             configuration.CreateMap<CreateOrEditDocumentManagementReviewerDto, DocumentManagementReviewer>().ReverseMap();

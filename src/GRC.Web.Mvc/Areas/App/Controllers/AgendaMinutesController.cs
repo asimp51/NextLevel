@@ -9,6 +9,11 @@ using GRC.MRM;
 using GRC.MRM.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using Abp.Domain.Repositories;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Collections.Generic;
+using GRC.Authorization.Users;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -17,10 +22,16 @@ namespace GRC.Web.Areas.App.Controllers
     public class AgendaMinutesController : GRCControllerBase
     {
         private readonly IAgendaMinutesAppService _agendaMinutesAppService;
+        private readonly IRepository<AgendaMinute> _agendaMinuteRepository;
+        private readonly IRepository<AgendaTask> _agendaTaskRepository;
+        private readonly IRepository<User, long> _userRepository;
 
-        public AgendaMinutesController(IAgendaMinutesAppService agendaMinutesAppService)
+        public AgendaMinutesController(IRepository<User, long> userRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<AgendaMinute> agendaMinuteRepository,IAgendaMinutesAppService agendaMinutesAppService)
         {
             _agendaMinutesAppService = agendaMinutesAppService;
+            _agendaMinuteRepository = agendaMinuteRepository;
+            _agendaTaskRepository = agendaTaskRepository;
+            _userRepository = userRepository;
         }
 
         public ActionResult Index()
@@ -33,30 +44,50 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_AgendaMinutes_Create, AppPermissions.Pages_AgendaMinutes_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_AgendaMinutes_Create, AppPermissions.Pages_AgendaMinutes_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetAgendaMinuteForEditOutput getAgendaMinuteForEditOutput;
+            List<User> Responsibility = null;
 
-				if (id.HasValue){
-					getAgendaMinuteForEditOutput = await _agendaMinutesAppService.GetAgendaMinuteForEdit(new EntityDto { Id = (int) id });
-				}
+            List<CreateOrEditAgendaTaskDto> task = new List<CreateOrEditAgendaTaskDto>();
+            var agendaminute = (from m in _agendaMinuteRepository.GetAll()
+                                where m.AgendaId == id
+                                select m).FirstOrDefault();
+
+
+                if (agendaminute!=null)
+            {
+                 task= ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from m in _agendaTaskRepository.GetAll()
+                                                       where m.AgendaMinuteId == agendaminute.Id
+                                                       select m).ToList();
+                getAgendaMinuteForEditOutput = new GetAgendaMinuteForEditOutput
+                {
+                    AgendaMinute = ObjectMapper.Map<CreateOrEditAgendaMinuteDto>(agendaminute)
+                    };
+            }
+
 				else {
 					getAgendaMinuteForEditOutput = new GetAgendaMinuteForEditOutput{
 						AgendaMinute = new CreateOrEditAgendaMinuteDto()
 					};
 				}
+            Responsibility = _userRepository.GetAllList();
 
-				var viewModel = new CreateOrEditAgendaMinuteViewModel()
-				{
-					AgendaMinute = getAgendaMinuteForEditOutput.AgendaMinute,                
-				};
+            var viewModel = new CreateOrEditAgendaMinuteModalViewModel()
+            {
+                AgendaMinute = getAgendaMinuteForEditOutput.AgendaMinute,
+                AgendaTask = task,
+                Responsibility= Responsibility
 
-				return View(viewModel);
+            };
+
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewAgendaMinute(int id)
+        public async Task<PartialViewResult> ViewAgendaMinuteModal(int id)
         {
 			var getAgendaMinuteForViewDto = await _agendaMinutesAppService.GetAgendaMinuteForView(id);
 
@@ -65,7 +96,7 @@ namespace GRC.Web.Areas.App.Controllers
                 AgendaMinute = getAgendaMinuteForViewDto.AgendaMinute
             };
 
-            return View(model);
+            return PartialView("_ViewAgendaMinuteModal", model);
         }
 
 

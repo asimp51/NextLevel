@@ -1,5 +1,5 @@
 {
-  "IsRegenerate": false,
+  "IsRegenerate": true,
   "MenuPosition": "main",
   "RelativeNamespace": "MRM",
   "EntityName": "AgendaMinute",
@@ -13,7 +13,7 @@
   "CreateUserInterface": true,
   "CreateViewOnly": true,
   "CreateExcelExport": true,
-  "IsNonModalCRUDPage": true,
+  "IsNonModalCRUDPage": false,
   "PagePermission": {
     "Host": true,
     "Tenant": true
@@ -41,8 +41,8 @@
     {
       "Name": "AgendaId",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -62,6 +62,25 @@
       "Type": "string",
       "MaxLength": -1,
       "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0,
+        "MaximumValue": 0
+      },
+      "Required": false,
+      "Nullable": false,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": false,
+        "List": false,
+        "CreateOrUpdate": true
+      }
+    },
+    {
+      "Name": "AssignTask",
+      "Type": "bool",
+      "MaxLength": 0,
+      "MinLength": 0,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,

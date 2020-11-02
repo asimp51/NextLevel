@@ -16,8 +16,20 @@ namespace GRC.MultiTenancy
     public class Tenant : AbpTenant<User>
     {
         public const int MaxLogoMimeTypeLength = 64;
+        public const int MaxDescriptionLength = 64 * 1024; //64KB
 
         //Can add application specific tenant properties here
+
+        [MaxLength(MaxDescriptionLength)]
+        public virtual string Vision { get; set; }
+
+        [MaxLength(MaxDescriptionLength)]
+        public virtual string Mission { get; set; }
+        [MaxLength(MaxDescriptionLength)]
+        public virtual string QualityPolicy { get; set; }
+
+        public virtual string BusinessPlanFilePath  { get; set; }
+
 
         public DateTime? SubscriptionEndDateUtc { get; set; }
 

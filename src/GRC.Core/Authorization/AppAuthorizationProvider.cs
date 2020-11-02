@@ -30,6 +30,20 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var documentChangeRights = pages.CreateChildPermission(AppPermissions.Pages_DocumentChangeRights, L("DocumentChangeRights"));
+            documentChangeRights.CreateChildPermission(AppPermissions.Pages_DocumentChangeRights_Create, L("CreateNewDocumentChangeRight"));
+            documentChangeRights.CreateChildPermission(AppPermissions.Pages_DocumentChangeRights_Edit, L("EditDocumentChangeRight"));
+            documentChangeRights.CreateChildPermission(AppPermissions.Pages_DocumentChangeRights_Delete, L("DeleteDocumentChangeRight"));
+
+
+
+            var documentViewRights = pages.CreateChildPermission(AppPermissions.Pages_DocumentViewRights, L("DocumentViewRights"));
+            documentViewRights.CreateChildPermission(AppPermissions.Pages_DocumentViewRights_Create, L("CreateNewDocumentViewRight"));
+            documentViewRights.CreateChildPermission(AppPermissions.Pages_DocumentViewRights_Edit, L("EditDocumentViewRight"));
+            documentViewRights.CreateChildPermission(AppPermissions.Pages_DocumentViewRights_Delete, L("DeleteDocumentViewRight"));
+
+
+
             var documentFlowLines = pages.CreateChildPermission(AppPermissions.Pages_DocumentFlowLines, L("DocumentFlowLines"));
             documentFlowLines.CreateChildPermission(AppPermissions.Pages_DocumentFlowLines_Create, L("CreateNewDocumentFlowLine"));
             documentFlowLines.CreateChildPermission(AppPermissions.Pages_DocumentFlowLines_Edit, L("EditDocumentFlowLine"));

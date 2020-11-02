@@ -1,6 +1,24 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="EffectiveDate">Effective date</text>
+  <texts>    <text name="DocumentChangeRight">Document change right</text>
+    <text name="GRC.DocumentControl.DocumentChangeRight">DocumentChangeRight</text>
+    <text name="DocumentChangeRightsHeaderInfo">Document change rights header info</text>
+    <text name="CreateNewDocumentChangeRight">Create new document change right</text>
+    <text name="EditDocumentChangeRight">Edit document change right</text>
+    <text name="DeleteDocumentChangeRight">Delete document change right</text>
+    <text name="DocumentChangeRights">Document change rights</text>
+    <text name="DocumentViewRight">Document view right</text>
+    <text name="GRC.DocumentControl.DocumentViewRight">DocumentViewRight</text>
+    <text name="UserId">User id</text>
+    <text name="DocumentViewRightsHeaderInfo">Document view rights header info</text>
+    <text name="CreateNewDocumentViewRight">Create new document view right</text>
+    <text name="EditDocumentViewRight">Edit document view right</text>
+    <text name="DeleteDocumentViewRight">Delete document view right</text>
+    <text name="DocumentViewRights">Document view rights</text>
+    <text name="DocumentTemplateType">Document template type</text>
+    <text name="AssignTask">Assign task</text>
+    <text name="NotAssignTask">Not assign task</text>
+    <text name="EffectiveDate">Effective date</text>
     <text name="EffectiveDateRange">Effective date range</text>
     <text name="DocumentFlowLine">Document flow line</text>
     <text name="GRC.DocumentControl.DocumentFlowLine">DocumentFlowLine</text>

@@ -22,6 +22,38 @@ namespace GRC.Web.Areas.App.Startup
                         permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)
                     )
                 )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.DocumentChangeRights,
+                        L("DocumentChangeRights"),
+                        url: "App/DocumentChangeRights",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentChangeRights)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.DocumentViewRights,
+                        L("DocumentViewRights"),
+                        url: "App/DocumentViewRights",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentViewRights)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.DocumentManagements,
+                        L("DocumentManagements"),
+                        url: "App/DocumentManagements",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.AgendaMinutes,
+                        L("AgendaMinutes"),
+                        url: "App/AgendaMinutes",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AgendaMinutes)
+                    )
+                )
 .AddItem(new MenuItemDefinition(
                         AppPageNames.Common.DocumentFlowLines,
                         L("DocumentFlowLines"),

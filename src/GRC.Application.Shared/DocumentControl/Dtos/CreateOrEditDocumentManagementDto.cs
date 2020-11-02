@@ -45,6 +45,9 @@ namespace GRC.DocumentControl.Dtos
 		public DateTime? EffectiveDate { get; set; }
 		
 		
+		public string DocumentTemplateType { get; set; }
+		
+		
 
     }
 }
