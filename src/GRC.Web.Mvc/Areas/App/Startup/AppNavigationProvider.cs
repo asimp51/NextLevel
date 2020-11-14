@@ -23,6 +23,62 @@ namespace GRC.Web.Areas.App.Startup
                     )
                 )
 .                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.FollowUps,
+                        L("FollowUps"),
+                        url: "App/FollowUps",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FollowUps)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ActionPlanResposibilities,
+                        L("ActionPlanResposibilities"),
+                        url: "App/ActionPlanResposibilities",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ActionPlanResposibilities)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ActionPlans,
+                        L("ActionPlans"),
+                        url: "App/ActionPlans",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ActionPlans)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.Objectives,
+                        L("Objectives"),
+                        url: "App/Objectives",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.LTMonitoringFrequencies,
+                        L("LTMonitoringFrequencies"),
+                        url: "App/LTMonitoringFrequencies",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LTMonitoringFrequencies)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.LTProcesses,
+                        L("LTProcesses"),
+                        url: "App/LTProcesses",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LTProcesses)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ObjectiveLevels,
+                        L("ObjectiveLevels"),
+                        url: "App/ObjectiveLevels",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveLevels)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
                         AppPageNames.Common.DocumentChangeRights,
                         L("DocumentChangeRights"),
                         url: "App/DocumentChangeRights",

@@ -1,4 +1,6 @@
-﻿using GRC.DocumentControl.Dtos;
+﻿using GRC.ObjectiveManagement.Dtos;
+using GRC.ObjectiveManagement;
+using GRC.DocumentControl.Dtos;
 using GRC.DocumentControl;
 using GRC.InternalAudit.Dtos;
 using GRC.InternalAudit;
@@ -55,6 +57,20 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditFollowUpDto, FollowUp>().ReverseMap();
+            configuration.CreateMap<FollowUpDto, FollowUp>().ReverseMap();
+            configuration.CreateMap<CreateOrEditActionPlanResposibilityDto, ActionPlanResposibility>().ReverseMap();
+            configuration.CreateMap<ActionPlanResposibilityDto, ActionPlanResposibility>().ReverseMap();
+            configuration.CreateMap<CreateOrEditActionPlanDto, ActionPlan>().ReverseMap();
+            configuration.CreateMap<ActionPlanDto, ActionPlan>().ReverseMap();
+            configuration.CreateMap<CreateOrEditObjectiveDto, Objective>().ReverseMap();
+            configuration.CreateMap<ObjectiveDto, Objective>().ReverseMap();
+            configuration.CreateMap<CreateOrEditLTMonitoringFrequencyDto, LTMonitoringFrequency>().ReverseMap();
+            configuration.CreateMap<LTMonitoringFrequencyDto, LTMonitoringFrequency>().ReverseMap();
+            configuration.CreateMap<CreateOrEditLTProcessDto, LTProcess>().ReverseMap();
+            configuration.CreateMap<LTProcessDto, LTProcess>().ReverseMap();
+            configuration.CreateMap<CreateOrEditObjectiveLevelDto, ObjectiveLevel>().ReverseMap();
+            configuration.CreateMap<ObjectiveLevelDto, ObjectiveLevel>().ReverseMap();
             configuration.CreateMap<CreateOrEditDocumentChangeRightDto, DocumentChangeRight>().ReverseMap();
             configuration.CreateMap<DocumentChangeRightDto, DocumentChangeRight>().ReverseMap();
             configuration.CreateMap<CreateOrEditDocumentViewRightDto, DocumentViewRight>().ReverseMap();

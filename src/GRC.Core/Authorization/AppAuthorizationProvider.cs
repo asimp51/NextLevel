@@ -30,6 +30,55 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var followUps = pages.CreateChildPermission(AppPermissions.Pages_FollowUps, L("FollowUps"));
+            followUps.CreateChildPermission(AppPermissions.Pages_FollowUps_Create, L("CreateNewFollowUp"));
+            followUps.CreateChildPermission(AppPermissions.Pages_FollowUps_Edit, L("EditFollowUp"));
+            followUps.CreateChildPermission(AppPermissions.Pages_FollowUps_Delete, L("DeleteFollowUp"));
+
+
+
+            var actionPlanResposibilities = pages.CreateChildPermission(AppPermissions.Pages_ActionPlanResposibilities, L("ActionPlanResposibilities"));
+            actionPlanResposibilities.CreateChildPermission(AppPermissions.Pages_ActionPlanResposibilities_Create, L("CreateNewActionPlanResposibility"));
+            actionPlanResposibilities.CreateChildPermission(AppPermissions.Pages_ActionPlanResposibilities_Edit, L("EditActionPlanResposibility"));
+            actionPlanResposibilities.CreateChildPermission(AppPermissions.Pages_ActionPlanResposibilities_Delete, L("DeleteActionPlanResposibility"));
+
+
+
+            var actionPlans = pages.CreateChildPermission(AppPermissions.Pages_ActionPlans, L("ActionPlans"));
+            actionPlans.CreateChildPermission(AppPermissions.Pages_ActionPlans_Create, L("CreateNewActionPlan"));
+            actionPlans.CreateChildPermission(AppPermissions.Pages_ActionPlans_Edit, L("EditActionPlan"));
+            actionPlans.CreateChildPermission(AppPermissions.Pages_ActionPlans_Delete, L("DeleteActionPlan"));
+
+
+
+            var objectives = pages.CreateChildPermission(AppPermissions.Pages_Objectives, L("Objectives"));
+            objectives.CreateChildPermission(AppPermissions.Pages_Objectives_Create, L("CreateNewObjective"));
+            objectives.CreateChildPermission(AppPermissions.Pages_Objectives_Edit, L("EditObjective"));
+            objectives.CreateChildPermission(AppPermissions.Pages_Objectives_Delete, L("DeleteObjective"));
+
+
+
+            var ltMonitoringFrequencies = pages.CreateChildPermission(AppPermissions.Pages_LTMonitoringFrequencies, L("LTMonitoringFrequencies"));
+            ltMonitoringFrequencies.CreateChildPermission(AppPermissions.Pages_LTMonitoringFrequencies_Create, L("CreateNewLTMonitoringFrequency"));
+            ltMonitoringFrequencies.CreateChildPermission(AppPermissions.Pages_LTMonitoringFrequencies_Edit, L("EditLTMonitoringFrequency"));
+            ltMonitoringFrequencies.CreateChildPermission(AppPermissions.Pages_LTMonitoringFrequencies_Delete, L("DeleteLTMonitoringFrequency"));
+
+
+
+            var ltProcesses = pages.CreateChildPermission(AppPermissions.Pages_LTProcesses, L("LTProcesses"));
+            ltProcesses.CreateChildPermission(AppPermissions.Pages_LTProcesses_Create, L("CreateNewLTProcess"));
+            ltProcesses.CreateChildPermission(AppPermissions.Pages_LTProcesses_Edit, L("EditLTProcess"));
+            ltProcesses.CreateChildPermission(AppPermissions.Pages_LTProcesses_Delete, L("DeleteLTProcess"));
+
+
+
+            var objectiveLevels = pages.CreateChildPermission(AppPermissions.Pages_ObjectiveLevels, L("ObjectiveLevels"));
+            objectiveLevels.CreateChildPermission(AppPermissions.Pages_ObjectiveLevels_Create, L("CreateNewObjectiveLevel"));
+            objectiveLevels.CreateChildPermission(AppPermissions.Pages_ObjectiveLevels_Edit, L("EditObjectiveLevel"));
+            objectiveLevels.CreateChildPermission(AppPermissions.Pages_ObjectiveLevels_Delete, L("DeleteObjectiveLevel"));
+
+
+
             var documentChangeRights = pages.CreateChildPermission(AppPermissions.Pages_DocumentChangeRights, L("DocumentChangeRights"));
             documentChangeRights.CreateChildPermission(AppPermissions.Pages_DocumentChangeRights_Create, L("CreateNewDocumentChangeRight"));
             documentChangeRights.CreateChildPermission(AppPermissions.Pages_DocumentChangeRights_Edit, L("EditDocumentChangeRight"));

@@ -39,6 +39,8 @@ namespace GRC.DocumentControl
 		
 		public virtual string DocumentTemplateType { get; set; }
 		
+		public virtual string FolderPath { get; set; }
+		
 
     }
 }

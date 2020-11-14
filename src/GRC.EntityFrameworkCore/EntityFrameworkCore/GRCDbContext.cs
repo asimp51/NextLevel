@@ -1,4 +1,5 @@
-﻿using GRC.DocumentControl;
+﻿using GRC.ObjectiveManagement;
+using GRC.DocumentControl;
 using GRC.InternalAudit;
 using GRC.MRM;
 using GRC.InternalAudit;
@@ -26,6 +27,20 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<FollowUp> FollowUps { get; set; }
+
+        public virtual DbSet<ActionPlanResposibility> ActionPlanResposibilities { get; set; }
+
+        public virtual DbSet<ActionPlan> ActionPlans { get; set; }
+
+        public virtual DbSet<Objective> Objectives { get; set; }
+
+        public virtual DbSet<LTMonitoringFrequency> LTMonitoringFrequencies { get; set; }
+
+        public virtual DbSet<LTProcess> LTProcesses { get; set; }
+
+        public virtual DbSet<ObjectiveLevel> ObjectiveLevels { get; set; }
+
         public virtual DbSet<DocumentChangeRight> DocumentChangeRights { get; set; }
 
         public virtual DbSet<DocumentViewRight> DocumentViewRights { get; set; }
@@ -299,7 +314,42 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<DocumentChangeRight>(d =>
+           
+           
+           
+           
+           
+           
+           
+            modelBuilder.Entity<FollowUp>(f =>
+            {
+                f.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ActionPlanResposibility>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ActionPlan>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Objective>(o =>
+            {
+                o.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<LTMonitoringFrequency>(l =>
+            {
+                l.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<LTProcess>(l =>
+            {
+                l.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ObjectiveLevel>(o =>
+            {
+                o.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<DocumentChangeRight>(d =>
             {
                 d.HasIndex(e => new { e.TenantId });
             });

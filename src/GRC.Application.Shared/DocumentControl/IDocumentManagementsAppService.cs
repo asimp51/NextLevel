@@ -20,8 +20,6 @@ namespace GRC.DocumentControl
 
 		Task Delete(EntityDto input);
 
-		Task<FileDto> GetDocumentManagementsToExcel(GetAllDocumentManagementsForExcelInput input);
-
 		
     }
 }

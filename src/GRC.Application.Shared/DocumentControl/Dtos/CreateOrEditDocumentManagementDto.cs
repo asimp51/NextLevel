@@ -48,6 +48,9 @@ namespace GRC.DocumentControl.Dtos
 		public string DocumentTemplateType { get; set; }
 		
 		
+		public string FolderPath { get; set; }
+		
+		
 
     }
 }

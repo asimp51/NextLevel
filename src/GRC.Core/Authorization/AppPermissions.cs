@@ -6,6 +6,41 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_FollowUps = "Pages.FollowUps";
+        public const string Pages_FollowUps_Create = "Pages.FollowUps.Create";
+        public const string Pages_FollowUps_Edit = "Pages.FollowUps.Edit";
+        public const string Pages_FollowUps_Delete = "Pages.FollowUps.Delete";
+
+        public const string Pages_ActionPlanResposibilities = "Pages.ActionPlanResposibilities";
+        public const string Pages_ActionPlanResposibilities_Create = "Pages.ActionPlanResposibilities.Create";
+        public const string Pages_ActionPlanResposibilities_Edit = "Pages.ActionPlanResposibilities.Edit";
+        public const string Pages_ActionPlanResposibilities_Delete = "Pages.ActionPlanResposibilities.Delete";
+
+        public const string Pages_ActionPlans = "Pages.ActionPlans";
+        public const string Pages_ActionPlans_Create = "Pages.ActionPlans.Create";
+        public const string Pages_ActionPlans_Edit = "Pages.ActionPlans.Edit";
+        public const string Pages_ActionPlans_Delete = "Pages.ActionPlans.Delete";
+
+        public const string Pages_Objectives = "Pages.Objectives";
+        public const string Pages_Objectives_Create = "Pages.Objectives.Create";
+        public const string Pages_Objectives_Edit = "Pages.Objectives.Edit";
+        public const string Pages_Objectives_Delete = "Pages.Objectives.Delete";
+
+        public const string Pages_LTMonitoringFrequencies = "Pages.LTMonitoringFrequencies";
+        public const string Pages_LTMonitoringFrequencies_Create = "Pages.LTMonitoringFrequencies.Create";
+        public const string Pages_LTMonitoringFrequencies_Edit = "Pages.LTMonitoringFrequencies.Edit";
+        public const string Pages_LTMonitoringFrequencies_Delete = "Pages.LTMonitoringFrequencies.Delete";
+
+        public const string Pages_LTProcesses = "Pages.LTProcesses";
+        public const string Pages_LTProcesses_Create = "Pages.LTProcesses.Create";
+        public const string Pages_LTProcesses_Edit = "Pages.LTProcesses.Edit";
+        public const string Pages_LTProcesses_Delete = "Pages.LTProcesses.Delete";
+
+        public const string Pages_ObjectiveLevels = "Pages.ObjectiveLevels";
+        public const string Pages_ObjectiveLevels_Create = "Pages.ObjectiveLevels.Create";
+        public const string Pages_ObjectiveLevels_Edit = "Pages.ObjectiveLevels.Edit";
+        public const string Pages_ObjectiveLevels_Delete = "Pages.ObjectiveLevels.Delete";
+
         public const string Pages_DocumentChangeRights = "Pages.DocumentChangeRights";
         public const string Pages_DocumentChangeRights_Create = "Pages.DocumentChangeRights.Create";
         public const string Pages_DocumentChangeRights_Edit = "Pages.DocumentChangeRights.Edit";

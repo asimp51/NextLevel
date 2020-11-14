@@ -1,0 +1,98 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Objectives
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditObjectiveViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Objectives;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Objectives/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditObjective")) : L("CreateNewObjective"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/Objectives" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("Objectives")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="ObjectiveInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="ObjectiveInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.Objective.Id" />
+                            }
+
+				            
+
+				            
+								<div class="form-group">
+									<label for="Objective_ObjectiveLevelId">@L("ObjectiveLevelId")</label>
+									<input class="form-control m-input" id="Objective_ObjectiveLevelId" value="@Model.Objective.ObjectiveLevelId.ToString(CultureInfo.InvariantCulture)" type="number" name="objectiveLevelId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Objective_DepartmentId">@L("DepartmentId")</label>
+									<input class="form-control m-input" id="Objective_DepartmentId" value="@Model.Objective.DepartmentId.ToString(CultureInfo.InvariantCulture)" type="number" name="departmentId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Objective_ProcessId">@L("ProcessId")</label>
+									<input class="form-control m-input" id="Objective_ProcessId" value="@Model.Objective.ProcessId.ToString(CultureInfo.InvariantCulture)" type="number" name="processId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Objective_Responsibility">@L("Responsibility")</label>
+									<input class="form-control m-input" id="Objective_Responsibility" value="@Model.Objective.Responsibility.ToString(CultureInfo.InvariantCulture)" type="number" name="responsibility"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Objective_Description">@L("Description")</label>
+									<input class="form-control" id="Objective_Description" value="@Model.Objective.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Objective_MonitoringId">@L("MonitoringId")</label>
+									<input class="form-control m-input" id="Objective_MonitoringId" value="@Model.Objective.MonitoringId.ToString(CultureInfo.InvariantCulture)" type="number" name="monitoringId"  />
+								</div>
+					                   
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div>

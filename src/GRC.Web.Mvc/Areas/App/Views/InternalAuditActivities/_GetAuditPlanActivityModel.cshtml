@@ -11,7 +11,29 @@
     <script abp-src="/view-resources/Areas/App/Views/InternalAuditPlans/_GetAuditPlanActivityModel.js" asp-append-version="true"></script>
 
 }
+@*<style>
+    .button-voice{
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    border-right-width: 1px;
+    border-right-style: solid;
+    border-right-color: transparent;
+    float: left;
+    position: absolute;
+    color: #CCCCCC;
+    transition: color 0.2s, background-color 0.2s;
+    z-index: 9;
+    right: 0px;
+}
+.button-voice button{
+    width: 38px;
+    height: 38px;
+    cursor: pointer;
+    color: #a72e5e;
+}
 
+</style>*@
 <div class="modal-body">
     <form name="InternalAuditActivityInformationsForm" role="form" novalidate class="form-validation">
         <div class="kt-portlet__body">
@@ -97,20 +119,35 @@
                         </div>
 
                     </div>
-
-
-
-
                     <div class="form-group">
                         <label for="InternalAuditActivity_Description">@L("Description")</label>
-                        <textarea class="form-control" id="InternalAuditActivity_Description" value="@Model.InternalAuditActivity.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+
+                        <div class="input-group">
+
+                            <textarea class="form-control" id="InternalAuditActivity_Description" value="@Model.InternalAuditActivity.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>      
+                            <div class="input-group-append" data-target="#InternalAuditActivity_Description">
+                                <span class="input-group-text button-voice">
+                                    <button type="button"><i class="fa fa-microphone"></i></button>
+                                </span>
+                            </div>
+                            @*<div class="input-group-prepend button-voice">
+                                <button type="button"><i class="fa fa-microphone" aria-hidden="true"></i></button>
+                            </div>*@
+                        </div>
+
+
+                        @*<div class="form-group">
+            <label for="InternalAuditActivity_Description">@L("Description")</label>
+            <textarea class="form-control" id="InternalAuditActivity_Description" value="@Model.InternalAuditActivity.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+            <div class="button-voice"><button type="button"><i class="fa fa-microphone" aria-hidden="true"></i></button></div>
+        </div>*@
+
+
+
                     </div>
-
-
-
-                </div>
             </div>
         </div>
+            </div>
         <div class="kt-portlet__foot">
             <div class="row align-items-center">
                 <div class="col-lg-12">

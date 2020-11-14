@@ -4,6 +4,13 @@
     {
         public static class Common
         {
+            public const string FollowUps = "ObjectiveManagement.FollowUps";
+            public const string ActionPlanResposibilities = "ObjectiveManagement.ActionPlanResposibilities";
+            public const string ActionPlans = "ObjectiveManagement.ActionPlans";
+            public const string Objectives = "ObjectiveManagement.Objectives";
+            public const string LTMonitoringFrequencies = "LookUps.LTMonitoringFrequencies";
+            public const string LTProcesses = "LookUps.LTProcesses";
+            public const string ObjectiveLevels = "LookUps.ObjectiveLevels";
             public const string DocumentChangeRights = "DocumentControl.DocumentChangeRights";
             public const string DocumentViewRights = "DocumentControl.DocumentViewRights";
             public const string DocumentFlowLines = "DocumentControl.DocumentFlowLines";

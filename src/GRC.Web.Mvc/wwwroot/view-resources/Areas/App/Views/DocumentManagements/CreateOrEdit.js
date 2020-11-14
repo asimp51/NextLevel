@@ -16,12 +16,18 @@
             if ($(this).val() == '1') {
                 debugger;
                 $("#freestyle").show();
+                $("#template").hide();
+                $("#fileExplorer").hide();
             }
             else if ($(this).val() == '2') {
+                $("#freestyle").hide();
                 $("#template").show();
+                $("#fileExplorer").hide();
 
             }
             else {
+                $("#freestyle").hide();
+                $("#template").hide();
                 $("#fileExplorer").show();
             }
         });

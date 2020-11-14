@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ActionPlanResposibilities
+@model CreateOrEditActionPlanResposibilityModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditActionPlanResposibility")) : L("CreateNewActionPlanResposibility")))
+
+<div class="modal-body">
+        <div id="ActionPlanResposibilityInformationsTab">
+            <form name="ActionPlanResposibilityInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.ActionPlanResposibility.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="ActionPlanResposibility_ActionPlanId">@L("ActionPlanId")</label>
+									<input class="form-control m-input" id="ActionPlanResposibility_ActionPlanId" value="@Model.ActionPlanResposibility.ActionPlanId.ToString(CultureInfo.InvariantCulture)" type="number" name="actionPlanId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ActionPlanResposibility_UserId">@L("UserId")</label>
+									<input class="form-control m-input" id="ActionPlanResposibility_UserId" value="@Model.ActionPlanResposibility.UserId.ToString(CultureInfo.InvariantCulture)" type="number" name="userId"  />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

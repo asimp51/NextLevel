@@ -36,6 +36,58 @@
                     down: 'la la-angle-down'
                 }
             });
+            $('.button-voice button').on('click', function (e) {
+                e.preventDefault();
+                startVoiceRecognition();
+            });
+            /** SPEECH WEB API **/
+            if (!('webkitSpeechRecognition' in window)) {
+                $('.button-voice').hide();
+            } else {
+                $('.button-voice').fadeOut('slow/400/fast', function () {
+                    $('.button-voice').fadeIn('slow/400/fast', function () {
+
+                    });
+                });
+
+                const SpeechRecognition = webkitSpeechRecognition;
+                const SpeechGrammarList = webkitSpeechGrammarList;
+                const SpeechRecognitionEvent = webkitSpeechRecognitionEvent;
+                const recognition = new SpeechRecognition();
+                const speechRecognitionList = new SpeechGrammarList();
+
+                recognition.lang = abp.localization.currentLanguage.name; //(language == 'bh-en') ? 'en' : 'ar';
+                recognition.interimResults = true;
+                recognition.continuous = true; 
+                recognition.maxAlternatives = 1;
+                recognition.onresult = function (e) {
+                    const result = e.results[e.results.length - 1][0].transcript;
+                    updateResult(result);
+                }
+                recognition.onerror = function (e) {
+                    //console.error(e);
+                    updateErrorResult(e);
+                }
+
+                recognition.onend = function (e) {
+                    //console.log('recognition end.');
+                }
+
+                var updateResult = function (result) {
+                    $("#InternalAuditActivity_Description").val(result);
+               //     showSearchResults(result);
+                }
+                var updateErrorResult = function (result) {
+                    //$(searchBoxSelector).val('Please Try again');
+                }
+
+                var startVoiceRecognition = function () {
+                    recognition.start();
+                }
+            }
+
+
+
             modal.find("#MemberedActivityAuditor,#MemberedActivityAuditTeam").selectpicker()
 
             modal.find(".modal-title").append(" - " + $("#hfInternalAuditPlanActivity_DayDate").val())

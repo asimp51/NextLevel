@@ -10,10 +10,10 @@
   "EntityHistory": false,
   "AutoMigration": true,
   "UpdateDatabase": true,
-  "CreateUserInterface": true,
+  "CreateUserInterface": false,
   "CreateViewOnly": true,
-  "CreateExcelExport": true,
-  "IsNonModalCRUDPage": true,
+  "CreateExcelExport": false,
+  "IsNonModalCRUDPage": false,
   "PagePermission": {
     "Host": true,
     "Tenant": true
@@ -249,6 +249,25 @@
     },
     {
       "Name": "DocumentTemplateType",
+      "Type": "string",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0,
+        "MaximumValue": 0
+      },
+      "Required": false,
+      "Nullable": false,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": false,
+        "List": false,
+        "CreateOrUpdate": true
+      }
+    },
+    {
+      "Name": "FolderPath",
       "Type": "string",
       "MaxLength": -1,
       "MinLength": -1,
