@@ -23,30 +23,6 @@ namespace GRC.Web.Areas.App.Startup
                     )
                 )
 .                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.FollowUps,
-                        L("FollowUps"),
-                        url: "App/FollowUps",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FollowUps)
-                    )
-                )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ActionPlanResposibilities,
-                        L("ActionPlanResposibilities"),
-                        url: "App/ActionPlanResposibilities",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ActionPlanResposibilities)
-                    )
-                )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ActionPlans,
-                        L("ActionPlans"),
-                        url: "App/ActionPlans",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ActionPlans)
-                    )
-                )
-.                AddItem(new MenuItemDefinition(
                         AppPageNames.Common.Objectives,
                         L("Objectives"),
                         url: "App/Objectives",
@@ -78,92 +54,12 @@ namespace GRC.Web.Areas.App.Startup
                         permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveLevels)
                     )
                 )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.DocumentChangeRights,
-                        L("DocumentChangeRights"),
-                        url: "App/DocumentChangeRights",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentChangeRights)
-                    )
-                )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.DocumentViewRights,
-                        L("DocumentViewRights"),
-                        url: "App/DocumentViewRights",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentViewRights)
-                    )
-                )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.DocumentManagements,
-                        L("DocumentManagements"),
-                        url: "App/DocumentManagements",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)
-                    )
-                )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.AgendaMinutes,
-                        L("AgendaMinutes"),
-                        url: "App/AgendaMinutes",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AgendaMinutes)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.DocumentFlowLines,
-                        L("DocumentFlowLines"),
-                        url: "App/DocumentFlowLines",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentFlowLines)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.DocumentManagementReviewers,
-                        L("DocumentManagementReviewers"),
-                        url: "App/DocumentManagementReviewers",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagementReviewers)
-                    )
-                )
 .AddItem(new MenuItemDefinition(
                         AppPageNames.Common.DocumentManagements,
                         L("DocumentManagements"),
                         url: "App/DocumentManagements",
                         icon: "flaticon-more",
                         permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.AgendaTasks,
-                        L("AgendaTasks"),
-                        url: "App/AgendaTasks",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AgendaTasks)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.AgendaMinutes,
-                        L("AgendaMinutes"),
-                        url: "App/AgendaMinutes",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AgendaMinutes)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ManagementReviewParticipants,
-                        L("ManagementReviewParticipants"),
-                        url: "App/ManagementReviewParticipants",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviewParticipants)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ManagementReviewAgendas,
-                        L("ManagementReviewAgendas"),
-                        url: "App/ManagementReviewAgendas",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviewAgendas)
                     )
                 )
 .AddItem(new MenuItemDefinition(
@@ -172,14 +68,6 @@ namespace GRC.Web.Areas.App.Startup
                         url: "App/ManagementReviews",
                         icon: "flaticon-more",
                         permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ChecklistSubClauses,
-                        L("ChecklistSubClauses"),
-                        url: "App/ChecklistSubClauses",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistSubClauses)
                     )
                 )
 .AddItem(new MenuItemDefinition(
@@ -199,35 +87,11 @@ namespace GRC.Web.Areas.App.Startup
                     )
                 )
 .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ChecklistQuestionOrganizationProcesses,
-                        L("ChecklistQuestionOrganizationProcesses"),
-                        url: "App/ChecklistQuestionOrganizationProcesses",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ChecklistQuestions,
-                        L("ChecklistQuestions"),
-                        url: "App/ChecklistQuestions",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistQuestions)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
                         AppPageNames.Common.ChecklistMasters,
                         L("ChecklistMasters"),
                         url: "App/ChecklistMasters",
                         icon: "flaticon-more",
                         permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistMasters)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.DocumentManagements,
-                        L("DocumentManagements"),
-                        url: "App/DocumentManagements",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)
                     )
                 )
 .AddItem(new MenuItemDefinition(
@@ -260,22 +124,6 @@ namespace GRC.Web.Areas.App.Startup
                         url: "App/DocumentTypes",
                         icon: "flaticon-more",
                         permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentTypes)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.InternalAuditPlans,
-                        L("InternalAuditPlans"),
-                        url: "App/InternalAuditPlans",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.MeetingAgendas,
-                        L("MeetingAgendas"),
-                        url: "App/MeetingAgendas",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MeetingAgendas)
                     )
                 )
 .AddItem(new MenuItemDefinition(

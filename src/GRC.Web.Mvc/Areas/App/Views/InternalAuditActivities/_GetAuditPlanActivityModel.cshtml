@@ -124,28 +124,64 @@
 
                         <div class="input-group">
 
-                            <textarea class="form-control" id="InternalAuditActivity_Description" value="@Model.InternalAuditActivity.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>      
-                            <div class="input-group-append" data-target="#InternalAuditActivity_Description">
-                                <span class="input-group-text button-voice">
-                                    <button type="button"><i class="fa fa-microphone"></i></button>
+                            <textarea class="form-control" id="InternalAuditActivity_Description" value="@Model.InternalAuditActivity.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+                            <div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
+                                <span class="input-group-text">
+                                    <a id="start_button" href="#" style="display: inline-block;">
+                                        <img alt="Start" id="start_img" src="~/common/images/mic.gif">
+                                    </a>
                                 </span>
                             </div>
                             @*<div class="input-group-prepend button-voice">
-                                <button type="button"><i class="fa fa-microphone" aria-hidden="true"></i></button>
-                            </div>*@
+                    <button type="button"><i class="fa fa-microphone" aria-hidden="true"></i></button>
+                </div>*@
                         </div>
 
 
                         @*<div class="form-group">
-            <label for="InternalAuditActivity_Description">@L("Description")</label>
-            <textarea class="form-control" id="InternalAuditActivity_Description" value="@Model.InternalAuditActivity.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
-            <div class="button-voice"><button type="button"><i class="fa fa-microphone" aria-hidden="true"></i></button></div>
-        </div>*@
+                <label for="InternalAuditActivity_Description">@L("Description")</label>
+                <textarea class="form-control" id="InternalAuditActivity_Description" value="@Model.InternalAuditActivity.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+                <div class="button-voice"><button type="button"><i class="fa fa-microphone" aria-hidden="true"></i></button></div>
+            </div>*@
 
 
 
                     </div>
-            </div>
+                    <div id="info" style="visibility: visible;">
+                        <p id="info_start" style="display: inline;">
+                            Click on the microphone icon and begin speaking for as long as you like.
+                        </p>
+                        <p id="info_speak_now" style="display: none;">
+                            Speak now.
+                        </p>
+                        <p id="info_no_speech" style="display:none">
+                            No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                microphone
+                                settings
+                            </a>.
+                        </p>
+                        <p id="info_no_microphone" style="display:none">
+                            No microphone was found. Ensure that a microphone is installed and that
+                            <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                microphone settings
+                            </a> are configured correctly.
+                        </p>
+                        <p id="info_allow" style="display: none;">
+                            Click the "Allow" button above to enable your microphone.
+                        </p>
+                        <p id="info_denied" style="display:none">
+                            Permission to use microphone was denied.
+                        </p>
+                        <p id="info_blocked" style="display:none">
+                            Permission to use microphone is blocked. To change, go to
+                            chrome://settings/contentExceptions#media-stream
+                        </p>
+                        <p id="info_upgrade" style="display:none">
+                            Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
+                        </p>
+                    </div>
+
+                </div>
         </div>
             </div>
         <div class="kt-portlet__foot">
