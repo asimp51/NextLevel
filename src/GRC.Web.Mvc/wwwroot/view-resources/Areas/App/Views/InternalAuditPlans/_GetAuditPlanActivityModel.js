@@ -346,9 +346,7 @@
             var dataTable = _$internalAuditActivitiesTable.DataTable({
                 paging: true,
                 serverSide: true,
-                responsive: true,
                 processing: true,
-                order: [[0, "asc"]],
                 listAction: {
                     ajaxFunction: _internalAuditActivitiesService.getAll,
                     inputFilter: function () {
@@ -365,63 +363,83 @@
                         };
                     }
                 },
-                order: [[0, 'asc']],
-                rowGroup: {
-                    dataSrc: 0
+                responsive: true,
+                pageLength: 25,
+                order: [[2, 'asc']],
+                drawCallback: function (settings) {
+                    var api = this.api();
+                    var rows = api.rows({ page: 'current' }).nodes();
+                    var last = null;
+
+                    api.column(2, { page: 'current' }).data().each(function (group, i) {
+                        debugger;
+                        if (last !== group) {
+
+                            $(rows).eq(i).before(
+                                '<tr class="group"><td colspan="5" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + moment(group).format('MMMM Do YYYY') + '</td></tr>'
+                            );
+
+                            last = group;
+                        }
+                    });
                 },
                 columnDefs: [
                     {
-                       // width: 120,
-                        targets: -1,
-                        data: null,
-                        orderable: false,
-                        autoWidth: false,
-                        defaultContent: '',
-                        rowAction: {
-                            cssClass: 'btn btn-brand dropdown-toggle',
-                            text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                            items: [
-                                {
-
-                                    text: app.localize('View'),
-                                    action: function (data) {
-                                        window.location = "/App/InternalAuditActivities/ViewInternalAuditActivity/" + data.record.internalAuditActivity.id;
-                                    }
-                                },
-                                {
-                                    text: app.localize('Edit'),
-                                    visible: function () {
-                                        return _permissions.edit;
-                                    },
-                                    action: function (data) {
-                                        window.location = "/App/InternalAuditActivities/CreateOrEdit/" + data.record.internalAuditActivity.id;
-                                    }
-                                },
-                                {
-                                    text: app.localize('Delete'),
-                                    visible: function () {
-                                        return _permissions.delete;
-                                    },
-                                    action: function (data) {
-                                        deleteInternalAuditActivity(data.record.internalAuditActivity);
-                                    }
-                                }]
-                        }
+                        // hide columns by index number
+                        targets: [2],
+                        visible: false,
                     },
+                     {
+                       // width: 120,
+                         targets: 4,
+                         title: 'Actions',
+                         orderable: false,
+                         render:  function(data, type, full, meta) {
+                             return '\
+							<div class="dropdown action-button">\
+                                 <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
+                             <li display="'+ _permissions.edit + '"><a href="/App/InternalAuditActivities/CreateOrEdit/"' + full.internalAuditActivity.id + '">' + app.localize('Edit') + '</a></li>\
+                               <li display="'+ _permissions.delete + '"><a onclick="deleteInternalAuditActivity("' + full.internalAuditActivity + '")>'+app.localize('Delete')+'</a></li>\
+                              </ul >\
+                          <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
+                          <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
+                             </button></div >\
+						';
+                         },
+                        //rowAction: {
+                        //    cssClass: 'btn btn-brand dropdown-toggle',
+                        //    text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        //    items: [
+                        //        {
+
+                        //            text: app.localize('View'),
+                        //            action: function (data) {
+                        //                window.location = "/App/InternalAuditActivities/ViewInternalAuditActivity/" + data.record.internalAuditActivity.id;
+                        //            }
+                        //        },
+                        //        {
+                        //            text: app.localize('Edit'),
+                        //            visible: function () {
+                        //                return _permissions.edit;
+                        //            },
+                        //            action: function (data) {
+                        //                window.location = "/App/InternalAuditActivities/CreateOrEdit/" + data.record.internalAuditActivity.id;
+                        //            }
+                        //        },
+                        //        {
+                        //            text: app.localize('Delete'),
+                        //            visible: function () {
+                        //                return _permissions.delete;
+                        //            },
+                        //            action: function (data) {
+                        //                deleteInternalAuditActivity(data.record.internalAuditActivity);
+                        //            }
+                        //        }]
+                        //}
+                    },
+                   
                     {
                         targets: 0,
-                        visible:false,
-                        data: "internalAuditActivity.dayDate",
-                        name: "dayDate",
-                        render: function (dayDate) {
-                            if (dayDate) {
-                                return moment(dayDate).format('MMMM Do YYYY');
-                            }
-                            return "";
-                        }
-                    },
-                    {
-                        targets: 1,
                         data: "internalAuditActivity.startTime",
                         name: "startTime",
                         format: 'HH:mm A'
@@ -435,7 +453,7 @@
 
                     },
                     {
-                        targets: 2,
+                        targets: 1,
                         data: "internalAuditActivity.endTime",
                         name: "endTime",
                         format: 'HH:mm A'
@@ -448,6 +466,18 @@
 
                     },
                     {
+                        targets: 2,
+                        visible: false,
+                        data: "internalAuditActivity.dayDate",
+                        name: "dayDate",
+                        render: function (dayDate) {
+                            if (dayDate) {
+                                return moment(dayDate).format('MMMM Do YYYY');
+                            }
+                            return "";
+                        }
+                    },
+                    {
                         targets: 3,
                         data: "internalAuditActivity.description",
                         name: "description"
@@ -455,25 +485,19 @@
                  
                 ],
 
-                // drawCallback: function (settings) {
-                //    var api = this.api();
-                //    var rows = api.rows({ page: 'current' }).nodes();
-                //    var last = null;
+                
 
-                //     api.column(0, { page: 'current' }).data().each(function (group, i) {
-                //         debugger;
-                //        if (last !== group) {
-
-                //            $(rows).eq(i).before(
-                //                '<tr class="group"><td colspan="4" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + moment(group).format('MMMM Do YYYY')  + '</td></tr>'
-                //            );
-
-                //            last = group;
-                //        }
-                //    });
-                //}
             });
-
+            // Order by the grouping
+            $('#InternalAuditActivitiesTable tbody').on('click', 'tr.group', function () {
+                var currentOrder = table.order()[0];
+                if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
+                    table.order([groupColumn, 'desc']).draw();
+                }
+                else {
+                    table.order([groupColumn, 'asc']).draw();
+                }
+            });
             function getInternalAuditActivities() {
                 dataTable.ajax.reload();
             }

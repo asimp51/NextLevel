@@ -2,7 +2,7 @@
     $(function () {
 
         var _$ltProcessesTable = $('#LTProcessesTable');
-        var _ltProcessesService = abp.services.app.ltProcesses;
+        var _ltProcessesService = abp.services.app.lTProcesses;
 		
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,

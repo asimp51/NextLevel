@@ -9,31 +9,7 @@
 {
     <script abp-src="/view-resources/Areas/App/Views/InternalAuditPlans/Index.js" asp-append-version="true"></script>
 }
-<style>
-    .swiper-container {
-        width: 100%;
-        height: 100%;
-    }
 
-    .swiper-slide {
-        text-align: center;
-        font-size: 18px;
-        background: #fff;
-        /* Center slide text vertically */
-        display: -webkit-box;
-        display: -ms-flexbox;
-        display: -webkit-flex;
-        display: flex;
-        -webkit-box-pack: center;
-        -ms-flex-pack: center;
-        -webkit-justify-content: center;
-        justify-content: center;
-        -webkit-box-align: center;
-        -ms-flex-align: center;
-        -webkit-align-items: center;
-        align-items: center;
-    }
-</style>
 <div class="content d-flex flex-column flex-column-fluid">
 
     @*<abp-page-subheader title="@L("InternalAuditPlans")" description="@L("InternalAuditPlansHeaderInfo")">
@@ -77,68 +53,62 @@
 
                                         @for (int j = 0; j < Model.ChecklistMasterList[i].ChecklistSubClause.Count(); j++)
                                         {
-                                            <div>
-                                                <div class="swiper-container">
-                                                    <div class="swiper-wrapper">
-                                                        @for (int k = 0; k < Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count(); k++)
-                                                        {
+                                        <div id="example_@j" class="carousel">
+                                          
 
-                                                        <div class="swiper-slide">
-                                                            <div class="form-group row">
-                                                                <div class="col-lg-6">
-                                                                    <label>
-                                                                        @Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question
-                                                                    </label>
-                                                                    <div class="form-group row">
-                                                                        <div class="col-12 col-form-label">
-                                                                            <div class="radio-inline">
-                                                                                <label class="radio">
-                                                                                    <input type="radio" name="radios5">
-                                                                                    <span></span>Yes
-                                                                                </label>
-                                                                                <label class="radio">
-                                                                                    <input type="radio" name="radios5">
-                                                                                    <span></span>No
-                                                                                </label>
-                                                                                <label class="radio">
-                                                                                    <input type="radio" name="radios5">
-                                                                                    <span></span>No Audited
-                                                                                </label>
-                                                                                <label class="radio">
-                                                                                    <input type="radio" name="radios5">
-                                                                                    <span></span>N/A
-                                                                                </label>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="col-lg-6">
-                                                                    <label>Objective Evidence:</label>
-                                                                    <div class="form-group">
-                                                                        <textarea type="text" class="form-control"></textarea>
+                                            @for (int k = 0; k < Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count(); k++)
+                                            {
 
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div class="form-group row">
-                                                                <div class="col-lg-6">
-                                                                    <div id="drag-drop-area"></div>
-                                                                </div>
+                                        <div class="slide">
+                                            <div class="form-group row">
+                                                <div class="col-lg-6">
+                                                    <label>
+                                                        @Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question
+                                                    </label>
+                                                    <div class="form-group row">
+                                                        <div class="col-12 col-form-label">
+                                                            <div class="radio-inline">
+                                                                <label class="radio">
+                                                                    <input type="radio" name="radios5">
+                                                                    <span></span>Yes
+                                                                </label>
+                                                                <label class="radio">
+                                                                    <input type="radio" name="radios5">
+                                                                    <span></span>No
+                                                                </label>
+                                                                <label class="radio">
+                                                                    <input type="radio" name="radios5">
+                                                                    <span></span>No Audited
+                                                                </label>
+                                                                <label class="radio">
+                                                                    <input type="radio" name="radios5">
+                                                                    <span></span>N/A
+                                                                </label>
                                                             </div>
                                                         </div>
-
-
-
-                                                        }
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-6">
+                                                    <label>Objective Evidence:</label>
+                                                    <div class="form-group">
+                                                        <textarea type="text" class="form-control"></textarea>
 
                                                     </div>
-                                                    <!-- Add Pagination -->
-                                                    <div class="swiper-pagination"></div>
-                                                    <!-- Add Arrows -->
-                                                    <div class="swiper-button-next"></div>
-                                                    <div class="swiper-button-prev"></div>
                                                 </div>
                                             </div>
+                                            <div class="form-group row">
+                                                <div class="col-lg-6">
+                                                    <div id="drag-drop-area"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                                //ViewContext.Writer.Write("<script>Kineto.create('example_" + @j + "');</script>");
+
+
+                                            }
+
+                                        </div>
                                         }
 
 

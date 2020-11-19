@@ -15,6 +15,9 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Abp.Organizations;
+using GRC.Authorization.Users;
+using GRC.LookUps;
 
 namespace GRC.ObjectiveManagement
 {
@@ -23,13 +26,24 @@ namespace GRC.ObjectiveManagement
     {
 		 private readonly IRepository<Objective> _objectiveRepository;
 		 private readonly IObjectivesExcelExporter _objectivesExcelExporter;
-		 
+		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+		private readonly IRepository<User, long> _userRepository;
+		private readonly IRepository<LTMonitoringFrequency> _ltMonitoringFrequencyRepository;
+		private readonly IRepository<LTProcess> _ltProcessRepository;
+		private readonly IRepository<ObjectiveLevel> _objectiveLevelRepository;
 
-		  public ObjectivesAppService(IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter ) 
+
+
+		public ObjectivesAppService(IRepository<ObjectiveLevel> objectiveLevelRepository,IRepository<LTProcess> ltProcessRepository,IRepository<LTMonitoringFrequency> ltMonitoringFrequencyRepository,IRepository<User, long> userRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter ) 
 		  {
 			_objectiveRepository = objectiveRepository;
 			_objectivesExcelExporter = objectivesExcelExporter;
-			
+			_organizationUnitRepository = organizationUnitRepository;
+			_userRepository = userRepository;
+			_ltMonitoringFrequencyRepository = ltMonitoringFrequencyRepository;
+			_ltProcessRepository = ltProcessRepository;
+			_objectiveLevelRepository = objectiveLevelRepository;
+
 		  }
 
 		 public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input)
@@ -57,12 +71,12 @@ namespace GRC.ObjectiveManagement
                          select new GetObjectiveForViewDto() {
 							Objective = new ObjectiveDto
 							{
-                                ObjectiveLevelId = o.ObjectiveLevelId,
-                                DepartmentId = o.DepartmentId,
-                                ProcessId = o.ProcessId,
-                                Responsibility = o.Responsibility,
+                                ObjectiveLevelId = (from o1 in _objectiveLevelRepository.GetAll() where o1.Id == o.ObjectiveLevelId select o1.LevelName).FirstOrDefault(),
+                                DepartmentId = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.DepartmentId select o1.DisplayName).FirstOrDefault(),
+                                ProcessId = (from o1 in _ltProcessRepository.GetAll() where o1.Id == o.ProcessId select o1.ProcessName).FirstOrDefault(),
+                                Responsibility = (from o1 in _userRepository.GetAll() where o1.Id == o.Responsibility select o1.FullName).FirstOrDefault(),
                                 Description = o.Description,
-                                MonitoringId = o.MonitoringId,
+                                MonitoringId = (from o1 in _ltMonitoringFrequencyRepository.GetAll() where o1.Id == o.MonitoringId select o1.FrequencyName).FirstOrDefault(),
                                 Id = o.Id
 							}
 						};
@@ -150,17 +164,17 @@ namespace GRC.ObjectiveManagement
 						.WhereIf(input.MaxMonitoringIdFilter != null, e => e.MonitoringId <= input.MaxMonitoringIdFilter);
 
 			var query = (from o in filteredObjectives
-                         select new GetObjectiveForViewDto() { 
-							Objective = new ObjectiveDto
-							{
-                                ObjectiveLevelId = o.ObjectiveLevelId,
-                                DepartmentId = o.DepartmentId,
-                                ProcessId = o.ProcessId,
-                                Responsibility = o.Responsibility,
-                                Description = o.Description,
-                                MonitoringId = o.MonitoringId,
-                                Id = o.Id
-							}
+                         select new GetObjectiveForViewDto() {
+							 Objective = new ObjectiveDto
+							 {
+								 ObjectiveLevelId = (from o1 in _objectiveLevelRepository.GetAll() where o1.Id == o.ObjectiveLevelId select o1.LevelName).FirstOrDefault(),
+								 DepartmentId = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.DepartmentId select o1.DisplayName).FirstOrDefault(),
+								 ProcessId = (from o1 in _ltProcessRepository.GetAll() where o1.Id == o.ProcessId select o1.ProcessName).FirstOrDefault(),
+								 Responsibility = (from o1 in _userRepository.GetAll() where o1.Id == o.Responsibility select o1.FullName).FirstOrDefault(),
+								 Description = o.Description,
+								 MonitoringId = (from o1 in _ltMonitoringFrequencyRepository.GetAll() where o1.Id == o.MonitoringId select o1.FrequencyName).FirstOrDefault(),
+								 Id = o.Id
+							 }
 						 });
 
 

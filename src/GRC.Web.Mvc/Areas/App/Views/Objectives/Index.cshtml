@@ -68,7 +68,7 @@
                             </div>
                             <div class="col-md-3">
                                  <div class="form-group">
-									<label  for="MinDepartmentIdFilterId">@L("MinMax") @L("DepartmentId")</label>
+									<label  for="MinDepartmentIdFilterId">@L("MinMax") @L("Department")</label>
 									<div class="input-group">
 										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minDepartmentIdFilter" id="MinDepartmentIdFilterId"/>
                                         <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxDepartmentIdFilter"  id="MaxDepartmentIdFilterId"/>
@@ -119,13 +119,14 @@
                 <table id="ObjectivesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
                     <thead>
                         <tr>
+                            <th>@L("Objective ID")</th>
+                            <th>@L("Department")</th>
+                            <th>@L("Process")</th>
+                            <th>@L("Responsibility")</th>
+                            <th>@L("Description")</th>
+                            <th>@L("MonitoringFrequency")</th>
                             <th>@L("Actions")</th>
-								<th>@L("ObjectiveLevelId")</th>
-								<th>@L("DepartmentId")</th>
-								<th>@L("ProcessId")</th>
-								<th>@L("Responsibility")</th>
-								<th>@L("Description")</th>
-								<th>@L("MonitoringId")</th>
+
                         </tr>
                     </thead>
                 </table>

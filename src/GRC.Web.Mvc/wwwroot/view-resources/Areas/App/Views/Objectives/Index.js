@@ -55,71 +55,107 @@
                     };
                 }
             },
+            responsive: true,
+            pageLength: 25,
+            order: [[0, 'asc']],
+            drawCallback: function (settings) {
+                var api = this.api();
+                var rows = api.rows({ page: 'current' }).nodes();
+                var last = null;
+
+                api.column(0, { page: 'current' }).data().each(function (group, i) {
+                    debugger;
+                    if (last !== group) {
+
+                        $(rows).eq(i).before(
+                            '<tr class="group"><td colspan="5" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + group + '</td></tr>'
+                        );
+
+                        last = group;
+                    }
+                });
+            },
             columnDefs: [
                 {
-                    width: 120,
-                    targets: 0,
-                    data: null,
+                    // hide columns by index number
+                    targets: [0],
+                    visible: false,
+                },
+          
+                {
+                    // width: 120,
+                    targets: 4,
+                    title: 'Actions',
                     orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-						{
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    window.location="/App/Objectives/ViewObjective/" + data.record.objective.id;
-                                }
-                        },
-						{
-                            text: app.localize('Edit'),
-                            visible: function () {
-                                return _permissions.edit;
-                            },
-                            action: function (data) {
-                            window.location="/App/Objectives/CreateOrEdit/" + data.record.objective.id;                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            visible: function () {
-                                return _permissions.delete;
-                            },
-                            action: function (data) {
-                                deleteObjective(data.record.objective);
-                            }
-                        }]
-                    }
+                    render: function (data, type, full, meta) {
+                        return '\
+							<div class="dropdown action-button">\
+                                 <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
+                             <li display="'+ _permissions.edit + '"><a href="/App/Objectives/CreateOrEdit/"' + full.objective.id + '">' + app.localize('Edit') + '</a></li>\
+                               <li display="'+ _permissions.delete + '"><a onclick="deleteObjective("' + full.objective + '")>' + app.localize('Delete') + '</a></li>\
+                              </ul >\
+                          <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
+                          <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
+                             </button></div >\
+						';
+                    },
+      //              rowAction: {
+      //                  cssClass: 'btn btn-brand dropdown-toggle',
+      //                  text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+      //                  items: [
+						//{
+      //                          text: app.localize('View'),
+      //                          action: function (data) {
+      //                              window.location="/App/Objectives/ViewObjective/" + data.record.objective.id;
+      //                          }
+      //                  },
+						//{
+      //                      text: app.localize('Edit'),
+      //                      visible: function () {
+      //                          return _permissions.edit;
+      //                      },
+      //                      action: function (data) {
+      //                      window.location="/App/Objectives/CreateOrEdit/" + data.record.objective.id;                                
+      //                      }
+      //                  }, 
+						//{
+      //                      text: app.localize('Delete'),
+      //                      visible: function () {
+      //                          return _permissions.delete;
+      //                      },
+      //                      action: function (data) {
+      //                          deleteObjective(data.record.objective);
+      //                      }
+      //                  }]
+      //              }
                 },
 					{
-						targets: 1,
+						targets: 0,
 						 data: "objective.objectiveLevelId",
 						 name: "objectiveLevelId"   
 					},
 					{
-						targets: 2,
+						targets: 1,
 						 data: "objective.departmentId",
 						 name: "departmentId"   
 					},
 					{
-						targets: 3,
+						targets: 2,
 						 data: "objective.processId",
 						 name: "processId"   
 					},
 					{
-						targets: 4,
+						targets: 3,
 						 data: "objective.responsibility",
 						 name: "responsibility"   
 					},
 					{
-						targets: 5,
+						targets: 4,
 						 data: "objective.description",
 						 name: "description"   
 					},
 					{
-						targets: 6,
+						targets: 5,
 						 data: "objective.monitoringId",
 						 name: "monitoringId"   
 					}

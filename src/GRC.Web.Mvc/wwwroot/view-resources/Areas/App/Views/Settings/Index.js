@@ -190,7 +190,7 @@
 
         $('#SettingsLogoUploadForm button[type=reset]').click(function () {
             _tenantSettingsService.clearLogo().done(function () {
-                refreshLogo(abp.appPath + 'Common/Images/app-logo-on-light.svg');
+                refreshLogo(abp.appPath + 'Common/Images/logo with white bg-01.png');
                 abp.notify.info(app.localize('ClearedSuccessfully'));
             });
         });

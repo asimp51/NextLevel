@@ -22,14 +22,7 @@ namespace GRC.Web.Areas.App.Startup
                         permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)
                     )
                 )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.Objectives,
-                        L("Objectives"),
-                        url: "App/Objectives",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives)
-                    )
-                )
+
 .                AddItem(new MenuItemDefinition(
                         AppPageNames.Common.LTMonitoringFrequencies,
                         L("LTMonitoringFrequencies"),
@@ -46,14 +39,7 @@ namespace GRC.Web.Areas.App.Startup
                         permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LTProcesses)
                     )
                 )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ObjectiveLevels,
-                        L("ObjectiveLevels"),
-                        url: "App/ObjectiveLevels",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveLevels)
-                    )
-                )
+
 .AddItem(new MenuItemDefinition(
                         AppPageNames.Common.DocumentManagements,
                         L("DocumentManagements"),
@@ -93,38 +79,7 @@ namespace GRC.Web.Areas.App.Startup
                         icon: "flaticon-more",
                         permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistMasters)
                     )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.DisposalMethods,
-                        L("DisposalMethods"),
-                        url: "App/DisposalMethods",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.MediaTypes,
-                        L("MediaTypes"),
-                        url: "App/MediaTypes",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MediaTypes)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.DocumentCategories,
-                        L("DocumentCategories"),
-                        url: "App/DocumentCategories",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentCategories)
-                    )
-                )
-.AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.DocumentTypes,
-                        L("DocumentTypes"),
-                        url: "App/DocumentTypes",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentTypes)
-                    )
+                
                 )
 .AddItem(new MenuItemDefinition(
                     AppPageNames.Host.Tenants,
@@ -545,16 +500,19 @@ namespace GRC.Web.Areas.App.Startup
                         L("PolicyAndObjective"),
                         icon: "fas fa-flag"
                     ).AddItem(new MenuItemDefinition(
-                        AppPageNames.Application.Policy,
-                        L("Policy"),
-                        url: "App/ContextOfOrganization",
-                        icon: "fas fa-bomb"
+                        AppPageNames.Common.ObjectiveLevels,
+                        L("ObjectiveLevels"),
+                        url: "App/ObjectiveLevels",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveLevels)
                     )
+                
                     ).AddItem(new MenuItemDefinition(
                         AppPageNames.Application.Objective,
                         L("Objective"),
-                        url: "App/ContextOfOrganization",
-                        icon: "fas fa-bomb"
+                       url: "App/Objectives",
+                        icon: "fas fa-bomb",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives)
                     )
                     )
                 ).AddItem(new MenuItemDefinition(
@@ -625,6 +583,37 @@ namespace GRC.Web.Areas.App.Startup
                         L("Manuals"),
                         url: "App/ContextOfOrganization",
                         icon: "fas fa-bomb"
+                    ).AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.DisposalMethods,
+                        L("DisposalMethods"),
+                        url: "App/DisposalMethods",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)
+                    )
+                    )
+                )
+.AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.MediaTypes,
+                        L("MediaTypes"),
+                        url: "App/MediaTypes",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MediaTypes)
+                    )
+                )
+.AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.DocumentCategories,
+                        L("DocumentCategories"),
+                        url: "App/DocumentCategories",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentCategories)
+                    )
+                )
+.AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.DocumentTypes,
+                        L("DocumentTypes"),
+                        url: "App/DocumentTypes",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentTypes)
                     )
                     )
                 ).AddItem(new MenuItemDefinition(

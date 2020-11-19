@@ -1,6 +1,6 @@
 ﻿(function () {
     $(function () {
-        var _ltProcessesService = abp.services.app.ltProcesses;
+        var _ltProcessesService = abp.services.app.lTProcesses;
 
         var _$ltProcessInformationForm = $('form[name=LTProcessInformationsForm]');
         _$ltProcessInformationForm.validate();

@@ -6,17 +6,17 @@ namespace GRC.ObjectiveManagement.Dtos
 {
     public class ObjectiveDto : EntityDto
     {
-		public int ObjectiveLevelId { get; set; }
+		public String ObjectiveLevelId { get; set; }
 
-		public long DepartmentId { get; set; }
+		public string DepartmentId { get; set; }
 
-		public int ProcessId { get; set; }
+		public string ProcessId { get; set; }
 
-		public int Responsibility { get; set; }
+		public string Responsibility { get; set; }
 
 		public string Description { get; set; }
 
-		public int MonitoringId { get; set; }
+		public string MonitoringId { get; set; }
 
 
 

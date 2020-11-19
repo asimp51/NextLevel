@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.ObjectiveManagement.Dtos
@@ -16,7 +17,8 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string EvaluationMethod { get; set; }
 
+		public List<long> Responsibility { get; set; }
 
 
-    }
+	}
 }
