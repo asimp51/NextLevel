@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string Calibrations = "CalibrationManagement.Calibrations";
             public const string FollowUps = "ObjectiveManagement.FollowUps";
             public const string ActionPlanResposibilities = "ObjectiveManagement.ActionPlanResposibilities";
             public const string ActionPlans = "ObjectiveManagement.ActionPlans";

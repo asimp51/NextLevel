@@ -13,9 +13,11 @@
         });
 
         $(".Prog").ionRangeSlider({
-            min: 100,
-            max: 1000,
-            from: 550
+            min: 0,
+            max: 100,
+            // from: 550
+            grid: true,
+            prefix: "%"
         });
 
         $('.button-voice').on('click', function (e) {
@@ -251,7 +253,8 @@
 
         window.setTimeout(function () {
             $.jsPanel({
-                headerTitle: "Example jsPanel",
+                headerTitle: "Objective Hints",
+                //    position: { top: 770, left: 15 },
                 theme: "rebeccapurple",
                 content: "<h3>Lorem ipsum dolor ...</h3><p>... sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam ...</p>",
                 callback: function () {

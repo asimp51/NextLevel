@@ -30,6 +30,13 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var calibrations = pages.CreateChildPermission(AppPermissions.Pages_Calibrations, L("Calibrations"));
+            calibrations.CreateChildPermission(AppPermissions.Pages_Calibrations_Create, L("CreateNewCalibration"));
+            calibrations.CreateChildPermission(AppPermissions.Pages_Calibrations_Edit, L("EditCalibration"));
+            calibrations.CreateChildPermission(AppPermissions.Pages_Calibrations_Delete, L("DeleteCalibration"));
+
+
+
             var followUps = pages.CreateChildPermission(AppPermissions.Pages_FollowUps, L("FollowUps"));
             followUps.CreateChildPermission(AppPermissions.Pages_FollowUps_Create, L("CreateNewFollowUp"));
             followUps.CreateChildPermission(AppPermissions.Pages_FollowUps_Edit, L("EditFollowUp"));

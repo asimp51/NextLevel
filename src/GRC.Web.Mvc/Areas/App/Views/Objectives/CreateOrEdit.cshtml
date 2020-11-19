@@ -49,6 +49,7 @@
 
         </div>
         <div class="col-lg-10 col-xl-10">
+
             <div class="card card-custom gutter-b example example-compact">
                 <div class="card-header">
                     <h3 class="card-title">
@@ -60,7 +61,7 @@
                                 <form name="ObjectiveInformationsForm" role="form" novalidate class="form-validation">
                                     <div class="card-body">
                                         <div class="kt-form">
-                                            <div id="ManagementReviewInformationsTab">
+                                            <div id="ObjectiveInformationsTab">
                                                 @if (Model.IsEditMode)
                                                 {
                                                     <input type="hidden" name="id" value="@Model.Objective.Id" />
@@ -242,21 +243,25 @@
 
                                                 </div>
 
+                                                <div class="kt-portlet__foot">
+                                                    <div class="row align-items-center">
+                                                        <div class="col-lg-12">
+                                                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                                            @if (!Model.IsEditMode)
+                                                            {
+                                                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="card-footer">
-                                        <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                                        @if (!Model.IsEditMode)
-                                        {
-                                            <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-                                        }
-
-                                    </div>
-                                </form>
+                                     </div>
+                                 </form>
 
 
-                            </div>
+                </div>
                         </div>
                     </div>
                 </div>
@@ -267,312 +272,334 @@
                     <h3 class="card-title">
                         Action Plan
                     </h3>
-                    <form name="ActionPlanInformationsForm" role="form" novalidate class="form-validation">
-                        <div class="repeater" id="kt_repeater_1" @(Model.Objective.Id == null ? ("style=display:none") : ("style=display:block"))>
-                            @if (Model.ActionPlans != null && Model.ActionPlans.Count() > 0)
-                            {
-                                <div class="col-lg-12" data-repeater-list="Repeated">
-                                    @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
-                                    <input type="hidden" name="ObjectiveId" value="@Model.Objective.Id" />
+                    <div class="example-preview">
+                        <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+                            <div class="kt-portlet kt-portlet--mobile">
+                                <form name="ActionPlanInformationsForm" role="form" novalidate class="form-validation">
+                                    <div class="card-body">
+                                        <div class="kt-form">
+                                            <div id="ActionPlanInformationsTab">
+                                                <div class="repeater" id="kt_repeater_1" @(Model.Objective.Id == null ? ("style=display:none") : ("style=display:block"))>
+                                                    @if (Model.ActionPlans != null && Model.ActionPlans.Count() > 0)
+                                                    {
+                                                        <div class="col-lg-12" data-repeater-list="Repeated">
+                                                            @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
+                                                            <input type="hidden" name="ObjectiveId" value="@Model.Objective.Id" />
 
-                                    @foreach (var itm in Model.ActionPlans)
-                                    {
-                                        <div data-repeater-item="" class="col-lg-12">
-                                            <div class="form-group row">
-                                                <div class="col-lg-6">
-
-                                                    <label for="ActionPlan_PlanDescription">@L("PlanDescription")</label>
-                                                    <textarea class="form-control" id="PlanDescription" value="@itm.PlanDescription" type="text" name="planDescription" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
-
-                                                </div>
-                                                <div class="col-lg-5">
-                                                    <div class="form-group">
-                                                        <label for="ManagementReview_MeetingLocation">@L("Responsibility")</label>
-                                                        <select id="responsibility" name="responsibility" class="form-control selectpicker" data-live-search="true" mu>
-                                                            @foreach (var flag in Model.Responsibility)
+                                                            @foreach (var itm in Model.ActionPlans)
                                                             {
+                                                                <div data-repeater-item="" class="col-lg-12">
+                                                                    <div class="form-group row">
+                                                                        <div class="col-lg-6">
 
-                                                                if (itm.Responsibility != null && itm.Responsibility.Contains(flag.Id))
-                                                                {
-                                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <option value="@flag.Id">@flag.FullName</option>
+                                                                            <label for="ActionPlan_PlanDescription">@L("PlanDescription")</label>
+                                                                            <textarea class="form-control" id="PlanDescription" value="@itm.PlanDescription" type="text" name="planDescription" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
 
-                                                                }
+                                                                        </div>
+                                                                        <div class="col-lg-5">
+                                                                            <div class="form-group">
+                                                                                <label for="ManagementReview_MeetingLocation">@L("Responsibility")</label>
+                                                                                <select id="responsibility" name="responsibility" class="form-control selectpicker" data-live-search="true" mu>
+                                                                                    @foreach (var flag in Model.Responsibility)
+                                                                                    {
+
+                                                                                        if (itm.Responsibility != null && itm.Responsibility.Contains(flag.Id))
+                                                                                        {
+                                                                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            <option value="@flag.Id">@flag.FullName</option>
+
+                                                                                        }
 
 
+                                                                                    }
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <label for="ActionPlan_TargetDate">@L("TargetDate")</label>
+                                                                                <input class="form-control m-input date-picker" id="ActionPlan_TargetDate" type="text" name="targetDate" value="@itm.TargetDate" />
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <label for="ActionPlan_RequiredResource">@L("RequiredResource")</label>
+                                                                                <textarea class="form-control" id="ActionPlan_RequiredResource" value="@itm.RequiredResource" type="text" name="requiredResource" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <label for="ActionPlan_RequiredResource">@L("EvaluationMethod")</label>
+                                                                                <textarea class="form-control" id="ActionPlan_EvaluationMethod" value="@itm.EvaluationMethod" type="text" name="evaluationMethod" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+
+                                                                            </div>
+
+                                                                        </div>
+                                                                        <div class="col-lg-1">
+                                                                            <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
+                                                                                <i class="la la-trash-o"></i>
+                                                                            </a>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
                                                             }
-                                                        </select>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="ActionPlan_TargetDate">@L("TargetDate")</label>
-                                                        <input class="form-control m-input date-picker" id="ActionPlan_TargetDate" type="text" name="targetDate" value="@itm.TargetDate" />
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="ActionPlan_RequiredResource">@L("RequiredResource")</label>
-                                                        <textarea class="form-control" id="ActionPlan_RequiredResource" value="@itm.RequiredResource" type="text" name="requiredResource" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
 
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="ActionPlan_RequiredResource">@L("EvaluationMethod")</label>
-                                                        <textarea class="form-control" id="ActionPlan_EvaluationMethod" value="@itm.EvaluationMethod" type="text" name="evaluationMethod" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="col-lg-12" data-repeater-list="Repeated">
+                                                            @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
+                                                            <input type="hidden" name="ObjectiveId" value="@Model.Objective.Id" />
 
-                                                    </div>
 
+                                                            <div data-repeater-item="" class="col-lg-12">
+                                                                <div class="form-group row">
+                                                                    <div class="col-lg-6">
+
+                                                                        <label for="ActionPlan_PlanDescription">@L("PlanDescription")</label>
+                                                                        <textarea rows="17" class="form-control" id="PlanDescription" type="text" name="planDescription" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+
+                                                                    </div>
+                                                                    <div class="col-lg-5">
+                                                                        <div class="form-group">
+                                                                            <label for="ManagementReview_MeetingLocation">@L("Responsibility")</label>
+                                                                            <select id="responsibility" name="responsibility" class="form-control selectpicker" data-live-search="true" mu>
+                                                                                @foreach (var flag in Model.Responsibility)
+                                                                                {
+
+
+                                                                                    <option value="@flag.Id">@flag.FullName</option>
+
+
+                                                                                }
+                                                                            </select>
+                                                                        </div>
+                                                                        <div class="form-group">
+                                                                            <label for="ActionPlan_TargetDate">@L("TargetDate")</label>
+                                                                            <input class="form-control m-input date-picker" id="ActionPlan_TargetDate" type="text" name="targetDate" />
+                                                                        </div>
+                                                                        <div class="form-group">
+                                                                            <label for="ActionPlan_RequiredResource">@L("RequiredResource")</label>
+                                                                            <textarea class="form-control" id="ActionPlan_RequiredResource" type="text" name="requiredResource" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+
+                                                                        </div>
+                                                                        <div class="form-group">
+                                                                            <label for="ActionPlan_RequiredResource">@L("EvaluationMethod")</label>
+                                                                            <textarea class="form-control" id="ActionPlan_EvaluationMethod" type="text" name="evaluationMethod" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+
+                                                                        </div>
+
+                                                                    </div>
+                                                                    <div class="col-lg-1">
+                                                                        <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
+                                                                            <i class="la la-trash-o"></i>
+                                                                        </a>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+
+                                                        </div>
+                                                    }
+                                                    <div class="form-group row">
+                                                        <div class="col-lg-2"></div>
+                                                        <div class="col">
+                                                            <div data-repeater-create="" class="btn font-weight-bold btn btn-outline-primary">
+                                                                <i class="la la-plus"></i>Add
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                                <div class="col-lg-1">
-                                                    <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
-                                                        <i class="la la-trash-o"></i>
-                                                    </a>
+
+                                                <div class="kt-portlet__foot">
+                                                    <div class="row align-items-center">
+                                                        <div class="col-lg-12">
+                                                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+
+                                                        </div>
+                                                    </div>
                                                 </div>
+
                                             </div>
                                         </div>
-                                    }
-
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="col-lg-12" data-repeater-list="Repeated">
-                                    @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
-                                    <input type="hidden" name="ObjectiveId" value="@Model.Objective.Id" />
-
-                                   
-                                        <div data-repeater-item="" class="col-lg-12">
-                                            <div class="form-group row">
-                                                <div class="col-lg-6">
-
-                                                    <label for="ActionPlan_PlanDescription">@L("PlanDescription")</label>
-                                                    <textarea rows="17" class="form-control" id="PlanDescription"  type="text" name="planDescription" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
-
-                                                </div>
-                                                <div class="col-lg-5">
-                                                    <div class="form-group">
-                                                        <label for="ManagementReview_MeetingLocation">@L("Responsibility")</label>
-                                                        <select id="responsibility" name="responsibility" class="form-control selectpicker" data-live-search="true" mu>
-                                                            @foreach (var flag in Model.Responsibility)
-                                                            {
-
-                                                                
-                                                                    <option value="@flag.Id">@flag.FullName</option>
-
-                                                              
-                                                            }
-                                                        </select>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="ActionPlan_TargetDate">@L("TargetDate")</label>
-                                                        <input class="form-control m-input date-picker" id="ActionPlan_TargetDate" type="text" name="targetDate"  />
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="ActionPlan_RequiredResource">@L("RequiredResource")</label>
-                                                        <textarea class="form-control" id="ActionPlan_RequiredResource"  type="text" name="requiredResource" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
-
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="ActionPlan_RequiredResource">@L("EvaluationMethod")</label>
-                                                        <textarea class="form-control" id="ActionPlan_EvaluationMethod"  type="text" name="evaluationMethod" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
-
-                                                    </div>
-
-                                                </div>
-                                                <div class="col-lg-1">
-                                                    <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
-                                                        <i class="la la-trash-o"></i>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                   
-
-                                </div>
-                            }
-                            <div class="form-group row">
-                                <div class="col-lg-2"></div>
-                                <div class="col">
-                                    <div data-repeater-create="" class="btn font-weight-bold btn btn-outline-primary">
-                                        <i class="la la-plus"></i>Add
                                     </div>
-                                </div>
+                                </form>
                             </div>
                         </div>
-
-                        <div class="kt-portlet__foot">
-                            <div class="row align-items-center">
-                                <div class="col-lg-12">
-                                    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-
-                                </div>
-                            </div>
-                        </div>
-
-                    </form>
+                    </div>
                 </div>
             </div>
-
             <div class="card card-custom gutter-b example example-compact" @(Model.Objective.Id == null ? ("style=display:none") : ("style=display:block"))>
                 <div class="card-header">
                     <h3 class="card-title">
                         Progress and FollowUp
                     </h3>
-                    <form name="FollowUpInformationsForm" role="form" novalidate class="form-validation">
-                        <div class="repeater" id="kt_repeater_1" @(Model.Objective.Id == null ? ("style=display:none") : ("style=display:block"))>
-                            @if (Model.FollowUps != null && Model.FollowUps.Count() > 0)
-                            {
-                                <div class="col-lg-12" data-repeater-list="Repeated">
-                                    @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
-                                    <input type="hidden" name="ObjectiveId" value="@Model.Objective.Id" />
+                    <div class="example-preview">
+                        <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+                            <div class="kt-portlet kt-portlet--mobile">
+                                <form name="FollowUpInformationsForm" role="form" novalidate class="form-validation">
+                                    <div class="card-body">
+                                        <div class="kt-form">
+                                            <div id="FollowUpInformationsTab">
+                                                <div class="repeater" id="kt_repeater_1" @(Model.Objective.Id == null ? ("style=display:none") : ("style=display:block"))>
+                                                    @if (Model.FollowUps != null && Model.FollowUps.Count() > 0)
+                                                    {
+                                                        <div class="col-lg-12" data-repeater-list="Repeated">
+                                                            @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
+                                                            <input type="hidden" name="ObjectiveId" value="@Model.Objective.Id" />
 
-                                    @foreach (var itm in Model.FollowUps)
-                                    {
-                                        <div data-repeater-item="" class="col-lg-12">
-                                            <div class="form-group row">
-                                                <div class="col-lg-6">
-
-                                                    <label for="FollowUp_Comments">@L("Comments")</label>
-                                                    <textarea rows="15" class="form-control" id="FollowUp_Comments" value="@itm.Comments" type="text" name="comments" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
-
-                                                </div>
-                                                <div class="col-lg-5">
-                                                    <div class="form-group">
-                                                        <label for="FollowUp_FilePath">@L("UploadFiles")</label>
-                                                        <input class="form-control m-input" type="file" name="file" />
-
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="FollowUp_NextFollowUpDate">@L("NextFollowUpDate")</label>
-                                                        <input class="form-control m-input date-picker" id="FollowUp_NextFollowUpDate" type="text" name="nextFollowUpDate" value="@itm.NextFollowUpDate" />
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="FollowUp_CommentedBy">@L("Progress")</label>
-                                                        <input class="form-control m-input Prog" id="FollowUp_Progress" value="@itm.Progress" type="number" name="progress" />
-
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="ActionPlan_RequiredResource">@L("CommentedBy")</label>
-                                                        <select id="FollowUp_CommentedBy" name="commentedBy" class="form-control selectpicker" data-live-search="true">
-                                                            @foreach (var flag in Model.Responsibility)
+                                                            @foreach (var itm in Model.FollowUps)
                                                             {
+                                                                <div data-repeater-item="" class="col-lg-12">
+                                                                    <div class="form-group row">
+                                                                        <div class="col-lg-6">
+
+                                                                            <label for="FollowUp_Comments">@L("Comments")</label>
+                                                                            <textarea rows="15" class="form-control" id="FollowUp_Comments" value="@itm.Comments" type="text" name="comments" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+
+                                                                        </div>
+                                                                        <div class="col-lg-5">
+                                                                            <div class="form-group">
+                                                                                <label for="FollowUp_FilePath">@L("UploadFiles")</label>
+                                                                                <input class="form-control m-input" type="file" name="file" />
+
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <label for="FollowUp_NextFollowUpDate">@L("NextFollowUpDate")</label>
+                                                                                <input class="form-control m-input date-picker" id="FollowUp_NextFollowUpDate" type="text" name="nextFollowUpDate" value="@itm.NextFollowUpDate" />
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <label for="FollowUp_CommentedBy">@L("Progress")</label>
+                                                                                <input class="form-control m-input Prog" id="FollowUp_Progress" value="@itm.Progress" type="number" name="progress" />
+
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <label for="ActionPlan_RequiredResource">@L("CommentedBy")</label>
+                                                                                <select id="FollowUp_CommentedBy" name="commentedBy" class="form-control selectpicker" data-live-search="true">
+                                                                                    @foreach (var flag in Model.Responsibility)
+                                                                                    {
 
 
-                                                                if (itm.CommentedBy != null && itm.CommentedBy == flag.Id)
-                                                                {
-                                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <option value="@flag.Id">@flag.FullName</option>
+                                                                                        if (itm.CommentedBy != null && itm.CommentedBy == flag.Id)
+                                                                                        {
+                                                                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            <option value="@flag.Id">@flag.FullName</option>
 
-                                                                }
+                                                                                        }
 
 
 
+                                                                                    }
+                                                                                </select>
+                                                                            </div>
+
+                                                                        </div>
+                                                                        <div class="col-lg-1">
+                                                                            <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
+                                                                                <i class="la la-trash-o"></i>
+                                                                            </a>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
                                                             }
-                                                        </select>
-                                                    </div>
 
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="col-lg-12" data-repeater-list="Repeated">
+                                                            @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
+                                                            <input type="hidden" name="ObjectiveId" value="@Model.Objective.Id" />
+
+
+                                                            <div data-repeater-item="" class="col-lg-12">
+                                                                <div class="form-group row">
+                                                                    <div class="col-lg-6">
+
+                                                                        <label for="FollowUp_Comments">@L("Comments")</label>
+                                                                        <textarea rows="15" class="form-control" id="FollowUp_Comments" type="text" name="comments" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+
+                                                                    </div>
+                                                                    <div class="col-lg-5">
+                                                                        <div class="form-group">
+                                                                            <label for="FollowUp_FilePath">@L("UploadFiles")</label>
+                                                                            <input class="form-control m-input" type="file" name="file" />
+
+                                                                        </div>
+                                                                        <div class="form-group">
+                                                                            <label for="FollowUp_NextFollowUpDate">@L("NextFollowUpDate")</label>
+                                                                            <input class="form-control m-input date-picker" id="FollowUp_NextFollowUpDate" type="text" name="nextFollowUpDate" />
+                                                                        </div>
+                                                                        <div class="form-group">
+                                                                            <label for="FollowUp_CommentedBy">@L("Progress")</label>
+                                                                            <input class="form-control m-input Prog" id="FollowUp_Progress" type="number" name="progress" />
+
+                                                                        </div>
+                                                                        <div class="form-group">
+                                                                            <label for="ActionPlan_RequiredResource">@L("CommentedBy")</label>
+                                                                            <select id="FollowUp_CommentedBy" name="commentedBy" class="form-control selectpicker" data-live-search="true">
+                                                                                @foreach (var flag in Model.Responsibility)
+                                                                                {
+
+
+
+                                                                                    <option value="@flag.Id">@flag.FullName</option>
+
+
+
+                                                                                }
+                                                                            </select>
+                                                                        </div>
+
+                                                                    </div>
+                                                                    <div class="col-lg-1">
+                                                                        <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
+                                                                            <i class="la la-trash-o"></i>
+                                                                        </a>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+
+                                                        </div>
+
+                                                    }
+                                                    <div class="form-group row">
+                                                        <div class="col-lg-2"></div>
+                                                        <div class="col">
+                                                            <div data-repeater-create="" class="btn font-weight-bold btn btn-outline-primary">
+                                                                <i class="la la-plus"></i>Add
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                                <div class="col-lg-1">
-                                                    <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
-                                                        <i class="la la-trash-o"></i>
-                                                    </a>
+
+                                                <div class="kt-portlet__foot">
+                                                    <div class="row align-items-center">
+                                                        <div class="col-lg-12">
+                                                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    }
-
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="col-lg-12" data-repeater-list="Repeated">
-                                    @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
-                                    <input type="hidden" name="ObjectiveId" value="@Model.Objective.Id" />
-
-                                
-                                        <div data-repeater-item="" class="col-lg-12">
-                                            <div class="form-group row">
-                                                <div class="col-lg-6">
-
-                                                    <label for="FollowUp_Comments">@L("Comments")</label>
-                                                    <textarea rows="15" class="form-control" id="FollowUp_Comments"  type="text" name="comments" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
-
-                                                </div>
-                                                <div class="col-lg-5">
-                                                    <div class="form-group">
-                                                        <label for="FollowUp_FilePath">@L("UploadFiles")</label>
-                                                        <input class="form-control m-input" type="file" name="file" />
-
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="FollowUp_NextFollowUpDate">@L("NextFollowUpDate")</label>
-                                                        <input class="form-control m-input date-picker" id="FollowUp_NextFollowUpDate" type="text" name="nextFollowUpDate"  />
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="FollowUp_CommentedBy">@L("Progress")</label>
-                                                        <input class="form-control m-input Prog" id="FollowUp_Progress"  type="number" name="progress" />
-
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="ActionPlan_RequiredResource">@L("CommentedBy")</label>
-                                                        <select id="FollowUp_CommentedBy" name="commentedBy" class="form-control selectpicker" data-live-search="true">
-                                                            @foreach (var flag in Model.Responsibility)
-                                                            {
-
-
-                                                               
-                                                                    <option value="@flag.Id">@flag.FullName</option>
-
-                                                             
-
-                                                            }
-                                                        </select>
-                                                    </div>
-
-                                                </div>
-                                                <div class="col-lg-1">
-                                                    <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
-                                                        <i class="la la-trash-o"></i>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                   
-
-                                </div>
-
-                            }
-                            <div class="form-group row">
-                                <div class="col-lg-2"></div>
-                                <div class="col">
-                                    <div data-repeater-create="" class="btn font-weight-bold btn btn-outline-primary">
-                                        <i class="la la-plus"></i>Add
                                     </div>
-                                </div>
+
+                                </form>
                             </div>
                         </div>
-
-                        <div class="kt-portlet__foot">
-                            <div class="row align-items-center">
-                                <div class="col-lg-12">
-                                    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-
-                                </div>
-                            </div>
-                        </div>
-
-                    </form>
+                    </div>
                 </div>
             </div>
 
+                                </div>
+                                <div class="col-lg-1 col-xl-1">
 
-        </div>
-        <div class="col-lg-1 col-xl-1">
-
-        </div>
-    </div>
+                                </div>
+                            </div>
 
 
 </div>

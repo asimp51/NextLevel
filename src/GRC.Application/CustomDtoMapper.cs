@@ -1,4 +1,6 @@
-﻿using GRC.ObjectiveManagement.Dtos;
+﻿using GRC.CalibrationManagement.Dtos;
+using GRC.CalibrationManagement;
+using GRC.ObjectiveManagement.Dtos;
 using GRC.ObjectiveManagement;
 using GRC.DocumentControl.Dtos;
 using GRC.DocumentControl;
@@ -57,6 +59,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditCalibrationDto, Calibration>().ReverseMap();
+            configuration.CreateMap<CalibrationDto, Calibration>().ReverseMap();
             configuration.CreateMap<CreateOrEditFollowUpDto, FollowUp>().ReverseMap();
             configuration.CreateMap<FollowUpDto, FollowUp>().ReverseMap();
             configuration.CreateMap<CreateOrEditActionPlanResposibilityDto, ActionPlanResposibility>().ReverseMap();

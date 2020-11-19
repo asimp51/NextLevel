@@ -68,7 +68,7 @@
                     if (last !== group) {
 
                         $(rows).eq(i).before(
-                            '<tr class="group"><td colspan="5" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + group + '</td></tr>'
+                            '<tr class="group"><td colspan="6" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + group + '</td></tr>'
                         );
 
                         last = group;
@@ -84,15 +84,15 @@
           
                 {
                     // width: 120,
-                    targets: 4,
+                    targets: 6,
                     title: 'Actions',
                     orderable: false,
                     render: function (data, type, full, meta) {
                         return '\
 							<div class="dropdown action-button">\
                                  <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
-                             <li display="'+ _permissions.edit + '"><a href="/App/Objectives/CreateOrEdit/"' + full.objective.id + '">' + app.localize('Edit') + '</a></li>\
-                               <li display="'+ _permissions.delete + '"><a onclick="deleteObjective("' + full.objective + '")>' + app.localize('Delete') + '</a></li>\
+                             <li display="'+ _permissions.edit + '"><a href="/App/Objectives/CreateOrEdit/' + full.objective.id + '">' + app.localize('Edit') + '</a></li>\
+                               <li display="'+ _permissions.delete + '"><a onclick="deleteObjective(' + full.objective + ')">' + app.localize('Delete') + '</a></li>\
                               </ul >\
                           <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
                           <i class="fa fa-cog"></i> Actions <span class="caret"></span>\

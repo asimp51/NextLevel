@@ -1,6 +1,29 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="FollowUp">Follow up</text>
+  <texts>    <text name="Calibration">Calibration</text>
+    <text name="GRC.CalibrationManagement.Calibration">Calibration</text>
+    <text name="ModelNo">Model no</text>
+    <text name="Manufacturer">Manufacturer</text>
+    <text name="ManufacturerSerial">Manufacturer serial</text>
+    <text name="DateReceived">Date received</text>
+    <text name="CurrentLocation">Current location</text>
+    <text name="UsageFrequency">Usage frequency</text>
+    <text name="CalibrationFrequency">Calibration frequency</text>
+    <text name="CalibrationMethod">Calibration method</text>
+    <text name="VerificationDate">Verification date</text>
+    <text name="VerificationDoneBy">Verification done by</text>
+    <text name="Result">Result</text>
+    <text name="CurrentStatus">Current status</text>
+    <text name="NextCalibrationDate">Next calibration date</text>
+    <text name="CalibrationsHeaderInfo">Calibrations header info</text>
+    <text name="CreateNewCalibration">Create new calibration</text>
+    <text name="EditCalibration">Edit calibration</text>
+    <text name="DeleteCalibration">Delete calibration</text>
+    <text name="Calibrations">Calibrations</text>
+    <text name="DateReceivedRange">Date received range</text>
+    <text name="VerificationDateRange">Verification date range</text>
+    <text name="NextCalibrationDateRange">Next calibration date range</text>
+    <text name="FollowUp">Follow up</text>
     <text name="GRC.ObjectiveManagement.FollowUp">FollowUp</text>
     <text name="NextFollowUpDate">Next follow up date</text>
     <text name="CommentedBy">Commented by</text>

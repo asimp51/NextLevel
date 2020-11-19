@@ -22,6 +22,14 @@ namespace GRC.Web.Areas.App.Startup
                         permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)
                     )
                 )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.Calibrations,
+                        L("Calibrations"),
+                        url: "App/Calibrations",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Calibrations)
+                    )
+                )
 
 .                AddItem(new MenuItemDefinition(
                         AppPageNames.Common.LTMonitoringFrequencies,

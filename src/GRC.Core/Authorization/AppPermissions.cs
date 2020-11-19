@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Calibrations = "Pages.Calibrations";
+        public const string Pages_Calibrations_Create = "Pages.Calibrations.Create";
+        public const string Pages_Calibrations_Edit = "Pages.Calibrations.Edit";
+        public const string Pages_Calibrations_Delete = "Pages.Calibrations.Delete";
+
         public const string Pages_FollowUps = "Pages.FollowUps";
         public const string Pages_FollowUps_Create = "Pages.FollowUps.Create";
         public const string Pages_FollowUps_Edit = "Pages.FollowUps.Edit";

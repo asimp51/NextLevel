@@ -1,4 +1,5 @@
-﻿using GRC.ObjectiveManagement;
+﻿using GRC.CalibrationManagement;
+using GRC.ObjectiveManagement;
 using GRC.DocumentControl;
 using GRC.InternalAudit;
 using GRC.MRM;
@@ -27,6 +28,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<Calibration> Calibrations { get; set; }
+
         public virtual DbSet<FollowUp> FollowUps { get; set; }
 
         public virtual DbSet<ActionPlanResposibility> ActionPlanResposibilities { get; set; }
@@ -321,7 +324,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<FollowUp>(f =>
+           
+            modelBuilder.Entity<Calibration>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<FollowUp>(f =>
             {
                 f.HasIndex(e => new { e.TenantId });
             });
