@@ -12,6 +12,25 @@
             format: 'L'
         });
 
+        $('.repeater').repeater({
+            initEmpty: false,
+
+            
+
+            show: function () {
+               
+              
+                $(this).slideDown();
+            },
+
+            hide: function (deleteElement) {
+                if (confirm('Are you sure you want to delete this element?')) {
+                    $(this).slideUp(deleteElement);
+                }
+            }
+        });
+
+
         $(".Prog").ionRangeSlider({
             min: 0,
             max: 100,
