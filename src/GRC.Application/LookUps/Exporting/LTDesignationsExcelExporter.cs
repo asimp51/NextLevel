@@ -35,12 +35,14 @@ namespace GRC.LookUps.Exporting
 
                     AddHeader(
                         sheet,
-                        L("DesignationTitle")
+                        L("DesignationTitle"),
+                        L("ParentId")
                         );
 
                     AddObjects(
                         sheet, 2, ltDesignations,
-                        _ => _.LTDesignation.DesignationTitle
+                        _ => _.LTDesignation.DesignationTitle,
+                        _ => _.LTDesignation.ParentId
                         );
 
 					

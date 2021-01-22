@@ -1,4 +1,21 @@
-﻿using GRC.CalibrationManagement;
+﻿using GRC.ISMS.App.Asset;
+using GRC.QMS.Master.Operations;
+using GRC.QMS.Master.OrganizationContext;
+using GRC.QMS.Master.DocumentControl;
+using GRC.QMS.Master.Audit;
+using GRC.HSE.Master.Planning;
+using GRC.HSE.Master.WasteManagement;
+using GRC.HSE.Master.Operations;
+using GRC.HSE.Operations;
+using GRC.FSMS.Master.Planning;
+using GRC.FSMS.Master.PRP.Monitoring.Cleaning;
+using GRC.FSMS.Master.PRP.Monitoring;
+using GRC.FSMS.Master.PRP;
+using GRC.FSMS.Master.Recal;
+using GRC.ISMS.Master;
+using GRC.ISMS;
+using GRC.OrganizationContext;
+using GRC.CalibrationManagement;
 using GRC.ObjectiveManagement;
 using GRC.DocumentControl;
 using GRC.InternalAudit;
@@ -28,6 +45,152 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<TblITAssetRegister> TblITAssetRegisters { get; set; }
+
+        public virtual DbSet<TblQMSBreakdownCategory> TblQMSBreakdownCategories { get; set; }
+
+        public virtual DbSet<TblQMSIncomingMaterialCategory> TblQMSIncomingMaterialCategories { get; set; }
+
+        public virtual DbSet<TblQMSChangeType> TblQMSChangeTypes { get; set; }
+
+        public virtual DbSet<TblQMSProductCategory> TblQMSProductCategories { get; set; }
+
+        public virtual DbSet<TblQMSIssueType> TblQMSIssueTypes { get; set; }
+
+        public virtual DbSet<TblQMSIssueCategory> TblQMSIssueCategories { get; set; }
+
+        public virtual DbSet<TblQMSMediaType> TblQMSMediaTypes { get; set; }
+
+        public virtual DbSet<TblQMSDocumentType> TblQMSDocumentTypes { get; set; }
+
+        public virtual DbSet<TblQMSDocumentCategory> TblQMSDocumentCategories { get; set; }
+
+        public virtual DbSet<TblQMSDisposalMethod> TblQMSDisposalMethods { get; set; }
+
+        public virtual DbSet<TblQMSAuditType> TblQMSAuditTypes { get; set; }
+
+        public virtual DbSet<TblQMSAuditCriteria> TblQMSAuditCriterias { get; set; }
+
+        public virtual DbSet<TblHSEHazardSituation> TblHSEHazardSituations { get; set; }
+
+        public virtual DbSet<TblHSEHazardSource> TblHSEHazardSources { get; set; }
+
+        public virtual DbSet<TblHSEHazardCondition> TblHSEHazardConditions { get; set; }
+
+        public virtual DbSet<TblHSEOperationControlType> TblHSEOperationControlTypes { get; set; }
+
+        public virtual DbSet<TblHSEProposedControlType> TblHSEProposedControlTypes { get; set; }
+
+        public virtual DbSet<TblHSEHazardSubCategory> TblHSEHazardSubCategories { get; set; }
+
+        public virtual DbSet<TblHSEHazardCategory> TblHSEHazardCategories { get; set; }
+
+        public virtual DbSet<TblHSEAspectSituation> TblHSEAspectSituations { get; set; }
+
+        public virtual DbSet<TblHSEAspectSource> TblHSEAspectSources { get; set; }
+
+        public virtual DbSet<TblHSEAspectCondition> TblHSEAspectConditions { get; set; }
+
+        public virtual DbSet<TblHSEEnvironmentalImpact> TblHSEEnvironmentalImpacts { get; set; }
+
+        public virtual DbSet<TblHSEEnvironmentalAspect> TblHSEEnvironmentalAspects { get; set; }
+
+        public virtual DbSet<TblHSEHealthRisk> TblHSEHealthRisks { get; set; }
+
+        public virtual DbSet<TblHSESolidWasteType> TblHSESolidWasteTypes { get; set; }
+
+        public virtual DbSet<TblHSESolidWasteUnit> TblHSESolidWasteUnits { get; set; }
+
+        public virtual DbSet<TblHSEWaterWasteUnit> TblHSEWaterWasteUnits { get; set; }
+
+        public virtual DbSet<TblHSEWaterWasteAdditionalControl> TblHSEWaterWasteAdditionalControls { get; set; }
+
+        public virtual DbSet<TblHSEWaterWasteComposition> TblHSEWaterWasteCompositions { get; set; }
+
+        public virtual DbSet<TblHSEAirEmissionUnit> TblHSEAirEmissionUnits { get; set; }
+
+        public virtual DbSet<TblHSEAirEmissionAdditionalControl> TblHSEAirEmissionAdditionalControls { get; set; }
+
+        public virtual DbSet<TblHSEAirEmissionComposition> TblHSEAirEmissionCompositions { get; set; }
+
+        public virtual DbSet<TblHSEWorkPermitStatus> TblHSEWorkPermitStatuses { get; set; }
+
+        public virtual DbSet<TblHSEEmergencyResponseTeam> TblHSEEmergencyResponseTeams { get; set; }
+
+        public virtual DbSet<TblHSEEmergencyContactList> TblHSEEmergencyContactLists { get; set; }
+
+        public virtual DbSet<TblHSEIncidentCategory> TblHSEIncidentCategories { get; set; }
+
+        public virtual DbSet<TblHSEMSDSType> TblHSEMSDSTypes { get; set; }
+
+        public virtual DbSet<TblHSESpecialInstruction> TblHSESpecialInstructions { get; set; }
+
+        public virtual DbSet<TblHSEWorkPermitType> TblHSEWorkPermitTypes { get; set; }
+
+        public virtual DbSet<TblHSEEmployeeCategory> TblHSEEmployeeCategories { get; set; }
+
+        public virtual DbSet<TblHSEEmergencyControlType> TblHSEEmergencyControlTypes { get; set; }
+
+        public virtual DbSet<TblHSEEmergencyType> TblHSEEmergencyTypes { get; set; }
+
+        public virtual DbSet<TblHSEEmergencyImpactMagnitude> TblHSEEmergencyImpactMagnitudes { get; set; }
+
+        public virtual DbSet<TblHSEEmergencyProbableOccurrence> TblHSEEmergencyProbableOccurrences { get; set; }
+
+        public virtual DbSet<TblHSEEmergencyProbableConsequence> TblHSEEmergencyProbableConsequences { get; set; }
+
+        public virtual DbSet<TblHSEEmergencyContactCategory> TblHSEEmergencyContactCategories { get; set; }
+
+        public virtual DbSet<TblFSCompositionUnit> TblFSCompositionUnits { get; set; }
+
+        public virtual DbSet<TblFSCondition> TblFSConditions { get; set; }
+
+        public virtual DbSet<TblFSItem> TblFSItems { get; set; }
+
+        public virtual DbSet<TblPreRequisiteProgram> TblPreRequisitePrograms { get; set; }
+
+        public virtual DbSet<TblPostOperationalCheck> TblPostOperationalChecks { get; set; }
+
+        public virtual DbSet<TblPreOperationalCheck> TblPreOperationalChecks { get; set; }
+
+        public virtual DbSet<TblFSPRPCategory> TblFSPRPCategories { get; set; }
+
+        public virtual DbSet<TblFSUnit> TblFSUnits { get; set; }
+
+        public virtual DbSet<TblITIncidentSubCategory> TblITIncidentSubCategories { get; set; }
+
+        public virtual DbSet<TblITAssetSubCategory> TblITAssetSubCategories { get; set; }
+
+        public virtual DbSet<TblITAssetCategory> TblITAssetCategories { get; set; }
+
+        public virtual DbSet<TblITIncidentCategory> TblITIncidentCategories { get; set; }
+
+        public virtual DbSet<TblAssetSubCategory> TblAssetSubCategories { get; set; }
+
+        public virtual DbSet<TblAssetCategory> TblAssetCategories { get; set; }
+
+        public virtual DbSet<UserDesignation> UserDesignations { get; set; }
+
+        public virtual DbSet<InternalIssueImpact> InternalIssueImpacts { get; set; }
+
+        public virtual DbSet<InternalIssue> InternalIssues { get; set; }
+
+        public virtual DbSet<ExternalIssueImpact> ExternalIssueImpacts { get; set; }
+
+        public virtual DbSet<ExternalIssue> ExternalIssues { get; set; }
+
+        public virtual DbSet<ContextImpact> ContextImpacts { get; set; }
+
+        public virtual DbSet<ContextIssue> ContextIssues { get; set; }
+
+        public virtual DbSet<IssueCategory> IssueCategories { get; set; }
+
+        public virtual DbSet<IssueType> IssueTypes { get; set; }
+
+        public virtual DbSet<Equipment> Equipments { get; set; }
+
+        public virtual DbSet<AssetType> AssetTypes { get; set; }
+
         public virtual DbSet<Calibration> Calibrations { get; set; }
 
         public virtual DbSet<FollowUp> FollowUps { get; set; }
@@ -295,8 +458,6 @@ namespace GRC.EntityFrameworkCore
            
            
            
-          
-
            
            
            
@@ -325,7 +486,327 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<Calibration>(c =>
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+            modelBuilder.Entity<TblITAssetRegister>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblQMSBreakdownCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblQMSIncomingMaterialCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblQMSChangeType>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblQMSProductCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblQMSIssueType>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblQMSIssueCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblQMSMediaType>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblQMSDocumentType>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblQMSDocumentCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblQMSDisposalMethod>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblQMSAuditType>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblQMSAuditCriteria>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEHazardSituation>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEHazardSource>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEHazardCondition>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEOperationControlType>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEProposedControlType>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEHazardSubCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEHazardCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEAspectSituation>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEAspectSource>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEAspectCondition>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEEnvironmentalImpact>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEEnvironmentalAspect>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEHealthRisk>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSESolidWasteType>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSESolidWasteUnit>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEWaterWasteUnit>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEWaterWasteAdditionalControl>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEWaterWasteComposition>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEAirEmissionUnit>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEAirEmissionAdditionalControl>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEAirEmissionComposition>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEWorkPermitStatus>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEEmergencyResponseTeam>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEEmergencyContactList>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEIncidentCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEMSDSType>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSESpecialInstruction>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEWorkPermitType>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEEmployeeCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEEmergencyControlType>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEEmergencyType>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEEmergencyImpactMagnitude>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEEmergencyProbableOccurrence>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEEmergencyProbableConsequence>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblHSEEmergencyContactCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblFSCompositionUnit>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblFSCondition>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblFSItem>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblPreRequisiteProgram>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblPostOperationalCheck>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblPreOperationalCheck>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblFSPRPCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblFSUnit>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblITIncidentSubCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblITAssetSubCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblITAssetCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblITIncidentCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblAssetSubCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblAssetCategory>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<UserDesignation>(u =>
+            {
+                u.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalIssueImpact>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalIssue>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ExternalIssueImpact>(x =>
+            {
+                x.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ExternalIssue>(x =>
+            {
+                x.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ContextImpact>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ContextIssue>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IssueCategory>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IssueType>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Equipment>(x =>
+            {
+                x.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<AssetType>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Calibration>(c =>
             {
                 c.HasIndex(e => new { e.TenantId });
             });

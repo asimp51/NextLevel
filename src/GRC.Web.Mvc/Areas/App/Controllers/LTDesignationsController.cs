@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_Administration_LTDesignations_Create, AppPermissions.Pages_Administration_LTDesignations_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_Administration_LTDesignations_Create, AppPermissions.Pages_Administration_LTDesignations_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetLTDesignationForEditOutput getLTDesignationForEditOutput;
 
@@ -47,16 +48,16 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditLTDesignationViewModel()
+				var viewModel = new CreateOrEditLTDesignationModalViewModel()
 				{
 					LTDesignation = getLTDesignationForEditOutput.LTDesignation,                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewLTDesignation(int id)
+        public async Task<PartialViewResult> ViewLTDesignationModal(int id)
         {
 			var getLTDesignationForViewDto = await _ltDesignationsAppService.GetLTDesignationForView(id);
 
@@ -65,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
                 LTDesignation = getLTDesignationForViewDto.LTDesignation
             };
 
-            return View(model);
+            return PartialView("_ViewLTDesignationModal", model);
         }
 
 

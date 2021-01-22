@@ -16,6 +16,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="HSE\Operations\**" />
+    <EmbeddedResource Remove="HSE\Operations\**" />
+    <None Remove="HSE\Operations\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Abp.EntityFrameworkCore.EFPlus" Version="5.9.0" />
     <PackageReference Include="NPOI" Version="2.5.1" />
   </ItemGroup>

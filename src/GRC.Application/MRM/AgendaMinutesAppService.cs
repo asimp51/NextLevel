@@ -22,14 +22,19 @@ namespace GRC.MRM
     public class AgendaMinutesAppService : GRCAppServiceBase, IAgendaMinutesAppService
     {
 		 private readonly IRepository<AgendaMinute> _agendaMinuteRepository;
-		 private readonly IAgendaMinutesExcelExporter _agendaMinutesExcelExporter;
+		private readonly IRepository<AgendaTask> _agendaTaskRepository;
+
+		private readonly IAgendaMinutesExcelExporter _agendaMinutesExcelExporter;
 		 
 
-		  public AgendaMinutesAppService(IRepository<AgendaMinute> agendaMinuteRepository, IAgendaMinutesExcelExporter agendaMinutesExcelExporter ) 
+		  public AgendaMinutesAppService(IRepository<AgendaTask> agendaTaskRepository,IRepository<AgendaMinute> agendaMinuteRepository, IAgendaMinutesExcelExporter agendaMinutesExcelExporter ) 
 		  {
 			_agendaMinuteRepository = agendaMinuteRepository;
 			_agendaMinutesExcelExporter = agendaMinutesExcelExporter;
-			
+            _agendaTaskRepository = agendaTaskRepository;
+
+
+
 		  }
 
 		 public async Task<PagedResultDto<GetAgendaMinuteForViewDto>> GetAll(GetAllAgendaMinutesInput input)
@@ -84,13 +89,30 @@ namespace GRC.MRM
 
 		 public async Task CreateOrEdit(CreateOrEditAgendaMinuteDto input)
          {
-            if(input.Id == null){
-				await Create(input);
-			}
-			else{
-				await Update(input);
-			}
-         }
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+			var agendaMinute = ObjectMapper.Map<AgendaMinute>(input);
+			var id = await _agendaMinuteRepository.InsertOrUpdateAndGetIdAsync(agendaMinute);
+
+			
+				foreach (var item in input.agendaActivity)
+				{
+					var AgendaTask = new AgendaTask();
+					AgendaTask.AgendaMinuteId = id;
+					AgendaTask.AssignedTo = Convert.ToInt64(item.AssignedTo);
+					AgendaTask.TaskDetail = item.TaskDetail;
+					AgendaTask.TargetDate = item.TargetDate;
+
+					await _agendaTaskRepository.InsertOrUpdateAsync(AgendaTask);
+				}
+				
+			
+		
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_AgendaMinutes_Create)]
 		 protected virtual async Task Create(CreateOrEditAgendaMinuteDto input)

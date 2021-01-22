@@ -70,12 +70,12 @@
             // slide counter
             count: true,
             countInto: null,
-            countTemplate: null,
+            countTemplate: '<em class="current">{{current}}</em> / {{total}}',
 
             // pagination bullets
             pagination: true,
             paginationInto: null,
-            paginationTemplate: null
+            paginationTemplate: '{{index}}',
 
         });
         var getDateFilter = function (element) {

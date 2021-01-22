@@ -9,6 +9,10 @@ using GRC.CalibrationManagement;
 using GRC.CalibrationManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using Abp.Domain.Repositories;
+using Abp.Organizations;
+using GRC.LookUps;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -17,13 +21,17 @@ namespace GRC.Web.Areas.App.Controllers
     public class CalibrationsController : GRCControllerBase
     {
         private readonly ICalibrationsAppService _calibrationsAppService;
-
-        public CalibrationsController(ICalibrationsAppService calibrationsAppService)
+		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+		private readonly IRepository<LTMonitoringFrequency> _ltMonitoringFrequencyRepository;
+		public CalibrationsController(IRepository<LTMonitoringFrequency> ltMonitoringFrequencyRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,ICalibrationsAppService calibrationsAppService)
         {
             _calibrationsAppService = calibrationsAppService;
-        }
+			_organizationUnitRepository = organizationUnitRepository;
+		_ltMonitoringFrequencyRepository= ltMonitoringFrequencyRepository;
 
-        public ActionResult Index()
+	}
+
+	public ActionResult Index()
         {
             var model = new CalibrationsViewModel
 			{
@@ -37,22 +45,26 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetCalibrationForEditOutput getCalibrationForEditOutput;
+			List<OrganizationUnit> OrganizationUnits = await _organizationUnitRepository.GetAllListAsync();
+			List<LTMonitoringFrequency> MonitoringFrequency = await _ltMonitoringFrequencyRepository.GetAllListAsync();
 
-				if (id.HasValue){
+			if (id.HasValue){
 					getCalibrationForEditOutput = await _calibrationsAppService.GetCalibrationForEdit(new EntityDto { Id = (int) id });
 				}
 				else {
 					getCalibrationForEditOutput = new GetCalibrationForEditOutput{
 						Calibration = new CreateOrEditCalibrationDto()
 					};
-				getCalibrationForEditOutput.Calibration.DateReceived = DateTime.Now;
-				getCalibrationForEditOutput.Calibration.VerificationDate = DateTime.Now;
-				getCalibrationForEditOutput.Calibration.NextCalibrationDate = DateTime.Now;
+				//getCalibrationForEditOutput.Calibration.DateReceived = DateTime.Now;
+				//getCalibrationForEditOutput.Calibration.VerificationDate = DateTime.Now;
+				//getCalibrationForEditOutput.Calibration.NextCalibrationDate = DateTime.Now;
 				}
 
 				var viewModel = new CreateOrEditCalibrationViewModel()
 				{
-					Calibration = getCalibrationForEditOutput.Calibration,                
+					Calibration = getCalibrationForEditOutput.Calibration,  
+					OrganizationUnits= OrganizationUnits,
+					MonitoringFrequency= MonitoringFrequency
 				};
 
 				return View(viewModel);

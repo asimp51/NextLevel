@@ -8,6 +8,8 @@ namespace GRC.CalibrationManagement.Dtos
     {
 		public CreateOrEditCalibrationDto Calibration { get; set; }
 
+		public string EquipmentEquipmentName { get; set;}
+
 
     }
 }

@@ -1,0 +1,245 @@
+﻿using GRC.OrganizationContext;
+					using System.Collections.Generic;
+
+
+using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.OrganizationContext.Exporting;
+using GRC.OrganizationContext.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+
+namespace GRC.OrganizationContext
+{
+	[AbpAuthorize(AppPermissions.Pages_ContextIssues)]
+    public class ContextIssuesAppService : GRCAppServiceBase, IContextIssuesAppService
+    {
+		 private readonly IRepository<ContextIssue> _contextIssueRepository;
+		 private readonly IContextIssuesExcelExporter _contextIssuesExcelExporter;
+		 private readonly IRepository<IssueType,int> _lookup_issueTypeRepository;
+		 private readonly IRepository<IssueCategory,int> _lookup_issueCategoryRepository;
+
+		private readonly IRepository<ContextImpact> _contextImpactRepository;
+
+		public ContextIssuesAppService(IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter , IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository) 
+		  {
+			_contextIssueRepository = contextIssueRepository;
+			_contextIssuesExcelExporter = contextIssuesExcelExporter;
+			_lookup_issueTypeRepository = lookup_issueTypeRepository;
+		_lookup_issueCategoryRepository = lookup_issueCategoryRepository;
+			_contextImpactRepository = contextImpactRepository;
+
+
+		  }
+
+		 public async Task<PagedResultDto<GetContextIssueForViewDto>> GetAll(GetAllContextIssuesInput input)
+         {
+			
+			var filteredContextIssues = _contextIssueRepository.GetAll()
+						.Include( e => e.IssueTypeFk)
+						.Include( e => e.IssueCategoryFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IssueTypeIssueTypeNameFilter), e => e.IssueTypeFk != null && e.IssueTypeFk.IssueTypeName == input.IssueTypeIssueTypeNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IssueCategoryIssueCategoryNameFilter), e => e.IssueCategoryFk != null && e.IssueCategoryFk.IssueCategoryName == input.IssueCategoryIssueCategoryNameFilter);
+
+			var pagedAndFilteredContextIssues = filteredContextIssues
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+			var contextIssues = from o in pagedAndFilteredContextIssues
+                         join o1 in _lookup_issueTypeRepository.GetAll() on o.IssueTypeId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_issueCategoryRepository.GetAll() on o.IssueCategoryId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
+                         
+                         select new GetContextIssueForViewDto() {
+							ContextIssue = new ContextIssueDto
+							{
+                                Id = o.Id
+							},
+                         	IssueTypeIssueTypeName = s1 == null || s1.IssueTypeName == null ? "" : s1.IssueTypeName.ToString(),
+                         	IssueCategoryIssueCategoryName = s2 == null || s2.IssueCategoryName == null ? "" : s2.IssueCategoryName.ToString()
+						};
+
+            var totalCount = await filteredContextIssues.CountAsync();
+
+            return new PagedResultDto<GetContextIssueForViewDto>(
+                totalCount,
+                await contextIssues.ToListAsync()
+            );
+         }
+		 
+		 public async Task<GetContextIssueForViewDto> GetContextIssueForView(int id)
+         {
+            var contextIssue = await _contextIssueRepository.GetAsync(id);
+
+            var output = new GetContextIssueForViewDto { ContextIssue = ObjectMapper.Map<ContextIssueDto>(contextIssue) };
+
+		    if (output.ContextIssue.IssueTypeId != null)
+            {
+                var _lookupIssueType = await _lookup_issueTypeRepository.FirstOrDefaultAsync((int)output.ContextIssue.IssueTypeId);
+                output.IssueTypeIssueTypeName = _lookupIssueType?.IssueTypeName?.ToString();
+            }
+
+		    if (output.ContextIssue.IssueCategoryId != null)
+            {
+                var _lookupIssueCategory = await _lookup_issueCategoryRepository.FirstOrDefaultAsync((int)output.ContextIssue.IssueCategoryId);
+                output.IssueCategoryIssueCategoryName = _lookupIssueCategory?.IssueCategoryName?.ToString();
+            }
+			
+            return output;
+         }
+		 
+		 [AbpAuthorize(AppPermissions.Pages_ContextIssues_Edit)]
+		 public async Task<GetContextIssueForEditOutput> GetContextIssueForEdit(EntityDto input)
+         {
+            var contextIssue = await _contextIssueRepository.FirstOrDefaultAsync(input.Id);
+           
+		    var output = new GetContextIssueForEditOutput {ContextIssue = ObjectMapper.Map<CreateOrEditContextIssueDto>(contextIssue)};
+
+		    if (output.ContextIssue.IssueTypeId != null)
+            {
+                var _lookupIssueType = await _lookup_issueTypeRepository.FirstOrDefaultAsync((int)output.ContextIssue.IssueTypeId);
+                output.IssueTypeIssueTypeName = _lookupIssueType?.IssueTypeName?.ToString();
+            }
+
+		    if (output.ContextIssue.IssueCategoryId != null)
+            {
+                var _lookupIssueCategory = await _lookup_issueCategoryRepository.FirstOrDefaultAsync((int)output.ContextIssue.IssueCategoryId);
+                output.IssueCategoryIssueCategoryName = _lookupIssueCategory?.IssueCategoryName?.ToString();
+            }
+			
+            return output;
+         }
+
+		 public async Task CreateOrEdit(CreateOrEditContextIssueDto input)
+         {
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+			int clmId = 0;
+
+			for (int i = 0; i < input.ContextIssueList.Count; i++)
+			{
+				var ContextIssueList = ObjectMapper.Map<ContextIssue>(input.ContextIssueList[i]);
+
+
+				if (AbpSession.TenantId != null)
+				{
+					ContextIssueList.TenantId = (int?)AbpSession.TenantId;
+				}
+
+
+				clmId = await _contextIssueRepository.InsertOrUpdateAndGetIdAsync(ContextIssueList);
+				for (int j = 0; j < input.ContextIssueList[i].ContextImpactList.Count; j++)
+				{
+
+
+					var ContextImpactList = ObjectMapper.Map<ContextImpact>(input.ContextIssueList[i].ContextImpactList[j]);
+					ContextImpactList.ContextIssueId = clmId;
+
+					 await _contextImpactRepository.InsertOrUpdateAsync(ContextImpactList);
+
+				}
+			}
+
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_ContextIssues_Create)]
+		 protected virtual async Task Create(CreateOrEditContextIssueDto input)
+         {
+            var contextIssue = ObjectMapper.Map<ContextIssue>(input);
+
+			
+			if (AbpSession.TenantId != null)
+			{
+				contextIssue.TenantId = (int?) AbpSession.TenantId;
+			}
+		
+
+            await _contextIssueRepository.InsertAsync(contextIssue);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_ContextIssues_Edit)]
+		 protected virtual async Task Update(CreateOrEditContextIssueDto input)
+         {
+            var contextIssue = await _contextIssueRepository.FirstOrDefaultAsync((int)input.Id);
+             ObjectMapper.Map(input, contextIssue);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_ContextIssues_Delete)]
+         public async Task Delete(EntityDto input)
+         {
+            await _contextIssueRepository.DeleteAsync(input.Id);
+         } 
+
+		public async Task<FileDto> GetContextIssuesToExcel(GetAllContextIssuesForExcelInput input)
+         {
+			
+			var filteredContextIssues = _contextIssueRepository.GetAll()
+						.Include( e => e.IssueTypeFk)
+						.Include( e => e.IssueCategoryFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IssueTypeIssueTypeNameFilter), e => e.IssueTypeFk != null && e.IssueTypeFk.IssueTypeName == input.IssueTypeIssueTypeNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IssueCategoryIssueCategoryNameFilter), e => e.IssueCategoryFk != null && e.IssueCategoryFk.IssueCategoryName == input.IssueCategoryIssueCategoryNameFilter);
+
+			var query = (from o in filteredContextIssues
+                         join o1 in _lookup_issueTypeRepository.GetAll() on o.IssueTypeId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_issueCategoryRepository.GetAll() on o.IssueCategoryId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
+                         
+                         select new GetContextIssueForViewDto() { 
+							ContextIssue = new ContextIssueDto
+							{
+                                Id = o.Id
+							},
+                         	IssueTypeIssueTypeName = s1 == null || s1.IssueTypeName == null ? "" : s1.IssueTypeName.ToString(),
+                         	IssueCategoryIssueCategoryName = s2 == null || s2.IssueCategoryName == null ? "" : s2.IssueCategoryName.ToString()
+						 });
+
+
+            var contextIssueListDtos = await query.ToListAsync();
+
+            return _contextIssuesExcelExporter.ExportToFile(contextIssueListDtos);
+         }
+
+
+			[AbpAuthorize(AppPermissions.Pages_ContextIssues)]
+			public async Task<List<ContextIssueIssueTypeLookupTableDto>> GetAllIssueTypeForTableDropdown()
+			{
+				return await _lookup_issueTypeRepository.GetAll()
+					.Select(issueType => new ContextIssueIssueTypeLookupTableDto
+					{
+						Id = issueType.Id,
+						DisplayName = issueType == null || issueType.IssueTypeName == null ? "" : issueType.IssueTypeName.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_ContextIssues)]
+			public async Task<List<ContextIssueIssueCategoryLookupTableDto>> GetAllIssueCategoryForTableDropdown()
+			{
+				return await _lookup_issueCategoryRepository.GetAll()
+					.Select(issueCategory => new ContextIssueIssueCategoryLookupTableDto
+					{
+						Id = issueCategory.Id,
+						DisplayName = issueCategory == null || issueCategory.IssueCategoryName == null ? "" : issueCategory.IssueCategoryName.ToString()
+					}).ToListAsync();
+			}
+							
+    }
+}

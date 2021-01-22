@@ -43,7 +43,15 @@ using GRC.Web.HealthCheck;
 using Owl.reCAPTCHA;
 using HealthChecksUISettings = HealthChecks.UI.Configuration.Settings;
 using Microsoft.AspNetCore.Server.Kestrel.Https;
+//using Elsa.Activities.Email.Extensions;
+//using Elsa.Activities.Http.Extensions;
+//using Elsa.Activities.Timers.Extensions;
+//using Elsa.Dashboard.Extensions;
+//using Elsa.Persistence.EntityFrameworkCore.DbContexts;
+//using Elsa.Persistence.EntityFrameworkCore.Extensions;
+using Microsoft.EntityFrameworkCore;
 using GleamTech.AspNet.Core;
+using GleamTech;
 
 namespace GRC.Web.Startup
 {
@@ -60,6 +68,24 @@ namespace GRC.Web.Startup
 
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
+            // Add services used for the workflows runtime.
+            //services.AddElsa(elsa => elsa.AddEntityFrameworkStores<MySqlContext>(options => options.UseMySql(_appConfiguration.GetConnectionString("Default"))));
+            //services.AddHttpActivities(options => options.Bind(_appConfiguration.GetSection("Elsa:Http")));
+            //services.AddEmailActivities(options => options.Bind(_appConfiguration.GetSection("Elsa:Smtp")));
+            //services.AddTimerActivities(options => options.Bind(_appConfiguration.GetSection("Elsa:Timers")));
+
+            //// Add services used for the workflows dashboard.
+            //services.AddElsaDashboard();
+
+            services.Configure<CookiePolicyOptions>(options =>
+            {
+                // This lambda determines whether user consent for non-essential 
+                // cookies is needed for a given request.
+                options.CheckConsentNeeded = context => true;
+                // requires using Microsoft.AspNetCore.Http;
+                options.MinimumSameSitePolicy = SameSiteMode.None;
+            });
+
             // MVC
             services.AddControllersWithViews(options =>
             {
@@ -70,6 +96,9 @@ namespace GRC.Web.Startup
 #endif
                 .AddNewtonsoftJson()
                 .AddSessionStateTempDataProvider();
+
+            services.AddSession();
+             services.AddGleamTech();
 
             if (bool.Parse(_appConfiguration["KestrelServer:IsEnabled"]))
             {
@@ -157,7 +186,32 @@ namespace GRC.Web.Startup
             {
                 options.ViewLocationExpanders.Add(new RazorViewLocationExpander());
             });
-            services.AddGleamTech();
+
+            //services.AddHsts(options =>
+            //{
+            //    options.Preload = true;
+            //    options.IncludeSubDomains = true;
+            //    options.MaxAge = TimeSpan.FromDays(60);
+            //    options.ExcludedHosts.Add("example.com");
+            //    options.ExcludedHosts.Add("www.example.com");
+            //});
+
+            // Production
+
+            //if (!env.IsDevelopment())
+            //{
+            //    services.AddHttpsRedirection(options =>
+            //    {
+            //        options.RedirectStatusCode = StatusCodes.Status308PermanentRedirect;
+            //        options.HttpsPort = 443;
+            //    });
+            //}
+            //services.AddHttpsRedirection(options =>
+            //{
+            //    options.RedirectStatusCode = StatusCodes.Status307TemporaryRedirect;
+            //    options.HttpsPort = 5001;
+            //});
+
 
             //Configure Abp and Dependency Injection
             return services.AddAbp<GRCWebMvcModule>(options =>
@@ -190,12 +244,16 @@ namespace GRC.Web.Startup
             {
                 app.UseStatusCodePagesWithRedirects("~/Error?statusCode={0}");
                 app.UseExceptionHandler("/Error");
+                app.UseHsts();
             }
+            app.UseSession();
+            app.UseHttpsRedirection();
             app.UseGleamTech();
 
-            app.UseHttpsRedirection();
-
             app.UseStaticFiles();
+            app.UseCookiePolicy();
+          //  app.UseHttpActivities(); // Elsa Workflow 
+
             app.UseRouting();
 
             app.UseAuthentication();
@@ -245,7 +303,7 @@ namespace GRC.Web.Startup
                         new GraphQLPlaygroundOptions()); //to explorer API navigate https://*DOMAIN*/ui/playground
                 }
             }
-
+            GleamTechConfiguration.EnsureAssemblies();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapHub<AbpCommonHub>("/signalr");
@@ -285,7 +343,6 @@ namespace GRC.Web.Startup
                     options.InjectBaseUrl(_appConfiguration["App:WebSiteRootAddress"]);
                 }); //URL: /swagger
             }
-
         }
 
         private void ConfigureKestrel(IServiceCollection services)

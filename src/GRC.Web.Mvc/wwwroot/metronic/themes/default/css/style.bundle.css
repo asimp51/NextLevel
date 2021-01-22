@@ -1,4 +1,4 @@
-﻿@charset "UTF-8";
+@charset "UTF-8";
 /*!
  * Bootstrap v4.3.1 (https://getbootstrap.com/)
  * Copyright 2011-2019 The Bootstrap Authors
@@ -74,8 +74,9 @@ h1, h2, h3, h4, h5, h6 {
   margin-bottom: 0.5rem; }
 
 p {
-  margin-top: 0;
-  margin-bottom: 1rem; }
+  margin-top: 114px;
+  /* margin-bottom: 1rem; */
+  }
 
 abbr[title],
 abbr[data-original-title] {
@@ -358,6 +359,7 @@ hr {
 
 small,
 .small {
+  display:block;
   font-size: 80%;
   font-weight: 400; }
 
@@ -8234,11 +8236,12 @@ a.text-dark:hover, a.text-dark:focus {
   .accordion.accordion-solid .card .card-header {
     padding: 0;
     background-color: transparent; }
-    .accordion.accordion-solid .card .card-header .card-title {
-      font-size: 1.1rem;
-      padding: 1.25rem;
-      background-color: #9B784E;
-      border-radius: 4px;
+    
+    .accordion.accordion-solid  {
+      /* font-size: 1.1rem; *  REMOVE THIS .card .card-header .card-title/
+      /* padding: 1.25rem; */
+      /* background-color: #9B784E; */
+      /* border-radius: 4px; */
       }
       .accordion.accordion-solid .card .card-header .card-title.collapsed {
         border-bottom-left-radius: 0;
@@ -8270,8 +8273,8 @@ a.text-dark:hover, a.text-dark:focus {
       content: ""; }
 
 .accordion.accordion-toggle-plus .card .card-header .card-title {
-  color: #FFF;
-  position: relative;
+  /* color: #FFF; */
+  /* position: relative; */
   }
   .accordion.accordion-toggle-plus .card .card-header .card-title:after {
     position: absolute;
@@ -36229,7 +36232,7 @@ body {
 
 time.icon {
     font-size: 1em; /* change icon size */
-    display: block;
+    display: inline-block;
     position: relative;
     width: 7em;
     height: 7em;

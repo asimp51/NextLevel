@@ -1,0 +1,177 @@
+﻿(function () {
+    $(function () {
+        var _contextIssuesService = abp.services.app.contextIssues;
+
+        var _$contextIssueInformationForm = $('form[name=ContextIssueInformationsForm]');
+        _$contextIssueInformationForm.validate();
+
+        var _ContextIssueissueTypeLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ContextIssues/IssueTypeLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ContextIssues/_ContextIssueIssueTypeLookupTableModal.js',
+            modalClass: 'IssueTypeLookupTableModal'
+        }); var _ContextIssueissueCategoryLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ContextIssues/IssueCategoryLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ContextIssues/_ContextIssueIssueCategoryLookupTableModal.js',
+            modalClass: 'IssueCategoryLookupTableModal'
+        });
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+        //var $repeater = $('.repeater').repeater({
+        //    repeaters: [{
+        //        selector: '.inner-repeater',
+        //        //repeaters: [{
+        //        //    selector: '.deep-inner-repeater'
+        //        //}]
+        //    }]
+        //});
+
+        $(".selectpicker").selectpicker()
+
+        var $repeater = $('.repeater').repeater({
+            repeaters: [{
+                selector: '.inner-repeater',
+                show: function () {
+
+                    $(this).slideDown();
+                },
+
+                hide: function (deleteElement) {
+                    abp.message.confirm(
+                        'Are you sure you want to delete this element?',
+                        function (isConfirmed) {
+                            if (isConfirmed) {
+                                $(this).slideUp(deleteElement);
+                            }
+                        }
+                    );
+                    //if (confirm('Are you sure you want to delete this element?')) {
+                    //    $(this).slideUp(deleteElement);
+                    //}
+                },
+            }],
+            show: function () {
+
+
+                $(this).slideDown();
+            },
+
+            hide: function (deleteElement) {
+                abp.message.confirm(
+                    'Are you sure you want to delete this element?',
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            $(this).slideUp(deleteElement);
+                        }
+                    }
+                );
+                //if (confirm('Are you sure you want to delete this element?')) {
+                //    $(this).slideUp(deleteElement);
+                //}
+            }
+        });
+
+        $('#OpenIssueTypeLookupTableButton').click(function () {
+
+            var contextIssue = _$contextIssueInformationForm.serializeFormToObject();
+
+            _ContextIssueissueTypeLookupTableModal.open({ id: contextIssue.issueTypeId, displayName: contextIssue.issueTypeIssueTypeName }, function (data) {
+                _$contextIssueInformationForm.find('input[name=issueTypeIssueTypeName]').val(data.displayName);
+                _$contextIssueInformationForm.find('input[name=issueTypeId]').val(data.id);
+            });
+        });
+
+        $('#ClearIssueTypeIssueTypeNameButton').click(function () {
+            _$contextIssueInformationForm.find('input[name=issueTypeIssueTypeName]').val('');
+            _$contextIssueInformationForm.find('input[name=issueTypeId]').val('');
+        });
+
+        $('#OpenIssueCategoryLookupTableButton').click(function () {
+
+            var contextIssue = _$contextIssueInformationForm.serializeFormToObject();
+
+            _ContextIssueissueCategoryLookupTableModal.open({ id: contextIssue.issueCategoryId, displayName: contextIssue.issueCategoryIssueCategoryName }, function (data) {
+                _$contextIssueInformationForm.find('input[name=issueCategoryIssueCategoryName]').val(data.displayName);
+                _$contextIssueInformationForm.find('input[name=issueCategoryId]').val(data.id);
+            });
+        });
+
+        $('#ClearIssueCategoryIssueCategoryNameButton').click(function () {
+            _$contextIssueInformationForm.find('input[name=issueCategoryIssueCategoryName]').val('');
+            _$contextIssueInformationForm.find('input[name=issueCategoryId]').val('');
+        });
+
+
+
+        function save(successCallback) {
+            if (!_$contextIssueInformationForm.valid()) {
+                return;
+            }
+            if ($('#ContextIssue_IssueTypeId').prop('required') && $('#ContextIssue_IssueTypeId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('IssueType')));
+                return;
+            }
+            if ($('#ContextIssue_IssueCategoryId').prop('required') && $('#ContextIssue_IssueCategoryId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('IssueCategory')));
+                return;
+            }
+            ContextIssueList = [];
+
+            var contextIssue = _$contextIssueInformationForm.serializeFormToObject();
+
+          
+            for (i in contextIssue.Repeated) {
+                var json = {};
+                json["IssueTypeId"] = contextIssue.Repeated[i].issueTypeId || '';
+                json["IssueCategoryId"] = contextIssue.Repeated[i].issueCategoryId || '';
+                ContextIssueList.push(json);
+                ContextImpactList = [];
+
+                for (j in contextIssue.Repeated[i].Repeated0) {
+                    var json1 = {};
+                    json1["PositiveImapct"] = contextIssue.Repeated[i].Repeated0[j].positiveImapct || '';
+                    json1["NegativeImpact"] = contextIssue.Repeated[i].Repeated0[j].negativeImpact || '';
+
+                    ContextImpactList.push(json1);
+                    ContextIssueList[i].ContextImpactList = ContextImpactList;
+
+                }
+            }
+            contextIssue.ContextIssueList = ContextIssueList,
+
+            abp.ui.setBusy();
+            _contextIssuesService.createOrEdit(
+                contextIssue
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.createOrEditContextIssueModalSaved');
+
+                if (typeof (successCallback) === 'function') {
+                    successCallback();
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        };
+
+        function clearForm() {
+            _$contextIssueInformationForm[0].reset();
+        }
+
+        $('#saveBtn').click(function () {
+            save(function () {
+                window.location = "/App/ContextIssues";
+            });
+        });
+
+        $('#saveAndNewBtn').click(function () {
+            save(function () {
+                if (!$('input[name=id]').val()) {//if it is create page
+                    clearForm();
+                }
+            });
+        });
+    });
+})();

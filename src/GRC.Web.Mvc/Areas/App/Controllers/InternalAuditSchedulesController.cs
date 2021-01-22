@@ -75,16 +75,47 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 			GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput;
+
+			if (id.HasValue){
+				getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)id });
+			
+			}
+				else {
+				getInternalAuditScheduleForEditOutput = new GetInternalAuditScheduleForEditOutput
+				{
+					InternalAuditSchedule = new CreateOrEditInternalAuditScheduleDto()
+				};
+			
+
+				getInternalAuditScheduleForEditOutput.InternalAuditSchedule.Date = DateTime.Now;
+			}
+
+			var viewModel = new CreateOrEditInternalAuditScheduleViewModel()
+			{
+				InternalAuditSchedule = getInternalAuditScheduleForEditOutput.InternalAuditSchedule,
+				AuditType= getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId==0 ? 1 : getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId,
+
+			};
+
+			return View(viewModel);
+			}
+
+
+		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
+		public async Task<PartialViewResult> CreateOrEditByAudit(int? id,int auditTypeId)
+		{
+			GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput;
 			List<OrganizationUnit> OrganizationUnits = null;
 			List<LTAuditCriteriaLTAuditTypeLookupTableDto> AuditCriterias = null;
 			List<long> MemberedOrganizationUnits = null;
 			List<int> MemberedAuditCriteria = null;
-			if (id.HasValue){
+			if (id.HasValue)
+			{
 				getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)id });
 				OrganizationUnits = _organizationUnitRepository.GetAllList();
 				AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
 								  join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
-								  where o1.AuditTypeName == "Internal Audit"
+								  where o1.Id == getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId
 								  select new LTAuditCriteriaLTAuditTypeLookupTableDto
 								  {
 									  Id = o.Id,
@@ -100,7 +131,8 @@ namespace GRC.Web.Areas.App.Controllers
 											 where o.InternalAuditScheduleId == id
 											 select o.OrganizationUnitId).ToList();
 			}
-				else {
+			else
+			{
 				getInternalAuditScheduleForEditOutput = new GetInternalAuditScheduleForEditOutput
 				{
 					InternalAuditSchedule = new CreateOrEditInternalAuditScheduleDto()
@@ -108,7 +140,7 @@ namespace GRC.Web.Areas.App.Controllers
 				OrganizationUnits = _organizationUnitRepository.GetAllList();
 				AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
 								  join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
-								  where o1.AuditTypeName == "Internal Audit"
+								  where o1.Id == auditTypeId
 								  select new LTAuditCriteriaLTAuditTypeLookupTableDto
 								  {
 									  Id = o.Id,
@@ -125,38 +157,12 @@ namespace GRC.Web.Areas.App.Controllers
 				AllOrganizationUnits = OrganizationUnits,
 				AuditCriteria = AuditCriterias,
 				MemberedOrganizationUnits = MemberedOrganizationUnits,
-				MemberedAuditCriteria = MemberedAuditCriteria
+				MemberedAuditCriteria = MemberedAuditCriteria,
+				AuditType = getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId == 0 ? auditTypeId : getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId,
 
 			};
 
-			return View(viewModel);
-			}
-
-
-		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
-		public async Task<PartialViewResult> CreateOrEditByAudit(int? id, int auditTypeId)
-		{
-			GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput;
-
-			if (id.HasValue)
-			{
-				getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)id });
-			}
-			else
-			{
-				getInternalAuditScheduleForEditOutput = new GetInternalAuditScheduleForEditOutput
-				{
-					InternalAuditSchedule = new CreateOrEditInternalAuditScheduleDto()
-				};
-				getInternalAuditScheduleForEditOutput.InternalAuditSchedule.Date = DateTime.Now;
-			}
-
-			var viewModel = new CreateOrEditInternalAuditScheduleViewModel()
-			{
-				InternalAuditSchedule = getInternalAuditScheduleForEditOutput.InternalAuditSchedule,
-			};
-
-			return PartialView("CreateOrEditByAudit", viewModel);
+			return PartialView("_CreateOrEditByAudit", viewModel);
 		}
 
 

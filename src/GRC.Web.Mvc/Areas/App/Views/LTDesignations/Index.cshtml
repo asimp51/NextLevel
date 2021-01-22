@@ -28,7 +28,7 @@
                             <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
             @if (IsGranted(AppPermissions.Pages_Administration_LTDesignations_Create))
                             {
-                                <a href="\App\LTDesignations\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewLTDesignation")</a>                
+                                <button id="CreateNewLTDesignationButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewLTDesignation")</button>                
                             }
                         </div>
                     </div>
@@ -63,6 +63,15 @@
 									<input type="text" class="form-control" name="designationTitleFilter" id="DesignationTitleFilterId">
 								</div>
                             </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinParentIdFilterId">@L("MinMax") @L("ParentId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minParentIdFilter" id="MinParentIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxParentIdFilter"  id="MaxParentIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
                 </div>
                 <div class="row mb-4">
                     <div class="col-xl-12">
@@ -76,6 +85,7 @@
                         <tr>
                             <th>@L("Actions")</th>
 								<th>@L("DesignationTitle")</th>
+								<th>@L("ParentId")</th>
                         </tr>
                     </thead>
                 </table>

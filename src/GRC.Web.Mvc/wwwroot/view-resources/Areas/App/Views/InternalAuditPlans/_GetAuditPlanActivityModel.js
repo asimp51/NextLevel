@@ -13,7 +13,7 @@
             edit: abp.auth.hasPermission('Pages.InternalAuditActivities.Edit'),
             'delete': abp.auth.hasPermission('Pages.InternalAuditActivities.Delete')
         };
-
+       
         this.init = function (modalManager) {
             _modalManager = modalManager;
             var modal = _modalManager.getModal();
@@ -24,6 +24,8 @@
             //    locale: abp.localization.currentLanguage.name,
             //    format: 'L'
             //});
+
+          
             modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').timepicker({
                 locale: abp.localization.currentLanguage.name,
                 minuteStep: 15,
@@ -398,8 +400,8 @@
                              return '\
 							<div class="dropdown action-button">\
                                  <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
-                             <li display="'+ _permissions.edit + '"><a href="/App/InternalAuditActivities/CreateOrEdit/"' + full.internalAuditActivity.id + '">' + app.localize('Edit') + '</a></li>\
-                               <li display="'+ _permissions.delete + '"><a onclick="deleteInternalAuditActivity("' + full.internalAuditActivity + '")>'+app.localize('Delete')+'</a></li>\
+                             <li display="'+ _permissions.edit + '"><a onclick="_editModal.open({id:'+full.internalAuditActivity.id+'})">' + app.localize('Edit') + '</a></li>\
+                               <li display="'+ _permissions.delete + '"><a onclick="deleteInternalAuditActivity('+ full.internalAuditActivity+')">'+app.localize('Delete')+'</a></li>\
                               </ul >\
                           <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
                           <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
@@ -501,7 +503,11 @@
             function getInternalAuditActivities() {
                 dataTable.ajax.reload();
             }
-
+            var _editModal = new app.ModalManager({
+                viewUrl: abp.appPath + "App/InternalAuditActivities/GetAuditPlanActivityModel",
+                scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InternalAuditPlans/_GetAuditPlanActivityModel.js",
+                modalClass: "CreateOrEditAuditActivityModal"
+            });
             function deleteInternalAuditActivity(internalAuditActivity) {
                 abp.message.confirm(
                     '',

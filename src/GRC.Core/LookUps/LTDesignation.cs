@@ -16,6 +16,8 @@ namespace GRC.LookUps
 		[StringLength(LTDesignationConsts.MaxDesignationTitleLength, MinimumLength = LTDesignationConsts.MinDesignationTitleLength)]
 		public virtual string DesignationTitle { get; set; }
 		
+		public virtual int ParentId { get; set; }
+		
 
     }
 }

@@ -9,6 +9,9 @@ namespace GRC.LookUps.Dtos
 
 		public string DesignationTitleFilter { get; set; }
 
+		public int? MaxParentIdFilter { get; set; }
+		public int? MinParentIdFilter { get; set; }
+
 
 
     }

@@ -15,7 +15,8 @@ namespace GRC.Web.Areas.App.Models.InternalAuditSchedules
         public List<OrganizationUnit> AllOrganizationUnits { get; set; }
         public List<User> Auditors { get; set; }
         public List<User> AuditorTeam { get; set; }
-
+         
+        public int AuditType { get; set; }
 
         public List<long> MemberedOrganizationUnits { get; set; }
 

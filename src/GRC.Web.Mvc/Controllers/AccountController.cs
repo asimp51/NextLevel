@@ -166,7 +166,7 @@ namespace GRC.Web.Controllers
         [UnitOfWork]
         public virtual async Task<JsonResult> Login(LoginViewModel loginModel, string returnUrl = "", string returnUrlHash = "", string ss = "")
         {
-            returnUrl = NormalizeReturnUrl(returnUrl);
+             returnUrl = NormalizeReturnUrl(returnUrl);
             if (!string.IsNullOrWhiteSpace(returnUrlHash))
             {
                 returnUrl = returnUrl + returnUrlHash;

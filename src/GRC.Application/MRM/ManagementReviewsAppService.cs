@@ -15,6 +15,8 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.LookUps;
+using Abp.Organizations;
 
 namespace GRC.MRM
 {
@@ -27,9 +29,11 @@ namespace GRC.MRM
 		private readonly IRepository<AgendaTask> _agendaTaskRepository;
 		private readonly IRepository<ManagementReviewAgenda> _managementReviewAgendaRepository;
 		private readonly IRepository<ManagementReviewParticipant> _managementReviewParticipantRepository;
+		private readonly IRepository<ManagementSystemType> _managementSystemTypeRepository;
+		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 
 
-		public ManagementReviewsAppService(IRepository<AgendaTask> agendaTaskRepository,IRepository<ManagementReviewParticipant> managementReviewParticipantRepository,IRepository<ManagementReviewAgenda> managementReviewAgendaRepository,IRepository<AgendaMinute> agendaMinuteRepository,IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter ) 
+		public ManagementReviewsAppService(IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<ManagementSystemType> managementSystemTypeRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<ManagementReviewParticipant> managementReviewParticipantRepository,IRepository<ManagementReviewAgenda> managementReviewAgendaRepository,IRepository<AgendaMinute> agendaMinuteRepository,IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter ) 
 		  {
 			_managementReviewRepository = managementReviewRepository;
 			_managementReviewsExcelExporter = managementReviewsExcelExporter;
@@ -37,6 +41,8 @@ namespace GRC.MRM
 			_agendaTaskRepository = agendaTaskRepository;
 			_managementReviewAgendaRepository = managementReviewAgendaRepository;
 			_managementReviewParticipantRepository = managementReviewParticipantRepository;
+			_managementSystemTypeRepository = managementSystemTypeRepository;
+			_organizationUnitRepository = organizationUnitRepository;
 
 
 		  }
@@ -62,8 +68,8 @@ namespace GRC.MRM
                          select new GetManagementReviewForViewDto() {
 							ManagementReview = new ManagementReviewDto
 							{
-                                MeetingType = o.MeetingType,
-                                Department = o.Department,
+                                MeetingTypeName =  _managementSystemTypeRepository.GetAll().Where(m=>m.Id==o.MeetingType).Select(m=>m.ManagementSystemName).FirstOrDefault(),
+                                DepartmentName = _organizationUnitRepository.GetAll().Where(m => m.Id == o.Department).Select(m => m.DisplayName).FirstOrDefault(),
                                 MeetingDate = o.MeetingDate,
                                 MeetingLocation = o.MeetingLocation,
                                 Id = o.Id

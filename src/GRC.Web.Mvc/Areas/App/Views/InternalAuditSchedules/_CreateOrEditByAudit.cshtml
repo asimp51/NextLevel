@@ -1,4 +1,5 @@
-﻿
-@*
-    For more information on enabling MVC for empty projects, visit http://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@using GRC.Web.Areas.App.Models.InternalAuditSchedules
+
+@model CreateOrEditInternalAuditScheduleViewModel
+
+@await Component.InvokeAsync("AuditType", new { AuditType = Model.AuditType, Data = Model })

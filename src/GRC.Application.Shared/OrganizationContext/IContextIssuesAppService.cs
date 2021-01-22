@@ -1,0 +1,33 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.Application.Services;
+using Abp.Application.Services.Dto;
+using GRC.OrganizationContext.Dtos;
+using GRC.Dto;
+using System.Collections.Generic;
+using System.Collections.Generic;
+
+
+namespace GRC.OrganizationContext
+{
+    public interface IContextIssuesAppService : IApplicationService 
+    {
+        Task<PagedResultDto<GetContextIssueForViewDto>> GetAll(GetAllContextIssuesInput input);
+
+        Task<GetContextIssueForViewDto> GetContextIssueForView(int id);
+
+		Task<GetContextIssueForEditOutput> GetContextIssueForEdit(EntityDto input);
+
+		Task CreateOrEdit(CreateOrEditContextIssueDto input);
+
+		Task Delete(EntityDto input);
+
+		Task<FileDto> GetContextIssuesToExcel(GetAllContextIssuesForExcelInput input);
+
+		
+		Task<List<ContextIssueIssueTypeLookupTableDto>> GetAllIssueTypeForTableDropdown();
+		
+		Task<List<ContextIssueIssueCategoryLookupTableDto>> GetAllIssueCategoryForTableDropdown();
+		
+    }
+}

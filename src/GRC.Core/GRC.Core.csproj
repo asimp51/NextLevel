@@ -23,6 +23,7 @@
   <ItemGroup>
     <Compile Remove="Assets\**" />
     <Compile Remove="Finance\**" />
+    <Compile Remove="HSE\Operations\**" />
     <Compile Remove="INV\**" />
     <Compile Remove="Lookup\**" />
     <Compile Remove="POS\**" />
@@ -31,6 +32,7 @@
     <Compile Remove="SystemMaintenance\**" />
     <EmbeddedResource Remove="Assets\**" />
     <EmbeddedResource Remove="Finance\**" />
+    <EmbeddedResource Remove="HSE\Operations\**" />
     <EmbeddedResource Remove="INV\**" />
     <EmbeddedResource Remove="Lookup\**" />
     <EmbeddedResource Remove="POS\**" />
@@ -39,6 +41,7 @@
     <EmbeddedResource Remove="SystemMaintenance\**" />
     <None Remove="Assets\**" />
     <None Remove="Finance\**" />
+    <None Remove="HSE\Operations\**" />
     <None Remove="INV\**" />
     <None Remove="Lookup\**" />
     <None Remove="POS\**" />
@@ -49,9 +52,9 @@
 
   <ItemGroup>
     <PackageReference Include="Abp.AspNetZeroCore" Version="2.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.AzureKeyVault" Version="3.1.11" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="3.1.4" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="3.1.4" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.AzureKeyVault" Version="3.1.4" />
     <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="3.1.4" />
     <PackageReference Include="Castle.Windsor.MsDependencyInjection" Version="3.3.1" />
     <PackageReference Include="PayPalHttp" Version="1.0.0" />

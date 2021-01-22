@@ -1,0 +1,48 @@
+{
+  "IsRegenerate": true,
+  "MenuPosition": "main",
+  "RelativeNamespace": "OrganizationContext",
+  "EntityName": "ContextIssue",
+  "EntityNamePlural": "ContextIssues",
+  "TableName": "ContextIssues",
+  "PrimaryKeyType": "int",
+  "BaseClass": "FullAuditedEntity",
+  "EntityHistory": false,
+  "AutoMigration": true,
+  "UpdateDatabase": true,
+  "CreateUserInterface": true,
+  "CreateViewOnly": true,
+  "CreateExcelExport": true,
+  "IsNonModalCRUDPage": true,
+  "PagePermission": {
+    "Host": true,
+    "Tenant": true
+  },
+  "Properties": [],
+  "NavigationProperties": [
+    {
+      "Namespace": "GRC.OrganizationContext",
+      "ForeignEntityName": "IssueType",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "IssueTypeId",
+      "DisplayPropertyName": "IssueTypeName",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.OrganizationContext",
+      "ForeignEntityName": "IssueCategory",
+      "IdType": "int",
+      "IsNullable": false,
+      "PropertyName": "IssueCategoryId",
+      "DisplayPropertyName": "IssueCategoryName",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    }
+  ],
+  "EnumDefinitions": [],
+  "DbContext": null
+}

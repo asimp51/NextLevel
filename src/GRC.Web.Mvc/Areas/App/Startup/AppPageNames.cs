@@ -4,6 +4,79 @@
     {
         public static class Common
         {
+            public const string TblITAssetRegisters = "Asset.TblITAssetRegisters";
+            public const string QMSBreakdownCategories = "Operations.TblQMSBreakdownCategories";
+            public const string QMSIncomingMaterialCategories = "Operations.TblQMSIncomingMaterialCategories";
+            public const string QMSChangeTypes = "Operations.TblQMSChangeTypes";
+            public const string QMSProductCategories = "Operations.TblQMSProductCategories";
+            public const string QMSIssueTypes = "OrganizationContext.TblQMSIssueTypes";
+            public const string QMSIssueCategories = "OrganizationContext.TblQMSIssueCategories";
+            public const string QMSMediaTypes = "DocumentControl.TblQMSMediaTypes";
+            public const string QMSDocumentTypes = "DocumentControl.TblQMSDocumentTypes";
+            public const string QMSDocumentCategories = "DocumentControl.TblQMSDocumentCategories";
+            public const string QMSDisposalMethods = "DocumentControl.TblQMSDisposalMethods";
+            public const string QMSAuditTypes = "Administration.Audit.TblQMSAuditTypes";
+            public const string QMSAuditCriterias = "Administration.Audit.TblQMSAuditCriterias";
+            public const string HSEHazardSituations = "Planning.TblHSEHazardSituations";
+            public const string HSEHazardSources = "Planning.TblHSEHazardSources";
+            public const string HSEHazardConditions = "Planning.TblHSEHazardConditions";
+            public const string HSEOperationControlTypes = "Planning.TblHSEOperationControlTypes";
+            public const string HSEProposedControlTypes = "Planning.TblHSEProposedControlTypes";
+            public const string HSEHazardSubCategories = "Planning.TblHSEHazardSubCategories";
+            public const string HSEHazardCategories = "Planning.TblHSEHazardCategories";
+            public const string HSEAspectSituations = "Planning.TblHSEAspectSituations";
+            public const string HSEAspectSources = "Planning.TblHSEAspectSources";
+            public const string HSEAspectConditions = "Planning.TblHSEAspectConditions";
+            public const string HSEEnvironmentalImpacts = "Planning.TblHSEEnvironmentalImpacts";
+            public const string HSEEnvironmentalAspects = "Planning.TblHSEEnvironmentalAspects";
+            public const string HSEHealthRisks = "Planning.TblHSEHealthRisks";
+            public const string HSESolidWasteTypes = "WasteManagement.TblHSESolidWasteTypes";
+            public const string HSESolidWasteUnits = "WasteManagement.TblHSESolidWasteUnits";
+            public const string HSEWaterWasteUnits = "WasteManagement.TblHSEWaterWasteUnits";
+            public const string HSEWaterWasteAdditionalControls = "WasteManagement.TblHSEWaterWasteAdditionalControls";
+            public const string HSEWaterWasteCompositions = "WasteManagement.TblHSEWaterWasteCompositions";
+            public const string HSEAirEmissionUnits = "WasteManagement.TblHSEAirEmissionUnits";
+            public const string HSEAirEmissionAdditionalControls = "WasteManagement.TblHSEAirEmissionAdditionalControls";
+            public const string HSEAirEmissionCompositions = "WasteManagement.TblHSEAirEmissionCompositions";
+            public const string HSEWorkPermitStatuses = "Operations.TblHSEWorkPermitStatuses";
+            public const string HSEEmergencyResponseTeams = "Operations.TblHSEEmergencyResponseTeams";
+            public const string HSEEmergencyContactLists = "Operations.TblHSEEmergencyContactLists";
+            public const string HSEIncidentCategories = "Operations.TblHSEIncidentCategories";
+            public const string HSEMSDSTypes = "Operations.TblHSEMSDSTypes";
+            public const string HSESpecialInstructions = "Operations.TblHSESpecialInstructions";
+            public const string HSEWorkPermitTypes = "Operations.TblHSEWorkPermitTypes";
+            public const string HSEEmployeeCategories = "Operations.TblHSEEmployeeCategories";
+            public const string HSEEmergencyControlTypes = "Operations.TblHSEEmergencyControlTypes";
+            public const string HSEEmergencyTypes = "Operations.TblHSEEmergencyTypes";
+            public const string HSEEmergencyImpactMagnitudes = "Operations.TblHSEEmergencyImpactMagnitudes";
+            public const string HSEEmergencyProbableOccurrences = "Operations.TblHSEEmergencyProbableOccurrences";
+            public const string HSEEmergencyProbableConsequences = "Operations.TblHSEEmergencyProbableConsequences";
+            public const string HSEEmergencyContactCategories = "Operations.TblHSEEmergencyContactCategories";
+            public const string FSCompositionUnits = "Planning.TblFSCompositionUnits";
+            public const string FSConditions = "Cleaning.TblFSConditions";
+            public const string FSItems = "Cleaning.TblFSItems";
+            public const string PreRequisitePrograms = "Monitoring.TblPreRequisitePrograms";
+            public const string PostOperationalChecks = "Monitoring.TblPostOperationalChecks";
+            public const string PreOperationalChecks = "Monitoring.TblPreOperationalChecks";
+            public const string FSPRPCategories = "PRP.TblFSPRPCategories";
+            public const string FSUnits = "Recal.TblFSUnits";
+            public const string ITIncidentSubCategories = "Master.TblITIncidentSubCategories";
+            public const string ITAssetSubCategories = "Master.TblITAssetSubCategories";
+            public const string ITAssetCategories = "Master.TblITAssetCategories";
+            public const string ITIncidentCategories = "Master.TblITIncidentCategories";
+            public const string AssetSubCategories = "Master.TblAssetSubCategories";
+            public const string AssetCategories = "ISMS.TblAssetCategories";
+            public const string UserDesignations = "LookUps.UserDesignations";
+            public const string InternalIssueImpacts = "OrganizationContext.InternalIssueImpacts";
+            public const string InternalIssues = "OrganizationContext.InternalIssues";
+            public const string ExternalIssueImpacts = "OrganizationContext.ExternalIssueImpacts";
+            public const string ExternalIssues = "OrganizationContext.ExternalIssues";
+            public const string ContextImpacts = "OrganizationContext.ContextImpacts";
+            public const string ContextIssues = "OrganizationContext.ContextIssues";
+            public const string IssueCategories = "OrganizationContext.IssueCategories";
+            public const string IssueTypes = "OrganizationContext.IssueTypes";
+            public const string Equipments = "CalibrationManagement.Equipments";
+            public const string AssetTypes = "CalibrationManagement.AssetTypes";
             public const string Calibrations = "CalibrationManagement.Calibrations";
             public const string FollowUps = "ObjectiveManagement.FollowUps";
             public const string ActionPlanResposibilities = "ObjectiveManagement.ActionPlanResposibilities";
@@ -64,27 +137,44 @@
 
         public static class Application
         {
-            public const string QMSMaster = "QMSMaster";
-            public const string AuditType = "QMSMaster.AuditType";
-            public const string Users = "QMSMaster.AuditCriteria";
-            public const string AuditLogs = "QMSMaster.AuditFinding";
-            public const string OrganizationUnits = "QMSMaster.OrganizationUnits";
-            public const string Languages = "QMSMaster.Languages";
-            public const string DemoUiComponents = "QMSMaster.DemoUiComponents";
-            public const string UiCustomization = "QMSMaster.UiCustomization";
-            public const string WebhookSubscriptions = "QMSMaster.WebhookSubscriptions";
-            public const string DynamicEntityParameters = "QMSMaster.DynamicEntityParameters";
-            public const string DynamicParameters = "QMSMaster.DynamicParameters";
-            public const string EntityDynamicParameters = "QMSMaster.EntityDynamicParameters";
+            public const string Master = "Master";
+            public const string General = "General";
+            public const string QMS = "QMS";
+            public const string HSE = "HSE";
+            public const string FSMS = "FSMS";
+            public const string ISMS = "ISMS";
+
+            public const string AuditType = "Master.AuditType";
+            public const string AuditCriteria = "Master.AuditCriteria";
+
+            /// <summary>
+            /// QMS /////////////////////////////
+            /// </summary>
+
+            public const string RiskManagement = "Risk Management";
+            public const string RiskAndOpportunity = "Risk and Opportunity";
+            public const string OpportunityManagement = "Opportunity Management";
+            public const string ProcedureManagement = "Procedure Management";
+            public const string DocumentManagement = "Document Management";
+            public const string RecordManagement = "Record Management";
+            public const string ObjectiveManagement = "Objective Management";
+            public const string ManagementReview = "Management Review";
+            public const string CalibrationManagement = "Calibration Management";
+            // public const string AuditManagement = "Audit Management";
+            // public const string AuditManagement = "Audit Management";
+
+
 
             public const string AuditManagement = "Audit Management";
             public const string CAPAManagement = "CAPA Management";
 
-
+           
             public const string Scope = "ContextOfOrganization.Scope";
             public const string ContextOfOrganization = "ContextOfOrganization";
             public const string InternalIssues = "ContextOfOrganization.InternalIssues";
             public const string ExternalIssues = "ContextOfOrganization.ExternalIssues";
+            public const string IssuesType= "ContextOfOrganization.IssuesType";
+            public const string IssuesCategory = "ContextOfOrganization.IssuesCategory";
             public const string LifeCycleManagement = "ContextOfOrganization.LifeCycleManagement";
             public const string InterestedParty = "ContextOfOrganization.InterestedParty";
 
@@ -112,7 +202,7 @@
             public const string SupplierReevaluation = "Purchase.SupplierReevaluation";
 
             public const string Operations = "Operations";
-            public const string RawMaterial = "Operations.RawMaterial";
+            public const string IncomingMaterial = "Operations.IncomingMaterial";
             public const string ProductServiceProject = "Operations.ProductServiceProject";
             public const string WorkOrder = "Operations.WorkOrder";
             public const string ProcessIdentification = "Operations.ProcessIdentification";
@@ -158,6 +248,12 @@
 
             public const string MRM = "MRM";
             public const string MRMAgendas = "MRM.MRMAgendas";
+            public const string LTMeetingTypes = "MRM.LTMeetingTypes";
+
+
+            /// <summary>
+            /// HSE
+            /// </summary>
 
             public const string HSEPlanning = "HSEPlanning";
             public const string AspectImpactAssessment = "HSEPlanning.AspectImpactAssessment";
@@ -192,19 +288,106 @@
             public const string HSEChecklist = "PerformanceEvaluation.HSEChecklist";
             public const string HSEInspection = "PerformanceEvaluation.HSEInspection";
 
+            /// <summary>
+            /// FSMS
+            /// </summary>
 
 
-            public const string RiskManagement = "Risk Management";
-            public const string RiskAndOpportunity = "Risk and Opportunity";
-            public const string OpportunityManagement = "Opportunity Management";
-            public const string ProcedureManagement = "Procedure Management";
-            public const string DocumentManagement = "Document Management";
-            public const string RecordManagement = "Record Management";
-            public const string ObjectiveManagement = "Objective Management";
-            public const string ManagementReview = "Management Review";
-            public const string CalibrationManagement = "Calibration Management";
-           // public const string AuditManagement = "Audit Management";
-           // public const string AuditManagement = "Audit Management";
+            public const string FSMSPlanning = "FSMSPlanning";
+            public const string FSMSTeamIdentification = "FSMSPlanning.FSMSTeamIdentification";
+            public const string RawMaterialsCharacteristics = "FSMSPlanning.RawMaterialsCharacteristics";
+            public const string IngredientsCharacteristics = "FSMSPlanning.IngredientsCharacteristics";
+            public const string ProductContactMaterialCharacteristics = "FSMSPlanning.ProductContactMaterialCharacteristics";
+            public const string EndProductCharacteristics = "FSMSPlanning.EndProductCharacteristics";
+            public const string FSMSProcessFlowChart = "FSMSPlanning.FSMSProcessFlowChart";
+            public const string FSMSProcessIdentification = "FSMSPlanning.FSMSProcessIdentification";
+
+            public const string FSMSPRP = "FSMSPRP";
+            public const string PRPMasterPlanning = "FSMSPRP. PRPMaster/Planning";
+            public const string PRPMonitoring = "FSMSPRP.WaterWasteProfile";
+            public const string GlassBrittleplasticKnifeCheck = "FSMSPRP.Glass/Brittle-plastic/KnifeCheck";
+            public const string GlassBrittleplasticKnifeMonitoring = "FSMSPRP. Glass/Brittle-plastic/KnifeMonitoring";
+            public const string GlassBrittleplastiKnifeBreakageIncidents = "FSMSPRP.Glass/Brittle-plasti/KnifeBreakageIncidents";
+            public const string PersonalHygiene = "FSMSPRP.PersonalHygiene";
+            public const string CleaningandDisinfectingCheck = "FSMSPRP.CleaningandDisinfectingCheck";
+            public const string PreOperationalCheck = "FSMSPRP.PreOperationalCheck";
+            public const string PostOperationalCheck = "FSMSPRP.PostOperationalCheck";
+            public const string PestControl = "FSMSPRP.PestControl";
+            public const string IncomingVehicleInspection = "FSMSPRP.IncomingVehicleInspection";
+            public const string OutgoingVehicleInspection = "FSMSPRP.OutgoingVehicleInspection";
+            public const string EmployeeIllnessRecord = "FSMSPRP.EmployeeIllnessRecord";
+            public const string StockRotation = "FSMSPRP.StockRotation";
+            public const string PRPVerification = "FSMSPRP.PRPVerification";
+            public const string PRPVerificationLogs = "FSMSPRP.PRPVerificationLogs";
+
+
+            public const string FSMSHazardControl = "FSMSHazardControl";
+            public const string GeneralFoodSafetyHazardDatabase = "FSMSHazardControl.GeneralFoodSafetyHazardDatabase";
+            public const string FoodSafetyHazardIdentification = "FSMSHazardControl.FoodSafetyHazardIdentification";
+            public const string FSMSHazardAssessment = "FSMSHazardControl.FSMSHazardAssessment";
+            public const string CCPOPRPIdentification = "FSMSHazardControl.CCP/OPRPIdentification";
+
+
+            public const string CCPManagement = "CCPManagement";
+            public const string CCPPlan = "CCPManagement.CCPPlan";
+            public const string CCPMonitoring = "CCPManagement.CCPMonitoring";
+            public const string CCPVerification = "CCPManagement.CCPVerification";
+            public const string CCPValidation = "CCPManagement.CCPValidation";
+            public const string CCPVerificationLog = "CCPManagement.CCPVerificationLog";
+            public const string CCPValidationLog = "CCPManagement.CCPValidationLog";
+
+
+            public const string OPRPManagement = "OPRPManagement";
+            public const string OPRPPlan = "OPRPManagement.OPRPPlan";
+            public const string OPRPMonitoring = "OPRPManagement.OPRPMonitoring";
+            public const string OPRPVerification = "OPRPManagement.OPRPVerification";
+            public const string OPRPValidation = "OPRPManagement.OPRPValidation";
+            public const string OPRPVerificationLog = "OPRPManagement.OPRPVerificationLog";
+            public const string OPRPValidationLog = "OPRPManagement.OPRPValidationLog";
+
+
+            public const string Recall = "Recall";
+            public const string MockRecallPlan = "Recall.MockRecallPlan";
+            public const string MockRecallExercise = "Recall.MockRecallExercise";
+            public const string ActualProductRecall = "Recall.ActualProductRecall";
+
+            // FSMS Master
+
+
+            public const string CompositionUnit = "FSMSPlanning.CompositionUnit";
+            
+
+            public const string Conditions = "FSMSPRP.Conditions";
+            public const string Items = "FSMSPRP. Items";
+            public const string PreOperationalCheckItems = "FSMSPRP.PostOperationalCheckItems";
+            public const string PostOperationalCheckItems = "FSMSPRP.PostOperationalCheckItems";
+            public const string PreRequisiteprogram = "FSMSPRP.PreRequisiteprogram";
+            public const string PRPCategory = "FSMSPRP.PRPCategory";
+            public const string Unit = "FSMSPRP.Unit";
+           
+            /// <summary>
+            /// ISMS
+            /// </summary>
+            /// 
+
+            public const string ISMSAssets = "ISMSAssets";
+            public const string InformationAssetRegister = "ISMSAssets.InformationAssetRegister";
+
+            public const string ISMSIncidents = "ISMSIncidents";
+            public const string InformationSecurityIncidents = "ISMSIncidents.InformationSecurityIncidents";
+
+            public const string ISMSRisk  = "ISMSRisk";
+            public const string RiskRegister = "ISMSRisk.ISMSRiskRegister";
+            public const string RiskTreatmentPlan = "ISMSRisk.RiskTreatmentPlan";
+            public const string RiskReassessment = "ISMSRisk.RiskReassessment";
+            public const string SecurityOverrideAcceptanceofResidualRisks = "ISMSRisk.SecurityOverrideAcceptanceofResidualRisks";
+
+            public const string ISMSControls = "ISMSControls";
+            public const string StatementofApplicability = "ISMSControls.StatementofApplicability(SOA)";
+            public const string ExternalControls = "ISMSControls.ExternalControls";
+
+         
+
 
 
         }

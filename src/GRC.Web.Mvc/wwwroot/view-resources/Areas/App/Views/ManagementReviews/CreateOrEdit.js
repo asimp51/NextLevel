@@ -9,11 +9,28 @@
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
-            format: 'L'
+            format: 'DD/MM/YYYY'
         });
 
         $(".selectpicker").selectpicker();
 
+        $('#kt_repeater_1').repeater({
+            initEmpty: false,
+
+            defaultValues: {
+                'text-input': 'foo'
+            },
+
+            show: function () {
+                $(this).slideDown();
+            },
+
+            hide: function (deleteElement) {
+                if (confirm('Are you sure you want to delete this element?')) {
+                    $(this).slideUp(deleteElement);
+                }
+            }
+        });
 
         $("#MeetingType").on("change", function () {
             debugger;
@@ -59,11 +76,12 @@
         });
 
 
-        function AddNote(id) {
+        $(".addNote").on("click", function () {
+            
+            var id = this.value;
+            _createOrEditModal.open({ id: id });
 
-            _createModal.open({ id: id });
-
-        }
+        });
 
 
 

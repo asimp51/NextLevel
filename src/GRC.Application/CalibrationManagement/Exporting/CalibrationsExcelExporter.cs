@@ -54,17 +54,11 @@ namespace GRC.CalibrationManagement.Exporting
 
                     AddObjects(
                         sheet, 2, calibrations,
-                        _ => _.Calibration.Description,
-                        _ => _.Calibration.ModelNo,
-                        _ => _.Calibration.Manufacturer,
-                        _ => _.Calibration.ManufacturerSerial,
-                        _ => _timeZoneConverter.Convert(_.Calibration.DateReceived, _abpSession.TenantId, _abpSession.GetUserId()),
-                        _ => _.Calibration.CurrentLocation,
+                      
                         _ => _.Calibration.UsageFrequency,
-                        _ => _.Calibration.CalibrationFrequency,
+                    
                         _ => _.Calibration.CalibrationMethod,
                         _ => _timeZoneConverter.Convert(_.Calibration.VerificationDate, _abpSession.TenantId, _abpSession.GetUserId()),
-                        _ => _.Calibration.VerificationDoneBy,
                         _ => _.Calibration.Result,
                         _ => _.Calibration.CurrentStatus,
                         _ => _.Calibration.Comments,

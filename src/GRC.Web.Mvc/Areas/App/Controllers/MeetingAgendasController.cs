@@ -9,7 +9,10 @@ using GRC.MRM;
 using GRC.MRM.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
-
+using System.Collections.Generic;
+using Abp.Domain.Repositories;
+using System.Linq;
+using System.Linq.Dynamic.Core;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -17,10 +20,12 @@ namespace GRC.Web.Areas.App.Controllers
     public class MeetingAgendasController : GRCControllerBase
     {
         private readonly IMeetingAgendasAppService _meetingAgendasAppService;
+        private readonly IRepository<MeetingAgendas> _meetingAgendaRepository;
 
-        public MeetingAgendasController(IMeetingAgendasAppService meetingAgendasAppService)
+        public MeetingAgendasController(IRepository<MeetingAgendas> meetingAgendaRepository,IMeetingAgendasAppService meetingAgendasAppService)
         {
             _meetingAgendasAppService = meetingAgendasAppService;
+            _meetingAgendaRepository = meetingAgendaRepository;
         }
 
         public ActionResult Index()
@@ -37,10 +42,14 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetMeetingAgendaForEditOutput getMeetingAgendaForEditOutput;
-
+            List<MeetingAgendaDto> meetingAgenda = null;
 				if (id.HasValue){
 					getMeetingAgendaForEditOutput = await _meetingAgendasAppService.GetMeetingAgendaForEdit(new EntityDto { Id = (int) id });
-				}
+                meetingAgenda = ObjectMapper.Map<List<MeetingAgendaDto>>(from o in _meetingAgendaRepository.GetAll()
+                                                                         where o.LTMeetingTypeId == id
+                                                                         select o).ToList();
+
+            }
 				else {
 					getMeetingAgendaForEditOutput = new GetMeetingAgendaForEditOutput{
 						MeetingAgenda = new CreateOrEditMeetingAgendaDto()

@@ -37,7 +37,9 @@ namespace GRC.LookUps
 			
 			var filteredLTDesignations = _ltDesignationRepository.GetAll()
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DesignationTitle.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DesignationTitleFilter),  e => e.DesignationTitle == input.DesignationTitleFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DesignationTitleFilter),  e => e.DesignationTitle == input.DesignationTitleFilter)
+						.WhereIf(input.MinParentIdFilter != null, e => e.ParentId >= input.MinParentIdFilter)
+						.WhereIf(input.MaxParentIdFilter != null, e => e.ParentId <= input.MaxParentIdFilter);
 
 			var pagedAndFilteredLTDesignations = filteredLTDesignations
                 .OrderBy(input.Sorting ?? "id asc")
@@ -48,6 +50,7 @@ namespace GRC.LookUps
 							LTDesignation = new LTDesignationDto
 							{
                                 DesignationTitle = o.DesignationTitle,
+                                ParentId = o.ParentId,
                                 Id = o.Id
 							}
 						};
@@ -122,13 +125,16 @@ namespace GRC.LookUps
 			
 			var filteredLTDesignations = _ltDesignationRepository.GetAll()
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DesignationTitle.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DesignationTitleFilter),  e => e.DesignationTitle == input.DesignationTitleFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DesignationTitleFilter),  e => e.DesignationTitle == input.DesignationTitleFilter)
+						.WhereIf(input.MinParentIdFilter != null, e => e.ParentId >= input.MinParentIdFilter)
+						.WhereIf(input.MaxParentIdFilter != null, e => e.ParentId <= input.MaxParentIdFilter);
 
 			var query = (from o in filteredLTDesignations
                          select new GetLTDesignationForViewDto() { 
 							LTDesignation = new LTDesignationDto
 							{
                                 DesignationTitle = o.DesignationTitle,
+                                ParentId = o.ParentId,
                                 Id = o.Id
 							}
 						 });

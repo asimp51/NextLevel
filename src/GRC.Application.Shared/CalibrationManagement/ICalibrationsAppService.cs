@@ -4,6 +4,7 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.CalibrationManagement.Dtos;
 using GRC.Dto;
+using System.Collections.Generic;
 
 
 namespace GRC.CalibrationManagement
@@ -20,8 +21,8 @@ namespace GRC.CalibrationManagement
 
 		Task Delete(EntityDto input);
 
-		Task<FileDto> GetCalibrationsToExcel(GetAllCalibrationsForExcelInput input);
-
+		
+		Task<List<CalibrationEquipmentLookupTableDto>> GetAllEquipmentForTableDropdown();
 		
     }
 }

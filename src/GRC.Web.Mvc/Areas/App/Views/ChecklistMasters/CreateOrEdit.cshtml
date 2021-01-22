@@ -49,7 +49,7 @@
 
                         <div class="form-group row">
 
-                            <label class="col-2 col-form-label" for="ManagementSystemTypeId">@L("ManagementSystemType")</label>
+                            <label class="col-4 col-form-label" for="ManagementSystemTypeId">@L("ManagementSystemType")</label>
                             <div class="col-4">
                                 <select id="ChecklistMaster_ManagementSystemTypeId" name="ManagementSystemTypeId" class="form-control" data-live-search="true">
                                     @foreach (var flag in Model.ManagementSystemType)
@@ -90,9 +90,9 @@
                                 <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                     <i class="la la-plus"></i>
                                 </div>
-                                <label class="col-2 col-form-label">
+                                @*<label class="col-2 col-form-label">
                                     Main Clause:
-                                </label>
+                                </label>*@
                                 <div data-repeater-list="Repeated0">
                                     @for (int i = 0; i < Model.ChecklistMasterList.Count; i++)
                                     {
@@ -103,16 +103,14 @@
                                         <div id="demo" data-repeater-item class="collapse show">
 
                                             <div class="form-group row">
-
-                                                <div class="col-lg-4">
-
-
+                                                <label class="col-lg-3 col-form-label text-lg-right">Main Clause:</label>
+                                                <div class="col-lg-7">
                                                     <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle" value="@Model.ChecklistMasterList[i].MainClauseTitle">
-
-
                                                     @*<div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>*@
 
                                                 </div>
+                                              
+
                                                 <div class="col-lg-2">
                                                     <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                                         <i class="la la-trash-o"></i>
@@ -127,19 +125,20 @@
                                                 <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                                     <i class="la la-plus"></i>
                                                 </div>
-                                                <label class="col-2 col-form-label">Sub Clause:</label>
+                                                @*<label class="col-2 col-form-label">Sub Clause:</label>*@
                                                 <div data-repeater-list="Repeated1">
                                                     @for (int j = 0; j < Model.ChecklistMasterList[i].ChecklistSubClause.Count; j++)
                                                     {
 
                                                         <div id="demo1" data-repeater-item class="collapse show">
                                                             <div class="form-group row">
-
-                                                                <div class="col-lg-4">
-
+                                                                <label class="col-lg-3 col-form-label text-lg-right">Sub Clause:</label>
+                                                                <div class="col-lg-7">
                                                                     <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause" value="@Model.ChecklistMasterList[i].ChecklistSubClause[j].SubClause">
+                                                                    @*<div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>*@
 
                                                                 </div>
+                                                               
                                                                 <div class="col-lg-2">
                                                                     <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                                                         <i class="la la-trash-o"></i>
@@ -157,18 +156,21 @@
                                                                 <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                                                     <i class="la la-plus"></i>
                                                                 </div>
-                                                                <label class="col-2 col-form-label">Question:</label>
+                                                                @*<label class="col-2 col-form-label">Question:</label>*@
                                                                 <div data-repeater-list="Repeated2">
                                                                     @for (int k = 0; k < Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count; k++)
                                                                     {
 
                                                                         <div id="demo2" data-repeater-item class="collapse show">
                                                                             <div class="form-group row">
-
+                                                                                <label class="col-lg-1 col-form-label text-lg-right">Sub Clause:</label>
                                                                                 <div class="col-lg-4">
-
                                                                                     <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question" data="@Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question">@Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question</textarea>
+                                                                                    @*<div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>*@
+
                                                                                 </div>
+                                                                                <label class="col-lg-1 col-form-label text-lg-right">Organization Process:</label>
+
                                                                                 <div class="col-md-4">
 
                                                                                     <select class="form-control selectpicker" name="OrganizationProcess" id="OrganizationProcess" multiple data-live-search="true">
@@ -211,7 +213,6 @@
 
                                                         </div>
 
-                                                        <hr />
 
                                                     }
                                                 </div>
@@ -237,9 +238,9 @@
                                 <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                     <i class="la la-plus"></i>
                                 </div>
-                                <label class="col-2 col-form-label">
+                                @*<label class="col-2 col-form-label">
                                     Main Clause:
-                                </label>
+                                </label>*@
                                 <div data-repeater-list="Repeated0">
                                     <a href="#demo" data-target="" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
                                         <i class="icon-xl far fa-caret-square-down"></i>
@@ -247,16 +248,13 @@
                                     <div id="demo" data-repeater-item class="collapse show">
 
                                         <div class="form-group row">
-
-                                            <div class="col-lg-4">
-
-
+                                            <label class="col-lg-3 col-form-label text-lg-right">Main Clause:</label>
+                                            <div class="col-lg-7">
                                                 <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle">
-
-
                                                 @*<div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>*@
 
                                             </div>
+                                           
                                             <div class="col-lg-2">
                                                 <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                                     <i class="la la-trash-o"></i>
@@ -271,16 +269,17 @@
                                             <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                                 <i class="la la-plus"></i>
                                             </div>
-                                            <label class="col-2 col-form-label">Sub Clause:</label>
+                                            @*<label class="col-2 col-form-label">Sub Clause:</label>*@
                                             <div data-repeater-list="Repeated1">
                                                 <div id="demo1" data-repeater-item class="collapse show">
                                                     <div class="form-group row">
-
-                                                        <div class="col-lg-4">
-
+                                                        <label class="col-lg-3 col-form-label text-lg-right">Sub Clause:</label>
+                                                        <div class="col-lg-7">
                                                             <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause">
+                                                            @*<div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>*@
 
                                                         </div>
+                                                       
                                                         <div class="col-lg-2">
                                                             <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                                                 <i class="la la-trash-o"></i>
@@ -298,15 +297,18 @@
                                                         <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
                                                             <i class="la la-plus"></i>
                                                         </div>
-                                                        <label class="col-2 col-form-label">Question:</label>
+                                                        @*<label class="col-2 col-form-label">Question:</label>*@
                                                         <div data-repeater-list="Repeated2">
                                                             <div id="demo2" data-repeater-item class="collapse show">
                                                                 <div class="form-group row">
-
+                                                                    <label class="col-lg-1 col-form-label text-lg-right">Question:</label>
                                                                     <div class="col-lg-4">
-
                                                                         <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question"></textarea>
+                                                                        @*<div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>*@
+
                                                                     </div>
+                                                                    <label class="col-lg-1 col-form-label text-lg-right">Organization Process:</label>
+
                                                                     <div class="col-md-4">
 
                                                                         <select class="form-control selectpicker" name="OrganizationProcess" id="OrganizationProcess" multiple data-live-search="true">
@@ -326,6 +328,7 @@
                                                                             }
                                                                         </select>
                                                                     </div>
+                                                                  
                                                                     <div class="col-lg-2">
                                                                         <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                                                             <i class="la la-trash-o"></i>
@@ -344,7 +347,6 @@
 
                                                 </div>
 
-                                                <hr />
                                             </div>
                                             <!--hide the Sub clause here for time being-->
                                             @*<div class="form-group row">

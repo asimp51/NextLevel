@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.Administration.LTDesignations.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/LTDesignations/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/LTDesignations/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditLTDesignationModal'
+        });       
 
 		 var _viewLTDesignationModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/LTDesignations/ViewltDesignationModal',
@@ -41,7 +45,9 @@
                 inputFilter: function () {
                     return {
 					filter: $('#LTDesignationsTableFilter').val(),
-					designationTitleFilter: $('#DesignationTitleFilterId').val()
+					designationTitleFilter: $('#DesignationTitleFilterId').val(),
+					minParentIdFilter: $('#MinParentIdFilterId').val(),
+					maxParentIdFilter: $('#MaxParentIdFilterId').val()
                     };
                 }
             },
@@ -60,7 +66,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/LTDesignations/ViewLTDesignation/" + data.record.ltDesignation.id;
+                                    _viewLTDesignationModal.open({ id: data.record.ltDesignation.id });
                                 }
                         },
 						{
@@ -69,7 +75,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/LTDesignations/CreateOrEdit/" + data.record.ltDesignation.id;                                
+                            _createOrEditModal.open({ id: data.record.ltDesignation.id });                                
                             }
                         }, 
 						{
@@ -87,6 +93,11 @@
 						targets: 1,
 						 data: "ltDesignation.designationTitle",
 						 name: "designationTitle"   
+					},
+					{
+						targets: 2,
+						 data: "ltDesignation.parentId",
+						 name: "parentId"   
 					}
             ]
         });
@@ -124,13 +135,17 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewLTDesignationButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _ltDesignationsService
                 .getLTDesignationsToExcel({
 				filter : $('#LTDesignationsTableFilter').val(),
-					designationTitleFilter: $('#DesignationTitleFilterId').val()
+					designationTitleFilter: $('#DesignationTitleFilterId').val(),
+					minParentIdFilter: $('#MinParentIdFilterId').val(),
+					maxParentIdFilter: $('#MaxParentIdFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

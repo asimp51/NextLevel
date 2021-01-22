@@ -6,11 +6,15 @@ using Abp.Reflection.Extensions;
 using Abp.Threading.BackgroundWorkers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
+using Castle.MicroKernel.Registration;
 using GRC.Auditing;
 using GRC.Configuration;
 using GRC.EntityFrameworkCore;
 using GRC.MultiTenancy;
 using GRC.Web.Areas.App.Startup;
+using System.Reflection;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace GRC.Web.Startup
 {
@@ -36,7 +40,37 @@ namespace GRC.Web.Startup
         public override void Initialize()
         {
             IocManager.RegisterAssemblyByConvention(typeof(GRCWebMvcModule).GetAssembly());
+            //Register(typeof(Elsa.Dashboard.Areas.Elsa.Controllers.HomeController).GetAssembly());
+            //Register(typeof(Elsa.WorkflowDesigner.ViewComponents.WorkflowDesignerViewComponent).GetAssembly());
         }
+
+        //private void Register(Assembly assembly)
+        //{
+        //    //Controller
+        //    IocManager.IocContainer.Register(
+        //        Classes.FromAssembly(assembly)
+        //            .BasedOn<Controller>()
+        //            .If(type => !type.GetTypeInfo().IsGenericTypeDefinition && !type.IsAbstract)
+        //            .LifestyleTransient()
+        //    );
+
+        //    //Razor Pages
+        //    IocManager.IocContainer.Register(
+        //        Classes.FromAssembly(assembly)
+        //            .BasedOn<PageModel>()
+        //            .If(type => !type.GetTypeInfo().IsGenericTypeDefinition && !type.IsAbstract)
+        //            .LifestyleTransient()
+        //    );
+
+        //    //ViewComponents
+        //    IocManager.IocContainer.Register(
+        //        Classes.FromAssembly(assembly)
+        //            .BasedOn<ViewComponent>()
+        //            .If(type => !type.GetTypeInfo().IsGenericTypeDefinition)
+        //            .LifestyleTransient()
+        //    );
+        //}
+
 
         public override void PostInitialize()
         {

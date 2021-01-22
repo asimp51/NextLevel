@@ -26,121 +26,53 @@
                 <div class="card">
                     <div class="card-header" id="headingOne6">
                         <div class="card-title" data-toggle="collapse" data-target="#collapseOne6" aria-expanded="true" aria-controls="collapseOne6">
-                            <i class="flaticon-pie-chart-1"></i> Internal Audit
+                            <i class="flaticon-pie-chart-1"></i> Audit Plans
                         </div>
                     </div>
                     <div id="collapseOne6" class="collapse show" aria-labelledby="headingOne6" data-parent="#accordionExample6" style="">
-                        <div class="card-body">
-                            @foreach (var item in Model)
+                        <div class="row">
+                            @for (int i = 0; i < Model.Count; i++)
                             {
-                                @if (item.InternalAuditSchedule.AuditType == "Internal Audit")
-                                {
-                                    
-                            <div class="kt-widget5">
-                                <div class="kt-widget5__item">
-                                    <div class="kt-widget5__content">
-                                        @*<div class="kt-widget5__pic">
-                                            <img class="kt-widget7__img" src="../../../../themes/metronic/theme/default/demo1/dist/assets/media/products/product27.jpg" alt="">
-                                        </div>*@
-                                        <div class="kt-widget5__section">
-                                            <a class="btn btn-outline-primary btn-shadow mr-2" href="/App/InternalAuditPlans/CreateOrEdit/?Id=@item.InternalAuditPlan&InternalAuditScheduleId=@item.InternalAuditSchedule.Id">@(item.InternalAuditPlan=="" ?  ("Create Audit Plan") : ("Edit Audit Plan"))</a>
+
+                                <div class="col-lg-2">
+                                    <div class="card card-custom">
+                                        <div class="card-header">
+                                            <div>
+
+                                                <h6>
+                                                    @Model[i].InternalAuditSchedule.AuditType
+                                                    <small> @Model[i].OrganizationUnit <br /> (@Model[i].InternalAuditSchedule.Date.ToString("MMMM dd yyyy"))</small>
+                                                </h6>
+                                            </div>
+                                            <div class="card-toolbar">
+                                                <a href="/App/InternalAuditPlans/CreateOrEdit/?Id=@Model[i].InternalAuditPlan&InternalAuditScheduleId=@Model[i].InternalAuditSchedule.Id" class="btn btn-sm btn-icon btn-light-danger mr-2">
+                                                    <i class="flaticon2-drop"></i>
+                                                </a>
+                                                <a href="#" class="btn btn-sm btn-icon btn-light-success mr-2">
+                                                    <i class="flaticon2-gear"></i>
+                                                </a>
+                                                <a href="#" class="btn btn-sm btn-icon btn-light-primary">
+                                                    <i class="flaticon2-bell-2"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="card-body">
                                             <time class="icon">
-                                                <em>@item.InternalAuditSchedule.Date.ToString("dddd")</em>
-                                                <strong>@item.InternalAuditSchedule.Date.ToString("MMMM")<br/> @item.InternalAuditSchedule.Date.ToString("yyyy")</strong>
-                                                <span>@item.InternalAuditSchedule.Date.ToString("dd")</span>
+                                                <em>@Model[i].InternalAuditSchedule.Date.ToString("dddd")</em>
+                                                <strong>@Model[i].InternalAuditSchedule.Date.ToString("MMMM")<br /> @Model[i].InternalAuditSchedule.Date.ToString("yyyy")</strong>
+                                                <span>@Model[i].InternalAuditSchedule.Date.ToString("dd")</span>
                                             </time>
-                                            @*<p class="kt-widget5__desc">
-                                                @item.OrganizationUnit (@item.InternalAuditSchedule.Date.ToString("MMMM dd yyyy"))
-                                            </p>*@
-                                            @*<div class="kt-widget5__info">
-            <span> <button type="button" class="btn btn-primary"><i class="fa fa-dollar-sign"></i> Get Report</button> </span>
-            <span class="kt-font-info">Keenthemes</span>
-            <span>Released:</span>
-            <span class="kt-font-info">23.08.17</span>
-        </div>*@
-                                        </div>
-                                    </div>
-                                    <div class="kt-widget5__content">
-                                        <div class="kt-widget5__stats">
-                                            <span class="kt-widget5__number"><button type="button" class="btn btn-primary"><i class="fa fa-dollar-sign"></i> Get Report</button></span>
-                                            @*<span class="kt-widget5__sales">sales</span>*@
-                                        </div>
-                                        <div class="kt-widget5__stats">
-                                            @*<span class="kt-widget5__number">Status</span>*@
-                                            @*<span class="kt-widget5__votes">Not Completed</span>*@
-                                            <span class="kt-badge kt-badge--inline kt-badge--success">@(item.InternalAuditPlan=="" ?  ("New") : ("Completed"))</span>
                                         </div>
                                     </div>
                                 </div>
-
-
-
-                            </div>
                                 }
-                                            }
+
+
+                                
+                            </div>
                         </div>
-                    </div>
                 </div>
-                <div class="card">
-                    <div class="card-header" id="headingTwo6">
-                        <div class="card-title collapsed" data-toggle="collapse" data-target="#collapseTwo6" aria-expanded="false" aria-controls="collapseTwo6">
-                            <i class="flaticon2-notification"></i> Operational Audit
-                        </div>
-                    </div>
-                    <div id="collapseTwo6" class="collapse" aria-labelledby="headingTwo6" data-parent="#accordionExample6" style="">
-                        <div class="card-body">
-                            Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
-                        </div>
-                    </div>
-                </div>
-                <div class="card">
-                    <div class="card-header" id="headingThree6">
-                        <div class="card-title collapsed" data-toggle="collapse" data-target="#collapseThree6" aria-expanded="false" aria-controls="collapseThree6">
-                            <i class="flaticon2-chart"></i> Financial Audit
-                        </div>
-                    </div>
-                    <div id="collapseThree6" class="collapse" aria-labelledby="headingThree6" data-parent="#accordionExample6">
-                        <div class="card-body">
-                            Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
-                        </div>
-                    </div>
-                </div>
-                <div class="card">
-                    <div class="card-header" id="headingFour6">
-                        <div class="card-title" data-toggle="collapse" data-target="#collapseFour6" aria-expanded="true" aria-controls="collapseFour6">
-                            <i class="flaticon-pie-chart-1"></i> External Audit
-                        </div>
-                    </div>
-                    <div id="collapseFour6" class="collapse" aria-labelledby="headingFour6" data-parent="#accordionExample6" style="">
-                        <div class="card-body">
-                            Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
-                        </div>
-                    </div>
-                </div>
-                <div class="card">
-                    <div class="card-header" id="headingFive6">
-                        <div class="card-title collapsed" data-toggle="collapse" data-target="#collapseFive6" aria-expanded="false" aria-controls="collapseFive6">
-                            <i class="flaticon2-notification"></i> Customer Audit
-                        </div>
-                    </div>
-                    <div id="collapseFive6" class="collapse" aria-labelledby="headingFive6" data-parent="#accordionExample6" style="">
-                        <div class="card-body">
-                            Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
-                        </div>
-                    </div>
-                </div>
-                <div class="card">
-                    <div class="card-header" id="headingSix6">
-                        <div class="card-title collapsed" data-toggle="collapse" data-target="#collapseSix6" aria-expanded="false" aria-controls="collapseSix6">
-                            <i class="flaticon2-chart"></i> Supplier Audit
-                        </div>
-                    </div>
-                    <div id="collapseSix6" class="collapse" aria-labelledby="headingSix6" data-parent="#accordionExample6">
-                        <div class="card-body">
-                            Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
-                        </div>
-                    </div>
-                </div>
+             
             </div>
             <!--end::Accordion-->
         </div>

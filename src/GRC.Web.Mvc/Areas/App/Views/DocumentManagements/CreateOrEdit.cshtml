@@ -10,6 +10,10 @@
 }
 @section Scripts
 {
+    @*<script src="/lib/ckeditor5/Classic/ckeditor-classic.js" asp-append-version="true"></script>*@
+
+    <script src="/lib/ckeditor5/Decoupled/ckeditor-document.js" asp-append-version="true"></script>
+
     <script abp-src="/view-resources/Areas/App/Views/DocumentManagements/CreateOrEdit.js" asp-append-version="true"></script>
 }
 <style>
@@ -44,6 +48,7 @@
             /* Center the "page". */
             margin: 0 auto;
         }
+
     .document-editor .ck-content,
     .document-editor .ck-heading-dropdown .ck-list .ck-button__label {
         font: 16px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -299,7 +304,7 @@
                                                     </div>
                                                     <span class="form-text text-muted">Select your option</span>
                                                 </div>
-                                                <div class="form-group row" id="freestyle" style="display:none" >
+                                                <div class="form-group row" id="freestyle" style="display:none">
 
                                                     <div class="document-editor">
                                                         <div class="document-editor__toolbar"></div>

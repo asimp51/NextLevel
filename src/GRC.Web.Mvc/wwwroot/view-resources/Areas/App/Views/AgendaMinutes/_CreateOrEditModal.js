@@ -6,7 +6,7 @@
         var _modalManager;
         var _$agendaMinuteInformationForm = null;
 
-
+        
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -31,16 +31,29 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-            $(".selectpicker").selectpicker()
+            $(".selectpicker").selectpicker();
+            ClassicEditor
+                .create(document.querySelector('#AgendaMinute_Notes'))
+                .then(editor => {
+                    console.log(editor);
+                })
+                .catch(error => {
+                    console.error(error);
+                });
+            //ClassicEditor
+            //    .create(document.querySelector('#AgendaMinute_Notes'))
+            //    .then(editor => {
+            //        const toolbarContainer = document.querySelector('.document-editor__toolbar');
 
+            //        toolbarContainer.appendChild(editor.ui.view.toolbar.element);
+            //    })
+            //    .catch(error => {
+            //        console.error(error);
+            //    });
             $('#kt_repeater_2').repeater({
                 initEmpty: false,
 
-                defaultValues: {
-                    'text-input': 'foo'
-                },
-
-                show: function () {
+                     show: function () {
                     $(this).slideDown();
                 },
 
@@ -51,35 +64,35 @@
                 }
             });
 
-            const Dashboard = Uppy.Dashboard;
+            //const Dashboard = Uppy.Dashboard;
            
-            const Webcam = Uppy.Webcam;
-            var options = {
-                proudlyDisplayPoweredByUppy: false,
-                target: "#drag-drop-area",
-                inline: true,
-                replaceTargetContent: true,
-                showProgressDetails: true,
-                note: 'No filetype restrictions.',
-                height: 100,
-                metaFields: [
-                    { id: 'name', name: 'Name', placeholder: 'file name' },
-                    { id: 'caption', name: 'Caption', placeholder: 'describe what the image is about' }
-                ],
-                browserBackButtonClose: true
-            }
+            //const Webcam = Uppy.Webcam;
+            //var options = {
+            //    proudlyDisplayPoweredByUppy: false,
+            //    target: "#drag-drop-area",
+            //    inline: true,
+            //    replaceTargetContent: true,
+            //    showProgressDetails: true,
+            //    note: 'No filetype restrictions.',
+            //    height: 100,
+            //    metaFields: [
+            //        { id: 'name', name: 'Name', placeholder: 'file name' },
+            //        { id: 'caption', name: 'Caption', placeholder: 'describe what the image is about' }
+            //    ],
+            //    browserBackButtonClose: true
+            //}
 
-            var uppyDashboard = Uppy.Core({
-                autoProceed: true,
-                restrictions: {
-                    maxFileSize: 5000000, // 5mb
-                    maxNumberOfFiles: 1,
-                    minNumberOfFiles: 1
-                }
-            });
+            //var uppyDashboard = Uppy.Core({
+            //    autoProceed: true,
+            //    restrictions: {
+            //        maxFileSize: 5000000, // 5mb
+            //        maxNumberOfFiles: 1,
+            //        minNumberOfFiles: 1
+            //    }
+            //});
 
-            uppyDashboard.use(Dashboard, options);
-            uppyDashboard.use(Webcam, { target: Dashboard });
+            //uppyDashboard.use(Dashboard, options);
+            //uppyDashboard.use(Webcam, { target: Dashboard });
         
 
 
@@ -98,9 +111,19 @@
             if (!_$agendaMinuteInformationForm.valid()) {
                 return;
             }
-
+            debugger;
+            agendaActivity = [];
             var agendaMinute = _$agendaMinuteInformationForm.serializeFormToObject();
+            for (i in agendaMinute.Repeated) {
+                var json = {};
+                json["Id"] = checklistMaster.Repeated[i].Id || '';
+                json["TaskDetail"] = checklistMaster.Repeated[i].TaskDetail || '';
+                json["TargetDate"] = checklistMaster.Repeated[i].TargetDate || '';
+                json["AssignedTo"] = checklistMaster.Repeated[i].AssignedTo || '';
 
+                agendaActivity.push(json);
+            }
+            agendaMinute.agendaActivity = agendaActivity,
             _modalManager.setBusy(true);
             _agendaMinutesService.createOrEdit(
                 agendaMinute
