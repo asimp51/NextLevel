@@ -46,13 +46,13 @@
                                             </div>
                                             <div class="card-toolbar">
                                                 <a href="/App/InternalAuditPlans/CreateOrEdit/?Id=@Model[i].InternalAuditPlan&InternalAuditScheduleId=@Model[i].InternalAuditSchedule.Id" class="btn btn-sm btn-icon btn-light-danger mr-2">
-                                                    <i class="flaticon2-drop"></i>
+                                                    <i class="flaticon-edit"></i>
                                                 </a>
-                                                <a href="#" class="btn btn-sm btn-icon btn-light-success mr-2">
-                                                    <i class="flaticon2-gear"></i>
+                                                <a href="#" class="btn btn-sm btn-icon btn-light-success mr-2 checklist">
+                                                    <i class="flaticon-list"></i>
                                                 </a>
-                                                <a href="#" class="btn btn-sm btn-icon btn-light-primary">
-                                                    <i class="flaticon2-bell-2"></i>
+                                                <a href="#" id="@Model[i].InternalAuditPlan" class="btn btn-sm btn-icon btn-light-primary report">
+                                                    <i class="flaticon2-print"></i>
                                                 </a>
                                             </div>
                                         </div>

@@ -226,7 +226,7 @@
                 $("#InternalAuditPlan_Id").val(data);
                 $("#kt_repeater_1").show();
                 $("#activityHead").show();
-
+                $("#notificationBtn").show();
                 if (typeof (successCallback) === 'function') {
                     successCallback();
                 }

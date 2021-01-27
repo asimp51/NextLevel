@@ -1,4 +1,6 @@
-﻿using GRC.ISMS.App.Asset.Dtos;
+﻿using GRC.QMS.App.InternalAudit.Dtos;
+using GRC.QMS.App.InternalAudit;
+using GRC.ISMS.App.Asset.Dtos;
 using GRC.ISMS.App.Asset;
 using GRC.QMS.Master.Operations.Dtos;
 using GRC.QMS.Master.Operations;
@@ -92,6 +94,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditChecklistDetailDto, ChecklistDetail>().ReverseMap();
+            configuration.CreateMap<ChecklistDetailDto, ChecklistDetail>().ReverseMap();
             configuration.CreateMap<CreateOrEditTblITAssetRegisterDto, TblITAssetRegister>().ReverseMap();
             configuration.CreateMap<TblITAssetRegisterDto, TblITAssetRegister>().ReverseMap();
             configuration.CreateMap<CreateOrEditTblQMSBreakdownCategoryDto, TblQMSBreakdownCategory>().ReverseMap();

@@ -1,7 +1,7 @@
 ﻿@using GRC.Authorization
-@using  GRC.InternalAudit.Dtos
+@using GRC.Web.Areas.App.Models.ChecklistMasters
 @using GRC.Web.Areas.App.Startup
-@model CreateOrEditChecklistMasterDto
+@model ChecklistMastersViewModel
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.ChecklistMasters;
 }
@@ -12,232 +12,95 @@
 <div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 
-    <div class="kt-subheader kt-grid__item">
-        <div class="@(await GetContainerClass())">
-            <div class="kt-subheader__main">
-                <h3 class="kt-subheader__title">
-                    <span>@L("ChecklistMasters")</span>
-                </h3>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <span class="kt-subheader__desc">
-                    @L("ChecklistMastersHeaderInfo")
-                </span>
-            </div>
-            <div class="kt-subheader__toolbar">
-                <div class="kt-subheader__wrapper">
-
-                    <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
-                    @if (IsGranted(AppPermissions.Pages_ChecklistMasters_Create))
-                    {
-                        <a href="\App\ChecklistMasters\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewChecklistMaster")</a>
-                    }
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-        <div class="kt-portlet kt-portlet--mobile">
-            <div class="kt-portlet__body">
-                @*<div class="kt-form">
-            <div class="row align-items-center mb-4">
-                <div class="col-xl-12">
-                    <div class="form-group align-items-center">
-                        <div class="input-group">
-                            <input type="text" id="ChecklistMastersTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
-                            <span class="input-group-btn">
-                                <button id="GetChecklistMastersButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
-                            </span>
-                        </div>
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("ChecklistMasters")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("ChecklistMastersHeaderInfo")
+                        </span>
                     </div>
-                </div>
-            </div>
-        </div>
-        <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
-            <div class="col-md-12">
-                <div class="kt-separator kt-separator--border-dashed"></div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="form-group">
-                    <label for="MainClauseTitleFilterId">@L("MainClauseTitle")</label>
-                    <input type="text" class="form-control" name="mainClauseTitleFilter" id="MainClauseTitleFilterId">
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="form-group">
-                    <label for="MinManagementSystemTypeIdFilterId">@L("MinMax") @L("ManagementSystemTypeId")</label>
-                    <div class="input-group">
-                        <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minManagementSystemTypeIdFilter" id="MinManagementSystemTypeIdFilterId" />
-                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxManagementSystemTypeIdFilter" id="MaxManagementSystemTypeIdFilterId" />
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="col-xl-12">
-                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
-            </div>
-        </div>
-        <div class="row align-items-center">
-            <table id="ChecklistMastersTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
-                <thead>
-                    <tr>
-                        <th>@L("Actions")</th>
-                        <th>@L("MainClauseTitle")</th>
-                        <th>@L("ManagementSystemTypeId")</th>
-                    </tr>
-                </thead>
-            </table>
-        </div>*@
-                <form id="UploadExcelForm" method="POST" action="ChecklistMasters/UploadExcelFile">
-                    
-                    <div class="form-group">
-                        <label class="col-2 col-form-label" for="UploadExcel">@L("UploadExcel")</label>
-                        <div class="col-4">
-                            <div class="custom-file">
-                                <input type="file" class="custom-file-input" id="fileupload">
-                                <label class="custom-file-label selected" for="customFile"></label>
-                            </div>
-                        </div>
-                        <input type="button" name="Upload" value="Upload" id="btnupload" class="btn btn-primary" />
-
-                    </div>
-                </form>
-
-              
-                <div class="list">
-                    <div class="top">
-                        <div class="top-left">
-                            <h2>Checklists</h2>
-
-                        </div>
-                        @*<div class="top-right"> <a id="tag-1" class="tag tag-1" href='#' class='tag'>Tag #1</a> <a id="tag-2" class="tag tag-2" href='#' class='tag'>Tag #2</a> <a id="tag-3" class="tag tag-3" href='#' class='tag'>Tag #3</a> <a id="tag-4" class="tag tag-4" href='#' class='tag'>Tag #4</a> <a id="tag-5" class="tag tag-5" href='#' class='tag'>Tag #5</a> <a id="tag-6" class="tag tag-6" href='#' class='tag'>Tag #6</a> <a id="tag-7" class="tag tag-7" href='#' class='tag'>Tag #7</a> <a id="tag-8" class="tag tag-8" href='#' class='tag'>Tag #8</a> </div>*@
-                    </div>
-                    <div class="list-header">
-                        <div class="other-params">
-                            <div class="flex-box">
-                                <div class="column-1">Management System</div>
-
-                                <div class="column-2">Main Clause</div>
-                                <div class="column-3">Sub Clause</div>
-                                <div class="column-4">Question</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="list-body">
-                        @if (Model.ChecklistMasterList.Count() > 0)
-                        {
-
-                            <div class="list-el tag-5 tag-6 tag-7 active-list-el">
-                                <div class="intro">
-                                    <div class="name">Element title </div>
-                                    <div class="other-params">
-                                        <div class="flex-box">
-
-
-
-                                            <div class="column-2">Other data</div>
-                                            <div class="column-3">
-                                                <button class="list-el-column-3">
-                                                    <a class="column-3-link" href="#">
-                                                        <span class="column-3-only">Link </span>
-                                                        <span class="column-2-with-column-3">Link  #2</span>
-                                                        <span class="column-2-with-column-3">Link  #3</span>
-                                                    </a>
-                                                </button>
-                                            </div>
-
-
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="desc" style="">
-                                    @*<div class="excerpt">
-                                <p>Nunc gravida lacus vitae diam tincidunt, nec vestibulum mauris aliquam. Quisque condimentum laoreet turpis in tincidunt. Vestibulum ultricies erat velit, nec blandit tortor condimentum id. Vestibulum viverra enim ac aliquam volutpat. Maecenas eget nisi tincidunt, vulputate justo eu, sollicitudin velit.</p>
-                                <p><a href="#">More information</a></p>
-                            </div>*@
-
-
-                                    <div class="other-params">
-
-
-                                        <div class="flex-box single-column-3">
-                                            <div class="column-2">Other data</div>
-                                            <div class="column-3">
-                                                <button class="list-el-column-3">
-                                                    <a class="column-3-link" href="#">
-                                                        <span class="column-3-only">Link </span>
-                                                        <span class="column-2-with-column-3">Link  #2</span>
-                                                        <span class="column-2-with-column-3">Link  #3</span>
-                                                    </a>
-                                                </button>
-                                            </div>
-                                        </div>
-
-
-                                        <div class="flex-box single-column-3">
-                                            <div class="column-2">Other data</div>
-                                            <div class="column-3">
-                                                <button class="list-el-column-3">
-                                                    <a class="column-3-link" href="#">Link </a>
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                    </div>
-
-
-                                </div>
-                            </div>
-
-                            @for (int i = 0; i < Model.ChecklistMasterList.Count; i++)
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+            @if (IsGranted(AppPermissions.Pages_ChecklistMasters_Create))
                             {
-                                <div class="list-el tag-1 tag-2 tag-3">
-                                    <div class="intro">
-                                        <div class="other-params">
-                                            <div class="flex-box">
-                                                <div class="column-1">@Model.ChecklistMasterList[i].MainClauseTitle</div>
-                                                @for (int j = 0; j < Model.ChecklistMasterList[i].ChecklistSubClause.Count; j++)
-                                                {
-                                                    <div class="column-2">@Model.ChecklistMasterList[i].ChecklistSubClause[j].SubClause</div>
-                                                    @for (int k = 0; k < Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count; k++)
-                                                    {
-                                                        <div class="column-3">
-                                                            <button class="list-el-column-3">
-                                                                <a class="column-3-link" href="#">@Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question </a>
-                                                            </button>
-                                                        </div>
-                                                        for (int l = 0; l < Model.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.Count; l++)
-                                                        {
-                                                            <div class="column-4">Other data</div>
-                                                        }
-                                                    }
-                                                }
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="desc">
-                                        <div class="excerpt-fullwidth">
-                                            <p>Ut eget luctus nulla. Sed porta arcu eget convallis eleifend. Donec viverra ex eget aliquet efficitur. Vivamus magna turpis, dapibus ut leo eget, accumsan blandit est. Integer nec lacus quis est vehicula convallis ac quis ligula.</p>
-                                            <p><a href="#">More information link</a></p>
-                                        </div>
-                                    </div>
-                                </div>
+                                <a href="\App\ChecklistMasters\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewChecklistMaster")</a>                
                             }
-
-
-
-                        }
-
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">
+                        <div class="form-group align-items-center">
+                            <div class="input-group">
+                                <input type="text" id="ChecklistMastersTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                <span class="input-group-btn">
+                                    <button id="GetChecklistMastersButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="MainClauseTitleFilterId">@L("MainClauseTitle")</label>
+									<input type="text" class="form-control" name="mainClauseTitleFilter" id="MainClauseTitleFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinManagementSystemTypeIdFilterId">@L("MinMax") @L("ManagementSystemTypeId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minManagementSystemTypeIdFilter" id="MinManagementSystemTypeIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxManagementSystemTypeIdFilter"  id="MaxManagementSystemTypeIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinChecklistDetailIdFilterId">@L("MinMax") @L("ChecklistDetailId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minChecklistDetailIdFilter" id="MinChecklistDetailIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxChecklistDetailIdFilter"  id="MaxChecklistDetailIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="ChecklistMastersTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th>@L("Actions")</th>
+								<th>@L("MainClauseTitle")</th>
+								<th>@L("ManagementSystemTypeId")</th>
+								<th>@L("ChecklistDetailId")</th>
+                        </tr>
+                    </thead>
+                </table>
             </div>
-            </div>
+        </div>
     </div>
+  </div>
 </div>
-
-
-
-

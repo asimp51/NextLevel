@@ -3,7 +3,7 @@
 
         var _$checklistMastersTable = $('#ChecklistMastersTable');
         var _checklistMastersService = abp.services.app.checklistMasters;
-
+		
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,21 +15,21 @@
             'delete': abp.auth.hasPermission('Pages.ChecklistMasters.Delete')
         };
 
+               
 
-
-        var _viewChecklistMasterModal = new app.ModalManager({
+		 var _viewChecklistMasterModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ChecklistMasters/ViewchecklistMasterModal',
             modalClass: 'ViewChecklistMasterModal'
         });
 
-
-
+		
+		
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
         }
 
         var dataTable = _$checklistMastersTable.DataTable({
@@ -40,10 +40,12 @@
                 ajaxFunction: _checklistMastersService.getAll,
                 inputFilter: function () {
                     return {
-                        filter: $('#ChecklistMastersTableFilter').val(),
-                        mainClauseTitleFilter: $('#MainClauseTitleFilterId').val(),
-                        minManagementSystemTypeIdFilter: $('#MinManagementSystemTypeIdFilterId').val(),
-                        maxManagementSystemTypeIdFilter: $('#MaxManagementSystemTypeIdFilterId').val()
+					filter: $('#ChecklistMastersTableFilter').val(),
+					mainClauseTitleFilter: $('#MainClauseTitleFilterId').val(),
+					minManagementSystemTypeIdFilter: $('#MinManagementSystemTypeIdFilterId').val(),
+					maxManagementSystemTypeIdFilter: $('#MaxManagementSystemTypeIdFilterId').val(),
+					minChecklistDetailIdFilter: $('#MinChecklistDetailIdFilterId').val(),
+					maxChecklistDetailIdFilter: $('#MaxChecklistDetailIdFilterId').val()
                     };
                 }
             },
@@ -59,42 +61,47 @@
                         cssClass: 'btn btn-brand dropdown-toggle',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
-                            {
+						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location = "/App/ChecklistMasters/ViewChecklistMaster/" + data.record.checklistMaster.managementSystemTypeId;
+                                    window.location="/App/ChecklistMasters/ViewChecklistMaster/" + data.record.checklistMaster.id;
                                 }
+                        },
+						{
+                            text: app.localize('Edit'),
+                            visible: function () {
+                                return _permissions.edit;
                             },
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    window.location = "/App/ChecklistMasters/CreateOrEdit/" + data.record.checklistMaster.managementSystemTypeId;
-                                }
+                            action: function (data) {
+                            window.location="/App/ChecklistMasters/CreateOrEdit/" + data.record.checklistMaster.id;                                
+                            }
+                        }, 
+						{
+                            text: app.localize('Delete'),
+                            visible: function () {
+                                return _permissions.delete;
                             },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteChecklistMaster(data.record.checklistMaster);
-                                }
-                            }]
+                            action: function (data) {
+                                deleteChecklistMaster(data.record.checklistMaster);
+                            }
+                        }]
                     }
                 },
-                {
-                    targets: 1,
-                    data: "checklistMaster.mainClauseTitle",
-                    name: "mainClauseTitle"
-                },
-                {
-                    targets: 2,
-                    data: "checklistMaster.managementSystemTypeId",
-                    name: "managementSystemTypeId"
-                }
+					{
+						targets: 1,
+						 data: "checklistMaster.mainClauseTitle",
+						 name: "mainClauseTitle"   
+					},
+					{
+						targets: 2,
+						 data: "checklistMaster.managementSystemTypeId",
+						 name: "managementSystemTypeId"   
+					},
+					{
+						targets: 3,
+						 data: "checklistMaster.checklistDetailId",
+						 name: "checklistDetailId"   
+					}
             ]
         });
 
@@ -119,7 +126,7 @@
             );
         }
 
-        $('#ShowAdvancedFiltersSpan').click(function () {
+		$('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -131,73 +138,36 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
+                
 
-
-        $('#ExportToExcelButton').click(function () {
+		$('#ExportToExcelButton').click(function () {
             _checklistMastersService
                 .getChecklistMastersToExcel({
-                    filter: $('#ChecklistMastersTableFilter').val(),
-                    mainClauseTitleFilter: $('#MainClauseTitleFilterId').val(),
-                    minManagementSystemTypeIdFilter: $('#MinManagementSystemTypeIdFilterId').val(),
-                    maxManagementSystemTypeIdFilter: $('#MaxManagementSystemTypeIdFilterId').val()
-                })
+				filter : $('#ChecklistMastersTableFilter').val(),
+					mainClauseTitleFilter: $('#MainClauseTitleFilterId').val(),
+					minManagementSystemTypeIdFilter: $('#MinManagementSystemTypeIdFilterId').val(),
+					maxManagementSystemTypeIdFilter: $('#MaxManagementSystemTypeIdFilterId').val(),
+					minChecklistDetailIdFilter: $('#MinChecklistDetailIdFilterId').val(),
+					maxChecklistDetailIdFilter: $('#MaxChecklistDetailIdFilterId').val()
+				})
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
         });
 
-        //$('#btnupload').on('click', function () {
-        //    var fileExtension = ['xls', 'xlsx'];
-        //    var filename = $('#fileupload').val();
-        //    if (filename.length == 0) {
-        //        alert("Please select a file.");
-        //        return false;
-        //    }
-        //    else {
-        //        var extension = filename.replace(/^.*\./, '');
-        //        if ($.inArray(extension, fileExtension) == -1) {
-        //            alert("Please select only excel files.");
-        //            return false;
-        //        }
-        //    }
-        //    var fdata = new FormData();
-        //    var fileUpload = $("#fileupload").get(0);
-        //    var files = fileUpload.files;
-        //    fdata.append(files[0].name, files[0]);
-        //    abp.ajax({
-        //        type: "POST",
-        //        dataType: 'json',
-        //        url: abp.appPath + 'App/ChecklistMasters/UploadExcelFile',
-        //        data: fdata,
-        //        contentType: false,
-        //        processData: false,
-        //    }).done(function (data) {
-        //        console.log(data)
-        //        if (data)
-        //            window.location = "/App/ChecklistMasters/CreateOrEdit/";
-        //        else {
-        //            alert('Some error occured while uploading');
-
-        //        }
-        //       // abp.notify.success('Created new person with id = ' + data.personId);
-        //    });
-
-        //})
-
-
         abp.event.on('app.createOrEditChecklistMasterModalSaved', function () {
             getChecklistMasters();
         });
 
-        $('#GetChecklistMastersButton').click(function (e) {
+		$('#GetChecklistMastersButton').click(function (e) {
             e.preventDefault();
             getChecklistMasters();
         });
 
-        $(document).keypress(function (e) {
-            if (e.which === 13) {
-                getChecklistMasters();
-            }
-        });
+		$(document).keypress(function(e) {
+		  if(e.which === 13) {
+			getChecklistMasters();
+		  }
+		});
     });
 })();

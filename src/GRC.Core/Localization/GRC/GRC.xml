@@ -1,6 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Asset">Asset</text>
+  <texts>    <text name="ChecklistDetailId">Checklist detail id</text>
+    <text name="ChecklistDetail">Checklist detail</text>
+    <text name="GRC.InternalAudit.ChecklistDetail">ChecklistDetail</text>
+    <text name="ChecklistName">Checklist name</text>
+    <text name="ChecklistDetailsHeaderInfo">Checklist details header info</text>
+    <text name="CreateNewChecklistDetail">Create new checklist detail</text>
+    <text name="EditChecklistDetail">Edit checklist detail</text>
+    <text name="DeleteChecklistDetail">Delete checklist detail</text>
+    <text name="ChecklistDetails">Checklist details</text>
+    <text name="Asset">Asset</text>
     <text name="TblITAssetRegister">Tbl i t asset register</text>
     <text name="GRC.Asset.TblITAssetRegister">TblITAssetRegister</text>
     <text name="AssetName">Asset name</text>

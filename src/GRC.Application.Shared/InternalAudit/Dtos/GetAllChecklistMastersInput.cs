@@ -12,6 +12,9 @@ namespace GRC.InternalAudit.Dtos
 		public int? MaxManagementSystemTypeIdFilter { get; set; }
 		public int? MinManagementSystemTypeIdFilter { get; set; }
 
+		public int? MaxChecklistDetailIdFilter { get; set; }
+		public int? MinChecklistDetailIdFilter { get; set; }
+
 
 
     }

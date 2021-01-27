@@ -1,4 +1,5 @@
-﻿using GRC.ISMS.App.Asset;
+﻿using GRC.QMS.App.InternalAudit;
+using GRC.ISMS.App.Asset;
 using GRC.QMS.Master.Operations;
 using GRC.QMS.Master.OrganizationContext;
 using GRC.QMS.Master.DocumentControl;
@@ -45,6 +46,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ChecklistDetail> ChecklistDetails { get; set; }
+
         public virtual DbSet<TblITAssetRegister> TblITAssetRegisters { get; set; }
 
         public virtual DbSet<TblQMSBreakdownCategory> TblQMSBreakdownCategories { get; set; }
@@ -514,7 +517,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<TblITAssetRegister>(t =>
+           
+            modelBuilder.Entity<ChecklistDetail>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblITAssetRegister>(t =>
             {
                 t.HasIndex(e => new { e.TenantId });
             });

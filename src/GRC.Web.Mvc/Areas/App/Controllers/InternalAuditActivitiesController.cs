@@ -72,6 +72,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditActivities_Create, AppPermissions.Pages_InternalAuditActivities_Edit)]
+        [IgnoreAntiforgeryToken]
         public async Task<PartialViewResult> GetAuditPlanActivityModel(int? id, int? auditPlanid)
         {
             GetInternalAuditActivityForEditOutput getInternalAuditActivityForEditOutput=null;
@@ -112,11 +113,14 @@ namespace GRC.Web.Areas.App.Controllers
                              where (o.Id == o1.AuditTeamId && o1.InternalAuditPlanId == auditPlanid)
                              select o).ToList();
 
-               
+
 
                 getInternalAuditActivityForEditOutput = new GetInternalAuditActivityForEditOutput
                 {
-                    InternalAuditActivity = new CreateOrEditInternalAuditActivityDto()
+                    InternalAuditActivity = new CreateOrEditInternalAuditActivityDto
+                        {
+                        InternalAuditPlanId = auditPlanid.Value
+                          }
                 };
                
             }

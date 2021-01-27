@@ -44,7 +44,7 @@
                         <input type="hidden" name="id" value="@Model.InternalAuditActivity.Id" />
                     }
 
-                    <input type="hidden" id="InternalAuditPlan_Id" name="id" value="@Model.InternalAuditActivity.InternalAuditPlanId" />
+                    <input type="hidden" id="ActivityInternalAuditPlanId" name="ActivityInternalAuditPlanId" value="@Model.InternalAuditActivity.InternalAuditPlanId" />
 
                     <div class="form-group row">
 
@@ -124,7 +124,7 @@
 
                         <div class="input-group">
 
-                            <textarea class="form-control" id="InternalAuditActivity_Description" value="@Model.InternalAuditActivity.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+                            <textarea class="form-control" id="InternalAuditActivity_Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.InternalAuditActivity.Description</textarea>
                             <div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
                                 <span class="input-group-text">
                                     <a id="start_button" href="#" style="display: inline-block;">
@@ -133,16 +133,16 @@
                                 </span>
                             </div>
                             @*<div class="input-group-prepend button-voice">
-                    <button type="button"><i class="fa fa-microphone" aria-hidden="true"></i></button>
-                </div>*@
+                                    <button type="button"><i class="fa fa-microphone" aria-hidden="true"></i></button>
+                                </div>*@
                         </div>
 
 
                         @*<div class="form-group">
-                <label for="InternalAuditActivity_Description">@L("Description")</label>
-                <textarea class="form-control" id="InternalAuditActivity_Description" value="@Model.InternalAuditActivity.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
-                <div class="button-voice"><button type="button"><i class="fa fa-microphone" aria-hidden="true"></i></button></div>
-            </div>*@
+                                <label for="InternalAuditActivity_Description">@L("Description")</label>
+                                <textarea class="form-control" id="InternalAuditActivity_Description" value="@Model.InternalAuditActivity.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
+                                <div class="button-voice"><button type="button"><i class="fa fa-microphone" aria-hidden="true"></i></button></div>
+                            </div>*@
 
 
 
@@ -182,8 +182,8 @@
                     </div>
 
                 </div>
-        </div>
             </div>
+        </div>
         <div class="kt-portlet__foot">
             <div class="row align-items-center">
                 <div class="col-lg-12">
@@ -196,25 +196,27 @@
             </div>
         </div>
     </form>
-    <div>
-        <div style="margin-top: 10px;">
-            <table id="InternalAuditActivitiesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
-                <thead>
-                    <tr>
-                        <th>@L("StartTime")</th>
-                        <th>@L("EndTime")</th>
-                        <th>@L("DayStart")</th>
-                        <th>@L("Description")</th>
-                        <th>@L("Actions")</th>
+    @if (!Model.IsEditMode)
+    {
+        <div>
+            <div style="margin-top: 10px;">
+                <table id="InternalAuditActivitiesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th>@L("StartTime")</th>
+                            <th>@L("EndTime")</th>
+                            <th>@L("DayStart")</th>
+                            <th>@L("Description")</th>
+                            <th>@L("Actions")</th>
 
-                    </tr>
-                </thead>
-            </table>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+
         </div>
-
+    }
     </div>
-
-</div>
 
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

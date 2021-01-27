@@ -44,7 +44,7 @@
                 <div class="card">
                     <div class="card-header" id="headingOne6">
                         <div class="card-title" data-toggle="collapse" data-target="#collapseOne6" aria-expanded="true">
-                            <i class="flaticon-pie-chart-1"></i>Product Inventory
+                            <i class="flaticon-pie-chart-1"></i>Internal Audit Schdule
                         </div>
                     </div>
                     <div id="collapseOne6" class="collapse show" data-parent="#accordionExample6" style="">
@@ -97,7 +97,7 @@
                 <div class="card">
                     <div class="card-header" id="headingTwo6">
                         <div class="card-title" data-toggle="collapse" data-target="#collapseTwo6" aria-expanded="true">
-                            <i class="flaticon2-notification"></i>Order Statistics
+                            <i class="flaticon2-notification"></i>Internal Audit Plan
                         </div>
                     </div>
                     <div id="collapseTwo6" class="collapse show" data-parent="#accordionExample6">
@@ -116,11 +116,11 @@
 
                                                 <label for="InternalAuditPlan_StartDate" class="col-2 col-form-label">@L("StartDate")</label>
                                                 <div class="col-4">
-                                                    <input class="form-control date-picker" id="InternalAuditPlan_StartDate" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate.ToString("MM/dd/yyyy")" />
+                                                    <input class="form-control date-picker" id="InternalAuditPlan_StartDate" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate.ToString("dd/MM/yyyy")" />
                                                 </div>
                                                 <label for="InternalAuditPlan_EndDate" class="col-2 col-form-label">@L("EndDate")</label>
                                                 <div class="col-4">
-                                                    <input class="form-control date-picker" id="InternalAuditPlan_EndDate" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate.ToString("MM/dd/yyyy")" . />
+                                                    <input class="form-control date-picker" id="InternalAuditPlan_EndDate" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate.ToString("dd/MM/yyyy")" . />
                                                 </div>
 
                                             </div>
@@ -177,10 +177,7 @@
                                     <div class="row align-items-center">
                                         <div class="col-lg-12">
                                             <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                                            @if (!Model.IsEditMode)
-                                            {
-                                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-                                            }
+                                            <button type="button" id="notificationBtn" class="btn btn-success float-right" @(Model.InternalAuditPlan.Id == null ? ("style=display:none") : ("style=display:block"))><i class="fa fa-bell"></i> @L("SendNotification")</button>
                                         </div>
                                     </div>
                                 </div>
@@ -192,7 +189,7 @@
                 <div id="activityHead" class="card" @(Model.InternalAuditPlan.Id == null ? ("style=display:none") : ("style=display:block"))>
                     <div class="card-header" id="headingThree6">
                         <div class="card-title" data-toggle="collapse" data-target="#collapseThree6" aria-expanded="true">
-                            <i class="flaticon2-chart"></i>eCommerce Reports
+                            <i class="flaticon2-chart"></i>Internal Audit Activities
                         </div>
                     </div>
                     <div id="collapseThree6" class="collapse show" data-parent="#accordionExample6">
@@ -219,7 +216,7 @@
                                                     <div class="col-lg-4">
                                                         <div class="input-group">
 
-                                                            <input type="text" class="form-control date-picker" required placeholder="Date" name="InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate" value="@itm.DayDate.ToString("MM/dd/yyyy")">
+                                                            <input type="text" class="form-control date-picker" required placeholder="Date" name="InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate" value="@itm.DayDate.ToString("dd/MM/yyyy")">
 
                                                             <div class="input-group-prepend">
                                                                 <span class="input-group-text">
@@ -230,12 +227,12 @@
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-4">
-                                                        <a href="javascript:;" data-repeater-Add="" class="btn font-weight-bold btn btn-outline-brand add" id="addplan" name="addplan">
+                                                        <a href="javascript:;" data-repeater-Add="" class="btn font-weight-bold btn btn-outline-brand add" id="addplan" name="addplan" @*data-id="@itm.Id"*@>
                                                             <i class="la la-plus"></i>Edit Day @i Audit Activity
                                                         </a>
                                                     </div>
                                                     <div class="col-lg-2">
-                                                        <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
+                                                        <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger" @*data-id="@itm.Id"*@>
                                                             <i class="la la-trash-o"></i>Delete
                                                         </a>
                                                     </div>

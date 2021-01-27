@@ -30,6 +30,13 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var checklistDetails = pages.CreateChildPermission(AppPermissions.Pages_ChecklistDetails, L("ChecklistDetails"));
+            checklistDetails.CreateChildPermission(AppPermissions.Pages_ChecklistDetails_Create, L("CreateNewChecklistDetail"));
+            checklistDetails.CreateChildPermission(AppPermissions.Pages_ChecklistDetails_Edit, L("EditChecklistDetail"));
+            checklistDetails.CreateChildPermission(AppPermissions.Pages_ChecklistDetails_Delete, L("DeleteChecklistDetail"));
+
+
+
             var tblITAssetRegisters = pages.CreateChildPermission(AppPermissions.Pages_TblITAssetRegisters, L("TblITAssetRegisters"));
             tblITAssetRegisters.CreateChildPermission(AppPermissions.Pages_TblITAssetRegisters_Create, L("CreateNewTblITAssetRegister"));
             tblITAssetRegisters.CreateChildPermission(AppPermissions.Pages_TblITAssetRegisters_Edit, L("EditTblITAssetRegister"));

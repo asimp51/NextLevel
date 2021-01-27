@@ -22,20 +22,14 @@ namespace GRC.InternalAudit
     public class ChecklistMastersAppService : GRCAppServiceBase, IChecklistMastersAppService
     {
 		 private readonly IRepository<ChecklistMaster> _checklistMasterRepository;
-		private readonly IRepository<ChecklistSubClause> _checklistSubClauseRepository;
-		private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
-		private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
-
-		private readonly IChecklistMastersExcelExporter _checklistMastersExcelExporter;
+		 private readonly IChecklistMastersExcelExporter _checklistMastersExcelExporter;
 		 
 
-		  public ChecklistMastersAppService(IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMasterRepository, IChecklistMastersExcelExporter checklistMastersExcelExporter ) 
+		  public ChecklistMastersAppService(IRepository<ChecklistMaster> checklistMasterRepository, IChecklistMastersExcelExporter checklistMastersExcelExporter ) 
 		  {
 			_checklistMasterRepository = checklistMasterRepository;
 			_checklistMastersExcelExporter = checklistMastersExcelExporter;
-			_checklistSubClauseRepository = checklistSubClauseRepository;
-			_checklistQuestionRepository = checklistQuestionRepository;
-			_checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
+			
 		  }
 
 		 public async Task<PagedResultDto<GetChecklistMasterForViewDto>> GetAll(GetAllChecklistMastersInput input)
@@ -45,7 +39,9 @@ namespace GRC.InternalAudit
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.MainClauseTitle.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.MainClauseTitleFilter),  e => e.MainClauseTitle == input.MainClauseTitleFilter)
 						.WhereIf(input.MinManagementSystemTypeIdFilter != null, e => e.ManagementSystemTypeId >= input.MinManagementSystemTypeIdFilter)
-						.WhereIf(input.MaxManagementSystemTypeIdFilter != null, e => e.ManagementSystemTypeId <= input.MaxManagementSystemTypeIdFilter);
+						.WhereIf(input.MaxManagementSystemTypeIdFilter != null, e => e.ManagementSystemTypeId <= input.MaxManagementSystemTypeIdFilter)
+						.WhereIf(input.MinChecklistDetailIdFilter != null, e => e.ChecklistDetailId >= input.MinChecklistDetailIdFilter)
+						.WhereIf(input.MaxChecklistDetailIdFilter != null, e => e.ChecklistDetailId <= input.MaxChecklistDetailIdFilter);
 
 			var pagedAndFilteredChecklistMasters = filteredChecklistMasters
                 .OrderBy(input.Sorting ?? "id asc")
@@ -57,6 +53,7 @@ namespace GRC.InternalAudit
 							{
                                 MainClauseTitle = o.MainClauseTitle,
                                 ManagementSystemTypeId = o.ManagementSystemTypeId,
+                                ChecklistDetailId = o.ChecklistDetailId,
                                 Id = o.Id
 							}
 						};
@@ -90,111 +87,15 @@ namespace GRC.InternalAudit
 
 		 public async Task CreateOrEdit(CreateOrEditChecklistMasterDto input)
          {
-			int clmId=0;
-			int cIsd=0;
-			int cIq=0;
-		
-			if (input.Id == null)
-			{
-				for (int i=0; i < input.ChecklistMasterList.Count;i++)
-				{
-					var checklistMaster = ObjectMapper.Map<ChecklistMaster>(input.ChecklistMasterList[i]);
-					
-
-					if (AbpSession.TenantId != null)
-			 		{
-						checklistMaster.TenantId = (int?)AbpSession.TenantId;
-					}
-
-
-					clmId = await _checklistMasterRepository.InsertOrUpdateAndGetIdAsync(checklistMaster);
-					for(int j= 0 ; j < input.ChecklistMasterList[i].ChecklistSubClause.Count; j++)
-					{
-
-					
-							var ChecklistSubClause = ObjectMapper.Map<ChecklistSubClause>(input.ChecklistMasterList[i].ChecklistSubClause[j]);
-							ChecklistSubClause.ChecklistMasterId = clmId;
-
-							cIsd = await _checklistSubClauseRepository.InsertOrUpdateAndGetIdAsync(ChecklistSubClause);
-
-						for (int k = 0; k < input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count; k++)
-						{
-							
-								var ChecklistQuestion = ObjectMapper.Map<ChecklistQuestion>(input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k]);
-								ChecklistQuestion.ChecklistSubClauseId = cIsd;
-
-								cIq = await _checklistQuestionRepository.InsertOrUpdateAndGetIdAsync(ChecklistQuestion);
-							if (input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess != null)
-							{
-								for (int l = 0; l < input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.Count; l++)
-								{
-
-									var SelectedChecklistQuestionOrganizationProcess = ObjectMapper.Map<ChecklistQuestionOrganizationProcess>(input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess[l]);
-									SelectedChecklistQuestionOrganizationProcess.ChecklistQuestionId = cIq;
-
-									await _checklistQuestionOrganizationProcessRepository.InsertOrUpdateAndGetIdAsync(SelectedChecklistQuestionOrganizationProcess);
-
-								}
-							}
-						}
-					}
-				}
-				//foreach (var item in input.MemberedAuditTeam)
-				//{
-				//	var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
-				//	InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
-				//	InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
-
-				//	await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
-				//}
+            if(input.Id == null){
+				await Create(input);
 			}
-			//else
-			//{
+			else{
+				await Update(input);
+			}
+         }
 
-			//	var InternalAuditPlanAuditors = (from a in _internalAuditPlanAuditorRepository.GetAll()
-			//									 join i in _internalAuditPlanRepository.GetAll() on a.InternalAuditPlanId equals i.Id
-			//									 where a.InternalAuditPlanId == input.Id
-			//									 select a).ToList();
-			//	foreach (var item in InternalAuditPlanAuditors)
-			//	{
-			//		_internalAuditPlanAuditorRepository.Delete(item);
-
-			//	}
-			//	var InternalAuditPlanAuditTeams = (from a in _internalAuditPlanAuditTeamRepository.GetAll()
-			//									   join i in _internalAuditPlanRepository.GetAll() on a.InternalAuditPlanId equals i.Id
-			//									   where a.InternalAuditPlanId == input.Id
-			//									   select a).ToList();
-			//	foreach (var item in InternalAuditPlanAuditTeams)
-			//	{
-			//		_internalAuditPlanAuditTeamRepository.Delete(item);
-			//	}
-			//	foreach (var item in input.MemberedAuditor)
-			//	{
-			//		var InternalAuditPlanAuditor = new InternalAuditPlanAuditor();
-			//		InternalAuditPlanAuditor.InternalAuditPlanId = id;
-			//		InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
-
-			//		await _internalAuditPlanAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
-			//	}
-			//	foreach (var item in input.MemberedAuditTeam)
-			//	{
-			//		var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
-			//		InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
-			//		InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
-
-			//		await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
-			//	}
-			//}
-
-			//         if(input.Id == null){
-			//	await Create(input);
-			//}
-			//else{
-			//	await Update(input);
-			//}
-		}
-
-		[AbpAuthorize(AppPermissions.Pages_ChecklistMasters_Create)]
+		 [AbpAuthorize(AppPermissions.Pages_ChecklistMasters_Create)]
 		 protected virtual async Task Create(CreateOrEditChecklistMasterDto input)
          {
             var checklistMaster = ObjectMapper.Map<ChecklistMaster>(input);
@@ -229,7 +130,9 @@ namespace GRC.InternalAudit
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.MainClauseTitle.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.MainClauseTitleFilter),  e => e.MainClauseTitle == input.MainClauseTitleFilter)
 						.WhereIf(input.MinManagementSystemTypeIdFilter != null, e => e.ManagementSystemTypeId >= input.MinManagementSystemTypeIdFilter)
-						.WhereIf(input.MaxManagementSystemTypeIdFilter != null, e => e.ManagementSystemTypeId <= input.MaxManagementSystemTypeIdFilter);
+						.WhereIf(input.MaxManagementSystemTypeIdFilter != null, e => e.ManagementSystemTypeId <= input.MaxManagementSystemTypeIdFilter)
+						.WhereIf(input.MinChecklistDetailIdFilter != null, e => e.ChecklistDetailId >= input.MinChecklistDetailIdFilter)
+						.WhereIf(input.MaxChecklistDetailIdFilter != null, e => e.ChecklistDetailId <= input.MaxChecklistDetailIdFilter);
 
 			var query = (from o in filteredChecklistMasters
                          select new GetChecklistMasterForViewDto() { 
@@ -237,6 +140,7 @@ namespace GRC.InternalAudit
 							{
                                 MainClauseTitle = o.MainClauseTitle,
                                 ManagementSystemTypeId = o.ManagementSystemTypeId,
+                                ChecklistDetailId = o.ChecklistDetailId,
                                 Id = o.Id
 							}
 						 });

@@ -36,13 +36,15 @@ namespace GRC.InternalAudit.Exporting
                     AddHeader(
                         sheet,
                         L("MainClauseTitle"),
-                        L("ManagementSystemTypeId")
+                        L("ManagementSystemTypeId"),
+                        L("ChecklistDetailId")
                         );
 
                     AddObjects(
                         sheet, 2, checklistMasters,
                         _ => _.ChecklistMaster.MainClauseTitle,
-                        _ => _.ChecklistMaster.ManagementSystemTypeId
+                        _ => _.ChecklistMaster.ManagementSystemTypeId,
+                        _ => _.ChecklistMaster.ChecklistDetailId
                         );
 
 					

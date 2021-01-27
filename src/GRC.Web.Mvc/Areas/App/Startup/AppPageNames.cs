@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string ChecklistDetails = "InternalAudit.ChecklistDetails";
             public const string TblITAssetRegisters = "Asset.TblITAssetRegisters";
             public const string QMSBreakdownCategories = "Operations.TblQMSBreakdownCategories";
             public const string QMSIncomingMaterialCategories = "Operations.TblQMSIncomingMaterialCategories";

@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_ChecklistDetails = "Pages.ChecklistDetails";
+        public const string Pages_ChecklistDetails_Create = "Pages.ChecklistDetails.Create";
+        public const string Pages_ChecklistDetails_Edit = "Pages.ChecklistDetails.Edit";
+        public const string Pages_ChecklistDetails_Delete = "Pages.ChecklistDetails.Delete";
+
         public const string Pages_TblITAssetRegisters = "Pages.TblITAssetRegisters";
         public const string Pages_TblITAssetRegisters_Create = "Pages.TblITAssetRegisters.Create";
         public const string Pages_TblITAssetRegisters_Edit = "Pages.TblITAssetRegisters.Edit";

@@ -16,6 +16,8 @@ namespace GRC.InternalAudit
 		
 		public virtual int ManagementSystemTypeId { get; set; }
 		
+		public virtual int ChecklistDetailId { get; set; }
+		
 
     }
 }

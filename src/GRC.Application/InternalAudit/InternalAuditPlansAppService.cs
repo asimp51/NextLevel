@@ -14,6 +14,7 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GRC.InternalAudit
 {
@@ -85,8 +86,8 @@ namespace GRC.InternalAudit
 			
             return output;
          }
-
-		 public async Task<object> CreateOrEdit(CreateOrEditInternalAuditPlanDto input)
+		[IgnoreAntiforgeryToken]
+		public async Task<object> CreateOrEdit(CreateOrEditInternalAuditPlanDto input)
          {
 			//         if(input.Id == null){
 			//	await Create(input);

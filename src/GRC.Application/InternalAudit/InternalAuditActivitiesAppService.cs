@@ -50,6 +50,7 @@ namespace GRC.InternalAudit
                 .PageBy(input);
 
 			var internalAuditActivities = from o in pagedAndFilteredInternalAuditActivities
+										  where o.InternalAuditPlanId==input.InternalAuditPlanIdFilter
                          select new GetInternalAuditActivityForViewDto() {
 							InternalAuditActivity = new InternalAuditActivityDto
 							{

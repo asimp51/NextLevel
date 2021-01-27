@@ -23,7 +23,6 @@ namespace GRC.InternalAudit.Dtos
 	{
 		public List<InternalAuditActivityDto> InternalAuditActivityDto { get; set; }
 
-
 		public DateTime DayDate { get; set; }
 
 

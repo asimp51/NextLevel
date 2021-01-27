@@ -141,24 +141,28 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 getInternalAuditPlanForEditOutput = await _internalAuditPlansAppService.GetInternalAuditPlanForEdit(new EntityDto { Id = (int)id });
                 getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)getInternalAuditPlanForEditOutput.InternalAuditPlan.InternalAuditScheduleId });
-              var getInternalAuditActivityForEditOutput1 = (from p in _internalAuditPlanRepository.GetAll()
-                                                         join a in _internalAuditActivityRepository.GetAll() on p.Id equals a.InternalAuditPlanId
-                                                         where a.InternalAuditPlanId == id
-                                                         select a).ToList().GroupBy(c=>c.DayDate);
-                foreach(var itm in getInternalAuditActivityForEditOutput1)
+                var getInternalAuditActivityForEditOutput1 = (from p in _internalAuditPlanRepository.GetAll()
+                                                              join a in _internalAuditActivityRepository.GetAll() on p.Id equals a.InternalAuditPlanId
+                                                              where a.InternalAuditPlanId == id
+                                                              select a).ToList().GroupBy(pet => pet.DayDate);
+                //IEnumerable<IGrouping<DateTime, int>> query = (from p in _internalAuditPlanRepository.GetAll()
+                //                                       join a in _internalAuditActivityRepository.GetAll() on p.Id equals a.InternalAuditPlanId
+                //                                         where a.InternalAuditPlanId == id
+                //                                         select a).ToList().GroupBy(pet => pet.DayDate, pet => pet.Id);
+                foreach (var itm in getInternalAuditActivityForEditOutput1)
                 {
                     InternalAuditActivityDtoNew activity = new InternalAuditActivityDtoNew();
                     activity.InternalAuditActivityDto = new List<InternalAuditActivityDto>();
                     activity.DayDate = itm.Key;
-                    foreach (var itm1 in itm)
-                    {
-                        InternalAuditActivityDto activity1 = new InternalAuditActivityDto();
-                        activity1.Id = itm1.Id;
-                        activity1.StartTime = itm1.StartTime;
-                        activity1.EndTime = itm1.EndTime;
-                        activity1.Description = itm1.Description;
-                        activity.InternalAuditActivityDto.Add(activity1);
-                    }
+                    //foreach (var itm1 in itm)
+                    //{
+                    //    InternalAuditActivityDto activity1 = new InternalAuditActivityDto();
+                    //    activity1.Id = itm1.Id;
+                    //    activity1.StartTime = itm1.StartTime;
+                    //    activity1.EndTime = itm1.EndTime;
+                    //    activity1.Description = itm1.Description;
+                    //    activity.InternalAuditActivityDto.Add(activity1);
+                    //}
                     getInternalAuditActivityForEditOutput.Add(activity);
                  }
                 OrganizationUnits = _organizationUnitRepository.GetAllList();
@@ -222,8 +226,8 @@ namespace GRC.Web.Areas.App.Controllers
                     InternalAuditPlan = new CreateOrEditInternalAuditPlanDto()
                 };
                 //	getInternalAuditPlanForEditOutput.InternalAuditPlan.EndTime = DateTime.Now;
-                //	getInternalAuditPlanForEditOutput.InternalAuditPlan.StartDate = DateTime.Now;
-                //	getInternalAuditPlanForEditOutput.InternalAuditPlan.StartTime = DateTime.Now;
+                	getInternalAuditPlanForEditOutput.InternalAuditPlan.StartDate = DateTime.Now;
+                	getInternalAuditPlanForEditOutput.InternalAuditPlan.EndDate = DateTime.Now;
             }
             //var viewModel = new CreateOrEditInternalAuditScheduleViewModel()
             //{
@@ -317,6 +321,19 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(viewModel);
         }
+        //public static IEnumerable<TSource> DistinctBy<TSource, TKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector)
+        //{
+        //    HashSet<TKey> seenKeys = new HashSet<TKey>();
+        //    foreach (TSource element in source)
+        //    {
+        //        if (seenKeys.Add(keySelector(element)))
+        //        {
+        //            yield return element;
+        //        }
+        //    }
+        //}
+
 
     }
+  
 }
