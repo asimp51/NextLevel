@@ -2,6 +2,8 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
+using GRC.InternalAudit.Dtos;
 
 namespace GRC.QMS.App.InternalAudit.Dtos
 {
@@ -14,8 +16,9 @@ namespace GRC.QMS.App.InternalAudit.Dtos
 		
 		[Required]
 		public string Description { get; set; }
-		
-		
 
-    }
+		public List<ChecklistMasterDto> ChecklistMasterList { get; set; }
+
+
+	}
 }
