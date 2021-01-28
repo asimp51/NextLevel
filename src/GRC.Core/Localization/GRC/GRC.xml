@@ -1,6 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="ChecklistDetailId">Checklist detail id</text>
+  <texts>    <text name="InternalAuditPlanChecklist">Internal audit plan checklist</text>
+    <text name="GRC.InternalAudit.InternalAuditPlanChecklist">InternalAuditPlanChecklist</text>
+    <text name="ChecklistId">Checklist id</text>
+    <text name="InternalAuditPlanChecklistsHeaderInfo">Internal audit plan checklists header info</text>
+    <text name="CreateNewInternalAuditPlanChecklist">Create new internal audit plan checklist</text>
+    <text name="EditInternalAuditPlanChecklist">Edit internal audit plan checklist</text>
+    <text name="DeleteInternalAuditPlanChecklist">Delete internal audit plan checklist</text>
+    <text name="InternalAuditPlanChecklists">Internal audit plan checklists</text>
+    <text name="ChecklistDetailId">Checklist detail id</text>
     <text name="ChecklistDetail">Checklist detail</text>
     <text name="GRC.InternalAudit.ChecklistDetail">ChecklistDetail</text>
     <text name="ChecklistName">Checklist name</text>

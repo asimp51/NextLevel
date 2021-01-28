@@ -1,0 +1,40 @@
+﻿
+@using Abp.Json
+@using GRC.MultiTenancy
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("SelectChecklist")))
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/ChecklistDetails/_GetAuditPlanChecklistModel.js" asp-append-version="true"></script>
+
+}
+@{ 
+    @if(ViewBag.AuditPlanId != null)
+    {
+        <input type="hidden" id="auditPlanId" value="@ViewBag.AuditPlanId" />
+    }
+  }
+<div class="modal-body">
+   
+        <div>
+            <div style="margin-top: 10px;">
+                <table id="ChecklistDetailsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>@L("ChecklistName")</th>
+                           
+
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+
+        </div>
+    
+</div>
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

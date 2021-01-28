@@ -17,10 +17,23 @@
 
 
 
-        var _viewInternalAuditPlanModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/InternalAuditPlans/ViewinternalAuditPlanModal',
-            modalClass: 'ViewInternalAuditPlanModal'
+
+        var _createModal = new app.ModalManager({
+            viewUrl: abp.appPath + "App/ChecklistDetails/GetAuditPlanChecklistModel",
+            scriptUrl: abp.appPath + "view-resources/Areas/App/Views/ChecklistDetails/_GetAuditPlanChecklistModel.js",
+            modalClass: "SelectAuditPlanChecklist"
         });
+
+        $('.checklist').click(function () {
+            debugger;
+            var id = $(this)[0].id;
+            _createModal.open({ auditPlanid: id });
+
+
+        });
+
+
+
 
         $('#parentHorizontalTab').easyResponsiveTabs({
             type: 'default', //Types: default, vertical, accordion
@@ -50,16 +63,16 @@
             active_content_border_color: '#5AB1D0' // border color for active tabs contect in this group so that it matches the tab head border
         });
 
-        //var uppy = Uppy.Core()
-        //    .use(Uppy.Dashboard, {
-        //        inline: true,
-        //        target: '#drag-drop-area'
-        //    })
-        //    .use(Uppy.Tus, { endpoint: 'https://master.tus.io/files/' })
+        var uppy = Uppy.Core()
+            .use(Uppy.Dashboard, {
+                inline: true,
+                target: '#drag-drop-area'
+            })
+            .use(Uppy.Tus, { endpoint: 'https://master.tus.io/files/' })
 
-        //uppy.on('complete', (result) => {
-        //    console.log('Upload complete! We’ve uploaded these files:', result.successful)
-        //})
+        uppy.on('complete', (result) => {
+            console.log('Upload complete! We’ve uploaded these files:', result.successful)
+        })
         Kineto.create('.carousel', {
 
             // navigation arrows

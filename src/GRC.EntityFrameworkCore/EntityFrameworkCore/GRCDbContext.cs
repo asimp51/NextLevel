@@ -46,6 +46,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<InternalAuditPlanChecklist> InternalAuditPlanChecklists { get; set; }
+
         public virtual DbSet<ChecklistDetail> ChecklistDetails { get; set; }
 
         public virtual DbSet<TblITAssetRegister> TblITAssetRegisters { get; set; }
@@ -518,7 +520,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<ChecklistDetail>(c =>
+           
+            modelBuilder.Entity<InternalAuditPlanChecklist>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ChecklistDetail>(c =>
             {
                 c.HasIndex(e => new { e.TenantId });
             });

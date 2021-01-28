@@ -137,7 +137,18 @@ namespace GRC.Web.Areas.App.Controllers
 
 				return View(viewModel);
 			}
-			
+
+        [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditActivities_Create, AppPermissions.Pages_InternalAuditActivities_Edit)]
+        [IgnoreAntiforgeryToken]
+        public async Task<PartialViewResult> GetAuditPlanChecklistModel(int? auditPlanid)
+        {
+
+            ViewBag.AuditPlanId = auditPlanid;
+            return PartialView("_GetAuditPlanChecklistModel");
+        }
+
+
+
 
         public async Task<ActionResult> ViewChecklistDetail(int id)
         {

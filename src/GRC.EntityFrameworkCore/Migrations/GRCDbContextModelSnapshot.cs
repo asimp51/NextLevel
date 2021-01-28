@@ -6108,6 +6108,34 @@ namespace GRC.Migrations
                     b.ToTable("ChecklistDetails");
                 });
 
+            modelBuilder.Entity("GRC.QMS.App.InternalAudit.InternalAuditPlanChecklist", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("ChecklistId")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("InternalAuditPlanId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("InternalAuditPlanChecklists");
+                });
+
             modelBuilder.Entity("GRC.QMS.Master.Audit.TblQMSAuditCriteria", b =>
                 {
                     b.Property<int>("Id")

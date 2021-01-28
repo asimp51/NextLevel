@@ -30,6 +30,13 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var internalAuditPlanChecklists = pages.CreateChildPermission(AppPermissions.Pages_InternalAuditPlanChecklists, L("InternalAuditPlanChecklists"));
+            internalAuditPlanChecklists.CreateChildPermission(AppPermissions.Pages_InternalAuditPlanChecklists_Create, L("CreateNewInternalAuditPlanChecklist"));
+            internalAuditPlanChecklists.CreateChildPermission(AppPermissions.Pages_InternalAuditPlanChecklists_Edit, L("EditInternalAuditPlanChecklist"));
+            internalAuditPlanChecklists.CreateChildPermission(AppPermissions.Pages_InternalAuditPlanChecklists_Delete, L("DeleteInternalAuditPlanChecklist"));
+
+
+
             var checklistDetails = pages.CreateChildPermission(AppPermissions.Pages_ChecklistDetails, L("ChecklistDetails"));
             checklistDetails.CreateChildPermission(AppPermissions.Pages_ChecklistDetails_Create, L("CreateNewChecklistDetail"));
             checklistDetails.CreateChildPermission(AppPermissions.Pages_ChecklistDetails_Edit, L("EditChecklistDetail"));

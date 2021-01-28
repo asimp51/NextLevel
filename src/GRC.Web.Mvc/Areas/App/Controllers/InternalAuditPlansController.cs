@@ -20,6 +20,9 @@ using System.Collections.Generic;
 using GRC.LookUps.Dtos;
 using GRC.Web.Areas.App.Models.InternalAuditSchedules;
 using Abp.Authorization.Users;
+using GRC.QMS.App.InternalAudit;
+using GRC.QMS.App.InternalAudit.Dtos;
+using GRC.Web.Areas.App.Models.ChecklistDetails;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -45,13 +48,14 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
         private readonly IRepository<InternalAuditActivity> _internalAuditActivityRepository;
 
+        private readonly IRepository<ChecklistDetail> _checklistDetailRepository;
 
         private readonly IRepository<ChecklistMaster> _checklistMastersRepository;
         private readonly IRepository<ManagementSystemType> _managementSystemTypeRepository;
         private readonly IRepository<ChecklistSubClause> _checklistSubClauseRepository;
         private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
 
-        public InternalAuditPlansController(IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ManagementSystemType> managementSystemTypeRepository,IRepository<ChecklistMaster> checklistMastersRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository)
+        public InternalAuditPlansController(IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ManagementSystemType> managementSystemTypeRepository,IRepository<ChecklistMaster> checklistMastersRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository)
         {
             _internalAuditActivityRepository = internalAuditActivityRepository;
             _internalAuditPlansAppService = internalAuditPlansAppService;
@@ -71,7 +75,7 @@ namespace GRC.Web.Areas.App.Controllers
             _managementSystemTypeRepository = managementSystemTypeRepository;
             _checklistSubClauseRepository = checklistSubClauseRepository;
             _checklistQuestionRepository = checklistQuestionRepository;
-
+            _checklistDetailRepository = checklistDetailRepository;
         }
 
         public async Task<IActionResult> Index()
@@ -272,18 +276,23 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        public async Task<ActionResult> InternalAuditPlanChecklist(int id)
+        public async Task<ActionResult> InternalAuditPlanChecklist(int? auditPlanId,int? checklistId)
         {
+            
             List<ChecklistMasterDto> ChecklistMaster = null;
             List<ChecklistQuestionDto> ChecklistQuestion = null;
-            CreateOrEditChecklistMasterDto getChecklistMasterForEditOutput;
             ManagementSystemTypeDto ManagementSystemType = new ManagementSystemTypeDto();
+            CreateOrEditChecklistDetailDto ChecklistDetail = null;
+
             List<ChecklistSubClauseDto> ChecklistSubClause = null;
             //var getInternalAuditPlanForViewDto = await _internalAuditPlansAppService.GetInternalAuditPlanForView(id);
-            ManagementSystemType = ObjectMapper.Map<ManagementSystemTypeDto>(_managementSystemTypeRepository.Get(id));
+
+            ChecklistDetail = ObjectMapper.Map<CreateOrEditChecklistDetailDto>(_checklistDetailRepository.Get(checklistId.Value));
             ChecklistMaster = ObjectMapper.Map<List<ChecklistMasterDto>>((from o in _checklistMastersRepository.GetAllList()
-                                                                          where o.ManagementSystemTypeId == id
+                                                                          where o.ChecklistDetailId == checklistId
                                                                           select o).ToList());
+             ChecklistDetail.ChecklistMasterList = new List<ChecklistMasterDto>();
+             ChecklistDetail.ChecklistMasterList.AddRange(ChecklistMaster);
             for (int i = 0; i < ChecklistMaster.Count; i++)
             {
                 ChecklistSubClause = ObjectMapper.Map<List<ChecklistSubClauseDto>>((from o in _checklistSubClauseRepository.GetAllList()
@@ -306,18 +315,14 @@ namespace GRC.Web.Areas.App.Controllers
                 }
               
             }
-            getChecklistMasterForEditOutput = new CreateOrEditChecklistMasterDto
-            {
-                ChecklistMasterList = ChecklistMaster,
-                ManagementSystemType=ManagementSystemType
-            };
-            var viewModel = new CreateOrEditChecklistMasterDto()
-            {
-                ChecklistMasterList = ChecklistMaster,
-                ManagementSystemType = ManagementSystemType,
-
-            };
            
+            var viewModel = new CreateOrEditChecklistDetailViewModel()
+            {
+                ChecklistDetail = ChecklistDetail,
+            };
+
+
+
 
             return View(viewModel);
         }

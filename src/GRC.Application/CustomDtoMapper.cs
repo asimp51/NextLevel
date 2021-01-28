@@ -94,6 +94,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditInternalAuditPlanChecklistDto, InternalAuditPlanChecklist>().ReverseMap();
+            configuration.CreateMap<InternalAuditPlanChecklistDto, InternalAuditPlanChecklist>().ReverseMap();
             configuration.CreateMap<CreateOrEditChecklistDetailDto, ChecklistDetail>().ReverseMap();
             configuration.CreateMap<ChecklistDetailDto, ChecklistDetail>().ReverseMap();
             configuration.CreateMap<CreateOrEditTblITAssetRegisterDto, TblITAssetRegister>().ReverseMap();

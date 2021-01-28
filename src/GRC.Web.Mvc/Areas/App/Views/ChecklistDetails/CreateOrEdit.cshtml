@@ -46,38 +46,40 @@
                             }
 
 
-                            <div class="form-group row">
+                        <div class="form-group row">
 
-                                <label class="col-4 col-form-label" for="ManagementSystemTypeId">@L("ChecklistTitle")</label>
-                                <div class="col-4">
-                                    <input class="form-control" id="ChecklistDetail_ChecklistName" value="@Model.ChecklistDetail.ChecklistName" type="text" name="checklistName" />
+                            <label class="col-4 col-form-label" for="ChecklistDetail_ChecklistName">@L("ChecklistTitle")</label>
+                            <div class="col-4">
+                                <input class="form-control" id="ChecklistDetail_ChecklistName" value="@Model.ChecklistDetail.ChecklistName" type="text" name="checklistName" />
 
-                                    @*<select id="ChecklistMaster_ManagementSystemTypeId" name="ManagementSystemTypeId" class="form-control" data-live-search="true">
-            @foreach (var flag in Model.ManagementSystemType)
-            {
-
-                if (Model.SelectedManagementSystemType != null && Model.SelectedManagementSystemType == flag.Id)
+                                @*<select id="ChecklistMaster_ManagementSystemTypeId" name="ManagementSystemTypeId" class="form-control" data-live-search="true">
+                @foreach (var flag in Model.ManagementSystemType)
                 {
-                    <option value="@flag.Id" selected="selected">@flag.ManagementSystemName</option>
-                }
-                else
-                {
-                    <option value="@flag.Id">@flag.ManagementSystemName</option>
+
+                    if (Model.SelectedManagementSystemType != null && Model.SelectedManagementSystemType == flag.Id)
+                    {
+                        <option value="@flag.Id" selected="selected">@flag.ManagementSystemName</option>
+                    }
+                    else
+                    {
+                        <option value="@flag.Id">@flag.ManagementSystemName</option>
+
+                    }
 
                 }
+            </select>*@
+                            </div>
 
-            }
-        </select>*@
-                                </div>
-
-
-
+                            <label class="col-4 col-form-label" for="ChecklistDetail_Description">@L("Description")</label>
+                            <div class="col-4">
+                                <textarea class="form-control" id="ChecklistDetail_Description" value="" type="text" name="description">@Model.ChecklistDetail.Description</textarea>
+                            </div>
                             </div>
 
                             @*<div class="form-group">
-                                    <label for="ChecklistMaster_MainClauseTitle">@L("MainClauseTitle")</label>
-                                    <input class="form-control" id="ChecklistMaster_MainClauseTitle" value="@Model.ChecklistMaster.MainClauseTitle" type="text" name="mainClauseTitle" />
-                                </div>*@
+            <label for="ChecklistMaster_MainClauseTitle">@L("MainClauseTitle")</label>
+            <input class="form-control" id="ChecklistMaster_MainClauseTitle" value="@Model.ChecklistMaster.MainClauseTitle" type="text" name="mainClauseTitle" />
+        </div>*@
 
 
 
