@@ -16,6 +16,10 @@ using Abp.Domain.Repositories;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
+using GRC.MultiTenancy;
+using GRC.Web.Areas.App.Models.Tenants;
+using GRC.MultiTenancy.Dto;
+
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -24,6 +28,8 @@ namespace GRC.Web.Areas.App.Controllers
     {
         private readonly IObjectivesAppService _objectivesAppService;
         private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+        private readonly IRepository<Tenant> _tenantRepository;
+
         private readonly IRepository<User, long> _userRepository;
         private readonly IRepository<LTMonitoringFrequency> _ltMonitoringFrequencyRepository;
         private readonly IRepository<LTProcess> _ltProcessRepository;
@@ -33,7 +39,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<FollowUp> _followUpRepository;
 
 
-        public ObjectivesController(IRepository<FollowUp> followUpRepository,IRepository<ActionPlanResposibility> actionPlanResposibilityRepository,IRepository<ActionPlan> actionPlanRepository,IRepository<ObjectiveLevel> objectiveLevelRepository,IRepository<LTProcess> ltProcessRepository,IRepository<LTMonitoringFrequency> ltMonitoringFrequencyRepository,IRepository<User, long> userRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IObjectivesAppService objectivesAppService)
+        public ObjectivesController(IRepository<Tenant> tenantRepository,IRepository<FollowUp> followUpRepository,IRepository<ActionPlanResposibility> actionPlanResposibilityRepository,IRepository<ActionPlan> actionPlanRepository,IRepository<ObjectiveLevel> objectiveLevelRepository,IRepository<LTProcess> ltProcessRepository,IRepository<LTMonitoringFrequency> ltMonitoringFrequencyRepository,IRepository<User, long> userRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IObjectivesAppService objectivesAppService)
         {
             _objectivesAppService = objectivesAppService;
             _organizationUnitRepository = organizationUnitRepository;
@@ -44,6 +50,7 @@ namespace GRC.Web.Areas.App.Controllers
             _actionPlanRepository = actionPlanRepository;
             _actionPlanResposibilityRepository = actionPlanResposibilityRepository;
             _followUpRepository = followUpRepository;
+            _tenantRepository = tenantRepository;
         }
 
         public ActionResult Index()
@@ -120,6 +127,17 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
+        public async Task<ActionResult> Policy()
+        {
+            int? tenantId=null;
+            if (AbpSession.TenantId != null)
+            {
+                tenantId = (int?)AbpSession.TenantId;
+            }
+            var tenantEditDto = ObjectMapper.Map<TenantEditDto>(await _tenantRepository.GetAsync(tenantId.Value));
+                                      
 
+            return View(tenantEditDto);
+        }
     }
 }

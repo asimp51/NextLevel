@@ -11,7 +11,7 @@ namespace GRC.Web.Areas.App.Models.MeetingAgendas
 
 	   		public string LTMeetingTypeMeetingTypeName { get; set;}
 
-        public List<CreateOrEditMeetingAgendaDto> MeetingAgendaList { get; set; }
+        public List<MeetingAgendaDto> MeetingAgendaList { get; set; }
 
         public List<MeetingAgendaLTMeetingTypeLookupTableDto> MeetingAgendaLTMeetingTypeList { get; set;}
 

@@ -21,25 +21,42 @@
             //})
              $("input[name='assignTask']").on('change', function (event, state) {
                  if (event.target.checked) {
-                    $("#kt_repeater_2").show();
+                     $("#agendatask").show();
                 } else {
-                    $("#kt_repeater_2").hide();
+                     $("#agendatask").hide();
                 }
             })
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
-                format: 'L'
+                format: 'DD/MM/YYYY'
             });
             $(".selectpicker").selectpicker();
-            ClassicEditor
-                .create(document.querySelector('#AgendaMinute_Notes'))
-                .then(editor => {
-                    console.log(editor);
-                })
-                .catch(error => {
-                    console.error(error);
-                });
+            CKEDITOR.replace('notes', {
+                         /**
+                Configure CKWebSpeech default settings, if this line is not added 
+                by default starts with English-United States (en-us)
+                **/
+                //ckwebspeech = {
+                //    'culture': 'en-us',
+                //    'commandvoice': 'okay', // trigger command listener
+                //    'commands': [            // action list
+                //        // {'[action]': '['text to trigger action']'}
+                //        { 'newline': 'new line' },
+                //        { 'newparagraph': 'new paragraph' },
+                //        { 'undo': 'undo' },
+                //        { 'redo': 'redo' }
+                //    ]
+                //}
+            });
+            //ClassicEditor
+            //    .create(document.querySelector('#AgendaMinute_Notes'))
+            //    .then(editor => {
+            //        console.log(editor);
+            //    })
+            //    .catch(error => {
+            //        console.error(error);
+            //    });
             //ClassicEditor
             //    .create(document.querySelector('#AgendaMinute_Notes'))
             //    .then(editor => {
@@ -50,11 +67,18 @@
             //    .catch(error => {
             //        console.error(error);
             //    });
-            $('#kt_repeater_2').repeater({
+            $('#agendatask').repeater({
                 initEmpty: false,
 
-                     show: function () {
+                show: function () {
+                    $(this).find('.date-picker').datetimepicker({
+                        locale: abp.localization.currentLanguage.name,
+                        format: 'L'
+                    });
+                  //  $(this).find(".selectpicker").selectpicker('destroy');
+                    $('.selectpicker').selectpicker('refresh');
                     $(this).slideDown();
+
                 },
 
                 hide: function (deleteElement) {
@@ -113,13 +137,14 @@
             }
             debugger;
             agendaActivity = [];
+            $("#Notes").val(CKEDITOR.instances.Notes.getData())
             var agendaMinute = _$agendaMinuteInformationForm.serializeFormToObject();
             for (i in agendaMinute.Repeated) {
                 var json = {};
-                json["Id"] = checklistMaster.Repeated[i].Id || '';
-                json["TaskDetail"] = checklistMaster.Repeated[i].TaskDetail || '';
-                json["TargetDate"] = checklistMaster.Repeated[i].TargetDate || '';
-                json["AssignedTo"] = checklistMaster.Repeated[i].AssignedTo || '';
+                json["Id"] = agendaMinute.Repeated[i].Id || '';
+                json["TaskDetail"] = agendaMinute.Repeated[i].taskDetail || '';
+                json["TargetDate"] = agendaMinute.Repeated[i].targetDate || '';
+                json["AssignedTo"] = agendaMinute.Repeated[i].assignedTo || '';
 
                 agendaActivity.push(json);
             }

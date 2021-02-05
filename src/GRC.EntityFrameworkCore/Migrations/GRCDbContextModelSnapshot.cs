@@ -5717,6 +5717,44 @@ namespace GRC.Migrations
                     b.ToTable("Objectives");
                 });
 
+            modelBuilder.Entity("GRC.ObjectiveManagement.ObjectiveResponsibility", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("ObjectiveId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ObjectiveId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ObjectiveResponsibilities");
+                });
+
             modelBuilder.Entity("GRC.OrganizationContext.ContextImpact", b =>
                 {
                     b.Property<int>("Id")
@@ -7037,6 +7075,21 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "LastModifierUser")
                         .WithMany()
                         .HasForeignKey("LastModifierUserId");
+                });
+
+            modelBuilder.Entity("GRC.ObjectiveManagement.ObjectiveResponsibility", b =>
+                {
+                    b.HasOne("GRC.ObjectiveManagement.Objective", "ObjectiveFk")
+                        .WithMany()
+                        .HasForeignKey("ObjectiveId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("GRC.OrganizationContext.ContextIssue", b =>

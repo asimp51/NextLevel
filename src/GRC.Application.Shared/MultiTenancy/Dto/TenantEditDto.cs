@@ -8,6 +8,8 @@ namespace GRC.MultiTenancy.Dto
 {
     public class TenantEditDto : EntityDto
     {
+        public const int MaxDescriptionLength = 64 * 1024; //64KB
+
         [Required]
         [StringLength(AbpTenantBase.MaxTenancyNameLength)]
         public string TenancyName { get; set; }
@@ -26,5 +28,15 @@ namespace GRC.MultiTenancy.Dto
         public DateTime? SubscriptionEndDateUtc { get; set; }
 
         public bool IsInTrialPeriod { get; set; }
+
+        [MaxLength(MaxDescriptionLength)]
+        public virtual string Vision { get; set; }
+
+        [MaxLength(MaxDescriptionLength)]
+        public virtual string Mission { get; set; }
+
+        [MaxLength(MaxDescriptionLength)]
+        public virtual string QualityPolicy { get; set; }
+
     }
 }

@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_ObjectiveResponsibilities = "Pages.ObjectiveResponsibilities";
+        public const string Pages_ObjectiveResponsibilities_Create = "Pages.ObjectiveResponsibilities.Create";
+        public const string Pages_ObjectiveResponsibilities_Edit = "Pages.ObjectiveResponsibilities.Edit";
+        public const string Pages_ObjectiveResponsibilities_Delete = "Pages.ObjectiveResponsibilities.Delete";
+
         public const string Pages_InternalAuditPlanChecklists = "Pages.InternalAuditPlanChecklists";
         public const string Pages_InternalAuditPlanChecklists_Create = "Pages.InternalAuditPlanChecklists.Create";
         public const string Pages_InternalAuditPlanChecklists_Edit = "Pages.InternalAuditPlanChecklists.Edit";

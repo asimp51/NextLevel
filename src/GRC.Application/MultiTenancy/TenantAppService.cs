@@ -103,6 +103,20 @@ namespace GRC.MultiTenancy
             await TenantManager.UpdateAsync(tenant);
         }
 
+
+        [AbpAuthorize(AppPermissions.Pages_Tenants_Edit)]
+        public async Task UpdatePolicy(TenantEditDto input)
+        {
+
+            var tenant = await TenantManager.GetByIdAsync(input.Id);
+
+           
+
+            ObjectMapper.Map(input, tenant);
+
+            await TenantManager.UpdateAsync(tenant);
+        }
+
         [AbpAuthorize(AppPermissions.Pages_Tenants_Delete)]
         public async Task DeleteTenant(EntityDto input)
         {

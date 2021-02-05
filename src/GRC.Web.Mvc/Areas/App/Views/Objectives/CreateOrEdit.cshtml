@@ -54,7 +54,7 @@
                 <div class="card">
                     <div class="card-header" id="headingOne6">
                         <div class="card-title" data-toggle="collapse" data-target="#collapseOne6" aria-expanded="true">
-                            <i class="flaticon-pie-chart-1"></i>Product Inventory
+                            <i class="flaticon-pie-chart-1"></i>Objective Accomplished Program
                         </div>
                     </div>
                     <div id="collapseOne6" class="collapse show" data-parent="#accordionExample6" style="">
@@ -173,16 +173,16 @@
                                                     <div class="input-group">
 
                                                         <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"></textarea>
-                                                        <div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
+                                                        @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
                                                             <span class="input-group-text">
                                                                 <a id="start_button" href="#" style="display: inline-block;">
                                                                     <img alt="Start" id="start_img" src="~/common/images/mic.gif">
                                                                 </a>
                                                             </span>
-                                                        </div>
+                                                        </div>*@
 
                                                     </div>
-                                                    <div id="info" style="visibility: visible;">
+                                                    @*<div id="info" style="visibility: visible;">
                                                         <p id="info_start" style="display: inline;">
                                                             Click on the microphone icon and begin speaking for as long as you like.
                                                         </p>
@@ -214,24 +214,24 @@
                                                         <p id="info_upgrade" style="display:none">
                                                             Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
                                                         </p>
-                                                    </div>
+                                                    </div>*@
 
                                                 </div>
 
                                                 <div class="col-lg-4">
                                                     <div class="form-group">
-                                                        <label for="ManagementReview_MeetingLocation">@L("Responsibility")</label>
+                                                        <label for="ManagementReview_MeetingLocation">@L("MonitoringFrequency")</label>
                                                         <select id="responsibility" name="responsibility" class="form-control selectpicker" data-live-search="true">
-                                                            @foreach (var flag in Model.Responsibility)
+                                                            @foreach (var flag in Model.MonitoringFrequency)
                                                             {
 
-                                                                if (Model.Objective.Responsibility != null && Model.Objective.Responsibility == flag.Id)
+                                                                if (Model.MonitoringFrequency != null && Model.Objective.MonitoringId == flag.Id)
                                                                 {
-                                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                    <option value="@flag.Id" selected="selected">@flag.FrequencyName</option>
                                                                 }
                                                                 else
                                                                 {
-                                                                    <option value="@flag.Id">@flag.FullName</option>
+                                                                    <option value="@flag.Id">@flag.FrequencyName</option>
 
                                                                 }
 
@@ -267,7 +267,7 @@
                 <div class="card" @(Model.Objective.Id == null ? ("style=display:none") : ("style=display:block"))>
                     <div class="card-header" id="headingTwo6">
                         <div class="card-title" data-toggle="collapse" data-target="#collapseTwo6" aria-expanded="true">
-                            <i class="flaticon2-notification"></i>Order Statistics
+                            <i class="flaticon2-notification"></i>Action Plan
                         </div>
                     </div>
                     <div id="collapseTwo6" class="collapse show" data-parent="#accordionExample6">
@@ -296,7 +296,7 @@
                                                                     <div class="col-lg-5">
                                                                         <div class="form-group">
                                                                             <label for="ManagementReview_MeetingLocation">@L("Responsibility")</label>
-                                                                            <select id="responsibility" name="responsibility" class="form-control selectpicker" data-live-search="true">
+                                                                            <select id="responsibility" name="responsibility" class="form-control selectpicker" data-live-search="true" multiple>
                                                                                 @foreach (var flag in Model.Responsibility)
                                                                                 {
 
@@ -359,7 +359,7 @@
                                                                 <div class="col-lg-5">
                                                                     <div class="form-group">
                                                                         <label for="ManagementReview_MeetingLocation">@L("Responsibility")</label>
-                                                                        <select id="responsibility" name="responsibility" class="form-control selectpicker" data-live-search="true" mu>
+                                                                        <select id="responsibility" name="responsibility" class="form-control selectpicker" data-live-search="true" multiple>
                                                                             @foreach (var flag in Model.Responsibility)
                                                                             {
 
@@ -427,7 +427,7 @@
                 <div class="card" @(Model.Objective.Id == null ? ("style=display:none") : ("style=display:block"))>
                     <div class="card-header" id="headingThree6">
                         <div class="card-title" data-toggle="collapse" data-target="#collapseThree6" aria-expanded="true">
-                            <i class="flaticon2-chart"></i>eCommerce Reports
+                            <i class="flaticon2-chart"></i>Progress / Followup
                         </div>
                     </div>
                     <div id="collapseThree6" class="collapse show" data-parent="#accordionExample6">

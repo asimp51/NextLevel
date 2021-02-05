@@ -50,8 +50,8 @@ namespace GRC.MRM
                 .PageBy(input);
 
 			var meetingAgendas = from o in pagedAndFilteredMeetingAgendas
-                         join o1 in _lookup_ltMeetingTypeRepository.GetAll() on o.LTMeetingTypeId equals o1.Id into j1
-                         from s1 in j1.DefaultIfEmpty()
+                         //join o1 in _lookup_ltMeetingTypeRepository.GetAll() on o.LTMeetingTypeId equals o1.Id into j1
+                         //from s1 in j1.DefaultIfEmpty()
                          
                          select new GetMeetingAgendaForViewDto() {
 							MeetingAgenda = new MeetingAgendaDto
@@ -59,7 +59,7 @@ namespace GRC.MRM
                                 MeetingAgenda = o.MeetingAgenda,
                                 Id = o.Id
 							},
-                         	LTMeetingTypeMeetingTypeName = s1 == null || s1.MeetingTypeName == null ? "" : s1.MeetingTypeName.ToString()
+                         	LTMeetingTypeMeetingTypeName = o.LTMeetingTypeFk.MeetingTypeName 
 						};
 
             var totalCount = await filteredMeetingAgendas.CountAsync();

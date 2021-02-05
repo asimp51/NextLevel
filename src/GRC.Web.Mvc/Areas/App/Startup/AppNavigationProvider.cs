@@ -16,29 +16,37 @@ namespace GRC.Web.Areas.App.Startup
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard,L("Dashboard"),url: "App/HostDashboard",icon: "flaticon-line-graph",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
 .                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.InternalAuditPlanChecklists,
-                        L("InternalAuditPlanChecklists"),
-                        url: "App/InternalAuditPlanChecklists",
+                        AppPageNames.Common.ObjectiveResponsibilities,
+                        L("ObjectiveResponsibilities"),
+                        url: "App/ObjectiveResponsibilities",
                         icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlanChecklists)
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveResponsibilities)
                     )
                 )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ChecklistMasters,
-                        L("ChecklistMasters"),
-                        url: "App/ChecklistMasters",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistMasters)
-                    )
-                )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ChecklistDetails,
-                        L("ChecklistDetails"),
-                        url: "App/ChecklistDetails",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistDetails)
-                    )
-                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.InternalAuditPlanChecklists,
+//                        L("InternalAuditPlanChecklists"),
+//                        url: "App/InternalAuditPlanChecklists",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlanChecklists)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ChecklistMasters,
+//                        L("ChecklistMasters"),
+//                        url: "App/ChecklistMasters",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistMasters)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ChecklistDetails,
+//                        L("ChecklistDetails"),
+//                        url: "App/ChecklistDetails",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistDetails)
+//                    )
+//                )
 //.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.TblITAssetRegisters,
 //                        L("TblITAssetRegisters"),
@@ -520,8 +528,8 @@ namespace GRC.Web.Areas.App.Startup
 //                    )
 //                )
 
-                        .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentManagements,L("DocumentManagements"),url: "App/DocumentManagements",icon: "flaticon-more",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)))
-                        .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementReviews,L("ManagementReviews"),url: "App/ManagementReviews",icon: "flaticon-more",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)))
+                   //     .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentManagements,L("DocumentManagements"),url: "App/DocumentManagements",icon: "flaticon-more",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)))
+                     //   .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementReviews,L("ManagementReviews"),url: "App/ManagementReviews",icon: "flaticon-more",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)))
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Host.Tenants,L("Tenants"),url: "App/Tenants",icon: "flaticon-list-3",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Tenants)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Host.Editions,L("Editions"),url: "App/Editions",icon: "flaticon-app",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Editions)))
@@ -594,6 +602,7 @@ namespace GRC.Web.Areas.App.Startup
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.ChangeManagement, L("ChangeManagement"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.PolicyAndObjective, L("PolicyAndObjective"), icon: "fas fa-flag")
+                           .AddItem(new MenuItemDefinition(AppPageNames.Application.Policy, L("Policy"), url: "App/Objectives/Policy", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveLevels)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveLevels, L("ObjectiveLevels"), url: "App/ObjectiveLevels", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveLevels)))
                            .AddItem(new MenuItemDefinition(AppPageNames.Application.Objective, L("Objective"), url: "App/Objectives", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives))))
 
@@ -619,12 +628,12 @@ namespace GRC.Web.Areas.App.Startup
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalAudit, L("InternalAudit"), icon: "fas fa-eye")
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditSchedules, L("InternalAuditSchedules"), url: "App/InternalAuditSchedules", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules)))
-                         .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditPlans, L("InternalAuditPlans"), url: "App/InternalAuditPlans", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans)))
-                        .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalAuditChecklistMaster, L("InternalAuditChecklistMaster"), url: "App/ContextOfOrganization", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans))))
+                         .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditPlans, L("InternalAuditPlans"), url: "App/InternalAuditPlans", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans))))
+                        //.AddItem(new MenuItemDefinition(AppPageNames.Application.InternalAuditChecklistMaster, L("InternalAuditChecklistMaster"), url: "App/ContextOfOrganization", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans))))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.MRM, L("MRM"), icon: "fas fa-exchange-alt")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MRM, L("MRM"), url: "App/MRM", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MRMAgendas, L("MRMAgendas"), url: "App/MRM", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MRM, L("MRM"), url: "App/ManagementReviews", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MRMAgendas, L("MRMAgendas"), url: "App/MeetingAgendas", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))))
 
 
 

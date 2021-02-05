@@ -3,7 +3,7 @@
 
         var _$objectiveLevelsTable = $('#ObjectiveLevelsTable');
         var _objectiveLevelsService = abp.services.app.objectiveLevels;
-		
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,21 +15,21 @@
             'delete': abp.auth.hasPermission('Pages.ObjectiveLevels.Delete')
         };
 
-               
 
-		 var _viewObjectiveLevelModal = new app.ModalManager({
+
+        var _viewObjectiveLevelModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ObjectiveLevels/ViewobjectiveLevelModal',
             modalClass: 'ViewObjectiveLevelModal'
         });
 
-		
-		
+
+
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
         var dataTable = _$objectiveLevelsTable.DataTable({
@@ -40,14 +40,20 @@
                 ajaxFunction: _objectiveLevelsService.getAll,
                 inputFilter: function () {
                     return {
-					filter: $('#ObjectiveLevelsTableFilter').val()
+                        filter: $('#ObjectiveLevelsTableFilter').val()
                     };
                 }
             },
             columnDefs: [
+
+                {
+                    targets: 0,
+                    data: "objectiveLevel.levelName",
+                    name: "levelName"
+                },
                 {
                     width: 120,
-                    targets: 0,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -56,30 +62,30 @@
                         cssClass: 'btn btn-brand dropdown-toggle',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
-						{
+                            {
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/ObjectiveLevels/ViewObjectiveLevel/" + data.record.objectiveLevel.id;
+                                    window.location = "/App/ObjectiveLevels/ViewObjectiveLevel/" + data.record.objectiveLevel.id;
                                 }
-                        },
-						{
-                            text: app.localize('Edit'),
-                            visible: function () {
-                                return _permissions.edit;
                             },
-                            action: function (data) {
-                            window.location="/App/ObjectiveLevels/CreateOrEdit/" + data.record.objectiveLevel.id;                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            visible: function () {
-                                return _permissions.delete;
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/ObjectiveLevels/CreateOrEdit/" + data.record.objectiveLevel.id;
+                                }
                             },
-                            action: function (data) {
-                                deleteObjectiveLevel(data.record.objectiveLevel);
-                            }
-                        }]
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteObjectiveLevel(data.record.objectiveLevel);
+                                }
+                            }]
                     }
                 }
             ]
@@ -106,7 +112,7 @@
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
+        $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -118,13 +124,13 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
 
-		$('#ExportToExcelButton').click(function () {
+
+        $('#ExportToExcelButton').click(function () {
             _objectiveLevelsService
                 .getObjectiveLevelsToExcel({
-				filter : $('#ObjectiveLevelsTableFilter').val()
-				})
+                    filter: $('#ObjectiveLevelsTableFilter').val()
+                })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
@@ -134,15 +140,15 @@
             getObjectiveLevels();
         });
 
-		$('#GetObjectiveLevelsButton').click(function (e) {
+        $('#GetObjectiveLevelsButton').click(function (e) {
             e.preventDefault();
             getObjectiveLevels();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getObjectiveLevels();
-		  }
-		});
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getObjectiveLevels();
+            }
+        });
     });
 })();

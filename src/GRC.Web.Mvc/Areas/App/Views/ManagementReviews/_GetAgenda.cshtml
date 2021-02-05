@@ -11,16 +11,19 @@
 
             @foreach (var itm in Model)
             {
-                <div data-repeater-item="" class="form-group row align-items-center">
-                    <div class="col-md-8">
-                        <textarea class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda">@itm.MeetingAgenda</textarea>
-                    </div>
-                    <div class="col-md-4">
-                        <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                            <i class="la la-trash-o"></i>
-                        </a>
-                    </div>
+
+            <div data-repeater-item="" class="form-group row align-items-center">
+                <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
+
+                <div class="col-md-8">
+                    <textarea class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda">@itm.MeetingAgenda</textarea>
                 </div>
+                <div class="col-md-4">
+                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                        <i class="la la-trash-o"></i>
+                    </a>
+                </div>
+            </div>
 
             }
 

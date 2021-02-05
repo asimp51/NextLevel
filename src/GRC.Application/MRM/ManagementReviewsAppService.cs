@@ -122,13 +122,35 @@ namespace GRC.MRM
 
 
 			var id =await _managementReviewRepository.InsertOrUpdateAndGetIdAsync(managementReview);
-			foreach (var itm in input.Participant)
+            var memberparticipent = (from mp in _managementReviewParticipantRepository.GetAll()
+                                     where mp.ManagementReviewId == id
+                                     select mp).ToList();
+            if (memberparticipent != null)
+            {
+                foreach (var itm in memberparticipent)
+                {
+
+                    await _managementReviewParticipantRepository.HardDeleteAsync(itm);
+                }
+            }
+            foreach (var itm in input.Participant)
 			{
 				var ManagementReviewParticipant = new ManagementReviewParticipant();
 				ManagementReviewParticipant.ManagementReviewId = id;
 				ManagementReviewParticipant.ParticipantId = itm;
 				await _managementReviewParticipantRepository.InsertAsync(ManagementReviewParticipant);
 			}
+			//var agendas = (from mp in _managementReviewAgendaRepository.GetAll()
+			//						 where mp.ManagementReviewId == id
+			//						 select mp).ToList();
+			//if (agendas != null)
+			//{
+			//	foreach (var itm in agendas)
+			//	{
+
+			//		await _managementReviewAgendaRepository.DeleteAsync(itm);
+			//	}
+			//}
 			foreach (var itm in input.Agenda)
             {
 				itm.ManagementReviewId = id;
@@ -197,6 +219,6 @@ namespace GRC.MRM
             return _managementReviewsExcelExporter.ExportToFile(managementReviewListDtos);
          }
 
-
-    }
+	//	var table = context.ExecuteStoreQuery<ResultTableTemplate>("SELECT ... FROM " + tableName);
+	}
 }

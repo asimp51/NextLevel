@@ -1,0 +1,118 @@
+﻿@using Abp.Extensions
+@using GRC.MultiTenancy
+@using GRC.MultiTenancy.Dto;
+@using GRC.Web.Areas.App.Startup
+@model TenantEditDto
+@{
+    ViewBag.CurrentPageName = AppPageNames.Application.Policy;
+}
+
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Tenants/AddPolicy.js" asp-append-version="true"></script>
+
+}
+
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+    <div class="kt-subheader kt-grid__item">
+        <div class="@(await GetContainerClass())">
+            <div class="kt-subheader__main">
+                <h3 class="kt-subheader__title">
+                    <span>@L("AddOrEditPolicy"))</span>
+                </h3>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                @*<div class="kt-subheader__breadcrumbs">
+                        <a href="/App/InternalAuditSchedules" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("InternalAuditSchedules")</a>
+                        <span class="kt-subheader__breadcrumbs-separator"></span>
+                        <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                            @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                        </a>
+                    </div>*@
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-1 col-xl-1">
+
+        </div>
+        <div class="col-lg-10 col-xl-10">
+            <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample6">
+
+                <div class="card">
+                    <div class="card-header" id="headingOne6">
+                        <div class="card-title" data-toggle="collapse" data-target="#collapseOne6" aria-expanded="true">
+                            <i class="flaticon-pie-chart-1"></i>Equipment Information
+                        </div>
+                    </div>
+                    <div id="collapseOne6" class="collapse show" data-parent="#accordionExample6" style="">
+
+                        <div class="card-body">
+                            <div class="example-preview">
+                                <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+                                    <div class="kt-portlet kt-portlet--mobile">
+                                        <form name="TenantInformationsForm" role="form" novalidate class="form-validation">
+                                            <div class="kt-portlet__body">
+                                                <div class="kt-form">
+                                                    <div id="ManagementReviewInformationsTab">
+                                                        <input type="hidden" name="Id" value="@Model.Id" />
+
+
+
+                                                        <div class="form-group row">
+                                                            <div class="col-lg-12">
+                                                                <div class="form-group">
+                                                                    <label for="ManagementReview_MeetingType">@L("Vision")</label>
+                                                                    <textarea rows="5" class="form-control" id="Vision" value="@Model.Vision" type="text" name="vision">@Model.Vision</textarea>
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group row">
+
+                                                            <div class="col-lg-12">
+                                                                <div class="form-group">
+                                                                    <label for="ManagementReview_Department">@L("Mission")</label>
+                                                                    <textarea rows="5" class="form-control" id="Vision" value="@Model.Mission" type="text" name="mision">@Model.Mission</textarea>
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group row">
+
+                                                            <div class="col-lg-12">
+                                                                <div class="form-group position-relative">
+                                                                    <label for="ManagementReview_MeetingDate">@L("Policy")</label>
+                                                                    <textarea rows="5" class="form-control" id="Vision" value="@Model.QualityPolicy" type="text" name="qualityPolicy">@Model.QualityPolicy</textarea>
+                                                                </div>
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="kt-portlet__foot">
+                                                <div class="row align-items-center">
+                                                    <div class="col-lg-12">
+                                                        <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-1 col-xl-1">
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

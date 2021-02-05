@@ -1,6 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="InternalAuditPlanChecklist">Internal audit plan checklist</text>
+  <texts>    <text name="ObjectiveResponsibility">Objective responsibility</text>
+    <text name="GRC.ObjectiveManagement.ObjectiveResponsibility">ObjectiveResponsibility</text>
+    <text name="ObjectiveResponsibilitiesHeaderInfo">Objective responsibilities header info</text>
+    <text name="CreateNewObjectiveResponsibility">Create new objective responsibility</text>
+    <text name="EditObjectiveResponsibility">Edit objective responsibility</text>
+    <text name="DeleteObjectiveResponsibility">Delete objective responsibility</text>
+    <text name="ObjectiveResponsibilities">Objective responsibilities</text>
+    <text name="ObjectiveDescription">Objective description</text>
+    <text name="PickObjective">Pick objective</text>
+    <text name="InternalAuditPlanChecklist">Internal audit plan checklist</text>
     <text name="GRC.InternalAudit.InternalAuditPlanChecklist">InternalAuditPlanChecklist</text>
     <text name="ChecklistId">Checklist id</text>
     <text name="InternalAuditPlanChecklistsHeaderInfo">Internal audit plan checklists header info</text>

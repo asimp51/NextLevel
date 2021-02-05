@@ -68,7 +68,7 @@ namespace GRC.Web.Areas.App.Controllers
 [AbpMvcAuthorize(AppPermissions.Pages_ChecklistDetails_Create, AppPermissions.Pages_ChecklistDetails_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
-				GetChecklistDetailForEditOutput getChecklistDetailForEditOutput;
+				GetChecklistDetailForEditOutput getChecklistDetailForEditOutput = new GetChecklistDetailForEditOutput();
             ManagementSystemType ManagementSystemType = new ManagementSystemType();
             List<ManagementSystemType> ManagementSystemTypeList = new List<ManagementSystemType>();
             ChecklistDetailDto ChecklistDetail = null;
@@ -81,7 +81,15 @@ namespace GRC.Web.Areas.App.Controllers
             List<ChecklistQuestionOrganizationProcessDto> SelectedChecklistQuestionOrganizationProcess = null;
             List<int> ChecklistQuestionOrganizationProcess = null;
             List<OrganizationProcess> OrganizationProcess = null;
-            if (id.HasValue){
+            if (TempData["checklistDetail"] != null)
+            {
+                getChecklistDetailForEditOutput.ChecklistDetail = new CreateOrEditChecklistDetailDto();
+                getChecklistDetailForEditOutput.ChecklistDetail= JsonConvert.DeserializeObject<CreateOrEditChecklistDetailDto>(TempData["checklistDetail"].ToString());
+                OrganizationProcess = _organizationProcessRepository.GetAllList();
+                ManagementSystemTypeList = _managementSystemTypeRepository.GetAllList();
+               
+            }
+            else if (id.HasValue){
 					getChecklistDetailForEditOutput = await _checklistDetailsAppService.GetChecklistDetailForEdit(new EntityDto { Id = (int) id });
                 ChecklistMaster = ObjectMapper.Map<List<ChecklistMasterDto>>((from o in _checklistMastersRepository.GetAllList()
                                                                               where o.ChecklistDetailId ==id
@@ -149,7 +157,285 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 
+        //[AbpMvcAuthorize(AppPermissions.Pages_ChecklistMasters_Create, AppPermissions.Pages_ChecklistMasters_Edit)]
+        //[DontWrapResult]
+        //public async Task<ActionResult> CreateOrEdit(int? id)
+        //{
+        //    CreateOrEditChecklistMasterDto getChecklistMasterForEditOutput;
+        //    ManagementSystemTypeDto ManagementSystemType = new ManagementSystemTypeDto();
+        //    List<ManagementSystemType> ManagementSystemTypeList = new List<ManagementSystemType>();
 
+        //    List<ChecklistMasterDto> ChecklistMaster = null;
+        //    List<ChecklistQuestionDto> ChecklistQuestion = null;
+        //    ChecklistMasterDto ChecklistMasterSingle = new ChecklistMasterDto();
+
+        //    List<ChecklistSubClauseDto> ChecklistSubClause = null;
+        //    List<ChecklistQuestionOrganizationProcessDto> SelectedChecklistQuestionOrganizationProcess = null;
+        //    List<int> ChecklistQuestionOrganizationProcess = null;
+        //    List<OrganizationProcess> OrganizationProcess = null;
+        //    if (TempData["ChecklistMaster"] != null)
+        //    {
+        //        ChecklistMaster = JsonConvert.DeserializeObject<List<ChecklistMasterDto>>(TempData["ChecklistMaster"].ToString());
+        //        OrganizationProcess = _organizationProcessRepository.GetAllList();
+        //        ManagementSystemTypeList = _managementSystemTypeRepository.GetAllList();
+        //        getChecklistMasterForEditOutput = new CreateOrEditChecklistMasterDto
+        //        {
+        //            ChecklistMasterList = ChecklistMaster
+        //        };
+        //    }
+
+        //    else if (id.HasValue)
+        //    {
+        //        ChecklistMaster = ObjectMapper.Map<List<ChecklistMasterDto>>((from o in _checklistMastersRepository.GetAllList()
+        //                                                                      where o.ManagementSystemTypeId == id
+        //                                                                      select o).ToList());
+        //        for (int i = 0; i < ChecklistMaster.Count; i++)
+        //        {
+        //            ChecklistSubClause = ObjectMapper.Map<List<ChecklistSubClauseDto>>((from o in _checklistSubClauseRepository.GetAllList()
+        //                                                                                where o.ChecklistMasterId == ChecklistMaster[i].Id
+        //                                                                                select o).ToList());
+        //            ChecklistMaster[i].ChecklistSubClause = new List<ChecklistSubClauseDto>();
+        //            ChecklistMaster[i].ChecklistSubClause.AddRange(ChecklistSubClause);
+
+        //            for (int j = 0; j < ChecklistSubClause.Count; j++)
+        //            {
+
+        //                ChecklistQuestion = ObjectMapper.Map<List<ChecklistQuestionDto>>((from o in _checklistQuestionRepository.GetAllList()
+        //                                                                                  where o.ChecklistSubClauseId == ChecklistSubClause[j].Id
+        //                                                                                  select o).ToList());
+        //                ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion = new List<ChecklistQuestionDto>();
+        //                ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion.AddRange(ChecklistQuestion);
+
+        //                for (int k = 0; k < ChecklistQuestion.Count; k++)
+        //                {
+        //                    SelectedChecklistQuestionOrganizationProcess = ObjectMapper.Map<List<ChecklistQuestionOrganizationProcessDto>>((from o in _checklistQuestionOrganizationProcessRepository.GetAllList()
+        //                                                                                                                                    where o.ChecklistQuestionId == ChecklistQuestion[k].Id
+        //                                                                                                                                    select o).ToList());
+        //                    ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess = new List<ChecklistQuestionOrganizationProcessDto>();
+        //                    ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.AddRange(SelectedChecklistQuestionOrganizationProcess);
+
+
+
+        //                }
+
+        //            }
+        //            OrganizationProcess = _organizationProcessRepository.GetAllList();
+        //            ManagementSystemTypeList = _managementSystemTypeRepository.GetAllList();
+        //        }
+        //        getChecklistMasterForEditOutput = new CreateOrEditChecklistMasterDto
+        //        {
+        //            ChecklistMasterList = ChecklistMaster
+        //        };
+        //    }
+
+        //    else
+        //    {
+        //        OrganizationProcess = _organizationProcessRepository.GetAllList();
+        //        ManagementSystemTypeList = _managementSystemTypeRepository.GetAllList();
+
+        //        getChecklistMasterForEditOutput = new CreateOrEditChecklistMasterDto();
+        //    }
+
+        //    var viewModel = new CreateOrEditChecklistMasterViewModel()
+        //    {
+        //        ManagementSystemTypeId = id == null ? 0 : id.Value,
+        //        ChecklistMasterList = getChecklistMasterForEditOutput.ChecklistMasterList,
+        //        ManagementSystemType = ManagementSystemTypeList,
+        //        OrganizationProcess = OrganizationProcess,
+
+        //    };
+
+        //    return View(viewModel);
+        //}
+
+
+        [HttpPost]
+        public JsonResult UploadExcelFile()
+        {
+
+
+            IFormFile file = Request.Form.Files[0];
+            ChecklistDetailDto checkListDetail = new ChecklistDetailDto();
+            checkListDetail.ChecklistMasterList = new List<ChecklistMasterDto>();
+
+            if (file.Length > 0)
+            {
+                //string sFileExtension = Path.GetExtension(file.FileName).ToLower();
+                //string newPath = Path(file.FileName).ToLower();
+
+                ////ISheet sheet;
+                //string fullPath = Path.Combine(newPath, file.FileName);
+                System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+                using (var stream = new MemoryStream())
+                {
+                    file.CopyTo(stream);
+                    stream.Position = 0;
+                    //if (sFileExtension == ".xls")
+                    //{
+                    //    HSSFWorkbook hssfwb = new HSSFWorkbook(stream); //This will read the Excel 97-2000 formats  
+                    //    sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook  
+                    //}
+                    //else
+                    //{
+                    //    XSSFWorkbook hssfwb = new XSSFWorkbook(stream); //This will read 2007 Excel format  
+                    //    sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook   
+                    //}
+
+                    // We return the interface, so that
+                    IExcelDataReader reader = null;
+
+
+                    if (file.FileName.EndsWith(".xls"))
+                    {
+                        reader = ExcelReaderFactory.CreateBinaryReader(stream);
+                    }
+                    else
+                    {
+                        reader = ExcelReaderFactory.CreateOpenXmlReader(stream);
+                    }
+
+
+
+                    var result = reader.AsDataSet(new ExcelDataSetConfiguration()
+                    {
+                        ConfigureDataTable = (_) => new ExcelDataTableConfiguration()
+                        {
+                            UseHeaderRow = true
+                        }
+                    });
+                    int Count = result.Tables[0].Rows.Count;
+                    int Id = 0;
+                    int j = -1;
+                    int k = -1;
+                    int l = -1;
+                    for (int i = 0; i < result.Tables[0].Rows.Count; i++)
+                    {
+                        if (result.Tables[0].Rows[i]["Title"].ToString() != "")
+                        {
+                            string Title = result.Tables[0].Rows[i]["Title"].ToString();
+                            ChecklistDetail mng = new ChecklistDetail();
+                            mng.ChecklistName = Title;
+                            mng.Description = Title;
+
+                            Id = _checklistDetailRepository.InsertOrUpdateAndGetId(mng);
+
+
+                        }
+                        for (int z = 1; z < 10; z++)
+                        {
+
+                            if (z == 1)
+                            {
+                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                                {
+                                    j++;
+                                    string MainClause = result.Tables[0].Rows[i].ItemArray[z].ToString();
+                                    ChecklistMasterDto ChecklistMasterSingle = new ChecklistMasterDto();
+                                    ChecklistMasterSingle.MainClauseTitle = MainClause;
+                                    ChecklistMasterSingle.ChecklistDetailId = Id;
+                                    checkListDetail.ChecklistMasterList.Add(ChecklistMasterSingle);
+                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause = new List<ChecklistSubClauseDto>();
+                                    k = -1;
+                                }
+                            }
+                            if (z == 2)
+                            {
+                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                                {
+                                    k++;
+                                    string SubClause = result.Tables[0].Rows[i]["Sub Clause"].ToString();
+                                    ChecklistSubClauseDto ChecklistSubSingle = new ChecklistSubClauseDto();
+                                    ChecklistSubSingle.SubClause = SubClause;
+                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause.Add(ChecklistSubSingle);
+                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion = new List<ChecklistQuestionDto>();
+                                    l = -1;
+                                }
+                            }
+                            if (z == 3)
+                            {
+                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                                {
+                                    l++;
+                                    string Question = result.Tables[0].Rows[i]["Question"].ToString();
+                                    ChecklistQuestionDto ChecklistQuestionSingle = new ChecklistQuestionDto();
+                                    ChecklistQuestionSingle.Question = Question;
+                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion.Add(ChecklistQuestionSingle);
+                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess = new List<ChecklistQuestionOrganizationProcessDto>();
+
+                                }
+                            }
+                            if (z == 4)
+                            {
+                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                                {
+                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 1;
+                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                }
+                            }
+                            if (z == 5)
+                            {
+                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                                {
+                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 2;
+                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                }
+                            }
+                            if (z == 6)
+                            {
+                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                                {
+                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 3;
+                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                }
+                            }
+                            if (z == 7)
+                            {
+                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                                {
+                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 4;
+                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                }
+                            }
+                            if (z == 8)
+                            {
+                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                                {
+                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 5;
+                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                }
+                            }
+                            if (z == 9)
+                            {
+                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                                {
+                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 6;
+                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                }
+                            }
+                        }
+
+
+
+                    }
+                }
+
+                TempData["checklistDetail"] = JsonConvert.SerializeObject(checkListDetail);
+            }
+
+
+            return Json(true);
+        }
         public async Task<ActionResult> ViewChecklistDetail(int id)
         {
 			var getChecklistDetailForViewDto = await _checklistDetailsAppService.GetChecklistDetailForView(id);

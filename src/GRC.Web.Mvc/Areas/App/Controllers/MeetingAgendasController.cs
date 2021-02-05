@@ -46,7 +46,7 @@ namespace GRC.Web.Areas.App.Controllers
 				if (id.HasValue){
 					getMeetingAgendaForEditOutput = await _meetingAgendasAppService.GetMeetingAgendaForEdit(new EntityDto { Id = (int) id });
                 meetingAgenda = ObjectMapper.Map<List<MeetingAgendaDto>>(from o in _meetingAgendaRepository.GetAll()
-                                                                         where o.LTMeetingTypeId == id
+                                                                         where o.LTMeetingTypeId == getMeetingAgendaForEditOutput.MeetingAgenda.LTMeetingTypeId
                                                                          select o).ToList();
 
             }
@@ -59,7 +59,8 @@ namespace GRC.Web.Areas.App.Controllers
 				var viewModel = new CreateOrEditMeetingAgendaViewModel()
 				{
 					MeetingAgenda = getMeetingAgendaForEditOutput.MeetingAgenda,
-					LTMeetingTypeMeetingTypeName = getMeetingAgendaForEditOutput.LTMeetingTypeMeetingTypeName,
+                    MeetingAgendaList= meetingAgenda,
+                    LTMeetingTypeMeetingTypeName = getMeetingAgendaForEditOutput.LTMeetingTypeMeetingTypeName,
 					MeetingAgendaLTMeetingTypeList = await _meetingAgendasAppService.GetAllLTMeetingTypeForTableDropdown(),                
 				};
 

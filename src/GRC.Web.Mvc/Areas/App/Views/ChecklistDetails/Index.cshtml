@@ -51,38 +51,53 @@
                         </div>
                     </div>
                 </div>
-			</div>
-                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
-                    <div class="col-md-12">
-						<div class="kt-separator kt-separator--border-dashed"></div>
-					</div>
+            </div>
+            <form id="UploadExcelForm" method="POST" action="ChecklistDetails/UploadExcelFile">
 
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="ChecklistNameFilterId">@L("ChecklistName")</label>
-									<input type="text" class="form-control" name="checklistNameFilter" id="ChecklistNameFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="DescriptionFilterId">@L("Description")</label>
-									<input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
-								</div>
-                            </div>
-                </div>
-                <div class="row mb-4">
-                    <div class="col-xl-12">
-                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                <div class="form-group">
+                    <label class="col-2 col-form-label" for="UploadExcel">@L("UploadExcel")</label>
+                    <div class="col-4">
+                        <div class="custom-file">
+                            <input type="file" class="custom-file-input" id="fileupload">
+                            <label class="custom-file-label selected" for="customFile"></label>
+                        </div>
                     </div>
+                    <input type="button" name="Upload" value="Upload" id="btnupload" class="btn btn-primary" />
+
                 </div>
+            </form>
+
+            @*<div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+            <div class="col-md-12">
+                <div class="kt-separator kt-separator--border-dashed"></div>
+            </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="ChecklistNameFilterId">@L("ChecklistName")</label>
+                            <input type="text" class="form-control" name="checklistNameFilter" id="ChecklistNameFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="DescriptionFilterId">@L("Description")</label>
+                            <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                        </div>
+                    </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-xl-12">
+                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+            </div>
+        </div>*@
             <div class="row align-items-center">
                 <table id="ChecklistDetailsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
                     <thead>
                         <tr>
                             <th>@L("Actions")</th>
-								<th>@L("ChecklistName")</th>
-								<th>@L("Description")</th>
+                            <th>@L("ChecklistName")</th>
+                            <th>@L("Description")</th>
                         </tr>
                     </thead>
                 </table>

@@ -5,11 +5,13 @@
 @model CreateOrEditAgendaMinuteModalViewModel
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAgendaMinute")) : L("CreateNewAgendaMinute")))
-@section Scripts
+@*@section Scripts
 {
+
     <script abp-src="/view-resources/Areas/App/Views/AgendaMinutes/_CreateOrEditModal.js" asp-append-version="true"></script>
 
-}
+}*@
+
 <div class="modal-body">
     <form name="AgendaMinuteInformationsForm" role="form" novalidate class="form-validation">
 
@@ -17,6 +19,7 @@
         {
             <input type="hidden" name="id" value="@Model.AgendaMinute.Id" />
         }
+        <input type="hidden" name="agendaId" value="@Model.AgendaMinute.AgendaId" />
 
         <div class="kt-portlet__body">
             <div class="kt-form">
@@ -27,83 +30,83 @@
                     @*<div class="form-group row">
 
 
-                            <label for="InternalAuditActivity_StartTime" class="col-2 col-form-label">@L("StartTime")</label>
-                            <div class="col-4">
-                                <div class="input-group timepicker">
-                                    <input class="form-control" id="InternalAuditActivity_StartTime" type="text" name="StartDate" value="@Model.InternalAuditActivity.StartTime" />
+                        <label for="InternalAuditActivity_StartTime" class="col-2 col-form-label">@L("StartTime")</label>
+                        <div class="col-4">
+                            <div class="input-group timepicker">
+                                <input class="form-control" id="InternalAuditActivity_StartTime" type="text" name="StartDate" value="@Model.InternalAuditActivity.StartTime" />
 
-                                    <div class="input-group-append">
-                                        <span class="input-group-text">
-                                            <i class="la la-clock-o"></i>
-                                        </span>
-                                    </div>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        <i class="la la-clock-o"></i>
+                                    </span>
                                 </div>
                             </div>
-                            <label for="InternalAuditActivity_EndTime" class="col-2 col-form-label">@L("EndTime")</label>
-                            <div class="col-4">
-                                <div class="input-group timepicker">
-                                    <input class="form-control" id="InternalAuditActivity_EndTime" type="text" name="EndDate" value="@Model.InternalAuditActivity.EndTime" />
+                        </div>
+                        <label for="InternalAuditActivity_EndTime" class="col-2 col-form-label">@L("EndTime")</label>
+                        <div class="col-4">
+                            <div class="input-group timepicker">
+                                <input class="form-control" id="InternalAuditActivity_EndTime" type="text" name="EndDate" value="@Model.InternalAuditActivity.EndTime" />
 
-                                    <div class="input-group-append">
-                                        <span class="input-group-text">
-                                            <i class="la la-clock-o"></i>
-                                        </span>
-                                    </div>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        <i class="la la-clock-o"></i>
+                                    </span>
                                 </div>
                             </div>
-
                         </div>
 
-                        <div class="form-group row">
+                    </div>
+
+                    <div class="form-group row">
 
 
-                            <label for="InternalAuditPlan_StartDate" class="col-2 col-form-label">@L("Auditor")</label>
-                            <div class="col-4">
-                                <select id="MemberedActivityAuditor" class="form-control" data-live-search="true">
-                                    @foreach (var flag in Model.Auditor)
+                        <label for="InternalAuditPlan_StartDate" class="col-2 col-form-label">@L("Auditor")</label>
+                        <div class="col-4">
+                            <select id="MemberedActivityAuditor" class="form-control" data-live-search="true">
+                                @foreach (var flag in Model.Auditor)
+                                {
+
+                                    if (Model.MemberedPlanAuditor != null && Model.MemberedPlanAuditor.Contains(flag.Id))
                                     {
-
-                                        if (Model.MemberedPlanAuditor != null && Model.MemberedPlanAuditor.Contains(flag.Id))
-                                        {
-                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                        }
-                                        else
-                                        {
-                                            <option value="@flag.Id">@flag.FullName</option>
-
-                                        }
+                                        <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@flag.Id">@flag.FullName</option>
 
                                     }
-                                </select>
-                            </div>
-                            <label for="InternalAuditPlan_EndDate" class="col-2 col-form-label">@L("AuditTeam")</label>
-                            <div class="col-4">
-                                <select id="MemberedActivityAuditTeam" class="form-control" multiple data-live-search="true">
-                                    @foreach (var flag in Model.AuditTeam)
-                                    {
-                                        long id = flag.Id;
-                                        if (Model.MemberedPlanAuditTeam != null && Model.MemberedPlanAuditTeam.Contains(id))
-                                        {
-                                            <option value="@id" selected="selected">@flag.FullName</option>
-                                        }
-                                        else
-                                        {
-                                            <option value="@id">@flag.FullName</option>
 
-                                        }
+                                }
+                            </select>
+                        </div>
+                        <label for="InternalAuditPlan_EndDate" class="col-2 col-form-label">@L("AuditTeam")</label>
+                        <div class="col-4">
+                            <select id="MemberedActivityAuditTeam" class="form-control" multiple data-live-search="true">
+                                @foreach (var flag in Model.AuditTeam)
+                                {
+                                    long id = flag.Id;
+                                    if (Model.MemberedPlanAuditTeam != null && Model.MemberedPlanAuditTeam.Contains(id))
+                                    {
+                                        <option value="@id" selected="selected">@flag.FullName</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@id">@flag.FullName</option>
 
                                     }
-                                </select>
-                            </div>
 
-                        </div>*@
+                                }
+                            </select>
+                        </div>
+
+                    </div>*@
 
 
 
 
                     <div class="form-group">
                         <label for="AgendaMinute_Notes">@L("Notes")</label>
-                       <textarea class="form-control" id="AgendaMinute_Notes" name="notes"></textarea>
+                        <textarea class="form-control" id="Notes" name="notes">@Model.AgendaMinute.Notes</textarea>
                     </div>
                     <div class="form-group" id="drag-drop-area"></div>
                     <div class="form-group row">
@@ -121,170 +124,175 @@
 
 
                     <!--<div class="form-group">
-                    <span class="switch switch-outline switch-icon switch-brand">
-                        <label>-->
+                <span class="switch switch-outline switch-icon switch-brand">
+                    <label>-->
                     @*@L("AssignTask")*@
                     <!--<input id="AgendaMinute_AssignTask" type="checkbox" data-on-text="@L("Assigned")" data-off-text="@L("AssignTask")" name="assignTask" value="true" @Html.Raw(Model.AgendaMinute.AssignTask ? "checked=\"checked\"" : "") />
-                                <span></span>
+                            <span></span>
 
 
-                            </label>
-                        </span>
+                        </label>
+                    </span>
 
-                    </div>-->
+                </div>-->
 
-                    <div id="kt_repeater_2" @(Model.AgendaTask.Count == 0 ? ("style=display:none") : ("style=display:block"))>
-                        <div class="form-group row">
-                            <label class="col-lg-2 col-form-label text-right" for="MeetingAgenda_MeetingAgenda">@L("AgendaTasks")</label>
-                            @if (Model.AgendaTask.Count() > 0)
-                            {
-                                foreach (var itm in Model.AgendaTask)
-                                {
-                                    <input type="hidden" value="@itm.Id" />
-                                    <div data-repeater-list="Repeated" class="col-lg-10">
-                                        <div data-repeater-item="" class="form-group row align-items-center">
-                                            <div class="col-md-6">
-                                                <textarea class="form-control" id="TaskDetail" value="@itm.TaskDetail" type="text" name="TaskDetail">@itm.TaskDetail</textarea>
-                                            </div>
-                                            <div class="col-md-4">
-                                                <div class="form-group">
-                                                    <div class="form-group position-relative">
-                                                        <label for="AgendaTask_TargetDate">@L("TargetDate")</label>
-                                                        <input class="form-control m-input date-picker" id="TargetDate" type="text" name="targetDate" value="@itm.TargetDate" />
-                                                    </div>
+                <div id="agendatask" @(Model.AgendaTask.Count == 0 ? ("style=display:none") : ("style=display:block"))>
+                    @if (Model.AgendaTask.Count() > 0)
+                    {
+                    <div data-repeater-list="Repeated">
 
-                                                    <div class="form-group">
-                                                        <label for="AgendaTask_AssignedTo">@L("AssignedTo")</label>
-                                                        <select id="AgendaTask_AssignedTo" name="AssignedTo" class="form-control selectpicker" data-live-search="true">
-                                                            <option value="">Please Select</option>
+                        @foreach (var itm in Model.AgendaTask)
+                        {
+                        <input type="hidden" id="ActivityId" value="@itm.Id" />
+                        <div data-repeater-item="">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="MeetingAgenda_MeetingAgenda">@L("AgendaTasks")</label>
 
-                                                            @foreach (var flag in Model.Responsibility)
-                                                            {
-
-
-                                                                if (itm.AssignedTo == flag.Id)
-                                                                {
-                                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <option value="@flag.Id">@flag.FullName</option>
-
-                                                                }
-
-
-
-                                                            }
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-2">
-                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                                                    <i class="la la-trash-o"></i>
-                                                </a>
-                                            </div>
-                                        </div>
+                                        <textarea rows="5" class="form-control" id="TaskDetail" value="@itm.TaskDetail" type="text" name="taskDetail">@itm.TaskDetail</textarea>
                                     </div>
-                                }
-                            }
-                            else
-                            {
-                                <div data-repeater-list="Repeated" class="col-lg-10">
-                                    <div data-repeater-item="" class="form-group row align-items-center">
-                                        <input type="hidden" value="" />
-                                        <div class="col-md-6">
-                                            <textarea class="form-control" id="TaskDetail" type="text" name="TaskDetail"></textarea>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                <div class="form-group position-relative">
-                                                    <label for="AgendaTask_TargetDate">@L("TargetDate")</label>
-                                                    <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="targetDate" />
-                                                </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        @*<div class="form-group position-relative">*@
+                                        <label for="AgendaTask_TargetDate">@L("TargetDate")</label>
+                                        <input class="form-control m-input date-picker" id="TargetDate" type="text" name="targetDate" value="@itm.TargetDate" />
+                                    </div>
 
-                                                <div class="form-group">
-                                                    <label for="AgendaTask_AssignedTo">@L("AssignedTo")</label>
-                                                    <select id="AgendaTask_AssignedTo" name="AgendaTask_AssignedTo" class="form-control selectpicker" data-live-search="true">
-                                                        <option value="">Please Select</option>
+                                    <div class="form-group">
+                                        <label for="AgendaTask_AssignedTo">@L("AssignedTo")</label>
+                                        <select id="AgendaTask_AssignedTo" name="assignedTo" class="form-control selectpicker" data-live-search="true">
+                                            <option value="">Please Select</option>
 
-                                                        @foreach (var flag in Model.Responsibility)
-                                                        {
+                                            @foreach (var flag in Model.Responsibility)
+                                            {
 
 
-                                                            <option value="@flag.Id">@flag.FullName</option>
+                                                if (itm.AssignedTo == flag.Id)
+                                                {
+                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@flag.Id">@flag.FullName</option>
+
+                                                }
 
 
 
-                                                        }
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2">
-                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                                                <i class="la la-trash-o"></i>
-                                            </a>
-                                        </div>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                        <i class="la la-trash-o"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        }
+                    </div>
+                    }
+                    else
+                    {
+                    <div data-repeater-list="Repeated">
+                        <div data-repeater-item="">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="MeetingAgenda_MeetingAgenda">@L("AgendaTasks")</label>
+
+                                    <textarea rows="5" class="form-control" id="TaskDetail" type="text" name="taskDetail"></textarea>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="AgendaTask_TargetDate">@L("TargetDate")</label>
+                                        <input class="form-control m-input date-picker" id="TargetDate" type="text" name="targetDate" />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="AgendaTask_AssignedTo">@L("AssignedTo")</label>
+                                        <select id="AssignedTo" name="assignedTo" class="form-control selectpicker" data-live-search="true">
+                                            <option value="">Please Select</option>
+
+                                            @foreach (var flag in Model.Responsibility)
+                                            {
+
+
+                                                <option value="@flag.Id">@flag.FullName</option>
+
+
+
+                                            }
+                                        </select>
                                     </div>
                                 </div>
 
-                            }
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-lg-2 col-form-label text-right"></label>
-                            <div class="col-lg-4">
-                                <a href="javascript:;" data-repeater-create="" class="btn btn-bold btn-sm btn-label-brand">
-                                    <i class="la la-plus"></i>Add
-                                </a>
+                                <div class="col-md-2">
+                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                        <i class="la la-trash-o"></i>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-
-
-
-                </div>
-            </div>
-        </div>
-        <div class="kt-portlet__foot">
-            <div class="row align-items-center">
-                <div class="col-lg-12">
-                    <button type="button" id="saveBtnA" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                    @if (!Model.IsEditMode)
-                    {
-                        <button type="button" id="saveAndNewBtnA" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
                     }
+
+                    <div class="form-group row">
+                        <label class="col-lg-2 col-form-label text-right"></label>
+                        <div class="col-lg-4">
+                            <a href="javascript:;" data-repeater-create="" class="btn btn-bold btn-sm btn-label-brand">
+                                <i class="la la-plus"></i>Add
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
                 </div>
             </div>
         </div>
-
-
+        <!--<div class="kt-portlet__foot">
+        <div class="row align-items-center">
+            <div class="col-lg-12">
+                <button type="button" id="saveBtnA" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>-->
+        @*@if (!Model.IsEditMode)
+        {
+            <button type="button" id="saveAndNewBtnA" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+        }*@
+        <!--</div>
+        </div>
+    </div>-->
         @*<div class="form-group">
-                <label for="AgendaMinute_Notes">@L("Notes")</label>
-                <input class="form-control" id="AgendaMinute_Notes" value="@Model.AgendaMinute.Notes" type="text" name="notes" />
-            </div>
+            <label for="AgendaMinute_Notes">@L("Notes")</label>
+            <input class="form-control" id="AgendaMinute_Notes" value="@Model.AgendaMinute.Notes" type="text" name="notes" />
+        </div>
 
-            <div class="form-group">
-                <label for="AgendaMinute_AgendaId">@L("AgendaId")</label>
-                <input class="form-control m-input" id="AgendaMinute_AgendaId" value="@Model.AgendaMinute.AgendaId.ToString(CultureInfo.InvariantCulture)" type="number" name="agendaId" />
-            </div>
+        <div class="form-group">
+            <label for="AgendaMinute_AgendaId">@L("AgendaId")</label>
+            <input class="form-control m-input" id="AgendaMinute_AgendaId" value="@Model.AgendaMinute.AgendaId.ToString(CultureInfo.InvariantCulture)" type="number" name="agendaId" />
+        </div>
 
-            <div class="form-group">
-                <label for="AgendaMinute_FilePath">@L("FilePath")</label>
-                <input class="form-control" id="AgendaMinute_FilePath" value="@Model.AgendaMinute.FilePath" type="text" name="filePath" />
-            </div>*@
+        <div class="form-group">
+            <label for="AgendaMinute_FilePath">@L("FilePath")</label>
+            <input class="form-control" id="AgendaMinute_FilePath" value="@Model.AgendaMinute.FilePath" type="text" name="filePath" />
+        </div>*@
 
         @*<div class="m-checkbox-list">
-                <label for="AgendaMinute_AssignTask" class="kt-checkbox">
-                    <input id="AgendaMinute_AssignTask" type="checkbox" name="assignTask" value="true" @Html.Raw(Model.AgendaMinute.AssignTask ? "checked=\"checked\"" : "") />
-                    @L("AssignTask")
-                    <span></span>
-                </label>
-            </div>*@
+            <label for="AgendaMinute_AssignTask" class="kt-checkbox">
+                <input id="AgendaMinute_AssignTask" type="checkbox" name="assignTask" value="true" @Html.Raw(Model.AgendaMinute.AssignTask ? "checked=\"checked\"" : "") />
+                @L("AssignTask")
+                <span></span>
+            </label>
+        </div>*@
 
 
     </form>
 </div>
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
