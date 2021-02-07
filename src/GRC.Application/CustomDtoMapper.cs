@@ -94,6 +94,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditContextOfOrganizationDto, ContextOfOrganization>().ReverseMap();
+            configuration.CreateMap<ContextOfOrganizationDto, ContextOfOrganization>().ReverseMap();
             configuration.CreateMap<CreateOrEditObjectiveResponsibilityDto, ObjectiveResponsibility>().ReverseMap();
             configuration.CreateMap<ObjectiveResponsibilityDto, ObjectiveResponsibility>().ReverseMap();
             configuration.CreateMap<CreateOrEditInternalAuditPlanChecklistDto, InternalAuditPlanChecklist>().ReverseMap();

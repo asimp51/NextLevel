@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string ContextOfOrganizations = "OrganizationContext.ContextOfOrganizations";
             public const string ObjectiveResponsibilities = "ObjectiveManagement.ObjectiveResponsibilities";
             public const string InternalAuditPlanChecklists = "InternalAudit.InternalAuditPlanChecklists";
             public const string ChecklistDetails = "InternalAudit.ChecklistDetails";

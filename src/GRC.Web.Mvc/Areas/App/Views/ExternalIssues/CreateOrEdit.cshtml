@@ -54,300 +54,162 @@
                                         {
                                             <input type="hidden" name="id" value="@Model.ExternalIssue.Id" />
                                         }
-                                    <div id="kt_repeater_1" class="repeater">
-                                        @if (Model.IsEditMode)
-                                        {
 
-                                        
-
-
-                                        }
-
-                                        else
-                                        {
                                             <div class="row">
                                                 <div class="col-lg-6">
                                                     <!--begin::Card-->
-                                                    <div class="card card-custom gutter-b example-hover">
-                                                        <div class="card-header">
-                                                            <div class="card-title">
-                                                                <h3 class="card-label">Possitive External Issues</h3>
-                                                            </div>
-                                                        </div>
-                                                        <div class="card-body">
-                                                            <!--begin::Accordion-->
-                                                            <div class="accordion accordion-toggle-arrow" id="accordionExample1">
-                                                                @foreach (var itm in Model.ExternalIssueIssueCategoryList)
-                                                                {
-                                                                    foreach (var itm1 in Model.ContextIssueList)
-                                                                    {
-                                                                        if (itm.Id == itm1.IssueCategoryId)
-                                                                        {
-                                                                <div class="card">
-                                                                    <div class="card-header">
-                                                                        <div class="card-title" data-toggle="collapse" data-target="#collapseOne1">@itm.DisplayName</div>
-                                                                    </div>
-                                                                    <div id="collapseOne1" class="collapse show" data-parent="#accordionExample1">
-                                                                        <div class="card-body">
-                                                                            <div class="checkbox-list">
-                                                                                @foreach(var itm2 in Model.ContextImpactList)
-                                                                                {
-                                                                                <label class="checkbox">
-                                                                                    <input type="checkbox" id="@itm2.Id" name="Checkboxes1">
-                                                                                    <span></span>@itm2.PositiveImapct
-                                                                                </label>
-                                                                                }
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                        }
-                                                                    }
-                                                                }
-                                                                @*<div class="card">
-                                                                    <div class="card-header">
-                                                                        <div class="card-title collapsed" data-toggle="collapse" data-target="#collapseTwo1">Product Updates</div>
-                                                                    </div>
-                                                                    <div id="collapseTwo1" class="collapse" data-parent="#accordionExample1">
-                                                                        <div class="card-body">Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.</div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="card">
-                                                                    <div class="card-header">
-                                                                        <div class="card-title collapsed" data-toggle="collapse" data-target="#collapseThree1">Pending Items</div>
-                                                                    </div>
-                                                                    <div id="collapseThree1" class="collapse" data-parent="#accordionExample1">
-                                                                        <div class="card-body">Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.</div>
-                                                                    </div>
-                                                                </div>*@
-                                                            </div>
-                                                            <!--end::Accordion-->
+                                                    <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample1">
 
+                                                        <div class="card">
+                                                            <div class="card-header" id="headingOne1">
+                                                                <div class="card-title" data-toggle="collapse" data-target="#collapseOne1" aria-expanded="true">
+                                                                    <i class="flaticon-pie-chart-1"></i>Positive External Issues
+                                                                </div>
+                                                            </div>
+                                                            <div id="collapseOne1" class="collapse show" data-parent="#accordionExample1" style="">
+
+                                                                <!--begin::Card-->
+                                                                <div class="card card-custom gutter-b example-hover">
+
+                                                                    <div class="card-body">
+
+                                                                        @foreach (var itm in Model.ExternalIssueIssueCategoryList)
+                                                                        {
+                                                                            int i = 10;
+                                                                            foreach (var itm1 in Model.ContextIssueList)
+                                                                            {
+                                                                                if (itm1.IssueTypeId == 2)
+                                                                                {
+                                                                                    if (itm.Id == itm1.IssueCategoryId)
+                                                                                    {
+
+                                                                                    <!--begin::Accordion-->
+                                                                                    <div class="accordion accordion-toggle-arrow" id="accordionExample@(i)">
+                                                                                        <div class="card">
+                                                                                            <div class="card-header">
+                                                                                                <div class="card-title" data-toggle="collapse" data-target="#collapseOne@(i)" aria-expanded="true">
+                                                                                                    <i class="flaticon-pie-chart-1"></i>@itm.DisplayName
+                                                                                                </div>
+                                                                                            </div>
+
+                                                                                            <div id="collapseOne@(i)" class="collapse show" data-parent="#accordionExample@(i)">
+                                                                                                <div class="card-body">
+                                                                                                    <div class="checkbox-list">
+                                                                                                        @foreach (var itm2 in Model.ContextImpactList)
+                                                                                                        {
+                                                                                                            if (itm1.Id == itm2.ContextIssueId)
+                                                                                                            {
+                                                                                                                <label class="checkbox">
+                                                                                                                    <input type="checkbox" id="@itm2.Id" name="Checkboxes1">
+                                                                                                                    <span></span>@itm2.PositiveImapct
+                                                                                                                </label>
+                                                                                                            }
+                                                                                                        }
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <!--end::Accordion-->
+                                                                                    }
+                                                                                    i = i + 1;
+                                                                                }
+                                                                            }
+                                                                        }
+
+
+
+                                                                    </div>
+                                                                </div>
+                                                                <!--end::Card-->
+
+                                                            </div>
                                                         </div>
+
+                                                        <!--end::Card-->
+
                                                     </div>
-                                                    <!--end::Card-->
-                                                
                                                 </div>
                                                 <div class="col-lg-6">
                                                     <!--begin::Card-->
-                                                    <div class="card card-custom gutter-b">
-                                                        <div class="card-header">
-                                                            <div class="card-title">
-                                                                <h3 class="card-label">Negative External Issues</h3>
+                                                    <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample2">
+
+                                                        <div class="card">
+                                                            <div class="card-header" id="headingOne1">
+                                                                <div class="card-title" data-toggle="collapse" data-target="#collapseOne2" aria-expanded="true">
+                                                                    <i class="flaticon-pie-chart-1"></i>Negative External Issues
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                        <div class="card-body">
-                                                            <!--begin::Accordion-->
-                                                            <div class="accordion accordion-toggle-arrow" id="accordionExample2">
-                                                                @foreach (var itm in Model.ExternalIssueIssueCategoryList)
-                                                                {
-                                                                    foreach (var itm1 in Model.ContextIssueList)
-                                                                    {
-                                                                        if (itm.Id == itm1.IssueCategoryId)
+                                                            <div id="collapseOne2" class="collapse show" data-parent="#accordionExample2" style="">
+
+                                                                <!--begin::Card-->
+                                                                <div class="card card-custom gutter-b example-hover">
+
+                                                                    <div class="card-body">
+
+                                                                        @foreach (var itm in Model.ExternalIssueIssueCategoryList)
                                                                         {
-                                                                            <div class="card">
-                                                                                <div class="card-header">
-                                                                                    <div class="card-title" data-toggle="collapse" data-target="#collapseTwo1">@itm.DisplayName</div>
-                                                                                </div>
-                                                                                <div id="collapseTwo1" class="collapse show" data-parent="#accordionExample2">
-                                                                                    <div class="card-body">
-                                                                                        <div class="checkbox-list">
-                                                                                            @foreach (var itm2 in Model.ContextImpactList)
-                                                                                            {
-                                                                                                <label class="checkbox">
-                                                                                                    <input type="checkbox" id="@itm2.Id" name="Checkboxes1">
-                                                                                                    <span></span>@itm2.NegativeImpact
-                                                                                                </label>
-                                                                                            }
+                                                                            int j = 5000;
+                                                                            foreach (var itm1 in Model.ContextIssueList)
+                                                                            {
+                                                                                if (itm1.IssueTypeId == 2)
+                                                                                {
+                                                                                    if (itm.Id == itm1.IssueCategoryId)
+                                                                                    {
+                                                                                    <!--begin::Accordion-->
+                                                                                    <div class="accordion accordion-toggle-arrow" id="accordionExample1">
+                                                                                        <div class="card">
+                                                                                            <div class="card-header">
+                                                                                                <div class="card-title" data-toggle="collapse" data-target="#collapseOne@(j)">@itm.DisplayName</div>
+                                                                                            </div>
+                                                                                            <div id="collapseOne@(j)'" class="collapse show" data-parent="#accordionExample@(j)">
+                                                                                                <div class="card-body">
+                                                                                                    <div class="checkbox-list">
+                                                                                                        @foreach (var itm2 in Model.ContextImpactList)
+                                                                                                        {
+                                                                                                            if (itm1.Id == itm2.ContextIssueId)
+                                                                                                            {
+                                                                                                                <label class="checkbox">
+                                                                                                                    <input type="checkbox" id="@itm2.Id" name="Checkboxes2">
+                                                                                                                    <span></span>@itm2.NegativeImpact
+                                                                                                                </label>
+                                                                                                            }
+                                                                                                        }
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
-                                                                                </div>
-                                                                            </div>
+                                                                                    <!--end::Accordion-->
+                                                                                    }
+                                                                                    j = j + 1;
+                                                                                }
+                                                                            }
                                                                         }
-                                                                    }
-                                                                }
-                                                              
+
+
+
+                                                                    </div>
+                                                                </div>
+                                                                <!--end::Card-->
+
                                                             </div>
-                                                            <!--end::Accordion-->
-                                                           
                                                         </div>
                                                     </div>
                                                     <!--end::Card-->
-                                                   
-                                                  
-                                                   
+
+
+
                                                 </div>
                                             </div>
-                                            @*<div data-repeater-list="Repeated">
-                <div data-repeater-item>
-                    <div class="form-group row">
-                        <div class="col-lg-3">
-                            <label for="issueTypeId">@L("IssueType")</label>
-                            <select class="form-control " name="issueTypeId" id="issueTypeId" data-live-search="true">
-                                @foreach (var flag in Model.ContextIssueIssueTypeList)
-                                {
 
-                                    if (Model.IsEditMode)
-                                    {
-                                        <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                    }
-                                    else
-                                    {
-                                        <option value="@flag.Id">@flag.DisplayName</option>
-
-                                    }
-
-                                }
-                            </select>
-
-                        </div>
-
-                        <div class="col-lg-3">
-                            <label for="issueCategoryId">@L("IssueCategory")</label>
-                            <select class="form-control " name="issueCategoryId" id="issueCategoryId" data-live-search="true">
-                                @foreach (var flag in Model.ContextIssueIssueCategoryList)
-                                {
-
-                                    if (Model.IsEditMode)
-                                    {
-                                        <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                    }
-                                    else
-                                    {
-                                        <option value="@flag.Id">@flag.DisplayName</option>
-
-                                    }
-
-                                }
-                            </select>
-
-                        </div>
-                        <div class="col-lg-2" style="padding-top:30px">
-                            <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                                <i class="la la-trash-o"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="inner-repeater">
-                        <div data-repeater-list="Repeated0">
-                            <div data-repeater-item>
-                                <div class="form-group row">
-                                    <div class="col-lg-5">
-                                        <label for="ContextImpact_PositiveImapct">@L("PositiveImapct")</label>
-                                        <textarea class="form-control" id="ContextImpact_PositiveImapct" value="" type="text" name="positiveImapct"></textarea>
-
-
-                                    </div>
-                                    <div class="col-lg-5">
-                                        <label for="ContextImpact_NegativeImpact">@L("NegativeImpact")</label>
-                                        <textarea class="form-control" id="ContextImpact_NegativeImpact" value="" type="text" name="negativeImpact"></textarea>
-                                    </div>
-                                    <div class="col-lg-2" style="padding-top:30px">
-                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                                            <i class="la la-trash-o"></i>
-                                        </a>
                                     </div>
                                 </div>
-
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <div class="col-lg-4">
-                                <a href="javascript:;" data-repeater-create="" class="btn btn-bold btn-sm btn-label-brand">
-                                    <i class="la la-plus"></i>Add Impact
-                                </a>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>*@
-
-
-
-
-                                        }
-                                        <div class="form-group row">
-                                            <div class="col-lg-4">
-                                                <a href="javascript:;" data-repeater-create="" class="btn btn-bold btn-sm btn-label-brand">
-                                                    <i class="la la-plus"></i>Add Issue
-                                                </a>
-                                            </div>
-                                        </div>
-
-                                    </div>
-
-
-                                        <div class="kt-portlet__foot">
-                                            <div class="row align-items-center">
-                                                <div class="col-lg-12">
-                                                    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                                                    @if (!Model.IsEditMode)
-                                                    {
-                                                        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-                                                    }
-                                                </div>
-                                            </div>
-                                        </div>
-
-
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-            </form>
-
-        </div>
-        <div class="col-lg-1 col-xl-1">
-
+                </form>
         </div>
     </div>
-
-
-    @*<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-          <div class="kt-portlet kt-portlet--mobile">
-              <form name="ExternalIssueInformationsForm" role="form" novalidate class="form-validation">
-                  <div class="kt-portlet__body">
-                      <div class="kt-form">
-                           <div id="ExternalIssueInformationsTab">
-                                  @if (Model.IsEditMode)
-                                  {
-                                      <input type="hidden" name="id" value="@Model.ExternalIssue.Id" />
-                                  }
-
-
-                              <div class="form-group">
-                                  <label for="issueCategoryId">@L("IssueCategory")</label>
-                                  @Html.DropDownList("issueCategoryId", new SelectList(Model.ExternalIssueIssueCategoryList,"Id","DisplayName", (Model.IsEditMode ? Model.ExternalIssue.IssueCategoryId.ToString() : "")),@L("SelectAIssueCategory"), new { @class = "form-control"   })
-                              </div>
-
-
-
-                                      <div class="form-group">
-                                          <label for="ExternalIssue_IssueTypeId">@L("IssueTypeId")</label>
-                                          <input class="form-control m-input" id="ExternalIssue_IssueTypeId" value="@Model.ExternalIssue.IssueTypeId.ToString(CultureInfo.InvariantCulture)" type="number" name="issueTypeId"  />
-                                      </div>
-
-                          </div>
-                      </div>
-                  </div>
-                  <div class="kt-portlet__foot">
-                      <div class="row align-items-center">
-                          <div class="col-lg-12">
-                              <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                              @if (!Model.IsEditMode)
-                              {
-                                  <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-                              }
-                          </div>
-                      </div>
-                  </div>
-               </form>
-          </div>
-        </div>*@
 </div>

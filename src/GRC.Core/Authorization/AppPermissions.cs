@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_ContextOfOrganizations = "Pages.ContextOfOrganizations";
+        public const string Pages_ContextOfOrganizations_Create = "Pages.ContextOfOrganizations.Create";
+        public const string Pages_ContextOfOrganizations_Edit = "Pages.ContextOfOrganizations.Edit";
+        public const string Pages_ContextOfOrganizations_Delete = "Pages.ContextOfOrganizations.Delete";
+
         public const string Pages_ObjectiveResponsibilities = "Pages.ObjectiveResponsibilities";
         public const string Pages_ObjectiveResponsibilities_Create = "Pages.ObjectiveResponsibilities.Create";
         public const string Pages_ObjectiveResponsibilities_Edit = "Pages.ObjectiveResponsibilities.Edit";

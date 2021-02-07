@@ -28,7 +28,7 @@
         //    }]
         //});
 
-        $(".selectpicker").selectpicker()
+        // $(".selectpicker").selectpicker()
 
         var $repeater = $('.repeater').repeater({
             repeaters: [{
@@ -53,7 +53,7 @@
                 },
             }],
             show: function () {
-
+                $(".selectpicker").selectpicker()
 
                 $(this).slideDown();
             },
@@ -121,7 +121,7 @@
 
             var contextIssue = _$contextIssueInformationForm.serializeFormToObject();
 
-          
+
             for (i in contextIssue.Repeated) {
                 var json = {};
                 json["IssueTypeId"] = contextIssue.Repeated[i].issueTypeId || '';
@@ -141,7 +141,7 @@
             }
             contextIssue.ContextIssueList = ContextIssueList,
 
-            abp.ui.setBusy();
+                abp.ui.setBusy();
             _contextIssuesService.createOrEdit(
                 contextIssue
             ).done(function () {

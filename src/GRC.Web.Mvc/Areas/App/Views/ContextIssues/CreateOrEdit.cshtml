@@ -57,41 +57,40 @@
                                             <input type="hidden" name="id" value="@Model.ContextIssue.Id" />
                                         }
                                     <div id="kt_repeater_1" class="repeater">
+                                        <div data-repeater-list="Repeated">
 
-                                        @if (Model.IsEditMode)
-                                        {
+                                            @if (Model.IsEditMode)
+                                            {
 
-                                            <div data-repeater-list="Repeated">
-                                                <div data-repeater-item>
+                                                <div id="outer" data-repeater-item>
                                                     <div class="form-group row">
-                                                        <div class="col-lg-3">
+                                                        <div class="col-lg-5">
                                                             <label for="issueTypeId">@L("IssueType")</label>
-                                                            <select class="form-control " name="issueTypeId" id="issueTypeId" data-live-search="true">
-                                                                @foreach (var flag in Model.ContextIssueIssueTypeList)
+                                                            <select class="form-control selectpicker" name="issueTypeId" id="issueTypeId" data-live-search="true">
+                                                                @if (Model.ContextIssue.IssueTypeId == 1)
                                                                 {
-
-                                                                    if (Model.IsEditMode && Model.ContextIssue.IssueTypeId==flag.Id)
-                                                                    {
-                                                                        <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <option value="@flag.Id">@flag.DisplayName</option>
-
-                                                                    }
+                                                                    <option value="1" selected="selected">Internal</option>
+                                                                    <option value="2">External</option>
+                                                                }
+                                                             
+                                                        else
+                                                        {
+                                                            <option value="1">Internal</option>
+                                                            <option value="2">External </option>
+                                                        }
 
                                                                 }
                                                             </select>
 
                                                         </div>
 
-                                                        <div class="col-lg-3">
+                                                        <div class="col-lg-5">
                                                             <label for="issueCategoryId">@L("IssueCategory")</label>
-                                                            <select class="form-control " name="issueCategoryId" id="issueCategoryId" data-live-search="true">
+                                                            <select class="form-control selectpicker" name="issueCategoryId" id="issueCategoryId" data-live-search="true">
                                                                 @foreach (var flag in Model.ContextIssueIssueCategoryList)
                                                                 {
 
-                                                                    if (Model.IsEditMode && Model.ContextIssue.IssueCategoryId==flag.Id)
+                                                                    if (Model.IsEditMode && Model.ContextIssue.IssueCategoryId == flag.Id)
                                                                     {
                                                                         <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
                                                                     }
@@ -114,7 +113,7 @@
 
                                                     <div class="inner-repeater">
 
-                                                        <div data-repeater-list="Repeated0">
+                                                        <div id="inner" data-repeater-list="Repeated0">
                                                             @for (int j = 0; j < Model.ContextImpactList.Count; j++)
                                                             {
                                                                 <div data-repeater-item">
@@ -150,40 +149,26 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
 
 
-                                        }
+                                            }
 
-                                        else
-                                        {
-                                            <div data-repeater-list="Repeated">
+                                            else
+                                            {
                                                 <div data-repeater-item>
                                                     <div class="form-group row">
-                                                        <div class="col-lg-3">
+                                                        <div class="col-lg-5">
                                                             <label for="issueTypeId">@L("IssueType")</label>
-                                                            <select class="form-control " name="issueTypeId" id="issueTypeId" data-live-search="true">
-                                                                @foreach (var flag in Model.ContextIssueIssueTypeList)
-                                                                {
-
-                                                                    if (Model.IsEditMode)
-                                                                    {
-                                                                        <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <option value="@flag.Id">@flag.DisplayName</option>
-
-                                                                    }
-
-                                                                }
+                                                            <select class="form-control selectpicker" name="issueTypeId" id="issueTypeId" data-live-search="true">
+                                                                <option value="1">Internal</option>
+                                                                <option value="2">External </option>
                                                             </select>
 
                                                         </div>
 
-                                                        <div class="col-lg-3">
+                                                        <div class="col-lg-5">
                                                             <label for="issueCategoryId">@L("IssueCategory")</label>
-                                                            <select class="form-control " name="issueCategoryId" id="issueCategoryId" data-live-search="true">
+                                                            <select class="form-control selectpicker" name="issueCategoryId" id="issueCategoryId" data-live-search="true">
                                                                 @foreach (var flag in Model.ContextIssueIssueCategoryList)
                                                                 {
 
@@ -240,12 +225,14 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
 
 
 
 
-                                        }
+
+                                            }
+                                        </div>
+
                                         <div class="form-group row">
                                             <div class="col-lg-4">
                                                 <a href="javascript:;" data-repeater-create="" class="btn btn-bold btn-sm btn-label-brand">

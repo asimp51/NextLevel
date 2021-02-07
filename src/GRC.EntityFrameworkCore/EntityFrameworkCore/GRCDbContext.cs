@@ -46,6 +46,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ContextOfOrganization> ContextOfOrganizations { get; set; }
+
         public virtual DbSet<ObjectiveResponsibility> ObjectiveResponsibilities { get; set; }
 
         public virtual DbSet<InternalAuditPlanChecklist> InternalAuditPlanChecklists { get; set; }
@@ -524,7 +526,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<ObjectiveResponsibility>(o =>
+           
+            modelBuilder.Entity<ContextOfOrganization>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ObjectiveResponsibility>(o =>
             {
                 o.HasIndex(e => new { e.TenantId });
             });

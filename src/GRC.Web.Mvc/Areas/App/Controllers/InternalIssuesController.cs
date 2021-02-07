@@ -57,12 +57,9 @@ namespace GRC.Web.Areas.App.Controllers
 						InternalIssue = new CreateOrEditInternalIssueDto()
 					};
 				}
-            contextImpact = ObjectMapper.Map<List<ContextImpactDto>>(from o in _contextImpactRepository.GetAll()
-                                                                     where o.ContextIssueId == 3
-                                                                     select o).ToList();
-            contextIssueCategory = ObjectMapper.Map<List<ContextIssueDto>>(from o in _contextIssueRepository.GetAll()
-                                                                           where o.IssueCategoryId == 3
-                                                                           select o).ToList();
+            contextImpact = ObjectMapper.Map<List<ContextImpactDto>>(_contextImpactRepository.GetAll());
+
+            contextIssueCategory = ObjectMapper.Map<List<ContextIssueDto>>(_contextIssueRepository.GetAll());
             var viewModel = new CreateOrEditInternalIssueViewModel()
 				{
 					InternalIssue = getInternalIssueForEditOutput.InternalIssue,

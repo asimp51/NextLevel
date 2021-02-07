@@ -1,6 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="ObjectiveResponsibility">Objective responsibility</text>
+  <texts>    <text name="GRC.OrganizationContext.ContextOfOrganization">ContextOfOrganization</text>
+    <text name="Answer">Answer</text>
+    <text name="ContextOfOrganizationsHeaderInfo">Context of organizations header info</text>
+    <text name="CreateNewContextOfOrganization">Create new context of organization</text>
+    <text name="EditContextOfOrganization">Edit context of organization</text>
+    <text name="DeleteContextOfOrganization">Delete context of organization</text>
+    <text name="ContextOfOrganizations">Context of organizations</text>
+    <text name="ObjectiveResponsibility">Objective responsibility</text>
     <text name="GRC.ObjectiveManagement.ObjectiveResponsibility">ObjectiveResponsibility</text>
     <text name="ObjectiveResponsibilitiesHeaderInfo">Objective responsibilities header info</text>
     <text name="CreateNewObjectiveResponsibility">Create new objective responsibility</text>

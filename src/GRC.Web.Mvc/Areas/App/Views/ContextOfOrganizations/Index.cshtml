@@ -1,0 +1,165 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.ContextOfOrganizations
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditContextOfOrganizationViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.ContextOfOrganizations;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/ContextOfOrganizations/Index.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+    <div class="kt-subheader kt-grid__item">
+        <div class="@(await GetContainerClass())">
+            <div class="kt-subheader__main">
+                <h3 class="kt-subheader__title">
+                    <span>@(Model.ContextOfOrganization.Count() > 0 ? (L("EditContextOfOrganization")) : L("CreateNewContextOfOrganization"))</span>
+                </h3>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <div class="kt-subheader__breadcrumbs">
+                    <a href="/App/ContextOfOrganizations" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("ContextOfOrganizations")</a>
+                    <span class="kt-subheader__breadcrumbs-separator"></span>
+                    <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                        @(Model.ContextOfOrganization.Count() > 0 ? (L("Edit")) : L("Create"))
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-lg-1 col-xl-1">
+
+        </div>
+        <div class="col-lg-10 col-xl-10">
+            <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample6">
+                <div class="card">
+                    <div class="card-header" id="headingOne6">
+                        <div class="card-title" data-toggle="collapse" data-target="#collapseOne6" aria-expanded="true">
+                            <i class="flaticon-pie-chart-1"></i>Context Of Our Organization
+                        </div>
+                    </div>
+                    <div id="collapseOne6" class="collapse show" data-parent="#accordionExample6" style="">
+                        <div class="card-body">
+                            <form name="ContextOfOrganizationInformationsForm" role="form" novalidate class="form-validation">
+                                <div class="kt-portlet__body">
+                                    <div class="kt-form">
+                                        <div id="ContextOfOrganizationInformationsTab">
+                                            <div class="repeater">
+
+                                                @if (Model.ContextOfOrganization != null && Model.ContextOfOrganization.Count() > 0)
+                                                {
+                                                    <div class="col-lg-12" data-repeater-list="Repeated">
+                                                        @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
+
+                                                        @foreach (var itm in Model.ContextOfOrganization)
+                                                        {
+
+                                                        <div data-repeater-item="" class="col-lg-12">
+                                                            <input type="hidden" id="ContextOfOrganization_Id" name="Id" value="@itm.Id" />
+
+                                                            <div class="form-group row">
+                                                                <div class="col-lg-5">
+
+                                                                    <label for="ContextOfOrganization_Question">@L("Question")</label>
+                                                                    <textarea class="form-control" id="ContextOfOrganization_Question" value="@itm.Question" type="text" name="question" required>@itm.Question</textarea>
+
+                                                                </div>
+                                                                <div class="col-lg-5">
+                                                                    <div class="form-group">
+                                                                        <label for="ContextOfOrganization_Answer">@L("Answer")</label>
+                                                                        <textarea class="form-control" id="ContextOfOrganization_Answer" value="@itm.Answer" type="text" name="answer" required>@itm.Answer</textarea>
+                                                                    </div>
+
+                                                                </div>
+                                                                <div class="col-lg-2">
+                                                                    <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
+                                                                        <i class="la la-trash-o"></i>
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        }
+
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="col-lg-12" data-repeater-list="Repeated">
+                                                        @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
+
+
+                                                        <div data-repeater-item="" class="col-lg-12">
+                                                            <div class="form-group row">
+                                                                <div class="col-lg-5">
+
+                                                                    <label for="ContextOfOrganization_Question">@L("Question")</label>
+                                                                    <textarea class="form-control" id="ContextOfOrganization_Question" type="text" name="question" required></textarea>
+
+                                                                </div>
+                                                                <div class="col-lg-5">
+                                                                    <div class="form-group">
+                                                                        <label for="ContextOfOrganization_Answer">@L("Answer")</label>
+                                                                        <textarea class="form-control" id="ContextOfOrganization_Answer" type="text" name="answer" required></textarea>
+                                                                    </div>
+
+                                                                </div>
+                                                                <div class="col-lg-2">
+                                                                    <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
+                                                                        <i class="la la-trash-o"></i>
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+                                                }
+                                                <div class="form-group row">
+                                                    <div class="col-lg-2"></div>
+                                                    <div class="col">
+                                                        <div data-repeater-create="" class="btn font-weight-bold btn btn-outline-primary">
+                                                            <i class="la la-plus"></i>Add
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="kt-portlet__foot">
+                                    <div class="row align-items-center">
+                                        <div class="col-lg-12">
+                                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                            @*@if (!Model.IsEditMode)
+                        {
+                            <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                        }*@
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+        <div class="col-lg-1 col-xl-1">
+
+        </div>
+    </div>
+
+
+</div>
