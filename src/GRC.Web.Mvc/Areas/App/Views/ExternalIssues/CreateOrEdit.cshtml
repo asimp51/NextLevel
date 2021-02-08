@@ -55,33 +55,33 @@
                                             <input type="hidden" name="id" value="@Model.ExternalIssue.Id" />
                                         }
 
-                                            <div class="row">
-                                                <div class="col-lg-6">
-                                                    <!--begin::Card-->
-                                                    <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample1">
+                                        <div class="row">
+                                            <div class="col-lg-6">
+                                                <!--begin::Card-->
+                                                <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample1">
 
-                                                        <div class="card">
-                                                            <div class="card-header" id="headingOne1">
-                                                                <div class="card-title" data-toggle="collapse" data-target="#collapseOne1" aria-expanded="true">
-                                                                    <i class="flaticon-pie-chart-1"></i>Positive External Issues
-                                                                </div>
+                                                    <div class="card">
+                                                        <div class="card-header" id="headingOne1">
+                                                            <div class="card-title" data-toggle="collapse" data-target="#collapseOne1" aria-expanded="true">
+                                                                <i class="flaticon-pie-chart-1"></i>Positive External Issues
                                                             </div>
-                                                            <div id="collapseOne1" class="collapse show" data-parent="#accordionExample1" style="">
+                                                        </div>
+                                                        <div id="collapseOne1" class="collapse show" data-parent="#accordionExample1" style="">
 
-                                                                <!--begin::Card-->
-                                                                <div class="card card-custom gutter-b example-hover">
+                                                            <!--begin::Card-->
+                                                            <div class="card card-custom gutter-b example-hover">
 
-                                                                    <div class="card-body">
+                                                                <div class="card-body">
 
-                                                                        @foreach (var itm in Model.ExternalIssueIssueCategoryList)
+                                                                    @foreach (var itm in Model.ExternalIssueIssueCategoryList)
+                                                                    {
+                                                                        int i = 10;
+                                                                        foreach (var itm1 in Model.ContextIssueList)
                                                                         {
-                                                                            int i = 10;
-                                                                            foreach (var itm1 in Model.ContextIssueList)
+                                                                            if (itm1.IssueTypeId == 2)
                                                                             {
-                                                                                if (itm1.IssueTypeId == 2)
+                                                                                if (itm.Id == itm1.IssueCategoryId)
                                                                                 {
-                                                                                    if (itm.Id == itm1.IssueCategoryId)
-                                                                                    {
 
                                                                                     <!--begin::Accordion-->
                                                                                     <div class="accordion accordion-toggle-arrow" id="accordionExample@(i)">
@@ -111,51 +111,51 @@
                                                                                         </div>
                                                                                     </div>
                                                                                     <!--end::Accordion-->
-                                                                                    }
-                                                                                    i = i + 1;
                                                                                 }
+                                                                                i = i + 1;
                                                                             }
                                                                         }
+                                                                    }
 
 
 
-                                                                    </div>
                                                                 </div>
-                                                                <!--end::Card-->
+                                                            </div>
+                                                            <!--end::Card-->
 
+                                                        </div>
+                                                    </div>
+
+                                                    <!--end::Card-->
+
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-6">
+                                                <!--begin::Card-->
+                                                <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample2">
+
+                                                    <div class="card">
+                                                        <div class="card-header" id="headingOne1">
+                                                            <div class="card-title" data-toggle="collapse" data-target="#collapseOne2" aria-expanded="true">
+                                                                <i class="flaticon-pie-chart-1"></i>Negative External Issues
                                                             </div>
                                                         </div>
+                                                        <div id="collapseOne2" class="collapse show" data-parent="#accordionExample2" style="">
 
-                                                        <!--end::Card-->
+                                                            <!--begin::Card-->
+                                                            <div class="card card-custom gutter-b example-hover">
 
-                                                    </div>
-                                                </div>
-                                                <div class="col-lg-6">
-                                                    <!--begin::Card-->
-                                                    <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample2">
+                                                                <div class="card-body">
 
-                                                        <div class="card">
-                                                            <div class="card-header" id="headingOne1">
-                                                                <div class="card-title" data-toggle="collapse" data-target="#collapseOne2" aria-expanded="true">
-                                                                    <i class="flaticon-pie-chart-1"></i>Negative External Issues
-                                                                </div>
-                                                            </div>
-                                                            <div id="collapseOne2" class="collapse show" data-parent="#accordionExample2" style="">
-
-                                                                <!--begin::Card-->
-                                                                <div class="card card-custom gutter-b example-hover">
-
-                                                                    <div class="card-body">
-
-                                                                        @foreach (var itm in Model.ExternalIssueIssueCategoryList)
+                                                                    @foreach (var itm in Model.ExternalIssueIssueCategoryList)
+                                                                    {
+                                                                        int j = 5000;
+                                                                        foreach (var itm1 in Model.ContextIssueList)
                                                                         {
-                                                                            int j = 5000;
-                                                                            foreach (var itm1 in Model.ContextIssueList)
+                                                                            if (itm1.IssueTypeId == 2)
                                                                             {
-                                                                                if (itm1.IssueTypeId == 2)
+                                                                                if (itm.Id == itm1.IssueCategoryId)
                                                                                 {
-                                                                                    if (itm.Id == itm1.IssueCategoryId)
-                                                                                    {
                                                                                     <!--begin::Accordion-->
                                                                                     <div class="accordion accordion-toggle-arrow" id="accordionExample1">
                                                                                         <div class="card">
@@ -181,27 +181,35 @@
                                                                                         </div>
                                                                                     </div>
                                                                                     <!--end::Accordion-->
-                                                                                    }
-                                                                                    j = j + 1;
                                                                                 }
+                                                                                j = j + 1;
                                                                             }
                                                                         }
+                                                                    }
 
 
 
-                                                                    </div>
                                                                 </div>
-                                                                <!--end::Card-->
-
                                                             </div>
+                                                            <!--end::Card-->
+
                                                         </div>
                                                     </div>
-                                                    <!--end::Card-->
+                                                </div>
+                                                <!--end::Card-->
 
 
 
+                                            </div>
+                                        </div>
+                                        <div class="kt-portlet__foot">
+                                            <div class="row align-items-center">
+                                                <div class="col-lg-12">
+                                                    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                                  
                                                 </div>
                                             </div>
+                                        </div>
 
                                     </div>
                                 </div>

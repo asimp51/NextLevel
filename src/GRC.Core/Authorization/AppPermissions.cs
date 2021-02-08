@@ -6,6 +6,56 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_IncidentCollaborations = "Pages.IncidentCollaborations";
+        public const string Pages_IncidentCollaborations_Create = "Pages.IncidentCollaborations.Create";
+        public const string Pages_IncidentCollaborations_Edit = "Pages.IncidentCollaborations.Edit";
+        public const string Pages_IncidentCollaborations_Delete = "Pages.IncidentCollaborations.Delete";
+
+        public const string Pages_IncidentComments = "Pages.IncidentComments";
+        public const string Pages_IncidentComments_Create = "Pages.IncidentComments.Create";
+        public const string Pages_IncidentComments_Edit = "Pages.IncidentComments.Edit";
+        public const string Pages_IncidentComments_Delete = "Pages.IncidentComments.Delete";
+
+        public const string Pages_Incidents = "Pages.Incidents";
+        public const string Pages_Incidents_Create = "Pages.Incidents.Create";
+        public const string Pages_Incidents_Edit = "Pages.Incidents.Edit";
+        public const string Pages_Incidents_Delete = "Pages.Incidents.Delete";
+
+        public const string Pages_IncidentCategories = "Pages.IncidentCategories";
+        public const string Pages_IncidentCategories_Create = "Pages.IncidentCategories.Create";
+        public const string Pages_IncidentCategories_Edit = "Pages.IncidentCategories.Edit";
+        public const string Pages_IncidentCategories_Delete = "Pages.IncidentCategories.Delete";
+
+        public const string Pages_InterestedPartyIssues = "Pages.InterestedPartyIssues";
+        public const string Pages_InterestedPartyIssues_Create = "Pages.InterestedPartyIssues.Create";
+        public const string Pages_InterestedPartyIssues_Edit = "Pages.InterestedPartyIssues.Edit";
+        public const string Pages_InterestedPartyIssues_Delete = "Pages.InterestedPartyIssues.Delete";
+
+        public const string Pages_InterestedParties = "Pages.InterestedParties";
+        public const string Pages_InterestedParties_Create = "Pages.InterestedParties.Create";
+        public const string Pages_InterestedParties_Edit = "Pages.InterestedParties.Edit";
+        public const string Pages_InterestedParties_Delete = "Pages.InterestedParties.Delete";
+
+        public const string Pages_ExternalIssueNegativeImpacts = "Pages.ExternalIssueNegativeImpacts";
+        public const string Pages_ExternalIssueNegativeImpacts_Create = "Pages.ExternalIssueNegativeImpacts.Create";
+        public const string Pages_ExternalIssueNegativeImpacts_Edit = "Pages.ExternalIssueNegativeImpacts.Edit";
+        public const string Pages_ExternalIssueNegativeImpacts_Delete = "Pages.ExternalIssueNegativeImpacts.Delete";
+
+        public const string Pages_ExternalIssuePositiveImpacts = "Pages.ExternalIssuePositiveImpacts";
+        public const string Pages_ExternalIssuePositiveImpacts_Create = "Pages.ExternalIssuePositiveImpacts.Create";
+        public const string Pages_ExternalIssuePositiveImpacts_Edit = "Pages.ExternalIssuePositiveImpacts.Edit";
+        public const string Pages_ExternalIssuePositiveImpacts_Delete = "Pages.ExternalIssuePositiveImpacts.Delete";
+
+        public const string Pages_InternalIssueNegativeImpacts = "Pages.InternalIssueNegativeImpacts";
+        public const string Pages_InternalIssueNegativeImpacts_Create = "Pages.InternalIssueNegativeImpacts.Create";
+        public const string Pages_InternalIssueNegativeImpacts_Edit = "Pages.InternalIssueNegativeImpacts.Edit";
+        public const string Pages_InternalIssueNegativeImpacts_Delete = "Pages.InternalIssueNegativeImpacts.Delete";
+
+        public const string Pages_InternalIssuePositiveImpacts = "Pages.InternalIssuePositiveImpacts";
+        public const string Pages_InternalIssuePositiveImpacts_Create = "Pages.InternalIssuePositiveImpacts.Create";
+        public const string Pages_InternalIssuePositiveImpacts_Edit = "Pages.InternalIssuePositiveImpacts.Edit";
+        public const string Pages_InternalIssuePositiveImpacts_Delete = "Pages.InternalIssuePositiveImpacts.Delete";
+
         public const string Pages_ContextOfOrganizations = "Pages.ContextOfOrganizations";
         public const string Pages_ContextOfOrganizations_Create = "Pages.ContextOfOrganizations.Create";
         public const string Pages_ContextOfOrganizations_Edit = "Pages.ContextOfOrganizations.Edit";

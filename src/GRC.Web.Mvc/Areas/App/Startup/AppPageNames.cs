@@ -4,6 +4,16 @@
     {
         public static class Common
         {
+            public const string IncidentCollaborations = "Inspection.IncidentCollaborations";
+            public const string IncidentComments = "Inspection.IncidentComments";
+            public const string Incidents = "Inspection.Incidents";
+            public const string IncidentCategories = "Inspection.IncidentCategories";
+            public const string InterestedPartyIssues = "OrganizationContext.InterestedPartyIssues";
+            public const string InterestedParties = "OrganizationContext.InterestedParties";
+            public const string ExternalIssueNegativeImpacts = "OrganizationContext.ExternalIssueNegativeImpacts";
+            public const string ExternalIssuePositiveImpacts = "OrganizationContext.ExternalIssuePositiveImpacts";
+            public const string InternalIssueNegativeImpacts = "OrganizationContext.InternalIssueNegativeImpacts";
+            public const string InternalIssuePositiveImpacts = "OrganizationContext.InternalIssuePositiveImpacts";
             public const string ContextOfOrganizations = "OrganizationContext.ContextOfOrganizations";
             public const string ObjectiveResponsibilities = "ObjectiveManagement.ObjectiveResponsibilities";
             public const string InternalAuditPlanChecklists = "InternalAudit.InternalAuditPlanChecklists";

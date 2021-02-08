@@ -1,10 +1,10 @@
 {
-  "IsRegenerate": false,
+  "IsRegenerate": true,
   "MenuPosition": "main",
   "RelativeNamespace": "OrganizationContext",
-  "EntityName": "InternalIssueImpact",
-  "EntityNamePlural": "InternalIssueImpacts",
-  "TableName": "InternalIssueImpacts",
+  "EntityName": "InternalIssuePositiveImpact",
+  "EntityNamePlural": "InternalIssuePositiveImpacts",
+  "TableName": "InternalIssuePositiveImpacts",
   "PrimaryKeyType": "int",
   "BaseClass": "AuditedEntity",
   "EntityHistory": false,
@@ -22,25 +22,6 @@
     {
       "Name": "InternalIssueId",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
-      "Range": {
-        "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
-      },
-      "Required": false,
-      "Nullable": false,
-      "Regex": "",
-      "UserInterface": {
-        "AdvancedFilter": true,
-        "List": true,
-        "CreateOrUpdate": true
-      }
-    },
-    {
-      "Name": "PositiveImpact",
-      "Type": "string",
       "MaxLength": -1,
       "MinLength": -1,
       "Range": {
@@ -58,7 +39,7 @@
       }
     },
     {
-      "Name": "NegativeImpact",
+      "Name": "PositiveImpact",
       "Type": "string",
       "MaxLength": -1,
       "MinLength": -1,

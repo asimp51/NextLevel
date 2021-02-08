@@ -30,6 +30,76 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var incidentCollaborations = pages.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations, L("IncidentCollaborations"));
+            incidentCollaborations.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations_Create, L("CreateNewIncidentCollaboration"));
+            incidentCollaborations.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations_Edit, L("EditIncidentCollaboration"));
+            incidentCollaborations.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations_Delete, L("DeleteIncidentCollaboration"));
+
+
+
+            var incidentComments = pages.CreateChildPermission(AppPermissions.Pages_IncidentComments, L("IncidentComments"));
+            incidentComments.CreateChildPermission(AppPermissions.Pages_IncidentComments_Create, L("CreateNewIncidentComment"));
+            incidentComments.CreateChildPermission(AppPermissions.Pages_IncidentComments_Edit, L("EditIncidentComment"));
+            incidentComments.CreateChildPermission(AppPermissions.Pages_IncidentComments_Delete, L("DeleteIncidentComment"));
+
+
+
+            var incidents = pages.CreateChildPermission(AppPermissions.Pages_Incidents, L("Incidents"));
+            incidents.CreateChildPermission(AppPermissions.Pages_Incidents_Create, L("CreateNewIncident"));
+            incidents.CreateChildPermission(AppPermissions.Pages_Incidents_Edit, L("EditIncident"));
+            incidents.CreateChildPermission(AppPermissions.Pages_Incidents_Delete, L("DeleteIncident"));
+
+
+
+            var incidentCategories = pages.CreateChildPermission(AppPermissions.Pages_IncidentCategories, L("IncidentCategories"));
+            incidentCategories.CreateChildPermission(AppPermissions.Pages_IncidentCategories_Create, L("CreateNewIncidentCategory"));
+            incidentCategories.CreateChildPermission(AppPermissions.Pages_IncidentCategories_Edit, L("EditIncidentCategory"));
+            incidentCategories.CreateChildPermission(AppPermissions.Pages_IncidentCategories_Delete, L("DeleteIncidentCategory"));
+
+
+
+            var interestedPartyIssues = pages.CreateChildPermission(AppPermissions.Pages_InterestedPartyIssues, L("InterestedPartyIssues"));
+            interestedPartyIssues.CreateChildPermission(AppPermissions.Pages_InterestedPartyIssues_Create, L("CreateNewInterestedPartyIssue"));
+            interestedPartyIssues.CreateChildPermission(AppPermissions.Pages_InterestedPartyIssues_Edit, L("EditInterestedPartyIssue"));
+            interestedPartyIssues.CreateChildPermission(AppPermissions.Pages_InterestedPartyIssues_Delete, L("DeleteInterestedPartyIssue"));
+
+
+
+            var interestedParties = pages.CreateChildPermission(AppPermissions.Pages_InterestedParties, L("InterestedParties"));
+            interestedParties.CreateChildPermission(AppPermissions.Pages_InterestedParties_Create, L("CreateNewInterestedParty"));
+            interestedParties.CreateChildPermission(AppPermissions.Pages_InterestedParties_Edit, L("EditInterestedParty"));
+            interestedParties.CreateChildPermission(AppPermissions.Pages_InterestedParties_Delete, L("DeleteInterestedParty"));
+
+
+
+            var externalIssueNegativeImpacts = pages.CreateChildPermission(AppPermissions.Pages_ExternalIssueNegativeImpacts, L("ExternalIssueNegativeImpacts"));
+            externalIssueNegativeImpacts.CreateChildPermission(AppPermissions.Pages_ExternalIssueNegativeImpacts_Create, L("CreateNewExternalIssueNegativeImpact"));
+            externalIssueNegativeImpacts.CreateChildPermission(AppPermissions.Pages_ExternalIssueNegativeImpacts_Edit, L("EditExternalIssueNegativeImpact"));
+            externalIssueNegativeImpacts.CreateChildPermission(AppPermissions.Pages_ExternalIssueNegativeImpacts_Delete, L("DeleteExternalIssueNegativeImpact"));
+
+
+
+            var externalIssuePositiveImpacts = pages.CreateChildPermission(AppPermissions.Pages_ExternalIssuePositiveImpacts, L("ExternalIssuePositiveImpacts"));
+            externalIssuePositiveImpacts.CreateChildPermission(AppPermissions.Pages_ExternalIssuePositiveImpacts_Create, L("CreateNewExternalIssuePositiveImpact"));
+            externalIssuePositiveImpacts.CreateChildPermission(AppPermissions.Pages_ExternalIssuePositiveImpacts_Edit, L("EditExternalIssuePositiveImpact"));
+            externalIssuePositiveImpacts.CreateChildPermission(AppPermissions.Pages_ExternalIssuePositiveImpacts_Delete, L("DeleteExternalIssuePositiveImpact"));
+
+
+
+            var internalIssueNegativeImpacts = pages.CreateChildPermission(AppPermissions.Pages_InternalIssueNegativeImpacts, L("InternalIssueNegativeImpacts"));
+            internalIssueNegativeImpacts.CreateChildPermission(AppPermissions.Pages_InternalIssueNegativeImpacts_Create, L("CreateNewInternalIssueNegativeImpact"));
+            internalIssueNegativeImpacts.CreateChildPermission(AppPermissions.Pages_InternalIssueNegativeImpacts_Edit, L("EditInternalIssueNegativeImpact"));
+            internalIssueNegativeImpacts.CreateChildPermission(AppPermissions.Pages_InternalIssueNegativeImpacts_Delete, L("DeleteInternalIssueNegativeImpact"));
+
+
+
+            var internalIssuePositiveImpacts = pages.CreateChildPermission(AppPermissions.Pages_InternalIssuePositiveImpacts, L("InternalIssuePositiveImpacts"));
+            internalIssuePositiveImpacts.CreateChildPermission(AppPermissions.Pages_InternalIssuePositiveImpacts_Create, L("CreateNewInternalIssuePositiveImpact"));
+            internalIssuePositiveImpacts.CreateChildPermission(AppPermissions.Pages_InternalIssuePositiveImpacts_Edit, L("EditInternalIssuePositiveImpact"));
+            internalIssuePositiveImpacts.CreateChildPermission(AppPermissions.Pages_InternalIssuePositiveImpacts_Delete, L("DeleteInternalIssuePositiveImpact"));
+
+
+
             var contextOfOrganizations = pages.CreateChildPermission(AppPermissions.Pages_ContextOfOrganizations, L("ContextOfOrganizations"));
             contextOfOrganizations.CreateChildPermission(AppPermissions.Pages_ContextOfOrganizations_Create, L("CreateNewContextOfOrganization"));
             contextOfOrganizations.CreateChildPermission(AppPermissions.Pages_ContextOfOrganizations_Edit, L("EditContextOfOrganization"));

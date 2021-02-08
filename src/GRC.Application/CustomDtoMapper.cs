@@ -1,4 +1,6 @@
-﻿using GRC.QMS.App.InternalAudit.Dtos;
+﻿using GRC.Inspection.Dtos;
+using GRC.Inspection;
+using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.QMS.App.InternalAudit;
 using GRC.ISMS.App.Asset.Dtos;
 using GRC.ISMS.App.Asset;
@@ -94,6 +96,26 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditIncidentCollaborationDto, IncidentCollaboration>().ReverseMap();
+            configuration.CreateMap<IncidentCollaborationDto, IncidentCollaboration>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentCommentDto, IncidentComment>().ReverseMap();
+            configuration.CreateMap<IncidentCommentDto, IncidentComment>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentDto, Incident>().ReverseMap();
+            configuration.CreateMap<IncidentDto, Incident>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentCategoryDto, IncidentCategory>().ReverseMap();
+            configuration.CreateMap<IncidentCategoryDto, IncidentCategory>().ReverseMap();
+            configuration.CreateMap<CreateOrEditInterestedPartyIssueDto, InterestedPartyIssue>().ReverseMap();
+            configuration.CreateMap<InterestedPartyIssueDto, InterestedPartyIssue>().ReverseMap();
+            configuration.CreateMap<CreateOrEditInterestedPartyDto, InterestedParty>().ReverseMap();
+            configuration.CreateMap<InterestedPartyDto, InterestedParty>().ReverseMap();
+            configuration.CreateMap<CreateOrEditExternalIssueNegativeImpactDto, ExternalIssueNegativeImpact>().ReverseMap();
+            configuration.CreateMap<ExternalIssueNegativeImpactDto, ExternalIssueNegativeImpact>().ReverseMap();
+            configuration.CreateMap<CreateOrEditExternalIssuePositiveImpactDto, ExternalIssuePositiveImpact>().ReverseMap();
+            configuration.CreateMap<ExternalIssuePositiveImpactDto, ExternalIssuePositiveImpact>().ReverseMap();
+            configuration.CreateMap<CreateOrEditInternalIssueNegativeImpactDto, InternalIssueNegativeImpact>().ReverseMap();
+            configuration.CreateMap<InternalIssueNegativeImpactDto, InternalIssueNegativeImpact>().ReverseMap();
+            configuration.CreateMap<CreateOrEditInternalIssuePositiveImpactDto, InternalIssuePositiveImpact>().ReverseMap();
+            configuration.CreateMap<InternalIssuePositiveImpactDto, InternalIssuePositiveImpact>().ReverseMap();
             configuration.CreateMap<CreateOrEditContextOfOrganizationDto, ContextOfOrganization>().ReverseMap();
             configuration.CreateMap<ContextOfOrganizationDto, ContextOfOrganization>().ReverseMap();
             configuration.CreateMap<CreateOrEditObjectiveResponsibilityDto, ObjectiveResponsibility>().ReverseMap();

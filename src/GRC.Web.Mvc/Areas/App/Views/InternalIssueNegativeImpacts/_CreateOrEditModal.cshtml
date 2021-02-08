@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.InternalIssueNegativeImpacts
+@model CreateOrEditInternalIssueNegativeImpactModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditInternalIssueNegativeImpact")) : L("CreateNewInternalIssueNegativeImpact")))
+
+<div class="modal-body">
+        <div id="InternalIssueNegativeImpactInformationsTab">
+            <form name="InternalIssueNegativeImpactInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.InternalIssueNegativeImpact.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="InternalIssueNegativeImpact_InternalIssueId">@L("InternalIssueId")</label>
+									<input class="form-control m-input" id="InternalIssueNegativeImpact_InternalIssueId" value="@Model.InternalIssueNegativeImpact.InternalIssueId.ToString(CultureInfo.InvariantCulture)" type="number" name="internalIssueId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="InternalIssueNegativeImpact_NegativeImpact">@L("NegativeImpact")</label>
+									<input class="form-control" id="InternalIssueNegativeImpact_NegativeImpact" value="@Model.InternalIssueNegativeImpact.NegativeImpact" type="text" name="negativeImpact"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

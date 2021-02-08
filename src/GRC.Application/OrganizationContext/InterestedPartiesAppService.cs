@@ -1,0 +1,144 @@
+﻿
+
+using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.OrganizationContext.Exporting;
+using GRC.OrganizationContext.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+
+namespace GRC.OrganizationContext
+{
+	[AbpAuthorize(AppPermissions.Pages_InterestedParties)]
+    public class InterestedPartiesAppService : GRCAppServiceBase, IInterestedPartiesAppService
+    {
+		 private readonly IRepository<InterestedParty> _interestedPartyRepository;
+		 private readonly IInterestedPartiesExcelExporter _interestedPartiesExcelExporter;
+		 
+
+		  public InterestedPartiesAppService(IRepository<InterestedParty> interestedPartyRepository, IInterestedPartiesExcelExporter interestedPartiesExcelExporter ) 
+		  {
+			_interestedPartyRepository = interestedPartyRepository;
+			_interestedPartiesExcelExporter = interestedPartiesExcelExporter;
+			
+		  }
+
+		 public async Task<PagedResultDto<GetInterestedPartyForViewDto>> GetAll(GetAllInterestedPartiesInput input)
+         {
+			
+			var filteredInterestedParties = _interestedPartyRepository.GetAll()
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.InterestedPartyName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.InterestedPartyNameFilter),  e => e.InterestedPartyName == input.InterestedPartyNameFilter);
+
+			var pagedAndFilteredInterestedParties = filteredInterestedParties
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+			var interestedParties = from o in pagedAndFilteredInterestedParties
+                         select new GetInterestedPartyForViewDto() {
+							InterestedParty = new InterestedPartyDto
+							{
+                                InterestedPartyName = o.InterestedPartyName,
+                                Id = o.Id
+							}
+						};
+
+            var totalCount = await filteredInterestedParties.CountAsync();
+
+            return new PagedResultDto<GetInterestedPartyForViewDto>(
+                totalCount,
+                await interestedParties.ToListAsync()
+            );
+         }
+		 
+		 public async Task<GetInterestedPartyForViewDto> GetInterestedPartyForView(int id)
+         {
+            var interestedParty = await _interestedPartyRepository.GetAsync(id);
+
+            var output = new GetInterestedPartyForViewDto { InterestedParty = ObjectMapper.Map<InterestedPartyDto>(interestedParty) };
+			
+            return output;
+         }
+		 
+		 [AbpAuthorize(AppPermissions.Pages_InterestedParties_Edit)]
+		 public async Task<GetInterestedPartyForEditOutput> GetInterestedPartyForEdit(EntityDto input)
+         {
+            var interestedParty = await _interestedPartyRepository.FirstOrDefaultAsync(input.Id);
+           
+		    var output = new GetInterestedPartyForEditOutput {InterestedParty = ObjectMapper.Map<CreateOrEditInterestedPartyDto>(interestedParty)};
+			
+            return output;
+         }
+
+		 public async Task CreateOrEdit(CreateOrEditInterestedPartyDto input)
+         {
+            if(input.Id == null){
+				await Create(input);
+			}
+			else{
+				await Update(input);
+			}
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_InterestedParties_Create)]
+		 protected virtual async Task Create(CreateOrEditInterestedPartyDto input)
+         {
+            var interestedParty = ObjectMapper.Map<InterestedParty>(input);
+
+			
+			if (AbpSession.TenantId != null)
+			{
+				interestedParty.TenantId = (int?) AbpSession.TenantId;
+			}
+		
+
+            await _interestedPartyRepository.InsertAsync(interestedParty);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_InterestedParties_Edit)]
+		 protected virtual async Task Update(CreateOrEditInterestedPartyDto input)
+         {
+            var interestedParty = await _interestedPartyRepository.FirstOrDefaultAsync((int)input.Id);
+             ObjectMapper.Map(input, interestedParty);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_InterestedParties_Delete)]
+         public async Task Delete(EntityDto input)
+         {
+            await _interestedPartyRepository.DeleteAsync(input.Id);
+         } 
+
+		public async Task<FileDto> GetInterestedPartiesToExcel(GetAllInterestedPartiesForExcelInput input)
+         {
+			
+			var filteredInterestedParties = _interestedPartyRepository.GetAll()
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.InterestedPartyName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.InterestedPartyNameFilter),  e => e.InterestedPartyName == input.InterestedPartyNameFilter);
+
+			var query = (from o in filteredInterestedParties
+                         select new GetInterestedPartyForViewDto() { 
+							InterestedParty = new InterestedPartyDto
+							{
+                                InterestedPartyName = o.InterestedPartyName,
+                                Id = o.Id
+							}
+						 });
+
+
+            var interestedPartyListDtos = await query.ToListAsync();
+
+            return _interestedPartiesExcelExporter.ExportToFile(interestedPartyListDtos);
+         }
+
+
+    }
+}

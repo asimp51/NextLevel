@@ -1,4 +1,5 @@
-﻿using GRC.QMS.App.InternalAudit;
+﻿using GRC.Inspection;
+using GRC.QMS.App.InternalAudit;
 using GRC.ISMS.App.Asset;
 using GRC.QMS.Master.Operations;
 using GRC.QMS.Master.OrganizationContext;
@@ -46,6 +47,26 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<IncidentCollaboration> IncidentCollaborations { get; set; }
+
+        public virtual DbSet<IncidentComment> IncidentComments { get; set; }
+
+        public virtual DbSet<Incident> Incidents { get; set; }
+
+        public virtual DbSet<IncidentCategory> IncidentCategories { get; set; }
+
+        public virtual DbSet<InterestedPartyIssue> InterestedPartyIssues { get; set; }
+
+        public virtual DbSet<InterestedParty> InterestedParties { get; set; }
+
+        public virtual DbSet<ExternalIssueNegativeImpact> ExternalIssueNegativeImpacts { get; set; }
+
+        public virtual DbSet<ExternalIssuePositiveImpact> ExternalIssuePositiveImpacts { get; set; }
+
+        public virtual DbSet<InternalIssueNegativeImpact> InternalIssueNegativeImpacts { get; set; }
+
+        public virtual DbSet<InternalIssuePositiveImpact> InternalIssuePositiveImpacts { get; set; }
+
         public virtual DbSet<ContextOfOrganization> ContextOfOrganizations { get; set; }
 
         public virtual DbSet<ObjectiveResponsibility> ObjectiveResponsibilities { get; set; }
@@ -527,7 +548,57 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<ContextOfOrganization>(c =>
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+            modelBuilder.Entity<IncidentCollaboration>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentComment>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Incident>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentCategory>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InterestedPartyIssue>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InterestedParty>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ExternalIssueNegativeImpact>(x =>
+            {
+                x.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ExternalIssuePositiveImpact>(x =>
+            {
+                x.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalIssueNegativeImpact>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InternalIssuePositiveImpact>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ContextOfOrganization>(c =>
             {
                 c.HasIndex(e => new { e.TenantId });
             });

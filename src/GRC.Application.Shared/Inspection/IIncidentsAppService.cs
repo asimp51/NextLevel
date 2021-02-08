@@ -1,0 +1,33 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.Application.Services;
+using Abp.Application.Services.Dto;
+using GRC.Inspection.Dtos;
+using GRC.Dto;
+using System.Collections.Generic;
+using System.Collections.Generic;
+
+
+namespace GRC.Inspection
+{
+    public interface IIncidentsAppService : IApplicationService 
+    {
+        Task<PagedResultDto<GetIncidentForViewDto>> GetAll(GetAllIncidentsInput input);
+
+        Task<GetIncidentForViewDto> GetIncidentForView(int id);
+
+		Task<GetIncidentForEditOutput> GetIncidentForEdit(EntityDto input);
+
+		Task CreateOrEdit(CreateOrEditIncidentDto input);
+
+		Task Delete(EntityDto input);
+
+		Task<FileDto> GetIncidentsToExcel(GetAllIncidentsForExcelInput input);
+
+		
+		Task<List<IncidentUserLookupTableDto>> GetAllUserForTableDropdown();
+		
+		Task<List<IncidentIncidentCategoryLookupTableDto>> GetAllIncidentCategoryForTableDropdown();
+		
+    }
+}

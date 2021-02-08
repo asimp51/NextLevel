@@ -15,22 +15,55 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard,L("Dashboard"),url: "App/HostDashboard",icon: "flaticon-line-graph",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ContextOfOrganizations,
-                        L("ContextOfOrganizations"),
-                        url: "App/ContextOfOrganizations",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations)
-                    )
-                )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ObjectiveResponsibilities,
-                        L("ObjectiveResponsibilities"),
-                        url: "App/ObjectiveResponsibilities",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveResponsibilities)
-                    )
-                )
+
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ExternalIssueNegativeImpacts,
+//                        L("ExternalIssueNegativeImpacts"),
+//                        url: "App/ExternalIssueNegativeImpacts",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ExternalIssueNegativeImpacts)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ExternalIssuePositiveImpacts,
+//                        L("ExternalIssuePositiveImpacts"),
+//                        url: "App/ExternalIssuePositiveImpacts",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ExternalIssuePositiveImpacts)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.InternalIssueNegativeImpacts,
+//                        L("InternalIssueNegativeImpacts"),
+//                        url: "App/InternalIssueNegativeImpacts",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalIssueNegativeImpacts)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.InternalIssuePositiveImpacts,
+//                        L("InternalIssuePositiveImpacts"),
+//                        url: "App/InternalIssuePositiveImpacts",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalIssuePositiveImpacts)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ContextOfOrganizations,
+//                        L("ContextOfOrganizations"),
+//                        url: "App/ContextOfOrganizations",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ObjectiveResponsibilities,
+//                        L("ObjectiveResponsibilities"),
+//                        url: "App/ObjectiveResponsibilities",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveResponsibilities)
+//                    )
+//                )
 //.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.InternalAuditPlanChecklists,
 //                        L("InternalAuditPlanChecklists"),
@@ -567,8 +600,9 @@ namespace GRC.Web.Areas.App.Startup
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.QMS, L("QMS"), icon: "flaticon-settings")
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.ContextOfOrganization, L("ContextOfOrganization"), icon: "fas fa-building")
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.ContextOfOrganization, L("ContextOfOrganization"), url: "App/ContextOfOrganizations", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.ExternalIssues, L("ExternalIssues"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalIssues, L("InternalIssues"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Application.ExternalIssues, L("ExternalIssues"), url: "App/ExternalIssueImpacts", icon: "fas fa-building"))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalIssues, L("InternalIssues"), url: "App/InternalIssueImpacts", icon: "fas fa-building"))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.InterestedPartyIssues,L("InterestedPartyIssues"),url: "App/InterestedPartyIssues", icon: "flaticon-more",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InterestedPartyIssues)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.Scope, L("Scope"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.RiskAndOpportunity, L("RiskAndOpportunity"), icon: "fas fa-bomb")
@@ -632,7 +666,8 @@ namespace GRC.Web.Areas.App.Startup
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentTypes, L("DocumentTypes"), url: "App/DocumentTypes", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentTypes))))
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Application.NonConformance, L("NonConformance"), icon: "fas fa-bug")
-                         .AddItem(new MenuItemDefinition(AppPageNames.Application.NonConformance, L("NonConformance"), url: "App/ContextOfOrganization", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods))))
+                         .AddItem(new MenuItemDefinition(AppPageNames.Application.NonConformance, L("NonConformance"), url: "App/ContextOfOrganization", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))
+                         .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents,L("Incidents"),url: "App/Incidents", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents))))
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalAudit, L("InternalAudit"), icon: "fas fa-eye")
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditSchedules, L("InternalAuditSchedules"), url: "App/InternalAuditSchedules", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules)))
@@ -651,61 +686,61 @@ namespace GRC.Web.Areas.App.Startup
 
                           ////           FSMS                      //////////////////////////////
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMS, L("FSMS"), icon: "flaticon-settings")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSPlanning, L("FSMSPlanning"), icon: "flaticon-settings")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSTeamIdentification, L("FSMSTeamIdentification"), icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.RawMaterialsCharacteristics, L("RawMaterialsCharacteristics"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.IngredientsCharacteristics, L("IngredientsCharacteristics"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.ProductContactMaterialCharacteristics, L("ProductContactMaterialCharacteristics"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.EndProductCharacteristics, L("EndProductCharacteristics"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSProcessIdentification, L("ProductContactMaterialCharacteristics"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSProcessFlowChart, L("FSMSProcessFlowChart"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.FSMS, L("FSMS"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSPlanning, L("FSMSPlanning"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSTeamIdentification, L("FSMSTeamIdentification"), icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.RawMaterialsCharacteristics, L("RawMaterialsCharacteristics"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.IngredientsCharacteristics, L("IngredientsCharacteristics"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.ProductContactMaterialCharacteristics, L("ProductContactMaterialCharacteristics"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.EndProductCharacteristics, L("EndProductCharacteristics"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSProcessIdentification, L("ProductContactMaterialCharacteristics"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSProcessFlowChart, L("FSMSProcessFlowChart"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
 
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSPRP, L("FSMSPRP"), icon: "flaticon-settings")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.PRPMasterPlanning, L("PRPMasterPlanning"), icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.PRPMonitoring, L("PRPMonitoring"), url: "App/ContextOfOrganization", icon: "fas fa-building")
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.GlassBrittleplasticKnifeCheck, L("GlassBrittleplasticKnifeCheck"), url: "App/ContextOfOrganization", icon: "fas fa-building")
-                            .AddItem(new MenuItemDefinition(AppPageNames.Application.GlassBrittleplasticKnifeCheck, L("GlassBrittleplasticKnifeCheck"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.GlassBrittleplasticKnifeCheck, L("GlassBrittleplasticKnifeCheck"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.PersonalHygiene, L("PersonalHygiene"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.CleaningandDisinfectingCheck, L("CleaningandDisinfectingCheck"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.PreOperationalCheck, L("PreOperationalCheck"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.PostOperationalCheck, L("PostOperationalCheck"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.PestControl, L("PestControl"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.IncomingVehicleInspection, L("IncomingVehicleInspection"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.OutgoingVehicleInspection, L("OutgoingVehicleInspection"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.EmployeeIllnessRecord, L("EmployeeIllnessRecord"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.StockRotation, L("StockRotation"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSPRP, L("FSMSPRP"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.PRPMasterPlanning, L("PRPMasterPlanning"), icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.PRPMonitoring, L("PRPMonitoring"), url: "App/ContextOfOrganization", icon: "fas fa-building")
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.GlassBrittleplasticKnifeCheck, L("GlassBrittleplasticKnifeCheck"), url: "App/ContextOfOrganization", icon: "fas fa-building")
+                          //  .AddItem(new MenuItemDefinition(AppPageNames.Application.GlassBrittleplasticKnifeCheck, L("GlassBrittleplasticKnifeCheck"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.GlassBrittleplasticKnifeCheck, L("GlassBrittleplasticKnifeCheck"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.PersonalHygiene, L("PersonalHygiene"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.CleaningandDisinfectingCheck, L("CleaningandDisinfectingCheck"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.PreOperationalCheck, L("PreOperationalCheck"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.PostOperationalCheck, L("PostOperationalCheck"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.PestControl, L("PestControl"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.IncomingVehicleInspection, L("IncomingVehicleInspection"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.OutgoingVehicleInspection, L("OutgoingVehicleInspection"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.EmployeeIllnessRecord, L("EmployeeIllnessRecord"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.StockRotation, L("StockRotation"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.PRPVerification, L("PRPVerification"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.PRPVerificationLogs, L("PRPVerificationLogs"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.PRPVerification, L("PRPVerification"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.PRPVerificationLogs, L("PRPVerificationLogs"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
 
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSHazardControl, L("FSMSHazardControl"), icon: "flaticon-settings")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.GeneralFoodSafetyHazardDatabase, L("GeneralFoodSafetyHazardDatabase"), icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.FoodSafetyHazardIdentification, L("FoodSafetyHazardIdentification"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSHazardAssessment, L("FSMSHazardAssessment"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.CCPOPRPIdentification, L("CCPOPRPIdentification"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSHazardControl, L("FSMSHazardControl"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.GeneralFoodSafetyHazardDatabase, L("GeneralFoodSafetyHazardDatabase"), icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.FoodSafetyHazardIdentification, L("FoodSafetyHazardIdentification"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSHazardAssessment, L("FSMSHazardAssessment"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.CCPOPRPIdentification, L("CCPOPRPIdentification"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
 
-                            .AddItem(new MenuItemDefinition(AppPageNames.Application.CCPManagement, L("CCPManagement"), icon: "flaticon-settings")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.CCPPlan, L("CCPPlan"), icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.CCPMonitoring, L("CCPMonitoring"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.CCPVerification, L("CCPVerification"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.CCPValidation, L("CCPValidation"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.CCPVerificationLog, L("CCPVerificationLog"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.CCPValidationLog, L("CCPValidationLog"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
+                          //  .AddItem(new MenuItemDefinition(AppPageNames.Application.CCPManagement, L("CCPManagement"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.CCPPlan, L("CCPPlan"), icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.CCPMonitoring, L("CCPMonitoring"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.CCPVerification, L("CCPVerification"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.CCPValidation, L("CCPValidation"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.CCPVerificationLog, L("CCPVerificationLog"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.CCPValidationLog, L("CCPValidationLog"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
 
-                              .AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPManagement, L("OPRPManagement"), icon: "flaticon-settings")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPPlan, L("OPRPPlan"), icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPMonitoring, L("OPRPMonitoring"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPVerification, L("OPRPVerification"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPValidation, L("OPRPValidation"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPVerificationLog, L("OPRPVerificationLog"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPValidationLog, L("OPRPValidationLog"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
+                          //    .AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPManagement, L("OPRPManagement"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPPlan, L("OPRPPlan"), icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPMonitoring, L("OPRPMonitoring"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPVerification, L("OPRPVerification"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPValidation, L("OPRPValidation"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPVerificationLog, L("OPRPVerificationLog"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.OPRPValidationLog, L("OPRPValidationLog"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
 
-                                    .AddItem(new MenuItemDefinition(AppPageNames.Application.Recall, L("Recall"), icon: "flaticon-settings")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MockRecallPlan, L("MockRecallPlan"), icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MockRecallExercise, L("MockRecallExercise"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.ActualProductRecall, L("ActualProductRecall"), url: "App/ContextOfOrganization", icon: "fas fa-building"))))                 
+                          //          .AddItem(new MenuItemDefinition(AppPageNames.Application.Recall, L("Recall"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.MockRecallPlan, L("MockRecallPlan"), icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.MockRecallExercise, L("MockRecallExercise"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.ActualProductRecall, L("ActualProductRecall"), url: "App/ContextOfOrganization", icon: "fas fa-building"))))                 
 
 
 
@@ -714,38 +749,38 @@ namespace GRC.Web.Areas.App.Startup
 
                           ////           HSE                      //////////////////////////////
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HSE, L("HSE"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.HSE, L("HSE"), icon: "flaticon-settings")
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HSEPlanning, L("HSEPlanning"), icon: "fas fa-building")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.AspectImpactAssessment, L("AspecImpactAssessment"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HazardandRiskAssessment, L("HazardandRiskAssessment"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.AspectReassessment, L("AspectReassessment"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.HazardReassessment, L("HazardReassessment"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.HSEPlanning, L("HSEPlanning"), icon: "fas fa-building")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.AspectImpactAssessment, L("AspecImpactAssessment"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.HazardandRiskAssessment, L("HazardandRiskAssessment"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.AspectReassessment, L("AspectReassessment"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.HazardReassessment, L("HazardReassessment"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.WasteManagement, L("WasteManagement"), icon: "fas fa-bomb")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.AirEmissionProfile, L("AirEmissionProfile"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.WaterWasteProfile, L("WaterWasteProfile"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.SolidWasteProfile, L("SolidWasteProfile"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.AirEmissionProfile, L("AirEmissionProfile"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.WaterWasteProfile, L("WaterWasteProfile"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.SolidWasteProfile, L("SolidWasteProfile"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.WasteManagement, L("WasteManagement"), icon: "fas fa-bomb")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.AirEmissionProfile, L("AirEmissionProfile"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.WaterWasteProfile, L("WaterWasteProfile"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.SolidWasteProfile, L("SolidWasteProfile"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.AirEmissionProfile, L("AirEmissionProfile"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.WaterWasteProfile, L("WaterWasteProfile"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.SolidWasteProfile, L("SolidWasteProfile"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HSEOperations, L("HSEOperations"), icon: "fas fa-child")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.PlanningEmergency, L("PlanningEmergency"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.TestingEmergency, L("TestingEmergency"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.ActualEmergency, L("ActualEmergency"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.WorkPermit, L("WorkPermit"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HazardousMaterial, L("HazardousMaterial"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MaterialSafetyDataSheet, L("MaterialSafetyDataSheet"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.PPEMaster, L("PPEMaster"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.PPEInspection, L("PPEInspection"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.PPEProcess, L("PPEProcess"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.AccidentIncident, L("AccidentIncident"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.CalculateLTRTARASR, L("CalculateLTRTARASR"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.HSEOperations, L("HSEOperations"), icon: "fas fa-child")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.PlanningEmergency, L("PlanningEmergency"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.TestingEmergency, L("TestingEmergency"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.ActualEmergency, L("ActualEmergency"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.WorkPermit, L("WorkPermit"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.HazardousMaterial, L("HazardousMaterial"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.MaterialSafetyDataSheet, L("MaterialSafetyDataSheet"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.PPEMaster, L("PPEMaster"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.PPEInspection, L("PPEInspection"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.PPEProcess, L("PPEProcess"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.AccidentIncident, L("AccidentIncident"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.CalculateLTRTARASR, L("CalculateLTRTARASR"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.PerformanceEvaluation, L("PerformanceEvaluation"), icon: "fas fa-tv")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HSEChecklist, L("HSEChecklist"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HSEInspection, L("HSEInspection"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.PerformanceEvaluation, L("PerformanceEvaluation"), icon: "fas fa-tv")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.HSEChecklist, L("HSEChecklist"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.HSEInspection, L("HSEInspection"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))))
 
 
                           //////  End Of HSE ////////////////////////////////////////////////////
@@ -753,24 +788,24 @@ namespace GRC.Web.Areas.App.Startup
 
                           ////           ISMS                      //////////////////////////////
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.ISMS, L("ISMS"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.ISMS, L("ISMS"), icon: "flaticon-settings")
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.ISMSAssets, L("ISMSAssets"), icon: "fas fa-building")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.InformationAssetRegister, L("InformationAssetRegister"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.ISMSAssets, L("ISMSAssets"), icon: "fas fa-building")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.InformationAssetRegister, L("InformationAssetRegister"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
                          
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.ISMSRisk, L("ISMSRisk"), icon: "fas fa-bomb")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.RiskRegister, L("RiskRegister"), icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.RiskTreatmentPlan, L("RiskTreatmentPlan"), icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.RiskReassessment, L("RiskReassessment"), icon: "fas fa-bomb"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.SecurityOverrideAcceptanceofResidualRisks, L("SecurityOverrideAcceptanceofResidualRisks"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.ISMSRisk, L("ISMSRisk"), icon: "fas fa-bomb")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.RiskRegister, L("RiskRegister"), icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.RiskTreatmentPlan, L("RiskTreatmentPlan"), icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.RiskReassessment, L("RiskReassessment"), icon: "fas fa-bomb"))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.SecurityOverrideAcceptanceofResidualRisks, L("SecurityOverrideAcceptanceofResidualRisks"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.ISMSControls, L("ISMSControls"), icon: "fas fa-child")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.StatementofApplicability, L("StatementofApplicability"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.ISMSControls, L("ISMSControls"), icon: "fas fa-child")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.StatementofApplicability, L("StatementofApplicability"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
                          
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.ISMSIncidents, L("ISMSIncidents"), icon: "fas fa-tv")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.InformationSecurityIncidents, L("InformationSecurityIncidents"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.ISMSIncidents, L("ISMSIncidents"), icon: "fas fa-tv")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.InformationSecurityIncidents, L("InformationSecurityIncidents"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))))
 
 
                          
@@ -783,10 +818,11 @@ namespace GRC.Web.Areas.App.Startup
                      .AddItem(new MenuItemDefinition(AppPageNames.Application.Master,L("Master"), icon: "flaticon-interface-8")
                      .AddItem(new MenuItemDefinition(AppPageNames.Application.QMS, L("QMS"), icon: "flaticon-settings")
                      .AddItem(new MenuItemDefinition(AppPageNames.Application.ContextOfOrganization, L("ContextOfOrganization"), icon: "flaticon-settings")
-                    .AddItem(new MenuItemDefinition(AppPageNames.Application.IssuesType,L("IssueTypes"),url: "App/IssueTypes", icon: "flaticon-suitcase",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalIssues)))
+                 //   .AddItem(new MenuItemDefinition(AppPageNames.Application.IssuesType,L("IssueTypes"),url: "App/IssueTypes", icon: "flaticon-suitcase",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalIssues)))
                     .AddItem(new MenuItemDefinition(AppPageNames.Application.IssuesCategory,L("IssueCategories"),url: "App/IssueCategories", icon: "flaticon-users",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IssueCategories)))
                     .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalIssues,L("InternalIssues"),url: "App/ContextIssues", icon: "flaticon-tabs",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalIssues)))
-                    .AddItem(new MenuItemDefinition(AppPageNames.Common.ExternalIssues,L("ExternalIssues"),url: "App/ContextIssues", icon: "flaticon-folder-1",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ExternalIssues))))
+                    .AddItem(new MenuItemDefinition(AppPageNames.Common.ExternalIssues,L("ExternalIssues"),url: "App/ContextIssues", icon: "flaticon-folder-1",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ExternalIssues)))
+                    .AddItem(new MenuItemDefinition(AppPageNames.Common.InterestedParties,L("InterestedParties"),url: "App/InterestedParties",icon: "flaticon-more",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InterestedParties))))
 
                     .AddItem(new MenuItemDefinition(AppPageNames.Application.AuditManagement, L("AuditManagement"), icon: "flaticon-map")
                     .AddItem(new MenuItemDefinition(AppPageNames.Application.AuditType, L("LTAuditTypes"), url: "App/LTAuditTypes", icon: "flaticon-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_LTAuditTypes)))
@@ -798,29 +834,30 @@ namespace GRC.Web.Areas.App.Startup
 
                      .AddItem(new MenuItemDefinition(AppPageNames.Application.General, L("General"), icon: "flaticon-map")
                      .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementSystemTypes, L("ManagementSystemTypes"), url: "App/ManagementSystemTypes", icon: "flaticon-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalIssues)))
-                    .AddItem(new MenuItemDefinition(AppPageNames.Common.LTMonitoringFrequencies, L("LTMonitoringFrequencies"), url: "App/LTMonitoringFrequencies", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LTMonitoringFrequencies)))))
+                    .AddItem(new MenuItemDefinition(AppPageNames.Common.LTMonitoringFrequencies, L("LTMonitoringFrequencies"), url: "App/LTMonitoringFrequencies", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LTMonitoringFrequencies)))
+                    .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentCategories,L("IncidentCategories"),url: "App/IncidentCategories",icon: "flaticon-more",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCategories)))))
 
                           ////           FSMS                      //////////////////////////////
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMS, L("FSMS"), icon: "flaticon-settings")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSPlanning, L("FSMSPlanning"), icon: "flaticon-settings")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.CompositionUnit, L("CompositionUnit"), icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblFSConditions))))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.FSMS, L("FSMS"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSPlanning, L("FSMSPlanning"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.CompositionUnit, L("CompositionUnit"), icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblFSConditions))))
 
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSPRP, L("FSMSPRP"), icon: "flaticon-settings")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.PRPMonitoring, L("PRPMonitoring"), icon: "fas fa-building")
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.CleaningandDisinfectingCheck, L("CleaningandDisinfectingCheck"), icon: "fas fa-building")
-                            .AddItem(new MenuItemDefinition(AppPageNames.Application.Items, L("TblFSItems"), url: "App/TblFSItems", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblFSItems)))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.Conditions, L("TblFSConditions"), url: "App/TblFSConditions", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblFSConditions))))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.PreOperationalCheck, L("PreOperationalCheck"), url: "App/TblPreOperationalCheck", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblPreOperationalChecks)))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.PostOperationalCheck, L("PostOperationalCheck"), url: "App/TblPostOperationalCheck", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblPostOperationalChecks)))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Application.PreRequisiteprogram, L("PreRequisiteprogram"), url: "App/TblPreRequisiteprogram", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblPreRequisitePrograms))))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.FSMSPRP, L("FSMSPRP"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.PRPMonitoring, L("PRPMonitoring"), icon: "fas fa-building")
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.CleaningandDisinfectingCheck, L("CleaningandDisinfectingCheck"), icon: "fas fa-building")
+                          //  .AddItem(new MenuItemDefinition(AppPageNames.Application.Items, L("TblFSItems"), url: "App/TblFSItems", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblFSItems)))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.Conditions, L("TblFSConditions"), url: "App/TblFSConditions", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblFSConditions))))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.PreOperationalCheck, L("PreOperationalCheck"), url: "App/TblPreOperationalCheck", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblPreOperationalChecks)))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.PostOperationalCheck, L("PostOperationalCheck"), url: "App/TblPostOperationalCheck", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblPostOperationalChecks)))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Application.PreRequisiteprogram, L("PreRequisiteprogram"), url: "App/TblPreRequisiteprogram", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblPreRequisitePrograms))))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.PRPCategory, L("PRPCategories"), url: "App/TblFSPRPCategories", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblFSPRPCategories))))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.PRPCategory, L("PRPCategories"), url: "App/TblFSPRPCategories", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblFSPRPCategories))))
 
 
 
-                                    .AddItem(new MenuItemDefinition(AppPageNames.Application.Recall, L("Recall"), icon: "flaticon-settings")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.Unit, L("Unit"), url: "App/TblFSUnits", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHealthRisks)))))
+                          //          .AddItem(new MenuItemDefinition(AppPageNames.Application.Recall, L("Recall"), icon: "flaticon-settings")
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.Unit, L("Unit"), url: "App/TblFSUnits", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHealthRisks)))))
 
 
 
@@ -829,46 +866,46 @@ namespace GRC.Web.Areas.App.Startup
 
                           ////           HSE                      //////////////////////////////
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HSE, L("HSE"), icon: "flaticon-settings")
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HSE, L("HSE"), icon: "flaticon-settings")
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HSEPlanning, L("HSEPlanning"), icon: "fas fa-building")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEHealthRisks, L("HealthRisk"), url: "App/TblHSEHealthRisks", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHealthRisks)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEnvironmentalAspects, L("AspectType"), url: "App/TblHSEEnvironmentalAspects", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEnvironmentalAspects)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEnvironmentalImpacts, L("ImpactType"), url: "App/TblHSEEnvironmentalImpacts", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEnvironmentalImpacts)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEAspectConditions, L("AspectCondition"), url: "App/TblHSEAspectConditions", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEAspectConditions)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEAspectSources, L("AspectSource"), url: "App/TblHSEAspectSources", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEAspectSources)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEAspectSituations, L("AspectSituation"), url: "App/TblHSEAspectSituations", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEAspectSituations)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEHazardCategories, L("HazardCategory"), url: "App/TblHSEHazardCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHazardCategories)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEHazardSubCategories, L("HazardSubCategory"), url: "App/TblHSEHazardSubCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHazardSubCategories)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEProposedControlTypes, L("ProposedControlType"), url: "App/TblHSEProposedControlTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEProposedControlTypes)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEOperationControlTypes, L("OperationControlType"), url: "App/TblHSEOperationControlTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEOperationControlTypes)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEHazardConditions, L("HazardCondition"), url: "App/TblHSEHazardConditions", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHazardConditions)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEHazardSources, L("HazardSource"), url: "App/TblHSEHazardSources", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHazardSources)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEHazardSituations, L("HazardSituation"), url: "App/TblHSEHazardSituations", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEAspectSituations))))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HSEPlanning, L("HSEPlanning"), icon: "fas fa-building")
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEHealthRisks, L("HealthRisk"), url: "App/TblHSEHealthRisks", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHealthRisks)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEnvironmentalAspects, L("AspectType"), url: "App/TblHSEEnvironmentalAspects", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEnvironmentalAspects)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEnvironmentalImpacts, L("ImpactType"), url: "App/TblHSEEnvironmentalImpacts", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEnvironmentalImpacts)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEAspectConditions, L("AspectCondition"), url: "App/TblHSEAspectConditions", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEAspectConditions)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEAspectSources, L("AspectSource"), url: "App/TblHSEAspectSources", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEAspectSources)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEAspectSituations, L("AspectSituation"), url: "App/TblHSEAspectSituations", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEAspectSituations)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEHazardCategories, L("HazardCategory"), url: "App/TblHSEHazardCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHazardCategories)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEHazardSubCategories, L("HazardSubCategory"), url: "App/TblHSEHazardSubCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHazardSubCategories)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEProposedControlTypes, L("ProposedControlType"), url: "App/TblHSEProposedControlTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEProposedControlTypes)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEOperationControlTypes, L("OperationControlType"), url: "App/TblHSEOperationControlTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEOperationControlTypes)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEHazardConditions, L("HazardCondition"), url: "App/TblHSEHazardConditions", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHazardConditions)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEHazardSources, L("HazardSource"), url: "App/TblHSEHazardSources", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHazardSources)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEHazardSituations, L("HazardSituation"), url: "App/TblHSEHazardSituations", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEAspectSituations))))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.WasteManagement, L("WasteManagement"), icon: "fas fa-bomb")
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEAirEmissionCompositions, L("AirEmissionComposition"), url: "App/TblHSEAirEmissionCompositions", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEAirEmissionCompositions)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEAirEmissionAdditionalControls, L("AirEmissionAdditionalControl"), url: "App/TblHSEAirEmissionAdditionalControls", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEAirEmissionAdditionalControls)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEWaterWasteCompositions, L("WaterWasteComposition"), url: "App/TblHSEWaterWasteCompositions", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEWaterWasteCompositions)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEWaterWasteAdditionalControls, L("WaterWasteAdditionalControl"), url: "App/TblHSEWaterWasteAdditionalControls", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEWaterWasteAdditionalControls)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEWaterWasteUnits, L("WaterWasteUnit"), url: "App/TblHSEWaterWasteUnits", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEWaterWasteUnits)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSESolidWasteUnits, L("SolidWasteUnit"), url: "App/TblHSESolidWasteUnits", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSESolidWasteUnits)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSESolidWasteTypes, L("SolidWasteType"), url: "App/TblHSESolidWasteTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSESolidWasteTypes))))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Application.WasteManagement, L("WasteManagement"), icon: "fas fa-bomb")
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEAirEmissionCompositions, L("AirEmissionComposition"), url: "App/TblHSEAirEmissionCompositions", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEAirEmissionCompositions)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEAirEmissionAdditionalControls, L("AirEmissionAdditionalControl"), url: "App/TblHSEAirEmissionAdditionalControls", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEAirEmissionAdditionalControls)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEWaterWasteCompositions, L("WaterWasteComposition"), url: "App/TblHSEWaterWasteCompositions", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEWaterWasteCompositions)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEWaterWasteAdditionalControls, L("WaterWasteAdditionalControl"), url: "App/TblHSEWaterWasteAdditionalControls", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEWaterWasteAdditionalControls)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEWaterWasteUnits, L("WaterWasteUnit"), url: "App/TblHSEWaterWasteUnits", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEWaterWasteUnits)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSESolidWasteUnits, L("SolidWasteUnit"), url: "App/TblHSESolidWasteUnits", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSESolidWasteUnits)))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSESolidWasteTypes, L("SolidWasteType"), url: "App/TblHSESolidWasteTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSESolidWasteTypes))))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HSEOperations, L("HSEOperations"), icon: "fas fa-child")
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyContactCategories, L("EmergencyContactCategory"), url: "App/TblHSEEmergencyContactCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyContactCategories)))
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyProbableConsequences, L("EmergencyProbableConsequence"), url: "App/TblHSEEmergencyProbableConsequences", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyProbableConsequences)))
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyProbableOccurrences, L("EmergencyProbableOccurrence"), url: "App/TblHSEEmergencyProbableOccurrences", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyProbableOccurrences)))
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyImpactMagnitudes, L("EmergencyImpactMagnitude"), url: "App/TblHSEEmergencyImpactMagnitudes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyImpactMagnitudes)))
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyTypes, L("EmergencyType"), url: "App/TblHSEEmergencyTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyTypes)))
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyControlTypes, L("EmergencyControlType"), url: "App/TblHSEEmergencyControlTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyControlTypes)))
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmployeeCategories, L("EmployeeCategory"), url: "App/TblHSEEmployeeCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmployeeCategories)))
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEWorkPermitTypes, L("WorkPermitType"), url: "App/TblHSEWorkPermitTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEWorkPermitTypes)))
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSESpecialInstructions, L("SpecialInstruction"), url: "App/TblHSESpecialInstructions", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSESpecialInstructions)))
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEMSDSTypes, L("MSDSType"), url: "App/TblHSEMSDSTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEMSDSTypes)))
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEIncidentCategories, L("IncidentCategory"), url: "App/TblHSEIncidentCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEIncidentCategories)))
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyContactLists, L("EmergencyContactList"), url: "App/TblHSEEmergencyContactLists", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyContactLists)))
-.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyResponseTeams, L("EmergencyResponseTeam"), url: "App/TblHSEEmergencyResponseTeams", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyResponseTeams)))))
+//                          .AddItem(new MenuItemDefinition(AppPageNames.Application.HSEOperations, L("HSEOperations"), icon: "fas fa-child")
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyContactCategories, L("EmergencyContactCategory"), url: "App/TblHSEEmergencyContactCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyContactCategories)))
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyProbableConsequences, L("EmergencyProbableConsequence"), url: "App/TblHSEEmergencyProbableConsequences", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyProbableConsequences)))
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyProbableOccurrences, L("EmergencyProbableOccurrence"), url: "App/TblHSEEmergencyProbableOccurrences", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyProbableOccurrences)))
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyImpactMagnitudes, L("EmergencyImpactMagnitude"), url: "App/TblHSEEmergencyImpactMagnitudes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyImpactMagnitudes)))
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyTypes, L("EmergencyType"), url: "App/TblHSEEmergencyTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyTypes)))
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyControlTypes, L("EmergencyControlType"), url: "App/TblHSEEmergencyControlTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyControlTypes)))
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmployeeCategories, L("EmployeeCategory"), url: "App/TblHSEEmployeeCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmployeeCategories)))
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEWorkPermitTypes, L("WorkPermitType"), url: "App/TblHSEWorkPermitTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEWorkPermitTypes)))
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSESpecialInstructions, L("SpecialInstruction"), url: "App/TblHSESpecialInstructions", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSESpecialInstructions)))
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEMSDSTypes, L("MSDSType"), url: "App/TblHSEMSDSTypes", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEMSDSTypes)))
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEIncidentCategories, L("IncidentCategory"), url: "App/TblHSEIncidentCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEIncidentCategories)))
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyContactLists, L("EmergencyContactList"), url: "App/TblHSEEmergencyContactLists", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyContactLists)))
+//.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyResponseTeams, L("EmergencyResponseTeam"), url: "App/TblHSEEmergencyResponseTeams", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyResponseTeams)))))
             
 
                      //////  End Of HSE ////////////////////////////////////////////////////
@@ -879,11 +916,11 @@ namespace GRC.Web.Areas.App.Startup
 
 
 
-                     .AddItem(new MenuItemDefinition(AppPageNames.Application.ISMS, L("ISMS"), icon: "flaticon-settings")
-                     .AddItem(new MenuItemDefinition(AppPageNames.Common.AssetCategories, L("AssetCategory"), url: "App/TblITAssetCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblITAssetCategories)))
-                    .AddItem(new MenuItemDefinition(AppPageNames.Common.AssetSubCategories, L("AssetSubCategory"), url: "App/TblITAssetSubCategories", icon: "flaticon-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblITAssetSubCategories)))
-                    .AddItem(new MenuItemDefinition(AppPageNames.Common.ITIncidentCategories, L("ITIncidentCategory"), url: "App/TblITIncidentCategories", icon: "flaticon-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblITIncidentCategories)))
-                    .AddItem(new MenuItemDefinition(AppPageNames.Common.ITIncidentSubCategories, L("ITIncidentSubCategory"), url: "App/TblITIncidentSubCategories", icon: "flaticon-tabs", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblITIncidentSubCategories))))
+                    // .AddItem(new MenuItemDefinition(AppPageNames.Application.ISMS, L("ISMS"), icon: "flaticon-settings")
+                    // .AddItem(new MenuItemDefinition(AppPageNames.Common.AssetCategories, L("AssetCategory"), url: "App/TblITAssetCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblITAssetCategories)))
+                    //.AddItem(new MenuItemDefinition(AppPageNames.Common.AssetSubCategories, L("AssetSubCategory"), url: "App/TblITAssetSubCategories", icon: "flaticon-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblITAssetSubCategories)))
+                    //.AddItem(new MenuItemDefinition(AppPageNames.Common.ITIncidentCategories, L("ITIncidentCategory"), url: "App/TblITIncidentCategories", icon: "flaticon-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblITIncidentCategories)))
+                    //.AddItem(new MenuItemDefinition(AppPageNames.Common.ITIncidentSubCategories, L("ITIncidentSubCategory"), url: "App/TblITIncidentSubCategories", icon: "flaticon-tabs", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblITIncidentSubCategories))))
 
 
                 );
