@@ -4,6 +4,8 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.MRM.Dtos;
 using GRC.Dto;
+using System.Collections.Generic;
+using System.Collections.Generic;
 
 
 namespace GRC.MRM
@@ -12,16 +14,18 @@ namespace GRC.MRM
     {
         Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input);
 
-        Task<GetManagementReviewForViewDto> GetManagementReviewForView(int id);
-
 		Task<GetManagementReviewForEditOutput> GetManagementReviewForEdit(EntityDto input);
 
-        Task<object> CreateOrEdit(CreateOrEditManagementReviewDto input);
+		Task<object> CreateOrEdit(CreateOrEditManagementReviewDto input);
 
 		Task Delete(EntityDto input);
 
-		Task<FileDto> GetManagementReviewsToExcel(GetAllManagementReviewsForExcelInput input);
-
+		
+		Task<List<ManagementReviewLTMonitoringFrequencyLookupTableDto>> GetAllLTMonitoringFrequencyForTableDropdown();
+		
+		Task<List<ManagementReviewLTMeetingTypeLookupTableDto>> GetAllLTMeetingTypeForTableDropdown();
+		
+		Task<PagedResultDto<ManagementReviewOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForLookupTable(GetAllForLookupTableInput input);
 		
     }
 }

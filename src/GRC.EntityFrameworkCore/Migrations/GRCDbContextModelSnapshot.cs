@@ -5378,7 +5378,7 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<long>("Department")
+                    b.Property<long?>("DepartmentId")
                         .HasColumnType("bigint");
 
                     b.Property<bool>("IsDeleted")
@@ -5396,13 +5396,22 @@ namespace GRC.Migrations
                     b.Property<string>("MeetingLocation")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");
 
-                    b.Property<int>("MeetingType")
+                    b.Property<int>("MeetingTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MonitoringFrequencyId")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("MeetingTypeId");
+
+                    b.HasIndex("MonitoringFrequencyId");
 
                     b.HasIndex("TenantId");
 
@@ -5912,6 +5921,31 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("Objectives");
+                });
+
+            modelBuilder.Entity("GRC.ObjectiveManagement.ObjectiveHint", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Hint")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("ObjectiveHints");
                 });
 
             modelBuilder.Entity("GRC.ObjectiveManagement.ObjectiveResponsibility", b =>
@@ -7555,6 +7589,25 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
                         .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.MRM.ManagementReview", b =>
+                {
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "DepartmentFk")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId");
+
+                    b.HasOne("GRC.LookUps.LTMeetingType", "MeetingTypeFk")
+                        .WithMany()
+                        .HasForeignKey("MeetingTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GRC.LookUps.LTMonitoringFrequency", "MonitoringFrequencyFk")
+                        .WithMany()
+                        .HasForeignKey("MonitoringFrequencyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("GRC.MRM.MeetingAgendas", b =>

@@ -12,10 +12,10 @@ namespace GRC.InternalAudit.Dtos
 		public int InternalAuditScheduleId { get; set; }
 		
 		
-		public DateTime StartDate { get; set; }
+		public DateTime? StartDate { get; set; }
 		
 		
-		public DateTime EndDate { get; set; }
+		public DateTime? EndDate { get; set; }
 
 		public List<long> MemberedAuditor { get; set; }
 

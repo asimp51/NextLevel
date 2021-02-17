@@ -47,6 +47,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ObjectiveHint> ObjectiveHints { get; set; }
+
         public virtual DbSet<IncidentCollaboration> IncidentCollaborations { get; set; }
 
         public virtual DbSet<IncidentComment> IncidentComments { get; set; }
@@ -558,7 +560,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<IncidentCollaboration>(i =>
+           
+            modelBuilder.Entity<ObjectiveHint>(o =>
+            {
+                o.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentCollaboration>(i =>
             {
                 i.HasIndex(e => new { e.TenantId });
             });

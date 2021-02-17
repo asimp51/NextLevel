@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_ObjectiveHints = "Pages.ObjectiveHints";
+        public const string Pages_ObjectiveHints_Create = "Pages.ObjectiveHints.Create";
+        public const string Pages_ObjectiveHints_Edit = "Pages.ObjectiveHints.Edit";
+        public const string Pages_ObjectiveHints_Delete = "Pages.ObjectiveHints.Delete";
+
         public const string Pages_IncidentCollaborations = "Pages.IncidentCollaborations";
         public const string Pages_IncidentCollaborations_Create = "Pages.IncidentCollaborations.Create";
         public const string Pages_IncidentCollaborations_Edit = "Pages.IncidentCollaborations.Edit";

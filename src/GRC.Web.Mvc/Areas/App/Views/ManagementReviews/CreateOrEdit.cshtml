@@ -74,13 +74,13 @@
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
                                                                 <label for="ManagementReview_MeetingType">@L("MeetingType")</label>
-                                                                <select id="MeetingType" name="meetingType" class="form-control selectpicker" data-live-search="true">
+                                                                <select id="MeetingTypeId" name="meetingTypeId" class="form-control selectpicker" data-live-search="true">
                                                                     <option value="">Please Select</option>
 
                                                                     @foreach (var flag in Model.MeetingType)
                                                                     {
 
-                                                                        if (Model.ManagementReview.MeetingType != null && Model.ManagementReview.MeetingType == flag.Id)
+                                                                        if (Model.ManagementReview.MeetingTypeId != null && Model.ManagementReview.MeetingTypeId == flag.Id)
                                                                         {
                                                                             <option value="@flag.Id" selected="selected">@flag.MeetingTypeName</option>
                                                                         }
@@ -95,13 +95,13 @@
                                                             </div>
                                                             <div class="form-group">
                                                                 <label for="ManagementReview_Department">@L("Department")</label>
-                                                                <select id="Department" name="department" class="form-control selectpicker" data-live-search="true">
+                                                                <select id="DepartmentId" name="departmentId" class="form-control selectpicker" data-live-search="true">
                                                                     <option value="">Please Select</option>
 
                                                                     @foreach (var flag in Model.Department)
                                                                     {
 
-                                                                        if (Model.ManagementReview.Department != null && Model.ManagementReview.Department == flag.Id)
+                                                                        if (Model.ManagementReview.DepartmentId != null && Model.ManagementReview.DepartmentId == flag.Id)
                                                                         {
                                                                             <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
                                                                         }
@@ -131,7 +131,7 @@
                                                                     @foreach (var flag in Model.MonitoringFrequency)
                                                                     {
 
-                                                                        if (Model.ManagementReview.Department != null && Model.ManagementReview.Department == flag.Id)
+                                                                        if (Model.ManagementReview.MonitoringFrequencyId != null && Model.ManagementReview.MonitoringFrequencyId == flag.Id)
                                                                         {
                                                                             <option value="@flag.Id" selected="selected">@flag.FrequencyName</option>
                                                                         }

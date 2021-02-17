@@ -30,6 +30,13 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var objectiveHints = pages.CreateChildPermission(AppPermissions.Pages_ObjectiveHints, L("ObjectiveHints"));
+            objectiveHints.CreateChildPermission(AppPermissions.Pages_ObjectiveHints_Create, L("CreateNewObjectiveHint"));
+            objectiveHints.CreateChildPermission(AppPermissions.Pages_ObjectiveHints_Edit, L("EditObjectiveHint"));
+            objectiveHints.CreateChildPermission(AppPermissions.Pages_ObjectiveHints_Delete, L("DeleteObjectiveHint"));
+
+
+
             var incidentCollaborations = pages.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations, L("IncidentCollaborations"));
             incidentCollaborations.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations_Create, L("CreateNewIncidentCollaboration"));
             incidentCollaborations.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations_Edit, L("EditIncidentCollaboration"));

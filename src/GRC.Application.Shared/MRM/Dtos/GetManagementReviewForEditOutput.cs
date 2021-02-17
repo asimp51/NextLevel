@@ -8,6 +8,12 @@ namespace GRC.MRM.Dtos
     {
 		public CreateOrEditManagementReviewDto ManagementReview { get; set; }
 
+		public string LTMonitoringFrequencyFrequencyName { get; set;}
+
+		public string LTMeetingTypeMeetingTypeName { get; set;}
+
+		public string OrganizationUnitDisplayName { get; set;}
+
 
     }
 }

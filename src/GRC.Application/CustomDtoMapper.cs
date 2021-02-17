@@ -96,6 +96,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditObjectiveHintDto, ObjectiveHint>().ReverseMap();
+            configuration.CreateMap<ObjectiveHintDto, ObjectiveHint>().ReverseMap();
             configuration.CreateMap<CreateOrEditIncidentCollaborationDto, IncidentCollaboration>().ReverseMap();
             configuration.CreateMap<IncidentCollaborationDto, IncidentCollaboration>().ReverseMap();
             configuration.CreateMap<CreateOrEditIncidentCommentDto, IncidentComment>().ReverseMap();

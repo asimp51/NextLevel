@@ -32,7 +32,7 @@
             }
         });
 
-        $("#MeetingType").on("change", function () {
+        $("#MeetingTypeId").on("change", function () {
             debugger;
             var id = this.value;
             $.ajax({
@@ -152,7 +152,7 @@
                 Agenda = [];
             for (i in managementReview.Repeated) {
                 var json = {};
-                json["Id"] = managementReview.Repeated[i].AgendaId || '';
+
                 json["Agenda"] = managementReview.Repeated[i].MeetingAgenda || '';
                 Agenda.push(json);
             }

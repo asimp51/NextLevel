@@ -115,17 +115,17 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        public async Task<ActionResult> ViewManagementReview(int id)
-        {
-			var getManagementReviewForViewDto = await _managementReviewsAppService.GetManagementReviewForView(id);
+   //     public async Task<ActionResult> ViewManagementReview(int id)
+   //     {
+			//var getManagementReviewForViewDto = await _managementReviewsAppService.GetManagementReviewForView(id);
 
-            var model = new ManagementReviewViewModel()
-            {
-                ManagementReview = getManagementReviewForViewDto.ManagementReview
-            };
+   //         var model = new ManagementReviewViewModel()
+   //         {
+   //             ManagementReview = getManagementReviewForViewDto.ManagementReview
+   //         };
 
-            return View(model);
-        }
+   //         return View(model);
+   //     }
 
 
     }

@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string ObjectiveHints = "ObjectiveManagement.ObjectiveHints";
             public const string IncidentCollaborations = "Inspection.IncidentCollaborations";
             public const string IncidentComments = "Inspection.IncidentComments";
             public const string Incidents = "Inspection.Incidents";

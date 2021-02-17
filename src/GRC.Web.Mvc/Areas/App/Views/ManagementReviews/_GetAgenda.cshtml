@@ -8,23 +8,40 @@
     <div class="form-group row">
         <label class="col-2 col-form-label" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
         <div data-repeater-list="Repeated" class="col-lg-10">
-
-            @foreach (var itm in Model)
+            @if (Model.Count > 0)
             {
+                @foreach (var itm in Model)
+                {
 
-            <div data-repeater-item="" class="form-group row align-items-center">
-                <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
+                    <div data-repeater-item="" class="form-group row align-items-center">
+                        <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
 
-                <div class="col-md-8">
-                    <textarea class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda">@itm.MeetingAgenda</textarea>
+                        <div class="col-md-8">
+                            <textarea class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda">@itm.MeetingAgenda</textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                <i class="la la-trash-o"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                }
+            }
+            else
+            {
+                <div data-repeater-item="" class="form-group row align-items-center">
+                    <input type="hidden" id="AgendaId" name="AgendaId" />
+
+                    <div class="col-md-8">
+                        <textarea class="form-control" id="MeetingAgenda"  type="text" name="MeetingAgenda"></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                            <i class="la la-trash-o"></i>
+                        </a>
+                    </div>
                 </div>
-                <div class="col-md-4">
-                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                        <i class="la la-trash-o"></i>
-                    </a>
-                </div>
-            </div>
-
             }
 
         </div>

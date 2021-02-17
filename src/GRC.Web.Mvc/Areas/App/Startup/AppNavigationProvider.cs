@@ -15,6 +15,14 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard,L("Dashboard"),url: "App/HostDashboard",icon: "flaticon-line-graph",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ObjectiveHints,
+                        L("ObjectiveHints"),
+                        url: "App/ObjectiveHints",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveHints)
+                    )
+                )
 
 //.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.ExternalIssueNegativeImpacts,

@@ -23,7 +23,7 @@ namespace GRC.InternalAudit.Dtos
 		public int? CustomerId { get; set; }
 		
 		
-		public DateTime Date { get; set; }
+		public DateTime? Date { get; set; }
 		
 		
 		[StringLength(InternalAuditScheduleConsts.MaxOrganizationNameLength, MinimumLength = InternalAuditScheduleConsts.MinOrganizationNameLength)]

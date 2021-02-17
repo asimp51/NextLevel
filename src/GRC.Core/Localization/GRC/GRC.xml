@@ -1,6 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="IncidentCollaboration">Incident collaboration</text>
+  <texts>    <text name="ObjectiveHint">Objective hint</text>
+    <text name="GRC.ObjectiveManagement.ObjectiveHint">ObjectiveHint</text>
+    <text name="Hint">Hint</text>
+    <text name="ObjectiveHintsHeaderInfo">Objective hints header info</text>
+    <text name="CreateNewObjectiveHint">Create new objective hint</text>
+    <text name="EditObjectiveHint">Edit objective hint</text>
+    <text name="DeleteObjectiveHint">Delete objective hint</text>
+    <text name="ObjectiveHints">Objective hints</text>
+    <text name="IncidentCollaboration">Incident collaboration</text>
     <text name="GRC.Inspection.IncidentCollaboration">IncidentCollaboration</text>
     <text name="IncidentCollaborationsHeaderInfo">Incident collaborations header info</text>
     <text name="CreateNewIncidentCollaboration">Create new incident collaboration</text>

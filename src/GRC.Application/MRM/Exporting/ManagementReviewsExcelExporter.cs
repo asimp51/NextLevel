@@ -43,8 +43,8 @@ namespace GRC.MRM.Exporting
 
                     AddObjects(
                         sheet, 2, managementReviews,
-                        _ => _.ManagementReview.MeetingType,
-                        _ => _.ManagementReview.Department,
+                        _ => _.ManagementReview.MeetingTypeId,
+                        _ => _.ManagementReview.DepartmentId,
                         _ => _timeZoneConverter.Convert(_.ManagementReview.MeetingDate, _abpSession.TenantId, _abpSession.GetUserId()),
                         _ => _.ManagementReview.MeetingLocation
                         );

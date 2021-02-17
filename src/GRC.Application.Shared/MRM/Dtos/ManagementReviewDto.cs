@@ -6,19 +6,17 @@ namespace GRC.MRM.Dtos
 {
     public class ManagementReviewDto : EntityDto
     {
-		public int MeetingType { get; set; }
-		public string MeetingTypeName { get; set; }
-
-
-		public long Department { get; set; }
-		public string DepartmentName { get; set; }
-
-
 		public DateTime MeetingDate { get; set; }
 
 		public string MeetingLocation { get; set; }
 
 
+		 public int MonitoringFrequencyId { get; set; }
 
+		 		 public int MeetingTypeId { get; set; }
+
+		 		 public long? DepartmentId { get; set; }
+
+		 
     }
 }
