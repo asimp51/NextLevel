@@ -59,9 +59,33 @@ namespace GRC.Web.Areas.App.Controllers
 
 				return View(viewModel);
 			}
-			
 
-        public async Task<ActionResult> ViewIncident(int id)
+
+		public async Task<PartialViewResult> CreateModal()
+		{
+			GetIncidentForEditOutput getIncidentForEditOutput;
+
+
+			getIncidentForEditOutput = new GetIncidentForEditOutput
+			{
+				Incident = new CreateOrEditIncidentDto()
+			};
+			getIncidentForEditOutput.Incident.DueDate = DateTime.Now;
+
+			var viewModel = new CreateOrEditIncidentViewModel()
+			{
+				Incident = getIncidentForEditOutput.Incident,
+				//UserName = getIncidentForEditOutput.UserName,
+				IncidentCategoryCategoryName = getIncidentForEditOutput.IncidentCategoryCategoryName,
+				//IncidentUserList = await _incidentsAppService.GetAllUserForTableDropdown(),
+				IncidentIncidentCategoryList = await _incidentsAppService.GetAllIncidentCategoryForTableDropdown(),
+			};
+
+			return PartialView("CreateModal", viewModel);
+		}
+
+
+		public async Task<ActionResult> ViewIncident(int id)
         {
 			var getIncidentForViewDto = await _incidentsAppService.GetIncidentForView(id);
 

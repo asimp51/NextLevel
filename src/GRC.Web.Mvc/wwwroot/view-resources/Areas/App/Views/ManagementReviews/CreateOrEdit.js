@@ -140,7 +140,7 @@
             if (!_$managementReviewInformationForm.valid()) {
                 return;
             }
-
+            debugger;
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
             var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 
@@ -167,7 +167,7 @@
             ).done(function (data) {
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditManagementReviewModalSaved');
-
+                $("#Notification").show();
                 if (typeof (successCallback) === 'function') {
                     debugger;
                     successCallback(data);

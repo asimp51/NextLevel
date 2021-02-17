@@ -82,9 +82,24 @@
                 },
 
                 hide: function (deleteElement) {
-                    if (confirm('Are you sure you want to delete this element?')) {
-                        $(this).slideUp(deleteElement);
-                    }
+                    debugger;
+                   
+                    var agendaMinuteid=  $(this).find("a").attr("id")
+                    abp.message.confirm(
+                        '',
+                        app.localize('AreYouSure'),
+                        function (isConfirmed) {
+                            if (isConfirmed) {
+                                _agendaMinutesService.delete({
+                                    id: agendaMinuteid
+                                }).done(function () {
+                                    $(this).slideUp(deleteElement);
+                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                });
+                            }
+                        }
+                    );
+                   
                 }
             });
 
@@ -131,6 +146,23 @@
         //        alert("hello not")
         //    }
         //})
+
+        //function deleteAgendaMinute(agendaMinuteid) {
+        //    abp.message.confirm(
+        //        '',
+        //        app.localize('AreYouSure'),
+        //        function (isConfirmed) {
+        //            if (isConfirmed) {
+        //                _agendaMinutesService.delete({
+        //                    id: agendaMinuteid
+        //                }).done(function () {
+        //                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+        //                });
+        //            }
+        //        }
+        //    );
+        //}
+
         this.save = function () {
             if (!_$agendaMinuteInformationForm.valid()) {
                 return;
@@ -139,9 +171,10 @@
             agendaActivity = [];
             $("#Notes").val(CKEDITOR.instances.Notes.getData())
             var agendaMinute = _$agendaMinuteInformationForm.serializeFormToObject();
+            debugger;
             for (i in agendaMinute.Repeated) {
                 var json = {};
-                json["Id"] = agendaMinute.Repeated[i].Id || '';
+                json["Id"] = agendaMinute.Repeated[i].id || '';
                 json["TaskDetail"] = agendaMinute.Repeated[i].taskDetail || '';
                 json["TargetDate"] = agendaMinute.Repeated[i].targetDate || '';
                 json["AssignedTo"] = agendaMinute.Repeated[i].assignedTo || '';
@@ -162,3 +195,4 @@
         };
     };
 })(jQuery);
+

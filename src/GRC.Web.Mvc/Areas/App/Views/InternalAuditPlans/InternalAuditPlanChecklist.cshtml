@@ -5,12 +5,20 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditPlans;
 }
+
 @section Scripts
 {
-    <script abp-src="/view-resources/Areas/App/Views/InternalAuditPlans/Index.js" asp-append-version="true"></script>
 
+    <script abp-src="/view-resources/Areas/App/Views/InternalAuditPlans/Index.js" asp-append-version="true"></script>
+    <script src="/lib/jWizard/dist/jquery.jWizard.js" asp-append-version="true"></script>
+  
 }
 
+@section Styles
+{
+    <link href="/lib/jWizard/dist/jquery.jWizard.css" rel="stylesheet">
+
+}
 
 <div class="content d-flex flex-column flex-column-fluid">
 
@@ -61,7 +69,7 @@
                                             @for (int k = 0; k < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count(); k++)
                                             {
 
-                                                <div class="slide">
+                                                <div class="slide" id="wizard@(k)">
                                                     <div class="form-group row">
                                                         <div class="col-lg-6">
                                                             <label>
@@ -105,7 +113,7 @@
                                                     </div>
                                                 </div>
 
-
+                                                ViewContext.Writer.Write("<script>$('#wizard" + k + "').jWizard();</script>");
 
                                             }
 

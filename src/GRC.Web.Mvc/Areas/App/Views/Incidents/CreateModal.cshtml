@@ -1,0 +1,171 @@
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Incidents
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditIncidentViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Incident")))
+
+<div class="modal-body">
+
+    <div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+        <div class="kt-wizard-v4" id="kt_wizard_v4" data-ktwizard-state="between">
+            <!--begin: Form Wizard Nav -->
+            <div class="kt-wizard-v4__nav">
+                <!--doc: Remove "kt-wizard-v4__nav-items--clickable" class and also set 'clickableSteps: false' in the JS init to disable manually clicking step titles -->
+                <div class="kt-wizard-v4__nav-items kt-wizard-v4__nav-items--clickable">
+                    <div class="kt-wizard-v4__nav-item" data-ktwizard-type="step" data-ktwizard-state="current" style="display:none">
+                        <div class="kt-wizard-v4__nav-body">
+                            <div class="kt-wizard-v4__nav-number">
+                                1
+                            </div>
+                            <div class="kt-wizard-v4__nav-label">
+                                <div class="kt-wizard-v4__nav-label-title">
+                                    What Type Of Incident
+                                </div>
+                                <div class="kt-wizard-v4__nav-label-desc">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kt-wizard-v4__nav-item" data-ktwizard-type="step" data-ktwizard-state="pending" style="display:none">
+                        <div class="kt-wizard-v4__nav-body">
+                            <div class="kt-wizard-v4__nav-number">
+                                2
+                            </div>
+                            <div class="kt-wizard-v4__nav-label">
+                                <div class="kt-wizard-v4__nav-label-title">
+                                    Your Address
+                                </div>
+                                <div class="kt-wizard-v4__nav-label-desc">
+                                    Setup Your Address
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kt-wizard-v4__nav-item" data-ktwizard-type="step" data-ktwizard-state="pending" style="display:none">
+                        <div class="kt-wizard-v4__nav-body">
+                            <div class="kt-wizard-v4__nav-number">
+                                3
+                            </div>
+                            <div class="kt-wizard-v4__nav-label">
+                                <div class="kt-wizard-v4__nav-label-title">
+                                    Make Payment
+                                </div>
+                                <div class="kt-wizard-v4__nav-label-desc">
+                                    Add Payment Options
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kt-wizard-v4__nav-item" data-ktwizard-type="step" data-ktwizard-state="pending" style="display:none">
+                        <div class="kt-wizard-v4__nav-body">
+                            <div class="kt-wizard-v4__nav-number">
+                                4
+                            </div>
+                            <div class="kt-wizard-v4__nav-label">
+                                <div class="kt-wizard-v4__nav-label-title">
+                                    Completed
+                                </div>
+                                <div class="kt-wizard-v4__nav-label-desc">
+                                    Review and Submit
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    <!--end: Form Wizard Nav -->
+
+                <div class="kt-portlet">
+                    <div class="kt-portlet__body kt-portlet__body--fit">
+                        <div class="kt-grid">
+                            <div class="kt-grid__item kt-grid__item--fluid kt-wizard-v4__wrapper">
+                                <!--begin: Form Wizard Form-->
+
+                                <form name="IncidentInformationsForm" class="kt-form" id="kt_form" novalidate="novalidate">
+                                    <!--begin: Form Wizard Step 1-->
+                                    <div class="kt-wizard-v4__content" data-ktwizard-type="step-content">
+                                        <div class="kt-heading kt-heading--md">What type of issue?</div>
+                                        <div class="kt-form__section kt-form__section--first">
+                                            <div class="kt-wizard-v4__form">
+                                                <div class="form-group">
+                                                    @Html.DropDownList("incidentCategoryId", new SelectList(Model.IncidentIncidentCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentCategoryId.ToString() : "")), @L("SelectAIncidentCategory"), new { @class = "form-control", @required = "required" })
+                                                </div>
+                                              
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!--end: Form Wizard Step 1-->
+                                    <!--begin: Form Wizard Step 2-->
+                                    <div class="kt-wizard-v4__content" data-ktwizard-type="step-content" data-ktwizard-state="current">
+                                        <div class="kt-heading kt-heading--md">What happened?</div>
+                                        <div class="kt-form__section kt-form__section--first">
+                                            <div class="kt-wizard-v4__form">
+                                                <div class="form-group">
+                                                    <textarea type="text" class="form-control" name="Comments1"></textarea>
+                                                </div>
+                                               
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!--end: Form Wizard Step 2-->
+                                    <!--begin: Form Wizard Step 3-->
+                                    <div class="kt-wizard-v4__content" data-ktwizard-type="step-content">
+                                        <div class="kt-heading kt-heading--md">What caused it?</div>
+                                        <div class="kt-form__section kt-form__section--first">
+                                            <div class="kt-wizard-v4__form">
+                                                
+                                                        <div class="form-group">
+                                                            <textarea type="text" class="form-control" name="Comments2"></textarea>
+                                                        </div>
+                                                  
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!--end: Form Wizard Step 3-->
+                                    <!--begin: Form Wizard Step 4-->
+                                    <div class="kt-wizard-v4__content" data-ktwizard-type="step-content">
+                                        <div class="kt-heading kt-heading--md">What needs to be done?</div>
+                                        <div class="kt-form__section kt-form__section--first">
+                                            <div class="kt-wizard-v4__form">
+                                               
+                                                        <div class="form-group">
+                                                            <textarea type="text" class="form-control" name="Comments3"></textarea>
+                                                        </div>
+                                                   
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <!--end: Form Wizard Step 4-->
+                                    <!--begin: Form Actions -->
+                                    <div class="kt-form__actions">
+                                        <button class="btn btn-secondary btn-md btn-tall btn-wide kt-font-bold kt-font-transform-u" data-ktwizard-type="action-prev">
+                                            Previous
+                                        </button>
+                                        <button class="btn btn-success btn-md btn-tall btn-wide kt-font-bold kt-font-transform-u" data-ktwizard-type="action-submit">
+                                            Submit
+                                        </button>
+                                        <button class="btn btn-brand btn-md btn-tall btn-wide kt-font-bold kt-font-transform-u" data-ktwizard-type="action-next">
+                                            Next Step
+                                        </button>
+                                    </div>
+                                    <!--end: Form Actions -->
+                                </form>
+                                <!--end: Form Wizard Form-->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+    </div>
+</div>
+
+@*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")*@

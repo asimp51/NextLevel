@@ -143,7 +143,7 @@
 
                         @foreach (var itm in Model.AgendaTask)
                         {
-                        <input type="hidden" id="ActivityId" value="@itm.Id" />
+                        <input type="hidden" id="ActivityId" name="id" value="@itm.Id" />
                         <div data-repeater-item="">
                             <div class="row">
                                 <div class="col-md-6">
@@ -186,7 +186,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-2">
-                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                    <a href="javascript:;" name="delete" id="@itm.Id"  data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
                                         <i class="la la-trash-o"></i>
                                     </a>
                                 </div>

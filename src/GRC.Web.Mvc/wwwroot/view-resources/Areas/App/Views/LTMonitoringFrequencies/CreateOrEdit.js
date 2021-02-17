@@ -1,6 +1,6 @@
 ﻿(function () {
     $(function () {
-        var _ltMonitoringFrequenciesService = abp.services.app.ltMonitoringFrequencies;
+        var _ltMonitoringFrequenciesService = abp.services.app.lTMonitoringFrequencies;
 
         var _$ltMonitoringFrequencyInformationForm = $('form[name=LTMonitoringFrequencyInformationsForm]');
         _$ltMonitoringFrequencyInformationForm.validate();

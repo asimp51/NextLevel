@@ -3,7 +3,7 @@
 
         var _$incidentsTable = $('#IncidentsTable');
         var _incidentsService = abp.services.app.incidents;
-		
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,21 +15,26 @@
             'delete': abp.auth.hasPermission('Pages.Incidents.Delete')
         };
 
-               
 
-		 var _viewIncidentModal = new app.ModalManager({
+        var _createModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Incidents/CreateModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Incidents/_CreateModal.js',
+            modalClass: 'CreateIncidentModal'
+        });
+
+        var _viewIncidentModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Incidents/ViewincidentModal',
             modalClass: 'ViewIncidentModal'
         });
 
-		
-		
+
+
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
         var dataTable = _$incidentsTable.DataTable({
@@ -40,17 +45,17 @@
                 ajaxFunction: _incidentsService.getAll,
                 inputFilter: function () {
                     return {
-					filter: $('#IncidentsTableFilter').val(),
-					minPriorityFilter: $('#MinPriorityFilterId').val(),
-					maxPriorityFilter: $('#MaxPriorityFilterId').val(),
-					minStatusFilter: $('#MinStatusFilterId').val(),
-					maxStatusFilter: $('#MaxStatusFilterId').val(),
-					minDueDateFilter:  getDateFilter($('#MinDueDateFilterId')),
-					maxDueDateFilter:  getDateFilter($('#MaxDueDateFilterId')),
-					incidentNameFilter: $('#IncidentNameFilterId').val(),
-					incidentDescriptionFilter: $('#IncidentDescriptionFilterId').val(),
-					userNameFilter: $('#UserNameFilterId').val(),
-					incidentCategoryCategoryNameFilter: $('#IncidentCategoryCategoryNameFilterId').val()
+                        filter: $('#IncidentsTableFilter').val(),
+                        minPriorityFilter: $('#MinPriorityFilterId').val(),
+                        maxPriorityFilter: $('#MaxPriorityFilterId').val(),
+                        minStatusFilter: $('#MinStatusFilterId').val(),
+                        maxStatusFilter: $('#MaxStatusFilterId').val(),
+                        minDueDateFilter: getDateFilter($('#MinDueDateFilterId')),
+                        maxDueDateFilter: getDateFilter($('#MaxDueDateFilterId')),
+                        incidentNameFilter: $('#IncidentNameFilterId').val(),
+                        incidentDescriptionFilter: $('#IncidentDescriptionFilterId').val(),
+                        userNameFilter: $('#UserNameFilterId').val(),
+                        incidentCategoryCategoryNameFilter: $('#IncidentCategoryCategoryNameFilterId').val()
                     };
                 }
             },
@@ -66,74 +71,74 @@
                         cssClass: 'btn btn-brand dropdown-toggle',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
-						{
+                            {
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/Incidents/ViewIncident/" + data.record.incident.id;
+                                    window.location = "/App/Incidents/ViewIncident/" + data.record.incident.id;
                                 }
-                        },
-						{
-                            text: app.localize('Edit'),
-                            visible: function () {
-                                return _permissions.edit;
                             },
-                            action: function (data) {
-                            window.location="/App/Incidents/CreateOrEdit/" + data.record.incident.id;                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            visible: function () {
-                                return _permissions.delete;
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;
+                                }
                             },
-                            action: function (data) {
-                                deleteIncident(data.record.incident);
-                            }
-                        }]
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteIncident(data.record.incident);
+                                }
+                            }]
                     }
                 },
-					{
-						targets: 1,
-						 data: "incident.priority",
-						 name: "priority"   
-					},
-					{
-						targets: 2,
-						 data: "incident.status",
-						 name: "status"   
-					},
-					{
-						targets: 3,
-						 data: "incident.dueDate",
-						 name: "dueDate" ,
-					render: function (dueDate) {
-						if (dueDate) {
-							return moment(dueDate).format('L');
-						}
-						return "";
-					}
-			  
-					},
-					{
-						targets: 4,
-						 data: "incident.incidentName",
-						 name: "incidentName"   
-					},
-					{
-						targets: 5,
-						 data: "incident.incidentDescription",
-						 name: "incidentDescription"   
-					},
-					{
-						targets: 6,
-						 data: "userName" ,
-						 name: "assigneeFk.name" 
-					},
-					{
-						targets: 7,
-						 data: "incidentCategoryCategoryName" ,
-						 name: "incidentCategoryFk.categoryName" 
-					}
+                {
+                    targets: 1,
+                    data: "incident.priority",
+                    name: "priority"
+                },
+                {
+                    targets: 2,
+                    data: "incident.status",
+                    name: "status"
+                },
+                {
+                    targets: 3,
+                    data: "incident.dueDate",
+                    name: "dueDate",
+                    render: function (dueDate) {
+                        if (dueDate) {
+                            return moment(dueDate).format('L');
+                        }
+                        return "";
+                    }
+
+                },
+                {
+                    targets: 4,
+                    data: "incident.incidentName",
+                    name: "incidentName"
+                },
+                {
+                    targets: 5,
+                    data: "incident.incidentDescription",
+                    name: "incidentDescription"
+                },
+                {
+                    targets: 6,
+                    data: "userName",
+                    name: "assigneeFk.name"
+                },
+                {
+                    targets: 7,
+                    data: "incidentCategoryCategoryName",
+                    name: "incidentCategoryFk.categoryName"
+                }
             ]
         });
 
@@ -158,7 +163,7 @@
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
+        $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -170,23 +175,23 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
 
-		$('#ExportToExcelButton').click(function () {
+
+        $('#ExportToExcelButton').click(function () {
             _incidentsService
                 .getIncidentsToExcel({
-				filter : $('#IncidentsTableFilter').val(),
-					minPriorityFilter: $('#MinPriorityFilterId').val(),
-					maxPriorityFilter: $('#MaxPriorityFilterId').val(),
-					minStatusFilter: $('#MinStatusFilterId').val(),
-					maxStatusFilter: $('#MaxStatusFilterId').val(),
-					minDueDateFilter:  getDateFilter($('#MinDueDateFilterId')),
-					maxDueDateFilter:  getDateFilter($('#MaxDueDateFilterId')),
-					incidentNameFilter: $('#IncidentNameFilterId').val(),
-					incidentDescriptionFilter: $('#IncidentDescriptionFilterId').val(),
-					userNameFilter: $('#UserNameFilterId').val(),
-					incidentCategoryCategoryNameFilter: $('#IncidentCategoryCategoryNameFilterId').val()
-				})
+                    filter: $('#IncidentsTableFilter').val(),
+                    minPriorityFilter: $('#MinPriorityFilterId').val(),
+                    maxPriorityFilter: $('#MaxPriorityFilterId').val(),
+                    minStatusFilter: $('#MinStatusFilterId').val(),
+                    maxStatusFilter: $('#MaxStatusFilterId').val(),
+                    minDueDateFilter: getDateFilter($('#MinDueDateFilterId')),
+                    maxDueDateFilter: getDateFilter($('#MaxDueDateFilterId')),
+                    incidentNameFilter: $('#IncidentNameFilterId').val(),
+                    incidentDescriptionFilter: $('#IncidentDescriptionFilterId').val(),
+                    userNameFilter: $('#UserNameFilterId').val(),
+                    incidentCategoryCategoryNameFilter: $('#IncidentCategoryCategoryNameFilterId').val()
+                })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
@@ -196,15 +201,20 @@
             getIncidents();
         });
 
-		$('#GetIncidentsButton').click(function (e) {
+        $('#GetIncidentsButton').click(function (e) {
             e.preventDefault();
             getIncidents();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getIncidents();
-		  }
-		});
+        $('#ReportIncident').click(function (e) {
+            e.preventDefault();
+            _createModal.open();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getIncidents();
+            }
+        });
     });
 })();

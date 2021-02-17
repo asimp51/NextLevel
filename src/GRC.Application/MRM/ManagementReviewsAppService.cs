@@ -155,7 +155,7 @@ namespace GRC.MRM
             {
 				itm.ManagementReviewId = id;
 				var Agenda = ObjectMapper.Map<ManagementReviewAgenda>(itm);
-				await _managementReviewAgendaRepository.InsertAsync(Agenda);
+				await _managementReviewAgendaRepository.InsertOrUpdateAsync(Agenda);
 			}
 			return id;
          }

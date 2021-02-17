@@ -87,7 +87,7 @@
                 //});
                 var repeaterItems = $('label[for="dayName"]').length;
                 $(this).find('label').text("Day " + repeaterItems);
-                $(this).find("a[id='addplan'").html("<i class='la la-plus'></i> Add Day " + repeaterItems + " Audit Activity");
+                $(this).find("a[id='addplan']").html("<i class='la la-plus'></i> Add Day " + repeaterItems + " Audit Activity");
                 $(this).find("input[id='InternalAuditPlanActivity_DayDate']").datetimepicker({
                     locale: abp.localization.currentLanguage.name,
                     format: 'L'

@@ -29,12 +29,13 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IManagementReviewsAppService _managementReviewsAppService;
         private readonly IRepository<OrganizationUnit,long> _organizationUnitRepository;
         private readonly IRepository<LTMeetingType> _lookup_ltMeetingTypeRepository;
+        private readonly IRepository<LTMonitoringFrequency> _ltMonitoringFrequencyRepository;
         private readonly IRepository<User,long> _userRepository;
         private readonly IRepository<ManagementReviewParticipant> _managementReviewParticipantRepository;
         private readonly IRepository<MeetingAgendas> _meetingAgendaRepository;
         private readonly IRepository<ManagementReviewAgenda> _managementReviewAgendaRepository;
 
-        public ManagementReviewsController(IRepository<ManagementReviewAgenda> managementReviewAgendaRepository,IRepository<MeetingAgendas> meetingAgendaRepository,IRepository<ManagementReviewParticipant> managementReviewParticipantRepository,IRepository<User, long> userRepository, IRepository<LTMeetingType> lookup_ltMeetingTypeRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IManagementReviewsAppService managementReviewsAppService)
+        public ManagementReviewsController(IRepository<LTMonitoringFrequency> ltMonitoringFrequencyRepository,IRepository<ManagementReviewAgenda> managementReviewAgendaRepository,IRepository<MeetingAgendas> meetingAgendaRepository,IRepository<ManagementReviewParticipant> managementReviewParticipantRepository,IRepository<User, long> userRepository, IRepository<LTMeetingType> lookup_ltMeetingTypeRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IManagementReviewsAppService managementReviewsAppService)
         {
             _managementReviewsAppService = managementReviewsAppService;
             _organizationUnitRepository = organizationUnitRepository;
@@ -43,6 +44,7 @@ namespace GRC.Web.Areas.App.Controllers
             _managementReviewParticipantRepository = managementReviewParticipantRepository;
             _meetingAgendaRepository = meetingAgendaRepository;
             _managementReviewAgendaRepository = managementReviewAgendaRepository;
+            _ltMonitoringFrequencyRepository = ltMonitoringFrequencyRepository;
         }
 
         public ActionResult Index()
@@ -63,6 +65,8 @@ namespace GRC.Web.Areas.App.Controllers
             List<LTMeetingTypeDto> MeetingType = null;
             List<User> Participants = null;
             List<ManagementReviewAgendaDto> Agenda = null;
+            List<LTMonitoringFrequencyDto> MonitoringFrequency = null;
+
             List<long> MemberedParticipant = null;
             if (id.HasValue){
 					getManagementReviewForEditOutput = await _managementReviewsAppService.GetManagementReviewForEdit(new EntityDto { Id = (int) id });
@@ -83,6 +87,7 @@ namespace GRC.Web.Areas.App.Controllers
             Participants = _userRepository.GetAllList();
             OrganizationUnits = ObjectMapper.Map<List<OrganizationUnitDto>>(_organizationUnitRepository.GetAllList());
             MeetingType = ObjectMapper.Map<List<LTMeetingTypeDto>>(_lookup_ltMeetingTypeRepository.GetAllList());
+            MonitoringFrequency = ObjectMapper.Map<List<LTMonitoringFrequencyDto>>(_ltMonitoringFrequencyRepository.GetAll());
             var viewModel = new CreateOrEditManagementReviewViewModel()
 				{
 					ManagementReview = getManagementReviewForEditOutput.ManagementReview,  
@@ -90,7 +95,8 @@ namespace GRC.Web.Areas.App.Controllers
                     MeetingType= MeetingType,
                     Participant= Participants,
                     Agenda=Agenda,
-                    MemberedParticipant=MemberedParticipant
+                    MemberedParticipant=MemberedParticipant,
+                    MonitoringFrequency= MonitoringFrequency
             };
 
 				return View(viewModel);

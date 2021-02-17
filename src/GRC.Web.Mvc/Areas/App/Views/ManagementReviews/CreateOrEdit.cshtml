@@ -70,104 +70,110 @@
 
 
 
-                                                        <div class="form-group row">
-                                                            <div class="col-lg-3">
-                                                                <div class="form-group">
-                                                                    <label for="ManagementReview_MeetingType">@L("MeetingType")</label>
-                                                                    <select id="MeetingType" name="meetingType" class="form-control selectpicker" data-live-search="true">
-                                                                        <option value="">Please Select</option>
+                                                    <div class="row">
+                                                        <div class="col-lg-6">
+                                                            <div class="form-group">
+                                                                <label for="ManagementReview_MeetingType">@L("MeetingType")</label>
+                                                                <select id="MeetingType" name="meetingType" class="form-control selectpicker" data-live-search="true">
+                                                                    <option value="">Please Select</option>
 
-                                                                        @foreach (var flag in Model.MeetingType)
-                                                                        {
-
-                                                                            if (Model.ManagementReview.MeetingType != null && Model.ManagementReview.MeetingType == flag.Id)
-                                                                            {
-                                                                                <option value="@flag.Id" selected="selected">@flag.MeetingTypeName</option>
-                                                                            }
-                                                                            else
-                                                                            {
-                                                                                <option value="@flag.Id">@flag.MeetingTypeName</option>
-
-                                                                            }
-
-                                                                        }
-                                                                    </select>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="col-lg-3">
-                                                                <div class="form-group">
-                                                                    <label for="ManagementReview_Department">@L("Department")</label>
-                                                                    <select id="Department" name="department" class="form-control selectpicker" data-live-search="true">
-                                                                        <option value="">Please Select</option>
-
-                                                                        @foreach (var flag in Model.Department)
-                                                                        {
-
-                                                                            if (Model.ManagementReview.Department != null && Model.ManagementReview.Department == flag.Id)
-                                                                            {
-                                                                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                                                            }
-                                                                            else
-                                                                            {
-                                                                                <option value="@flag.Id">@flag.DisplayName</option>
-
-                                                                            }
-
-                                                                        }
-                                                                    </select>
-
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-lg-3">
-                                                                <div class="form-group position-relative">
-                                                                    <label for="ManagementReview_MeetingDate">@L("MeetingDate")</label>
-                                                                    <input class="form-control m-input date-picker" id="ManagementReview_MeetingDate" type="text" name="meetingDate" value="@Model.ManagementReview.MeetingDate" />
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-lg-3">
-                                                                <div class="form-group">
-                                                                    <label for="ManagementReview_MeetingLocation">@L("MeetingLocation")</label>
-                                                                    <input class="form-control" id="ManagementReview_MeetingLocation" value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation" />
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group row">
-                                                            @*<label class="col-2 col-form-label">Participants</label>*@
-                                                            <div class="col-lg-6">
-                                                                <select id="Participant" class="dual-listbox" multiple
-                                                                        data-available-title="Participants"
-                                                                        data-selected-title="Selected Participants"
-                                                                        data-add="<i class='flaticon2-next'></i>"
-                                                                        data-remove="<i class='flaticon2-back'></i>"
-                                                                        data-add-all="<i class='flaticon2-fast-next'></i>"
-                                                                        data-remove-all="<i class='flaticon2-fast-back'></i>">
-                                                                    @foreach (var flag in Model.Participant)
+                                                                    @foreach (var flag in Model.MeetingType)
                                                                     {
 
-                                                                        if (Model.MemberedParticipant != null && Model.MemberedParticipant.Contains(flag.Id))
+                                                                        if (Model.ManagementReview.MeetingType != null && Model.ManagementReview.MeetingType == flag.Id)
                                                                         {
-                                                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                            <option value="@flag.Id" selected="selected">@flag.MeetingTypeName</option>
                                                                         }
                                                                         else
                                                                         {
-                                                                            <option value="@flag.Id">@flag.FullName</option>
+                                                                            <option value="@flag.Id">@flag.MeetingTypeName</option>
 
                                                                         }
 
                                                                     }
                                                                 </select>
                                                             </div>
+                                                            <div class="form-group">
+                                                                <label for="ManagementReview_Department">@L("Department")</label>
+                                                                <select id="Department" name="department" class="form-control selectpicker" data-live-search="true">
+                                                                    <option value="">Please Select</option>
+
+                                                                    @foreach (var flag in Model.Department)
+                                                                    {
+
+                                                                        if (Model.ManagementReview.Department != null && Model.ManagementReview.Department == flag.Id)
+                                                                        {
+                                                                            <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option value="@flag.Id">@flag.DisplayName</option>
+
+                                                                        }
+
+                                                                    }
+                                                                </select>
+
+                                                            </div>
+                                                            <div class="form-group position-relative">
+                                                                <label for="ManagementReview_MeetingDate">@L("MeetingDate")</label>
+                                                                <input class="form-control m-input date-picker" id="ManagementReview_MeetingDate" type="text" name="meetingDate" value="@Model.ManagementReview.MeetingDate" />
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="ManagementReview_MeetingLocation">@L("MeetingLocation")</label>
+                                                                <input class="form-control" id="ManagementReview_MeetingLocation" value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation" />
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="ManagementReview_MeetingLocation">@L("MeetingFrequency")</label>
+                                                                <select id="MonitoringFrequency" name="monitoringFrequency" class="form-control selectpicker" data-live-search="true">
+                                                                    <option value="">Please Select</option>
+
+                                                                    @foreach (var flag in Model.MonitoringFrequency)
+                                                                    {
+
+                                                                        if (Model.ManagementReview.Department != null && Model.ManagementReview.Department == flag.Id)
+                                                                        {
+                                                                            <option value="@flag.Id" selected="selected">@flag.FrequencyName</option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option value="@flag.Id">@flag.FrequencyName</option>
+
+                                                                        }
+
+                                                                    }
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-lg-6">
+                                                            <select id="Participant" class="dual-listbox" multiple
+                                                                    data-available-title="Participants"
+                                                                    data-selected-title="Selected Participants"
+                                                                    data-add="<i class='flaticon2-next'></i>"
+                                                                    data-remove="<i class='flaticon2-back'></i>"
+                                                                    data-add-all="<i class='flaticon2-fast-next'></i>"
+                                                                    data-remove-all="<i class='flaticon2-fast-back'></i>">
+                                                                @foreach (var flag in Model.Participant)
+                                                                {
+
+                                                                    if (Model.MemberedParticipant != null && Model.MemberedParticipant.Contains(flag.Id))
+                                                                    {
+                                                                        <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <option value="@flag.Id">@flag.FullName</option>
+
+                                                                    }
+
+                                                                }
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                           
                                                          
 
-                                                                <div class="col-lg-4">
-                                                                    <div class="form-group">
-                                                                        <label for="ManagementReview_MeetingLocation">@L("MeetingFrequency")</label>
-                                                                        <input class="form-control" id="ManagementReview_MeetingLocation" value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation" />
-                                                                    </div>
-                                                                </div>
-                                                           
-                                                            </div>
+                                                              
                                                             @if (Model.IsEditMode)
                                                             {
                                                                 <div id="kt_repeater_1">
@@ -225,6 +231,9 @@
                                                         {
                                                             <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
                                                         }
+                                                       
+                                                            <button @(Model.ManagementReview.Id == null ? ("style=display:none") : ("style=display:block")) type="button" id="Notification" class="btn btn-success float-right"><i class="fa fa-bell"></i> @L("AcceptAndNotify")</button>
+                                                       
                                                     </div>
                                                 </div>
                                             </div>

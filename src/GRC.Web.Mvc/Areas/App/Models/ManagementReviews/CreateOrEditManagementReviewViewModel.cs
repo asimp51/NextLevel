@@ -12,6 +12,7 @@ namespace GRC.Web.Areas.App.Models.ManagementReviews
     {
        public CreateOrEditManagementReviewDto ManagementReview { get; set; }
         public List<OrganizationUnitDto> Department { get; set; }
+        public List<LTMonitoringFrequencyDto> MonitoringFrequency { get; set; }
 
         public List<LTMeetingTypeDto> MeetingType { get; set; }
         public List<User> Participant { get; set; }

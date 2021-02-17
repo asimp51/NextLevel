@@ -2,7 +2,7 @@
     $(function () {
 
         var _$ltMonitoringFrequenciesTable = $('#LTMonitoringFrequenciesTable');
-        var _ltMonitoringFrequenciesService = abp.services.app.ltMonitoringFrequencies;
+        var _ltMonitoringFrequenciesService = abp.services.app.lTMonitoringFrequencies;
 		
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
