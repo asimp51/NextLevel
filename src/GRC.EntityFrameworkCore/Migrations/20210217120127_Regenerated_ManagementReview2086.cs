@@ -6,13 +6,13 @@ namespace GRC.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "Department",
-                table: "ManagementReviews");
+            //migrationBuilder.DropColumn(
+            //    name: "Department",
+            //    table: "ManagementReviews");
 
-            migrationBuilder.DropColumn(
-                name: "MeetingType",
-                table: "ManagementReviews");
+            //migrationBuilder.DropColumn(
+            //    name: "MeetingType",
+            //    table: "ManagementReviews");
 
             migrationBuilder.AddColumn<long>(
                 name: "DepartmentId",
@@ -109,19 +109,19 @@ namespace GRC.Migrations
                 name: "MonitoringFrequencyId",
                 table: "ManagementReviews");
 
-            migrationBuilder.AddColumn<long>(
-                name: "Department",
-                table: "ManagementReviews",
-                type: "bigint",
-                nullable: false,
-                defaultValue: 0L);
+            //migrationBuilder.AddColumn<long>(
+            //    name: "Department",
+            //    table: "ManagementReviews",
+            //    type: "bigint",
+            //    nullable: false,
+            //    defaultValue: 0L);
 
-            migrationBuilder.AddColumn<int>(
-                name: "MeetingType",
-                table: "ManagementReviews",
-                type: "int",
-                nullable: false,
-                defaultValue: 0);
+            //migrationBuilder.AddColumn<int>(
+            //    name: "MeetingType",
+            //    table: "ManagementReviews",
+            //    type: "int",
+            //    nullable: false,
+            //    defaultValue: 0);
         }
     }
 }

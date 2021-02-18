@@ -1,6 +1,7 @@
 ﻿using GRC.LookUps;
 					using System.Collections.Generic;
 using Abp.Organizations;
+					using System.Collections.Generic;
 
 
 using System;
@@ -25,9 +26,9 @@ namespace GRC.MRM
     public class ManagementReviewsAppService : GRCAppServiceBase, IManagementReviewsAppService
     {
 		 private readonly IRepository<ManagementReview> _managementReviewRepository;
-		 private readonly IRepository<LTMonitoringFrequency,int> _lookup_ltMonitoringFrequencyRepository;
 		 private readonly IRepository<LTMeetingType,int> _lookup_ltMeetingTypeRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
+		 private readonly IRepository<LTMonitoringFrequency,int> _lookup_ltMonitoringFrequencyRepository;
 		private readonly IManagementReviewsExcelExporter _managementReviewsExcelExporter;
 		private readonly IRepository<AgendaMinute> _agendaMinuteRepository;
 		private readonly IRepository<AgendaTask> _agendaTaskRepository;
@@ -36,12 +37,12 @@ namespace GRC.MRM
 		private readonly IRepository<ManagementSystemType> _managementSystemTypeRepository;
 		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 
-		public ManagementReviewsAppService(IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter , IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+		public ManagementReviewsAppService(IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter , IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository) 
 		  {
 			_managementReviewRepository = managementReviewRepository;
-			_lookup_ltMonitoringFrequencyRepository = lookup_ltMonitoringFrequencyRepository;
-		_lookup_ltMeetingTypeRepository = lookup_ltMeetingTypeRepository;
+			_lookup_ltMeetingTypeRepository = lookup_ltMeetingTypeRepository;
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+		_lookup_ltMonitoringFrequencyRepository = lookup_ltMonitoringFrequencyRepository;
 			_managementReviewRepository = managementReviewRepository;
 			_managementReviewsExcelExporter = managementReviewsExcelExporter;
 			_agendaMinuteRepository = agendaMinuteRepository;
@@ -52,41 +53,34 @@ namespace GRC.MRM
 			_organizationUnitRepository = organizationUnitRepository;
 
 		}
-		public async Task<GetManagementReviewForViewDto> GetManagementReviewForView(int id)
-		{
-			var managementReview = await _managementReviewRepository.GetAsync(id);
 
-			var output = new GetManagementReviewForViewDto { ManagementReview = ObjectMapper.Map<ManagementReviewDto>(managementReview) };
-
-			return output;
-		}
-		public async Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input)
+		 public async Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input)
          {
 			
 			var filteredManagementReviews = _managementReviewRepository.GetAll()
-						.Include( e => e.MonitoringFrequencyFk)
 						.Include( e => e.MeetingTypeFk)
-						.Include( e => e.DepartmentFk)
+						.Include( e => e.OrganizationUnitFk)
+						.Include( e => e.MonitoringFrequencyFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.MeetingLocation.Contains(input.Filter))
 						.WhereIf(input.MinMeetingDateFilter != null, e => e.MeetingDate >= input.MinMeetingDateFilter)
 						.WhereIf(input.MaxMeetingDateFilter != null, e => e.MeetingDate <= input.MaxMeetingDateFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.MeetingLocationFilter),  e => e.MeetingLocation == input.MeetingLocationFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.LTMonitoringFrequencyFrequencyNameFilter), e => e.MonitoringFrequencyFk != null && e.MonitoringFrequencyFk.FrequencyName == input.LTMonitoringFrequencyFrequencyNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.LTMeetingTypeMeetingTypeNameFilter), e => e.MeetingTypeFk != null && e.MeetingTypeFk.MeetingTypeName == input.LTMeetingTypeMeetingTypeNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.DepartmentFk != null && e.DepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.LTMonitoringFrequencyFrequencyNameFilter), e => e.MonitoringFrequencyFk != null && e.MonitoringFrequencyFk.FrequencyName == input.LTMonitoringFrequencyFrequencyNameFilter);
 
 			var pagedAndFilteredManagementReviews = filteredManagementReviews
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
 			var managementReviews = from o in pagedAndFilteredManagementReviews
-                         join o1 in _lookup_ltMonitoringFrequencyRepository.GetAll() on o.MonitoringFrequencyId equals o1.Id into j1
+                         join o1 in _lookup_ltMeetingTypeRepository.GetAll() on o.MeetingTypeId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
                          
-                         join o2 in _lookup_ltMeetingTypeRepository.GetAll() on o.MeetingTypeId equals o2.Id into j2
+                         join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
                          from s2 in j2.DefaultIfEmpty()
                          
-                         join o3 in _lookup_organizationUnitRepository.GetAll() on o.DepartmentId equals o3.Id into j3
+                         join o3 in _lookup_ltMonitoringFrequencyRepository.GetAll() on o.MonitoringFrequencyId equals o3.Id into j3
                          from s3 in j3.DefaultIfEmpty()
                          
                          select new GetManagementReviewForViewDto() {
@@ -96,9 +90,9 @@ namespace GRC.MRM
                                 MeetingLocation = o.MeetingLocation,
                                 Id = o.Id
 							},
-                         	LTMonitoringFrequencyFrequencyName = s1 == null || s1.FrequencyName == null ? "" : s1.FrequencyName.ToString(),
-                         	LTMeetingTypeMeetingTypeName = s2 == null || s2.MeetingTypeName == null ? "" : s2.MeetingTypeName.ToString(),
-                         	OrganizationUnitDisplayName = s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString()
+                         	LTMeetingTypeMeetingTypeName = s1 == null || s1.MeetingTypeName == null ? "" : s1.MeetingTypeName.ToString(),
+                         	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
+                         	LTMonitoringFrequencyFrequencyName = s3 == null || s3.FrequencyName == null ? "" : s3.FrequencyName.ToString()
 						};
 
             var totalCount = await filteredManagementReviews.CountAsync();
@@ -109,18 +103,11 @@ namespace GRC.MRM
             );
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementReviews_Edit)]
-		 public async Task<GetManagementReviewForEditOutput> GetManagementReviewForEdit(EntityDto input)
+		 public async Task<GetManagementReviewForViewDto> GetManagementReviewForView(int id)
          {
-            var managementReview = await _managementReviewRepository.FirstOrDefaultAsync(input.Id);
-           
-		    var output = new GetManagementReviewForEditOutput {ManagementReview = ObjectMapper.Map<CreateOrEditManagementReviewDto>(managementReview)};
+            var managementReview = await _managementReviewRepository.GetAsync(id);
 
-		    if (output.ManagementReview.MonitoringFrequencyId != null)
-            {
-                var _lookupLTMonitoringFrequency = await _lookup_ltMonitoringFrequencyRepository.FirstOrDefaultAsync((int)output.ManagementReview.MonitoringFrequencyId);
-                output.LTMonitoringFrequencyFrequencyName = _lookupLTMonitoringFrequency?.FrequencyName?.ToString();
-            }
+            var output = new GetManagementReviewForViewDto { ManagementReview = ObjectMapper.Map<ManagementReviewDto>(managementReview) };
 
 		    if (output.ManagementReview.MeetingTypeId != null)
             {
@@ -128,10 +115,44 @@ namespace GRC.MRM
                 output.LTMeetingTypeMeetingTypeName = _lookupLTMeetingType?.MeetingTypeName?.ToString();
             }
 
-		    if (output.ManagementReview.DepartmentId != null)
+		    if (output.ManagementReview.OrganizationUnitId != null)
             {
-                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.ManagementReview.DepartmentId);
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.ManagementReview.OrganizationUnitId);
                 output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+		    if (output.ManagementReview.MonitoringFrequencyId != null)
+            {
+                var _lookupLTMonitoringFrequency = await _lookup_ltMonitoringFrequencyRepository.FirstOrDefaultAsync((int)output.ManagementReview.MonitoringFrequencyId);
+                output.LTMonitoringFrequencyFrequencyName = _lookupLTMonitoringFrequency?.FrequencyName?.ToString();
+            }
+			
+            return output;
+         }
+		 
+		 [AbpAuthorize(AppPermissions.Pages_ManagementReviews_Edit)]
+		 public async Task<GetManagementReviewForEditOutput> GetManagementReviewForEdit(EntityDto input)
+         {
+            var managementReview = await _managementReviewRepository.FirstOrDefaultAsync(input.Id);
+           
+		    var output = new GetManagementReviewForEditOutput {ManagementReview = ObjectMapper.Map<CreateOrEditManagementReviewDto>(managementReview)};
+
+		    if (output.ManagementReview.MeetingTypeId != null)
+            {
+                var _lookupLTMeetingType = await _lookup_ltMeetingTypeRepository.FirstOrDefaultAsync((int)output.ManagementReview.MeetingTypeId);
+                output.LTMeetingTypeMeetingTypeName = _lookupLTMeetingType?.MeetingTypeName?.ToString();
+            }
+
+		    if (output.ManagementReview.OrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.ManagementReview.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+		    if (output.ManagementReview.MonitoringFrequencyId != null)
+            {
+                var _lookupLTMonitoringFrequency = await _lookup_ltMonitoringFrequencyRepository.FirstOrDefaultAsync((int)output.ManagementReview.MonitoringFrequencyId);
+                output.LTMonitoringFrequencyFrequencyName = _lookupLTMonitoringFrequency?.FrequencyName?.ToString();
             }
 			
             return output;
@@ -194,6 +215,8 @@ namespace GRC.MRM
 			return id;
 		}
 
+
+
 		[AbpAuthorize(AppPermissions.Pages_ManagementReviews_Create)]
 		 protected virtual async Task Create(CreateOrEditManagementReviewDto input)
          {
@@ -222,17 +245,6 @@ namespace GRC.MRM
             await _managementReviewRepository.DeleteAsync(input.Id);
          } 
 			[AbpAuthorize(AppPermissions.Pages_ManagementReviews)]
-			public async Task<List<ManagementReviewLTMonitoringFrequencyLookupTableDto>> GetAllLTMonitoringFrequencyForTableDropdown()
-			{
-				return await _lookup_ltMonitoringFrequencyRepository.GetAll()
-					.Select(ltMonitoringFrequency => new ManagementReviewLTMonitoringFrequencyLookupTableDto
-					{
-						Id = ltMonitoringFrequency.Id,
-						DisplayName = ltMonitoringFrequency == null || ltMonitoringFrequency.FrequencyName == null ? "" : ltMonitoringFrequency.FrequencyName.ToString()
-					}).ToListAsync();
-			}
-							
-			[AbpAuthorize(AppPermissions.Pages_ManagementReviews)]
 			public async Task<List<ManagementReviewLTMeetingTypeLookupTableDto>> GetAllLTMeetingTypeForTableDropdown()
 			{
 				return await _lookup_ltMeetingTypeRepository.GetAll()
@@ -243,36 +255,27 @@ namespace GRC.MRM
 					}).ToListAsync();
 			}
 							
-
-		[AbpAuthorize(AppPermissions.Pages_ManagementReviews)]
-         public async Task<PagedResultDto<ManagementReviewOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForLookupTable(GetAllForLookupTableInput input)
-         {
-             var query = _lookup_organizationUnitRepository.GetAll().WhereIf(
-                    !string.IsNullOrWhiteSpace(input.Filter),
-                   e=> e.DisplayName != null && e.DisplayName.Contains(input.Filter)
-                );
-
-            var totalCount = await query.CountAsync();
-
-            var organizationUnitList = await query
-                .PageBy(input)
-                .ToListAsync();
-
-			var lookupTableDtoList = new List<ManagementReviewOrganizationUnitLookupTableDto>();
-			foreach(var organizationUnit in organizationUnitList){
-				lookupTableDtoList.Add(new ManagementReviewOrganizationUnitLookupTableDto
-				{
-					Id = organizationUnit.Id,
-					DisplayName = organizationUnit.DisplayName?.ToString()
-				});
+			[AbpAuthorize(AppPermissions.Pages_ManagementReviews)]
+			public async Task<List<ManagementReviewOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+			{
+				return await _lookup_organizationUnitRepository.GetAll()
+					.Select(organizationUnit => new ManagementReviewOrganizationUnitLookupTableDto
+					{
+						Id = organizationUnit.Id,
+						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+					}).ToListAsync();
 			}
-
-            return new PagedResultDto<ManagementReviewOrganizationUnitLookupTableDto>(
-                totalCount,
-                lookupTableDtoList
-            );
-         }
-
-		
-	}
+							
+			[AbpAuthorize(AppPermissions.Pages_ManagementReviews)]
+			public async Task<List<ManagementReviewLTMonitoringFrequencyLookupTableDto>> GetAllLTMonitoringFrequencyForTableDropdown()
+			{
+				return await _lookup_ltMonitoringFrequencyRepository.GetAll()
+					.Select(ltMonitoringFrequency => new ManagementReviewLTMonitoringFrequencyLookupTableDto
+					{
+						Id = ltMonitoringFrequency.Id,
+						DisplayName = ltMonitoringFrequency == null || ltMonitoringFrequency.FrequencyName == null ? "" : ltMonitoringFrequency.FrequencyName.ToString()
+					}).ToListAsync();
+			}
+							
+    }
 }

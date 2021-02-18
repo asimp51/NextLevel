@@ -8,24 +8,25 @@ namespace GRC.ObjectiveManagement.Dtos
     public class CreateOrEditObjectiveDto : EntityDto<int?>
     {
 
-		public int ObjectiveLevelId { get; set; }
-		
-		
-		public long DepartmentId { get; set; }
-		
-		
-		public int ProcessId { get; set; }
-		
-		
-		public int Responsibility { get; set; }
-		
-		
 		public string Description { get; set; }
 		
 		
-		public int MonitoringId { get; set; }
+		public bool IsArchieve { get; set; }
 		
 		
-
+		public int Status { get; set; }
+		
+		
+		 public int? ObjectiveLevelId { get; set; }
+		 
+		 		 public long OrganizationUnitId { get; set; }
+		 
+		 		 public long UserId { get; set; }
+		 
+		 		 public int? MonitoringFrequencyId { get; set; }
+		 
+		 		 public int ProcessId { get; set; }
+		 
+		 
     }
 }

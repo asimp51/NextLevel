@@ -1,4 +1,9 @@
-﻿using System;
+﻿using GRC.LookUps;
+using Abp.Organizations;
+using GRC.Authorization.Users;
+using GRC.LookUps;
+using GRC.LookUps;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
@@ -12,18 +17,37 @@ namespace GRC.ObjectiveManagement
 			public int? TenantId { get; set; }
 			
 
-		public virtual int ObjectiveLevelId { get; set; }
+		public virtual string Description { get; set; }
 		
-		public virtual long DepartmentId { get; set; }
+		public virtual bool IsArchieve { get; set; }
+		
+		public virtual int Status { get; set; }
+		
+
+		public virtual int? ObjectiveLevelId { get; set; }
+		
+        [ForeignKey("ObjectiveLevelId")]
+		public ObjectiveLevel ObjectiveLevelFk { get; set; }
+		
+		public virtual long OrganizationUnitId { get; set; }
+		
+        [ForeignKey("OrganizationUnitId")]
+		public OrganizationUnit OrganizationUnitFk { get; set; }
+		
+		public virtual long UserId { get; set; }
+		
+        [ForeignKey("UserId")]
+		public User UserFk { get; set; }
+		
+		public virtual int? MonitoringFrequencyId { get; set; }
+		
+        [ForeignKey("MonitoringFrequencyId")]
+		public LTMonitoringFrequency MonitoringFrequencyFk { get; set; }
 		
 		public virtual int ProcessId { get; set; }
 		
-		public virtual int Responsibility { get; set; }
+        [ForeignKey("ProcessId")]
+		public LTProcess ProcessFk { get; set; }
 		
-		public virtual string Description { get; set; }
-		
-		public virtual int MonitoringId { get; set; }
-		
-
     }
 }

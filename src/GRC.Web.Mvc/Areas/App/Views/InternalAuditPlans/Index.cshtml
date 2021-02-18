@@ -9,6 +9,7 @@
 {
     <script abp-src="/view-resources/Areas/App/Views/InternalAuditPlans/Index.js" asp-append-version="true"></script>
 }
+
 <div class="content d-flex flex-column flex-column-fluid">
 
     @*<abp-page-subheader title="@L("InternalAuditPlans")" description="@L("InternalAuditPlansHeaderInfo")">
@@ -31,6 +32,8 @@
                     </div>
                     <div id="collapseOne6" class="collapse show" aria-labelledby="headingOne6" data-parent="#accordionExample6" style="">
                         <div class="row">
+                            @if (Model.Count > 0)
+                            {
                             @for (int i = 0; i < Model.Count; i++)
                             {
 
@@ -65,10 +68,14 @@
                                         </div>
                                     </div>
                                 </div>
-                                }
+                            }
+                            }
+                            else
+                            {
+                                <div style="align-content:center">No Record Found</div>
+                            }
 
 
-                                
                             </div>
                         </div>
                 </div>

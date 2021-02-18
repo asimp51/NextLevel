@@ -97,13 +97,13 @@
                                                 </div>
                                                 <div class="form-group">
                                                     <label for="ManagementReview_Department">@L("Department")</label>
-                                                    <select id="departmentId" name="departmentId" class="form-control selectpicker" data-live-search="true">
+                                                    <select id="organizationUnitId" name="organizationUnitId" class="form-control selectpicker" data-live-search="true">
                                                         <option value="">Please Select</option>
 
                                                         @foreach (var flag in Model.Department)
                                                         {
 
-                                                            if (Model.Objective.DepartmentId != null && Model.Objective.DepartmentId == flag.Id)
+                                                            if (Model.Objective.OrganizationUnitId != null && Model.Objective.OrganizationUnitId == flag.Id)
                                                             {
                                                                 <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
                                                             }
@@ -140,11 +140,11 @@
                                                 </div>
                                                 <div class="form-group">
                                                     <label for="ManagementReview_MeetingLocation">@L("Responsibility")</label>
-                                                    <select id="responsibility" name="responsibility" class="form-control selectpicker" data-live-search="true">
+                                                    <select id="userId" name="userId" class="form-control selectpicker" data-live-search="true">
                                                         @foreach (var flag in Model.Responsibility)
                                                         {
 
-                                                            if (Model.Objective.Responsibility != null && Model.Objective.Responsibility == flag.Id)
+                                                            if (Model.Objective.UserId != null && Model.Objective.UserId == flag.Id)
                                                             {
                                                                 <option value="@flag.Id" selected="selected">@flag.FullName</option>
                                                             }
@@ -160,11 +160,11 @@
                                                 </div>
                                                 <div class="form-group">
                                                     <label for="ManagementReview_MeetingLocation">@L("MonitoringFrequency")</label>
-                                                    <select id="responsibility" name="responsibility" class="form-control selectpicker" data-live-search="true">
+                                                    <select id="monitoringFrequencyId" name="monitoringFrequencyId" class="form-control selectpicker" data-live-search="true">
                                                         @foreach (var flag in Model.MonitoringFrequency)
                                                         {
 
-                                                            if (Model.MonitoringFrequency != null && Model.Objective.MonitoringId == flag.Id)
+                                                            if (Model.MonitoringFrequency != null && Model.Objective.MonitoringFrequencyId == flag.Id)
                                                             {
                                                                 <option value="@flag.Id" selected="selected">@flag.FrequencyName</option>
                                                             }

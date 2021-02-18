@@ -966,7 +966,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Notifications.NotificationInfo", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1023,7 +1023,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Notifications.NotificationSubscriptionInfo", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1066,7 +1066,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Notifications.TenantNotificationInfo", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1116,7 +1116,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Notifications.UserNotificationInfo", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1129,7 +1129,8 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("TenantNotificationId")
+                    b.Property<string>("TenantNotificationId")
+                        .IsRequired()
                         .HasColumnType("char(36)");
 
                     b.Property<long>("UserId")
@@ -1235,7 +1236,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Webhooks.WebhookEvent", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1265,7 +1266,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Webhooks.WebhookSendAttempt", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1284,10 +1285,12 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("WebhookEventId")
+                    b.Property<string>("WebhookEventId")
+                        .IsRequired()
                         .HasColumnType("char(36)");
 
-                    b.Property<Guid>("WebhookSubscriptionId")
+                    b.Property<string>("WebhookSubscriptionId")
+                        .IsRequired()
                         .HasColumnType("char(36)");
 
                     b.HasKey("Id");
@@ -1299,7 +1302,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Webhooks.WebhookSubscriptionInfo", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1563,7 +1566,7 @@ namespace GRC.Migrations
                         .HasColumnType("varchar(32) CHARACTER SET utf8mb4")
                         .HasMaxLength(32);
 
-                    b.Property<Guid?>("ProfilePictureId")
+                    b.Property<string>("ProfilePictureId")
                         .HasColumnType("char(36)");
 
                     b.Property<string>("SecurityStamp")
@@ -1794,7 +1797,7 @@ namespace GRC.Migrations
                     b.Property<int>("ReceiverReadState")
                         .HasColumnType("int");
 
-                    b.Property<Guid?>("SharedMessageId")
+                    b.Property<string>("SharedMessageId")
                         .HasColumnType("char(36)");
 
                     b.Property<int>("Side")
@@ -2501,7 +2504,7 @@ namespace GRC.Migrations
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<Guid?>("FriendProfilePictureId")
+                    b.Property<string>("FriendProfilePictureId")
                         .HasColumnType("char(36)");
 
                     b.Property<string>("FriendTenancyName")
@@ -5378,9 +5381,6 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<long?>("DepartmentId")
-                        .HasColumnType("bigint");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");
 
@@ -5402,16 +5402,19 @@ namespace GRC.Migrations
                     b.Property<int>("MonitoringFrequencyId")
                         .HasColumnType("int");
 
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DepartmentId");
-
                     b.HasIndex("MeetingTypeId");
 
                     b.HasIndex("MonitoringFrequencyId");
+
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("TenantId");
 
@@ -5684,7 +5687,7 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<Guid?>("CustomCssId")
+                    b.Property<string>("CustomCssId")
                         .HasColumnType("char(36)");
 
                     b.Property<long?>("DeleterUserId")
@@ -5715,7 +5718,7 @@ namespace GRC.Migrations
                         .HasColumnType("varchar(64) CHARACTER SET utf8mb4")
                         .HasMaxLength(64);
 
-                    b.Property<Guid?>("LogoId")
+                    b.Property<string>("LogoId")
                         .HasColumnType("char(36)");
 
                     b.Property<string>("Mission")
@@ -5886,11 +5889,11 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<long>("DepartmentId")
-                        .HasColumnType("bigint");
-
                     b.Property<string>("Description")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<bool>("IsArchieve")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");
@@ -5901,24 +5904,40 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("MonitoringId")
+                    b.Property<int?>("MonitoringFrequencyId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ObjectiveLevelId")
+                    b.Property<int?>("ObjectiveLevelId")
                         .HasColumnType("int");
+
+                    b.Property<long>("OrganizationUnitId")
+                        .HasColumnType("bigint");
 
                     b.Property<int>("ProcessId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Responsibility")
+                    b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
+                    b.HasIndex("MonitoringFrequencyId");
+
+                    b.HasIndex("ObjectiveLevelId");
+
+                    b.HasIndex("OrganizationUnitId");
+
+                    b.HasIndex("ProcessId");
+
                     b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Objectives");
                 });
@@ -7181,7 +7200,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.Storage.BinaryObject", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -7593,10 +7612,6 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.MRM.ManagementReview", b =>
                 {
-                    b.HasOne("Abp.Organizations.OrganizationUnit", "DepartmentFk")
-                        .WithMany()
-                        .HasForeignKey("DepartmentId");
-
                     b.HasOne("GRC.LookUps.LTMeetingType", "MeetingTypeFk")
                         .WithMany()
                         .HasForeignKey("MeetingTypeId")
@@ -7608,6 +7623,10 @@ namespace GRC.Migrations
                         .HasForeignKey("MonitoringFrequencyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
                 });
 
             modelBuilder.Entity("GRC.MRM.MeetingAgendas", b =>
@@ -7645,6 +7664,35 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "LastModifierUser")
                         .WithMany()
                         .HasForeignKey("LastModifierUserId");
+                });
+
+            modelBuilder.Entity("GRC.ObjectiveManagement.Objective", b =>
+                {
+                    b.HasOne("GRC.LookUps.LTMonitoringFrequency", "MonitoringFrequencyFk")
+                        .WithMany()
+                        .HasForeignKey("MonitoringFrequencyId");
+
+                    b.HasOne("GRC.LookUps.ObjectiveLevel", "ObjectiveLevelFk")
+                        .WithMany()
+                        .HasForeignKey("ObjectiveLevelId");
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GRC.LookUps.LTProcess", "ProcessFk")
+                        .WithMany()
+                        .HasForeignKey("ProcessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("GRC.ObjectiveManagement.ObjectiveResponsibility", b =>

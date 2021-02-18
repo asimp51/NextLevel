@@ -101,7 +101,7 @@
                                                                     @foreach (var flag in Model.Department)
                                                                     {
 
-                                                                        if (Model.ManagementReview.DepartmentId != null && Model.ManagementReview.DepartmentId == flag.Id)
+                                                                        if (Model.ManagementReview.OrganizationUnitId != null && Model.ManagementReview.OrganizationUnitId == flag.Id)
                                                                         {
                                                                             <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
                                                                         }

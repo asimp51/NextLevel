@@ -29,7 +29,7 @@
         //});
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
-            format: 'DD/MM/YYYY'
+            format: 'L'
         });
         // $('.date-picker').datepicker({
         //     rtl: KTUtil.isRTL(),
@@ -40,7 +40,7 @@
         // });
 
 
-        function save(successCallback) {
+        function save() {
             if (!_$internalAuditScheduleInformationForm.valid()) {
                 return;
             }
@@ -62,6 +62,7 @@
             //});
             var internalAuditSchedule = _$internalAuditScheduleInformationForm.serializeFormToObject();
             internalAuditSchedule.Date = $("#InternalAuditSchedule_Date").val(),
+                internalAuditSchedule.Id = $("#InternalAuditSchedule_Id").val(),
                 internalAuditSchedule.AuditTypeId = $("#InternalAuditSchedule_AuditTypeId").val(),
                 internalAuditSchedule.MemberedOrganizationUnits = MemberedOrganizationUnits,
                 internalAuditSchedule.MemberedAuditCriteria = MemberedAuditCriteria,
@@ -75,6 +76,7 @@
                 abp.event.trigger('app.createOrEditInternalAuditScheduleModalSaved');
 
                 if (typeof (successCallback) === 'function') {
+                    debugger;
                     successCallback();
                 }
             }).always(function () {
@@ -91,7 +93,7 @@
                 dataType: "html",
                 //contentType: "application/json; charset=utf-8",
                 data: {
-                    "id": id == 0 ? $("#recordId").val() : id,
+                    "id": id == 0 ? $("#id").val() : id,
                     "auditTypeId": auditTypeId == 0 ? $("#typeId").val() : auditTypeId
                 },
                 success: function (data) {
@@ -100,7 +102,7 @@
                     $("#InternalAuditScheduleInformationsForm").html(data);
                     $('.date-picker').datetimepicker({
                         locale: abp.localization.currentLanguage.name,
-                        format: 'DD/MM/YYYY'
+                        format: 'L'
                     });
                     // Dual Listbox
                     var listBoxes = $(".dual-listbox");
@@ -152,7 +154,8 @@
                             dualListBox.search.classList.add("dual-listbox__search--hidden");
                         }
 
-                        $('#saveBtn').click(function () {
+                        $('#saveBtn').click(function (e) {
+                            e.stopImmediatePropagation()
                             save(function () {
                                 window.location = "/App/InternalAuditSchedules";
                             });
@@ -169,6 +172,7 @@
                 }
             });
         }
+
         function clearForm() {
             _$internalAuditScheduleInformationForm[0].reset();
         }
@@ -177,6 +181,6 @@
             GetAuditType($("#recordId").val(), this.id)
         });
 
-        
+
     });
 })();

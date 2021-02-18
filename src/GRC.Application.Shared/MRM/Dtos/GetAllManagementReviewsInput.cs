@@ -13,11 +13,11 @@ namespace GRC.MRM.Dtos
 		public string MeetingLocationFilter { get; set; }
 
 
-		 public string LTMonitoringFrequencyFrequencyNameFilter { get; set; }
-
-		 		 public string LTMeetingTypeMeetingTypeNameFilter { get; set; }
+		 public string LTMeetingTypeMeetingTypeNameFilter { get; set; }
 
 		 		 public string OrganizationUnitDisplayNameFilter { get; set; }
+
+		 		 public string LTMonitoringFrequencyFrequencyNameFilter { get; set; }
 
 		 
     }

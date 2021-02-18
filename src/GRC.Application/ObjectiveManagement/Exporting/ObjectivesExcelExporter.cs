@@ -46,11 +46,11 @@ namespace GRC.ObjectiveManagement.Exporting
                     AddObjects(
                         sheet, 2, objectives,
                         _ => _.Objective.ObjectiveLevelId,
-                        _ => _.Objective.DepartmentId,
+                        _ => _.Objective.OrganizationUnitId,
                         _ => _.Objective.ProcessId,
-                        _ => _.Objective.Responsibility,
+                        _ => _.Objective.UserId,
                         _ => _.Objective.Description,
-                        _ => _.Objective.MonitoringId
+                        _ => _.Objective.MonitoringFrequencyId
                         );
 
 					

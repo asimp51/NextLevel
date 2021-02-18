@@ -163,15 +163,21 @@ namespace GRC.InternalAudit
 			}
             else
             {
-				foreach (var item in input.MemberedOrganizationUnits)
+				var MOU = (from ou in _internalAuditScheduleDepartmentsRepository.GetAll()
+						   where ou.InternalAuditScheduleId == input.Id
+						   select ou).ToList();
+				foreach (var item in MOU)
 				{
-					var internalAuditScheduleDepartment = await _internalAuditScheduleDepartmentsRepository.GetAsync(Convert.ToInt32(item));
+					var internalAuditScheduleDepartment = await _internalAuditScheduleDepartmentsRepository.GetAsync(item.Id);
 					await _internalAuditScheduleDepartmentsRepository.DeleteAsync(internalAuditScheduleDepartment);
 
 				}
-				foreach (var item in input.MemberedAuditCriteria)
+				var MAC = (from ou in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+						   where ou.InternalAuditScheduleId == input.Id
+						   select ou).ToList();
+				foreach (var item in MAC)
 				{
-					var internalAuditScheduleAuditCriteria = await _internalAuditScheduleAuditCriteriasRepository.GetAsync(Convert.ToInt32(item));
+					var internalAuditScheduleAuditCriteria = await _internalAuditScheduleAuditCriteriasRepository.GetAsync(item.Id);
 					await _internalAuditScheduleAuditCriteriasRepository.DeleteAsync(internalAuditScheduleAuditCriteria);
 				}
 

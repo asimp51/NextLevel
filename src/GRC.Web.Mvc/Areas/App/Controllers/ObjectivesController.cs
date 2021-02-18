@@ -115,17 +115,17 @@ namespace GRC.Web.Areas.App.Controllers
 			}
 			
 
-        public async Task<ActionResult> ViewObjective(int id)
-        {
-			var getObjectiveForViewDto = await _objectivesAppService.GetObjectiveForView(id);
+   //     public async Task<ActionResult> ViewObjective(int id)
+   //     {
+			//var getObjectiveForViewDto = await _objectivesAppService.GetObjectiveForView(id);
 
-            var model = new ObjectiveViewModel()
-            {
-                Objective = getObjectiveForViewDto.Objective
-            };
+   //         var model = new ObjectiveViewModel()
+   //         {
+   //             Objective = getObjectiveForViewDto.Objective
+   //         };
 
-            return View(model);
-        }
+   //         return View(model);
+   //     }
 
         public async Task<ActionResult> Policy()
         {

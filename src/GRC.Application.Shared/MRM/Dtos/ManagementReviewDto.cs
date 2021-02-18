@@ -11,11 +11,11 @@ namespace GRC.MRM.Dtos
 		public string MeetingLocation { get; set; }
 
 
-		 public int MonitoringFrequencyId { get; set; }
+		 public int MeetingTypeId { get; set; }
 
-		 		 public int MeetingTypeId { get; set; }
+		 		 public long? OrganizationUnitId { get; set; }
 
-		 		 public long? DepartmentId { get; set; }
+		 		 public int MonitoringFrequencyId { get; set; }
 
 		 
     }

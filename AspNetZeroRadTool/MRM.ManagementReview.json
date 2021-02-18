@@ -11,7 +11,7 @@
   "AutoMigration": true,
   "UpdateDatabase": true,
   "CreateUserInterface": false,
-  "CreateViewOnly": false,
+  "CreateViewOnly": true,
   "CreateExcelExport": false,
   "IsNonModalCRUDPage": false,
   "PagePermission": {
@@ -61,17 +61,6 @@
   "NavigationProperties": [
     {
       "Namespace": "GRC.LookUps",
-      "ForeignEntityName": "LTMonitoringFrequency",
-      "IdType": "int",
-      "IsNullable": false,
-      "PropertyName": "MonitoringFrequencyId",
-      "DisplayPropertyName": "FrequencyName",
-      "DuplicationNumber": 0,
-      "RelationType": "single",
-      "ViewType": "Dropdown"
-    },
-    {
-      "Namespace": "GRC.LookUps",
       "ForeignEntityName": "LTMeetingType",
       "IdType": "int",
       "IsNullable": false,
@@ -86,11 +75,22 @@
       "ForeignEntityName": "OrganizationUnit",
       "IdType": "long",
       "IsNullable": true,
-      "PropertyName": "DepartmentId",
+      "PropertyName": "OrganizationUnitId",
       "DisplayPropertyName": "DisplayName",
       "DuplicationNumber": 0,
       "RelationType": "single",
-      "ViewType": "LookupTable"
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.LookUps",
+      "ForeignEntityName": "LTMonitoringFrequency",
+      "IdType": "int",
+      "IsNullable": false,
+      "PropertyName": "MonitoringFrequencyId",
+      "DisplayPropertyName": "FrequencyName",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
     }
   ],
   "EnumDefinitions": [],

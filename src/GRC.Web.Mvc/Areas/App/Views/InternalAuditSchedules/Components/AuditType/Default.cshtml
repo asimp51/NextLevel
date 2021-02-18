@@ -110,37 +110,45 @@ else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5)
 
 
         <div class="kt-portlet__body">
-            <div class="form-group row">
+            <div class="row">
                 @if (Model.IsEditMode)
                 {
                     <input type="hidden" id="InternalAuditSchedule_Id" name="InternalAuditSchedule_Id" value="@Model.InternalAuditSchedule.Id" />
                 }
                 <input type="hidden" Id="InternalAuditSchedule_AuditTypeId" name="InternalAuditSchedule_AuditTypeId" value="@Model.AuditType" />
 
-                <label class="col-lg-2 col-form-label">Tentative Audit Date</label>
-                <div class="col-lg-2">
-                    <input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />
+                <div class="col-lg-4">
+                    <div class="form-group">
+                        <label>Tentative Audit Date</label>
+
+                        <input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />
+                    </div>
+                    @if (ViewBag.AuditType == 4)
+                    {
+                        <div class="form-group">
+                            <label>Organization Name</label>
+                            <input type="text" id="InternalAuditSchedule_OrganizationName" class="form-control" placeholder="Organization Name" name="InternalAuditSchedule_organizationName" value="@Model.InternalAuditSchedule.OrganizationName" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="form-group">
+                            <label>Customer Name</label>
+
+                            <input type="text" id="InternalAuditSchedule_CustomerName" class="form-control" placeholder="Customer Name" name="InternalAuditSchedule_customerName" value="@Model.InternalAuditSchedule.CustomerId" />
+                        </div>
+
+                    }
                 </div>
-                @if (ViewBag.AuditType == 4)
-                {
-                    <label class="col-lg-2 col-form-label">Organization Name</label>
-                    <div class="col-lg-2">
-                        <input type="text" id="InternalAuditSchedule_OrganizationName" class="form-control" placeholder="Organization Name" name="InternalAuditSchedule_organizationName" value="@Model.InternalAuditSchedule.OrganizationName" />
+
+                <div class="col-lg-8">
+                    <div class="form-group">
+                        <label>Audit Purpose</label>
+                        <textarea id="InternalAuditSchedule_AuditPurpose" name="InternalAuditSchedule_auditPurpose" class="form-control" rows="7">@Model.InternalAuditSchedule.AuditPurpose</textarea>
+
                     </div>
-                }
-                else
-                {
-                    <label class="col-lg-2 col-form-label">Customer Name</label>
-                    <div class="col-lg-2">
-                        <input type="text" id="InternalAuditSchedule_CustomerName" class="form-control" placeholder="Customer Name" name="InternalAuditSchedule_customerName" value="@Model.InternalAuditSchedule.CustomerId)" />
-                    </div>
-                }
-                <label class="col-lg-2 col-form-label">Audit Purpose</label>
-                <div class="col-lg-2">
-                    <textarea id="InternalAuditSchedule_AuditPurpose" name="InternalAuditSchedule_auditPurpose" class="form-control" rows="7">@Model.InternalAuditSchedule.AuditPurpose</textarea>
 
                 </div>
-
             </div>
             <div class="form-group row">
                 <div class="col-lg-6">
@@ -237,23 +245,31 @@ else
                     <input type="hidden" id="InternalAuditSchedule_Id" name="InternalAuditSchedule_Id" value="@Model.InternalAuditSchedule.Id" />
                 }
                 <input type="hidden" Id="InternalAuditSchedule_AuditTypeId" name="InternalAuditSchedule_AuditTypeId" value="@Model.AuditType" />
+                <div class="col-lg-4">
+                    <div class="form-group">
+                        <label>Tentative Audit Date</label>
 
-                <label class="col-lg-2 col-form-label">Tentative Audit Date</label>
-                <div class="col-lg-2">
-                    <input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />
-                </div>
-                
-                    <label class="col-lg-2 col-form-label">Supplier Name</label>
-                    <div class="col-lg-2">
-                        <input type="text" id="InternalAuditSchedule_SupplierName" class="form-control" placeholder="Supplier Name" name="InternalAuditSchedule_supplierName" value="@Model.InternalAuditSchedule.SupplierId)" />
+                        <input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />
                     </div>
-                
-                <label class="col-lg-2 col-form-label">Audit Purpose</label>
-                <div class="col-lg-2">
-                    <textarea id="InternalAuditSchedule_AuditPurpose" name="InternalAuditSchedule_auditPurpose" class="form-control" rows="7">@Model.InternalAuditSchedule.AuditPurpose</textarea>
+
+                    <div class="form-group">
+                        <label>Supplier Name</label>
+
+                        <input type="text" id="InternalAuditSchedule_CustomerName" class="form-control" placeholder="Supplier Name" name="InternalAuditSchedule_customerName" value="@Model.InternalAuditSchedule.SupplierId" />
+                    </div>
+
 
                 </div>
 
+
+                <div class="col-lg-8">
+                    <div class="form-group">
+                        <label>Audit Purpose</label>
+                        <textarea id="InternalAuditSchedule_AuditPurpose" name="InternalAuditSchedule_auditPurpose" class="form-control" rows="7">@Model.InternalAuditSchedule.AuditPurpose</textarea>
+
+                    </div>
+
+                </div>
             </div>
             <div class="form-group row">
                 <div class="col-lg-6">
