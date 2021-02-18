@@ -39,23 +39,6 @@
                 }
             });
 
-            CKEDITOR.replace('description', {
-                /**
-       Configure CKWebSpeech default settings, if this line is not added 
-       by default starts with English-United States (en-us)
-       **/
-                //ckwebspeech = {
-                //    'culture': 'en-us',
-                //    'commandvoice': 'okay', // trigger command listener
-                //    'commands': [            // action list
-                //        // {'[action]': '['text to trigger action']'}
-                //        { 'newline': 'new line' },
-                //        { 'newparagraph': 'new paragraph' },
-                //        { 'undo': 'undo' },
-                //        { 'redo': 'redo' }
-                //    ]
-                //}
-            });
             //$('.button-voice').on('click', function (e) {
             //    e.preventDefault();
             //  //  startVoiceRecognition();
@@ -520,7 +503,24 @@
             function getInternalAuditActivities() {
                 dataTable.ajax.reload();
             }
-           
+            CKEDITOR.replace('InternalAuditActivity_Description', {
+                /**
+       Configure CKWebSpeech default settings, if this line is not added 
+       by default starts with English-United States (en-us)
+       **/
+                //ckwebspeech = {
+                //    'culture': 'en-us',
+                //    'commandvoice': 'okay', // trigger command listener
+                //    'commands': [            // action list
+                //        // {'[action]': '['text to trigger action']'}
+                //        { 'newline': 'new line' },
+                //        { 'newparagraph': 'new paragraph' },
+                //        { 'undo': 'undo' },
+                //        { 'redo': 'redo' }
+                //    ]
+                //}
+            });
+
         };
 
        

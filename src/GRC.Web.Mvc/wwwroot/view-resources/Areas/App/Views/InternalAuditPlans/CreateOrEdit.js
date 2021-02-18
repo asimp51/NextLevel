@@ -21,18 +21,16 @@
                 return false;
             }
             else {
+                abp.ui.setBusy();
+
                 ($("div[name='" + id + "[invalid-feedback]']")).hide()
                 _createModal.open({ id: $("a[name='" + id + "[addplan]']").attr("data-id"), auditPlanid: $("#InternalAuditPlan_Id").val() });
                 $("#hfInternalAuditPlanActivity_DayDate").val("")
 
                 $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val())
+                abp.ui.clearBusy();
             }
 
-        });
-
-        $('.date-picker').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'DD/MM/YYYY'
         });
 
 
@@ -87,7 +85,7 @@
                 //});
                 var repeaterItems = $('label[for="dayName"]').length;
                 $(this).find('label').text("Day " + repeaterItems);
-                $(this).find("a[id='addplan']").html("<i class='la la-plus'></i> Add Day " + repeaterItems + " Audit Activity");
+                $(this).find("a[id='addplan'").html("<i class='la la-plus'></i> Add Day " + repeaterItems + " Audit Activity");
                 $(this).find("input[id='InternalAuditPlanActivity_DayDate']").datetimepicker({
                     locale: abp.localization.currentLanguage.name,
                     format: 'L'
@@ -102,10 +100,12 @@
                         return false;
                     }
                     else {
+                        abp.ui.setBusy();
                         ($("div[name='" + id + "[invalid-feedback]']")).hide()
                         _createModal.open({ id: null, auditPlanid: $("#InternalAuditPlan_Id").val() });
                         $("#hfInternalAuditPlanActivity_DayDate").val("")
                         $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val())
+                        abp.ui.clearBusy();
                     }
 
                 });

@@ -54,7 +54,7 @@
             columnDefs: [
                 {
                     width: 120,
-                    targets: 4,
+                    targets: 5,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -91,12 +91,12 @@
                 },
                 {
                     targets: 0,
-                    data: "managementReview.meetingTypeName",
+                    data: "ltMeetingTypeMeetingTypeName",
                     name: "meetingTypeName"
                 },
                 {
                     targets: 1,
-                    data: "managementReview.departmentName",
+                    data: "organizationUnitDisplayName",
                     name: "departmentName"
                 },
                 {
@@ -115,6 +115,11 @@
                     targets: 3,
                     data: "managementReview.meetingLocation",
                     name: "meetingLocation"
+                },
+                {
+                    targets: 4,
+                    data: "ltMonitoringFrequencyFrequencyName",
+                    name: "lTMonitoringFrequencyFrequencyName"
                 }
             ]
         });

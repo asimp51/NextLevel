@@ -6,7 +6,7 @@
         var _modalManager;
         var _$agendaMinuteInformationForm = null;
 
-        
+
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -19,24 +19,24 @@
             //        $("#kt_repeater_2").hide();
             //    }
             //})
-             $("input[name='assignTask']").on('change', function (event, state) {
-                 if (event.target.checked) {
-                     $("#agendatask").show();
+            $("input[name='assignTask']").on('change', function (event, state) {
+                if (event.target.checked) {
+                    $("#agendatask").show();
                 } else {
-                     $("#agendatask").hide();
+                    $("#agendatask").hide();
                 }
             })
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
-                format: 'DD/MM/YYYY'
+                format: 'L'
             });
-            $(".selectpicker").selectpicker();
+            //  $(".selectpicker").selectpicker();
             CKEDITOR.replace('notes', {
-                         /**
-                Configure CKWebSpeech default settings, if this line is not added 
-                by default starts with English-United States (en-us)
-                **/
+                /**
+       Configure CKWebSpeech default settings, if this line is not added 
+       by default starts with English-United States (en-us)
+       **/
                 //ckwebspeech = {
                 //    'culture': 'en-us',
                 //    'commandvoice': 'okay', // trigger command listener
@@ -75,16 +75,16 @@
                         locale: abp.localization.currentLanguage.name,
                         format: 'L'
                     });
-                  //  $(this).find(".selectpicker").selectpicker('destroy');
-                    $('.selectpicker').selectpicker('refresh');
+                    //  $(this).find(".selectpicker").selectpicker('destroy');
+                  //  $('.selectpicker').selectpicker('refresh');
                     $(this).slideDown();
 
                 },
 
                 hide: function (deleteElement) {
                     debugger;
-                   
-                    var agendaMinuteid=  $(this).find("a").attr("id")
+
+                    var agendaMinuteid = $(this).find("a").attr("id")
                     abp.message.confirm(
                         '',
                         app.localize('AreYouSure'),
@@ -99,12 +99,12 @@
                             }
                         }
                     );
-                   
+
                 }
             });
 
             //const Dashboard = Uppy.Dashboard;
-           
+
             //const Webcam = Uppy.Webcam;
             //var options = {
             //    proudlyDisplayPoweredByUppy: false,
@@ -132,7 +132,7 @@
 
             //uppyDashboard.use(Dashboard, options);
             //uppyDashboard.use(Webcam, { target: Dashboard });
-        
+
 
 
             _$agendaMinuteInformationForm = _modalManager.getModal().find('form[name=AgendaMinuteInformationsForm]');
@@ -182,7 +182,7 @@
                 agendaActivity.push(json);
             }
             agendaMinute.agendaActivity = agendaActivity,
-            _modalManager.setBusy(true);
+                _modalManager.setBusy(true);
             _agendaMinutesService.createOrEdit(
                 agendaMinute
             ).done(function () {

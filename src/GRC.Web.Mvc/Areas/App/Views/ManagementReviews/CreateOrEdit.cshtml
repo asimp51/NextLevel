@@ -95,7 +95,7 @@
                                                             </div>
                                                             <div class="form-group">
                                                                 <label for="ManagementReview_Department">@L("Department")</label>
-                                                                <select id="DepartmentId" name="departmentId" class="form-control selectpicker" data-live-search="true">
+                                                                <select id="DepartmentId" name="organizationUnitId" class="form-control selectpicker" data-live-search="true">
                                                                     <option value="">Please Select</option>
 
                                                                     @foreach (var flag in Model.Department)
@@ -125,7 +125,7 @@
                                                             </div>
                                                             <div class="form-group">
                                                                 <label for="ManagementReview_MeetingLocation">@L("MeetingFrequency")</label>
-                                                                <select id="MonitoringFrequency" name="monitoringFrequency" class="form-control selectpicker" data-live-search="true">
+                                                                <select id="MonitoringFrequency" name="monitoringFrequencyId" class="form-control selectpicker" data-live-search="true">
                                                                     <option value="">Please Select</option>
 
                                                                     @foreach (var flag in Model.MonitoringFrequency)

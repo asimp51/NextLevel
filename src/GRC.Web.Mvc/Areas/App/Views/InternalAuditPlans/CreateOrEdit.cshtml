@@ -116,11 +116,11 @@
 
                                                 <label for="InternalAuditPlan_StartDate" class="col-2 col-form-label">@L("StartDate")</label>
                                                 <div class="col-4">
-                                                    <input class="form-control date-picker" id="InternalAuditPlan_StartDate" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate.Value.ToString("dd/MM/yyyy")" />
+                                                    <input class="form-control date-picker" id="InternalAuditPlan_StartDate" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate" />
                                                 </div>
                                                 <label for="InternalAuditPlan_EndDate" class="col-2 col-form-label">@L("EndDate")</label>
                                                 <div class="col-4">
-                                                    <input class="form-control date-picker" id="InternalAuditPlan_EndDate" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate.Value.ToString("dd/MM/yyyy")" . />
+                                                    <input class="form-control date-picker" id="InternalAuditPlan_EndDate" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate" . />
                                                 </div>
 
                                             </div>
@@ -216,7 +216,7 @@
                                                     <div class="col-lg-4">
                                                         <div class="input-group">
 
-                                                            <input type="text" class="form-control date-picker" required placeholder="Date" name="InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate" value="@itm.DayDate.ToString("dd/MM/yyyy")">
+                                                            <input type="text" class="form-control date-picker" required placeholder="Date" name="InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate" value="@itm.DayDate">
 
                                                             <div class="input-group-prepend">
                                                                 <span class="input-group-text">

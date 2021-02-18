@@ -9,7 +9,7 @@
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
-            format: 'DD/MM/YYYY'
+            format: 'L'
         });
 
         $(".selectpicker").selectpicker();
@@ -158,8 +158,8 @@
             }
 
             managementReview.Agenda = Agenda,
-                managementReview.Department = $("#Department").val(),
-                managementReview.MeetingType = $("#MeetingType").val(),
+                //managementReview.Department = $("#Department").val(),
+                //managementReview.MeetingType = $("#MeetingType").val(),
 
                 abp.ui.setBusy();
             _managementReviewsService.createOrEdit(

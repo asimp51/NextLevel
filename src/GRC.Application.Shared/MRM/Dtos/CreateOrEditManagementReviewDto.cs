@@ -9,7 +9,7 @@ namespace GRC.MRM.Dtos
     public class CreateOrEditManagementReviewDto : EntityDto<int?>
     {
 
-		public DateTime MeetingDate { get; set; }
+		public DateTime? MeetingDate { get; set; }
 		
 		
 		public string MeetingLocation { get; set; }
