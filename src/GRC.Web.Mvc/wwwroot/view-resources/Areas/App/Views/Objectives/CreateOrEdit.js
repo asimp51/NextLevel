@@ -263,15 +263,17 @@
                 return;
             }
             debugger;
+            $("#description").val(CKEDITOR.instances.description.getData())
             var objective = _$objectiveInformationForm.serializeFormToObject();
 
             abp.ui.setBusy();
             _objectivesService.createOrEdit(
                 objective
-            ).done(function () {
+            ).done(function (data) {
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditObjectiveModalSaved');
-
+                $("#objectiveId").val(data);
+                $(".card").show();
                 if (typeof (successCallback) === 'function') {
                     successCallback();
                 }
@@ -286,7 +288,7 @@
 
         $('#saveBtn').click(function () {
             save(function () {
-                window.location = "/App/Objectives";
+                // window.location = "/App/Objectives";
             });
         });
 

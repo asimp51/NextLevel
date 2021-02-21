@@ -90,6 +90,7 @@
                     title: 'Actions',
                     orderable: false,
                     render: function (data, type, full, meta) {
+                        debugger;
                         return '\
 							<div class="dropdown action-button">\
                                  <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
@@ -133,24 +134,24 @@
                 },
                 {
                     targets: 0,
-                    data: "objective.objectiveLevelId",
+                    data: "objectiveLevelLevelName",
                     visible: false,
-                    name: "objectiveLevelId"
+                    name: "ObjectiveLevelFk.LevelName"
                 },
                 {
                     targets: 1,
-                    data: "objective.departmentId",
-                    name: "departmentId"
+                    data: "organizationUnitDisplayName",
+                    name: "organizationUnitDisplayName"
                 },
                 {
                     targets: 2,
-                    data: "objective.processId",
-                    name: "processId"
+                    data: "ltProcessProcessName",
+                    name: "processName"
                 },
                 {
                     targets: 3,
-                    data: "objective.responsibility",
-                    name: "responsibility"
+                    data: "userName",
+                    name: "userName"
                 },
                 {
                     targets: 4,
@@ -159,13 +160,13 @@
                 },
                 {
                     targets: 5,
-                    data: "objective.monitoringId",
-                    name: "monitoringId"
+                    data: "ltMonitoringFrequencyFrequencyName",
+                    name: "MonitoringFrequencyFk.FrequencyName"
                 },
-                 {
+                {
                     targets: 6,
-                    data: "objective.monitoringId",
-                    name: "monitoringId"
+                    data: "objective.status",
+                    name: "Status"
                 }
             ]
         });

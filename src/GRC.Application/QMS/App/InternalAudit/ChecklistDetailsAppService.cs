@@ -15,6 +15,7 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.InternalAudit;
 
 namespace GRC.QMS.App.InternalAudit
 {
@@ -23,14 +24,21 @@ namespace GRC.QMS.App.InternalAudit
     {
 		 private readonly IRepository<ChecklistDetail> _checklistDetailRepository;
 		 private readonly IChecklistDetailsExcelExporter _checklistDetailsExcelExporter;
-		 
+		private readonly IRepository<ChecklistMaster> _checklistMasterRepository;
+		private readonly IRepository<ChecklistSubClause> _checklistSubClauseRepository;
+		private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
+		private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
 
-		  public ChecklistDetailsAppService(IRepository<ChecklistDetail> checklistDetailRepository, IChecklistDetailsExcelExporter checklistDetailsExcelExporter ) 
+		public ChecklistDetailsAppService(IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMasterRepository, IRepository<ChecklistDetail> checklistDetailRepository, IChecklistDetailsExcelExporter checklistDetailsExcelExporter ) 
 		  {
 			_checklistDetailRepository = checklistDetailRepository;
 			_checklistDetailsExcelExporter = checklistDetailsExcelExporter;
-			
-		  }
+			_checklistMasterRepository = checklistMasterRepository;
+			_checklistSubClauseRepository = checklistSubClauseRepository;
+			_checklistQuestionRepository = checklistQuestionRepository;
+			_checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
+
+		}
 
 		 public async Task<PagedResultDto<GetChecklistDetailForViewDto>> GetAll(GetAllChecklistDetailsInput input)
          {
@@ -83,15 +91,81 @@ namespace GRC.QMS.App.InternalAudit
 
 		 public async Task CreateOrEdit(CreateOrEditChecklistDetailDto input)
          {
-            if(input.Id == null){
-				await Create(input);
-			}
-			else{
-				await Update(input);
-			}
-         }
+			int cldId = 0;
+			int clmId = 0;
+			int cIsd = 0;
+			int cIq = 0;
 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistDetails_Create)]
+			if (input.Id == null)
+			{
+				var checklistdetails = new ChecklistDetailDto
+				{
+					ChecklistName = input.ChecklistName,
+					Description = input.Description,
+					
+				};
+				
+				var checklisdetail = ObjectMapper.Map<ChecklistDetail>(checklistdetails);
+				if (AbpSession.TenantId != null)
+				{
+					checklisdetail.TenantId = (int?)AbpSession.TenantId;
+				}
+				cldId = await _checklistDetailRepository.InsertOrUpdateAndGetIdAsync(checklisdetail);
+
+				for (int i = 0; i < input.ChecklistMasterList.Count; i++)
+				{
+					var checklistMaster = ObjectMapper.Map<ChecklistMaster>(input.ChecklistMasterList[i]);
+					checklistMaster.ChecklistDetailId = cldId;
+
+					clmId = await _checklistMasterRepository.InsertOrUpdateAndGetIdAsync(checklistMaster);
+					for (int j = 0; j < input.ChecklistMasterList[i].ChecklistSubClause.Count; j++)
+					{
+
+
+						var ChecklistSubClause = ObjectMapper.Map<ChecklistSubClause>(input.ChecklistMasterList[i].ChecklistSubClause[j]);
+						ChecklistSubClause.ChecklistMasterId = clmId;
+
+						cIsd = await _checklistSubClauseRepository.InsertOrUpdateAndGetIdAsync(ChecklistSubClause);
+
+						for (int k = 0; k < input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count; k++)
+						{
+
+							var ChecklistQuestion = ObjectMapper.Map<ChecklistQuestion>(input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k]);
+							ChecklistQuestion.ChecklistSubClauseId = cIsd;
+
+							cIq = await _checklistQuestionRepository.InsertOrUpdateAndGetIdAsync(ChecklistQuestion);
+
+							for (int l = 0; l < input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.Count; l++)
+							{
+
+								var SelectedChecklistQuestionOrganizationProcess = ObjectMapper.Map<ChecklistQuestionOrganizationProcess>(input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess[l]);
+								SelectedChecklistQuestionOrganizationProcess.ChecklistQuestionId = cIq;
+
+								await _checklistQuestionOrganizationProcessRepository.InsertOrUpdateAndGetIdAsync(SelectedChecklistQuestionOrganizationProcess);
+
+							}
+						}
+					}
+				}
+				//foreach (var item in input.MemberedAuditTeam)
+				//{
+				//	var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
+				//	InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
+				//	InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
+
+				//	await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
+				//}
+			}
+		
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_ChecklistDetails_Create)]
 		 protected virtual async Task Create(CreateOrEditChecklistDetailDto input)
          {
             var checklistDetail = ObjectMapper.Map<ChecklistDetail>(input);

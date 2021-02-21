@@ -15,7 +15,7 @@ namespace GRC.ObjectiveManagement.Dtos
 		public int? MinStatusFilter { get; set; }
 
 
-		 public string ObjectiveLevelLevelNameFilter { get; set; }
+		 public string ObjectiveLevelNameFilter { get; set; }
 
 		 		 public string OrganizationUnitDisplayNameFilter { get; set; }
 

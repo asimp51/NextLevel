@@ -59,7 +59,7 @@ namespace GRC.ObjectiveManagement
 						.WhereIf(input.IsArchieveFilter > -1,  e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve) )
 						.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
 						.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.LTMonitoringFrequencyFrequencyNameFilter), e => e.MonitoringFrequencyFk != null && e.MonitoringFrequencyFk.FrequencyName == input.LTMonitoringFrequencyFrequencyNameFilter)
@@ -148,14 +148,25 @@ namespace GRC.ObjectiveManagement
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditObjectiveDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditObjectiveDto input)
          {
-            if(input.Id == null){
-				await Create(input);
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+			var objective = ObjectMapper.Map<Objective>(input);
+
+
+			if (AbpSession.TenantId != null)
+			{
+				objective.TenantId = (int?)AbpSession.TenantId;
 			}
-			else{
-				await Update(input);
-			}
+
+
+			var id=await _objectiveRepository.InsertOrUpdateAndGetIdAsync(objective);
+			return id;
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_Objectives_Create)]
