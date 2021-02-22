@@ -191,6 +191,10 @@ namespace GRC.MRM
 			foreach (var itm in input.Participant)
 			{
 				var ManagementReviewParticipant = new ManagementReviewParticipant();
+				if (AbpSession.TenantId != null)
+				{
+					ManagementReviewParticipant.TenantId = (int?)AbpSession.TenantId;
+				}
 				ManagementReviewParticipant.ManagementReviewId = id;
 				ManagementReviewParticipant.ParticipantId = itm;
 				await _managementReviewParticipantRepository.InsertAsync(ManagementReviewParticipant);
@@ -210,6 +214,10 @@ namespace GRC.MRM
 			{
 				itm.ManagementReviewId = id;
 				var Agenda = ObjectMapper.Map<ManagementReviewAgenda>(itm);
+				if (AbpSession.TenantId != null)
+				{
+					Agenda.TenantId = (int?)AbpSession.TenantId;
+				}
 				await _managementReviewAgendaRepository.InsertOrUpdateAsync(Agenda);
 			}
 			return id;

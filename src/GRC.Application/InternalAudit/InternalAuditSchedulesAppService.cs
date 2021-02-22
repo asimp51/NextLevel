@@ -147,6 +147,7 @@ namespace GRC.InternalAudit
 				foreach (var item in input.MemberedOrganizationUnits)
 				{
 					var internalAuditScheduleDepartment = new InternalAuditScheduleDepartments();
+					
 					internalAuditScheduleDepartment.InternalAuditScheduleId = Id;
 					internalAuditScheduleDepartment.OrganizationUnitId = Convert.ToInt64(item);
 

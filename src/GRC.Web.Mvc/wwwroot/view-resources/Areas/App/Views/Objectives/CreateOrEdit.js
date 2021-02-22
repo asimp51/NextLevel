@@ -5,6 +5,16 @@
         var _$objectiveInformationForm = $('form[name=ObjectiveInformationsForm]');
         _$objectiveInformationForm.validate();
 
+        var _actionPlansService = abp.services.app.actionPlans;
+
+        var _$actionPlanInformationForm = $('form[name=ActionPlanInformationsForm]');
+        _$actionPlanInformationForm.validate();
+
+        var _followUpsService = abp.services.app.followUps;
+
+        var _$followUpInformationForm = $('form[name=FollowUpInformationsForm]');
+        _$followUpInformationForm.validate();
+
         CKEDITOR.replace('description', {
             /**
    Configure CKWebSpeech default settings, if this line is not added 
@@ -301,6 +311,103 @@
         });
 
 
+        function savePlan() {
+            if (!_$actionPlanInformationForm.valid()) {
+                return;
+            }
+            ActionPlans = [];
+            var actionPlan = _$actionPlanInformationForm.serializeFormToObject();
+            debugger;
+            for (i in actionPlan.Repeated) {
+                var json = {};
+                if (actionPlan.Repeated[i].planId != "") {
+                    json["Id"] = actionPlan.Repeated[i].planId || '';
+
+                }
+                json["PlanDescription"] = actionPlan.Repeated[i].planDescription || '';
+                json["TargetDate"] = actionPlan.Repeated[i].targetDate || '';
+                json["RequiredResource"] = actionPlan.Repeated[i].requiredResource || '';
+                json["EvaluationMethod"] = actionPlan.Repeated[i].evaluationMethod || '';
+                ActionPlans.push(json);
+
+                SelectedMember = [];
+
+                for (j in actionPlan.Repeated[i].responsibility) {
+                    //var json1 = {};
+                    //json1["responsibility"] = actionPlan.Repeated[i].responsibility[j] || '';
+                    SelectedMember.push(actionPlan.Repeated[i].responsibility[j]);
+                    ActionPlans[i].Responsibility = SelectedMember;
+                }
+            }
+            actionPlan.ActionPlans = ActionPlans;
+            actionPlan.ObjectiveId = $("#objectiveId").val(),
+                abp.ui.setBusy();
+            _actionPlansService.createOrEdit(
+                actionPlan
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.createOrEditActionPlanModalSaved');
+
+
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        }
+
+
+
+        $('#saveBtnPlan').click(function () {
+            savePlan()
+        });
+
+
+        function saveFollowup() {
+            if (!_$followUpInformationForm.valid()) {
+                return;
+            }
+            FollowUps = [];
+            var followUp = _$followUpInformationForm.serializeFormToObject();
+            debugger;
+            for (i in followUp.Repeated1) {
+                var json = {};
+                if (followUp.Repeated1[i].followUpId != "") {
+                    json["Id"] = followUp.Repeated1[i].followUpId || '';
+
+                }
+                json["Comments"] = followUp.Repeated1[i].comments || '';
+                json["File"] = followUp.Repeated1[i].file || '';
+                json["NextFollowUpDate"] = followUp.Repeated1[i].nextFollowUpDate || '';
+                json["Progress"] = followUp.Repeated1[i].progress || '';
+                json["CommentedBy"] = followUp.Repeated1[i].commentedBy || '';
+
+                FollowUps.push(json);
+
+
+            }
+            followUp.FollowUps = FollowUps;
+            followUp.ObjectiveId = $("#objectiveId").val(),
+
+                abp.ui.setBusy();
+            _followUpsService.createOrEdit(
+                followUp
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.createOrEditFollowUpModalSaved');
+
+
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        }
+
+        function clearForm() {
+            _$followUpInformationForm[0].reset();
+        }
+
+        $('#saveBtnFollowup').click(function () {
+            saveFollowup()
+
+        });
         window.setTimeout(function () {
             $.jsPanel({
                 headerTitle: "Objective Hints",

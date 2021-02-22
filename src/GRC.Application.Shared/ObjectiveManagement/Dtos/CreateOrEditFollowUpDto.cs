@@ -2,6 +2,7 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace GRC.ObjectiveManagement.Dtos
 {
@@ -24,8 +25,9 @@ namespace GRC.ObjectiveManagement.Dtos
 		
 		
 		public int Progress { get; set; }
-		
-		
 
-    }
+		public List<FollowUpDto> FollowUps { get; set; }
+
+
+	}
 }

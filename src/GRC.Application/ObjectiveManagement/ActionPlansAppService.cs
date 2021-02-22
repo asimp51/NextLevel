@@ -22,14 +22,18 @@ namespace GRC.ObjectiveManagement
     public class ActionPlansAppService : GRCAppServiceBase, IActionPlansAppService
     {
 		 private readonly IRepository<ActionPlan> _actionPlanRepository;
-		 private readonly IActionPlansExcelExporter _actionPlansExcelExporter;
+		private readonly IRepository<ActionPlanResposibility> _actionPlanResposibilityRepository;
+
+		private readonly IActionPlansExcelExporter _actionPlansExcelExporter;
 		 
 
-		  public ActionPlansAppService(IRepository<ActionPlan> actionPlanRepository, IActionPlansExcelExporter actionPlansExcelExporter ) 
+		  public ActionPlansAppService(IRepository<ActionPlanResposibility> actionPlanResposibilityRepository,IRepository<ActionPlan> actionPlanRepository, IActionPlansExcelExporter actionPlansExcelExporter ) 
 		  {
 			_actionPlanRepository = actionPlanRepository;
 			_actionPlansExcelExporter = actionPlansExcelExporter;
-			
+			_actionPlanResposibilityRepository = actionPlanResposibilityRepository;
+
+
 		  }
 
 		 public async Task<PagedResultDto<GetActionPlanForViewDto>> GetAll(GetAllActionPlansInput input)
@@ -102,16 +106,25 @@ namespace GRC.ObjectiveManagement
 		 [AbpAuthorize(AppPermissions.Pages_ActionPlans_Create)]
 		 protected virtual async Task Create(CreateOrEditActionPlanDto input)
          {
-            var actionPlan = ObjectMapper.Map<ActionPlan>(input);
-
-			
-			if (AbpSession.TenantId != null)
+			// var actionPlan = ObjectMapper.Map<ActionPlan>(input);
+			for (int i = 0; i < input.ActionPlans.Count; i++)
 			{
-				actionPlan.TenantId = (int?) AbpSession.TenantId;
-			}
-		
+				var actionPlan = ObjectMapper.Map<ActionPlan>(input.ActionPlans[i]);
+				if (AbpSession.TenantId != null)
+				{
+					actionPlan.TenantId = (int?)AbpSession.TenantId;
+				}
+				actionPlan.ObjectiveId = input.ObjectiveId;
+				var id = await _actionPlanRepository.InsertOrUpdateAndGetIdAsync(actionPlan);
+				for (int j = 0; j < input.ActionPlans[i].Responsibility.Count; j++)
+				{
+					ActionPlanResposibility obj = new ActionPlanResposibility();
+					obj.UserId=input.ActionPlans[i].Responsibility[j];
+					obj.ActionPlanId = id;
 
-            await _actionPlanRepository.InsertAsync(actionPlan);
+					await _actionPlanResposibilityRepository.InsertOrUpdateAsync(obj);  
+						}
+			}
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_ActionPlans_Edit)]

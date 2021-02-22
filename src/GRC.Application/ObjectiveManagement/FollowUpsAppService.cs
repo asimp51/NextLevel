@@ -95,15 +95,27 @@ namespace GRC.ObjectiveManagement
 
 		 public async Task CreateOrEdit(CreateOrEditFollowUpDto input)
          {
-            if(input.Id == null){
-				await Create(input);
+			for (int i = 0; i < input.FollowUps.Count; i++)
+			{
+				var followUp = ObjectMapper.Map<FollowUp>(input.FollowUps[i]);
+				if (AbpSession.TenantId != null)
+				{
+					followUp.TenantId = (int?)AbpSession.TenantId;
+				}
+				followUp.ObjectiveId = input.ObjectiveId;
+				 await _followUpRepository.InsertOrUpdateAsync(followUp);
+				
 			}
-			else{
-				await Update(input);
-			}
-         }
 
-		 [AbpAuthorize(AppPermissions.Pages_FollowUps_Create)]
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_FollowUps_Create)]
 		 protected virtual async Task Create(CreateOrEditFollowUpDto input)
          {
             var followUp = ObjectMapper.Map<FollowUp>(input);

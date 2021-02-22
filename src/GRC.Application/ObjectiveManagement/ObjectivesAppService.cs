@@ -27,14 +27,15 @@ namespace GRC.ObjectiveManagement
     public class ObjectivesAppService : GRCAppServiceBase, IObjectivesAppService
     {
 		 private readonly IRepository<Objective> _objectiveRepository;
-		 private readonly IRepository<ObjectiveLevel,int> _lookup_objectiveLevelRepository;
+		private readonly IRepository<FollowUp> _followUpRepository;
+		private readonly IRepository<ObjectiveLevel,int> _lookup_objectiveLevelRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 private readonly IRepository<User,long> _lookup_userRepository;
 		 private readonly IRepository<LTMonitoringFrequency,int> _lookup_ltMonitoringFrequencyRepository;
 		 private readonly IRepository<LTProcess,int> _lookup_ltProcessRepository;
 		 
 
-		  public ObjectivesAppService(IRepository<Objective> objectiveRepository , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository, IRepository<LTProcess, int> lookup_ltProcessRepository) 
+		  public ObjectivesAppService(IRepository<FollowUp> followUpRepository,IRepository<Objective> objectiveRepository , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository, IRepository<LTProcess, int> lookup_ltProcessRepository) 
 		  {
 			_objectiveRepository = objectiveRepository;
 			_lookup_objectiveLevelRepository = lookup_objectiveLevelRepository;
@@ -42,7 +43,7 @@ namespace GRC.ObjectiveManagement
 		_lookup_userRepository = lookup_userRepository;
 		_lookup_ltMonitoringFrequencyRepository = lookup_ltMonitoringFrequencyRepository;
 		_lookup_ltProcessRepository = lookup_ltProcessRepository;
-		
+			_followUpRepository = followUpRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input)
@@ -90,8 +91,9 @@ namespace GRC.ObjectiveManagement
 							{
                                 Description = o.Description,
                                 IsArchieve = o.IsArchieve,
-                                Status = o.Status,
+                                Status = (from fu in  _followUpRepository.GetAll() where fu.ObjectiveId==o.Id orderby fu.Id descending select fu.Progress).First()==null ? 0: (from fu in _followUpRepository.GetAll() where fu.ObjectiveId == o.Id orderby fu.Id descending select fu.Progress).First(),
                                 Id = o.Id
+
 							},
                          	ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
                          	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),

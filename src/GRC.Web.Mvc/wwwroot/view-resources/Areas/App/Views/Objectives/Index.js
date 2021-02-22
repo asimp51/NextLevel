@@ -166,7 +166,14 @@
                 {
                     targets: 6,
                     data: "objective.status",
-                    name: "Status"
+                    name: "Status",
+                    render: function (Status) {
+                        if (Status) {
+                            return Status + " %";
+                        }
+
+                        return "0 %";
+                    }
                 }
             ]
         });
