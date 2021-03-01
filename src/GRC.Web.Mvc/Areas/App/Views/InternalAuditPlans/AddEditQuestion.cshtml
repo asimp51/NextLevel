@@ -1,0 +1,249 @@
+﻿@using GRC.Web.Areas.App.Models.ChecklistQuestions
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditChecklistQuestionViewModel
+<div class="multisteps-form">
+    <!--progress bar-->
+    <div class="row">
+        <div class="col-12 col-lg-8 ml-auto mr-auto mb-4">
+
+            <div class="multisteps-form__progress">
+
+                <label class="multisteps-form__progress-btn js-active" title="User Info"> @Model.ChecklistQuestion.Question</label>
+
+                @*<button class="multisteps-form__progress-btn" style="display:none" type="button" title="User Info">User Info</button>*@
+
+
+            </div>
+
+        </div>
+    </div>
+    <!--form panels-->
+
+    <div class="row">
+        <div class="col-12 col-lg-12 m-auto">
+            <form class="multisteps-form__form">
+                <!--single form panel-->
+                <div class="multisteps-form__panel shadow p-4 rounded bg-white js-active" data-animation="scaleIn">
+                    <h3 class="multisteps-form__title"></h3>
+                    <div class="multisteps-form__content">
+                        <div class="form-row mt-6">
+
+                            <div class="radio-inline">
+                                <label class="radio">
+                                    <input type="radio" name="radios5">
+                                    <span></span>Yes
+                                </label>
+                                <label class="radio">
+                                    <input type="radio" name="radios5">
+                                    <span></span>No
+                                </label>
+                                <label class="radio">
+                                    <input type="radio" name="radios5">
+                                    <span></span>No Audited
+                                </label>
+                                <label class="radio">
+                                    <input type="radio" name="radios5">
+                                    <span></span>N/A
+                                </label>
+                            </div>
+
+
+                        </div>
+                        <div class="form-row mt-6">
+
+                            <div class="form-group">
+                                <textarea type="text" placeholder="Objective Evidence" class="form-control"></textarea>
+
+                            </div>
+                        </div>
+                        <div class="form-row mt-4">
+                            <div class="col-12 col-sm-6">
+                                <input class="multisteps-form__input form-control" type="password" placeholder="Password" />
+                            </div>
+                            <div class="col-12 col-sm-6 mt-4 mt-sm-0">
+                                <input class="multisteps-form__input form-control" type="password" placeholder="Repeat Password" />
+                            </div>
+                        </div>
+                        <div class="button-row d-flex mt-4">
+                            <button class="btn btn-primary js-btn-prev" type="button" title="Prev">Prev</button>
+                            <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Next">Next</button>
+                            <button class="btn btn-success" type="button" title="Send" id="save">Save</button>
+
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    @*<script>
+            const DOMstrings = {
+                stepsBtnClass: 'multisteps-form__progress-btn',
+                stepsBtns: document.querySelectorAll(`.multisteps-form__progress-btn`),
+                stepsBar: document.querySelector('.multisteps-form__progress'),
+                stepsForm: document.querySelector('.multisteps-form__form'),
+                stepsFormTextareas: document.querySelectorAll('.multisteps-form__textarea'),
+                stepFormPanelClass: 'multisteps-form__panel',
+                stepFormPanels: document.querySelectorAll('.multisteps-form__panel'),
+                stepPrevBtnClass: 'js-btn-prev',
+                stepNextBtnClass: 'js-btn-next'
+            };
+
+
+            //remove class from a set of items
+            const removeClasses = (elemSet, className) => {
+
+                elemSet.forEach(elem => {
+
+                    elem.classList.remove(className);
+
+                });
+
+            };
+
+            //return exect parent node of the element
+            const findParent = (elem, parentClass) => {
+
+                let currentNode = elem;
+
+                while (!currentNode.classList.contains(parentClass)) {
+                    currentNode = currentNode.parentNode;
+                }
+
+                return currentNode;
+
+            };
+
+            //get active button step number
+            const getActiveStep = elem => {
+                return Array.from(DOMstrings.stepsBtns).indexOf(elem);
+            };
+
+            //set all steps before clicked (and clicked too) to active
+            const setActiveStep = activeStepNum => {
+
+                //remove active state from all the state
+                removeClasses(DOMstrings.stepsBtns, 'js-active');
+
+                //set picked items to active
+                DOMstrings.stepsBtns.forEach((elem, index) => {
+
+                    if (index <= activeStepNum) {
+                        elem.classList.add('js-active');
+                    }
+
+                });
+            };
+
+            //get active panel
+            const getActivePanel = () => {
+
+                let activePanel;
+
+                DOMstrings.stepFormPanels.forEach(elem => {
+
+                    if (elem.classList.contains('js-active')) {
+
+                        activePanel = elem;
+
+                    }
+
+                });
+
+                return activePanel;
+
+            };
+
+            //open active panel (and close unactive panels)
+            const setActivePanel = activePanelNum => {
+
+                //remove active class from all the panels
+                removeClasses(DOMstrings.stepFormPanels, 'js-active');
+
+                //show active panel
+                DOMstrings.stepFormPanels.forEach((elem, index) => {
+                    if (index === activePanelNum) {
+
+                        elem.classList.add('js-active');
+
+                        setFormHeight(elem);
+
+                    }
+                });
+
+            };
+
+            //set form height equal to current panel height
+            const formHeight = activePanel => {
+
+                const activePanelHeight = activePanel.offsetHeight;
+
+                DOMstrings.stepsForm.style.height = `${activePanelHeight}px`;
+
+            };
+
+            const setFormHeight = () => {
+                const activePanel = getActivePanel();
+
+                formHeight(activePanel);
+            };
+
+            //STEPS BAR CLICK FUNCTION
+            DOMstrings.stepsBar.addEventListener('click', e => {
+
+                //check if click target is a step button
+                const eventTarget = e.target;
+
+                if (!eventTarget.classList.contains(`${DOMstrings.stepsBtnClass}`)) {
+                    return;
+                }
+
+                //get active button step number
+                const activeStep = getActiveStep(eventTarget);
+
+                //set all steps before clicked (and clicked too) to active
+                setActiveStep(activeStep);
+
+                //open active panel
+                setActivePanel(activeStep);
+            });
+
+            //PREV/NEXT BTNS CLICK
+            DOMstrings.stepsForm.addEventListener('click', e => {
+                debugger;
+                const eventTarget = e.target;
+
+                //check if we clicked on `PREV` or NEXT` buttons
+                if (!(eventTarget.classList.contains(`${DOMstrings.stepPrevBtnClass}`) || eventTarget.classList.contains(`${DOMstrings.stepNextBtnClass}`))) {
+                    return;
+                }
+
+                //find active panel
+                const activePanel = findParent(eventTarget, `${DOMstrings.stepFormPanelClass}`);
+
+                let activePanelNum = Array.from(DOMstrings.stepFormPanels).indexOf(activePanel);
+
+                //set active step and active panel onclick
+                if (eventTarget.classList.contains(`${DOMstrings.stepPrevBtnClass}`)) {
+                    activePanelNum--;
+
+                } else {
+
+                    activePanelNum++;
+
+                }
+
+                setActiveStep(activePanelNum);
+                setActivePanel(activePanelNum);
+
+            });
+
+            //SETTING PROPER FORM HEIGHT ONLOAD
+            window.addEventListener('load', setFormHeight, false);
+
+            //SETTING PROPER FORM HEIGHT ONRESIZE
+            window.addEventListener('resize', setFormHeight, false);
+        </script>*@
+
+</div>

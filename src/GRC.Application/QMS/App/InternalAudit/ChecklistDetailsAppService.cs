@@ -96,8 +96,8 @@ namespace GRC.QMS.App.InternalAudit
 			int cIsd = 0;
 			int cIq = 0;
 
-			if (input.Id == null)
-			{
+			//if (input.Id == null)
+			//{
 				var checklistdetails = new ChecklistDetailDto
 				{
 					ChecklistName = input.ChecklistName,
@@ -135,6 +135,8 @@ namespace GRC.QMS.App.InternalAudit
 
 							cIq = await _checklistQuestionRepository.InsertOrUpdateAndGetIdAsync(ChecklistQuestion);
 
+						if(input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess!=null)
+						{ 
 							for (int l = 0; l < input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.Count; l++)
 							{
 
@@ -146,6 +148,7 @@ namespace GRC.QMS.App.InternalAudit
 							}
 						}
 					}
+					}
 				}
 				//foreach (var item in input.MemberedAuditTeam)
 				//{
@@ -155,7 +158,7 @@ namespace GRC.QMS.App.InternalAudit
 
 				//	await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
 				//}
-			}
+			//}
 		
 			//         if(input.Id == null){
 			//	await Create(input);

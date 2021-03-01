@@ -281,10 +281,13 @@ namespace GRC.Web.Areas.App.Controllers
             
             List<ChecklistMasterDto> ChecklistMaster = null;
             List<ChecklistQuestionDto> ChecklistQuestion = null;
+            ChecklistQuestionDto ChecklistQuestionSingle = null;
             ManagementSystemTypeDto ManagementSystemType = new ManagementSystemTypeDto();
             CreateOrEditChecklistDetailDto ChecklistDetail = null;
 
             List<ChecklistSubClauseDto> ChecklistSubClause = null;
+            ChecklistSubClauseDto ChecklistSubClauseSingle = null;
+
             //var getInternalAuditPlanForViewDto = await _internalAuditPlansAppService.GetInternalAuditPlanForView(id);
 
             ChecklistDetail = ObjectMapper.Map<CreateOrEditChecklistDetailDto>(_checklistDetailRepository.Get(checklistId.Value));
@@ -295,28 +298,42 @@ namespace GRC.Web.Areas.App.Controllers
              ChecklistDetail.ChecklistMasterList.AddRange(ChecklistMaster);
             for (int i = 0; i < ChecklistMaster.Count; i++)
             {
+                if(i==0)
+                { 
                 ChecklistSubClause = ObjectMapper.Map<List<ChecklistSubClauseDto>>((from o in _checklistSubClauseRepository.GetAllList()
                                                                                     where o.ChecklistMasterId == ChecklistMaster[i].Id
                                                                                     select o).ToList());
+                    ChecklistSubClauseSingle = ChecklistSubClause.FirstOrDefault();
+
+
+                }
+                else
+                {
+                ChecklistSubClause = ObjectMapper.Map<List<ChecklistSubClauseDto>>((from o in _checklistSubClauseRepository.GetAllList()
+                                                                                    where o.ChecklistMasterId == ChecklistMaster[i].Id
+                                                                                    select o).ToList());
+                }
+            
+           
                 ChecklistMaster[i].ChecklistSubClause = new List<ChecklistSubClauseDto>();
                 ChecklistMaster[i].ChecklistSubClause.AddRange(ChecklistSubClause);
 
-                for (int j = 0; j < ChecklistSubClause.Count; j++)
-                {
+                ChecklistQuestionSingle = ObjectMapper.Map<ChecklistQuestionDto>((from o in _checklistQuestionRepository.GetAllList()
+                                                                                  where o.ChecklistSubClauseId == ChecklistSubClauseSingle.Id
+                                                                                  select o).FirstOrDefault());
+                ChecklistMaster[0].ChecklistSubClause[0].ChecklistQuestions = new ChecklistQuestionDto();
+                ChecklistMaster[0].ChecklistSubClause[0].ChecklistQuestions = ChecklistQuestionSingle;
 
-                    ChecklistQuestion = ObjectMapper.Map<List<ChecklistQuestionDto>>((from o in _checklistQuestionRepository.GetAllList()
-                                                                                      where o.ChecklistSubClauseId == ChecklistSubClause[j].Id
-                                                                                      select o).ToList());
-                    ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion = new List<ChecklistQuestionDto>();
-                    ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion.AddRange(ChecklistQuestion);
-
-                  
-
-                }
-              
             }
            
-            var viewModel = new CreateOrEditChecklistDetailViewModel()
+
+               
+
+
+
+           
+            
+             var viewModel = new CreateOrEditChecklistDetailViewModel()
             {
                 ChecklistDetail = ChecklistDetail,
             };

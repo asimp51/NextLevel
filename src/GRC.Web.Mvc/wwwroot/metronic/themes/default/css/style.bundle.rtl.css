@@ -11842,13 +11842,12 @@ body {
   height: 100%;
   margin: 0px;
   padding: 0px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 300;
   font-family: Poppins;
   -ms-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  }
+  -moz-osx-font-smoothing: grayscale; }
   html a:hover,
   html a:active,
   html a:focus,

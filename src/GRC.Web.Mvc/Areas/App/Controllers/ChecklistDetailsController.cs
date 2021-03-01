@@ -313,18 +313,19 @@ namespace GRC.Web.Areas.App.Controllers
                         if (result.Tables[0].Rows[i]["Title"].ToString() != "")
                         {
                             string Title = result.Tables[0].Rows[i]["Title"].ToString();
-                            ChecklistDetail mng = new ChecklistDetail();
-                            mng.ChecklistName = Title;
-                            mng.Description = Title;
+                            string Description = result.Tables[0].Rows[i]["Description"].ToString();
+                            //  ChecklistDetail mng = new ChecklistDetail();
+                            checkListDetail.ChecklistName = Title;
+                            checkListDetail.Description = Description;
 
-                            Id = _checklistDetailRepository.InsertOrUpdateAndGetId(mng);
+                          //  Id = _checklistDetailRepository.InsertOrUpdateAndGetId(mng);
 
 
                         }
-                        for (int z = 1; z < 10; z++)
+                        for (int z = 2; z < 11; z++)
                         {
 
-                            if (z == 1)
+                            if (z == 2)
                             {
                                 if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
                                 {
@@ -338,7 +339,7 @@ namespace GRC.Web.Areas.App.Controllers
                                     k = -1;
                                 }
                             }
-                            if (z == 2)
+                            if (z == 3)
                             {
                                 if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
                                 {
@@ -351,7 +352,7 @@ namespace GRC.Web.Areas.App.Controllers
                                     l = -1;
                                 }
                             }
-                            if (z == 3)
+                            if (z == 4)
                             {
                                 if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
                                 {
@@ -364,22 +365,12 @@ namespace GRC.Web.Areas.App.Controllers
 
                                 }
                             }
-                            if (z == 4)
-                            {
-                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                                {
-                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 1;
-                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
-                                }
-                            }
                             if (z == 5)
                             {
                                 if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
                                 {
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
-
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 2;
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 1;
                                     checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
@@ -389,7 +380,7 @@ namespace GRC.Web.Areas.App.Controllers
                                 {
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 3;
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 2;
                                     checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
@@ -399,7 +390,7 @@ namespace GRC.Web.Areas.App.Controllers
                                 {
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 4;
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 3;
                                     checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
@@ -409,11 +400,21 @@ namespace GRC.Web.Areas.App.Controllers
                                 {
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 5;
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 4;
                                     checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                             if (z == 9)
+                            {
+                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                                {
+                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 5;
+                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                }
+                            }
+                            if (z == 10)
                             {
                                 if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
                                 {

@@ -18,6 +18,8 @@ namespace GRC.Web.Areas.App.Models.ChecklistDetails
         public List<ChecklistSubClause> ChecklistSubClause { get; set; }
 
         public List<ChecklistQuestion> ChecklistQuestion { get; set; }
+        public ChecklistQuestion ChecklistQuestionSingle { get; set; }
+
         public List<OrganizationProcess> OrganizationProcess { get; set; }
         public List<int> SelectedOrganizationProcess { get; set; }
 

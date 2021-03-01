@@ -966,7 +966,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Notifications.NotificationInfo", b =>
                 {
-                    b.Property<string>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1023,7 +1023,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Notifications.NotificationSubscriptionInfo", b =>
                 {
-                    b.Property<string>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1066,7 +1066,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Notifications.TenantNotificationInfo", b =>
                 {
-                    b.Property<string>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1116,7 +1116,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Notifications.UserNotificationInfo", b =>
                 {
-                    b.Property<string>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1129,8 +1129,7 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
-                    b.Property<string>("TenantNotificationId")
-                        .IsRequired()
+                    b.Property<Guid>("TenantNotificationId")
                         .HasColumnType("char(36)");
 
                     b.Property<long>("UserId")
@@ -1236,7 +1235,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Webhooks.WebhookEvent", b =>
                 {
-                    b.Property<string>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1266,7 +1265,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Webhooks.WebhookSendAttempt", b =>
                 {
-                    b.Property<string>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1285,12 +1284,10 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
-                    b.Property<string>("WebhookEventId")
-                        .IsRequired()
+                    b.Property<Guid>("WebhookEventId")
                         .HasColumnType("char(36)");
 
-                    b.Property<string>("WebhookSubscriptionId")
-                        .IsRequired()
+                    b.Property<Guid>("WebhookSubscriptionId")
                         .HasColumnType("char(36)");
 
                     b.HasKey("Id");
@@ -1302,7 +1299,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("Abp.Webhooks.WebhookSubscriptionInfo", b =>
                 {
-                    b.Property<string>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
@@ -1566,7 +1563,7 @@ namespace GRC.Migrations
                         .HasColumnType("varchar(32) CHARACTER SET utf8mb4")
                         .HasMaxLength(32);
 
-                    b.Property<string>("ProfilePictureId")
+                    b.Property<Guid?>("ProfilePictureId")
                         .HasColumnType("char(36)");
 
                     b.Property<string>("SecurityStamp")
@@ -1797,7 +1794,7 @@ namespace GRC.Migrations
                     b.Property<int>("ReceiverReadState")
                         .HasColumnType("int");
 
-                    b.Property<string>("SharedMessageId")
+                    b.Property<Guid?>("SharedMessageId")
                         .HasColumnType("char(36)");
 
                     b.Property<int>("Side")
@@ -2504,7 +2501,7 @@ namespace GRC.Migrations
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<string>("FriendProfilePictureId")
+                    b.Property<Guid?>("FriendProfilePictureId")
                         .HasColumnType("char(36)");
 
                     b.Property<string>("FriendTenancyName")
@@ -5687,7 +5684,7 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("CustomCssId")
+                    b.Property<Guid?>("CustomCssId")
                         .HasColumnType("char(36)");
 
                     b.Property<long?>("DeleterUserId")
@@ -5718,7 +5715,7 @@ namespace GRC.Migrations
                         .HasColumnType("varchar(64) CHARACTER SET utf8mb4")
                         .HasMaxLength(64);
 
-                    b.Property<string>("LogoId")
+                    b.Property<Guid?>("LogoId")
                         .HasColumnType("char(36)");
 
                     b.Property<string>("Mission")
@@ -7200,7 +7197,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.Storage.BinaryObject", b =>
                 {
-                    b.Property<string>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
