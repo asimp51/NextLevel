@@ -20,8 +20,6 @@ namespace GRC.QMS.App.InternalAudit
 
 		Task Delete(EntityDto input);
 
-		Task<FileDto> GetInternalAuditPlanChecklistsToExcel(GetAllInternalAuditPlanChecklistsForExcelInput input);
-
 		
     }
 }

@@ -1,4 +1,5 @@
-﻿using GRC.Inspection;
+﻿using GRC.QMS.InternalAudit.Question;
+using GRC.Inspection;
 using GRC.QMS.App.InternalAudit;
 using GRC.ISMS.App.Asset;
 using GRC.QMS.Master.Operations;
@@ -47,6 +48,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<AuditQuestion> AuditQuestions { get; set; }
+
         public virtual DbSet<ObjectiveHint> ObjectiveHints { get; set; }
 
         public virtual DbSet<IncidentCollaboration> IncidentCollaborations { get; set; }
@@ -561,7 +564,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<ObjectiveHint>(o =>
+           
+            modelBuilder.Entity<AuditQuestion>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ObjectiveHint>(o =>
             {
                 o.HasIndex(e => new { e.TenantId });
             });

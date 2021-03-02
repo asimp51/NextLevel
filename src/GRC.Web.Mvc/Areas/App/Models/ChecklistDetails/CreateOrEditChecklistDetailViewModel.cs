@@ -25,6 +25,7 @@ namespace GRC.Web.Areas.App.Models.ChecklistDetails
 
         public int? SelectedManagementSystemType { get; set; }
 
+        public int InternalAuditChecklistId { get; set; }
 
         public bool IsEditMode => ChecklistDetail.Id.HasValue;
     }

@@ -24942,11 +24942,12 @@ body.swal2-height-auto {
 
 .dual-listbox .dual-listbox__container .dual-listbox__selected,
 .dual-listbox .dual-listbox__container .dual-listbox__available {
-  width: 225px;
+  width: 175px;
   color: #595d6e;
   border: 1px solid #ebedf2;
   border-bottom-left-radius: 4px;
-  border-bottom-right-radius: 4px; }
+  border-bottom-right-radius: 4px;
+  }
   .dual-listbox .dual-listbox__container .dual-listbox__selected .dual-listbox__item,
   .dual-listbox .dual-listbox__container .dual-listbox__available .dual-listbox__item {
     padding: 0.75rem 0.75rem;

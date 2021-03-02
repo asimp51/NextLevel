@@ -1,5 +1,5 @@
 {
-  "IsRegenerate": false,
+  "IsRegenerate": true,
   "MenuPosition": "main",
   "RelativeNamespace": "QMS.App.InternalAudit",
   "EntityName": "InternalAuditPlanChecklist",
@@ -10,10 +10,10 @@
   "EntityHistory": false,
   "AutoMigration": true,
   "UpdateDatabase": true,
-  "CreateUserInterface": true,
+  "CreateUserInterface": false,
   "CreateViewOnly": true,
-  "CreateExcelExport": true,
-  "IsNonModalCRUDPage": true,
+  "CreateExcelExport": false,
+  "IsNonModalCRUDPage": false,
   "PagePermission": {
     "Host": true,
     "Tenant": true
@@ -22,8 +22,8 @@
     {
       "Name": "InternalAuditPlanId",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -40,7 +40,7 @@
     },
     {
       "Name": "ChecklistId",
-      "Type": "string",
+      "Type": "int",
       "MaxLength": -1,
       "MinLength": -1,
       "Range": {

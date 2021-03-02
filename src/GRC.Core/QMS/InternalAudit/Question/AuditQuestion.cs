@@ -1,0 +1,31 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Domain.Entities.Auditing;
+using Abp.Domain.Entities;
+
+namespace GRC.QMS.InternalAudit.Question
+{
+	[Table("AuditQuestions")]
+    public class AuditQuestion : AuditedEntity , IMayHaveTenant
+    {
+			public int? TenantId { get; set; }
+			
+
+		public virtual int QuestionId { get; set; }
+		
+		public virtual int FindingId { get; set; }
+		
+		public virtual string Description { get; set; }
+		
+		public virtual string FilePath { get; set; }
+		
+		public virtual bool ReportFinding { get; set; }
+		
+		public virtual int InternalAuditPlanChecklistId { get; set; }
+		
+		public virtual int ChecklistSubClauseId { get; set; }
+		
+
+    }
+}

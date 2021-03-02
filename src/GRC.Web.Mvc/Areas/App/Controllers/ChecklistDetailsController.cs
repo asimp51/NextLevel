@@ -35,6 +35,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<ChecklistDetail> _checklistDetailRepository;
 
         private readonly IRepository<ChecklistMaster> _checklistMastersRepository;
+        private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
 
         private readonly IRepository<ManagementSystemType> _managementSystemTypeRepository;
         private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
@@ -42,7 +43,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
         private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
-        public ChecklistDetailsController(IChecklistDetailsAppService checklistDetailsAppService,IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IChecklistMastersAppService checklistMastersAppService)
+        public ChecklistDetailsController(IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IChecklistDetailsAppService checklistDetailsAppService,IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IChecklistMastersAppService checklistMastersAppService)
         {
             _checklistDetailsAppService = checklistDetailsAppService;
             _checklistDetailRepository = checklistDetailRepository;
@@ -53,6 +54,7 @@ namespace GRC.Web.Areas.App.Controllers
             _organizationProcessRepository = organizationProcessRepository;
             _checklistQuestionRepository = checklistQuestionRepository;
             _checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
+            _internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
         }
 
         public ActionResult Index()
@@ -148,11 +150,20 @@ namespace GRC.Web.Areas.App.Controllers
 
         [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditActivities_Create, AppPermissions.Pages_InternalAuditActivities_Edit)]
         [IgnoreAntiforgeryToken]
-        public async Task<PartialViewResult> GetAuditPlanChecklistModel(int? auditPlanid)
+        public async Task<ActionResult> GetAuditPlanChecklistModel(int? auditPlanid)
         {
-
-            ViewBag.AuditPlanId = auditPlanid;
-            return PartialView("_GetAuditPlanChecklistModel");
+            //var checkIC= (from ic in _internalAuditPlanChecklistRepository.GetAll()
+            //           where ic.InternalAuditPlanId == auditPlanid
+            //           select ic).FirstOrDefault();
+            //if (checkIC != null)
+            //{
+            //    return RedirectToAction("InternalAuditPlanChecklist", "InternalAuditPlans",new { auditPlanId= checkIC.InternalAuditPlanId, checklistId= checkIC.ChecklistId,isthere=true });
+            //}
+            //else
+            //{
+                ViewBag.AuditPlanId = auditPlanid;
+                return PartialView("_GetAuditPlanChecklistModel");
+           // }
         }
 
 

@@ -65,6 +65,11 @@
                     data: "checklistDetail.checklistName",
                     name: "checklistName"
                 },
+                {
+                    targets: 2,
+                    data: "checklistDetail.description",
+                    name: "description"
+                },
             ],
             select: {
                 style: 'os',
@@ -108,12 +113,17 @@
             auditPlanId = $("#auditPlanId").val();
             checklistId = $("input[name='chkName']:checked").val();
             if (e.keyCode == 13) {
-                $(':button:contains("Save")').click();
+              //  $(':button:contains("Save")').click();
                 window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
               //  $('.SelectAuditPlanChecklist').close()
             }
         });
-
+        $(':button:contains("Save")').click(function () {
+            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
+        });
+        
+        //  $('.SelectAuditPlanChecklist').close()
+    
         function deleteChecklistDetail(checklistDetail) {
             abp.message.confirm(
                 '',

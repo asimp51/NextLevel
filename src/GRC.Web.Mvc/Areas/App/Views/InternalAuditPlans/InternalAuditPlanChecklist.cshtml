@@ -9,7 +9,7 @@
 @section Scripts
 {
 
-    <script abp-src="/view-resources/Areas/App/Views/InternalAuditPlans/Index.js" asp-append-version="true"></script>
+    <script src="/view-resources/Areas/App/Views/InternalAuditPlans/AuditQuestion.js" asp-append-version="true"></script>
 
   
 }
@@ -44,7 +44,7 @@
 
                             </p>
                             <div id="ChildVerticalTab_1" class="ChildVerticalTab">
-                                <ul class="resp-tabs-list ver_1" @*style="height:300px;overflow:scroll"*@>
+                                <ul class="resp-tabs-list ver_1" id="InnerUl" @*style="height:300px;overflow:scroll"*@>
 
                                     @for (int j = 0; j < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause.Count(); j++)
                                     {
@@ -53,15 +53,24 @@
 
 
                                 </ul>
+                                <input type="hidden" id="OldChecklistSubClauseId" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].Id" />
+                                <input type="hidden" id="ChecklistSubClauseId" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].Id" />
+                                <input type="hidden" id="AuditcheckId" value="@Model.InternalAuditChecklistId" />
+                                <input type="hidden" id="InternalAuditPlanChecklistId1" value="@Model.InternalAuditChecklistId" />
 
+
+                                <input type="hidden" id="QuestionId1" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].ChecklistQuestions.Id" />
                                 <div class="resp-tabs-container ver_1">
 
-                                   
-                                            
-                                    
+                                    @for (int j = 0; j < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause.Count(); j++)
+                                    {
+                                        <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:block" id="Qpartial@(Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].Id)">
+                                        </div>
 
-                                    </div>
 
+
+                                    }
+                                </div>
                             </div>
                             <p></p>
                             @*<p>Default Tab Content 1</p>*@

@@ -1,4 +1,6 @@
-﻿using GRC.Inspection.Dtos;
+﻿using GRC.QMS.InternalAudit.Question.Dtos;
+using GRC.QMS.InternalAudit.Question;
+using GRC.Inspection.Dtos;
 using GRC.Inspection;
 using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.QMS.App.InternalAudit;
@@ -96,6 +98,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditAuditQuestionDto, AuditQuestion>().ReverseMap();
+            configuration.CreateMap<AuditQuestionDto, AuditQuestion>().ReverseMap();
             configuration.CreateMap<CreateOrEditObjectiveHintDto, ObjectiveHint>().ReverseMap();
             configuration.CreateMap<ObjectiveHintDto, ObjectiveHint>().ReverseMap();
             configuration.CreateMap<CreateOrEditIncidentCollaborationDto, IncidentCollaboration>().ReverseMap();

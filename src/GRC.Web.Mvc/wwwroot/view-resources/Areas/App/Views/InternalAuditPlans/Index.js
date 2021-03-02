@@ -27,70 +27,84 @@
         $('.checklist').click(function () {
             debugger;
             var id = $(this)[0].id;
-            _createModal.open({ auditPlanid: id });
+            abp.ui.setBusy();
+            abp.ajax({
+                dataType: "json",
+                url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking?AuditTypeId=" + id,
+
+            }).done(function (data) {
+                abp.ui.clearBusy();
+                debugger
+                if (data) {
+                    window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.internalAuditPlanId + "&checklistId=" + data.checklistId;
+
+                }
+                else {
+                    _createModal.open({ auditPlanid: id });
+
+                }
+            });
+            //$.ajax({
+            //    type: "POST",
+            //    url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking",
+            //    dataType: "json",
+            //    //contentType: "application/json; charset=utf-8",
+            //    data: {
+            //        "auditTypeId": id 
+            //    },
+            //    success: function (data) {
+            //        debugger;
+            //        abp.ui.clearBusy();
+            //        if (data) {
+            //            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
+
+            //        }
+            //        else {
+            //            _createModal.open({ auditPlanid: id });
+
+            //        }
+            //        // Dual Listbox
+
+            //    }
+            //});
 
 
-        });
-
-
-
-
-        $('#parentHorizontalTab').easyResponsiveTabs({
-            type: 'default', //Types: default, vertical, accordion
-            width: 'auto', //auto or any width like 600px
-            fit: true, // 100% fit in a container
-            closed: 'accordion', // Start closed if in accordion view
-            tabidentify: 'hor_1', // The tab groups identifier
-            activate: function (event) { // Callback function if tab is switched
-                var $tab = $(this);
-                var $info = $('#nested-tabInfo');
-                var $name = $('span', $info);
-
-                $name.text($tab.text());
-
-                $info.show();
-            }
-        });
-
-        $('.ChildVerticalTab').easyResponsiveTabs({
-            type: 'vertical',
-            width: 'auto',
-            fit: true,
-            tabidentify: 'ver_1', // The tab groups identifier
-            activetab_bg: '#fff', // background color for active tabs in this group
-            inactive_bg: '#F5F5F5', // background color for inactive tabs in this group
-            active_border_color: '#c1c1c1', // border color for active tabs heads in this group
-            active_content_border_color: '#5AB1D0' // border color for active tabs contect in this group so that it matches the tab head border
-        });
-
-        var uppy = Uppy.Core()
-            .use(Uppy.Dashboard, {
-                inline: true,
-                target: '#drag-drop-area'
-            })
-            .use(Uppy.Tus, { endpoint: 'https://master.tus.io/files/' })
-
-        uppy.on('complete', (result) => {
-            console.log('Upload complete! We’ve uploaded these files:', result.successful)
-        })
-        Kineto.create('.carousel', {
-
-            // navigation arrows
-            arrows: true,
-            arrowsInto: null,
-            arrowTemplate: null,
-
-            // slide counter
-            count: true,
-            countInto: null,
-            countTemplate: '<em class="current">{{current}}</em> / {{total}}',
-
-            // pagination bullets
-            pagination: true,
-            paginationInto: null,
-            paginationTemplate: '{{index}}',
 
         });
+
+
+
+
+
+
+        //var uppy = Uppy.Core()
+        //    .use(Uppy.Dashboard, {
+        //        inline: true,
+        //        target: '#drag-drop-area'
+        //    })
+        //    .use(Uppy.Tus, { endpoint: 'https://master.tus.io/files/' })
+
+        //uppy.on('complete', (result) => {
+        //    console.log('Upload complete! We’ve uploaded these files:', result.successful)
+        //})
+        //Kineto.create('.carousel', {
+
+        //    // navigation arrows
+        //    arrows: true,
+        //    arrowsInto: null,
+        //    arrowTemplate: null,
+
+        //    // slide counter
+        //    count: true,
+        //    countInto: null,
+        //    countTemplate: '<em class="current">{{current}}</em> / {{total}}',
+
+        //    // pagination bullets
+        //    pagination: true,
+        //    paginationInto: null,
+        //    paginationTemplate: '{{index}}',
+
+        //});
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
@@ -251,5 +265,6 @@
                 getInternalAuditPlans();
             }
         });
+
     });
 })();

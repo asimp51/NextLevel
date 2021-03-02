@@ -7,7 +7,6 @@ using Abp.Linq.Extensions;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Domain.Repositories;
-using GRC.QMS.App.InternalAudit.Exporting;
 using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.Dto;
 using Abp.Application.Services.Dto;
@@ -22,13 +21,11 @@ namespace GRC.QMS.App.InternalAudit
     public class InternalAuditPlanChecklistsAppService : GRCAppServiceBase, IInternalAuditPlanChecklistsAppService
     {
 		 private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
-		 private readonly IInternalAuditPlanChecklistsExcelExporter _internalAuditPlanChecklistsExcelExporter;
 		 
 
-		  public InternalAuditPlanChecklistsAppService(IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository, IInternalAuditPlanChecklistsExcelExporter internalAuditPlanChecklistsExcelExporter ) 
+		  public InternalAuditPlanChecklistsAppService(IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository ) 
 		  {
 			_internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
-			_internalAuditPlanChecklistsExcelExporter = internalAuditPlanChecklistsExcelExporter;
 			
 		  }
 
@@ -36,10 +33,11 @@ namespace GRC.QMS.App.InternalAudit
          {
 			
 			var filteredInternalAuditPlanChecklists = _internalAuditPlanChecklistRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.ChecklistId.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
 						.WhereIf(input.MinInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId >= input.MinInternalAuditPlanIdFilter)
 						.WhereIf(input.MaxInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId <= input.MaxInternalAuditPlanIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ChecklistIdFilter),  e => e.ChecklistId == input.ChecklistIdFilter);
+						.WhereIf(input.MinChecklistIdFilter != null, e => e.ChecklistId >= input.MinChecklistIdFilter)
+						.WhereIf(input.MaxChecklistIdFilter != null, e => e.ChecklistId <= input.MaxChecklistIdFilter);
 
 			var pagedAndFilteredInternalAuditPlanChecklists = filteredInternalAuditPlanChecklists
                 .OrderBy(input.Sorting ?? "id asc")
@@ -119,32 +117,5 @@ namespace GRC.QMS.App.InternalAudit
          {
             await _internalAuditPlanChecklistRepository.DeleteAsync(input.Id);
          } 
-
-		public async Task<FileDto> GetInternalAuditPlanChecklistsToExcel(GetAllInternalAuditPlanChecklistsForExcelInput input)
-         {
-			
-			var filteredInternalAuditPlanChecklists = _internalAuditPlanChecklistRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.ChecklistId.Contains(input.Filter))
-						.WhereIf(input.MinInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId >= input.MinInternalAuditPlanIdFilter)
-						.WhereIf(input.MaxInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId <= input.MaxInternalAuditPlanIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ChecklistIdFilter),  e => e.ChecklistId == input.ChecklistIdFilter);
-
-			var query = (from o in filteredInternalAuditPlanChecklists
-                         select new GetInternalAuditPlanChecklistForViewDto() { 
-							InternalAuditPlanChecklist = new InternalAuditPlanChecklistDto
-							{
-                                InternalAuditPlanId = o.InternalAuditPlanId,
-                                ChecklistId = o.ChecklistId,
-                                Id = o.Id
-							}
-						 });
-
-
-            var internalAuditPlanChecklistListDtos = await query.ToListAsync();
-
-            return _internalAuditPlanChecklistsExcelExporter.ExportToFile(internalAuditPlanChecklistListDtos);
-         }
-
-
     }
 }

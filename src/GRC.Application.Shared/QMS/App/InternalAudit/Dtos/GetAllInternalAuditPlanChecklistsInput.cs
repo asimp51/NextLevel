@@ -10,7 +10,8 @@ namespace GRC.QMS.App.InternalAudit.Dtos
 		public int? MaxInternalAuditPlanIdFilter { get; set; }
 		public int? MinInternalAuditPlanIdFilter { get; set; }
 
-		public string ChecklistIdFilter { get; set; }
+		public int? MaxChecklistIdFilter { get; set; }
+		public int? MinChecklistIdFilter { get; set; }
 
 
 

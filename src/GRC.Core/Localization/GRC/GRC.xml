@@ -1,6 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="ObjectiveHint">Objective hint</text>
+  <texts>    <text name="AuditQuestion">Audit question</text>
+    <text name="GRC.Question.AuditQuestion">AuditQuestion</text>
+    <text name="QuestionId">Question id</text>
+    <text name="FindingId">Finding id</text>
+    <text name="ReportFinding">Report finding</text>
+    <text name="NotReportFinding">Not report finding</text>
+    <text name="AuditQuestionsHeaderInfo">Audit questions header info</text>
+    <text name="CreateNewAuditQuestion">Create new audit question</text>
+    <text name="EditAuditQuestion">Edit audit question</text>
+    <text name="DeleteAuditQuestion">Delete audit question</text>
+    <text name="AuditQuestions">Audit questions</text>
+    <text name="ObjectiveHint">Objective hint</text>
     <text name="GRC.ObjectiveManagement.ObjectiveHint">ObjectiveHint</text>
     <text name="Hint">Hint</text>
     <text name="ObjectiveHintsHeaderInfo">Objective hints header info</text>

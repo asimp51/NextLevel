@@ -1,6 +1,16 @@
-﻿@using GRC.Web.Areas.App.Models.ChecklistQuestions
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.AuditQuestions
 @using GRC.Web.Areas.App.Startup
-@model CreateOrEditChecklistQuestionViewModel
+@model CreateOrEditAuditQuestionViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.AuditQuestions;
+}
+@*@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/AuditQuestions/CreateOrEdit.js" asp-append-version="true"></script>
+}*@
 <div class="multisteps-form">
     <!--progress bar-->
     <div class="row">
@@ -8,7 +18,7 @@
 
             <div class="multisteps-form__progress">
 
-                <label class="multisteps-form__progress-btn js-active" title="User Info"> @Model.ChecklistQuestion.Question</label>
+                <label class="multisteps-form__progress-btn js-active" title="User Info"> @Model.Question</label>
 
                 @*<button class="multisteps-form__progress-btn" style="display:none" type="button" title="User Info">User Info</button>*@
 
@@ -18,232 +28,279 @@
         </div>
     </div>
     <!--form panels-->
-
+   
     <div class="row">
         <div class="col-12 col-lg-12 m-auto">
-            <form class="multisteps-form__form">
-                <!--single form panel-->
-                <div class="multisteps-form__panel shadow p-4 rounded bg-white js-active" data-animation="scaleIn">
-                    <h3 class="multisteps-form__title"></h3>
-                    <div class="multisteps-form__content">
-                        <div class="form-row mt-6">
+            @if (@Model.AuditQuestion.QuestionId != 0 || Model.QuestionId != 0)
+            {
+                <form class=" form-validation multisteps-form__form" name="AuditQuestionInformationsForm" role="form" novalidate>
+                    <input type="hidden" name="Id" id="Id" value="@Model.AuditQuestion.Id" />
+                    <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
+                    <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId" value="@Model.ChecklistSubClauseId" />
+                    <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" />
 
-                            <div class="radio-inline">
-                                <label class="radio">
-                                    <input type="radio" name="radios5">
-                                    <span></span>Yes
-                                </label>
-                                <label class="radio">
-                                    <input type="radio" name="radios5">
-                                    <span></span>No
-                                </label>
-                                <label class="radio">
-                                    <input type="radio" name="radios5">
-                                    <span></span>No Audited
-                                </label>
-                                <label class="radio">
-                                    <input type="radio" name="radios5">
-                                    <span></span>N/A
-                                </label>
+                    <!--single form panel-->
+                    <div class="multisteps-form__panel shadow p-4 rounded bg-white js-active" data-animation="scaleIn">
+                        <h3 class="multisteps-form__title"></h3>
+                        <div class="multisteps-form__content">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="kt-radio-list">
+                                        <label class="kt-radio">
+                                            <input type="radio" name="findingId" value="1" @Html.Raw(Model.AuditQuestion.FindingId == 1 ? "checked=\"checked\"" : "")>
+                                            <span></span>Yes
+                                        </label>
+                                        <label class="kt-radio">
+                                            <input type="radio" name="findingId" value="2" @Html.Raw(Model.AuditQuestion.FindingId == 2 ? "checked=\"checked\"" : "")>
+                                            <span></span>No
+                                        </label>
+                                        <label class="kt-radio">
+                                            <input type="radio" name="findingId" value="3" @Html.Raw(Model.AuditQuestion.FindingId == 3 ? "checked=\"checked\"" : "")>
+                                            <span></span>No Audited
+                                        </label>
+                                        <label class="kt-radio">
+                                            <input type="radio" name="findingId" value="4" @Html.Raw(Model.AuditQuestion.FindingId == 4 ? "checked=\"checked\"" : "")>
+                                            <span></span>N/A
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-9">
+                                    <div class="form-group">
+                                        <textarea type="text" id="description" name="description" placeholder="Objective Evidence" class="form-control">@Model.AuditQuestion.Description</textarea>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+
+
+                                <div class="form-group row">
+                                    <label> @L("ReportFinding")</label>
+                                    <div class="col-3">
+                                        <span class="switch switch-sm">
+                                            <label>
+                                                <input id="AuditQuestion_ReportFinding" type="checkbox" name="reportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "") />
+                                                <span></span>
+                                            </label>
+                                        </span>
+                                    </div>
+
+                                </div>
+
+
                             </div>
 
-
-                        </div>
-                        <div class="form-row mt-6">
-
-                            <div class="form-group">
-                                <textarea type="text" placeholder="Objective Evidence" class="form-control"></textarea>
+                            <div class="button-row d-flex mt-4">
+                                <button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">Prev</button>
+                                <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Next" id="btnNext">Next</button>
+                                @if (Model.AuditQuestion.Id == null)
+                                {
+                                    <button class="btn btn-success" type="button" title="Save" id="saveBtn">Save</button>
+                                }
 
                             </div>
-                        </div>
-                        <div class="form-row mt-4">
-                            <div class="col-12 col-sm-6">
-                                <input class="multisteps-form__input form-control" type="password" placeholder="Password" />
-                            </div>
-                            <div class="col-12 col-sm-6 mt-4 mt-sm-0">
-                                <input class="multisteps-form__input form-control" type="password" placeholder="Repeat Password" />
-                            </div>
-                        </div>
-                        <div class="button-row d-flex mt-4">
-                            <button class="btn btn-primary js-btn-prev" type="button" title="Prev">Prev</button>
-                            <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Next">Next</button>
-                            <button class="btn btn-success" type="button" title="Send" id="save">Save</button>
-
                         </div>
                     </div>
-                </div>
 
-            </form>
+                </form>
+            }
+            else
+            {
+                <input type="hidden" name="Id" id="Id" value="@Model.AuditQuestion.Id" />
+                <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
+                <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId" value="@Model.ChecklistSubClauseId" />
+                <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" />
+
+                <p>No Record Found</p>
+                <div class="button-row d-flex mt-4">
+                    <button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">Prev</button>
+                    <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Next" id="btnNext">Next</button>
+                   
+
+                </div>
+            }
         </div>
     </div>
 
-    @*<script>
-            const DOMstrings = {
-                stepsBtnClass: 'multisteps-form__progress-btn',
-                stepsBtns: document.querySelectorAll(`.multisteps-form__progress-btn`),
-                stepsBar: document.querySelector('.multisteps-form__progress'),
-                stepsForm: document.querySelector('.multisteps-form__form'),
-                stepsFormTextareas: document.querySelectorAll('.multisteps-form__textarea'),
-                stepFormPanelClass: 'multisteps-form__panel',
-                stepFormPanels: document.querySelectorAll('.multisteps-form__panel'),
-                stepPrevBtnClass: 'js-btn-prev',
-                stepNextBtnClass: 'js-btn-next'
-            };
-
-
-            //remove class from a set of items
-            const removeClasses = (elemSet, className) => {
-
-                elemSet.forEach(elem => {
-
-                    elem.classList.remove(className);
-
-                });
-
-            };
-
-            //return exect parent node of the element
-            const findParent = (elem, parentClass) => {
-
-                let currentNode = elem;
-
-                while (!currentNode.classList.contains(parentClass)) {
-                    currentNode = currentNode.parentNode;
-                }
-
-                return currentNode;
-
-            };
-
-            //get active button step number
-            const getActiveStep = elem => {
-                return Array.from(DOMstrings.stepsBtns).indexOf(elem);
-            };
-
-            //set all steps before clicked (and clicked too) to active
-            const setActiveStep = activeStepNum => {
-
-                //remove active state from all the state
-                removeClasses(DOMstrings.stepsBtns, 'js-active');
-
-                //set picked items to active
-                DOMstrings.stepsBtns.forEach((elem, index) => {
-
-                    if (index <= activeStepNum) {
-                        elem.classList.add('js-active');
-                    }
-
-                });
-            };
-
-            //get active panel
-            const getActivePanel = () => {
-
-                let activePanel;
-
-                DOMstrings.stepFormPanels.forEach(elem => {
-
-                    if (elem.classList.contains('js-active')) {
-
-                        activePanel = elem;
-
-                    }
-
-                });
-
-                return activePanel;
-
-            };
-
-            //open active panel (and close unactive panels)
-            const setActivePanel = activePanelNum => {
-
-                //remove active class from all the panels
-                removeClasses(DOMstrings.stepFormPanels, 'js-active');
-
-                //show active panel
-                DOMstrings.stepFormPanels.forEach((elem, index) => {
-                    if (index === activePanelNum) {
-
-                        elem.classList.add('js-active');
-
-                        setFormHeight(elem);
-
-                    }
-                });
-
-            };
-
-            //set form height equal to current panel height
-            const formHeight = activePanel => {
-
-                const activePanelHeight = activePanel.offsetHeight;
-
-                DOMstrings.stepsForm.style.height = `${activePanelHeight}px`;
-
-            };
-
-            const setFormHeight = () => {
-                const activePanel = getActivePanel();
-
-                formHeight(activePanel);
-            };
-
-            //STEPS BAR CLICK FUNCTION
-            DOMstrings.stepsBar.addEventListener('click', e => {
-
-                //check if click target is a step button
-                const eventTarget = e.target;
-
-                if (!eventTarget.classList.contains(`${DOMstrings.stepsBtnClass}`)) {
-                    return;
-                }
-
-                //get active button step number
-                const activeStep = getActiveStep(eventTarget);
-
-                //set all steps before clicked (and clicked too) to active
-                setActiveStep(activeStep);
-
-                //open active panel
-                setActivePanel(activeStep);
-            });
-
-            //PREV/NEXT BTNS CLICK
-            DOMstrings.stepsForm.addEventListener('click', e => {
-                debugger;
-                const eventTarget = e.target;
-
-                //check if we clicked on `PREV` or NEXT` buttons
-                if (!(eventTarget.classList.contains(`${DOMstrings.stepPrevBtnClass}`) || eventTarget.classList.contains(`${DOMstrings.stepNextBtnClass}`))) {
-                    return;
-                }
-
-                //find active panel
-                const activePanel = findParent(eventTarget, `${DOMstrings.stepFormPanelClass}`);
-
-                let activePanelNum = Array.from(DOMstrings.stepFormPanels).indexOf(activePanel);
-
-                //set active step and active panel onclick
-                if (eventTarget.classList.contains(`${DOMstrings.stepPrevBtnClass}`)) {
-                    activePanelNum--;
-
-                } else {
-
-                    activePanelNum++;
-
-                }
-
-                setActiveStep(activePanelNum);
-                setActivePanel(activePanelNum);
-
-            });
-
-            //SETTING PROPER FORM HEIGHT ONLOAD
-            window.addEventListener('load', setFormHeight, false);
-
-            //SETTING PROPER FORM HEIGHT ONRESIZE
-            window.addEventListener('resize', setFormHeight, false);
-        </script>*@
 
 </div>
+<script>
+    $(function () {
+                var _auditQuestionsService = abp.services.app.auditQuestions;
+
+                var _$auditQuestionInformationForm = $('form[name=AuditQuestionInformationsForm]');
+                _$auditQuestionInformationForm.validate();
+
+
+
+        $('.date-picker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+
+                function save() {
+                    if (!_$auditQuestionInformationForm.valid()) {
+                    return;
+                }
+                debugger;
+            $("#description").val(CKEDITOR.instances.description.getData());
+            $("#InternalAuditPlanChecklistId").val($("#InternalAuditPlanChecklistId1").val())
+            var auditQuestion = _$auditQuestionInformationForm.serializeFormToObject();
+
+                abp.ui.setBusy();
+                _auditQuestionsService.createOrEdit(
+                    auditQuestion
+                ).done(function () {
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    abp.event.trigger('app.createOrEditAuditQuestionModalSaved');
+                $(':button:contains("btnNext")').click()
+    
+
+            }).always(function () {
+                    abp.ui.clearBusy();
+                });
+            };
+
+            function clearForm() {
+                _$auditQuestionInformationForm[0].reset();
+            }
+
+        $('#saveBtn').click(function () {
+                save();
+            });
+
+        $('#saveAndNewBtn').click(function () {
+                save(function () {
+                    if (!$('input[name=id]').val()) {//if it is create page
+                        clearForm();
+                    }
+                });
+            });
+
+        $("#btnNext").on('click',
+            function () {
+                debugger;
+                var ckId = $("#ChecklistSubClauseId").val();
+
+                abp.ui.setBusy();
+                $.ajax({
+                type: "POST",
+                    url: abp.appPath + "App/InternalAuditPlans/AddEditQuestion",
+                    dataType: "html",
+                    //contentType: "application/json; charset=utf-8",
+                    data: {
+                        "id": $("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
+                        "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
+                        "flow":"Next"
+                        //== 0 ? $("#typeId").val() : auditTypeId
+                    },
+                    success: function (data) {
+                        abp.ui.clearBusy();
+                        $("#Qpartial" + ckId).html("");
+                        $("#Qpartial" + ckId).html(data);
+                        CKEDITOR.replace('description', {
+                        height: '100px',
+                        });
+
+                    }
+                });
+            });
+
+
+        $("#btnPrevious").on('click',
+            function () {
+                debugger;
+                var ckId = $("#ChecklistSubClauseId").val();
+                abp.ui.setBusy();
+                $.ajax({
+                type: "POST",
+                    url: abp.appPath + "App/InternalAuditPlans/AddEditQuestion",
+                    dataType: "html",
+                    //contentType: "application/json; charset=utf-8",
+                    data: {
+                        "id": $("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
+                        "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
+                        "flow": "Previous"
+                        //== 0 ? $("#typeId").val() : auditTypeId
+                    },
+                    success: function (data) {
+                        abp.ui.clearBusy();
+                        $("#Qpartial" + ckId).html("");
+                        $("#Qpartial" + ckId).html(data);
+                        CKEDITOR.replace('description', {
+                        height: '100px',
+                        });
+
+                    }
+                });
+            });
+    });
+
+</script>
+
+
+
+
+
+
+
+    @*<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+            <div class="kt-portlet kt-portlet--mobile">
+                <form name="AuditQuestionInformationsForm" role="form" novalidate class="form-validation">
+                    <div class="kt-portlet__body">
+                        <div class="kt-form">
+                            <div id="AuditQuestionInformationsTab">
+                                @if (Model.IsEditMode)
+                                {
+                                    <input type="hidden" name="id" value="@Model.AuditQuestion.Id" />
+                                }
+
+
+
+
+                                <div class="form-group">
+                                    <label for="AuditQuestion_QuestionId">@L("QuestionId")</label>
+                                    <input class="form-control m-input" id="AuditQuestion_QuestionId" value="@Model.AuditQuestion.QuestionId.ToString(CultureInfo.InvariantCulture)" type="number" name="questionId" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="AuditQuestion_FindingId">@L("FindingId")</label>
+                                    <input class="form-control m-input" id="AuditQuestion_FindingId" value="@Model.AuditQuestion.FindingId.ToString(CultureInfo.InvariantCulture)" type="number" name="findingId" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="AuditQuestion_Description">@L("Description")</label>
+                                    <input class="form-control" id="AuditQuestion_Description" value="@Model.AuditQuestion.Description" type="text" name="description" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="AuditQuestion_FilePath">@L("FilePath")</label>
+                                    <input class="form-control" id="AuditQuestion_FilePath" value="@Model.AuditQuestion.FilePath" type="text" name="filePath" />
+                                </div>
+
+                                <div class="kt-checkbox-list">
+                                    <label for="AuditQuestion_ReportFinding" class="kt-checkbox">
+                                        <input id="AuditQuestion_ReportFinding" type="checkbox" name="reportFinding" value="true" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "") />
+                                        @L("ReportFinding")
+                                        <span></span>
+                                    </label>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kt-portlet__foot">
+                        <div class="row align-items-center">
+                            <div class="col-lg-12">
+                                <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                @if (!Model.IsEditMode)
+                                {
+                                    <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>*@

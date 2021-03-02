@@ -252,7 +252,31 @@
                 }
             });
         });
+        function GetQuestionPartial(Qid, auditCheckId) {
+            debugger;
+            abp.ui.setBusy();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + "App/InternalAuditPlans/AddEditQuestion",
+                dataType: "html",
+                //contentType: "application/json; charset=utf-8",
+                data: {
+                    "id": Qid,//id == 0 ? $("#id").val() : id,
+                    "AuditcheckId": auditCheckId //== 0 ? $("#typeId").val() : auditTypeId
+                },
+                success: function (data) {
+                    abp.ui.clearBusy();
+                    $("#Qpartial").html("");
+                    $("#Qpartial").html(data);
 
+
+                }
+            });
+        }
+
+        $(document).ready(function (e) {
+            GetQuestionPartial($("#QuestionId").val(), $("#AuditcheckId").val())
+        });
 
     });
 })();
