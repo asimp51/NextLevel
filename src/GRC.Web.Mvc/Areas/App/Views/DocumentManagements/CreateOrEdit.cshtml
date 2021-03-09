@@ -8,11 +8,10 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.DocumentManagements;
 }
+
 @section Scripts
 {
-    @*<script src="/lib/ckeditor5/Classic/ckeditor-classic.js" asp-append-version="true"></script>*@
-
-    <script src="/lib/ckeditor5/Decoupled/ckeditor-document.js" asp-append-version="true"></script>
+    @*<script src="/lib/ckeditor5/Decoupled/ckeditor-document.js" asp-append-version="true"></script>*@
 
     <script abp-src="/view-resources/Areas/App/Views/DocumentManagements/CreateOrEdit.js" asp-append-version="true"></script>
 }
@@ -79,6 +78,298 @@
 
         </div>
         <div class="col-lg-10 col-xl-10">
+            <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample6">
+                <div class="card">
+                    <div class="card-header" id="headingTwo6">
+                        <div class="card-title" data-toggle="collapse" data-target="#collapseTwo6" aria-expanded="true">
+                            <i class="flaticon2-notification"></i>Document Management
+                        </div>
+                    </div>
+                    <div id="collapseTwo6" class="collapse show" data-parent="#accordionExample6">
+                        <div class="card-body">
+                            <form name="ManagementReviewInformationsForm" role="form" novalidate class="form-validation">
+                                <div class="kt-portlet__body">
+                                    <div class="kt-form">
+                                        <div id="ManagementReviewInformationsTab">
+                                            @if (Model.IsEditMode)
+                                            {
+                                                <input type="hidden" name="id" value="@Model.DocumentManagement.Id" />
+                                            }
+
+
+
+
+                                            <div class="form-group row">
+                                                <div class="col-lg-3">
+                                                    <div class="form-group">
+                                                        <label for="DocumentManagement_DocumentTypeId">@L("DocumentTypeId")</label>
+                                                        <select id="DocumentTypeId" name="documentTypeId" class="form-control selectpicker" data-live-search="true">
+                                                            <option value="">Please Select</option>
+                                                            @foreach (var flag in Model.DocumentType)
+                                                            {
+
+                                                                if (Model.DocumentManagement.DocumentTypeId == flag.Id)
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.DocumentTypeName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.DocumentTypeName</option>
+
+                                                                }
+
+                                                            }
+
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-lg-3">
+                                                    <div class="form-group">
+                                                        <label for="DocumentManagement_DocumentName">@L("DocumentName")</label>
+
+                                                        <input class="form-control" id="DocumentManagement_DocumentName" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
+
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-3">
+                                                    <div class="form-group position-relative">
+                                                        <label for="DocumentManagement_DocumentCategoryId">@L("DocumentCategoryId")</label>
+                                                        <select id="DocumentCategoryId" name="documentCategoryId" class="form-control selectpicker" data-live-search="true">
+                                                            <option value="">Please Select</option>
+                                                            @foreach (var flag in Model.DocumentCategory)
+                                                            {
+
+                                                                if (Model.DocumentManagement.DocumentCategoryId == flag.Id)
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.DocumentCategoryName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.DocumentCategoryName</option>
+
+                                                                }
+
+                                                            }
+
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-3">
+                                                    <div class="form-group">
+                                                        <label for="DocumentManagement_DepartmentId">@L("DepartmentId")</label>
+                                                        <select id="DepartmentId" name="departmentId" class="form-control selectpicker" data-live-search="true">
+                                                            <option value="">Please Select</option>
+
+
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <div class="col-lg-4">
+                                                    <div class="form-group">
+                                                        <label for="DocumentManagement_DocumentTypeId">@L("Author")</label>
+                                                        <select id="Author" name="author" class="form-control selectpicker" data-live-search="true">
+                                                            <option value="">Please Select</option>
+                                                            @foreach (var flag in Model.User)
+                                                            {
+
+                                                                if (Model.DocumentManagement.Author == flag.Id)
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.FullName</option>
+
+                                                                }
+
+                                                            }
+
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-lg-4">
+                                                    <div class="form-group">
+                                                        <label for="DocumentManagement_DocumentName">@L("DocumentManagement_Approver")</label>
+
+                                                        <select id="Approver" name="approver" class="form-control selectpicker" data-live-search="true">
+                                                            <option value="">Please Select</option>
+                                                            @foreach (var flag in Model.User)
+                                                            {
+
+                                                                if (Model.DocumentManagement.Approver == flag.Id)
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.FullName</option>
+
+                                                                }
+
+                                                            }
+
+
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4">
+                                                    <div class="form-group position-relative">
+                                                        <label for="DocumentManagement_DocumentCategoryId">@L("DocumentManagent_Reviewers")</label>
+                                                        <select id="ViewRights" name="viewRights" class="form-control selectpicker" data-live-search="true" multiple>
+                                                            <option value="">Please Select</option>
+                                                            @foreach (var flag in Model.User)
+                                                            {
+
+                                                                if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(flag.Id))
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.FullName</option>
+
+                                                                }
+
+                                                            }
+
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+
+                                                <div class="col-lg-6">
+                                                    <div class="form-group position-relative">
+                                                        <label for="DocumentManagement_DocumentCategoryId">@L("ViewRights")</label>
+                                                        <select id="ViewRights" name="viewRights" class="form-control selectpicker" data-live-search="true" multiple>
+                                                            <option value="">Please Select</option>
+
+                                                            @foreach (var flag in Model.User)
+                                                            {
+
+                                                                if (Model.MemberedViewer != null && Model.MemberedViewer.Contains(flag.Id))
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.FullName</option>
+
+                                                                }
+
+                                                            }
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-6">
+                                                    <div class="form-group">
+                                                        <label for="DocumentManagement_DepartmentId">@L("ViewAndChangeRights")</label>
+                                                        <select id="ViewAndChangeRights" name="viewAndChangeRights" class="form-control selectpicker" data-live-search="true" multiple>
+                                                            <option value="">Please Select</option>
+                                                            @foreach (var flag in Model.User)
+                                                            {
+
+                                                                if (Model.MemberedEditor != null && Model.MemberedEditor.Contains(flag.Id))
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.FullName</option>
+
+                                                                }
+
+                                                            }
+
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <div class="radio-inline">
+                                                    <label class="radio radio-rounded">
+                                                        <input type="radio" value="1" name="radios15_1">
+                                                        <span></span>Free Style
+                                                    </label>
+                                                    <label class="radio radio-rounded">
+                                                        <input type="radio" value="2" id- name="radios15_1">
+                                                        <span></span>Draft Document
+                                                    </label>
+                                                    <label class="radio radio-rounded">
+                                                        <input type="radio" value="3" name="radios15_1">
+                                                        <span></span>Upload Draft Document
+                                                    </label>
+                                                </div>
+                                                <span class="form-text text-muted">Select your option</span>
+                                            </div>
+                                            <div class="form-group row" id="freestyle" style="display:none">
+
+                                                <div class="document-editor">
+                                                    <div class="document-editor__toolbar"></div>
+                                                    <div class="document-editor__editable-container">
+                                                        <div class="document-editor__editable">
+
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row" id="template" style="display:none">
+
+                                                <div class="document-editor">
+                                                    <div class="document-editor__toolbar"></div>
+                                                    <div class="document-editor__editable-container">
+                                                        <div class="document-editor__editable1">
+                                                            <p>Purpose<p>
+                                                            <p>Responsibility<p>
+                                                            <p>Document Details<p>
+                                                            <p>Flowchart(If applicable)<p>
+                                                            <p>Link other document or record<p>
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div id="explorer">
+                                                <div id="elfinder"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="kt-portlet__foot">
+                                    <div class="row align-items-center">
+                                        <div class="col-lg-12">
+                                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                            @if (!Model.IsEditMode)
+                                            {
+                                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+                <div id="ReviewProcess" class="card" @(Model.DocumentManagement.Id == null ? ("style=display:none") : ("style=display:block"))>
+                    <div class="card-header" id="headingThree6">
+                        <div class="card-title" data-toggle="collapse" data-target="#collapseThree6" aria-expanded="true">
+                            <i class="flaticon2-chart"></i>Review
+                        </div>
+                    </div>
+                    <div id="collapseThree6" class="collapse show" data-parent="#accordionExample6">
+                        <div class="card-body">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="card card-custom gutter-b example example-compact">
 
                 <div class="card-body">
@@ -310,12 +601,31 @@
                                                         <div class="document-editor__toolbar"></div>
                                                         <div class="document-editor__editable-container">
                                                             <div class="document-editor__editable">
-                                                                <p>The initial editor data.</p>
+
+
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <div class="form-group row" id="template" style="display:none">
 
+                                                    <div class="document-editor">
+                                                        <div class="document-editor__toolbar"></div>
+                                                        <div class="document-editor__editable-container">
+                                                            <div class="document-editor__editable1">
+                                                                <p>Purpose<p>
+                                                                <p>Responsibility<p>
+                                                                <p>Document Details<p>
+                                                                <p>Flowchart(If applicable)<p>
+                                                                <p>Link other document or record<p>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div id="explorer">
+                                                    <div id="elfinder"></div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

@@ -88,7 +88,7 @@
                 dataType: "html",
                 //contentType: "application/json; charset=utf-8",
                 data: {
-                    "id": $("#QuestionId").val(),
+                    "id": 0,
                     "ChecklistSubClauseId": $(this)[0].id, //== 0 ? $("#typeId").val() : auditTypeId
                     
                 },
