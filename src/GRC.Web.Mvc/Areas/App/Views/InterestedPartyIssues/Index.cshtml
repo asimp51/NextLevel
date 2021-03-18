@@ -1,107 +1,187 @@
-﻿@using GRC.Authorization
+﻿
+@using System.Globalization
+@using GRC.Authorization
 @using GRC.Web.Areas.App.Models.InterestedPartyIssues
 @using GRC.Web.Areas.App.Startup
-@model InterestedPartyIssuesViewModel
+@model CreateOrEditInterestedPartyIssueViewModel
+
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.InterestedPartyIssues;
 }
 @section Scripts
 {
-    <script abp-src="/view-resources/Areas/App/Views/InterestedPartyIssues/Index.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/InterestedPartyIssues/CreateOrEdit.js" asp-append-version="true"></script>
 }
 <div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 
-                <div class="kt-subheader kt-grid__item">
-                  <div class="@(await GetContainerClass())">
-                    <div class="kt-subheader__main">
-                        <h3 class="kt-subheader__title">
-                            <span>@L("InterestedPartyIssues")</span>
-                        </h3>
-                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                        <span class="kt-subheader__desc">
-                            @L("InterestedPartyIssuesHeaderInfo")
-                        </span>
-                    </div>
-                    <div class="kt-subheader__toolbar">
-                        <div class="kt-subheader__wrapper">
-                            <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
-            @if (IsGranted(AppPermissions.Pages_InterestedPartyIssues_Create))
-                            {
-                                <a href="\App\InterestedPartyIssues\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewInterestedPartyIssue")</a>                
-                            }
-                        </div>
-                    </div>
-                  </div>
+    <div class="kt-subheader kt-grid__item">
+        <div class="@(await GetContainerClass())">
+            <div class="kt-subheader__main">
+                <h3 class="kt-subheader__title">
+                    <span>@(Model.InterestedPartyIssue.Count >0 ? (L("EditInterestedPartyIssue")) : L("CreateNewInterestedPartyIssue"))</span>
+                </h3>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <div class="kt-subheader__breadcrumbs">
+                    <a href="/App/InterestedPartyIssues" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("InterestedPartyIssues")</a>
+                    <span class="kt-subheader__breadcrumbs-separator"></span>
+                    <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                        @(Model.InterestedPartyIssue.Count > 0 ? (L("Edit")) : L("Create"))
+                    </a>
                 </div>
-            
-<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
-    <div class="kt-portlet kt-portlet--mobile">
-        <div class="kt-portlet__body">
-            <div class="kt-form">
-                <div class="row align-items-center mb-4">
-                    <div class="col-xl-12">
-                        <div class="form-group align-items-center">
-                            <div class="input-group">
-                                <input type="text" id="InterestedPartyIssuesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
-                                <span class="input-group-btn">
-                                    <button id="GetInterestedPartyIssuesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-			</div>
-                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
-                    <div class="col-md-12">
-						<div class="kt-separator kt-separator--border-dashed"></div>
-					</div>
-
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="NeedsFilterId">@L("Needs")</label>
-									<input type="text" class="form-control" name="needsFilter" id="NeedsFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="RiskFilterId">@L("Risk")</label>
-									<input type="text" class="form-control" name="riskFilter" id="RiskFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="OpportunityFilterId">@L("Opportunity")</label>
-									<input type="text" class="form-control" name="opportunityFilter" id="OpportunityFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="InterestedPartyInterestedPartyNameFilterId">(@L("InterestedParty")) @L("InterestedPartyName")</label>
-									<input type="text" class="form-control" name="interestedPartyInterestedPartyNameFilter" id="InterestedPartyInterestedPartyNameFilterId">
-								</div>
-                            </div>
-                </div>
-                <div class="row mb-4">
-                    <div class="col-xl-12">
-                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
-                    </div>
-                </div>
-            <div class="row align-items-center">
-                <table id="InterestedPartyIssuesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
-                    <thead>
-                        <tr>
-                            <th>@L("Actions")</th>
-								<th>@L("Needs")</th>
-								<th>@L("Risk")</th>
-								<th>@L("Opportunity")</th>
-								<th>@L("InterestedPartyInterestedPartyName")</th>
-                        </tr>
-                    </thead>
-                </table>
             </div>
         </div>
     </div>
-  </div>
+
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <div class="kt-portlet kt-portlet--mobile">
+            <form name="InterestedPartyIssueInformationsForm" role="form" novalidate class="form-validation">
+                <div class="kt-portlet__body">
+                    <div class="kt-form">
+                        <div id="InterestedPartyIssueInformationsTab">
+                            @*@if (Model.IsEditMode)
+                                {
+                                    <input type="hidden" name="id" value="@Model.InterestedPartyIssue.Id" />
+                                }*@
+                            <div id="kt_repeater_1" class="repeater">
+                                <div data-repeater-list="Repeated">
+
+                                    @if (Model.InterestedPartyIssue.Count > 0)
+                                    {
+                                        @for (int j = 0; j < Model.InterestedPartyIssue.Count; j++)
+                                        {
+                                            <div id="outer" data-repeater-item>
+                                                <div class="form-group row">
+                                                    <div class="col-lg-5">
+                                                        <label for="interestedPartyId">@L("InterestedParty")</label>
+                                                        <select class="form-control selectpicker" name="interestedPartyId" id="InterestedPartyId" data-live-search="true">
+                                                            @foreach (var flag in Model.InterestedPartyIssueInterestedPartyList)
+                                                            {
+
+                                                                if (Model.InterestedPartyIssue[j].InterestedPartyId == flag.Id)
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.DisplayName</option>
+
+                                                                }
+
+                                                            }
+                                                        </select>
+
+                                                    </div>
+
+                                                    <div class="col-lg-5">
+                                                        <label for="InterestedPartyIssue_Needs">@L("Needs")</label>
+                                                        <textarea class="form-control" id="InterestedPartyIssue_Needs" value="@Model.InterestedPartyIssue[j].Needs" type="text" name="needs" required>@Model.InterestedPartyIssue[j].Needs</textarea>
+
+                                                    </div>
+                                                    <div class="col-lg-2" style="padding-top:30px">
+                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                                            <i class="la la-trash-o"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row">
+                                                    <div class="col-lg-5">
+                                                        <label for="InterestedPartyIssue_Risk">@L("Risk")</label>
+                                                        <textarea class="form-control" id="InterestedPartyIssue_Risk" value="@Model.InterestedPartyIssue[j].Risk" type="text" name="risk">@Model.InterestedPartyIssue[j].Risk</textarea>
+
+                                                    </div>
+
+                                                    <div class="col-lg-5">
+                                                        <label for="InterestedPartyIssue_Opportunity">@L("Opportunity")</label>
+                                                        <textarea class="form-control" id="InterestedPartyIssue_Opportunity" value="@Model.InterestedPartyIssue[j].Opportunity" type="text" name="opportunity">@Model.InterestedPartyIssue[j].Opportunity</textarea>
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+
+                                        }
+                                    }
+
+                                    else
+                                    {
+                                        <div id="outer" data-repeater-item>
+                                            <div class="form-group row">
+                                                <div class="col-lg-5">
+                                                    <label for="interestedPartyId">@L("InterestedParty")</label>
+                                                    <select class="form-control selectpicker" name="interestedPartyId" id="InterestedPartyId" data-live-search="true">
+                                                        @foreach (var flag in Model.InterestedPartyIssueInterestedPartyList)
+                                                        {
+
+                                                            <option value="@flag.Id">@flag.DisplayName</option>
+
+                                                        }
+                                                    </select>
+
+                                                </div>
+
+                                                <div class="col-lg-5">
+                                                    <label for="InterestedPartyIssue_Needs">@L("Needs")</label>
+                                                    <textarea class="form-control" id="InterestedPartyIssue_Needs" type="text" name="needs" required></textarea>
+
+                                                </div>
+                                                <div class="col-lg-2" style="padding-top:30px">
+                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                                        <i class="la la-trash-o"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <div class="col-lg-5">
+                                                    <label for="InterestedPartyIssue_Risk">@L("Risk")</label>
+                                                    <textarea class="form-control" id="InterestedPartyIssue_Risk" type="text" name="risk"></textarea>
+
+                                                </div>
+
+                                                <div class="col-lg-5">
+                                                    <label for="InterestedPartyIssue_Opportunity">@L("Opportunity")</label>
+                                                    <textarea class="form-control" id="InterestedPartyIssue_Opportunity" type="text" name="opportunity"></textarea>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+
+
+
+                                    }
+                                </div>
+
+                                <div class="form-group row">
+                                    <div class="col-lg-4">
+                                        <a href="javascript:;" data-repeater-create="" class="btn btn-bold btn-sm btn-label-brand">
+                                            <i class="la la-plus"></i>Add
+                                        </a>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="kt-portlet__foot">
+                    <div class="row align-items-center">
+                        <div class="col-lg-12">
+                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                            @*@if (!Model.IsEditMode)
+                                {
+                                    <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                                }*@
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+
 </div>

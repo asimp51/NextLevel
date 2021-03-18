@@ -1,6 +1,7 @@
 ﻿(function () {
     $(function () {
         var _managementReviewsService = abp.services.app.managementReviews;
+        var _managementReviewAgendasService = abp.services.app.managementReviewAgendas;
 
         var _$managementReviewInformationForm = $('form[name=ManagementReviewInformationsForm]');
         _$managementReviewInformationForm.validate();
@@ -26,9 +27,26 @@
             },
 
             hide: function (deleteElement) {
-                if (confirm('Are you sure you want to delete this element?')) {
-                    $(this).slideUp(deleteElement);
-                }
+                debugger;
+                var params = [this];
+                var id = $(this).find("a")[1].id;
+
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            debugger
+                            _managementReviewAgendasService.delete({
+                                id: id
+                            }).done(function () {
+                                $(this).slideUp(deleteElement);
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            });
+                        }
+                    }
+                );
+
             }
         });
 
@@ -152,7 +170,7 @@
                 Agenda = [];
             for (i in managementReview.Repeated) {
                 var json = {};
-
+                json["Id"] = managementReview.Repeated[i].AgendaId || '';
                 json["Agenda"] = managementReview.Repeated[i].MeetingAgenda || '';
                 Agenda.push(json);
             }

@@ -7,7 +7,7 @@ namespace GRC.Web.Areas.App.Models.InterestedPartyIssues
 {
     public class CreateOrEditInterestedPartyIssueViewModel
     {
-       public CreateOrEditInterestedPartyIssueDto InterestedPartyIssue { get; set; }
+       public List<CreateOrEditInterestedPartyIssueDto> InterestedPartyIssue { get; set; }
 
 	   		public string InterestedPartyInterestedPartyName { get; set;}
 
@@ -15,6 +15,6 @@ namespace GRC.Web.Areas.App.Models.InterestedPartyIssues
        public List<InterestedPartyIssueInterestedPartyLookupTableDto> InterestedPartyIssueInterestedPartyList { get; set;}
 
 
-	   public bool IsEditMode => InterestedPartyIssue.Id.HasValue;
+	   //public bool IsEditMode => InterestedPartyIssue.Id.HasValue;
     }
 }

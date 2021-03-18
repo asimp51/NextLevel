@@ -52,103 +52,103 @@
                             <div class="card-body">
                                 <div class="kt-form">
                                     <div id="ContextIssueInformationsTab">
-                                        @if (Model.IsEditMode)
-                                        {
-                                            <input type="hidden" name="id" value="@Model.ContextIssue.Id" />
-                                        }
+                                       
                                     <div id="kt_repeater_1" class="repeater">
                                         <div data-repeater-list="Repeated">
 
                                             @if (Model.IsEditMode)
                                             {
 
-                                                <div id="outer" data-repeater-item>
-                                                    <div class="form-group row">
-                                                        <div class="col-lg-5">
-                                                            <label for="issueTypeId">@L("IssueType")</label>
-                                                            <select class="form-control selectpicker" name="issueTypeId" id="issueTypeId" data-live-search="true">
-                                                                @if (Model.ContextIssue.IssueTypeId == 1)
+                                            <div id="outer" data-repeater-item>
+                                                <input type="hidden" name="id" value="@Model.ContextIssue.Id" />
+
+                                                <div class="form-group row">
+                                                    <div class="col-lg-5">
+                                                        <label for="issueTypeId">@L("IssueType")</label>
+                                                        <select class="form-control selectpicker" name="issueTypeId" id="issueTypeId" data-live-search="true">
+                                                            @if (Model.ContextIssue.IssueTypeId == 1)
+                                                            {
+                                                                <option value="1" selected="selected">Internal</option>
+                                                                <option value="2">External</option>
+                                                            }
+
+                                                            else
+                                                            {
+                                                                <option value="1">Internal</option>
+                                                                <option value="2">External </option>
+                                                            }
+
+                                                            }
+                                                        </select>
+
+                                                    </div>
+
+                                                    <div class="col-lg-5">
+                                                        <label for="issueCategoryId">@L("IssueCategory")</label>
+                                                        <select class="form-control selectpicker" name="issueCategoryId" id="issueCategoryId" data-live-search="true">
+                                                            @foreach (var flag in Model.ContextIssueIssueCategoryList)
+                                                            {
+
+                                                                if (Model.IsEditMode && Model.ContextIssue.IssueCategoryId == flag.Id)
                                                                 {
-                                                                    <option value="1" selected="selected">Internal</option>
-                                                                    <option value="2">External</option>
+                                                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
                                                                 }
-                                                             
-                                                        else
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.DisplayName</option>
+
+                                                                }
+
+                                                            }
+                                                        </select>
+
+                                                    </div>
+                                                    <div class="col-lg-2" style="padding-top:30px">
+                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                                            <i class="la la-trash-o"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+
+                                                <div class="inner-repeater">
+
+                                                    <div id="inner" data-repeater-list="Repeated0">
+                                                        @for (int j = 0; j < Model.ContextImpactList.Count; j++)
                                                         {
-                                                            <option value="1">Internal</option>
-                                                            <option value="2">External </option>
+                                                            <div data-repeater-item>
+                                                                <input type="hidden" name="impactid" value="@Model.ContextImpactList[j].Id" />
+
+                                                                <div class="form-group row">
+                                                                    <div class="col-lg-5">
+                                                                        <label for="ContextImpact_PositiveImapct">@L("PositiveImapct")</label>
+                                                                        <textarea class="form-control" id="ContextImpact_PositiveImapct" value="" type="text" name="positiveImapct">@Model.ContextImpactList[j].PositiveImapct</textarea>
+
+
+                                                                    </div>
+                                                                    <div class="col-lg-5">
+                                                                        <label for="ContextImpact_NegativeImpact">@L("NegativeImpact")</label>
+                                                                        <textarea class="form-control" id="ContextImpact_NegativeImpact" value="" type="text" name="negativeImpact">@Model.ContextImpactList[j].PositiveImapct</textarea>
+                                                                    </div>
+                                                                    <div class="col-lg-2" style="padding-top:30px">
+                                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                                                            <i class="la la-trash-o"></i>
+                                                                        </a>
+                                                                    </div>
+                                                                </div>
+
+
+                                                            </div>
                                                         }
-
-                                                                }
-                                                            </select>
-
-                                                        </div>
-
-                                                        <div class="col-lg-5">
-                                                            <label for="issueCategoryId">@L("IssueCategory")</label>
-                                                            <select class="form-control selectpicker" name="issueCategoryId" id="issueCategoryId" data-live-search="true">
-                                                                @foreach (var flag in Model.ContextIssueIssueCategoryList)
-                                                                {
-
-                                                                    if (Model.IsEditMode && Model.ContextIssue.IssueCategoryId == flag.Id)
-                                                                    {
-                                                                        <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <option value="@flag.Id">@flag.DisplayName</option>
-
-                                                                    }
-
-                                                                }
-                                                            </select>
-
-                                                        </div>
-                                                        <div class="col-lg-2" style="padding-top:30px">
-                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                                                                <i class="la la-trash-o"></i>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <div class="col-lg-4">
+                                                            <a href="javascript:;" data-repeater-create="" class="btn btn-bold btn-sm btn-label-brand">
+                                                                <i class="la la-plus"></i>Add Impact
                                                             </a>
                                                         </div>
                                                     </div>
-
-                                                    <div class="inner-repeater">
-
-                                                        <div id="inner" data-repeater-list="Repeated0">
-                                                            @for (int j = 0; j < Model.ContextImpactList.Count; j++)
-                                                            {
-                                                                <div data-repeater-item">
-
-                                                                    <div class="form-group row">
-                                                                        <div class="col-lg-5">
-                                                                            <label for="ContextImpact_PositiveImapct">@L("PositiveImapct")</label>
-                                                                            <textarea class="form-control" id="ContextImpact_PositiveImapct" value="" type="text" name="positiveImapct">@Model.ContextImpactList[j].PositiveImapct</textarea>
-
-
-                                                                        </div>
-                                                                        <div class="col-lg-5">
-                                                                            <label for="ContextImpact_NegativeImpact">@L("NegativeImpact")</label>
-                                                                            <textarea class="form-control" id="ContextImpact_NegativeImpact" value="" type="text" name="negativeImpact">@Model.ContextImpactList[j].PositiveImapct</textarea>
-                                                                        </div>
-                                                                        <div class="col-lg-2" style="padding-top:30px">
-                                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                                                                                <i class="la la-trash-o"></i>
-                                                                            </a>
-                                                                        </div>
-                                                                    </div>
-
-
-                                                                </div>
-                                                            }
-                                                        </div>
-                                                        <div class="form-group row">
-                                                            <div class="col-lg-4">
-                                                                <a href="javascript:;" data-repeater-create="" class="btn btn-bold btn-sm btn-label-brand">
-                                                                    <i class="la la-plus"></i>Add Impact
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    </div>
                                                 </div>
+                                            </div>
 
 
                                             }

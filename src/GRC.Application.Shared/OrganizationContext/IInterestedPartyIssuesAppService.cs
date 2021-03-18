@@ -15,9 +15,9 @@ namespace GRC.OrganizationContext
 
         Task<GetInterestedPartyIssueForViewDto> GetInterestedPartyIssueForView(int id);
 
-		Task<GetInterestedPartyIssueForEditOutput> GetInterestedPartyIssueForEdit(EntityDto input);
+		//Task<GetInterestedPartyIssueForEditOutput> GetInterestedPartyIssueForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditInterestedPartyIssueDto input);
+		Task CreateOrEdit(List<CreateOrEditInterestedPartyIssueDto> input);
 
 		Task Delete(EntityDto input);
 

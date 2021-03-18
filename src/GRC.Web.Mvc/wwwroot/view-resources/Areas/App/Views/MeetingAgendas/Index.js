@@ -50,7 +50,7 @@
             },
             responsive: true,
             pageLength: 25,
-            order: [[0, 'asc']],
+            order: [[1, 'asc']],
             drawCallback: function (settings) {
                 var api = this.api();
                 var rows = api.rows({ page: 'current' }).nodes();
@@ -90,7 +90,7 @@
 							<div class="dropdown action-button">\
                                  <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
                              <li display="'+ _permissions.edit + '"><a href="/App/MeetingAgendas/CreateOrEdit/' + full.meetingAgenda.id + '">' + app.localize('Edit') + '</a></li>\
-                               <li display="'+ _permissions.delete + '"><a onclick="deleteMeetingAgenda(' + full.meetingAgenda + ')">' + app.localize('Delete') + '</a></li>\
+                               <li display="'+ _permissions.delete + '"><a class="delAgenda" href="#" id=' + full.meetingAgenda.id + '>' + app.localize('Delete') + '</a></li>\
                               </ul >\
                           <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
                           <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
@@ -146,14 +146,17 @@
             dataTable.ajax.reload();
         }
 
-        function deleteMeetingAgenda(meetingAgenda) {
+        $(document).on("click", ".delAgenda", function () {
+            debugger;
+            var id = $(this)[0].id;
             abp.message.confirm(
                 '',
                 app.localize('AreYouSure'),
                 function (isConfirmed) {
                     if (isConfirmed) {
+                        debugger
                         _meetingAgendasService.delete({
-                            id: meetingAgenda.id
+                            id: id
                         }).done(function () {
                             getMeetingAgendas(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
@@ -161,7 +164,7 @@
                     }
                 }
             );
-        }
+        });
 
         $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();

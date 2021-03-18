@@ -356,21 +356,294 @@
                         </div>
                     </div>
                 </div>
-                <div id="ReviewProcess" class="card" @(Model.DocumentManagement.Id == null ? ("style=display:none") : ("style=display:block"))>
+                <div id="ReviewProcess" class="card">
+                    @*@(Model.DocumentManagement.Id == null ? ("style=display:none") : ("style=display:block"))*@
                     <div class="card-header" id="headingThree6">
                         <div class="card-title" data-toggle="collapse" data-target="#collapseThree6" aria-expanded="true">
-                            <i class="flaticon2-chart"></i>Review
+                            <i class="flaticon2-chart"></i>Document Review &Aacute; Approval Flow
                         </div>
                     </div>
                     <div id="collapseThree6" class="collapse show" data-parent="#accordionExample6">
                         <div class="card-body">
+                            <div class="form-group row">
+                                <div class="col-md-6">
+                                    <div class="kt-todo__foot">
+                                        <div class="kt-todo__form" id="kt_todo_post_form">
+                                            <div class="kt-todo__body">
+                                                <div class="ql-toolbar ql-snow"><span class="ql-formats"><span class="ql-header ql-picker"><span class="ql-picker-label" tabindex="0" role="button" aria-expanded="false" aria-controls="ql-picker-options-0"><svg viewBox="0 0 18 18"> <polygon class="ql-stroke" points="7 11 9 13 11 11 7 11"></polygon> <polygon class="ql-stroke" points="7 7 9 5 11 7 7 7"></polygon> </svg></span><span class="ql-picker-options" aria-hidden="true" tabindex="-1" id="ql-picker-options-0"><span tabindex="0" role="button" class="ql-picker-item" data-value="1"></span><span tabindex="0" role="button" class="ql-picker-item" data-value="2"></span><span tabindex="0" role="button" class="ql-picker-item" data-value="3"></span><span tabindex="0" role="button" class="ql-picker-item"></span></span></span><select class="ql-header" style="display: none;"><option value="1"></option><option value="2"></option><option value="3"></option><option selected="selected"></option></select></span><span class="ql-formats"><button type="button" class="ql-bold"><svg viewBox="0 0 18 18"> <path class="ql-stroke" d="M5,4H9.5A2.5,2.5,0,0,1,12,6.5v0A2.5,2.5,0,0,1,9.5,9H5A0,0,0,0,1,5,9V4A0,0,0,0,1,5,4Z"></path> <path class="ql-stroke" d="M5,9h5.5A2.5,2.5,0,0,1,13,11.5v0A2.5,2.5,0,0,1,10.5,14H5a0,0,0,0,1,0,0V9A0,0,0,0,1,5,9Z"></path> </svg></button><button type="button" class="ql-italic"><svg viewBox="0 0 18 18"> <line class="ql-stroke" x1="7" x2="13" y1="4" y2="4"></line> <line class="ql-stroke" x1="5" x2="11" y1="14" y2="14"></line> <line class="ql-stroke" x1="8" x2="10" y1="14" y2="4"></line> </svg></button><button type="button" class="ql-underline"><svg viewBox="0 0 18 18"> <path class="ql-stroke" d="M5,3V9a4.012,4.012,0,0,0,4,4H9a4.012,4.012,0,0,0,4-4V3"></path> <rect class="ql-fill" height="1" rx="0.5" ry="0.5" width="12" x="3" y="15"></rect> </svg></button><button type="button" class="ql-link"><svg viewBox="0 0 18 18"> <line class="ql-stroke" x1="7" x2="11" y1="7" y2="11"></line> <path class="ql-even ql-stroke" d="M8.9,4.577a3.476,3.476,0,0,1,.36,4.679A3.476,3.476,0,0,1,4.577,8.9C3.185,7.5,2.035,6.4,4.217,4.217S7.5,3.185,8.9,4.577Z"></path> <path class="ql-even ql-stroke" d="M13.423,9.1a3.476,3.476,0,0,0-4.679-.36,3.476,3.476,0,0,0,.36,4.679c1.392,1.392,2.5,2.542,4.679.36S14.815,10.5,13.423,9.1Z"></path> </svg></button></span><span class="ql-formats"><button type="button" class="ql-list" value="ordered"><svg viewBox="0 0 18 18"> <line class="ql-stroke" x1="7" x2="15" y1="4" y2="4"></line> <line class="ql-stroke" x1="7" x2="15" y1="9" y2="9"></line> <line class="ql-stroke" x1="7" x2="15" y1="14" y2="14"></line> <line class="ql-stroke ql-thin" x1="2.5" x2="4.5" y1="5.5" y2="5.5"></line> <path class="ql-fill" d="M3.5,6A0.5,0.5,0,0,1,3,5.5V3.085l-0.276.138A0.5,0.5,0,0,1,2.053,3c-0.124-.247-0.023-0.324.224-0.447l1-.5A0.5,0.5,0,0,1,4,2.5v3A0.5,0.5,0,0,1,3.5,6Z"></path> <path class="ql-stroke ql-thin" d="M4.5,10.5h-2c0-.234,1.85-1.076,1.85-2.234A0.959,0.959,0,0,0,2.5,8.156"></path> <path class="ql-stroke ql-thin" d="M2.5,14.846a0.959,0.959,0,0,0,1.85-.109A0.7,0.7,0,0,0,3.75,14a0.688,0.688,0,0,0,.6-0.736,0.959,0.959,0,0,0-1.85-.109"></path> </svg></button><button type="button" class="ql-list" value="bullet"><svg viewBox="0 0 18 18"> <line class="ql-stroke" x1="6" x2="15" y1="4" y2="4"></line> <line class="ql-stroke" x1="6" x2="15" y1="9" y2="9"></line> <line class="ql-stroke" x1="6" x2="15" y1="14" y2="14"></line> <line class="ql-stroke" x1="3" x2="3" y1="4" y2="4"></line> <line class="ql-stroke" x1="3" x2="3" y1="9" y2="9"></line> <line class="ql-stroke" x1="3" x2="3" y1="14" y2="14"></line> </svg></button></span><span class="ql-formats"><button type="button" class="ql-clean"><svg class="" viewBox="0 0 18 18"> <line class="ql-stroke" x1="5" x2="13" y1="3" y2="3"></line> <line class="ql-stroke" x1="6" x2="9.35" y1="12" y2="3"></line> <line class="ql-stroke" x1="11" x2="15" y1="11" y2="15"></line> <line class="ql-stroke" x1="15" x2="11" y1="11" y2="15"></line> <rect class="ql-fill" height="1" rx="0.5" ry="0.5" width="7" x="2" y="14"></rect> </svg></button></span></div><div class="kt-todo__editor ql-container ql-snow" id="kt_todo_post_editor" style="height: 175px;"><div class="ql-editor" data-gramm="false" contenteditable="true" data-placeholder="Type message..."><ol><li>ZVCZXCZXC<strong>ASDASDAS</strong></li></ol></div><div class="ql-clipboard" contenteditable="true" tabindex="-1"></div><div class="ql-tooltip ql-hidden"><a class="ql-preview" rel="noopener noreferrer" target="_blank" href="about:blank"></a><input type="text" data-formula="e=mc^2" data-link="https://quilljs.com" data-video="Embed URL"><a class="ql-action"></a><a class="ql-remove"></a></div></div>
+                                                <div class="kt-todo__attachments">
+                                                    <div class="dropzone dropzone-multi" id="kt_todo_post_attachments">
+                                                        <div class="dropzone-items">
 
+                                                        </div>
+                                                        <div class="dz-default dz-message"><button class="dz-button" type="button">Drop files here to upload</button></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="kt-todo__foot">
+                                                <div class="kt-todo__primary">
+                                                    <div class="btn-group">
+                                                        <button type="button" class="btn btn-brand btn-bold">
+                                                            Commment
+                                                        </button>
+                                                        <button type="button" class="btn btn-brand btn-bold dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        </button>
+
+                                                        <div class="dropdown-menu dropup dropdown-menu-fit dropdown-menu-right" style="">
+                                                            <ul class="kt-nav">
+                                                                <li class="kt-nav__item">
+                                                                    <a href="#" class="kt-nav__link">
+                                                                        <i class="kt-nav__link-icon flaticon2-writing"></i>
+                                                                        <span class="kt-nav__link-text">Schedule Send</span>
+                                                                    </a>
+                                                                </li>
+                                                                <li class="kt-nav__item">
+                                                                    <a href="#" class="kt-nav__link">
+                                                                        <i class="kt-nav__link-icon flaticon2-medical-records"></i>
+                                                                        <span class="kt-nav__link-text">Save &amp; archive</span>
+                                                                    </a>
+                                                                </li>
+                                                                <li class="kt-nav__item">
+                                                                    <a href="#" class="kt-nav__link">
+                                                                        <i class="kt-nav__link-icon flaticon2-hourglass-1"></i>
+                                                                        <span class="kt-nav__link-text">Cancel</span>
+                                                                    </a>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                    <div class="kt-todo__panel">
+                                                        <button class="kt-todo__icon kt-todo__icon--light dz-clickable" id="kt_todo_post_attachments_select">
+                                                            <i class="flaticon2-clip-symbol"></i>
+                                                        </button>
+                                                        <button class="kt-todo__icon kt-todo__icon--light">
+                                                            <i class="flaticon2-pin"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="kt-todo__secondary">
+                                                    <button class="kt-todo__icon kt-todo__icon--light" data-toggle="kt-tooltip" title="" data-original-title="More actions">
+                                                        <i class="flaticon2-settings"></i>
+                                                    </button>
+                                                    <button class="kt-todo__icon kt-todo__icon--remove kt-todo__icon--light" data-toggle="kt-tooltip" title="" data-original-title="Dismiss reply">
+                                                        <i class="flaticon2-rubbish-bin-delete-button"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>                                </div>
+                                <div class="col-md-6">
+                                    <div class="kt-portlet__body">
+                                        <div class="tab-content">
+                                            <div class="tab-pane" id="kt_widget2_tab1_content">
+                                                <!--Begin::Timeline 4 -->
+                                                <div class="kt-timeline-v3">
+                                                    <div class="kt-timeline-v3__items">
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--info">
+                                                            <span class="kt-timeline-v3__item-time">09:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    Lorem ipsum dolor sit amit,consectetur eiusmdd tempor
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By Bob
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--warning">
+                                                            <span class="kt-timeline-v3__item-time">10:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    Lorem ipsum dolor sit amit
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By Sean
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--brand">
+                                                            <span class="kt-timeline-v3__item-time">11:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    Lorem ipsum dolor sit amit eiusmdd tempor
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By James
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--success">
+                                                            <span class="kt-timeline-v3__item-time">12:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    Lorem ipsum dolor
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By James
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--danger">
+                                                            <span class="kt-timeline-v3__item-time">14:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    Lorem ipsum dolor sit amit,consectetur eiusmdd
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By Derrick
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--info">
+                                                            <span class="kt-timeline-v3__item-time">15:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    Lorem ipsum dolor sit amit,consectetur
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By Iman
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--brand">
+                                                            <span class="kt-timeline-v3__item-time">17:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    Lorem ipsum dolor sit consectetur eiusmdd tempor
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By Aziko
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!--End::Timeline 3 -->
+                                            </div>
+                                            <div class="tab-pane active" id="kt_widget2_tab2_content">
+                                                <!--Begin::Timeline 3 -->
+                                                <div class="kt-timeline-v3">
+                                                    <div class="kt-timeline-v3__items">
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--info">
+                                                            <span class="kt-timeline-v3__item-time kt-font-info">09:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    Contrary to popular belief, Lorem Ipsum is not simply random text.
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By Bob
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--warning">
+                                                            <span class="kt-timeline-v3__item-time kt-font-warning">10:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    There are many variations of passages of Lorem Ipsum available.
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By Sean
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--brand">
+                                                            <span class="kt-timeline-v3__item-time kt-font-primary">11:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    Contrary to popular belief, Lorem Ipsum is not simply random text.
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By James
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--success">
+                                                            <span class="kt-timeline-v3__item-time kt-font-success">12:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    The standard chunk of Lorem Ipsum used since the 1500s is reproduced.
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By James
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--danger">
+                                                            <span class="kt-timeline-v3__item-time kt-font-warning">14:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    Latin words, combined with a handful of model sentence structures.
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By Derrick
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--info">
+                                                            <span class="kt-timeline-v3__item-time kt-font-info">15:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    Contrary to popular belief, Lorem Ipsum is not simply random text.
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By Iman
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--brand">
+                                                            <span class="kt-timeline-v3__item-time kt-font-danger">17:00</span>
+                                                            <div class="kt-timeline-v3__item-desc">
+                                                                <span class="kt-timeline-v3__item-text">
+                                                                    Lorem Ipsum is therefore always free from repetition, injected humour.
+                                                                </span><br>
+                                                                <span class="kt-timeline-v3__item-user-name">
+                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
+                                                                        By Aziko
+                                                                    </a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!--End::Timeline 3 -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="card card-custom gutter-b example example-compact">
+            @*<div class="card card-custom gutter-b example example-compact">
 
                 <div class="card-body">
                     <div class="example-preview">
@@ -645,7 +918,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div>*@
         </div>
         <div class="col-lg-1 col-xl-1">
 

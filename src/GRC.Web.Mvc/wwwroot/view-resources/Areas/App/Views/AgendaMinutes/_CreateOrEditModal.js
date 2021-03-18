@@ -19,6 +19,8 @@
             //        $("#kt_repeater_2").hide();
             //    }
             //})
+            $(".selectpicker").selectpicker();
+
             $("input[name='assignTask']").on('change', function (event, state) {
                 if (event.target.checked) {
                     $("#agendatask").show();
@@ -75,6 +77,8 @@
                         locale: abp.localization.currentLanguage.name,
                         format: 'L'
                     });
+                    $(".selectpicker").selectpicker();
+
                     //  $(this).find(".selectpicker").selectpicker('destroy');
                   //  $('.selectpicker').selectpicker('refresh');
                     $(this).slideDown();

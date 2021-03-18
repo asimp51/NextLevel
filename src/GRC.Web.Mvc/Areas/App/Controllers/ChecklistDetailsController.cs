@@ -23,6 +23,8 @@ using Abp.Web.Models;
 using GRC.QMS.App.InternalAudit;
 using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.Web.Areas.App.Models.ChecklistDetails;
+using Microsoft.Office.Interop.Excel;
+using System.Data.OleDb;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -268,7 +270,26 @@ namespace GRC.Web.Areas.App.Controllers
             IFormFile file = Request.Form.Files[0];
             ChecklistDetailDto checkListDetail = new ChecklistDetailDto();
             checkListDetail.ChecklistMasterList = new List<ChecklistMasterDto>();
+            ////using (OLEDBConnection connection = new OleDbConnection(OledbConnectionString))
+            ////{
+            //    OleDbCommand command = new OleDbCommand("SELECT * FROM[Sheet1$]", connection);
+            //    OleDbDataAdapter dataAdapter = new OleDbDataAdapter();
+            //    dataAdapter.SelectCommand = command;
+            //    DataSet dataSet = new DataSet();
+            //    dataAdapter.Fill(dataSet);
 
+            //    DataTable dataTable = dataSet.Tables[0];
+            //    int cols = dataTable.Columns.Count;
+
+            //    foreach (DataRow row in dataTable.Rows)
+            //    {
+            //        for (int i = 0; i < cols; i)
+            //        {
+            //            object val = row[i];
+            //            // Do something usefull
+            //        }
+            //    }
+            //}
             if (file.Length > 0)
             {
                 //string sFileExtension = Path.GetExtension(file.FileName).ToLower();
@@ -281,6 +302,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     file.CopyTo(stream);
                     stream.Position = 0;
+
                     //if (sFileExtension == ".xls")
                     //{
                     //    HSSFWorkbook hssfwb = new HSSFWorkbook(stream); //This will read the Excel 97-2000 formats  

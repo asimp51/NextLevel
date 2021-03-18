@@ -89,31 +89,44 @@ namespace GRC.OrganizationContext
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_InterestedPartyIssues_Edit)]
-		 public async Task<GetInterestedPartyIssueForEditOutput> GetInterestedPartyIssueForEdit(EntityDto input)
-         {
-            var interestedPartyIssue = await _interestedPartyIssueRepository.FirstOrDefaultAsync(input.Id);
+		 //[AbpAuthorize(AppPermissions.Pages_InterestedPartyIssues_Edit)]
+		 //public async Task<GetInterestedPartyIssueForEditOutput> GetInterestedPartyIssueForEdit(EntityDto input)
+   //      {
+   //         var interestedPartyIssue = await _interestedPartyIssueRepository.FirstOrDefaultAsync(input.Id);
            
-		    var output = new GetInterestedPartyIssueForEditOutput {InterestedPartyIssue = ObjectMapper.Map<CreateOrEditInterestedPartyIssueDto>(interestedPartyIssue)};
+		 //   var output = new GetInterestedPartyIssueForEditOutput {InterestedPartyIssue = ObjectMapper.Map<CreateOrEditInterestedPartyIssueDto>(interestedPartyIssue)};
 
-		    if (output.InterestedPartyIssue.InterestedPartyId != null)
-            {
-                var _lookupInterestedParty = await _lookup_interestedPartyRepository.FirstOrDefaultAsync((int)output.InterestedPartyIssue.InterestedPartyId);
-                output.InterestedPartyInterestedPartyName = _lookupInterestedParty?.InterestedPartyName?.ToString();
-            }
+		 //   if (output.InterestedPartyIssue.InterestedPartyId != null)
+   //         {
+   //             var _lookupInterestedParty = await _lookup_interestedPartyRepository.FirstOrDefaultAsync((int)output.InterestedPartyIssue.InterestedPartyId);
+   //             output.InterestedPartyInterestedPartyName = _lookupInterestedParty?.InterestedPartyName?.ToString();
+   //         }
 			
-            return output;
-         }
+   //         return output;
+   //      }
 
-		 public async Task CreateOrEdit(CreateOrEditInterestedPartyIssueDto input)
+		 public async Task CreateOrEdit(List<CreateOrEditInterestedPartyIssueDto> input)
          {
-            if(input.Id == null){
-				await Create(input);
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+			foreach (var itm in input)
+			{
+				var interestedPartyIssue = ObjectMapper.Map<InterestedPartyIssue>(itm);
+
+
+				if (AbpSession.TenantId != null)
+				{
+					interestedPartyIssue.TenantId = (int?)AbpSession.TenantId;
+				}
+
+
+				await _interestedPartyIssueRepository.InsertOrUpdateAsync(interestedPartyIssue);
 			}
-			else{
-				await Update(input);
-			}
-         }
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_InterestedPartyIssues_Create)]
 		 protected virtual async Task Create(CreateOrEditInterestedPartyIssueDto input)

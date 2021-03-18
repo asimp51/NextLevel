@@ -2,6 +2,7 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace GRC.OrganizationContext.Dtos
 {
@@ -20,6 +21,7 @@ namespace GRC.OrganizationContext.Dtos
 		
 		 public int? InterestedPartyId { get; set; }
 		 
-		 
-    }
+		public List<CreateOrEditInterestedPartyIssueDto> Repeated { get; set; }
+
+	}
 }

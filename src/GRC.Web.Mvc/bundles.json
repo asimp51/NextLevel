@@ -97,6 +97,7 @@
         "node_modules/abp-web-resources/Abp/Framework/scripts/libs/abp.sweet-alert.js"
       ]
     },
+
     {
       "output": "view-resources/Areas/App/Views/_Bundles/app-layout-libs.min.js",
       "input": [
@@ -408,6 +409,21 @@
         "node_modules/gridstack/dist/gridstack.css"
       ]
     },
+    {
+      "output": "view-resources/Areas/App/Views/_Bundles/common-smart-styles.min.css",
+      "input": [
+        "wwwroot/SmartAdmin/css/bootstrap.min.css",
+        "wwwroot/SmartAdmin/css/font-awesome.min.css",
+        "wwwroot/SmartAdmin/css/smartadmin-production-plugins.min.css",
+        "wwwroot/SmartAdmin/css/smartadmin-production.min.css",
+        "!wwwroot/SmartAdmin/css/smartadmin-skins.min.css",
+        "wwwroot/Common/Styles/pwstrength-customize.less",
+        "wwwroot/SmartAdmin/css/invoice.min.css",
+        "!wwwroot/SmartAdmin/css/smartadmin-rtl.min.css"
+
+      ]
+    },
+
     {
       "output": "view-resources/Areas/App/Views/_Bundles/common-styles.min.css",
       "input": [

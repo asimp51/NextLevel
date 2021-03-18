@@ -130,12 +130,20 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<ActionResult> Policy()
         {
             int? tenantId=null;
+            TenantEditDto tenantEditDto = null;
             if (AbpSession.TenantId != null)
             {
                 tenantId = (int?)AbpSession.TenantId;
+                 tenantEditDto = ObjectMapper.Map<TenantEditDto>(await _tenantRepository.GetAsync(tenantId.Value));
+
             }
-            var tenantEditDto = ObjectMapper.Map<TenantEditDto>(await _tenantRepository.GetAsync(tenantId.Value));
-                                      
+            else
+            {
+                 tenantEditDto = ObjectMapper.Map<TenantEditDto>(from tp in _tenantRepository.GetAll()
+                                                                       where tp.Id==1
+                                                                       select tp);
+
+            }
 
             return View(tenantEditDto);
         }

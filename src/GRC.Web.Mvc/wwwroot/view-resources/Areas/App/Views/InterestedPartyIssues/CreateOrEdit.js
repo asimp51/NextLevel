@@ -17,39 +17,49 @@
         });
 
         var $repeater = $('.repeater').repeater({
-            repeaters: [{
-                selector: '.inner-repeater',
-                show: function () {
+            //repeaters: [{
+            //    selector: '.inner-repeater',
+            //    show: function () {
 
-                    $(this).slideDown();
-                },
+            //        $(this).slideDown();
+            //    },
 
-                hide: function (deleteElement) {
-                    abp.message.confirm(
-                        'Are you sure you want to delete this element?',
-                        function (isConfirmed) {
-                            if (isConfirmed) {
-                                $(this).slideUp(deleteElement);
-                            }
-                        }
-                    );
-                    //if (confirm('Are you sure you want to delete this element?')) {
-                    //    $(this).slideUp(deleteElement);
-                    //}
-                },
-            }],
+            //    hide: function (deleteElement) {
+            //        abp.message.confirm(
+            //            'Are you sure you want to delete this element?',
+            //            function (isConfirmed) {
+            //                if (isConfirmed) {
+            //                    $(this).slideUp(deleteElement);
+            //                }
+            //            }
+            //        );
+            //        //if (confirm('Are you sure you want to delete this element?')) {
+            //        //    $(this).slideUp(deleteElement);
+            //        //}
+            //    },
+            //}],
             show: function () {
-                $(".selectpicker").selectpicker()
 
                 $(this).slideDown();
             },
 
             hide: function (deleteElement) {
                 abp.message.confirm(
-                    'Are you sure you want to delete this element?',
+                    app.localize('Are you sure you want to delete this element?'),
+                    app.localize('AreYouSure'),
                     function (isConfirmed) {
                         if (isConfirmed) {
                             $(this).slideUp(deleteElement);
+
+                            //_organizationUnitService.deleteOrganizationUnit({
+                            //    id: node.id
+                            //}).done(function () {
+                            //    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            //    instance.delete_node(node);
+                            //    organizationTree.refreshUnitCount();
+                            //}).fail(function (err) {
+                            //    setTimeout(function () { abp.message.error(err.message); }, 500);
+                            //});
                         }
                     }
                 );
@@ -84,7 +94,7 @@
                 abp.message.error(app.localize('{0}IsRequired', app.localize('InterestedParty')));
                 return;
             }
-
+            debugger;
             var interestedPartyIssue = _$interestedPartyIssueInformationForm.serializeFormToObject();
 
             abp.ui.setBusy();

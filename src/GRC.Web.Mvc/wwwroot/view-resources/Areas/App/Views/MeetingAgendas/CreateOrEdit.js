@@ -62,6 +62,7 @@
             meetingAgenda.LTMeetingTypeId = $("#ltMeetingTypeId").val();
             for (i in meetingAgenda.Repeated0) {
                 var json = {};
+                json["Id"] = meetingAgenda.Repeated0[i].id == "" ? null : meetingAgenda.Repeated0[i].id || '';
                 json["MeetingAgenda"] = meetingAgenda.Repeated0[i].MeetingAgenda || '';
                 json["LTMeetingTypeId"] = meetingAgenda.LTMeetingTypeId || '';
                 Agenda.push(json);

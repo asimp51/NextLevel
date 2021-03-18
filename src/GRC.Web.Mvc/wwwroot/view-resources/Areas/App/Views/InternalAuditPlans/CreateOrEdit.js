@@ -21,14 +21,14 @@
                 return false;
             }
             else {
-                abp.ui.setBusy();
+                _modalManager.setBusy(true);
 
                 ($("div[name='" + id + "[invalid-feedback]']")).hide()
                 _createModal.open({ id: $("a[name='" + id + "[addplan]']").attr("data-id"), auditPlanid: $("#InternalAuditPlan_Id").val() });
                 $("#hfInternalAuditPlanActivity_DayDate").val("")
 
                 $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val())
-                abp.ui.clearBusy();
+                _modalManager.setBusy(false);
             }
 
         });
@@ -252,31 +252,7 @@
                 }
             });
         });
-        function GetQuestionPartial(Qid, auditCheckId) {
-            debugger;
-            abp.ui.setBusy();
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + "App/InternalAuditPlans/AddEditQuestion",
-                dataType: "html",
-                //contentType: "application/json; charset=utf-8",
-                data: {
-                    "id": Qid,//id == 0 ? $("#id").val() : id,
-                    "AuditcheckId": auditCheckId //== 0 ? $("#typeId").val() : auditTypeId
-                },
-                success: function (data) {
-                    abp.ui.clearBusy();
-                    $("#Qpartial").html("");
-                    $("#Qpartial").html(data);
 
-
-                }
-            });
-        }
-
-        $(document).ready(function (e) {
-            GetQuestionPartial($("#QuestionId").val(), $("#AuditcheckId").val())
-        });
 
     });
 })();
