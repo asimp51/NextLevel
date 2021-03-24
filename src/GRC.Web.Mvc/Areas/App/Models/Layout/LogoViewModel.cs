@@ -13,14 +13,16 @@ namespace GRC.Web.Areas.App.Models.Layout
 
         public string GetLogoUrl(string appPath, string logoSkin)
         {
-            if (!LogoSkinOverride.IsNullOrEmpty())
-            {
-                logoSkin = LogoSkinOverride;
-            }
+            //if (!LogoSkinOverride.IsNullOrEmpty())
+            //{
+            //    logoSkin = LogoSkinOverride;
+            //}
 
             if (LoginInformations?.Tenant?.LogoId == null)
             {
-                return appPath + $"Common/Images/app-logo-on-{logoSkin}.svg";
+                //  return appPath + $"Common/Images/app-logo-on-{logoSkin}.svg";
+                return appPath + $"SmartAdmin/img/logo.png";
+
             }
 
             //id parameter is used to prevent caching only.

@@ -36359,8 +36359,8 @@ time.icon {
   opacity: 1;
   visibility: visible;
 }
-Define your own CSS3 animations in the CSS.
-
+/*Define your own CSS3 animations in the CSS
+*/
 .multisteps-form__panel[data-animation="scaleIn"] {
   -webkit-transform: scale(0.9);
           transform: scale(0.9);

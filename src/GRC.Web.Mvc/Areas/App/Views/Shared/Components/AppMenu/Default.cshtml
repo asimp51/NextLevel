@@ -2,6 +2,7 @@
 @using GRC.Web.Areas.App.Models.Layout
 @using GRC.Web.Areas.App.Views.Shared.Components.AppMenu
 @using GRC.Web.Navigation
+@using Abp.Timing
 @using Abp.Configuration
 @using Abp.Extensions
 @model MenuViewModel
@@ -10,28 +11,30 @@
     var orderedMenuItems = Model.Menu.Items.OrderByCustom().ToList();
 }
 
+<!-- User info -->
+<div class="login-info">
+    <span>
+        <!-- User image size is adjusted inside CSS, it should stay as it -->
 
-<nav id="kt_aside_menu"
-     aria-label="@L("LeftMenu")"
-     class="kt-aside-menu @(theme.BaseSettings.Menu.SubmenuToggle == "false" ? "kt-scroll " : "") @(theme.BaseSettings.Menu.SubmenuToggle == "true" ? " kt-aside-menu--dropdown" : "")"
-     data-ktmenu-vertical="1"
-     @(theme.BaseSettings.Menu.SubmenuToggle == "false" ? "data-ktmenu-scroll=1" : "data-ktmenu-scroll=0")
-     @(theme.BaseSettings.Menu.SubmenuToggle == "true" ? "data-ktmenu-dropdown=1" : "data-ktmenu-dropdown=0")
-     data-ktmenu-dropdown-timeout="500"
-     data-ktmenu-dropdown="@(theme.BaseSettings.Menu.FixedAside && theme.BaseSettings.Menu.SubmenuToggle == "Dropdown" ? "1" : "0")">
+        <a href="javascript:void(0);" id="show-shortcut" data-action="toggleShortcut">
+            <img src="@Url.Action("GetProfilePicture", "Profile", new {area = string.Empty})?t=@Clock.Now.Ticks.ToString()" alt="me" class="online" />
+            <span>
+                @Model.LoginInformations.User.Name @Model.LoginInformations.User.Surname
+            </span>
+            <i class="fa fa-angle-down"></i>
+        </a>
 
-    <ul class="kt-menu__nav" aria-label="@L("LeftMenu")">
-        @if (theme.BaseSettings.Menu.SearchActive)
-        {
-            <li class="kt-menu__item kt-menu__item--submenu menuSearchItem" aria-haspopup="true"
-                data-ktmenu-submenu-toggle="hover">
-                <div class="form-group searchMenuContainerSelect2 kt-aside-menu-@Html.Raw(theme.BaseSettings.Menu.AsideSkin)">
-                    <select class="form-control searchMenuSelect2 " aria-describedby="basic-addon2">
-                        <option value="">@L("QuickNav")</option>
-                    </select>
-                </div>
-            </li>
-        }
+    </span>
+
+</div>
+<nav>
+    <!--
+    NOTE: Notice the gaps after each icon usage <i></i>..
+    Please note that these links work a bit different than
+    traditional href="" links. See documentation for details.
+    -->
+
+    <ul>
         @for (var i = 0; i < Model.Menu.Items.Count; i++)
         {
             var menuItem = orderedMenuItems[i];
@@ -48,4 +51,5 @@
             })
         }
     </ul>
+
 </nav>

@@ -1,8 +1,395 @@
-﻿@model GRC.Web.Areas.App.Models.Layout.LogoViewModel
+﻿@using Abp.Configuration
+@using Abp.MultiTenancy
+@using Abp.Timing
+@using GRC.Features
+@using GRC.Web.Areas.App.Models.Layout
+@using GRC.Authorization.Delegation
+@using GRC.Configuration
+@using GRC.UiCustomization.Dto
+@using GRC.Web.Areas.App.Views.Shared.Components.AppSubscriptionBar
+@using GRC.Web.Areas.App.Views.Shared.Components.AppActiveUserDelegationsCombobox
+@inject IUserDelegationConfiguration UserDelegationConfiguration
+@model HeaderViewModel
 @{
     Layout = null;
-    var theme = await GetTheme();
+    var isChatEnabled = (AbpSession.MultiTenancySide == MultiTenancySides.Host || IsFeatureEnabled(AppFeatures.ChatFeature));
+    UiCustomizationSettingsDto theme = await GetTheme();
 }
 
-<img alt="Logo" src="@Model.GetLogoUrl(ApplicationPath, theme.IsTopMenuUsed || theme.IsTabMenuUsed ? theme.BaseSettings.Header.HeaderSkin: theme.BaseSettings.Menu.AsideSkin)" height="38"
-     class="@(string.IsNullOrEmpty(Model.LogoClassOverride)?"kt-header__brand-logo-default":Model.LogoClassOverride)" />
+<header id="header">
+    <div id="logo-group">
+
+        <!-- PLACE YOUR LOGO HERE -->
+        <span id="logo"> <img src="@Model.GetLogoUrl(ApplicationPath,"")" alt="ThinkISO"> </span>
+        <!-- END LOGO PLACEHOLDER -->
+        <!-- Note: The activity badge color changes when clicked and resets the number to 0
+        Suggestion: You may want to set a flag when this happens to tick off all checked messages / notifications -->
+        <span id="activity" class="activity-dropdown"> <i class="fa fa-user"></i> <b class="badge"> 21 </b> </span>
+
+        <!-- AJAX-DROPDOWN : control this dropdown height, look and feel from the LESS variable file -->
+        <div class="ajax-dropdown">
+
+            <!-- the ID links are fetched via AJAX to the ajax container "ajax-notifications" -->
+            <div class="btn-group btn-group-justified" data-toggle="buttons">
+                <label class="btn btn-default">
+                    <input type="radio" name="activity" id="ajax/notify/mail.html">
+                    Msgs (14)
+                </label>
+                <label class="btn btn-default">
+                    <input type="radio" name="activity" id="ajax/notify/notifications.html">
+                    notify (3)
+                </label>
+                <label class="btn btn-default">
+                    <input type="radio" name="activity" id="ajax/notify/tasks.html">
+                    Tasks (4)
+                </label>
+            </div>
+
+            <!-- notification content -->
+            <div class="ajax-notifications custom-scroll">
+
+                <div class="alert alert-transparent">
+                    <h4>Click a button to show messages here</h4>
+                    This blank page message helps protect your privacy, or you can show the first message here automatically.
+                </div>
+
+                <i class="fa fa-lock fa-4x fa-border"></i>
+
+            </div>
+            <!-- end notification content -->
+            <!-- footer: refresh area -->
+            <span>
+                Last updated on: 12/12/2013 9:43AM
+                <button type="button" data-loading-text="<i class='fa fa-refresh fa-spin'></i> Loading..." class="btn btn-xs btn-default pull-right">
+                    <i class="fa fa-refresh"></i>
+                </button>
+            </span>
+            <!-- end footer -->
+
+        </div>
+        <!-- END AJAX-DROPDOWN -->
+    </div>
+
+    <!-- projects dropdown -->
+    <div class="project-context hidden-xs">
+
+        @*<span class="label">Projects:</span>*@
+        <!--<div class="kt-header__topbar-item kt-header__topbar-item--user">
+            <div class="kt-header__topbar-wrapper" data-toggle="dropdown" data-offset="0px,0px" aria-expanded="false">
+                <div class="kt-header__topbar-user">
+                    @if (Model.IsImpersonatedLogin)
+                    {
+                        <i class="fa fa-reply kt--font-danger"></i>
+                    }
+                    <span class="kt-header__topbar-username kt-hidden-mobile">@Html.Raw(Model.GetShownLoginName())</span>
+                    <img class="header-profile-picture" alt="Pic" src="@Url.Action("GetProfilePicture", "Profile", new {area = string.Empty})?t=@Clock.Now.Ticks.ToString()">
+                </div>
+            </div>
+            <div class="dropdown-menu dropdown-menu-fit dropdown-menu-right dropdown-menu-anim dropdown-menu-top-unround dropdown-menu-xl" x-placement="bottom-end" style="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(1253px, 64px, 0px);">-->
+                <!--begin: Head -->
+                <!--<div class="kt-user-card kt-user-card--skin-dark kt-notification-item-padding-x" style="background: url(@(ApplicationPath)metronic/themes/@theme.BaseSettings.Theme/images/bg/bg-1.jpg); background-size: cover; min-height: 100px;">
+                    <div class="kt-user-card__avatar">
+                        <img class="" alt="Pic" src="@Url.Action("GetProfilePicture", "Profile", new {area = string.Empty})?t=@Clock.Now.Ticks.ToString()">
+                    </div>
+                    <div class="kt-user-card__name">
+                        @Html.Raw(Model.GetShownLoginName())
+                    </div>
+                </div>-->
+                <!--end: Head -->
+                <!--begin: Navigation -->
+                <!--<div class="kt-notification user-profile-menu">
+                    @if (Model.IsImpersonatedLogin)
+                    {
+                        <a href="#" class="kt-notification__item" id="UserProfileBackToMyAccountButton">
+                            <div class="kt-notification__item-icon">
+                                <i class="fa fa-reply kt-font-danger"></i>
+                            </div>
+                            <div class="kt-notification__item-details">
+                                <div class="kt-notification__item-title kt-font-bold">
+                                    <span>
+                                        @L("BackToMyAccount")
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                    <a href="#" class="kt-notification__item linked-accounts" id="ManageLinkedAccountsLink">
+                        <div class="kt-notification__item-icon">
+                            <i class="flaticon-user-settings"></i>
+                        </div>
+                        <div class="kt-notification__item-details">
+                            <div class="kt-notification__item-title kt-font-bold">
+                                <span>
+                                    @L("ManageLinkedAccounts")
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                    <div class="kt-notification__custom py-0 linked-accounts">
+                        <ul id="RecentlyUsedLinkedUsers" class="kt-nav linked-accounts"
+                            aria-label="@L("LinkedAccounts")"
+                            role="menu"></ul>
+                    </div>
+                    @if (UserDelegationConfiguration.IsEnabled && !Model.IsImpersonatedLogin)
+                    {
+                        <a href="#" class="kt-notification__item" id="ManageUserDelegations">
+                            <div class="kt-notification__item-icon">
+                                <i class="flaticon-users"></i>
+                            </div>
+                            <div class="kt-notification__item-details">
+                                <div class="kt-notification__item-title kt-font-bold">
+                                    <span>
+                                        @L("ManageUserDelegations")
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                    <a href="#" class="kt-notification__item" id="UserProfileChangePasswordLink">
+                        <div class="kt-notification__item-icon">
+                            <i class="flaticon-more-v6"></i>
+                        </div>
+                        <div class="kt-notification__item-details">
+                            <div class="kt-notification__item-title kt-font-bold">
+                                <span>
+                                    @L("ChangePassword")
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="kt-notification__item" id="ShowLoginAttemptsLink">
+                        <div class="kt-notification__item-icon">
+                            <i class="flaticon-list"></i>
+                        </div>
+                        <div class="kt-notification__item-details">
+                            <div class="kt-notification__item-title kt-font-bold">
+                                <span>
+                                    @L("LoginAttempts")
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="kt-notification__item" id="UserProfileChangePictureLink">
+                        <div class="kt-notification__item-icon">
+                            <i class="flaticon-profile-1"></i>
+                        </div>
+                        <div class="kt-notification__item-details">
+                            <div class="kt-notification__item-title kt-font-bold">
+                                <span>
+                                    @L("ChangeProfilePicture")
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="kt-notification__item" id="UserProfileMySettingsLink">
+                        <div class="kt-notification__item-icon">
+                            <i class="flaticon-cogwheel"></i>
+                        </div>
+                        <div class="kt-notification__item-details">
+                            <div class="kt-notification__item-title kt-font-bold">
+                                <span>
+                                    @L("MySettings")
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                    @if (!Model.HasUiCustomizationPagePermission)
+                    {
+                        <a href="@Url.Action("Index", "UiCustomization")" class="kt-notification__item" id="UserProfileVisualSettingsLink">
+                            <div class="kt-notification__item-icon">
+                                <i class="flaticon-medical"></i>
+                            </div>
+                            <div class="kt-notification__item-details">
+                                <div class="kt-notification__item-title kt-font-bold">
+                                    <span>
+                                        @L("VisualSettings")
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                    <a href="#" class="kt-notification__item" id="UserDownloadCollectedDataLink">
+                        <div class="kt-notification__item-icon">
+                            <i class="flaticon-download"></i>
+                        </div>
+                        <div class="kt-notification__item-details">
+                            <div class="kt-notification__item-title kt-font-bold">
+                                <span>
+                                    @L("DownloadCollectedData")
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                    <div class="kt-notification__custom">
+                        <a href="@Url.Action("Logout", "Account", new {area = string.Empty})" class="btn btn-label-brand btn-sm btn-bold">@L("Logout")</a>
+                    </div>
+                </div>-->
+                <!--end: Navigation -->
+            <!--</div>
+        </div>-->
+
+        <span class="project-selector dropdown-toggle" data-toggle="dropdown">@Html.Raw(Model.GetShownLoginName()) <i class="fa fa-angle-down"></i></span>
+
+        <!-- Suggestion: populate this list with fetch and push technique -->
+        <ul class="dropdown-menu">
+            <li>
+                <a href="javascript:void(0);">Online e-merchant management system - attaching integration with the iOS</a>
+            </li>
+            <li>
+                <a href="javascript:void(0);">Notes on pipeline upgradee</a>
+            </li>
+            <li>
+                <a href="javascript:void(0);">Assesment Report for merchant account</a>
+            </li>
+            <li class="divider"></li>
+            <li>
+                <a href="javascript:void(0);"><i class="fa fa-power-off"></i> Clear</a>
+            </li>
+        </ul>
+        <!-- end dropdown-menu-->
+
+    </div>
+    <!-- end projects dropdown -->
+    <!-- pulled right: nav area -->
+    <div class="pull-right">
+
+        <!-- collapse menu button -->
+        <div id="hide-menu" class="btn-header pull-right">
+            <span> <a href="javascript:void(0);" data-action="toggleMenu" title="Collapse Menu"><i class="fa fa-reorder"></i></a> </span>
+        </div>
+        <!-- end collapse menu -->
+        <!-- #MOBILE -->
+        <!-- Top menu profile link : this shows only when top menu is active -->
+        <ul id="mobile-profile-img" class="header-dropdown-list hidden-xs padding-5">
+            <li class="">
+                <a href="#" class="dropdown-toggle no-margin userdropdown" data-toggle="dropdown">
+                    <img src="@Url.Action("GetProfilePicture", "Profile", new {area = string.Empty})?t=@Clock.Now.Ticks.ToString()" alt="me" class="online" />
+                </a>
+                <ul class="dropdown-menu pull-right">
+                    <li>
+                        <a href="javascript:void(0);" class="padding-10 padding-top-0 padding-bottom-0"><i class="fa fa-cog"></i> Setting</a>
+                    </li>
+                    <li class="divider"></li>
+                    <li>
+                        <a href="profile.html" class="padding-10 padding-top-0 padding-bottom-0"> <i class="fa fa-user"></i> <u>P</u>rofile</a>
+                    </li>
+                    <li class="divider"></li>
+                    <li>
+                        <a href="javascript:void(0);" class="padding-10 padding-top-0 padding-bottom-0" data-action="toggleShortcut"><i class="fa fa-arrow-down"></i> <u>S</u>hortcut</a>
+                    </li>
+                    <li class="divider"></li>
+                    <li>
+                        <a href="javascript:void(0);" class="padding-10 padding-top-0 padding-bottom-0" data-action="launchFullscreen"><i class="fa fa-arrows-alt"></i> Full <u>S</u>creen</a>
+                    </li>
+                    <li class="divider"></li>
+                    <li>
+                        <a href="login.html" class="padding-10 padding-top-5 padding-bottom-5" data-action="userLogout"><i class="fa fa-sign-out fa-lg"></i> <strong><u>L</u>ogout</strong></a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+
+        <!-- logout button -->
+        <div id="logout" class="btn-header transparent pull-right">
+           
+            <span> <a href="@Url.Action("Logout", "Account", new {area = string.Empty})" title="Sign Out" data-action="userLogout" data-logout-msg="You can improve your security further after logging out by closing this opened browser"><i class="fa fa-sign-out"></i></a> </span>
+        </div>
+        <!-- end logout button -->
+        <!-- search mobile button (this is hidden till mobile view port) -->
+        <div id="search-mobile" class="btn-header transparent pull-right">
+            <span> <a href="javascript:void(0)" title="Search"><i class="fa fa-search"></i></a> </span>
+        </div>
+        <!-- end search mobile button -->
+        <!-- input: search field -->
+        @*<form action="https://smartadmin-html.firebaseapp.com/search.html" class="header-search pull-right">
+            <input id="search-fld" type="text" name="param" placeholder="Find reports and more" data-autocomplete='[
+                    "ActionScript",
+                    "AppleScript",
+                    "Asp",
+                    "BASIC",
+                    "C",
+                    "C++",
+                    "Clojure",
+                    "COBOL",
+                    "ColdFusion",
+                    "Erlang",
+                    "Fortran",
+                    "Groovy",
+                    "Haskell",
+                    "Java",
+                    "JavaScript",
+                    "Lisp",
+                    "Perl",
+                    "PHP",
+                    "Python",
+                    "Ruby",
+                    "Scala",
+                    "Scheme"]'>
+            <button type="submit">
+                <i class="fa fa-search"></i>
+            </button>
+            <a href="javascript:void(0);" id="cancel-search-js" title="Cancel Search"><i class="fa fa-times"></i></a>
+        </form>*@
+        <!-- end input: search field -->
+        <!-- fullscreen button -->
+        <div id="fullscreen" class="btn-header transparent pull-right">
+            <span> <a href="javascript:void(0);" data-action="launchFullscreen" title="Full Screen"><i class="fa fa-arrows-alt"></i></a> </span>
+        </div>
+        <!-- end fullscreen button -->
+        <!-- #Voice Command: Start Speech -->
+        <div id="speech-btn" class="btn-header transparent pull-right hidden-sm hidden-xs">
+            <div>
+                <a href="javascript:void(0)" title="Voice Command" data-action="voiceCommand"><i class="fa fa-microphone"></i></a>
+                <div class="popover bottom">
+                    <div class="arrow"></div>
+                    <div class="popover-content">
+                        <h4 class="vc-title">Voice command activated <br><small>Please speak clearly into the mic</small></h4>
+                        <h4 class="vc-title-error text-center">
+                            <i class="fa fa-microphone-slash"></i> Voice command failed
+                            <br><small class="txt-color-red">Must <strong>"Allow"</strong> Microphone</small>
+                            <br><small class="txt-color-red">Must have <strong>Internet Connection</strong></small>
+                        </h4>
+                        <a href="javascript:void(0);" class="btn btn-success" onclick="commands.help()">See Commands</a>
+                        <a href="javascript:void(0);" class="btn bg-color-purple txt-color-white" onclick="$('#speech-btn .popover').fadeOut(50);">Close Popup</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- end voice command -->
+        <!-- multiple lang dropdown : find all flags in the flags page -->
+        <ul class="header-dropdown-list hidden-xs">
+            <li>
+
+                @if (Model.Languages.Count > 1)
+                {
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown"> <i class="@Model.CurrentLanguage.Icon" alt="United States"></i> <span> @Model.CurrentLanguage.DisplayName </span> <i class="fa fa-angle-down"></i> </a>
+                    <ul class="dropdown-menu pull-right">
+
+                        @foreach (var languageInfo in Model.Languages.Where(language => language.Name != Model.CurrentLanguage.Name))
+                        {
+                            <li>
+                                <a href="@Url.Action("ChangeCulture", "AbpLocalization", new {
+                                        area = "",
+                                        cultureName = languageInfo.Name,
+                                        returnUrl = Context.Request.Path + Context.Request.QueryString
+                                    })" class="@Model.CurrentLanguage.Icon">
+                                    @languageInfo.DisplayName
+                                </a>
+                            </li>
+                        }
+
+
+                    </ul>
+
+                }
+            </li>
+        </ul>
+
+        <!-- end multiple lang -->
+
+    </div>
+    <!-- end pulled right: nav area -->
+
+</header>
+@*<img alt="Logo" src="@Model.GetLogoUrl(ApplicationPath, theme.IsTopMenuUsed || theme.IsTabMenuUsed ? theme.BaseSettings.Header.HeaderSkin: theme.BaseSettings.Menu.AsideSkin)" height="38"
+    class="@(string.IsNullOrEmpty(Model.LogoClassOverride)?"kt-header__brand-logo-default":Model.LogoClassOverride)" />*@

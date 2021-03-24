@@ -7,6 +7,8 @@ using GRC.MultiTenancy;
 using GRC.Web.Areas.App.Models.Layout;
 using GRC.Web.Areas.App.Startup;
 using GRC.Web.Views;
+using GRC.Web.Session;
+
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.AppMenu
 {
@@ -15,21 +17,25 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppMenu
         private readonly IUserNavigationManager _userNavigationManager;
         private readonly IAbpSession _abpSession;
         private readonly TenantManager _tenantManager;
+        private readonly IPerRequestSessionCache _sessionCache;
 
         public AppMenuViewComponent(
             IUserNavigationManager userNavigationManager,
             IAbpSession abpSession,
-            TenantManager tenantManager)
+            TenantManager tenantManager,
+             IPerRequestSessionCache sessionCache)
         {
             _userNavigationManager = userNavigationManager;
             _abpSession = abpSession;
             _tenantManager = tenantManager;
+            _sessionCache = sessionCache;
         }
 
         public async Task<IViewComponentResult> InvokeAsync(bool isLeftMenuUsed, string currentPageName = null)
         {
             var model = new MenuViewModel
             {
+                LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
                 Menu = await _userNavigationManager.GetMenuAsync(AppNavigationProvider.MenuName, _abpSession.ToUserIdentifier()),
                 CurrentPageName = currentPageName
             };
