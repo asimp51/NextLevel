@@ -17,7 +17,7 @@
 <div class="page-footer">
     <div class="row">
         <div class="col-xs-12 col-sm-6">
-            <span class="txt-color-white"> @Model.GetProductNameWithEdition() | v@(AppVersionHelper.Version) <span class="hidden-xs"> - Think ISO</span> © [@AppVersionHelper.ReleaseDate.ToString("yyyyMMdd")]</span>
+            <span class="txt-color-white">  © @AppVersionHelper.ReleaseDate.ToString("yyyy")<span class="hidden-xs"> </span>@Model.GetProductNameWithEdition() </span>
         </div>
 
         <div class="col-xs-6 col-sm-6 text-right hidden-xs">

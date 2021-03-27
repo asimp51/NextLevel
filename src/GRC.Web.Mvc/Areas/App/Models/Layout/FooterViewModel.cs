@@ -8,7 +8,7 @@ namespace GRC.Web.Areas.App.Models.Layout
 
         public string GetProductNameWithEdition()
         {
-            const string productName = "GRC";
+            const string productName = "Think ISO";
 
             if (LoginInformations.Tenant?.Edition?.DisplayName == null)
             {

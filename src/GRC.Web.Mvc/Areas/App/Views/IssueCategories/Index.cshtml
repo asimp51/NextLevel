@@ -60,9 +60,9 @@
 
         </div>
         <div class="col-xs-12 col-sm-2 col-md-2 col-lg-2">
-            @if (IsGranted(AppPermissions.Pages_Tenants_Create))
+            @if (IsGranted(AppPermissions.Pages_IssueCategories_Create))
             {
-                <a href="\App\IssueCategories\CreateOrEdit" id="CreateNewTenantButton" class="btn btn-primary btn-sm pull-right header-btn hidden-mobile"><i class="fa fa-plus"></i>  @L("CreateNewIssueCategory")</a>
+                <a href="\App\IssueCategories\CreateOrEdit" id="CreateNewIssueCategoryButton" class="btn btn-primary btn-sm pull-right header-btn hidden-mobile"><i class="fa fa-plus"></i>  @L("CreateNewIssueCategory")</a>
             }
         </div>
     </div>

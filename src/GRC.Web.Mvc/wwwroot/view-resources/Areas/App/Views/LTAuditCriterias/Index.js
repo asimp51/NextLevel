@@ -3,7 +3,7 @@
 
         var _$ltAuditCriteriasTable = $('#LTAuditCriteriasTable');
         var _ltAuditCriteriasService = abp.services.app.lTAuditCriterias;
-		
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,21 +15,21 @@
             'delete': abp.auth.hasPermission('Pages.Administration.LTAuditCriterias.Delete')
         };
 
-               
 
-		 var _viewLTAuditCriteriaModal = new app.ModalManager({
+
+        var _viewLTAuditCriteriaModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/LTAuditCriterias/ViewltAuditCriteriaModal',
             modalClass: 'ViewLTAuditCriteriaModal'
         });
 
-		
-		
+
+
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
         var dataTable = _$ltAuditCriteriasTable.DataTable({
@@ -40,11 +40,11 @@
                 ajaxFunction: _ltAuditCriteriasService.getAll,
                 inputFilter: function () {
                     return {
-					filter: $('#LTAuditCriteriasTableFilter').val(),
-					auditCriteriaNameFilter: $('#AuditCriteriaNameFilterId').val(),
-					minLTAuditTypeIdFilter: $('#MinLTAuditTypeIdFilterId').val(),
-					maxLTAuditTypeIdFilter: $('#MaxLTAuditTypeIdFilterId').val(),
-					ltAuditTypeAuditTypeNameFilter: $('#LTAuditTypeAuditTypeNameFilterId').val()
+                        filter: $('#LTAuditCriteriasTableFilter').val(),
+                        auditCriteriaNameFilter: $('#AuditCriteriaNameFilterId').val(),
+                        minLTAuditTypeIdFilter: $('#MinLTAuditTypeIdFilterId').val(),
+                        maxLTAuditTypeIdFilter: $('#MaxLTAuditTypeIdFilterId').val(),
+                        ltAuditTypeAuditTypeNameFilter: $('#LTAuditTypeAuditTypeNameFilterId').val()
                     };
                 }
             },
@@ -60,47 +60,43 @@
                         cssClass: 'btn btn-brand dropdown-toggle',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
-						{
+                            {
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/LTAuditCriterias/ViewLTAuditCriteria/" + data.record.ltAuditCriteria.id;
+                                    window.location = "/App/LTAuditCriterias/ViewLTAuditCriteria/" + data.record.ltAuditCriteria.id;
                                 }
-                        },
-						{
-                            text: app.localize('Edit'),
-                            visible: function () {
-                                return _permissions.edit;
                             },
-                            action: function (data) {
-                            window.location="/App/LTAuditCriterias/CreateOrEdit/" + data.record.ltAuditCriteria.id;                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            visible: function () {
-                                return _permissions.delete;
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/LTAuditCriterias/CreateOrEdit/" + data.record.ltAuditCriteria.id;
+                                }
                             },
-                            action: function (data) {
-                                deleteLTAuditCriteria(data.record.ltAuditCriteria);
-                            }
-                        }]
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteLTAuditCriteria(data.record.ltAuditCriteria);
+                                }
+                            }]
                     }
                 },
-					{
-						targets: 1,
-						 data: "ltAuditCriteria.auditCriteriaName",
-						 name: "auditCriteriaName"   
-					},
-					{
-						targets: 2,
-						 data: "ltAuditCriteria.ltAuditTypeId",
-						 name: "ltAuditTypeId"   
-					},
-					{
-						targets: 3,
-						 data: "ltAuditTypeAuditTypeName" ,
-						 name: "ltAuditTypeFk.auditTypeName" 
-					}
+                {
+                    targets: 1,
+                    data: "ltAuditCriteria.auditCriteriaName",
+                    name: "auditCriteriaName"
+                },
+
+                {
+                    targets: 2,
+                    data: "ltAuditTypeAuditTypeName",
+                    name: "ltAuditTypeFk.auditTypeName"
+                }
             ]
         });
 
@@ -125,7 +121,7 @@
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
+        $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -137,17 +133,17 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
 
-		$('#ExportToExcelButton').click(function () {
+
+        $('#ExportToExcelButton').click(function () {
             _ltAuditCriteriasService
                 .getLTAuditCriteriasToExcel({
-				filter : $('#LTAuditCriteriasTableFilter').val(),
-					auditCriteriaNameFilter: $('#AuditCriteriaNameFilterId').val(),
-					minLTAuditTypeIdFilter: $('#MinLTAuditTypeIdFilterId').val(),
-					maxLTAuditTypeIdFilter: $('#MaxLTAuditTypeIdFilterId').val(),
-					ltAuditTypeAuditTypeNameFilter: $('#LTAuditTypeAuditTypeNameFilterId').val()
-				})
+                    filter: $('#LTAuditCriteriasTableFilter').val(),
+                    auditCriteriaNameFilter: $('#AuditCriteriaNameFilterId').val(),
+                    minLTAuditTypeIdFilter: $('#MinLTAuditTypeIdFilterId').val(),
+                    maxLTAuditTypeIdFilter: $('#MaxLTAuditTypeIdFilterId').val(),
+                    ltAuditTypeAuditTypeNameFilter: $('#LTAuditTypeAuditTypeNameFilterId').val()
+                })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
@@ -157,15 +153,15 @@
             getLTAuditCriterias();
         });
 
-		$('#GetLTAuditCriteriasButton').click(function (e) {
+        $('#GetLTAuditCriteriasButton').click(function (e) {
             e.preventDefault();
             getLTAuditCriterias();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getLTAuditCriterias();
-		  }
-		});
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getLTAuditCriterias();
+            }
+        });
     });
 })();

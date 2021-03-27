@@ -4787,7 +4787,7 @@ body.nooverflow {
 
 .jarviswidget-color-blue .nav-tabs li:not(.active) a,
 .jarviswidget-color-blue>header>.jarviswidget-ctrls a {
-	color: #fff!important
+	/* color: #fff!important */
 }
 
 .jarviswidget-color-blue .nav-tabs li a:hover {
