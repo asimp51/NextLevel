@@ -21,31 +21,22 @@
                 return false;
             }
             else {
-                _modalManager.setBusy(true);
+                abp.ui.setBusy();
+
+
 
                 ($("div[name='" + id + "[invalid-feedback]']")).hide()
                 _createModal.open({ id: $("a[name='" + id + "[addplan]']").attr("data-id"), auditPlanid: $("#InternalAuditPlan_Id").val() });
                 $("#hfInternalAuditPlanActivity_DayDate").val("")
 
                 $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val())
-                _modalManager.setBusy(false);
+                abp.ui.clearBusy();
             }
 
         });
 
 
-        var arrows;
-        if (KTUtil.isRTL()) {
-            arrows = {
-                leftArrow: '<i class="la la-angle-right"></i>',
-                rightArrow: '<i class="la la-angle-left"></i>'
-            }
-        } else {
-            arrows = {
-                leftArrow: '<i class="la la-angle-left"></i>',
-                rightArrow: '<i class="la la-angle-right"></i>'
-            }
-        }
+
         // inline picker
         //$('#kt_datepicker_6').datepicker({
         //    rtl: KTUtil.isRTL(),

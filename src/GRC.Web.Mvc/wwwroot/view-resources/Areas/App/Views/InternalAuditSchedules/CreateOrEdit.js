@@ -177,7 +177,7 @@
             _$internalAuditScheduleInformationForm[0].reset();
         }
 
-        $('.auditType').click(function () {
+        $(document).on("click", ".auditType", function () {
             GetAuditType($("#recordId").val(), this.id)
         });
 

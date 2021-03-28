@@ -5,15 +5,9 @@
 @model CreateOrEditAgendaMinuteModalViewModel
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAgendaMinute")) : L("CreateNewAgendaMinute")))
-@*@section Scripts
-{
-
-    <script abp-src="/view-resources/Areas/App/Views/AgendaMinutes/_CreateOrEditModal.js" asp-append-version="true"></script>
-
-}*@
 
 <div class="modal-body">
-    <form name="AgendaMinuteInformationsForm" role="form" novalidate class="form-validation">
+    <form name="AgendaMinuteInformationsForm" role="form" novalidate >
 
         @if (Model.IsEditMode)
         {
@@ -23,86 +17,7 @@
 
         <div class="kt-portlet__body">
             <div class="kt-form">
-                <div id="AgendaMinuteInformationsTab">
-
-
-
-                    @*<div class="form-group row">
-
-
-                        <label for="InternalAuditActivity_StartTime" class="col-2 col-form-label">@L("StartTime")</label>
-                        <div class="col-4">
-                            <div class="input-group timepicker">
-                                <input class="form-control" id="InternalAuditActivity_StartTime" type="text" name="StartDate" value="@Model.InternalAuditActivity.StartTime" />
-
-                                <div class="input-group-append">
-                                    <span class="input-group-text">
-                                        <i class="la la-clock-o"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <label for="InternalAuditActivity_EndTime" class="col-2 col-form-label">@L("EndTime")</label>
-                        <div class="col-4">
-                            <div class="input-group timepicker">
-                                <input class="form-control" id="InternalAuditActivity_EndTime" type="text" name="EndDate" value="@Model.InternalAuditActivity.EndTime" />
-
-                                <div class="input-group-append">
-                                    <span class="input-group-text">
-                                        <i class="la la-clock-o"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="form-group row">
-
-
-                        <label for="InternalAuditPlan_StartDate" class="col-2 col-form-label">@L("Auditor")</label>
-                        <div class="col-4">
-                            <select id="MemberedActivityAuditor" class="form-control" data-live-search="true">
-                                @foreach (var flag in Model.Auditor)
-                                {
-
-                                    if (Model.MemberedPlanAuditor != null && Model.MemberedPlanAuditor.Contains(flag.Id))
-                                    {
-                                        <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                    }
-                                    else
-                                    {
-                                        <option value="@flag.Id">@flag.FullName</option>
-
-                                    }
-
-                                }
-                            </select>
-                        </div>
-                        <label for="InternalAuditPlan_EndDate" class="col-2 col-form-label">@L("AuditTeam")</label>
-                        <div class="col-4">
-                            <select id="MemberedActivityAuditTeam" class="form-control" multiple data-live-search="true">
-                                @foreach (var flag in Model.AuditTeam)
-                                {
-                                    long id = flag.Id;
-                                    if (Model.MemberedPlanAuditTeam != null && Model.MemberedPlanAuditTeam.Contains(id))
-                                    {
-                                        <option value="@id" selected="selected">@flag.FullName</option>
-                                    }
-                                    else
-                                    {
-                                        <option value="@id">@flag.FullName</option>
-
-                                    }
-
-                                }
-                            </select>
-                        </div>
-
-                    </div>*@
-
-
-
+                <div id="AgendaMinuteInformationsTab" class="smart-form">
 
                     <div class="form-group">
                         <label for="AgendaMinute_Notes">@L("Notes")</label>
@@ -110,32 +25,16 @@
                     </div>
                     <div class="form-group" id="drag-drop-area"></div>
                     <div class="form-group row">
-                        <label> @L("AssignTask")</label>
+                        <label> </label>
                         <div class="col-3">
-                            <span class="switch switch-sm">
-                                <label>
-                                    <input id="AgendaMinute_AssignTask" type="checkbox" @*data-on-text="@L("Assigned")" data-off-text="@L("AssignTask")"*@ name="assignTask" value="true" @Html.Raw(Model.AgendaMinute.AssignTask ? "checked=\"checked\"" : "") />
-                                    <span></span>
-                                </label>
-                            </span>
+                            <label class="toggle state-success"><input id="AgendaMinute_AssignTask" type="checkbox" @*data-on-text="@L("Assigned")" data-off-text="@L("AssignTask")"*@ name="assignTask" value="true" @Html.Raw(Model.AgendaMinute.AssignTask ? "checked=\"checked\"" : "")>
+                            <i data-swchon-text="ON" data-swchoff-text="OFF"></i>@L("AssignTask")</label>
+                          
                         </div>
 
                     </div>
 
-
-                    <!--<div class="form-group">
-                <span class="switch switch-outline switch-icon switch-brand">
-                    <label>-->
-                    @*@L("AssignTask")*@
-                    <!--<input id="AgendaMinute_AssignTask" type="checkbox" data-on-text="@L("Assigned")" data-off-text="@L("AssignTask")" name="assignTask" value="true" @Html.Raw(Model.AgendaMinute.AssignTask ? "checked=\"checked\"" : "") />
-                            <span></span>
-
-
-                        </label>
-                    </span>
-
-                </div>-->
-
+                 </div>
                 <div id="agendatask" @(Model.AgendaTask.Count == 0 ? ("style=display:none") : ("style=display:block"))>
                     @if (Model.AgendaTask.Count() > 0)
                     {
@@ -185,8 +84,8 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-md-2">
-                                    <a href="javascript:;" name="delete" id="@itm.Id"  data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                <div class="col-md-2" style="padding-top: 20px;">
+                                    <a href="javascript:;" name="delete" id="@itm.Id"  data-repeater-delete="" class="btn btn-danger txt-color-white">
                                         <i class="la la-trash-o"></i>
                                     </a>
                                 </div>
@@ -230,8 +129,8 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-2">
-                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                <div class="col-md-2" style="padding-top: 20px;">
+                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
                                         <i class="la la-trash-o"></i>
                                     </a>
                                 </div>
@@ -244,9 +143,10 @@
                     <div class="form-group row">
                         <label class="col-lg-2 col-form-label text-right"></label>
                         <div class="col-lg-4">
-                            <a href="javascript:;" data-repeater-create="" class="btn btn-bold btn-sm btn-label-brand">
-                                <i class="la la-plus"></i>Add
-                            </a>
+                            <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                                <span class="btn-label"><i class="la la-plus"></i></span>
+                                Add
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -254,7 +154,7 @@
 
 
 
-                </div>
+               
             </div>
         </div>
         <!--<div class="kt-portlet__foot">

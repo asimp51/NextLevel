@@ -14,41 +14,110 @@
     <script abp-src="/view-resources/Areas/App/Views/InternalAuditPlans/CreateOrEdit.js" asp-append-version="true"></script>
 
 }
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+<div id="ribbon">
+
+    <span class="ribbon-button-alignment">
+        <span id="refresh" class="btn btn-ribbon" data-action="resetWidgets" data-title="refresh" rel="tooltip" data-placement="bottom" data-original-title="<i class='text-warning fa fa-warning'></i> Warning! This will reset all your widget settings." data-html="true">
+            <i class="fa fa-refresh"></i>
+        </span>
+    </span>
+
+    <!-- breadcrumb -->
+    <ol class="breadcrumb">
+        <li>@L("Home")</li>
+        <li>@L("InternalAuditPlan")</li>
+        <li>@(Model.IsEditMode ? (L("EditInternalAuditPlan")) : L("CreateNewInternalAuditPlan"))</li>
+    </ol>
+    <!-- end breadcrumb -->
+    <!-- You can also add more buttons to the
+    ribbon for further usability
+
+    Example below: -->
+
+    <span class="ribbon-button-alignment pull-right">
+        @*<span id="search" class="btn btn-ribbon hidden-xs" data-title="search"><i class="fa-grid"></i> Change Grid</span>*@
+        @*@if (IsGranted(AppPermissions.Pages_Tenants_Create))
+            {
+                <span id="CreateNewTenantButton" class="btn btn-ribbon"><i class="fa fa-plus"></i>  @L("CreateNewTenant")</span>
+            }*@
+        @*<span id="search" class="btn btn-ribbon" data-title="search"><i class="fa-search"></i> <span class="hidden-mobile">Search</span></span>*@
+    </span>
+
+</div>
 
 
-    <div class="kt-subheader kt-grid__item">
-        <div class="@(await GetContainerClass())">
-            <div class="kt-subheader__main">
-                <h3 class="kt-subheader__title">
-                    <span>@(Model.IsEditMode ? (L("EditInternalAuditPlan")) : L("CreateNewInternalAuditPlan"))</span>
-                </h3>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <div class="kt-subheader__breadcrumbs">
-                    <a href="/App/InternalAuditPlans" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("InternalAuditPlans")</a>
-                    <span class="kt-subheader__breadcrumbs-separator"></span>
-                    <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
-                        @(Model.IsEditMode ? (L("Edit")) : L("Create"))
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
+<div id="content">
 
     <div class="row">
-        <div class="col-lg-1 col-xl-1">
-
+        <div class="col-xs-12 col-sm-9 col-md-9 col-lg-9">
+            <h1 class="page-title txt-color-blueDark">
+                <i class="flaticon-pie-chart-1"></i>
+                <a href="#">&thinsp;@L("InternalAuditPlans")</a>
+                <span>
+                    &gt;
+                    <a href="javascript:;">
+                        @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                    </a>
+                </span>
+            </h1>
         </div>
-        <div class="col-lg-10 col-xl-10">
-            <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample6">
-                <div class="card">
-                    <div class="card-header" id="headingOne6">
-                        <div class="card-title" data-toggle="collapse" data-target="#collapseOne6" aria-expanded="true">
-                            <i class="flaticon-pie-chart-1"></i>Internal Audit Schdule
+        @*<div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
+                @if (IsGranted(AppPermissions.Pages_Tenants_Create))
+                {
+                    <button id="CreateNewTenantButton" class="btn btn-primary btn-sm pull-right header-btn"><i class="fa fa-plus"></i> @L("CreateNewTenant")</button>
+                }
+            </div>*@
+    </div>
+
+
+    <!-- widget grid -->
+    <section id="widget-grid" class="">
+
+        <!-- row -->
+        <div class="row">
+
+            <!-- NEW WIDGET START -->
+            <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12 sortable-grid ui-sortable">
+
+                <!-- Widget ID (each widget will need unique ID)-->
+                <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-0" data-widget-editbutton="false" role="widget">
+                    <!-- widget options:
+                    usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+
+                    data-widget-colorbutton="false"
+                    data-widget-editbutton="false"
+                    data-widget-togglebutton="false"
+                    data-widget-deletebutton="false"
+                    data-widget-fullscreenbutton="false"
+                    data-widget-custombutton="false"
+                    data-widget-collapsed="true"
+                    data-widget-sortable="false"
+
+                    -->
+                    <header role="heading" class="ui-sortable-handle">
+                        <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
+                        <span class="widget-icon"> <i class="fa fa-table"></i> </span>
+                        <h2>
+                            @L("InternalAuditSchedules")
+                        </h2>
+
+                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                    </header>
+
+
+                    <!-- widget div-->
+                    <div role="content">
+
+                        <!-- widget edit box -->
+                        <div class="jarviswidget-editbox">
+                            <!-- This area used as dropdown edit box -->
+
                         </div>
-                    </div>
-                    <div id="collapseOne6" class="collapse show" data-parent="#accordionExample6" style="">
-                        <div class="card-body">
+                        <!-- end widget edit box -->
+                        <!-- widget content -->
+                        <div class="widget-body">
+
                             <div class="form-group row">
                                 <div class="col-lg-2">
 
@@ -61,7 +130,7 @@
                                 <div class="col-lg-5">
                                     <label class="">Departments:</label>
 
-                                    <select id="MemberedOrganizationUnits" class="form-control" multiple data-live-search="true">
+                                    <select id="MemberedOrganizationUnits" class="form-control selectpicker" multiple data-live-search="true">
                                         @foreach (var flag in Model.AllOrganizationUnits)
                                         {
 
@@ -76,7 +145,7 @@
                                 <div class="col-lg-5">
                                     <label class="">Audit Criteria:</label>
 
-                                    <select id="MemberedAuditCriteria" class="form-control" multiple data-live-search="true">
+                                    <select id="MemberedAuditCriteria" class="form-control selectpicker" multiple data-live-search="true">
                                         @foreach (var flag in Model.AuditCriteria)
                                         {
 
@@ -91,109 +160,187 @@
 
                             </div>
 
+
+
                         </div>
+
                     </div>
+                    <!-- end widget content -->
+
                 </div>
-                <div class="card">
-                    <div class="card-header" id="headingTwo6">
-                        <div class="card-title" data-toggle="collapse" data-target="#collapseTwo6" aria-expanded="true">
-                            <i class="flaticon2-notification"></i>Internal Audit Plan
+                <!-- end widget div -->
+                <!-- end widget -->
+                <!-- Widget ID (each widget will need unique ID)-->
+                <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-1" data-widget-editbutton="false" role="widget">
+                    <!-- widget options:
+                    usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+
+                    data-widget-colorbutton="false"
+                    data-widget-editbutton="false"
+                    data-widget-togglebutton="false"
+                    data-widget-deletebutton="false"
+                    data-widget-fullscreenbutton="false"
+                    data-widget-custombutton="false"
+                    data-widget-collapsed="true"
+                    data-widget-sortable="false"
+
+                    -->
+                    <header role="heading" class="ui-sortable-handle">
+                        <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
+                        <span class="widget-icon"> <i class="fa fa-table"></i> </span>
+                        <h2>
+                            @L("ActionPlan")
+                        </h2>
+
+                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                    </header>
+
+
+                    <!-- widget div-->
+                    <div role="content">
+
+                        <!-- widget edit box -->
+                        <div class="jarviswidget-editbox">
+                            <!-- This area used as dropdown edit box -->
+
                         </div>
-                    </div>
-                    <div id="collapseTwo6" class="collapse show" data-parent="#accordionExample6">
-                        <div class="card-body">
+                        <!-- end widget edit box -->
+                        <!-- widget content -->
+                        <div class="widget-body">
+
                             <form name="InternalAuditPlanInformationsForm" role="form" novalidate class="form-validation">
-                                <div class="card-body">
-                                    <div class="form">
-                                        <div id="InternalAuditPlanInformationsTab">
-
-                                            <input type="hidden" id="InternalAuditPlan_Id" name="id" value="@Model.InternalAuditPlan.Id" />
-                                            <input type="hidden" class="form-control" id="InternalAuditPlan_InternalAuditScheduleId" name="InternalAuditScheduleId" value="@Model.InternalAuditSchedule.Id" />
-
-
-                                            <div class="form-group row">
+                               
+                                <div id="InternalAuditPlanInformationsTab">
+                                    <fieldset>
+                                        <input type="hidden" id="InternalAuditPlan_Id" name="id" value="@Model.InternalAuditPlan.Id" />
+                                        <input type="hidden" class="form-control" id="InternalAuditPlan_InternalAuditScheduleId" name="InternalAuditScheduleId" value="@Model.InternalAuditSchedule.Id" />
 
 
-                                                <label for="InternalAuditPlan_StartDate" class="col-2 col-form-label">@L("StartDate")</label>
-                                                <div class="col-4">
-                                                    <input class="form-control date-picker" id="InternalAuditPlan_StartDate" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate" />
-                                                </div>
-                                                <label for="InternalAuditPlan_EndDate" class="col-2 col-form-label">@L("EndDate")</label>
-                                                <div class="col-4">
-                                                    <input class="form-control date-picker" id="InternalAuditPlan_EndDate" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate" . />
-                                                </div>
+                                        <div class="form-group row">
 
+
+                                            <div class="col-lg-6">
+                                                <label for="InternalAuditPlan_StartDate">@L("StartDate")</label>
+
+                                                <input class="form-control date-picker" id="InternalAuditPlan_StartDate" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate" />
+                                            </div>
+                                            <div class="col-lg-6">
+                                                <label for="InternalAuditPlan_EndDate">@L("EndDate")</label>
+
+                                                <input class="form-control date-picker" id="InternalAuditPlan_EndDate" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate" . />
                                             </div>
 
-                                            <div class="form-group row">
+                                        </div>
+
+                                        <div class="form-group row">
 
 
-                                                <label for="InternalAuditPlan_StartDate" class="col-2 col-form-label">@L("Auditor")</label>
-                                                <div class="col-4">
-                                                    <select id="MemberedAuditor" class="form-control" data-live-search="true">
-                                                        @foreach (var flag in Model.Auditor)
+                                            <div class="col-lg-6">
+                                                <label for="InternalAuditPlan_StartDate" >@L("Auditor")</label>
+
+                                                <select id="MemberedAuditor" class="form-control selectpicker" data-live-search="true">
+                                                    @foreach (var flag in Model.Auditor)
+                                                    {
+
+                                                        if (Model.MemberedAuditor != null && Model.MemberedAuditor.Contains(flag.Id))
                                                         {
-
-                                                            if (Model.MemberedAuditor != null && Model.MemberedAuditor.Contains(flag.Id))
-                                                            {
-                                                                <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                            }
-                                                            else
-                                                            {
-                                                                <option value="@flag.Id">@flag.FullName</option>
-
-                                                            }
+                                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@flag.Id">@flag.FullName</option>
 
                                                         }
-                                                    </select>
-                                                </div>
-                                                <label for="InternalAuditPlan_EndDate" class="col-2 col-form-label">@L("AuditTeam")</label>
-                                                <div class="col-4">
-                                                    <select id="MemberedAuditTeam" class="form-control" multiple data-live-search="true">
-                                                        @foreach (var flag in Model.AuditTeam)
+
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-lg-6">
+                                                <label for="InternalAuditPlan_EndDate" >@L("AuditTeam")</label>
+
+                                                <select id="MemberedAuditTeam" class="form-control selectpicker" multiple data-live-search="true">
+                                                    @foreach (var flag in Model.AuditTeam)
+                                                    {
+
+                                                        if (Model.MemberedAuditTeam != null && Model.MemberedAuditTeam.Contains(flag.Id))
                                                         {
-
-                                                            if (Model.MemberedAuditTeam != null && Model.MemberedAuditTeam.Contains(flag.Id))
-                                                            {
-                                                                <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                            }
-                                                            else
-                                                            {
-                                                                <option value="@flag.Id">@flag.FullName</option>
-
-                                                            }
+                                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@flag.Id">@flag.FullName</option>
 
                                                         }
-                                                    </select>
-                                                </div>
 
+                                                    }
+                                                </select>
                                             </div>
 
+                                        </div>
 
-                                        </div>
+                                    </fieldset>
+                                    <div class="form-actions">
+                                        <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                        @if (Model.IsEditMode)
+                                        {
+                                            <button type="button" id="notificationBtn" class="btn btn-success float-right"><i class="fa fa-bell"></i> @L("SendNotification")</button>
+                                        }
                                     </div>
+
                                 </div>
-                                <div class="card-footer">
-                                    <div class="row align-items-center">
-                                        <div class="col-lg-12">
-                                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                                            <button type="button" id="notificationBtn" class="btn btn-success float-right" @(Model.InternalAuditPlan.Id == null ? ("style=display:none") : ("style=display:block"))><i class="fa fa-bell"></i> @L("SendNotification")</button>
-                                        </div>
-                                    </div>
-                                </div>
+                               
+
+                               
                             </form>
 
+
+
                         </div>
+
                     </div>
+                    <!-- end widget content -->
+
                 </div>
-                <div id="activityHead" class="card" @(Model.InternalAuditPlan.Id == null ? ("style=display:none") : ("style=display:block"))>
-                    <div class="card-header" id="headingThree6">
-                        <div class="card-title" data-toggle="collapse" data-target="#collapseThree6" aria-expanded="true">
-                            <i class="flaticon2-chart"></i>Internal Audit Activities
+                <!-- end widget div -->
+                <!-- end widget -->
+                <!-- Widget ID (each widget will need unique ID)-->
+                <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-2" data-widget-editbutton="false" role="widget"  @(Model.InternalAuditPlan.Id == null ? ("style=display:none") : ("style=display:block"))> 
+                    <!-- widget options:
+                    usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+
+                    data-widget-colorbutton="false"
+                    data-widget-editbutton="false"
+                    data-widget-togglebutton="false"
+                    data-widget-deletebutton="false"
+                    data-widget-fullscreenbutton="false"
+                    data-widget-custombutton="false"
+                    data-widget-collapsed="true"
+                    data-widget-sortable="false"
+
+                    -->
+                    <header role="heading" class="ui-sortable-handle">
+                        <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
+                        <span class="widget-icon"> <i class="fa fa-table"></i> </span>
+                        <h2>
+                            @L("InternalAuditActivities")
+                        </h2>
+
+                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                    </header>
+
+
+                    <!-- widget div-->
+                    <div role="content">
+
+                        <!-- widget edit box -->
+                        <div class="jarviswidget-editbox">
+                            <!-- This area used as dropdown edit box -->
+
                         </div>
-                    </div>
-                    <div id="collapseThree6" class="collapse show" data-parent="#accordionExample6">
-                        <div class="card-body">
+                        <!-- end widget edit box -->
+                        <!-- widget content -->
+                        <div class="widget-body">
+
                             <input type="hidden" id="hfInternalAuditPlanActivity_DayDate" />
 
                             <div id="kt_repeater_1" @(Model.InternalAuditPlan.Id == null ? ("style=display:none") : ("style=display:block"))>
@@ -214,25 +361,21 @@
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-4">
+                                                        
                                                         <div class="input-group">
-
                                                             <input type="text" class="form-control date-picker" required placeholder="Date" name="InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate" value="@itm.DayDate">
-
-                                                            <div class="input-group-prepend">
-                                                                <span class="input-group-text">
-                                                                    <i class="la la-calendar"></i>
-                                                                </span>
-                                                            </div>
-                                                            <div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>
+                                                            <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                                         </div>
+                                                        <div id="digits-error" style="display:none" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>
+
                                                     </div>
                                                     <div class="col-lg-4">
-                                                        <a href="javascript:;" data-repeater-Add="" class="btn font-weight-bold btn btn-outline-brand add" id="addplan" name="addplan" @*data-id="@itm.Id"*@>
+                                                        <a href="javascript:;" data-repeater-Add="" class="btn btn-primary add" id="addplan" name="addplan" @*data-id="@itm.Id"*@>
                                                             <i class="la la-plus"></i>Edit Day @i Audit Activity
                                                         </a>
                                                     </div>
                                                     <div class="col-lg-2">
-                                                        <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger" @*data-id="@itm.Id"*@>
+                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white" @*data-id="@itm.Id"*@>
                                                             <i class="la la-trash-o"></i>Delete
                                                         </a>
                                                     </div>
@@ -257,24 +400,19 @@
                                                 </div>
                                                 <div class="col-lg-4">
                                                     <div class="input-group">
-
                                                         <input type="text" class="form-control date-picker" required placeholder="Date" name="InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate">
-
-                                                        <div class="input-group-prepend">
-                                                            <span class="input-group-text">
-                                                                <i class="la la-calendar"></i>
-                                                            </span>
-                                                        </div>
-                                                        <div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>
+                                                        <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                                     </div>
+                                                    <div id="digits-error" style="display:none" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>
+
                                                 </div>
                                                 <div class="col-lg-4">
-                                                    <a href="javascript:;" data-repeater-Add="" class="btn font-weight-bold btn btn-outline-brand add" id="addplan" name="addplan">
+                                                    <a href="javascript:;" data-repeater-Add="" class="btn btn-primary add" id="addplan" name="addplan">
                                                         <i class="la la-plus"></i>Add Day 1 Audit Activity
                                                     </a>
                                                 </div>
                                                 <div class="col-lg-2">
-                                                    <a href="javascript:;" data-repeater-delete="" class="btn font-weight-bold btn btn-outline-danger">
+                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
                                                         <i class="la la-trash-o"></i>Delete
                                                     </a>
                                                 </div>
@@ -286,19 +424,36 @@
                                 <div class="form-group row">
                                     <div class="col-lg-2"></div>
                                     <div class="col">
-                                        <div data-repeater-create="" class="btn font-weight-bold btn btn-outline-primary">
-                                            <i class="la la-plus"></i>Add
+                                        <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                                            <span class="btn-label"><i class="la la-plus"></i></span>Add
                                         </div>
                                     </div>
                                 </div>
                             </div>
+
+
                         </div>
+
                     </div>
+                    <!-- end widget content -->
+
                 </div>
-            </div>
-        </div>
-        <div class="col-lg-1 col-xl-1">
+                <!-- end widget div -->
+                <!-- end widget -->
+
+            </article>
+            <!-- WIDGET END -->
 
         </div>
-    </div>
+
+        <!-- end row -->
+        <!-- end row -->
+
+    </section>
+    <!-- end widget grid -->
+
 </div>
+
+
+
+
