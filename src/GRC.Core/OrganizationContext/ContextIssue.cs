@@ -1,5 +1,4 @@
 ﻿using GRC.OrganizationContext;
-using GRC.OrganizationContext;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;

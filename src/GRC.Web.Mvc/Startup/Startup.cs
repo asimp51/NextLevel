@@ -98,6 +98,18 @@ namespace GRC.Web.Startup
             //    options.MinimumSameSitePolicy = SameSiteMode.None;
             //});
 
+            //WordPress
+
+            //services.AddWordPress(options =>
+            //{
+            //    //// This lambda determines whether user consent for non-essential 
+            //    //// cookies is needed for a given request.
+            //    //options. = context => true;
+            //    //// requires using Microsoft.AspNetCore.Http;
+            //    //options.MinimumSameSitePolicy = SameSiteMode.None;
+            //});
+
+
             // MVC
             services.AddControllersWithViews(options =>
             {
@@ -261,7 +273,7 @@ namespace GRC.Web.Startup
             app.UseSession();
             app.UseHttpsRedirection();
             app.UseGleamTech();
-
+           // app.UseWordPress();
             app.UseStaticFiles();
             app.UseCookiePolicy();
           //  app.UseHttpActivities(); // Elsa Workflow 

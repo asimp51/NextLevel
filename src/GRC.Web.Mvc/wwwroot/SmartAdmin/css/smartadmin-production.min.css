@@ -8467,7 +8467,7 @@ div.wijmo-wijmenu .wijmo-wijmenu-child .wijmo-wijmenu-text {
 
 .chat-body {
 	background: #FAFAFA;
-	background: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/Pgo8c3ZnIHhtbG5zPSJodÃ¢â‚¬Â¦EiIGhlaWdodD0iMSIgZmlsbD0idXJsKCNncmFkLXVjZ2ctZ2VuZXJhdGVkKSIgLz4KPC9zdmc+);
+	background: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/Pgo8c3ZnIHhtbG5zPSJodÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦EiIGhlaWdodD0iMSIgZmlsbD0idXJsKCNncmFkLXVjZ2ctZ2VuZXJhdGVkKSIgLz4KPC9zdmc+);
 	background: -moz-linear-gradient(top, #fafafa 0, #fff 100%);
 	background: -webkit-gradient(linear, left top, left bottom, color-stop(0%, #fafafa), color-stop(100%, #fff));
 	background: -webkit-linear-gradient(top, #fafafa 0, #fff 100%);
@@ -14364,7 +14364,7 @@ img.away {
 }
 
 .degree-sign:after {
-	content: "Ã‚Â°F"
+	content: "Ãƒâ€šÃ‚Â°F"
 }
 
 .hidden-menu #left-panel {
@@ -18019,13 +18019,13 @@ label:hover input[type=checkbox][disabled].checkbox:checked+span:before {
 }
 
 .menu-on-top .menu-item-parent {
-	max-width: 72px;
+	/* max-width: 72px; */
 	min-width: 50px;
 	white-space: nowrap;
 	overflow: hidden;
-	text-overflow: ellipsis;
+	/* text-overflow: ellipsis; */
 	text-align: center;
-	font-size: 13px
+	font-size: 13px;
 }
 
 .menu-on-top .menu-item-parent+span {
@@ -18345,6 +18345,7 @@ time.icon {
 	-webkit-transform: rotate(0deg) skewY(0deg);
 	-webkit-transform-origin: 50% 10%;
 	transform-origin: 50% 10%;
+	margin-left: 20px;
 }
 
 	time.icon * {
@@ -18384,114 +18385,168 @@ time.icon {
 		-webkit-animation: swing 0.6s ease-out;
 		animation: swing 0.6s ease-out;
 	}
+	
+	
+	
+	
+	
+	
+	
+	
+	/* modal shadow */
+/*.modal-content {
+  -webkit-box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.2);
+          box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.2); }*/
 
-.multisteps-form__progress {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-}
+/* adjustments */
+/*.modal.show .modal-dialog {
+  -webkit-transform: none;
+          transform: none; }*/
 
-.multisteps-form__progress-btn {
-	transition-property: all;
-	transition-duration: 0.15s;
-	transition-timing-function: linear;
-	transition-delay: 0s;
-	position: relative;
-	padding-top: 20px;
-	color: rgba(108, 117, 125, 0.7);
-	text-indent: -9999px;
-	border: none;
-	background-color: transparent;
-	outline: none !important;
-	cursor: pointer;
-}
-
-@media (min-width: 500px) {
-	.multisteps-form__progress-btn {
-		text-indent: 0;
+/* alert modal */
+/*.modal-alert {
+  padding: 0 !important;*/
+  /* overriding bootstrap generated style */
+  /*.modal-body {
+		padding: 0.5rem 0;
 	}
+*/ /*}
+  .modal-alert .modal-dialog {
+    max-width: 100% !important;*/
+    /* overriding bootstrap css for all media queries */
+    /*display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+        -ms-flex-align: center;
+            align-items: center;
+    min-height: calc(100% - 3.5rem);
+    -webkit-transform: none !important;
+            transform: none !important;*/
+    /* overriding bootstrap css */ /*}
+  .modal-alert .modal-content {
+    background-color: rgba(0, 0, 0, 0.8);
+    border-radius: 0;
+    padding: 1.5rem 1rem 1rem; }
+  .modal-alert .modal-title {
+    font-size: 1.5rem;
+    font-weight: 300;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+        -ms-flex-align: center;
+            align-items: center;
+    -ms-flex-wrap: wrap;
+        flex-wrap: wrap; }
+  .modal-alert .modal-header,
+  .modal-alert .modal-body,
+  .modal-alert .modal-footer {*/
+    /*left: 20%;
+		width: 60%;*/
+    /*width: 100%;
+    max-width: 992px;
+    margin: 0 auto;
+    padding: 0;
+    color: #fff;
+    position: relative; }
+  .modal-alert .close {
+    color: #fff;
+    text-shadow: 0 1px 0 #000; }*/
+
+/* transparent modal */
+/*.modal-transparent .modal-content {
+  -webkit-box-shadow: 0 1px 15px 1px rgba(86, 61, 124, 0.3);
+          box-shadow: 0 1px 15px 1px rgba(86, 61, 124, 0.3); }
+
+.modal-transparent .modal-content {
+  background: rgba(40, 36, 47, 0.85); }*/
+
+/* transparent backdrop */
+/*.modal-backdrop-transparent {
+  background: transparent; }*/
+
+/* fullscreen modal */
+/*.modal-fullscreen {
+  padding: 0 !important; }
+  .modal-fullscreen .modal-content {
+    border-radius: 0;
+    border-width: 0; }
+  .modal-fullscreen .modal-dialog {
+    max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 80px); }
+    .modal-fullscreen .modal-dialog .modal-content {
+      height: calc(100vh - 80px); }*/
+
+/* top */
+/*.modal-dialog-top,
+.modal-dialog-bottom {
+  position: absolute;
+  top: 0;
+  margin: 0;
+  min-width: 100%; }
+  .modal-dialog-top .modal-dialog,
+  .modal-dialog-bottom .modal-dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: 0; }
+  .modal-dialog-top .modal-content,
+  .modal-dialog-bottom .modal-content {
+    border-radius: 0px;
+    border: 0; }
+
+.modal-dialog-bottom {
+  top: auto;
+  bottom: 0; }
+  .modal.fade .modal-dialog-bottom {
+    -webkit-transform: translate(0, 25%);
+            transform: translate(0, 25%); }*/
+
+/* left */
+/*.modal-dialog-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0 !important; }
+  .modal-dialog-left .modal-content {
+    min-height: 100%;
+    border-width: 0;
+    border-radius: 0; }
+  .modal.fade .modal-dialog-left {
+    -webkit-transform: translate(-25%, 0);
+            transform: translate(-25%, 0); }*/
+
+/* right */
+/*.modal-dialog-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  border-width: 0px; }
+  .modal-dialog-right .modal-content {
+    min-height: 100%;
+    border-width: 0;
+    border-radius: 0; }
+  .modal.fade .modal-dialog-right {
+    -webkit-transform: translate(25%, 0);
+            transform: translate(25%, 0); }
+
+.modal.show .modal-dialog {
+  -webkit-transform: translate(0, 0);
+          transform: translate(0, 0); }*/
+
+/* modal size */
+/*.modal-md {
+  max-width: 350px; }*/
+
+
+.card-toolbar{
+	padding-left:10px
+
 }
 
-.multisteps-form__progress-btn:before {
-	position: absolute;
-	top: 0;
-	left: 50%;
-	display: block;
-	width: 13px;
-	height: 13px;
-	content: '';
-	-webkit-transform: translateX(-50%);
-	transform: translateX(-50%);
-	transition: all 0.15s linear 0s, -webkit-transform 0.15s cubic-bezier(0.05, 1.09, 0.16, 1.4) 0s;
-	transition: all 0.15s linear 0s, transform 0.15s cubic-bezier(0.05, 1.09, 0.16, 1.4) 0s;
-	transition: all 0.15s linear 0s, transform 0.15s cubic-bezier(0.05, 1.09, 0.16, 1.4) 0s, -webkit-transform 0.15s cubic-bezier(0.05, 1.09, 0.16, 1.4) 0s;
-	border: 2px solid currentColor;
-	border-radius: 50%;
-	background-color: #fff;
-	box-sizing: border-box;
-	z-index: 3;
-}
 
-.multisteps-form__progress-btn:after {
-	position: absolute;
-	top: 5px;
-	left: calc(-50% - 13px / 2);
-	transition-property: all;
-	transition-duration: 0.15s;
-	transition-timing-function: linear;
-	transition-delay: 0s;
-	display: block;
-	width: 100%;
-	height: 2px;
-	content: '';
-	background-color: currentColor;
-	z-index: 1;
-}
-
-.multisteps-form__progress-btn:first-child:after {
-	display: none;
-}
-
-.multisteps-form__progress-btn.js-active {
-	color: #007bff;
-}
-
-	.multisteps-form__progress-btn.js-active:before {
-		-webkit-transform: translateX(-50%) scale(1.2);
-		transform: translateX(-50%) scale(1.2);
-		background-color: currentColor;
-	}
-
-.multisteps-form__form {
-	position: relative;
-}
-
-.multisteps-form__panel {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 0;
-	opacity: 0;
-	visibility: hidden;
-}
-
-	.multisteps-form__panel.js-active {
-		height: auto;
-		opacity: 1;
-		visibility: visible;
-	}
-	/*Define your own CSS3 animations in the CSS
-*/
-	.multisteps-form__panel[data-animation="scaleIn"] {
-		-webkit-transform: scale(0.9);
-		transform: scale(0.9);
-	}
-
-		.multisteps-form__panel[data-animation="scaleIn"].js-active {
-			transition-property: all;
-			transition-duration: 0.2s;
-			transition-timing-function: linear;
-			transition-delay: 0s;
-			-webkit-transform: scale(1);
-			transform: scale(1);
-		}

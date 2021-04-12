@@ -27,23 +27,26 @@
         $('.checklist').click(function () {
             debugger;
             var id = $(this)[0].id;
-            abp.ui.setBusy();
-            abp.ajax({
-                dataType: "json",
-                url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking?AuditTypeId=" + id,
+            if (id == "") {
+                abp.ui.setBusy();
+                abp.ajax({
+                    dataType: "json",
+                    url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking?AuditTypeId=" + id,
 
-            }).done(function (data) {
-                abp.ui.clearBusy();
-                debugger
-                if (data) {
+                }).done(function (data) {
+                    abp.ui.clearBusy();
+                    debugger
+                    //    if (data) {
                     window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.internalAuditPlanId + "&checklistId=" + data.checklistId;
 
-                }
-                else {
-                    _createModal.open({ auditPlanid: id });
+                    //  }
 
-                }
-            });
+                });
+            }
+            else {
+                _createModal.open({ auditPlanid: id });
+
+            }
             //$.ajax({
             //    type: "POST",
             //    url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking",

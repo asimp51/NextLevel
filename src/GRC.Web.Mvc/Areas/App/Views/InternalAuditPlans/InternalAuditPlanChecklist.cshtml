@@ -11,8 +11,127 @@
 
     <script src="/view-resources/Areas/App/Views/InternalAuditPlans/AuditQuestion.js" asp-append-version="true"></script>
 
-  
+
 }
+
+
+
+<div id="ribbon">
+
+    <span class="ribbon-button-alignment">
+        <span id="refresh" class="btn btn-ribbon" data-action="resetWidgets" data-title="refresh" rel="tooltip" data-placement="bottom" data-original-title="<i class='text-warning fa fa-warning'></i> Warning! This will reset all your widget settings." data-html="true">
+            <i class="fa fa-refresh"></i>
+        </span>
+    </span>
+
+    <!-- breadcrumb -->
+    <ol class="breadcrumb">
+        <li>@L("Home")</li>
+        <li>@L("LTAuditCriterias")</li>
+    </ol>
+    <!-- end breadcrumb -->
+    <!-- You can also add more buttons to the
+    ribbon for further usability
+
+    Example below: -->
+
+    <span class="ribbon-button-alignment pull-right">
+        @*<span id="search" class="btn btn-ribbon hidden-xs" data-title="search"><i class="fa-grid"></i> Change Grid</span>*@
+        @*@if (IsGranted(AppPermissions.Pages_LTAuditCriterias_Create))
+            {
+                <span id="CreateNewTenantButton" class="btn btn-ribbon"><a href="\App\LTAuditCriterias\CreateOrEdit"><i class="fa fa-plus"></i>  @L("CreateNewIssueCategory")</a></span>
+            }*@
+
+        @*<span id="search" class="btn btn-ribbon" data-title="search"><i class="fa-search"></i> <span class="hidden-mobile">Search</span></span>*@
+    </span>
+
+</div>
+
+
+<div id="content">
+
+    <div class="row">
+        <div class="col-xs-12 col-sm-8 col-md-8 col-lg-8">
+            <h1 class="page-title txt-color-blueDark">
+                <i class="fa fa-table fa-fw "></i>
+                @L("ChecklistQuestions")
+                <span>
+                    &gt;
+                    @L("ChecklistQuestionsHeaderInfo")
+                </span>
+            </h1>
+        </div>
+        <div class="col-xs-12 col-sm-2 col-md-2 col-lg-2">
+            <button id="ExportToExcelButton" class="btn btn-primary btn-sm pull-right header-btn"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+
+        </div>
+        @*<div class="col-xs-12 col-sm-2 col-md-2 col-lg-2">
+                @if (IsGranted(AppPermissions.Pages_Administration_LTAuditCriterias_Create))
+                {
+                    <a href="\App\LTAuditCriterias\CreateOrEdit" id="CreateNewTenantButton" class="btn btn-primary btn-sm pull-right header-btn hidden-mobile"><i class="fa fa-plus"></i>  @L("CreateNewLTAuditCriteria")</a>
+                }
+            </div>*@
+    </div>
+
+    <div id="parentHorizontalTab">
+        <ul class="resp-tabs-list hor_1">
+            @foreach (var itm in Model.ChecklistDetail.ChecklistMasterList)
+            {
+                <li>@itm.MainClauseTitle</li>
+            }
+        </ul>
+
+        <div class="resp-tabs-container hor_1">
+            @for (int i = 0; i < Model.ChecklistDetail.ChecklistMasterList.Count(); i++)
+            {
+                <div>
+                    <p>
+                        <!--vertical Tabs-->
+
+                    </p>
+                    <div id="ChildVerticalTab_1" class="ChildVerticalTab">
+                        <ul class="resp-tabs-list ver_1" id="InnerUl" @*style="height:300px;overflow:scroll"*@>
+
+                            @for (int j = 0; j < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause.Count(); j++)
+                            {
+                                <li id="@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].Id">@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].SubClause</li>
+                            }
+
+
+                        </ul>
+                        <input type="hidden" id="OldChecklistSubClauseId" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].Id" />
+                        <input type="hidden" id="ChecklistSubClauseId" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].Id" />
+                        <input type="hidden" id="AuditcheckId" value="@Model.InternalAuditChecklistId" />
+                        <input type="hidden" id="InternalAuditPlanChecklistId1" value="@Model.InternalAuditChecklistId" />
+
+
+                        <input type="hidden" id="QuestionId1" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].ChecklistQuestions.Id" />
+                        <div class="resp-tabs-container ver_1">
+
+                            @for (int j = 0; j < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause.Count(); j++)
+                            {
+                                <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:block" id="Qpartial@(Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].Id)">
+                                </div>
+
+
+
+                            }
+                        </div>
+                    </div>
+                    <p></p>
+                    @*<p>Default Tab Content 1</p>*@
+                </div>
+            }
+        </div>
+
+    </div>
+
+
+
+</div>
+
+
+
 
 
 <div class="content d-flex flex-column flex-column-fluid">
@@ -27,58 +146,6 @@
         </abp-page-subheader>*@
     <div class="@(await GetContainerClass())">
         <div class="kt-portlet__body kt-portlet kt-iconbox kt-iconbox--brand kt-iconbox--animate-slower">
-            <div id="parentHorizontalTab">
-                <ul class="resp-tabs-list hor_1">
-                    @foreach (var itm in Model.ChecklistDetail.ChecklistMasterList)
-                    {
-                        <li>@itm.MainClauseTitle</li>
-                    }
-                </ul>
-
-                <div class="resp-tabs-container hor_1">
-                    @for (int i = 0; i < Model.ChecklistDetail.ChecklistMasterList.Count(); i++)
-                    {
-                        <div>
-                            <p>
-                                <!--vertical Tabs-->
-
-                            </p>
-                            <div id="ChildVerticalTab_1" class="ChildVerticalTab">
-                                <ul class="resp-tabs-list ver_1" id="InnerUl" @*style="height:300px;overflow:scroll"*@>
-
-                                    @for (int j = 0; j < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause.Count(); j++)
-                                    {
-                                        <li id="@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].Id">@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].SubClause</li>
-                                    }
-
-
-                                </ul>
-                                <input type="hidden" id="OldChecklistSubClauseId" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].Id" />
-                                <input type="hidden" id="ChecklistSubClauseId" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].Id" />
-                                <input type="hidden" id="AuditcheckId" value="@Model.InternalAuditChecklistId" />
-                                <input type="hidden" id="InternalAuditPlanChecklistId1" value="@Model.InternalAuditChecklistId" />
-
-
-                                <input type="hidden" id="QuestionId1" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].ChecklistQuestions.Id" />
-                                <div class="resp-tabs-container ver_1">
-
-                                    @for (int j = 0; j < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause.Count(); j++)
-                                    {
-                                        <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:block" id="Qpartial@(Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].Id)">
-                                        </div>
-
-
-
-                                    }
-                                </div>
-                            </div>
-                            <p></p>
-                            @*<p>Default Tab Content 1</p>*@
-                        </div>
-                    }
-                </div>
-
-            </div>
         </div>
 
     </div>
