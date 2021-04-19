@@ -5,399 +5,452 @@
 @using GRC.Web.Areas.App.Startup
 @model CreateOrEditChecklistDetailViewModel
 
-@{
-    ViewBag.CurrentPageName = AppPageNames.Common.ChecklistDetails;
-}
+@{ ViewBag.CurrentPageName = AppPageNames.Common.ChecklistDetails; }
 @section Scripts
 {
     <script abp-src="/view-resources/Areas/App/Views/ChecklistDetails/CreateOrEdit.js" asp-append-version="true"></script>
 }
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+<div id="ribbon">
+
+    <span class="ribbon-button-alignment">
+        <span id="refresh" class="btn btn-ribbon" data-action="resetWidgets" data-title="refresh" rel="tooltip" data-placement="bottom" data-original-title="<i class='text-warning fa fa-warning'></i> Warning! This will reset all your widget settings." data-html="true">
+            <i class="fa fa-refresh"></i>
+        </span>
+    </span>
+
+    <!-- breadcrumb -->
+    <ol class="breadcrumb">
+        <li>@L("Home")</li>
+        <li>@L("ChecklistDetails")</li>
+        <li>@(Model.IsEditMode ? (L("EditChecklistDetails")) : L("CreateNewChecklistDetail"))</li>
+    </ol>
+    <!-- end breadcrumb -->
+    <!-- You can also add more buttons to the
+    ribbon for further usability
+
+    Example below: -->
+
+    <span class="ribbon-button-alignment pull-right">
+        @*<span id="search" class="btn btn-ribbon hidden-xs" data-title="search"><i class="fa-grid"></i> Change Grid</span>*@
+        @*@if (IsGranted(AppPermissions.Pages_Tenants_Create))
+            {
+                <span id="CreateNewTenantButton" class="btn btn-ribbon"><i class="fa fa-plus"></i>  @L("CreateNewTenant")</span>
+            }*@
+        @*<span id="search" class="btn btn-ribbon" data-title="search"><i class="fa-search"></i> <span class="hidden-mobile">Search</span></span>*@
+    </span>
+
+</div>
 
 
-    <div class="kt-subheader kt-grid__item">
-        <div class="@(await GetContainerClass())">
-            <div class="kt-subheader__main">
-                <h3 class="kt-subheader__title">
-                    <span>@(Model.IsEditMode ? (L("EditChecklistDetails")) : L("CreateNewChecklistDetail"))</span>
-                </h3>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <div class="kt-subheader__breadcrumbs">
-                    <a href="/App/ChecklistDetails" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("ChecklistDetails")</a>
-                    <span class="kt-subheader__breadcrumbs-separator"></span>
-                    <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+<div id="content">
+
+    <div class="row">
+        <div class="col-xs-12 col-sm-9 col-md-9 col-lg-9">
+            <h1 class="page-title txt-color-blueDark">
+                <i class="flaticon-pie-chart-1"></i>
+                <a href="#">&thinsp;@L("ChecklistDetails")</a>
+                <span>
+                    &gt;
+                    <a href="javascript:;">
                         @(Model.IsEditMode ? (L("Edit")) : L("Create"))
                     </a>
-                </div>
-            </div>
+                </span>
+            </h1>
         </div>
+        @*<div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
+                @if (IsGranted(AppPermissions.Pages_Tenants_Create))
+                {
+                    <button id="CreateNewTenantButton" class="btn btn-primary btn-sm pull-right header-btn"><i class="fa fa-plus"></i> @L("CreateNewTenant")</button>
+                }
+            </div>*@
     </div>
 
-    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-        <div class="kt-portlet kt-portlet--mobile">
-            <form name="ChecklistDetailInformationsForm" role="form" novalidate class="form-validation">
-                <div class="kt-portlet__body">
-                    <div class="kt-form">
-                        <div id="ChecklistDetailInformationsTab">
-                            <input type="hidden" />
-                            @if (Model.IsEditMode)
-                            {
-                                <input type="hidden" name="id" value="@Model.ChecklistDetail.Id" />
-                            }
+
+    <!-- widget grid -->
+    <section id="widget-grid" class="">
+
+        <!-- row -->
+        <div class="row">
+
+            <!-- NEW WIDGET START -->
+            <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12 sortable-grid ui-sortable">
+
+                <!-- Widget ID (each widget will need unique ID)-->
+                <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-0" data-widget-editbutton="false" role="widget">
+                    <!-- widget options:
+                    usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+
+                    data-widget-colorbutton="false"
+                    data-widget-editbutton="false"
+                    data-widget-togglebutton="false"
+                    data-widget-deletebutton="false"
+                    data-widget-fullscreenbutton="false"
+                    data-widget-custombutton="false"
+                    data-widget-collapsed="true"
+                    data-widget-sortable="false"
+
+                    -->
+                    <header role="heading" class="ui-sortable-handle">
+                        <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
+                        <span class="widget-icon"> <i class="fa fa-table"></i> </span>
+                        <h2>
+                            @L("ChecklistDetails")
+                        </h2>
+
+                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                    </header>
 
 
-                            <div class="form-group row">
+                    <!-- widget div-->
+                    <div role="content">
 
-                                <label class="col-3 col-form-label" for="ChecklistDetail_ChecklistName">@L("ChecklistTitle")</label>
-                                <div class="col-3">
-                                    <input class="form-control" id="ChecklistDetail_ChecklistName" value="@Model.ChecklistDetail.ChecklistName" type="text" name="checklistName" />
-
-                                    @*<select id="ChecklistMaster_ManagementSystemTypeId" name="ManagementSystemTypeId" class="form-control" data-live-search="true">
-                    @foreach (var flag in Model.ManagementSystemType)
-                    {
-
-                        if (Model.SelectedManagementSystemType != null && Model.SelectedManagementSystemType == flag.Id)
-                        {
-                            <option value="@flag.Id" selected="selected">@flag.ManagementSystemName</option>
-                        }
-                        else
-                        {
-                            <option value="@flag.Id">@flag.ManagementSystemName</option>
-
-                        }
-
-                    }
-                </select>*@
-                                </div>
-                            </div>
-
-                            <div class="form-group row">
-                            <label class="col-3 col-form-label" for="ChecklistDetail_Description">@L("Description")</label>
-                            <div class="col-3">
-                                <textarea class="form-control" id="ChecklistDetail_Description" value="" type="text" name="description">@Model.ChecklistDetail.Description</textarea>
-                            </div>
-                            </div>
-
-                            @*<div class="form-group">
-            <label for="ChecklistMaster_MainClauseTitle">@L("MainClauseTitle")</label>
-            <input class="form-control" id="ChecklistMaster_MainClauseTitle" value="@Model.ChecklistMaster.MainClauseTitle" type="text" name="mainClauseTitle" />
-        </div>*@
-
-
+                        <!-- widget edit box -->
+                        <div class="jarviswidget-editbox">
+                            <!-- This area used as dropdown edit box -->
 
                         </div>
+                        <!-- end widget edit box -->
+                        <!-- widget content -->
+                        <div class="widget-body">
 
-                        <div class="repeater">
-                            @if (Model.ChecklistDetail.Id != null)
-                            {
+                            <form name="ChecklistDetailInformationsForm" role="form" novalidate class="smart-form">
+                                <fieldset>
+                                    <div id="ChecklistDetailInformationsTab">
+                                        @if (Model.IsEditMode)
+                                        {
+                            <input type="hidden" name="id" value="@Model.ChecklistDetail.Id" />}
 
+                                        <div class="row">
+                                            <section class="col col-6">
+                                                <label class="input">
+                                                    <i class="icon-append fa fa-list"></i>
+                                                    <input class="form-control" id="ChecklistDetail_ChecklistName" placeholder="Checklist name" required value="@Model.ChecklistDetail.ChecklistName" type="text" name="checklistName" />
 
-                                <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
-                                    <i class="la la-plus"></i>
-                                </div>
-                                @*<label class="col-2 col-form-label">
-                                        Main Clause:
-                                    </label>*@
-                                <div data-repeater-list="Repeated0">
-                                    @for (int i = 0; i < Model.ChecklistDetail.ChecklistMasterList.Count; i++)
-                                    {
+                                                </label>
+                                            </section>
+                                            <section class="col col-6">
+                                                <label class="textarea">
+                                                    <i class="icon-append fa fa-comment"></i>
+                                                    <textarea class="form-control" id="ChecklistDetail_Description" value="" placeholder="Checklist description" type="text" name="description">@Model.ChecklistDetail.Description</textarea>
+                                                </label>
+                                            </section>
+                                        </div>
 
-                                        <a href="#demo" data-target="" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
-                                            <i class="icon-xl far fa-caret-square-down"></i>
-                                        </a>
-                                        <div id="demo" data-repeater-item class="collapse show">
+                                    </div>
 
-                                            <div class="form-group row">
-                                                <label class="col-lg-3 col-form-label text-lg-right">Main Clause:</label>
-                                                <div class="col-lg-7">
-                                                    <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle" value="@Model.ChecklistDetail.ChecklistMasterList[i].MainClauseTitle">
-                                                    @*<div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>*@
+                                    <div class="repeater">
+                                        @if (Model.ChecklistDetail.Id != null)
+                                        {
 
-                                                </div>
+                                        <div data-repeater-create="" class="btn btn-primary btn-circle">
+                                            <i class="fa fa-plus"></i>
+                                        </div>
+                                            <div data-repeater-list="Repeated0">
+                                                @for (int i = 0; i < Model.ChecklistDetail.ChecklistMasterList.Count; i++)
+                                                {
 
+                                <a href="#demo" data-target="" class="btn btn-primary btn-circle  mr-2" data-toggle="collapse" aria-expanded="true">
+                                    <i class="icon-xl far fa-caret-square-down"></i>
+                                </a>
+                                                    <div id="demo" data-repeater-item class="collapse show">
+                                                        <fieldset>
+                                                            <div class="row">
+                                                                <section class="col col-8">
+                                                                    <label class="input">
+                                                                        <i class="icon-append fa fa-list"></i>
+                                                                        <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle" value="@Model.ChecklistDetail.ChecklistMasterList[i].MainClauseTitle">
 
-                                                <div class="col-lg-2">
-                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                                                        <i class="la la-trash-o"></i>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                            <!-- innner repeater -->
-                                            <div class="inner-repeater">
-                                                <a href="#demo1" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
-                                                    <i class="icon-xl far fa-caret-square-down"></i>
-                                                </a>
-                                                <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
-                                                    <i class="la la-plus"></i>
-                                                </div>
-                                                @*<label class="col-2 col-form-label">Sub Clause:</label>*@
-                                                <div data-repeater-list="Repeated1">
-                                                    @for (int j = 0; j < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause.Count; j++)
-                                                    {
-
-                                                        <div id="demo1" data-repeater-item class="collapse show">
-                                                            <div class="form-group row">
-                                                                <label class="col-lg-3 col-form-label text-lg-right">Sub Clause:</label>
-                                                                <div class="col-lg-7">
-                                                                    <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause" value="@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].SubClause">
-                                                                    @*<div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>*@
-
-                                                                </div>
-
-                                                                <div class="col-lg-2">
-                                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                                                    </label>
+                                                                </section>
+                                                                <section class="col col-2">
+                                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
                                                                         <i class="la la-trash-o"></i>
                                                                     </a>
-                                                                </div>
+                                                                </section>
                                                             </div>
 
-
-
-                                                            <!-- innner repeater1 -->
-                                                            <div class="inner-repeater1">
-                                                                <a href="#demo2" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
+                                                            <!-- innner repeater -->
+                                                            <div class="inner-repeater">
+                                                                <a href="#demo1" class="btn btn-primary btn-circle" data-toggle="collapse" aria-expanded="true">
                                                                     <i class="icon-xl far fa-caret-square-down"></i>
                                                                 </a>
-                                                                <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
+                                                                <div data-repeater-create="" class="btn btn-primary btn-circle">
                                                                     <i class="la la-plus"></i>
                                                                 </div>
-                                                                @*<label class="col-2 col-form-label">Question:</label>*@
-                                                                <div data-repeater-list="Repeated2">
-                                                                    @for (int k = 0; k < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count; k++)
+                                                                @*<label class="col-2 col-form-label">Sub Clause:</label>*@
+                                                                <div data-repeater-list="Repeated1">
+                                                                    @for (int j = 0; j < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause.Count; j++)
                                                                     {
 
-                                                                        <div id="demo2" data-repeater-item class="collapse show">
-                                                                            <div class="form-group row">
-                                                                                <label class="col-lg-1 col-form-label text-lg-right">Question:</label>
-                                                                                <div class="col-lg-4">
-                                                                                    <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question" data="@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question">@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question</textarea>
-                                                                                    @*<div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>*@
+                                                                    <div id="demo1" data-repeater-item class="collapse show">
+                                                                        <div class="row">
+                                                                            <section class="col col-8">
+                                                                                <label class="input">
+                                                                                    <i class="icon-append fa fa-list"></i>
+                                                                                    <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause" value="@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].SubClause">
 
-                                                                                </div>
-                                                                                <label class="col-lg-1 col-form-label text-lg-right">Organization Process:</label>
-
-                                                                                <div class="col-md-4">
-
-                                                                                    <select class="form-control selectpicker" name="OrganizationProcess" id="OrganizationProcess" multiple data-live-search="true">
-                                                                                        @foreach (var flag in Model.OrganizationProcess)
-                                                                                        {
-
-                                                                                            int Id = flag.Id;
-                                                                                            string OrganizationProcessName = flag.OrganizationProcessName;
-                                                                                            for (int l = 0; l < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.Count; l++)
-                                                                                            {
-                                                                                                if (Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess != null && Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess[l].OrganizationProcessId == Id)
-                                                                                                {
-                                                                                                    <option value="@Id" selected="selected">@OrganizationProcessName</option>
-                                                                                                }
-                                                                                            }
-
-                                                                                            <option value="@Id">@OrganizationProcessName</option>
-
-
-
-                                                                                        }
-                                                                                    </select>
-                                                                                </div>
-                                                                                <div class="col-lg-2">
-                                                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                                                                                        <i class="la la-trash-o"></i>
-                                                                                    </a>
-                                                                                </div>
-                                                                            </div>
-
-
-
-
+                                                                                </label>
+                                                                            </section>
+                                                                            <section class="col col-2">
+                                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
+                                                                                    <i class="la la-trash-o"></i>
+                                                                                </a>
+                                                                            </section>
                                                                         </div>
 
 
+
+
+
+                                                                        <!-- innner repeater1 -->
+                                                                        <div class="inner-repeater1">
+                                                                            <a href="#demo2" class="btn btn-primary btn-circle" data-toggle="collapse" aria-expanded="true">
+                                                                                <i class="icon-xl far fa-caret-square-down"></i>
+                                                                            </a>
+                                                                            <div data-repeater-create="" class="btn btn-primary btn-circle">
+                                                                                <i class="la la-plus"></i>
+                                                                            </div>
+                                                                            @*<label class="col-2 col-form-label">Question:</label>*@
+                                                                            <div data-repeater-list="Repeated2">
+                                                                                @for (int k = 0; k < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count; k++)
+                                                                                {
+
+                                                                                <div id="demo2" data-repeater-item class="collapse show">
+                                                                                    <div class="row">
+                                                                                        <section class="col col-5">
+                                                                                            <label class="textarea">
+                                                                                                <i class="icon-append fa fa-comment"></i>
+                                                                                                <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question" data="@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question">@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question</textarea>
+                                                                                            </label>
+                                                                                        </section>
+                                                                                        <section class="col col-4">
+                                                                                            <label class="select">
+                                                                                                <select class="form-control selectpicker" name="OrganizationProcess" id="OrganizationProcess" multiple data-live-search="true">
+                                                                                                    @foreach (var flag in Model.OrganizationProcess)
+                                                                                                    {
+
+                                                                                                        int Id = flag.Id;
+                                                                                                        string OrganizationProcessName = flag.OrganizationProcessName;
+                                                                                                        for (int l = 0; l < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.Count; l++)
+                                                                                                        {
+                                                                                                            if (Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess != null && Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess[l].OrganizationProcessId == Id)
+                                                                                                            {
+                                                                                            <option value="@Id" selected="selected">@OrganizationProcessName</option> }
+                                                                                                                            }
+
+                                                                                            <option value="@Id">@OrganizationProcessName</option>}
+                                                                                                </select>
+
+
+                                                                                            </label>
+                                                                                        </section>
+                                                                                        <section class="col col-2">
+                                                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
+                                                                                                <i class="la la-trash-o"></i>
+                                                                                            </a>
+                                                                                        </section>
+                                                                                    </div>
+
+
+
+                                                                                </div>
+                                                                                }
+                                                                            </div>
+                                                                        </div>
+
+                                                                    </div>
                                                                     }
                                                                 </div>
-                                                            </div>
-
-                                                        </div>
-
-
-                                                    }
+                                                                <!--hide the Sub clause here for time being-->
+                                                                @*<div class="form-group row">
+                                            <div class="col-lg-2"></div>
+                                            <div class="col">
+                                                <div data-repeater-create="" class="btn font-weight-bold btn btn-primary">
+                                                    <i class="la la-plus"></i>Add Sub Clause
                                                 </div>
-                                                <!--hide the Sub clause here for time being-->
-                                                @*<div class="form-group row">
+                                            </div>
+                                        </div>*@
+
+                                                            </div>
+                                                        </fieldset>
+                                                    </div>
+                                                    }
+                                            </div> 
+                                            }
+                                                        else
+                                                        {
+                                            <div data-repeater-create="" class="btn btn-primary btn-circle">
+                                                <i class="la la-plus"></i>
+                                            </div>
+                                                            <div data-repeater-list="Repeated0">
+                                                                <a href="#demo" data-target="" class="btn btn-primary btn-circle" data-toggle="collapse" aria-expanded="true">
+                                                                    <i class="icon-xl far fa-caret-square-down"></i>
+                                                                </a>
+                                                                <div id="demo" data-repeater-item class="collapse show">
+                                                                    <fieldset>
+                                                                        <div class="row">
+                                                                            <section class="col col-8">
+                                                                                <label class="input">
+                                                                                    <i class="icon-append fa fa-list"></i>
+                                                                                    <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle">
+
+                                                                                </label>
+                                                                            </section>
+                                                                            <section class="col col-2">
+                                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
+                                                                                    <i class="la la-trash-o"></i>
+                                                                                </a>
+                                                                            </section>
+                                                                        </div>
+                                                                        <!-- innner repeater -->
+                                                                        <div class="inner-repeater">
+                                                                            <a href="#demo1" class="btn btn-primary btn-circle" data-toggle="collapse" aria-expanded="true">
+                                                                                <i class="icon-xl far fa-caret-square-down"></i>
+                                                                            </a>
+                                                                            <div data-repeater-create="" class="btn btn-primary btn-circle">
+                                                                                <i class="la la-plus"></i>
+                                                                            </div>
+                                                                            @*<label class="col-2 col-form-label">Sub Clause:</label>*@
+                                                                            <div data-repeater-list="Repeated1">
+                                                                                <div id="demo1" data-repeater-item class="collapse show">
+                                                                                    <div class="row">
+                                                                                        <section class="col col-8">
+                                                                                            <label class="input">
+                                                                                                <i class="icon-append fa fa-list"></i>
+                                                                                                <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause">
+
+                                                                                            </label>
+                                                                                        </section>
+                                                                                        <section class="col col-2">
+                                                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
+                                                                                                <i class="la la-trash-o"></i>
+                                                                                            </a>
+                                                                                        </section>
+                                                                                    </div>
+
+
+
+
+                                                                                    <!-- innner repeater1 -->
+                                                                                    <div class="inner-repeater1">
+                                                                                        <a href="#demo2" class="btn btn-primary btn-circle" data-toggle="collapse" aria-expanded="true">
+                                                                                            <i class="icon-xl far fa-caret-square-down"></i>
+                                                                                        </a>
+                                                                                        <div data-repeater-create="" class="btn btn-primary btn-circle">
+                                                                                            <i class="la la-plus"></i>
+                                                                                        </div>
+                                                                                        @*<label class="col-2 col-form-label">Question:</label>*@
+                                                                                        <div data-repeater-list="Repeated2">
+                                                                                            <div id="demo2" data-repeater-item class="collapse show">
+                                                                                                <div class="row">
+                                                                                                    <section class="col col-5">
+                                                                                                        <label class="textarea">
+                                                                                                            <i class="icon-append fa fa-comment"></i>
+                                                                                                            <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question"></textarea>
+                                                                                                        </label>
+                                                                                                    </section>
+                                                                                                    <section class="col col-4">
+                                                                                                        <label class="select">
+                                                                                                            <select class="form-control selectpicker" name="OrganizationProcess" id="OrganizationProcess" multiple data-live-search="true">
+                                                                                                                @foreach (var flag in Model.OrganizationProcess)
+                                                                                                                {
+
+                                                                                                                    if (Model.SelectedOrganizationProcess != null && Model.SelectedOrganizationProcess.Contains(flag.Id))
+                                                                                                                    {
+                                                                                                        <option value="@flag.Id" selected="selected">@flag.OrganizationProcessName</option>
+ }
+                                                                                                    else
+                                                                                                    {
+                                                                                                        <option value="@flag.Id">@flag.OrganizationProcessName</option>
+}
+
+                                                                                                }
+                                                                                                            </select>
+
+
+                                                                                                        </label>
+                                                                                                    </section>
+                                                                                                    <section class="col col-2">
+                                                                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
+                                                                                                            <i class="la la-trash-o"></i>
+                                                                                                        </a>
+                                                                                                    </section>
+                                                                                                </div>
+
+
+                                                                                            </div>
+
+                                                                                        </div>
+
+                                                                                    </div>
+
+                                                                                </div>
+
+                                                                            </div>
+                                                                            <!--hide the Sub clause here for time being-->
+                                                                            @*<div class="form-group row">
                                                         <div class="col-lg-2"></div>
                                                         <div class="col">
-                                                            <div data-repeater-create="" class="btn font-weight-bold btn btn-outline-primary">
+                                                            <div data-repeater-create="" class="btn font-weight-bold btn btn-primary">
                                                                 <i class="la la-plus"></i>Add Sub Clause
                                                             </div>
                                                         </div>
                                                     </div>*@
 
-                                            </div>
-
-                                        </div>
-
-                                    }
-                                </div>
-                            }
-                            else
-                            {
-                                <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
-                                    <i class="la la-plus"></i>
-                                </div>
-                                @*<label class="col-2 col-form-label">
-                                        Main Clause:
-                                    </label>*@
-                                <div data-repeater-list="Repeated0">
-                                    <a href="#demo" data-target="" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
-                                        <i class="icon-xl far fa-caret-square-down"></i>
-                                    </a>
-                                    <div id="demo" data-repeater-item class="collapse show">
-
-                                        <div class="form-group row">
-                                            <label class="col-lg-3 col-form-label text-lg-right">Main Clause:</label>
-                                            <div class="col-lg-7">
-                                                <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle">
-                                                @*<div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>*@
-
-                                            </div>
-
-                                            <div class="col-lg-2">
-                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                                                    <i class="la la-trash-o"></i>
-                                                </a>
-                                            </div>
-                                        </div>
-                                        <!-- innner repeater -->
-                                        <div class="inner-repeater">
-                                            <a href="#demo1" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
-                                                <i class="icon-xl far fa-caret-square-down"></i>
-                                            </a>
-                                            <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
-                                                <i class="la la-plus"></i>
-                                            </div>
-                                            @*<label class="col-2 col-form-label">Sub Clause:</label>*@
-                                            <div data-repeater-list="Repeated1">
-                                                <div id="demo1" data-repeater-item class="collapse show">
-                                                    <div class="form-group row">
-                                                        <label class="col-lg-3 col-form-label text-lg-right">Sub Clause:</label>
-                                                        <div class="col-lg-7">
-                                                            <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause">
-                                                            @*<div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>*@
-
-                                                        </div>
-
-                                                        <div class="col-lg-2">
-                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                                                                <i class="la la-trash-o"></i>
-                                                            </a>
-                                                        </div>
-                                                    </div>
-
-
-
-                                                    <!-- innner repeater1 -->
-                                                    <div class="inner-repeater1">
-                                                        <a href="#demo2" class="btn btn-icon btn-outline-primary  mr-2" data-toggle="collapse" aria-expanded="true">
-                                                            <i class="icon-xl far fa-caret-square-down"></i>
-                                                        </a>
-                                                        <div data-repeater-create="" class="btn btn-icon btn-outline-primary  mr-2">
-                                                            <i class="la la-plus"></i>
-                                                        </div>
-                                                        @*<label class="col-2 col-form-label">Question:</label>*@
-                                                        <div data-repeater-list="Repeated2">
-                                                            <div id="demo2" data-repeater-item class="collapse show">
-                                                                <div class="form-group row">
-                                                                    <label class="col-lg-1 col-form-label text-lg-right">Question:</label>
-                                                                    <div class="col-lg-4">
-                                                                        <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question"></textarea>
-                                                                        @*<div id="digits-error" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>*@
-
-                                                                    </div>
-                                                                    <label class="col-lg-1 col-form-label text-lg-right">Organization Process:</label>
-
-                                                                    <div class="col-md-4">
-
-                                                                        <select class="form-control selectpicker" name="OrganizationProcess" id="OrganizationProcess" multiple data-live-search="true">
-                                                                            @foreach (var flag in Model.OrganizationProcess)
-                                                                            {
-
-                                                                                if (Model.SelectedOrganizationProcess != null && Model.SelectedOrganizationProcess.Contains(flag.Id))
-                                                                                {
-                                                                                    <option value="@flag.Id" selected="selected">@flag.OrganizationProcessName</option>
-                                                                                }
-                                                                                else
-                                                                                {
-                                                                                    <option value="@flag.Id">@flag.OrganizationProcessName</option>
-
-                                                                                }
-
-                                                                            }
-                                                                        </select>
-                                                                    </div>
-
-                                                                    <div class="col-lg-2">
-                                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
-                                                                            <i class="la la-trash-o"></i>
-                                                                        </a>
-                                                                    </div>
+                                                                        </div>
+                                                                    </fieldset>
                                                                 </div>
-
-
-
-
-                                                            </div>
-
-                                                        </div>
-
-                                                    </div>
-
-                                                </div>
-
-                                            </div>
-                                            <!--hide the Sub clause here for time being-->
-                                            @*<div class="form-group row">
-                                                    <div class="col-lg-2"></div>
-                                                    <div class="col">
-                                                        <div data-repeater-create="" class="btn font-weight-bold btn btn-outline-primary">
-                                                            <i class="la la-plus"></i>Add Sub Clause
-                                                        </div>
-                                                    </div>
-                                                </div>*@
-
-                                        </div>
-
+                                                            </div>}
+                                        <!--hide the main clause here for time being-->
+                                        @*<div class="form-group row">
+                    <div class="col-lg-2"></div>
+                    <div class="col">
+                        <div data-repeater-create="" class="btn font-weight-bold btn btn-primary">
+                            <i class="la la-plus"></i>Add Main Clause
+                        </div>
+                    </div>
+                </div>*@
                                     </div>
-                                </div>
-                            }
-                            <!--hide the main clause here for time being-->
-                            @*<div class="form-group row">
-                                    <div class="col-lg-2"></div>
-                                    <div class="col">
-                                        <div data-repeater-create="" class="btn font-weight-bold btn btn-outline-primary">
-                                            <i class="la la-plus"></i>Add Main Clause
-                                        </div>
-                                    </div>
-                                </div>*@
+
+                                </fieldset>
+                                <footer>
+                                    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                    @*@if (!Model.IsEditMode)
+                                    {
+                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                                }*@
+                                </footer>
+                             
+
+                            </form>
+
+
+
                         </div>
 
                     </div>
-                    <div class="kt-portlet__foot">
-                        <div class="row align-items-center">
-                            <div class="col-lg-12">
-                                <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                                @if (!Model.IsEditMode)
-                                {
-                                    <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-                                }
-                            </div>
-                        </div>
-                    </div>
+                    <!-- end widget content -->
+
                 </div>
-            </form>
+                <!-- end widget div -->
+                <!-- end widget -->
+             
 
-
-
+            </article>
+            <!-- WIDGET END -->
 
         </div>
-    </div>
+
+        <!-- end row -->
+        <!-- end row -->
+
+    </section>
+    <!-- end widget grid -->
 
 </div>
+
+
+
+
+

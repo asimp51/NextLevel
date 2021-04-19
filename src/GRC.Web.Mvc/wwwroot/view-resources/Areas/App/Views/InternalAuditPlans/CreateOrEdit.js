@@ -212,6 +212,7 @@
             _internalAuditPlansService.createOrEdit(
                 internalAuditPlan
             ).done(function (data) {
+                debugger;
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditInternalAuditPlanModalSaved');
                 $("#InternalAuditPlan_Id").val(data);

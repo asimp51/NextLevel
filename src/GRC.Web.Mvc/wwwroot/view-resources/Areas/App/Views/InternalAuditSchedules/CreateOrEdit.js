@@ -8,18 +8,7 @@
 
         GetAuditType(0, 0)
 
-        var arrows;
-        if (KTUtil.isRTL()) {
-            arrows = {
-                leftArrow: '<i class="la la-angle-right"></i>',
-                rightArrow: '<i class="la la-angle-left"></i>'
-            }
-        } else {
-            arrows = {
-                leftArrow: '<i class="la la-angle-left"></i>',
-                rightArrow: '<i class="la la-angle-right"></i>'
-            }
-        }
+
         // inline picker
         //$('#kt_datepicker_6').datepicker({
         //    rtl: KTUtil.isRTL(),
@@ -149,7 +138,7 @@
                             removeAllButtonText: removeAllLabel,
                             //  options: options,
                         });
-
+                        debugger;
                         if (search == "false") {
                             dualListBox.search.classList.add("dual-listbox__search--hidden");
                         }
@@ -177,7 +166,14 @@
             _$internalAuditScheduleInformationForm[0].reset();
         }
 
+        $('#saveBtn').click(function () {
+            save(function () {
+                window.location = "/App/InternalAuditSchedules"
+            });
+        });
+
         $(document).on("click", ".auditType", function () {
+            debugger;
             GetAuditType($("#recordId").val(), this.id)
         });
 

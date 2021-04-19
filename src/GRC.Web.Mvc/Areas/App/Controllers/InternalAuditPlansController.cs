@@ -272,6 +272,8 @@ namespace GRC.Web.Areas.App.Controllers
             ChecklistQuestion getChecklistQuestionForEditOutput=null;
             int CLQ = 0;
             int AQ = 0;
+            int CLC = 1;
+
             CreateOrEditAuditQuestionDto AuditQ = new CreateOrEditAuditQuestionDto();
             if (flow == "Next")
             {
@@ -351,8 +353,17 @@ namespace GRC.Web.Areas.App.Controllers
             }
             CLQ = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId).Count();
             AQ= _auditQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId).Count();
+            if (flow == "Next")
+            {
+                CLC = AQ + 1;
+            }
+            else if (flow == "Previous")
+            {
+                CLC = AQ - 1;
+            }
             
-            if (AuditQ != null)
+
+                if (AuditQ != null)
             {
                 var model = new CreateOrEditAuditQuestionViewModel()
                 {
@@ -361,7 +372,8 @@ namespace GRC.Web.Areas.App.Controllers
                     QuestionId = getChecklistQuestionForEditOutput.Id,
                     ChecklistSubClauseId = getChecklistQuestionForEditOutput.ChecklistSubClauseId,
                     CLQ=CLQ,
-                    AQ=AQ
+                    AQ=AQ,
+                    CLC= CLC
                 };
                 return PartialView(model);
             }

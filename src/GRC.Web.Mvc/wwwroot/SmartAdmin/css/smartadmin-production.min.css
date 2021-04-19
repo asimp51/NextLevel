@@ -8467,7 +8467,7 @@ div.wijmo-wijmenu .wijmo-wijmenu-child .wijmo-wijmenu-text {
 
 .chat-body {
 	background: #FAFAFA;
-	background: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/Pgo8c3ZnIHhtbG5zPSJodÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦EiIGhlaWdodD0iMSIgZmlsbD0idXJsKCNncmFkLXVjZ2ctZ2VuZXJhdGVkKSIgLz4KPC9zdmc+);
+	background: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/Pgo8c3ZnIHhtbG5zPSJodÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦EiIGhlaWdodD0iMSIgZmlsbD0idXJsKCNncmFkLXVjZ2ctZ2VuZXJhdGVkKSIgLz4KPC9zdmc+);
 	background: -moz-linear-gradient(top, #fafafa 0, #fff 100%);
 	background: -webkit-gradient(linear, left top, left bottom, color-stop(0%, #fafafa), color-stop(100%, #fff));
 	background: -webkit-linear-gradient(top, #fafafa 0, #fff 100%);
@@ -10826,13 +10826,13 @@ time.icon {
 	font-size: 14px;
 	display: block;
 	position: relative;
-	width: 35px;
-	height: 43px;
+	width: 43px;
+	height: 65px;
 	background-color: #fff;
 	margin: 3px auto;
 	border-radius: 7px;
 	box-shadow: 0 1px 0 #bdbdbd, 0 2px 0 #fff, 0 3px 0 #EEE9E9, 0 4px 0 #fff, 0 5px 0 #FFF, 0 0 0 1px #D3D3D3;
-	overflow: hidden
+	overflow: hidden;
 }
 
 time.icon * {
@@ -10865,8 +10865,8 @@ time.icon span {
 	width: 100%;
 	font-size: 15px;
 	letter-spacing: -.05em;
-	padding-top: 21px;
-	color: #2f2f2f
+	padding-top: 30px;
+	color: #2f2f2f;
 }
 
 .user {
@@ -14364,7 +14364,7 @@ img.away {
 }
 
 .degree-sign:after {
-	content: "Ãƒâ€šÃ‚Â°F"
+	content: "ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°F"
 }
 
 .hidden-menu #left-panel {
@@ -18330,15 +18330,15 @@ body.menu-on-top.fixed-header.fixed-navigation.fixed-ribbon #ribbon {
 	border: 1px solid #797979!important
 }
 
-time.icon {
-	font-size: 1em; /* change icon size */
-	display: inline-block;
+/*time.icon {
+	font-size: 1em;*/ /* change icon size */
+	/*display: inline-block;
 	position: relative;
 	width: 8em;
 	height: 8.2em;
-	background-color: #fff;
+	background-color: #fff;*/
 	/* margin: 2em auto; */
-	border-radius: 0.6em;
+	/*border-radius: 0.6em;
 	box-shadow: 0 1px 0 #bdbdbd, 0 2px 0 #fff, 0 3px 0 #bdbdbd, 0 4px 0 #fff, 0 5px 0 #bdbdbd, 0 0 0 1px #bdbdbd;
 	overflow: hidden;
 	-webkit-backface-visibility: hidden;
@@ -18351,9 +18351,9 @@ time.icon {
 	time.icon * {
 		display: block;
 		width: 100%;
-		font-size: 1em;
+		font-size: 1em;*/
 		/* font-weight: bold; */
-		font-style: normal;
+		/*font-style: normal;
 		text-align: center;
 	}
 
@@ -18384,7 +18384,7 @@ time.icon {
 	time.icon:hover, time.icon:focus {
 		-webkit-animation: swing 0.6s ease-out;
 		animation: swing 0.6s ease-out;
-	}
+	}*/
 	
 	
 	

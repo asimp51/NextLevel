@@ -1,12 +1,15 @@
 ﻿(function () {
     $(function () {
         var _checklistDetailsService = abp.services.app.checklistDetails;
+        var _checklistMastersService = abp.services.app.checklistMasters;
+        var _checklistSubClausesService = abp.services.app.checklistSubClauses;
+        var _checklistQuestionsService = abp.services.app.checklistQuestions;
 
         var _$checklistDetailInformationForm = $('form[name=ChecklistDetailInformationsForm]');
         _$checklistDetailInformationForm.validate();
 
-		
-   
+
+
         $(".collapse.show").each(function () {
             $(this).prev(".card-header").find(".fa").addClass("fa-minus").removeClass("fa-plus");
         });
@@ -43,11 +46,22 @@
                 },
 
                 hide: function (deleteElement) {
+                    debugger;
+                    var params = [this];
+                    var id = $(this).find("a")[1].id;
+
                     abp.message.confirm(
-                        'Are you sure you want to delete this element?',
+                        '',
+                        app.localize('AreYouSure'),
                         function (isConfirmed) {
                             if (isConfirmed) {
-                                $(this).slideUp(deleteElement);
+                                debugger
+                                _checklistMastersService.delete({
+                                    id: checklistMaster.id
+                                }).done(function () {
+                                    $(this).slideUp(deleteElement);
+                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                });
                             }
                         }
                     );
@@ -69,7 +83,7 @@
                     },
                     show: function () {
 
-                        $(".selectpicker").selectpicker()
+                        // $(".selectpicker").selectpicker()
                         //$(this).find("select").select2()
 
                         //    $('.select2-container').remove();
@@ -90,11 +104,22 @@
                     },
 
                     hide: function (deleteElement) {
+                        debugger;
+                        var params = [this];
+                        var id = $(this).find("a")[1].id;
+
                         abp.message.confirm(
-                            'Are you sure you want to delete this element?',
+                            '',
+                            app.localize('AreYouSure'),
                             function (isConfirmed) {
                                 if (isConfirmed) {
-                                    $(this).slideUp(deleteElement);
+                                    debugger
+                                    _checklistSubClausesService.delete({
+                                        id: checklistSubClause.id
+                                    }).done(function () {
+                                        $(this).slideUp(deleteElement);
+                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                    });
                                 }
                             }
                         );
@@ -111,11 +136,22 @@
             },
 
             hide: function (deleteElement) {
+                debugger;
+                var params = [this];
+                var id = $(this).find("a")[1].id;
+
                 abp.message.confirm(
-                    'Are you sure you want to delete this element?',
+                    '',
+                    app.localize('AreYouSure'),
                     function (isConfirmed) {
                         if (isConfirmed) {
-                            $(this).slideUp(deleteElement);
+                            debugger
+                            _checklistQuestionsService.delete({
+                                id: checklistQuestion.id
+                            }).done(function () {
+                                $(this).slideUp(deleteElement);
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            });
                         }
                     }
                 );
@@ -124,8 +160,8 @@
                 //}
             }
         });
-      
-	    
+
+
 
         function save(successCallback) {
             if (!_$checklistDetailInformationForm.valid()) {
@@ -163,35 +199,35 @@
                 }
             }
             checklistDetail.ChecklistMasterList = ChecklistMasterList,
-			 abp.ui.setBusy();
-			 _checklistDetailsService.createOrEdit(
-				checklistDetail
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
-               abp.event.trigger('app.createOrEditChecklistDetailModalSaved');
-               
-               if(typeof(successCallback)==='function'){
+                abp.ui.setBusy();
+            _checklistDetailsService.createOrEdit(
+                checklistDetail
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.createOrEditChecklistDetailModalSaved');
+
+                if (typeof (successCallback) === 'function') {
                     successCallback();
-               }
-			 }).always(function () {
-			    abp.ui.clearBusy();
-			});
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
         };
-        
-        function clearForm(){
+
+        function clearForm() {
             _$checklistDetailInformationForm[0].reset();
         }
-        
-        $('#saveBtn').click(function(){
-            save(function(){
-                window.location="/App/ChecklistDetails";
+
+        $('#saveBtn').click(function () {
+            save(function () {
+                window.location = "/App/ChecklistDetails";
             });
         });
-        
-        $('#saveAndNewBtn').click(function(){
-            save(function(){
+
+        $('#saveAndNewBtn').click(function () {
+            save(function () {
                 if (!$('input[name=id]').val()) {//if it is create page
-                   clearForm();
+                    clearForm();
                 }
             });
         });

@@ -12,6 +12,7 @@ namespace GRC.Web.Areas.App.Models.AuditQuestions
         public int ChecklistSubClauseId { get; set; }
 
         public int CLQ { get; set; }
+        public int CLC { get; set; }
 
         public int AQ { get; set; }
 

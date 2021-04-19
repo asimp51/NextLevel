@@ -295,10 +295,11 @@
                 $("#MemberedActivityAuditTeam :selected").each(function () {
                     MemberedActivityAuditTeam.push(this.value);
                 });
-
+                debugger;
                 var internalAuditActivity = _$internalAuditActivityInformationForm.serializeFormToObject();
                 internalAuditActivity.InternalAuditPlanId = $("#InternalAuditPlan_Id").val();
-                internalAuditActivity.Description = $("#InternalAuditActivity_Description").val(CKEDITOR.instances.Description.getData());
+                $("#InternalAuditActivity_Description").val(CKEDITOR.instances.InternalAuditActivity_Description.getData());
+                internalAuditActivity.Description = $("#InternalAuditActivity_Description").val();
 
                 internalAuditActivity.StartT = $("#InternalAuditActivity_StartTime").val();
                 internalAuditActivity.EndT = $("#InternalAuditActivity_EndTime").val();

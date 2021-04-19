@@ -50,8 +50,7 @@ using Microsoft.AspNetCore.Server.Kestrel.Https;
 //using Elsa.Persistence.EntityFrameworkCore.DbContexts;
 //using Elsa.Persistence.EntityFrameworkCore.Extensions;
 using Microsoft.EntityFrameworkCore;
-using GleamTech.AspNet.Core;
-using GleamTech;
+
 
 namespace GRC.Web.Startup
 {
@@ -122,7 +121,6 @@ namespace GRC.Web.Startup
                 .AddSessionStateTempDataProvider();
 
             services.AddSession();
-             services.AddGleamTech();
 
             if (bool.Parse(_appConfiguration["KestrelServer:IsEnabled"]))
             {
@@ -272,7 +270,6 @@ namespace GRC.Web.Startup
             }
             app.UseSession();
             app.UseHttpsRedirection();
-            app.UseGleamTech();
            // app.UseWordPress();
             app.UseStaticFiles();
             app.UseCookiePolicy();
@@ -327,7 +324,6 @@ namespace GRC.Web.Startup
                         new GraphQLPlaygroundOptions()); //to explorer API navigate https://*DOMAIN*/ui/playground
                 }
             }
-            GleamTechConfiguration.EnsureAssemblies();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapHub<AbpCommonHub>("/signalr");

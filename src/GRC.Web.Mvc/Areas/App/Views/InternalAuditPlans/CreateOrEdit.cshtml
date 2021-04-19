@@ -62,12 +62,39 @@
                 </span>
             </h1>
         </div>
-        @*<div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
-                @if (IsGranted(AppPermissions.Pages_Tenants_Create))
-                {
-                    <button id="CreateNewTenantButton" class="btn btn-primary btn-sm pull-right header-btn"><i class="fa fa-plus"></i> @L("CreateNewTenant")</button>
-                }
-            </div>*@
+        <div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
+            <ul id="sparks">
+                <li class="sparks-info">
+                    <h5> Deparments </h5>
+                    <div class="txt-color-blue hidden-mobile">
+                        @foreach (var flag in Model.AllOrganizationUnits)
+                        {
+
+                            if (Model.MemberedOrganizationUnits.Contains(flag.Id))
+                            {
+                                @(flag.DisplayName +",");
+                            }
+
+                        }
+                    </div>
+                </li>
+                <li class="sparks-info">
+                    <h5> Audit Criteria</h5>
+                    <div class="txt-color-purple hidden-mobile">
+                        @foreach (var flag in Model.AuditCriteria)
+                        {
+
+                            if (Model.MemberedAuditCriteria.Contains(flag.Id))
+                            {
+                                @(flag.DisplayName +",");
+                            }
+
+                        }
+
+                    </div>
+                </li>
+            </ul>
+        </div>
     </div>
 
 
@@ -80,96 +107,7 @@
             <!-- NEW WIDGET START -->
             <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12 sortable-grid ui-sortable">
 
-                <!-- Widget ID (each widget will need unique ID)-->
-                <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-0" data-widget-editbutton="false" role="widget">
-                    <!-- widget options:
-                    usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
-
-                    data-widget-colorbutton="false"
-                    data-widget-editbutton="false"
-                    data-widget-togglebutton="false"
-                    data-widget-deletebutton="false"
-                    data-widget-fullscreenbutton="false"
-                    data-widget-custombutton="false"
-                    data-widget-collapsed="true"
-                    data-widget-sortable="false"
-
-                    -->
-                    <header role="heading" class="ui-sortable-handle">
-                        <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
-                        <span class="widget-icon"> <i class="fa fa-table"></i> </span>
-                        <h2>
-                            @L("InternalAuditSchedules")
-                        </h2>
-
-                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
-                    </header>
-
-
-                    <!-- widget div-->
-                    <div role="content">
-
-                        <!-- widget edit box -->
-                        <div class="jarviswidget-editbox">
-                            <!-- This area used as dropdown edit box -->
-
-                        </div>
-                        <!-- end widget edit box -->
-                        <!-- widget content -->
-                        <div class="widget-body">
-
-                            <div class="form-group row">
-                                <div class="col-lg-2">
-
-                                    <div class="form-group">
-
-                                        <label class="">Id:</label>
-                                        <input type="text" readonly class="form-control" placeholder="Auto Generated Id" name="@Model.InternalAuditPlan.Id" value="@Model.InternalAuditPlan.Id" />
-                                    </div>
-                                </div>
-                                <div class="col-lg-5">
-                                    <label class="">Departments:</label>
-
-                                    <select id="MemberedOrganizationUnits" class="form-control selectpicker" multiple data-live-search="true">
-                                        @foreach (var flag in Model.AllOrganizationUnits)
-                                        {
-
-                                            if (Model.MemberedOrganizationUnits.Contains(flag.Id))
-                                            {
-                                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                            }
-
-                                        }
-                                    </select>
-                                </div>
-                                <div class="col-lg-5">
-                                    <label class="">Audit Criteria:</label>
-
-                                    <select id="MemberedAuditCriteria" class="form-control selectpicker" multiple data-live-search="true">
-                                        @foreach (var flag in Model.AuditCriteria)
-                                        {
-
-                                            if (Model.MemberedAuditCriteria.Contains(flag.Id))
-                                            {
-                                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                            }
-
-                                        }
-                                    </select>
-                                </div>
-
-                            </div>
-
-
-
-                        </div>
-
-                    </div>
-                    <!-- end widget content -->
-
-                </div>
-                <!-- end widget div -->
-                <!-- end widget -->
+               
                 <!-- Widget ID (each widget will need unique ID)-->
                 <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-1" data-widget-editbutton="false" role="widget">
                     <!-- widget options:
@@ -189,7 +127,7 @@
                         <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
                         <span class="widget-icon"> <i class="fa fa-table"></i> </span>
                         <h2>
-                            @L("ActionPlan")
+                            @L("AuditPlan")
                         </h2>
 
                         <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
@@ -206,86 +144,87 @@
                         </div>
                         <!-- end widget edit box -->
                         <!-- widget content -->
-                        <div class="widget-body">
+                        <div class="widget-body no-padding">
 
-                            <form name="InternalAuditPlanInformationsForm" role="form" novalidate class="form-validation">
+                            <form name="InternalAuditPlanInformationsForm" role="form" novalidate class="smart-form">
                                
                                 <div id="InternalAuditPlanInformationsTab">
                                     <fieldset>
-                                        <input type="hidden" id="InternalAuditPlan_Id" name="id" value="@Model.InternalAuditPlan.Id" />
-                                        <input type="hidden" class="form-control" id="InternalAuditPlan_InternalAuditScheduleId" name="InternalAuditScheduleId" value="@Model.InternalAuditSchedule.Id" />
+                                        <div class="row">
+                                            <input type="hidden" class="form-control" id="InternalAuditPlan_InternalAuditScheduleId" name="InternalAuditScheduleId" value="@Model.InternalAuditSchedule.Id" />
 
-
-                                        <div class="form-group row">
-
-
-                                            <div class="col-lg-6">
-                                                <label for="InternalAuditPlan_StartDate">@L("StartDate")</label>
-
-                                                <input class="form-control date-picker" id="InternalAuditPlan_StartDate" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate" />
-                                            </div>
-                                            <div class="col-lg-6">
-                                                <label for="InternalAuditPlan_EndDate">@L("EndDate")</label>
-
-                                                <input class="form-control date-picker" id="InternalAuditPlan_EndDate" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate" . />
-                                            </div>
-
+                                            <section class="col col-4">
+                                                <label class="input">
+                                                    <input type="text" readonly id="InternalAuditPlan_Id" class="form-control" placeholder="Auto Generated Id" name="@Model.InternalAuditPlan.Id" value="@Model.InternalAuditPlan.Id" />
+                                                </label>
+                                            </section>
+                                            <section class="col col-4">
+                                                <label class="input">
+                                                    <i class="icon-append fa fa-calendar"></i>
+                                                    <input class="form-control date-picker" id="InternalAuditPlan_StartDate" placeholder="Start date" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate" />
+                                                </label>
+                                            </section>
+                                            <section class="col col-4">
+                                                <label class="input">
+                                                    <i class="icon-append fa fa-calendar"></i>
+                                                    <input class="form-control date-picker" id="InternalAuditPlan_EndDate" placeholder="End date" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate" />
+                                                </label>
+                                            </section>
                                         </div>
+                                        <div class="row">
 
-                                        <div class="form-group row">
+                                            <section class="col col-6">
+                                                <label class="input">
 
-
-                                            <div class="col-lg-6">
-                                                <label for="InternalAuditPlan_StartDate" >@L("Auditor")</label>
-
-                                                <select id="MemberedAuditor" class="form-control selectpicker" data-live-search="true">
-                                                    @foreach (var flag in Model.Auditor)
-                                                    {
-
-                                                        if (Model.MemberedAuditor != null && Model.MemberedAuditor.Contains(flag.Id))
+                                                    <select id="MemberedAuditor" class="form-control selectpicker" data-live-search="true">
+                                                        @foreach (var flag in Model.Auditor)
                                                         {
-                                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                        }
-                                                        else
-                                                        {
-                                                            <option value="@flag.Id">@flag.FullName</option>
 
-                                                        }
+                                                            if (Model.MemberedAuditor != null && Model.MemberedAuditor.Contains(flag.Id))
+                                                            {
+                                                                <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@flag.Id">@flag.FullName</option>
 
-                                                    }
-                                                </select>
-                                            </div>
-                                            <div class="col-lg-6">
-                                                <label for="InternalAuditPlan_EndDate" >@L("AuditTeam")</label>
-
-                                                <select id="MemberedAuditTeam" class="form-control selectpicker" multiple data-live-search="true">
-                                                    @foreach (var flag in Model.AuditTeam)
-                                                    {
-
-                                                        if (Model.MemberedAuditTeam != null && Model.MemberedAuditTeam.Contains(flag.Id))
-                                                        {
-                                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                        }
-                                                        else
-                                                        {
-                                                            <option value="@flag.Id">@flag.FullName</option>
+                                                            }
 
                                                         }
+                                                    </select>
+                                                </label>
+                                            </section>
+                                            <section class="col col-6">
+                                                <label class="input">
 
-                                                    }
-                                                </select>
-                                            </div>
+                                                    <select id="MemberedAuditTeam" class="form-control selectpicker" multiple data-live-search="true">
+                                                        @foreach (var flag in Model.AuditTeam)
+                                                        {
 
+                                                            if (Model.MemberedAuditTeam != null && Model.MemberedAuditTeam.Contains(flag.Id))
+                                                            {
+                                                                <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@flag.Id">@flag.FullName</option>
+
+                                                            }
+
+                                                        }
+                                                    </select>
+                                                </label>
+                                            </section>
                                         </div>
 
                                     </fieldset>
-                                    <div class="form-actions">
+                                    <footer>
                                         <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
                                         @if (Model.IsEditMode)
                                         {
                                             <button type="button" id="notificationBtn" class="btn btn-success float-right"><i class="fa fa-bell"></i> @L("SendNotification")</button>
                                         }
-                                    </div>
+                                    </footer>
 
                                 </div>
                                
@@ -413,7 +352,7 @@
                                                 </div>
                                                 <div class="col-lg-2">
                                                     <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
-                                                        <i class="la la-trash-o"></i>Delete
+                                                        <i class="la la-trash-o"></i>
                                                     </a>
                                                 </div>
                                             </div>
@@ -424,8 +363,8 @@
                                 <div class="form-group row">
                                     <div class="col-lg-2"></div>
                                     <div class="col">
-                                        <div data-repeater-create="" class="btn btn-labeled btn-primary">
-                                            <span class="btn-label"><i class="la la-plus"></i></span>Add
+                                        <div data-repeater-create="" class="btn btn-primary btn-circle">
+                                            <i class="la la-plus"></i>
                                         </div>
                                     </div>
                                 </div>

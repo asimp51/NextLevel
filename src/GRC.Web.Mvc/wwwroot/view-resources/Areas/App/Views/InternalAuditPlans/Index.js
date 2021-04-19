@@ -28,20 +28,22 @@
             debugger;
             var id = $(this)[0].id;
             if (id == "") {
-                abp.ui.setBusy();
-                abp.ajax({
-                    dataType: "json",
-                    url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking?AuditTypeId=" + id,
+                abp.notify.info(app.localize('AuditplanNotExist'));
 
-                }).done(function (data) {
-                    abp.ui.clearBusy();
-                    debugger
-                    //    if (data) {
-                    window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.internalAuditPlanId + "&checklistId=" + data.checklistId;
+                //abp.ui.setBusy();
+                //abp.ajax({
+                //    dataType: "json",
+                //    url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking?AuditTypeId=" + id,
 
-                    //  }
+                //}).done(function (data) {
+                //    abp.ui.clearBusy();
+                //    debugger
+                ////    if (data) {
+                //        window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.internalAuditPlanId + "&checklistId=" + data.checklistId;
 
-                });
+                //  //  }
+
+                //});
             }
             else {
                 _createModal.open({ auditPlanid: id });
