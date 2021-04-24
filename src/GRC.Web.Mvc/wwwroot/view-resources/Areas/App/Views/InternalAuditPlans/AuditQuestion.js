@@ -65,6 +65,21 @@
                     CKEDITOR.replace('description', {
                         height: '100px',
                     });
+                    $('.easyPieChart').easyPieChart({
+                        barColor: '#ef1e25',
+                        trackColor: '#f9f9f9',
+                        scaleColor: '#dfe0e0',
+                        scaleLength: 5,
+                        lineCap: 'round',
+                        lineWidth: 3,
+                        trackWidth: undefined,
+                        size: 80,
+                        rotate: 0, // in degrees
+                        animate: {
+                            duration: 1000,
+                            enabled: true
+                        },
+                    });
 
                 }
             });
@@ -76,7 +91,7 @@
         //$('ul#InnerUl > li.resp-tab-active').attr()
         $(document).on('click', '#InnerUl li', function (e) { /*$("").click(function () {*/
             debugger;
-             $("#OldChecklistSubClauseId").val($("#ChecklistSubClauseId").val());
+            $("#OldChecklistSubClauseId").val($("#ChecklistSubClauseId").val());
             var Old = $("#OldChecklistSubClauseId").val();
             $("#ChecklistSubClauseId").val($(this)[0].id);
             var ChecklistSubClauseId = $(this)[0].id
@@ -90,7 +105,7 @@
                 data: {
                     "id": 0,
                     "ChecklistSubClauseId": $(this)[0].id, //== 0 ? $("#typeId").val() : auditTypeId
-                    
+                    "CLC": $("#CLC").val()
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
@@ -99,6 +114,21 @@
                     $("#Qpartial" + ChecklistSubClauseId).html(data);
                     CKEDITOR.replace('description', {
                         height: '100px',
+                    });
+                    $('.easyPieChart').easyPieChart({
+                        barColor: '#ef1e25',
+                        trackColor: '#f9f9f9',
+                        scaleColor: '#dfe0e0',
+                        scaleLength: 5,
+                        lineCap: 'round',
+                        lineWidth: 3,
+                        trackWidth: undefined,
+                        size: 80,
+                        rotate: 0, // in degrees
+                        animate: {
+                            duration: 1000,
+                            enabled: true
+                        },
                     });
 
                 }

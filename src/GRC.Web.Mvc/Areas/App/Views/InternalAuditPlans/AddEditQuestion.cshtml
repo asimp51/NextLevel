@@ -26,6 +26,27 @@
             </div>
 
         </div>
+        <div class="col-12 col-lg-4 ml-auto mr-auto mb-4">
+
+            <div class="multisteps-form__progress">
+                @{
+
+                    decimal percentage = (Model.AQ * 100) / Model.CLQ;
+
+                }
+                <div class="easy-pie-chart txt-color-orange easyPieChart" data-percent="@percentage" data-pie-size="60">
+                    <span class="percent percent-sign txt-color-orange">@percentage</span>
+                    @*<canvas height="75" width="75" style="height: 60px; width: 60px;"></canvas>*@
+                </div>
+                @*<button class="multisteps-form__progress-btn" style="display:none" type="button" title="User Info">User Info</button>*@
+
+            <div style="float:right">@Model.CLC Of @Model.CLQ</div> 
+
+            </div>
+
+        </div>
+
+
     </div>
     <!--form panels-->
    
@@ -33,155 +54,77 @@
         <div class="col-12 col-lg-12 m-auto">
             @if (@Model.AuditQuestion.QuestionId != 0 || Model.QuestionId != 0)
             {
-                <form class=" form-validation multisteps-form__form" name="AuditQuestionInformationsForm" role="form" novalidate>
-                    <input type="hidden" name="Id" id="Id" value="@Model.AuditQuestion.Id" />
-                    <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
-                    <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId" value="@Model.ChecklistSubClauseId" />
-                    <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" />
+            <form class=" form-validation multisteps-form__form" name="AuditQuestionInformationsForm" role="form" novalidate>
+                <input type="hidden" name="Id" id="Id" value="@Model.AuditQuestion.Id" />
+                <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
+                <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId" value="@Model.ChecklistSubClauseId" />
+                <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" />
+                <input type="hidden" id="CLC" value="@Model.CLC" />
 
-                    <!--single form panel-->
-                    <div class="multisteps-form__panel shadow p-4 rounded bg-white js-active" data-animation="scaleIn">
-                        <h3 class="multisteps-form__title"></h3>
-                        <div class="multisteps-form__content">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <div class="btn-group" data-toggle="buttons">
-                                        <label class="btn btn-default @(Model.AuditQuestion.FindingId == 1  ? ("active") : (""))">
-                                            <input type="radio" name="findingId" value="1" @Html.Raw(Model.AuditQuestion.FindingId == 1 ? "checked=\"checked\"" : "")>
-                                            Yes
-                                        </label>
-                                        <label class="btn btn-default @(Model.AuditQuestion.FindingId == 2  ? ("active") : (""))">
-                                            <input type="radio" name="findingId" value="2" @Html.Raw(Model.AuditQuestion.FindingId == 2 ? "checked=\"checked\"" : "")>
-                                            No
-                                        </label>
-                                        <label class="btn btn-default @(Model.AuditQuestion.FindingId == 3  ? ("active") : (""))">
-                                            <input type="radio" name="findingId" value="3" @Html.Raw(Model.AuditQuestion.FindingId == 3 ? "checked=\"checked\"" : "")>
-                                            No Audited
-                                        </label>
-                                        <label class="btn btn-default @(Model.AuditQuestion.FindingId == 4  ? ("active") : (""))">
-                                            <input type="radio" name="findingId" value="4" @Html.Raw(Model.AuditQuestion.FindingId == 4 ? "checked=\"checked\"" : "")>
-                                            N/A
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-md-8">
-                                    <div class="form-group">
-                                        <textarea type="text" id="description" name="description" placeholder="Objective Evidence" class="form-control">@Model.AuditQuestion.Description</textarea>
-
-                                    </div>
+                <!--single form panel-->
+                <div class="multisteps-form__panel shadow p-4 rounded bg-white js-active" data-animation="scaleIn">
+                    <h3 class="multisteps-form__title"></h3>
+                    <div class="multisteps-form__content">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <div class="btn-group" data-toggle="buttons">
+                                    <label class="btn btn-default @(Model.AuditQuestion.FindingId == 1  ? ("active") : (""))">
+                                        <input type="radio" name="findingId" value="1" @Html.Raw(Model.AuditQuestion.FindingId == 1 ? "checked=\"checked\"" : "")>
+                                        Yes
+                                    </label>
+                                    <label class="btn btn-default @(Model.AuditQuestion.FindingId == 2  ? ("active") : (""))">
+                                        <input type="radio" name="findingId" value="2" @Html.Raw(Model.AuditQuestion.FindingId == 2 ? "checked=\"checked\"" : "")>
+                                        No
+                                    </label>
+                                    <label class="btn btn-default @(Model.AuditQuestion.FindingId == 3  ? ("active") : (""))">
+                                        <input type="radio" name="findingId" value="3" @Html.Raw(Model.AuditQuestion.FindingId == 3 ? "checked=\"checked\"" : "")>
+                                        No Audited
+                                    </label>
+                                    <label class="btn btn-default @(Model.AuditQuestion.FindingId == 4  ? ("active") : (""))">
+                                        <input type="radio" name="findingId" value="4" @Html.Raw(Model.AuditQuestion.FindingId == 4 ? "checked=\"checked\"" : "")>
+                                        N/A
+                                    </label>
                                 </div>
                             </div>
-                            <div class="form-row">
-
-
-                                <div class="form-group row">
-                                    <label> @L("ReportFinding")</label>
-                                    <div class="col-3">
-                                        <span class="switch switch-sm">
-                                            <label>
-                                                <input id="AuditQuestion_ReportFinding" type="checkbox" name="reportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "") />
-                                                <span></span>
-                                            </label>
-                                        </span>
-                                    </div>
+                            <div class="col-md-7">
+                                <div class="form-group">
+                                    <textarea type="text" id="description" name="description" placeholder="Objective Evidence" class="form-control">@Model.AuditQuestion.Description</textarea>
 
                                 </div>
-
-
-                            </div>
-
-                            <div class="button-row d-flex mt-4">
-                                <button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">Prev</button>
-                                <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Next" id="btnNext">Next</button>
-                               
-                                    <button class="btn btn-success" type="button" title="Save" id="saveBtn">Save</button>
-                                
-                                    <div class="bar-holder">
-                                        @{
-
-                                            decimal percentage = (Model.AQ * 100) / Model.CLQ;
-
-                                        }
-                                        <div class="show-stat-microcharts">
-                                            <div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
-
-                                                <div class="easy-pie-chart txt-color-orangeDark" data-percent="33" data-pie-size="50">
-                                                    <span class="percent percent-sign">33</span>
-                                                    <canvas height="62" width="62" style="height: 50px; width: 50px;"></canvas>
-                                                    <canvas height="62" width="62" style="height: 50px; width: 50px;"></canvas>
-                                                </div>
-                                                <span class="easy-pie-title"> Server Load <i class="fa fa-caret-up icon-color-bad"></i> </span>
-                                                <ul class="smaller-stat hidden-sm pull-right">
-                                                    <li>
-                                                        <span class="label bg-color-greenLight"><i class="fa fa-caret-up"></i> 97%</span>
-                                                    </li>
-                                                    <li>
-                                                        <span class="label bg-color-blueLight"><i class="fa fa-caret-down"></i> 44%</span>
-                                                    </li>
-                                                </ul>
-                                                <div class="sparkline txt-color-greenLight hidden-sm hidden-md pull-right" data-sparkline-type="line" data-sparkline-height="33px" data-sparkline-width="70px" data-fill-color="transparent"><canvas width="70" height="33" style="display: inline-block; width: 70px; height: 33px; vertical-align: top;"></canvas></div>
-                                            </div>
-                                            <div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
-                                                <div class="easy-pie-chart txt-color-greenLight" data-percent="78.9" data-pie-size="50">
-                                                    <span class="percent percent-sign">79</span>
-                                                    <canvas height="62" width="62" style="height: 50px; width: 50px;"></canvas>
-                                                    <canvas height="62" width="62" style="height: 50px; width: 50px;"></canvas>
-                                                </div>
-                                                <span class="easy-pie-title"> Disk Space <i class="fa fa-caret-down icon-color-good"></i></span>
-                                                <ul class="smaller-stat hidden-sm pull-right">
-                                                    <li>
-                                                        <span class="label bg-color-blueDark"><i class="fa fa-caret-up"></i> 76%</span>
-                                                    </li>
-                                                    <li>
-                                                        <span class="label bg-color-blue"><i class="fa fa-caret-down"></i> 3%</span>
-                                                    </li>
-                                                </ul>
-                                                <div class="sparkline txt-color-blue hidden-sm hidden-md pull-right" data-sparkline-type="line" data-sparkline-height="33px" data-sparkline-width="70px" data-fill-color="transparent"><canvas width="70" height="33" style="display: inline-block; width: 70px; height: 33px; vertical-align: top;"></canvas></div>
-                                            </div>
-                                            <div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
-                                                <div class="easy-pie-chart txt-color-blue" data-percent="23" data-pie-size="50">
-                                                    <span class="percent percent-sign">23</span>
-                                                    <canvas height="62" width="62" style="height: 50px; width: 50px;"></canvas>
-                                                    <canvas height="62" width="62" style="height: 50px; width: 50px;"></canvas>
-                                                </div>
-                                                <span class="easy-pie-title"> Transfered <i class="fa fa-caret-up icon-color-good"></i></span>
-                                                <ul class="smaller-stat hidden-sm pull-right">
-                                                    <li>
-                                                        <span class="label bg-color-darken">10GB</span>
-                                                    </li>
-                                                    <li>
-                                                        <span class="label bg-color-blueDark"><i class="fa fa-caret-up"></i> 10%</span>
-                                                    </li>
-                                                </ul>
-                                                <div class="sparkline txt-color-darken hidden-sm hidden-md pull-right" data-sparkline-type="line" data-sparkline-height="33px" data-sparkline-width="70px" data-fill-color="transparent"><canvas width="70" height="33" style="display: inline-block; width: 70px; height: 33px; vertical-align: top;"></canvas></div>
-                                            </div>
-                                            <div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
-                                                <div class="easy-pie-chart txt-color-darken" data-percent="36" data-pie-size="50">
-                                                    <span class="percent degree-sign">36</span>
-                                                    <canvas height="62" width="62" style="height: 50px; width: 50px;"></canvas>
-                                                    <canvas height="62" width="62" style="height: 50px; width: 50px;"></canvas>
-                                                </div>
-                                                <span class="easy-pie-title"> Temperature <i class="fa fa-caret-down icon-color-good"></i></span>
-                                                <ul class="smaller-stat hidden-sm pull-right">
-                                                    <li>
-                                                        <span class="label bg-color-red"><i class="fa fa-caret-up"></i> 124</span>
-                                                    </li>
-                                                    <li>
-                                                        <span class="label bg-color-blue"><i class="fa fa-caret-down"></i> 40 F</span>
-                                                    </li>
-                                                </ul>
-                                                <div class="sparkline txt-color-red hidden-sm hidden-md pull-right" data-sparkline-type="line" data-sparkline-height="33px" data-sparkline-width="70px" data-fill-color="transparent"><canvas width="70" height="33" style="display: inline-block; width: 70px; height: 33px; vertical-align: top;"></canvas></div>
-                                            </div>
-                                        </div>                                      @*<div class="progress">
-                                            <div class="progress-bar bg-color-teal" data-transitiongoal="@percentage" aria-valuenow="@percentage" style="width: @percentage%;">@percentage%</div>
-                                        </div>*@
-                                        @Model.CLC Of @Model.CLQ
-                                    </div>
                             </div>
                         </div>
-                    </div>
+                        <div class="form-row">
 
-                </form>
+
+                            <div class="form-group row">
+                                <div class="col-3">
+                                    <span class="onoffswitch-title"> @L("ReportFinding")</span> <span class="onoffswitch">
+                                        <input id="AuditQuestion_ReportFinding" class="onoffswitch-checkbox" type="checkbox" name="reportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "") />
+                                        <label class="onoffswitch-label" for="AuditQuestion_ReportFinding">
+                                            <span class="onoffswitch-inner" data-swchon-text="YES" data-swchoff-text="NO"></span>
+                                            <span class="onoffswitch-switch"></span>
+                                        </label>
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+                        <div class="button-row d-flex mt-4">
+                            <button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">Prev</button>
+                            <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Next" id="btnNext">Save & Next</button>
+
+                            <button class="btn btn-success" type="button" title="Save" id="saveBtn">Save</button>
+
+
+                        </div>
+                    </div>
+                </div>
+
+            </form>
             }
             else
             {
@@ -257,8 +200,7 @@
                 });
             });
 
-        $("#btnNext").on('click',
-            function () {
+        $("#btnNext").on('click',function () {
                 debugger;
                 var ckId = $("#ChecklistSubClauseId").val();
 
@@ -271,7 +213,8 @@
                     data: {
                         "id": $("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
                         "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
-                        "flow":"Next"
+                        "flow": "Next",
+                        "CLC": $("#CLC").val(),
                         //== 0 ? $("#typeId").val() : auditTypeId
                     },
                     success: function (data) {
@@ -281,14 +224,28 @@
                         CKEDITOR.replace('description', {
                         height: '100px',
                         });
+                        $('.easyPieChart').easyPieChart({
+                            barColor: '#ef1e25',
+                            trackColor: '#f9f9f9',
+                            scaleColor: '#dfe0e0',
+                            scaleLength: 5,
+                            lineCap: 'round',
+                            lineWidth: 3,
+                            trackWidth: undefined,
+                            size: 80,
+                            rotate: 0, // in degrees
+                            animate: {
+                                duration: 1000,
+                                enabled: true
+                            },
+                        });
 
                     }
                 });
-            });
+         });
 
 
-        $("#btnPrevious").on('click',
-            function () {
+        $("#btnPrevious").on('click', function () {
                 debugger;
                 var ckId = $("#ChecklistSubClauseId").val();
                 abp.ui.setBusy();
@@ -300,7 +257,8 @@
                     data: {
                         "id": $("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
                         "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
-                        "flow": "Previous"
+                        "flow": "Previous",
+                        "CLC": $("#CLC").val(),
                         //== 0 ? $("#typeId").val() : auditTypeId
                     },
                     success: function (data) {
@@ -310,10 +268,25 @@
                         CKEDITOR.replace('description', {
                         height: '100px',
                         });
+                        $('.easyPieChart').easyPieChart({
+                            barColor: '#ef1e25',
+                            trackColor: '#f9f9f9',
+                            scaleColor: '#dfe0e0',
+                            scaleLength: 5,
+                            lineCap: 'round',
+                            lineWidth: 3,
+                            trackWidth: undefined,
+                            size: 80,
+                            rotate: 0, // in degrees
+                            animate: {
+                                duration: 1000,
+                                enabled: true
+                            },
+                        });
 
                     }
                 });
-            });
+         });
     });
 
 </script>

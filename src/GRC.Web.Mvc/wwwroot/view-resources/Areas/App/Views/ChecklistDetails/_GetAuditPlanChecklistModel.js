@@ -119,6 +119,8 @@
             }
         });
         $(':button:contains("Save")').click(function () {
+            auditPlanId = $("#auditPlanId").val();
+            checklistId = $("input[name='chkName']:checked").val();
             window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
         });
         

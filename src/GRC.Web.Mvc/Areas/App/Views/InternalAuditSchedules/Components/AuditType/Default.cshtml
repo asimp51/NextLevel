@@ -16,7 +16,7 @@
                     <input type="hidden" id="InternalAuditSchedule_Id" name="InternalAuditSchedule_Id" value="@Model.InternalAuditSchedule.Id" />
                 }
                 <input type="hidden" Id="InternalAuditSchedule_AuditTypeId" name="InternalAuditSchedule_AuditTypeId" value="@Model.AuditType" />
-                <section class="col col-4">
+                <section class="col col-md-4">
                     <label class="input">
                         <i class="icon-append fa fa-calendar"></i>
                         @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
@@ -27,7 +27,7 @@
                
             </div>
             <div class="row">
-                <section class="col col-6">
+                <section class="col col-md-6">
                     <label class="input">
                         <select id="MemberedOrganizationUnits" class="dual-listbox" multiple
                                 data-available-title="Department"
@@ -63,7 +63,7 @@
 
                     </label>
                 </section>
-                <section class="col col-6">
+                <section class="col col-md-6">
                     <label class="input">
                         <select id="MemberedAuditCriteria" class="dual-listbox" multiple
                                 data-available-title="Audit Criteria"
@@ -127,7 +127,7 @@ else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5)
                 }
                 <input type="hidden" Id="InternalAuditSchedule_AuditTypeId" name="InternalAuditSchedule_AuditTypeId" value="@Model.AuditType" />
 
-                <section class="col col-2">
+                <section class="col col-md-2">
                     <label class="input">
                         <i class="icon-append fa fa-calendar"></i>
                         @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
@@ -138,7 +138,7 @@ else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5)
 
                 @if (ViewBag.AuditType == 4)
                 {
-                    <section class="col col-4">
+                    <section class="col col-md-4">
                         <label class="input">
                             <i class="icon-append fa fa-building"></i>
                             @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
@@ -149,7 +149,7 @@ else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5)
                 }
                 else
                 {
-                    <section class="col col-4">
+                    <section class="col col-md-4">
                         <label class="input">
                             <i class="icon-append fa fa-user"></i>
                             @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
@@ -161,7 +161,7 @@ else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5)
 
                 }
 
-            <section class="col col-6">
+            <section class="col col-md-6">
                 <label class="textarea">
                     <i class="icon-append fa fa-comment"></i>
                     <textarea id="InternalAuditSchedule_AuditPurpose" placeholder="Audit Purpose" name="InternalAuditSchedule_auditPurpose" class="form-control" rows="7">@Model.InternalAuditSchedule.AuditPurpose</textarea>
@@ -170,7 +170,7 @@ else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5)
                 </section>
             </div>
             <div class="row">
-                <section class="col col-5">
+                <section class="col col-md-6">
                     <label class="input">
                         <select id="MemberedOrganizationUnits" class="dual-listbox" multiple
                                 data-available-title="Department"
@@ -206,7 +206,7 @@ else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5)
 
                     </label>
                 </section>
-                <section class="col col-5">
+                <section class="col col-md-6">
                     <label class="input">
                         <select id="MemberedAuditCriteria" class="dual-listbox" multiple
                                 data-available-title="Audit Criteria"
@@ -269,7 +269,7 @@ else
                     <input type="hidden" id="InternalAuditSchedule_Id" name="InternalAuditSchedule_Id" value="@Model.InternalAuditSchedule.Id" />
                 }
                 <input type="hidden" Id="InternalAuditSchedule_AuditTypeId" name="InternalAuditSchedule_AuditTypeId" value="@Model.AuditType" />
-                <section class="col col-2">
+                <section class="col col-md-2">
                     <label class="input">
                         <i class="icon-append fa fa-calendar"></i>
                         @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
@@ -279,7 +279,7 @@ else
                 </section>
 
              
-                    <section class="col col-4">
+                    <section class="col col-md-4">
                         <label class="input">
                             <i class="icon-append fa fa-user"></i>
                             @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
@@ -290,7 +290,7 @@ else
                     </section>
 
 
-                <section class="col col-6">
+                <section class="col col-md-6">
                     <label class="textarea">
                         <i class="icon-append fa fa-comment"></i>
                         <textarea id="InternalAuditSchedule_AuditPurpose" placeholder="Audit Purpose" name="InternalAuditSchedule_auditPurpose" class="form-control" rows="7">@Model.InternalAuditSchedule.AuditPurpose</textarea>
@@ -301,7 +301,7 @@ else
                
             </div>
             <div class="row">
-                <section class="col col-5">
+                <section class="col col-md-6">
                     <label class="input">
                         <select id="MemberedOrganizationUnits" class="dual-listbox" multiple
                                 data-available-title="Department"
@@ -337,7 +337,7 @@ else
 
                     </label>
                 </section>
-                <section class="col col-5">
+                <section class="col col-md-6">
                     <label class="input">
                         <select id="MemberedAuditCriteria" class="dual-listbox" multiple
                                 data-available-title="Audit Criteria"

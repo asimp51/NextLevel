@@ -4246,7 +4246,9 @@ a.fc-more:hover {
 }
 
 article.sortable-grid {
-	min-height: 30px
+	min-height: 30px;
+	/* padding-left: 150px; */
+	/* padding-right: 150px; */
 }
 
 .jarviswidget {

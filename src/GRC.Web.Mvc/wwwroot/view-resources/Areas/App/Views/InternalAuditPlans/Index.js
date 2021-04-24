@@ -46,40 +46,40 @@
                 //});
             }
             else {
-                _createModal.open({ auditPlanid: id });
+                // _createModal.open({ auditPlanid: id });
+
+                //   }
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking",
+                    dataType: "json",
+                    //contentType: "application/json; charset=utf-8",
+                    data: {
+                        "auditTypeId": id
+                    },
+                    success: function (data) {
+                        debugger;
+                        abp.ui.clearBusy();
+                        if (data) {
+                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId;
+
+                        }
+                        else {
+                            _createModal.open({ auditPlanid: id });
+
+                        }
+                        // Dual Listbox
+
+                    }
+                    //});
+
+
+
+                });
 
             }
-            //$.ajax({
-            //    type: "POST",
-            //    url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking",
-            //    dataType: "json",
-            //    //contentType: "application/json; charset=utf-8",
-            //    data: {
-            //        "auditTypeId": id 
-            //    },
-            //    success: function (data) {
-            //        debugger;
-            //        abp.ui.clearBusy();
-            //        if (data) {
-            //            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
-
-            //        }
-            //        else {
-            //            _createModal.open({ auditPlanid: id });
-
-            //        }
-            //        // Dual Listbox
-
-            //    }
-            //});
-
-
 
         });
-
-
-
-
 
 
         //var uppy = Uppy.Core()

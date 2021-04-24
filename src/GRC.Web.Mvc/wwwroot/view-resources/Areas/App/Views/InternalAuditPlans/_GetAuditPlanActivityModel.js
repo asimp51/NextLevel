@@ -340,7 +340,9 @@
                 });
             });
 
-
+            function clearForm() {
+                _$internalAuditActivityInformationForm[0].reset();
+            }
 
             //var getDateFilter = function (element) {
             //    if (element.data("DateTimePicker").date() == null) {
@@ -446,8 +448,8 @@
                                 return '\
 							<div class="dropdown action-button">\
                                  <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
-                             <li display="'+ _permissions.edit + '"><a onclick="_editModal.open({id:' + full.internalAuditActivity.id + '})">' + app.localize('Edit') + '</a></li>\
-                               <li display="'+ _permissions.delete + '"><a onclick="deleteInternalAuditActivity(' + full.internalAuditActivity + ')">' + app.localize('Delete') + '</a></li>\
+                             <li display="'+ _permissions.edit + '"><a class="js-edit" data-template-id=' + full.internalAuditActivity.id + '>' + app.localize('Edit') + '</a></li>\
+                               <li display="'+ _permissions.delete + '"><a class="js-delete" data-template-id=' + full.internalAuditActivity.id + '>' + app.localize('Delete') + '</a></li>\
                               </ul >\
                           <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
                           <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
@@ -504,6 +506,31 @@
             function getInternalAuditActivities() {
                 dataTable.ajax.reload();
             }
+            $("#InternalAuditActivitiesTable").on("click", ".js-delete", function () {
+                debugger;
+                var button = $(this);
+                var id = button.attr("data-template-id");
+                deleteInternalAuditActivity(id);
+            });
+            function deleteInternalAuditActivity(id) {
+                debugger;
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            _internalAuditActivitiesService.delete({
+                                id: id
+                            }).done(function () {
+                                getInternalAuditActivities(true);
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            });
+                        }
+                    }
+                );
+            }
+
+
             CKEDITOR.replace('InternalAuditActivity_Description', {
                 /**
        Configure CKWebSpeech default settings, if this line is not added 
@@ -522,6 +549,16 @@
                 //}
             });
 
+            $("#InternalAuditActivitiesTable").on("click", ".js-edit", function () {
+                var button = $(this);
+                var id = button.attr("data-template-id");
+                _modalManager.close();
+                _editModal.open({ id:id });
+            });
+
+          
+
+
         };
 
        
@@ -534,19 +571,4 @@ var _editModal = new app.ModalManager({
     scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InternalAuditPlans/_GetAuditPlanActivityModel.js",
     modalClass: "CreateOrEditAuditActivityModal"
 });
-function deleteInternalAuditActivity(internalAuditActivity) {
-    abp.message.confirm(
-        '',
-        app.localize('AreYouSure'),
-        function (isConfirmed) {
-            if (isConfirmed) {
-                _internalAuditActivitiesService.delete({
-                    id: internalAuditActivity.id
-                }).done(function () {
-                    getInternalAuditActivities(true);
-                    abp.notify.success(app.localize('SuccessfullyDeleted'));
-                });
-            }
-        }
-    );
-}
+

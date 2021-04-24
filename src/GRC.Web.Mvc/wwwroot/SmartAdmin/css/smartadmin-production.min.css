@@ -8467,7 +8467,7 @@ div.wijmo-wijmenu .wijmo-wijmenu-child .wijmo-wijmenu-text {
 
 .chat-body {
 	background: #FAFAFA;
-	background: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/Pgo8c3ZnIHhtbG5zPSJodÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦EiIGhlaWdodD0iMSIgZmlsbD0idXJsKCNncmFkLXVjZ2ctZ2VuZXJhdGVkKSIgLz4KPC9zdmc+);
+	background: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/Pgo8c3ZnIHhtbG5zPSJodÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦EiIGhlaWdodD0iMSIgZmlsbD0idXJsKCNncmFkLXVjZ2ctZ2VuZXJhdGVkKSIgLz4KPC9zdmc+);
 	background: -moz-linear-gradient(top, #fafafa 0, #fff 100%);
 	background: -webkit-gradient(linear, left top, left bottom, color-stop(0%, #fafafa), color-stop(100%, #fff));
 	background: -webkit-linear-gradient(top, #fafafa 0, #fff 100%);
@@ -8745,8 +8745,8 @@ textarea.clone {
 .smart-form {
 	margin: 0;
 	outline: 0;
-	color: #666;
-	position: relative
+	/* color: #666; */
+	position: relative;
 }
 
 .smart-form header {
@@ -11676,8 +11676,8 @@ body {
 	margin: 0;
 	padding: 0;
 	min-height: 100%;
-	background: url(../img/mybg.png) #fff;
-	direction: ltr
+	/* background: url(../img/mybg.png) #fff; */
+	direction: ltr;
 }
 
 body.mobile-view-activated.hidden-menu {
@@ -11797,7 +11797,9 @@ textarea:focus {
 
 #content {
 	padding: 10px 14px;
-	position: relative
+	position: relative;
+	padding-left: 150px;
+	padding-right: 150px;
 }
 
 body.container {
@@ -13083,7 +13085,9 @@ input[type=week].ui-autocomplete-loading {
 	box-shadow: 0 1px 1px #ececec;
 	-webkit-box-shadow: 0 1px 1px #ececec;
 	-moz-box-shadow: 0 1px 1px #ececec;
-	position: relative
+	position: relative;
+	padding-left: 150px;
+	padding-right: 150px;
 }
 
 .well.well-clean {
@@ -14364,7 +14368,7 @@ img.away {
 }
 
 .degree-sign:after {
-	content: "ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°F"
+	content: "ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°F"
 }
 
 .hidden-menu #left-panel {

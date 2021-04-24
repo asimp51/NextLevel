@@ -267,17 +267,21 @@ namespace GRC.Web.Areas.App.Controllers
             return View(viewModel);
         }
 
-        public async Task<PartialViewResult> AddEditQuestion(int id,int ChecklistSubClauseId,string flow="")
+        public async Task<PartialViewResult> AddEditQuestion(int id,int ChecklistSubClauseId,string flow="",int CLC=1)
         {
             ChecklistQuestion getChecklistQuestionForEditOutput=null;
             int CLQ = 0;
             int AQ = 0;
-            int CLC = 1;
 
             CreateOrEditAuditQuestionDto AuditQ = new CreateOrEditAuditQuestionDto();
             if (flow == "Next")
             {
                  getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id > id) ?? new ChecklistQuestion();
+                //if(getChecklistQuestionForEditOutput.Id==0)
+                //{
+                //    getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().FirstOrDefault(c => c.ChecklistSubClauseId > ChecklistSubClauseId) ?? new ChecklistQuestion();
+
+                //}
                 AuditQ = (from aq in _auditQuestionRepository.GetAll()
                           where aq.QuestionId == getChecklistQuestionForEditOutput.Id && aq.ChecklistSubClauseId == ChecklistSubClauseId
                           select new CreateOrEditAuditQuestionDto
@@ -296,6 +300,11 @@ namespace GRC.Web.Areas.App.Controllers
             else if(flow == "Previous")
             {
                  getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id < id).ToList().LastOrDefault() ?? new ChecklistQuestion();
+                //if (getChecklistQuestionForEditOutput.Id == 0)
+                //{
+                //    getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId < ChecklistSubClauseId).ToList().LastOrDefault() ?? new ChecklistQuestion();
+
+                //}
                 AuditQ = (from aq in _auditQuestionRepository.GetAll()
                           where aq.QuestionId == getChecklistQuestionForEditOutput.Id && aq.ChecklistSubClauseId == ChecklistSubClauseId
                           select new CreateOrEditAuditQuestionDto
@@ -316,20 +325,39 @@ namespace GRC.Web.Areas.App.Controllers
                 if(id==0)
                 {
                     getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId).FirstOrDefault();
-                    AuditQ = (from aq in _auditQuestionRepository.GetAll()
-                              where aq.QuestionId ==id  && aq.ChecklistSubClauseId == ChecklistSubClauseId
-                              select new CreateOrEditAuditQuestionDto
-                              {
-                                  Id = aq.Id,
-                                  Description = aq.Description,
-                                  FindingId = aq.FindingId,
-                                  ReportFinding = aq.ReportFinding,
-                                  FilePath = aq.FilePath,
-                                  QuestionId = aq.QuestionId,
-                                  InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
-                                  ChecklistSubClauseId = aq.ChecklistSubClauseId
+                    if (getChecklistQuestionForEditOutput.Id != 0)
+                    {
+                        AuditQ = (from aq in _auditQuestionRepository.GetAll()
+                                  where aq.QuestionId == getChecklistQuestionForEditOutput.Id && aq.ChecklistSubClauseId == ChecklistSubClauseId
+                                  select new CreateOrEditAuditQuestionDto
+                                  {
+                                      Id = aq.Id,
+                                      Description = aq.Description,
+                                      FindingId = aq.FindingId,
+                                      ReportFinding = aq.ReportFinding,
+                                      FilePath = aq.FilePath,
+                                      QuestionId = aq.QuestionId,
+                                      InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
+                                      ChecklistSubClauseId = aq.ChecklistSubClauseId
 
-                              }).FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
+                                  }).FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
+                    }
+                    else {
+                        AuditQ = (from aq in _auditQuestionRepository.GetAll()
+                                  where aq.QuestionId == id && aq.ChecklistSubClauseId == ChecklistSubClauseId
+                                  select new CreateOrEditAuditQuestionDto
+                                  {
+                                      Id = aq.Id,
+                                      Description = aq.Description,
+                                      FindingId = aq.FindingId,
+                                      ReportFinding = aq.ReportFinding,
+                                      FilePath = aq.FilePath,
+                                      QuestionId = aq.QuestionId,
+                                      InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
+                                      ChecklistSubClauseId = aq.ChecklistSubClauseId
+
+                                  }).FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
+                    }
                 }
                 else
                 {
@@ -355,11 +383,11 @@ namespace GRC.Web.Areas.App.Controllers
             AQ= _auditQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId).Count();
             if (flow == "Next")
             {
-                CLC = AQ + 1;
+                CLC = CLC + 1;
             }
             else if (flow == "Previous")
             {
-                CLC = AQ - 1;
+                CLC = CLC - 1;
             }
             
 
