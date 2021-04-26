@@ -80,6 +80,51 @@
                             enabled: true
                         },
                     });
+                    //abp.event.on('app.Nextquestion', function () {
+                    //    $("#btnNext").on('click', function () {
+                    //        debugger;
+                    //        var ckId = $("#ChecklistSubClauseId").val();
+
+                    //        abp.ui.setBusy();
+                    //        $.ajax({
+                    //            type: "POST",
+                    //            url: abp.appPath + "App/InternalAuditPlans/AddEditQuestion",
+                    //            dataType: "html",
+                    //            //contentType: "application/json; charset=utf-8",
+                    //            data: {
+                    //                "id": $("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
+                    //                "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
+                    //                "flow": "Next",
+                    //                "CLC": $("#CLC").val(),
+                    //                //== 0 ? $("#typeId").val() : auditTypeId
+                    //            },
+                    //            success: function (data) {
+                    //                abp.ui.clearBusy();
+                    //                $("#Qpartial" + ckId).html("");
+                    //                $("#Qpartial" + ckId).html(data);
+                    //                CKEDITOR.replace('description', {
+                    //                    height: '100px',
+                    //                });
+                    //                $('.easyPieChart').easyPieChart({
+                    //                    barColor: '#ef1e25',
+                    //                    trackColor: '#f9f9f9',
+                    //                    scaleColor: '#dfe0e0',
+                    //                    scaleLength: 5,
+                    //                    lineCap: 'round',
+                    //                    lineWidth: 3,
+                    //                    trackWidth: undefined,
+                    //                    size: 80,
+                    //                    rotate: 0, // in degrees
+                    //                    animate: {
+                    //                        duration: 1000,
+                    //                        enabled: true
+                    //                    },
+                    //                });
+
+                    //            }
+                    //        });
+                    //    });
+                    //});
 
                 }
             });

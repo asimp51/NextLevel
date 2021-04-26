@@ -13086,8 +13086,8 @@ input[type=week].ui-autocomplete-loading {
 	-webkit-box-shadow: 0 1px 1px #ececec;
 	-moz-box-shadow: 0 1px 1px #ececec;
 	position: relative;
-	padding-left: 150px;
-	padding-right: 150px;
+	/* padding-left: 150px; */
+	/* padding-right: 150px; */
 }
 
 .well.well-clean {

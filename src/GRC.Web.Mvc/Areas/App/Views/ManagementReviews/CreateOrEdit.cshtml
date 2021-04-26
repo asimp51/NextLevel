@@ -245,35 +245,53 @@
                                                         <div class="form-group row">
                                                             <div data-repeater-list="Repeated" class="col-lg-12">
                                                                 <label for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
+                                                                @if (Model.Agenda.Count > 0)
+                                                                {
+                                                                    @foreach (var itm in Model.Agenda)
+                                                                    {
+                                                                        <div data-repeater-item="" class="form-group row">
+                                                                            <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
 
-                                                                @foreach (var itm in Model.Agenda)
+                                                                            <div class="col-md-8">
+                                                                                <textarea class="form-control" id="MeetingAgenda" value="@itm.Agenda" type="text" name="MeetingAgenda">@itm.Agenda</textarea>
+                                                                            </div>
+                                                                            <div class="col-md-2">
+                                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
+                                                                                    <i class="la la-trash-o"></i>
+                                                                                </a>
+                                                                                <a href="#" id="@itm.Id" class="btn btn-info btn-circle txt-color-white addNote">
+                                                                                    <i class="la la-plus"></i>
+                                                                                </a>
+                                                                            </div>
+                                                                        </div>
+
+                                                                    }
+                                                                }
+                                                                else
                                                                 {
                                                                     <div data-repeater-item="" class="form-group row">
-                                                                        <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
 
                                                                         <div class="col-md-8">
-                                                                            <textarea class="form-control" id="MeetingAgenda" value="@itm.Agenda" type="text" name="MeetingAgenda">@itm.Agenda</textarea>
+                                                                            <textarea class="form-control" id="MeetingAgenda"type="text" name="MeetingAgenda"></textarea>
                                                                         </div>
                                                                         <div class="col-md-2">
-                                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
+                                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
                                                                                 <i class="la la-trash-o"></i>
                                                                             </a>
-                                                                            <a href="#" id="@itm.Id" class="btn btn-info txt-color-white addNote">
+                                                                            <a href="#" class="btn btn-info btn-circle txt-color-white addNote">
                                                                                 <i class="la la-plus"></i>
                                                                             </a>
                                                                         </div>
                                                                     </div>
 
                                                                 }
-
                                                             </div>
                                                         </div>
                                                         <div class="form-group row">
                                                             <label class="col-lg-2 col-form-label text-right"></label>
                                                             <div class="col-lg-4">
-                                                                <div data-repeater-create="" class="btn btn-labeled btn-primary">
-                                                                    <span class="btn-label"><i class="la la-plus"></i></span>
-                                                                    Add Agenda
+                                                                <div data-repeater-create="" class="btn btn-primary btn-circle">
+                                                                    <i class="la la-plus"></i>
                                                                 </div>
                                                             </div>
                                                         </div>

@@ -169,10 +169,11 @@
                     name: "Status",
                     render: function (Status) {
                         if (Status) {
-                            return Status + " %";
+                            return "<div class='progress progress-xs' data-progressbar-value='" + Status + "' %><div class='progress-bar'></div></div>";
+                            //   return Status + " %";
                         }
 
-                        return "0 %";
+                        return "<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
                     }
                 }
             ]
@@ -249,4 +250,4 @@
             }
         });
     });
-})();
+})();s

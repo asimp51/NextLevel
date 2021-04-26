@@ -77,7 +77,7 @@
         <ul class="resp-tabs-list hor_1">
             @foreach (var itm in Model.ChecklistDetail.ChecklistMasterList)
             {
-                <li>@itm.MainClauseTitle</li>
+                <li id="@itm.Id">@itm.MainClauseTitle</li>
             }
         </ul>
 

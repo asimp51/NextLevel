@@ -12,7 +12,7 @@
             format: 'L'
         });
 
-        $('input[name="radios15_1"]').change(function () {
+        $('input[name="documentTemplateType"]').change(function () {
             if ($(this).val() == '1') {
                 debugger;
                 $("#freestyle").show();

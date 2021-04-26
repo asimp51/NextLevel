@@ -28,15 +28,15 @@
     /* Make the editable container look like the inside of a native word processor application. */
     .document-editor__editable-container {
         padding: calc( 2 * var(--ck-spacing-large) );
-        background: var(--ck-color-base-foreground);
-        /* Make it possible to scroll the "page" of the edited content. */
+/*        background: var(--ck-color-base-foreground);
+*/        /* Make it possible to scroll the "page" of the edited content. */
         overflow-y: scroll;
     }
 
         .document-editor__editable-container .ck-editor__editable {
             /* Set the dimensions of the "page". */
-            width: 15.8cm;
-            min-height: 21cm;
+/*            width: 15.8cm;
+*/            min-height: 21cm;
             /* Keep the "page" off the boundaries of the container. */
             padding: 1cm 2cm 2cm;
             border: 1px hsl( 0,0%,82.7% ) solid;
@@ -53,40 +53,110 @@
         font: 16px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
     }
 </style>
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+<div id="ribbon">
+
+    <span class="ribbon-button-alignment">
+        <span id="refresh" class="btn btn-ribbon" data-action="resetWidgets" data-title="refresh" rel="tooltip" data-placement="bottom" data-original-title="<i class='text-warning fa fa-warning'></i> Warning! This will reset all your widget settings." data-html="true">
+            <i class="fa fa-refresh"></i>
+        </span>
+    </span>
+
+    <!-- breadcrumb -->
+    <ol class="breadcrumb">
+        <li>@L("Home")</li>
+        <li>@L("DocumentManagement")</li>
+        <li>@(Model.IsEditMode ? (L("EditDocumentManagement")) : L("CreateNewDocumentManagement"))</li>
+    </ol>
+    <!-- end breadcrumb -->
+    <!-- You can also add more buttons to the
+    ribbon for further usability
+
+    Example below: -->
+
+    <span class="ribbon-button-alignment pull-right">
+        @*<span id="search" class="btn btn-ribbon hidden-xs" data-title="search"><i class="fa-grid"></i> Change Grid</span>*@
+        @*@if (IsGranted(AppPermissions.Pages_Tenants_Create))
+            {
+                <span id="CreateNewTenantButton" class="btn btn-ribbon"><i class="fa fa-plus"></i>  @L("CreateNewTenant")</span>
+            }*@
+        @*<span id="search" class="btn btn-ribbon" data-title="search"><i class="fa-search"></i> <span class="hidden-mobile">Search</span></span>*@
+    </span>
+
+</div>
 
 
-    <div class="kt-subheader kt-grid__item">
-        <div class="@(await GetContainerClass())">
-            <div class="kt-subheader__main">
-                <h3 class="kt-subheader__title">
-                    <span>@(Model.IsEditMode ? (L("EditDocumentManagement")) : L("CreateNewDocumentManagement"))</span>
-                </h3>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <div class="kt-subheader__breadcrumbs">
-                    <a href="/App/DocumentManagements" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("DocumentManagements")</a>
-                    <span class="kt-subheader__breadcrumbs-separator"></span>
-                    <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+<div id="content">
+
+    <div class="row">
+        <div class="col-xs-12 col-sm-9 col-md-9 col-lg-9">
+            <h1 class="page-title txt-color-blueDark">
+                <i class="flaticon-pie-chart-1"></i>
+                <a href="#">&thinsp;@L("DocumentManagements")</a>
+                <span>
+                    &gt;
+                    <a href="javascript:;">
                         @(Model.IsEditMode ? (L("Edit")) : L("Create"))
                     </a>
-                </div>
-            </div>
+                </span>
+            </h1>
         </div>
+        @*<div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
+                @if (IsGranted(AppPermissions.Pages_Tenants_Create))
+                {
+                    <button id="CreateNewTenantButton" class="btn btn-primary btn-sm pull-right header-btn"><i class="fa fa-plus"></i> @L("CreateNewTenant")</button>
+                }
+            </div>*@
     </div>
-    <div class="row">
-        <div class="col-lg-1 col-xl-1">
 
-        </div>
-        <div class="col-lg-10 col-xl-10">
-            <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample6">
-                <div class="card">
-                    <div class="card-header" id="headingTwo6">
-                        <div class="card-title" data-toggle="collapse" data-target="#collapseTwo6" aria-expanded="true">
-                            <i class="flaticon2-notification"></i>Document Management
+
+    <!-- widget grid -->
+    <section id="widget-grid" class="">
+
+        <!-- row -->
+        <div class="row">
+
+            <!-- NEW WIDGET START -->
+            <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12 sortable-grid ui-sortable">
+
+                <!-- Widget ID (each widget will need unique ID)-->
+                <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-0" data-widget-editbutton="false" role="widget">
+                    <!-- widget options:
+        usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+
+        data-widget-colorbutton="false"
+        data-widget-editbutton="false"
+        data-widget-togglebutton="false"
+        data-widget-deletebutton="false"
+        data-widget-fullscreenbutton="false"
+        data-widget-custombutton="false"
+        data-widget-collapsed="true"
+        data-widget-sortable="false"
+
+        -->
+                    <header role="heading" class="ui-sortable-handle">
+                        <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
+                        <span class="widget-icon"> <i class="fa fa-table"></i> </span>
+                        <h2>
+                            @L("DocumentManagements")
+                        </h2>
+
+                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                    </header>
+
+
+                    <!-- widget div-->
+                    <div role="content">
+
+                        <!-- widget edit box -->
+                        <div class="jarviswidget-editbox">
+                            <!-- This area used as dropdown edit box -->
+
                         </div>
-                    </div>
-                    <div id="collapseTwo6" class="collapse show" data-parent="#accordionExample6">
-                        <div class="card-body">
+                        <!-- end widget edit box -->
+                        <!-- widget content -->
+                        <div class="widget-body">
+
                             <form name="ManagementReviewInformationsForm" role="form" novalidate class="form-validation">
                                 <div class="kt-portlet__body">
                                     <div class="kt-form">
@@ -289,23 +359,31 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="form-group">
-                                                <div class="radio-inline">
-                                                    <label class="radio radio-rounded">
-                                                        <input type="radio" value="1" name="radios15_1">
-                                                        <span></span>Free Style
-                                                    </label>
-                                                    <label class="radio radio-rounded">
-                                                        <input type="radio" value="2" id- name="radios15_1">
-                                                        <span></span>Draft Document
-                                                    </label>
-                                                    <label class="radio radio-rounded">
-                                                        <input type="radio" value="3" name="radios15_1">
-                                                        <span></span>Upload Draft Document
-                                                    </label>
+                                            <div class="form-group row">
+                                                <div class="form-group has-feedback has-success">
+                                                    <label class="col-lg-3 control-label">Select your option</label>
+                                                    <div class="col-lg-9">
+                                                        <div class="btn-group" data-toggle="buttons">
+                                                            <label class="btn btn-default @(Model.DocumentManagement.DocumentTemplateType == "1"  ? ("active") : (""))">
+                                                                <input type="radio" name="documentTemplateType" value="1" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "1" ? "checked=\"checked\"" : "")>
+                                                                Free Style
+                                                            </label>
+                                                            <label class="btn btn-default @(Model.DocumentManagement.DocumentTemplateType== "2"  ? ("active") : (""))">
+                                                                <input type="radio" name="documentTemplateType" value="2" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "2" ? "checked=\"checked\"" : "")>
+                                                                Draft Document
+                                                            </label>
+                                                            <label class="btn btn-default @(Model.DocumentManagement.DocumentTemplateType == "3"  ? ("active") : (""))">
+                                                                <input type="radio" name="documentTemplateType" value="3" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "3" ? "checked=\"checked\"" : "")>
+                                                                Upload Draft Document
+                                                            </label>
+
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                                <span class="form-text text-muted">Select your option</span>
+
                                             </div>
+
+
                                             <div class="form-group row" id="freestyle" style="display:none">
 
                                                 <div class="document-editor">
@@ -353,668 +431,217 @@
                                 </div>
                             </form>
 
+
+
                         </div>
+
                     </div>
+                    <!-- end widget content -->
+                  
+
                 </div>
-                <div id="ReviewProcess" class="card">
-                    @*@(Model.DocumentManagement.Id == null ? ("style=display:none") : ("style=display:block"))*@
-                    <div class="card-header" id="headingThree6">
-                        <div class="card-title" data-toggle="collapse" data-target="#collapseThree6" aria-expanded="true">
-                            <i class="flaticon2-chart"></i>Document Review &Aacute; Approval Flow
+                <!-- end widget div -->
+                <!-- end widget -->
+                <!-- Widget ID (each widget will need unique ID)-->
+                <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-0" data-widget-editbutton="false" role="widget">
+                    <!-- widget options:
+    usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+
+    data-widget-colorbutton="false"
+    data-widget-editbutton="false"
+    data-widget-togglebutton="false"
+    data-widget-deletebutton="false"
+    data-widget-fullscreenbutton="false"
+    data-widget-custombutton="false"
+    data-widget-collapsed="true"
+    data-widget-sortable="false"
+
+    -->
+                    <header role="heading" class="ui-sortable-handle">
+                        <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
+                        <span class="widget-icon"> <i class="fa fa-table"></i> </span>
+                        <h2>
+                            @L("DocumentManagements")
+                        </h2>
+
+                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                    </header>
+
+
+                    <!-- widget div-->
+                    <div role="content">
+
+                        <!-- widget edit box -->
+                        <div class="jarviswidget-editbox">
+                            <!-- This area used as dropdown edit box -->
+
                         </div>
-                    </div>
-                    <div id="collapseThree6" class="collapse show" data-parent="#accordionExample6">
-                        <div class="card-body">
-                            <div class="form-group row">
-                                <div class="col-md-6">
-                                    <div class="kt-todo__foot">
-                                        <div class="kt-todo__form" id="kt_todo_post_form">
-                                            <div class="kt-todo__body">
-                                                <div class="ql-toolbar ql-snow"><span class="ql-formats"><span class="ql-header ql-picker"><span class="ql-picker-label" tabindex="0" role="button" aria-expanded="false" aria-controls="ql-picker-options-0"><svg viewBox="0 0 18 18"> <polygon class="ql-stroke" points="7 11 9 13 11 11 7 11"></polygon> <polygon class="ql-stroke" points="7 7 9 5 11 7 7 7"></polygon> </svg></span><span class="ql-picker-options" aria-hidden="true" tabindex="-1" id="ql-picker-options-0"><span tabindex="0" role="button" class="ql-picker-item" data-value="1"></span><span tabindex="0" role="button" class="ql-picker-item" data-value="2"></span><span tabindex="0" role="button" class="ql-picker-item" data-value="3"></span><span tabindex="0" role="button" class="ql-picker-item"></span></span></span><select class="ql-header" style="display: none;"><option value="1"></option><option value="2"></option><option value="3"></option><option selected="selected"></option></select></span><span class="ql-formats"><button type="button" class="ql-bold"><svg viewBox="0 0 18 18"> <path class="ql-stroke" d="M5,4H9.5A2.5,2.5,0,0,1,12,6.5v0A2.5,2.5,0,0,1,9.5,9H5A0,0,0,0,1,5,9V4A0,0,0,0,1,5,4Z"></path> <path class="ql-stroke" d="M5,9h5.5A2.5,2.5,0,0,1,13,11.5v0A2.5,2.5,0,0,1,10.5,14H5a0,0,0,0,1,0,0V9A0,0,0,0,1,5,9Z"></path> </svg></button><button type="button" class="ql-italic"><svg viewBox="0 0 18 18"> <line class="ql-stroke" x1="7" x2="13" y1="4" y2="4"></line> <line class="ql-stroke" x1="5" x2="11" y1="14" y2="14"></line> <line class="ql-stroke" x1="8" x2="10" y1="14" y2="4"></line> </svg></button><button type="button" class="ql-underline"><svg viewBox="0 0 18 18"> <path class="ql-stroke" d="M5,3V9a4.012,4.012,0,0,0,4,4H9a4.012,4.012,0,0,0,4-4V3"></path> <rect class="ql-fill" height="1" rx="0.5" ry="0.5" width="12" x="3" y="15"></rect> </svg></button><button type="button" class="ql-link"><svg viewBox="0 0 18 18"> <line class="ql-stroke" x1="7" x2="11" y1="7" y2="11"></line> <path class="ql-even ql-stroke" d="M8.9,4.577a3.476,3.476,0,0,1,.36,4.679A3.476,3.476,0,0,1,4.577,8.9C3.185,7.5,2.035,6.4,4.217,4.217S7.5,3.185,8.9,4.577Z"></path> <path class="ql-even ql-stroke" d="M13.423,9.1a3.476,3.476,0,0,0-4.679-.36,3.476,3.476,0,0,0,.36,4.679c1.392,1.392,2.5,2.542,4.679.36S14.815,10.5,13.423,9.1Z"></path> </svg></button></span><span class="ql-formats"><button type="button" class="ql-list" value="ordered"><svg viewBox="0 0 18 18"> <line class="ql-stroke" x1="7" x2="15" y1="4" y2="4"></line> <line class="ql-stroke" x1="7" x2="15" y1="9" y2="9"></line> <line class="ql-stroke" x1="7" x2="15" y1="14" y2="14"></line> <line class="ql-stroke ql-thin" x1="2.5" x2="4.5" y1="5.5" y2="5.5"></line> <path class="ql-fill" d="M3.5,6A0.5,0.5,0,0,1,3,5.5V3.085l-0.276.138A0.5,0.5,0,0,1,2.053,3c-0.124-.247-0.023-0.324.224-0.447l1-.5A0.5,0.5,0,0,1,4,2.5v3A0.5,0.5,0,0,1,3.5,6Z"></path> <path class="ql-stroke ql-thin" d="M4.5,10.5h-2c0-.234,1.85-1.076,1.85-2.234A0.959,0.959,0,0,0,2.5,8.156"></path> <path class="ql-stroke ql-thin" d="M2.5,14.846a0.959,0.959,0,0,0,1.85-.109A0.7,0.7,0,0,0,3.75,14a0.688,0.688,0,0,0,.6-0.736,0.959,0.959,0,0,0-1.85-.109"></path> </svg></button><button type="button" class="ql-list" value="bullet"><svg viewBox="0 0 18 18"> <line class="ql-stroke" x1="6" x2="15" y1="4" y2="4"></line> <line class="ql-stroke" x1="6" x2="15" y1="9" y2="9"></line> <line class="ql-stroke" x1="6" x2="15" y1="14" y2="14"></line> <line class="ql-stroke" x1="3" x2="3" y1="4" y2="4"></line> <line class="ql-stroke" x1="3" x2="3" y1="9" y2="9"></line> <line class="ql-stroke" x1="3" x2="3" y1="14" y2="14"></line> </svg></button></span><span class="ql-formats"><button type="button" class="ql-clean"><svg class="" viewBox="0 0 18 18"> <line class="ql-stroke" x1="5" x2="13" y1="3" y2="3"></line> <line class="ql-stroke" x1="6" x2="9.35" y1="12" y2="3"></line> <line class="ql-stroke" x1="11" x2="15" y1="11" y2="15"></line> <line class="ql-stroke" x1="15" x2="11" y1="11" y2="15"></line> <rect class="ql-fill" height="1" rx="0.5" ry="0.5" width="7" x="2" y="14"></rect> </svg></button></span></div><div class="kt-todo__editor ql-container ql-snow" id="kt_todo_post_editor" style="height: 175px;"><div class="ql-editor" data-gramm="false" contenteditable="true" data-placeholder="Type message..."><ol><li>ZVCZXCZXC<strong>ASDASDAS</strong></li></ol></div><div class="ql-clipboard" contenteditable="true" tabindex="-1"></div><div class="ql-tooltip ql-hidden"><a class="ql-preview" rel="noopener noreferrer" target="_blank" href="about:blank"></a><input type="text" data-formula="e=mc^2" data-link="https://quilljs.com" data-video="Embed URL"><a class="ql-action"></a><a class="ql-remove"></a></div></div>
-                                                <div class="kt-todo__attachments">
-                                                    <div class="dropzone dropzone-multi" id="kt_todo_post_attachments">
-                                                        <div class="dropzone-items">
+                        <!-- end widget edit box -->
+                        <!-- widget content -->
+                        <div class="widget-body">
 
-                                                        </div>
-                                                        <div class="dz-default dz-message"><button class="dz-button" type="button">Drop files here to upload</button></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="kt-todo__foot">
-                                                <div class="kt-todo__primary">
-                                                    <div class="btn-group">
-                                                        <button type="button" class="btn btn-brand btn-bold">
-                                                            Commment
-                                                        </button>
-                                                        <button type="button" class="btn btn-brand btn-bold dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                        </button>
+                            <div class="row">
 
-                                                        <div class="dropdown-menu dropup dropdown-menu-fit dropdown-menu-right" style="">
-                                                            <ul class="kt-nav">
-                                                                <li class="kt-nav__item">
-                                                                    <a href="#" class="kt-nav__link">
-                                                                        <i class="kt-nav__link-icon flaticon2-writing"></i>
-                                                                        <span class="kt-nav__link-text">Schedule Send</span>
-                                                                    </a>
-                                                                </li>
-                                                                <li class="kt-nav__item">
-                                                                    <a href="#" class="kt-nav__link">
-                                                                        <i class="kt-nav__link-icon flaticon2-medical-records"></i>
-                                                                        <span class="kt-nav__link-text">Save &amp; archive</span>
-                                                                    </a>
-                                                                </li>
-                                                                <li class="kt-nav__item">
-                                                                    <a href="#" class="kt-nav__link">
-                                                                        <i class="kt-nav__link-icon flaticon2-hourglass-1"></i>
-                                                                        <span class="kt-nav__link-text">Cancel</span>
-                                                                    </a>
-                                                                </li>
-                                                            </ul>
+                                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+                                    <div class="well well-sm">
+                                        <!-- Timeline Content -->
+                                        <div class="smart-timeline">
+                                            <ul class="smart-timeline-list">
+                                                <li>
+                                                    <div class="smart-timeline-icon">
+                                                        <img src="img/avatars/sunny.png" width="32" height="32" alt="user">
+                                                    </div>
+                                                    <div class="smart-timeline-time">
+                                                        <small>just now</small>
+                                                    </div>
+                                                    <div class="smart-timeline-content">
+                                                        <p>
+                                                            <a href="javascript:void(0);"><strong>Trip to Adalaskar</strong></a>
+                                                        </p>
+                                                        <p>
+                                                            Check out my tour to Adalaskar
+                                                        </p>
+                                                        <p>
+                                                            <a href="javascript:void(0);" class="btn btn-xs btn-primary"><i class="fa fa-file"></i> Read the post</a>
+                                                        </p>
+                                                        <img src="img/superbox/superbox-thumb-4.jpg" alt="img" width="150">
+
+
+
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="smart-timeline-icon">
+                                                        <i class="fa fa-file-text"></i>
+                                                    </div>
+                                                    <div class="smart-timeline-time">
+                                                        <small>1 min ago</small>
+                                                    </div>
+                                                    <div class="smart-timeline-content">
+                                                        <p>
+                                                            <strong>Meeting invite for "GENERAL GNU" [<a href="javascript:void(0);"><i>Go to my calendar</i></a>]</strong>
+                                                        </p>
+
+                                                        <div class="well well-sm display-inline">
+                                                            <p>Will you be able to attend the meeting - <strong> 10:00 am</strong> tomorrow?</p>
+                                                            <button class="btn btn-xs btn-default">Confirm Attendance</button>
                                                         </div>
+
                                                     </div>
-                                                    <div class="kt-todo__panel">
-                                                        <button class="kt-todo__icon kt-todo__icon--light dz-clickable" id="kt_todo_post_attachments_select">
-                                                            <i class="flaticon2-clip-symbol"></i>
-                                                        </button>
-                                                        <button class="kt-todo__icon kt-todo__icon--light">
-                                                            <i class="flaticon2-pin"></i>
-                                                        </button>
+                                                </li>
+                                                <li>
+                                                    <div class="smart-timeline-icon bg-color-greenDark">
+                                                        <i class="fa fa-bar-chart-o"></i>
                                                     </div>
-                                                </div>
-                                                <div class="kt-todo__secondary">
-                                                    <button class="kt-todo__icon kt-todo__icon--light" data-toggle="kt-tooltip" title="" data-original-title="More actions">
-                                                        <i class="flaticon2-settings"></i>
-                                                    </button>
-                                                    <button class="kt-todo__icon kt-todo__icon--remove kt-todo__icon--light" data-toggle="kt-tooltip" title="" data-original-title="Dismiss reply">
-                                                        <i class="flaticon2-rubbish-bin-delete-button"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
+                                                    <div class="smart-timeline-time">
+                                                        <small>5 hrs ago</small>
+                                                    </div>
+                                                    <div class="smart-timeline-content">
+                                                        <p>
+                                                            <strong class="txt-color-greenDark">24hrs User Feed</strong>
+                                                        </p>
+
+                                                        <div class="sparkline" data-sparkline-type="compositeline" data-sparkline-spotradius-top="5" data-sparkline-color-top="#3a6965" data-sparkline-line-width-top="3" data-sparkline-color-bottom="#2b5c59" data-sparkline-spot-color="#2b5c59" data-sparkline-minspot-color-top="#97bfbf" data-sparkline-maxspot-color-top="#c2cccc" data-sparkline-highlightline-color-top="#cce8e4" data-sparkline-highlightspot-color-top="#9dbdb9" data-sparkline-width="170px" data-sparkline-height="40px" data-sparkline-line-val="[6,4,7,8,4,3,2,2,5,6,7,4,1,5,7,9,9,8,7,6]" data-sparkline-bar-val="[4,1,5,7,9,9,8,7,6,6,4,7,8,4,3,2,2,5,6,7]"><canvas width="170" height="40" style="display: inline-block; width: 170px; height: 40px; vertical-align: top;"></canvas></div>
+
+                                                        <br>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="smart-timeline-icon">
+                                                        <i class="fa fa-user"></i>
+                                                    </div>
+                                                    <div class="smart-timeline-time">
+                                                        <small>yesterday</small>
+                                                    </div>
+                                                    <div class="smart-timeline-content">
+                                                        <p>
+                                                            <a href="javascript:void(0);"><strong>Update user information</strong></a>
+                                                        </p>
+                                                        <p>
+                                                            Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus. Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus.
+                                                        </p>
+
+                                                        Tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit
+
+                                                        <ul class="list-inline">
+                                                            <li>
+                                                                <img src="img/superbox/superbox-thumb-6.jpg" alt="img" width="50">
+                                                            </li>
+                                                            <li>
+                                                                <img src="img/superbox/superbox-thumb-5.jpg" alt="img" width="50">
+                                                            </li>
+                                                            <li>
+                                                                <img src="img/superbox/superbox-thumb-7.jpg" alt="img" width="50">
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="smart-timeline-icon">
+                                                        <i class="fa fa-pencil"></i>
+                                                    </div>
+                                                    <div class="smart-timeline-time">
+                                                        <small>12 Mar, 2013</small>
+                                                    </div>
+                                                    <div class="smart-timeline-content">
+                                                        <p>
+                                                            <a href="javascript:void(0);"><strong>Nabi Resource Report</strong></a>
+                                                        </p>
+                                                        <p>
+                                                            Ean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra quis.
+                                                        </p>
+                                                        <a href="javascript:void(0);" class="btn btn-xs btn-default">Read more</a>
+                                                    </div>
+                                                </li>
+                                                <li class="text-center">
+                                                    <a href="javascript:void(0)" class="btn btn-sm btn-default"><i class="fa fa-arrow-down text-muted"></i> LOAD MORE</a>
+                                                </li>
+                                            </ul>
                                         </div>
-                                    </div>                                </div>
-                                <div class="col-md-6">
-                                    <div class="kt-portlet__body">
-                                        <div class="tab-content">
-                                            <div class="tab-pane" id="kt_widget2_tab1_content">
-                                                <!--Begin::Timeline 4 -->
-                                                <div class="kt-timeline-v3">
-                                                    <div class="kt-timeline-v3__items">
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--info">
-                                                            <span class="kt-timeline-v3__item-time">09:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    Lorem ipsum dolor sit amit,consectetur eiusmdd tempor
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By Bob
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--warning">
-                                                            <span class="kt-timeline-v3__item-time">10:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    Lorem ipsum dolor sit amit
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By Sean
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--brand">
-                                                            <span class="kt-timeline-v3__item-time">11:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    Lorem ipsum dolor sit amit eiusmdd tempor
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By James
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--success">
-                                                            <span class="kt-timeline-v3__item-time">12:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    Lorem ipsum dolor
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By James
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--danger">
-                                                            <span class="kt-timeline-v3__item-time">14:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    Lorem ipsum dolor sit amit,consectetur eiusmdd
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By Derrick
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--info">
-                                                            <span class="kt-timeline-v3__item-time">15:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    Lorem ipsum dolor sit amit,consectetur
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By Iman
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--brand">
-                                                            <span class="kt-timeline-v3__item-time">17:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    Lorem ipsum dolor sit consectetur eiusmdd tempor
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By Aziko
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <!--End::Timeline 3 -->
-                                            </div>
-                                            <div class="tab-pane active" id="kt_widget2_tab2_content">
-                                                <!--Begin::Timeline 3 -->
-                                                <div class="kt-timeline-v3">
-                                                    <div class="kt-timeline-v3__items">
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--info">
-                                                            <span class="kt-timeline-v3__item-time kt-font-info">09:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    Contrary to popular belief, Lorem Ipsum is not simply random text.
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By Bob
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--warning">
-                                                            <span class="kt-timeline-v3__item-time kt-font-warning">10:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    There are many variations of passages of Lorem Ipsum available.
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By Sean
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--brand">
-                                                            <span class="kt-timeline-v3__item-time kt-font-primary">11:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    Contrary to popular belief, Lorem Ipsum is not simply random text.
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By James
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--success">
-                                                            <span class="kt-timeline-v3__item-time kt-font-success">12:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    The standard chunk of Lorem Ipsum used since the 1500s is reproduced.
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By James
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--danger">
-                                                            <span class="kt-timeline-v3__item-time kt-font-warning">14:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    Latin words, combined with a handful of model sentence structures.
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By Derrick
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--info">
-                                                            <span class="kt-timeline-v3__item-time kt-font-info">15:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    Contrary to popular belief, Lorem Ipsum is not simply random text.
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By Iman
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="kt-timeline-v3__item kt-timeline-v3__item--brand">
-                                                            <span class="kt-timeline-v3__item-time kt-font-danger">17:00</span>
-                                                            <div class="kt-timeline-v3__item-desc">
-                                                                <span class="kt-timeline-v3__item-text">
-                                                                    Lorem Ipsum is therefore always free from repetition, injected humour.
-                                                                </span><br>
-                                                                <span class="kt-timeline-v3__item-user-name">
-                                                                    <a href="#" class="kt-link kt-link--dark kt-timeline-v3__item-link">
-                                                                        By Aziko
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <!--End::Timeline 3 -->
-                                            </div>
-                                        </div>
+                                        <!-- END Timeline Content -->
+
                                     </div>
+                                    <form method="post" class="well padding-bottom-10" onsubmit="return false;">
+                                        <div style="height:100px" contenteditable="true" rows="10" class="form-control" placeholder="Write a review"></div>
+                                        <div class="margin-top-10">
+                                            <button type="submit" class="btn btn-sm btn-primary pull-right">
+                                                Submit Review
+                                            </button>
+                                            <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Location"><i class="fa fa-location-arrow"></i></a>
+                                            @*<a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Voice"><i class="fa fa-microphone"></i></a>*@
+                                            <a id="cke_31" class="cke_button cke_button__webspeechenabled cke_button_off" href="javascript:void('Enable')" title="Enable" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_31_label" aria-describedby="cke_31_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(32,event);" onfocus="return CKEDITOR.tools.callFunction(33,event);" onclick="CKEDITOR.tools.callFunction(34,this);return false;"><span class="cke_button_icon cke_button__webspeechenabled_icon" style="background-image: url(&quot;https://localhost:44302/lib/ckeditor/plugins/ckwebspeech/icons/webspeech.png&quot;); background-position: 0px 0px; background-size: 16px;">&nbsp;</span><span id="cke_31_label" class="cke_button_label cke_button__webspeechenabled_label" aria-hidden="false">Enable</span><span id="cke_31_description" class="cke_button_label" aria-hidden="false"></span></a>
+                                            <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Photo"><i class="fa fa-camera"></i></a>
+                                            <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add File"><i class="fa fa-file"></i></a>
+                                        </div>
+                                    </form>
                                 </div>
 
                             </div>
+
+
+
                         </div>
+
                     </div>
+                    <!-- end widget content -->
+
+
                 </div>
-            </div>
+                <!-- end widget div -->
 
-            @*<div class="card card-custom gutter-b example example-compact">
-
-                <div class="card-body">
-                    <div class="example-preview">
-                        <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-                            <div class="kt-portlet kt-portlet--mobile">
-                                <form name="ManagementReviewInformationsForm" role="form" novalidate class="form-validation">
-                                    <div class="kt-portlet__body">
-                                        <div class="kt-form">
-                                            <div id="ManagementReviewInformationsTab">
-                                                @if (Model.IsEditMode)
-                                                {
-                                                    <input type="hidden" name="id" value="@Model.DocumentManagement.Id" />
-                                                }
-
-
-
-
-                                                <div class="form-group row">
-                                                    <div class="col-lg-3">
-                                                        <div class="form-group">
-                                                            <label for="DocumentManagement_DocumentTypeId">@L("DocumentTypeId")</label>
-                                                            <select id="DocumentTypeId" name="documentTypeId" class="form-control selectpicker" data-live-search="true">
-                                                                <option value="">Please Select</option>
-                                                                @foreach (var flag in Model.DocumentType)
-                                                                {
-
-                                                                    if (Model.DocumentManagement.DocumentTypeId == flag.Id)
-                                                                    {
-                                                                        <option value="@flag.Id" selected="selected">@flag.DocumentTypeName</option>
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <option value="@flag.Id">@flag.DocumentTypeName</option>
-
-                                                                    }
-
-                                                                }
-
-                                                            </select>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-lg-3">
-                                                        <div class="form-group">
-                                                            <label for="DocumentManagement_DocumentName">@L("DocumentName")</label>
-
-                                                            <input class="form-control" id="DocumentManagement_DocumentName" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
-
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-lg-3">
-                                                        <div class="form-group position-relative">
-                                                            <label for="DocumentManagement_DocumentCategoryId">@L("DocumentCategoryId")</label>
-                                                            <select id="DocumentCategoryId" name="documentCategoryId" class="form-control selectpicker" data-live-search="true">
-                                                                <option value="">Please Select</option>
-                                                                @foreach (var flag in Model.DocumentCategory)
-                                                                {
-
-                                                                    if (Model.DocumentManagement.DocumentCategoryId == flag.Id)
-                                                                    {
-                                                                        <option value="@flag.Id" selected="selected">@flag.DocumentCategoryName</option>
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <option value="@flag.Id">@flag.DocumentCategoryName</option>
-
-                                                                    }
-
-                                                                }
-
-                                                            </select>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-lg-3">
-                                                        <div class="form-group">
-                                                            <label for="DocumentManagement_DepartmentId">@L("DepartmentId")</label>
-                                                            <select id="DepartmentId" name="departmentId" class="form-control selectpicker" data-live-search="true">
-                                                                <option value="">Please Select</option>
-
-
-                                                            </select>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="form-group row">
-                                                    <div class="col-lg-4">
-                                                        <div class="form-group">
-                                                            <label for="DocumentManagement_DocumentTypeId">@L("Author")</label>
-                                                            <select id="Author" name="author" class="form-control selectpicker" data-live-search="true">
-                                                                <option value="">Please Select</option>
-                                                                @foreach (var flag in Model.User)
-                                                                {
-
-                                                                    if (Model.DocumentManagement.Author == flag.Id)
-                                                                    {
-                                                                        <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <option value="@flag.Id">@flag.FullName</option>
-
-                                                                    }
-
-                                                                }
-
-                                                            </select>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-lg-4">
-                                                        <div class="form-group">
-                                                            <label for="DocumentManagement_DocumentName">@L("DocumentManagement_Approver")</label>
-
-                                                            <select id="Approver" name="approver" class="form-control selectpicker" data-live-search="true">
-                                                                <option value="">Please Select</option>
-                                                                @foreach (var flag in Model.User)
-                                                                {
-
-                                                                    if (Model.DocumentManagement.Approver == flag.Id)
-                                                                    {
-                                                                        <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <option value="@flag.Id">@flag.FullName</option>
-
-                                                                    }
-
-                                                                }
-
-
-                                                            </select>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-lg-4">
-                                                        <div class="form-group position-relative">
-                                                            <label for="DocumentManagement_DocumentCategoryId">@L("DocumentManagent_Reviewers")</label>
-                                                            <select id="ViewRights" name="viewRights" class="form-control selectpicker" data-live-search="true" multiple>
-                                                                <option value="">Please Select</option>
-                                                                @foreach (var flag in Model.User)
-                                                                {
-
-                                                                    if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(flag.Id))
-                                                                    {
-                                                                        <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <option value="@flag.Id">@flag.FullName</option>
-
-                                                                    }
-
-                                                                }
-
-                                                            </select>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="form-group row">
-
-                                                    <div class="col-lg-6">
-                                                        <div class="form-group position-relative">
-                                                            <label for="DocumentManagement_DocumentCategoryId">@L("ViewRights")</label>
-                                                            <select id="ViewRights" name="viewRights" class="form-control selectpicker" data-live-search="true" multiple>
-                                                                <option value="">Please Select</option>
-
-                                                                @foreach (var flag in Model.User)
-                                                                {
-
-                                                                    if (Model.MemberedViewer != null && Model.MemberedViewer.Contains(flag.Id))
-                                                                    {
-                                                                        <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <option value="@flag.Id">@flag.FullName</option>
-
-                                                                    }
-
-                                                                }
-                                                            </select>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-lg-6">
-                                                        <div class="form-group">
-                                                            <label for="DocumentManagement_DepartmentId">@L("ViewAndChangeRights")</label>
-                                                            <select id="ViewAndChangeRights" name="viewAndChangeRights" class="form-control selectpicker" data-live-search="true" multiple>
-                                                                <option value="">Please Select</option>
-                                                                @foreach (var flag in Model.User)
-                                                                {
-
-                                                                    if (Model.MemberedEditor != null && Model.MemberedEditor.Contains(flag.Id))
-                                                                    {
-                                                                        <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <option value="@flag.Id">@flag.FullName</option>
-
-                                                                    }
-
-                                                                }
-
-                                                            </select>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="radio-inline">
-                                                        <label class="radio radio-rounded">
-                                                            <input type="radio" value="1" name="radios15_1">
-                                                            <span></span>Free Style
-                                                        </label>
-                                                        <label class="radio radio-rounded">
-                                                            <input type="radio" value="2" id- name="radios15_1">
-                                                            <span></span>Draft Document
-                                                        </label>
-                                                        <label class="radio radio-rounded">
-                                                            <input type="radio" value="3" name="radios15_1">
-                                                            <span></span>Upload Draft Document
-                                                        </label>
-                                                    </div>
-                                                    <span class="form-text text-muted">Select your option</span>
-                                                </div>
-                                                <div class="form-group row" id="freestyle" style="display:none">
-
-                                                    <div class="document-editor">
-                                                        <div class="document-editor__toolbar"></div>
-                                                        <div class="document-editor__editable-container">
-                                                            <div class="document-editor__editable">
-
-
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="form-group row" id="template" style="display:none">
-
-                                                    <div class="document-editor">
-                                                        <div class="document-editor__toolbar"></div>
-                                                        <div class="document-editor__editable-container">
-                                                            <div class="document-editor__editable1">
-                                                                <p>Purpose<p>
-                                                                <p>Responsibility<p>
-                                                                <p>Document Details<p>
-                                                                <p>Flowchart(If applicable)<p>
-                                                                <p>Link other document or record<p>
-
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div id="explorer">
-                                                    <div id="elfinder"></div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="kt-portlet__foot">
-                                        <div class="row align-items-center">
-                                            <div class="col-lg-12">
-                                                <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                                                @if (!Model.IsEditMode)
-                                                {
-                                                    <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-                                                }
-                                            </div>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>*@
-        </div>
-        <div class="col-lg-1 col-xl-1">
+            </article>
+            <!-- WIDGET END -->
 
         </div>
-    </div>
 
+        <!-- end row -->
+        <!-- end row -->
 
-    @*<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-          <div class="kt-portlet kt-portlet--mobile">
-              <form name="DocumentManagementInformationsForm" role="form" novalidate class="form-validation">
-                  <div class="kt-portlet__body">
-                      <div class="kt-form">
-                           <div id="DocumentManagementInformationsTab">
-                                  @if (Model.IsEditMode)
-                                  {
-                                      <input type="hidden" name="id" value="@Model.DocumentManagement.Id" />
-                                  }
+    </section>
+    <!-- end widget grid -->
 
-
-
-
-                                      <div class="form-group">
-                                          <label for="DocumentManagement_DocumentTypeId">@L("DocumentTypeId")</label>
-                                          <input class="form-control m-input" id="DocumentManagement_DocumentTypeId" value="@Model.DocumentManagement.DocumentTypeId.ToString(CultureInfo.InvariantCulture)" type="number" name="documentTypeId"  />
-                                      </div>
-
-                                      <div class="form-group">
-                                          <label for="DocumentManagement_DocumentName">@L("DocumentName")</label>
-                                          <input class="form-control" id="DocumentManagement_DocumentName" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName"     />
-                                      </div>
-
-                                      <div class="form-group">
-                                          <label for="DocumentManagement_DocumentCategoryId">@L("DocumentCategoryId")</label>
-                                          <input class="form-control m-input" id="DocumentManagement_DocumentCategoryId" value="@Model.DocumentManagement.DocumentCategoryId.ToString(CultureInfo.InvariantCulture)" type="number" name="documentCategoryId"  />
-                                      </div>
-
-                                      <div class="form-group">
-                                          <label for="DocumentManagement_DepartmentId">@L("DepartmentId")</label>
-                                          <input class="form-control m-input" id="DocumentManagement_DepartmentId" value="@Model.DocumentManagement.DepartmentId.ToString(CultureInfo.InvariantCulture)" type="number" name="departmentId"  />
-                                      </div>
-
-                                      <div class="form-group">
-                                          <label for="DocumentManagement_Author">@L("Author")</label>
-                                          <input class="form-control m-input" id="DocumentManagement_Author" value="@Model.DocumentManagement.Author.ToString(CultureInfo.InvariantCulture)" type="number" name="author"  />
-                                      </div>
-
-                                      <div class="form-group">
-                                          <label for="DocumentManagement_Approver">@L("Approver")</label>
-                                          <input class="form-control m-input" id="DocumentManagement_Approver" value="@Model.DocumentManagement.Approver.ToString(CultureInfo.InvariantCulture)" type="number" name="approver"  />
-                                      </div>
-
-                                      <div class="form-group">
-                                          <label for="DocumentManagement_DocumentFreeStyle">@L("DocumentFreeStyle")</label>
-                                          <input class="form-control" id="DocumentManagement_DocumentFreeStyle" value="@Model.DocumentManagement.DocumentFreeStyle" type="text" name="documentFreeStyle"   maxlength="@GRC.DocumentControl.DocumentManagementConsts.MaxDocumentFreeStyleLength"  minlength="@GRC.DocumentControl.DocumentManagementConsts.MinDocumentFreeStyleLength"  />
-                                      </div>
-
-                                      <div class="form-group">
-                                          <label for="DocumentManagement_FilePath">@L("FilePath")</label>
-                                          <input class="form-control" id="DocumentManagement_FilePath" value="@Model.DocumentManagement.FilePath" type="text" name="filePath"     />
-                                      </div>
-
-                                      <div class="form-group">
-                                          <label for="DocumentManagement_RecordLocation">@L("RecordLocation")</label>
-                                          <input class="form-control" id="DocumentManagement_RecordLocation" value="@Model.DocumentManagement.RecordLocation" type="text" name="recordLocation"     />
-                                      </div>
-
-                                      <div class="form-group position-relative">
-                                          <label for="DocumentManagement_Retention">@L("Retention")</label>
-                                          <input class="form-control m-input date-picker" id="DocumentManagement_Retention" type="text" name="retention" value="@Model.DocumentManagement.Retention"/>
-                                      </div>
-
-                                      <div class="form-group">
-                                          <label for="DocumentManagement_MediaTypeId">@L("MediaTypeId")</label>
-                                          <input class="form-control m-input" id="DocumentManagement_MediaTypeId" value="@Model.DocumentManagement.MediaTypeId.ToString(CultureInfo.InvariantCulture)" type="number" name="mediaTypeId"  />
-                                      </div>
-
-                                      <div class="form-group position-relative">
-                                          <label for="DocumentManagement_EffectiveDate">@L("EffectiveDate")</label>
-                                          <input class="form-control m-input date-picker" id="DocumentManagement_EffectiveDate" type="text" name="effectiveDate" value="@Model.DocumentManagement.EffectiveDate"/>
-                                      </div>
-
-                          </div>
-                      </div>
-                  </div>
-                  <div class="kt-portlet__foot">
-                      <div class="row align-items-center">
-                          <div class="col-lg-12">
-                              <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                              @if (!Model.IsEditMode)
-                              {
-                                  <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-                              }
-                          </div>
-                      </div>
-                  </div>
-               </form>
-          </div>
-        </div>*@
 </div>
+
+
+

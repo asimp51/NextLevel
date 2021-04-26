@@ -277,10 +277,11 @@ namespace GRC.Web.Areas.App.Controllers
             if (flow == "Next")
             {
                  getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id > id) ?? new ChecklistQuestion();
-                //if(getChecklistQuestionForEditOutput.Id==0)
+                //if (getChecklistQuestionForEditOutput.Id == 0)
                 //{
                 //    getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().FirstOrDefault(c => c.ChecklistSubClauseId > ChecklistSubClauseId) ?? new ChecklistQuestion();
-
+                //    ChecklistSubClauseId = getChecklistQuestionForEditOutput.ChecklistSubClauseId;
+                //    CLC = 0;
                 //}
                 AuditQ = (from aq in _auditQuestionRepository.GetAll()
                           where aq.QuestionId == getChecklistQuestionForEditOutput.Id && aq.ChecklistSubClauseId == ChecklistSubClauseId
@@ -381,6 +382,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
             CLQ = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId).Count();
             AQ= _auditQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId).Count();
+
             if (flow == "Next")
             {
                 CLC = CLC + 1;

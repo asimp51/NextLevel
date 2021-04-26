@@ -60,6 +60,7 @@
                 <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId" value="@Model.ChecklistSubClauseId" />
                 <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" />
                 <input type="hidden" id="CLC" value="@Model.CLC" />
+                <input type="hidden" id="CLQ" value="@Model.CLQ" />
 
                 <!--single form panel-->
                 <div class="multisteps-form__panel shadow p-4 rounded bg-white js-active" data-animation="scaleIn">
@@ -88,7 +89,7 @@
                             </div>
                             <div class="col-md-7">
                                 <div class="form-group">
-                                    <textarea type="text" id="description" name="description" placeholder="Objective Evidence" class="form-control">@Model.AuditQuestion.Description</textarea>
+                                    <textarea type="text" id="description" name="description" required placeholder="Objective Evidence" class="form-control">@Model.AuditQuestion.Description</textarea>
 
                                 </div>
                             </div>
@@ -115,9 +116,9 @@
 
                         <div class="button-row d-flex mt-4">
                             <button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">Prev</button>
-                            <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Next" id="btnNext">Save & Next</button>
+                            <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Save" id="saveBtn">Save & Next</button>
 
-                            <button class="btn btn-success" type="button" title="Save" id="saveBtn">Save</button>
+                            <button class="btn btn-success" type="button" title="Save" id="btnNext" style="display:none">Save</button>
 
 
                         </div>
@@ -174,9 +175,11 @@
                 _auditQuestionsService.createOrEdit(
                     auditQuestion
                 ).done(function () {
+                    debugger;
                     abp.notify.info(app.localize('SavedSuccessfully'));
-                    abp.event.trigger('app.createOrEditAuditQuestionModalSaved');
-                $(':button:contains("btnNext")').click()
+                    //abp.event.trigger('app.createOrEditAuditQuestionModalSaved');
+                    document.getElementById("btnNext").click();
+              //  $(':button:contains("btnNext")').click()
     
 
             }).always(function () {
@@ -201,9 +204,27 @@
             });
 
         $("#btnNext").on('click',function () {
-                debugger;
-                var ckId = $("#ChecklistSubClauseId").val();
+            debugger;
+            var CLC = $("#CLC").val();
+            var CLQ = $("#CLQ").val();
+            var ckId;
+            var ckIdOld;
+            if (CLC == CLQ) {
 
+                ckId = $("#ChecklistSubClauseId").val();
+                ckIdOld = ckId;
+                $("#" + ckId).removeClass("resp-tab-active")
+                $("#Qpartial" + ckId).removeClass("resp-tab-active")
+                ckId = parseInt(ckId) + 1;
+              
+                $("#" + ckId).addClass("resp-tab-active")
+                $("#Qpartial" + ckId).removeClass("resp-tab-active")
+                $("#ChecklistSubClauseId").val(ckId);
+                $("#CLC").val(0)
+            }
+            else {
+                ckId = $("#ChecklistSubClauseId").val();
+            }
                 abp.ui.setBusy();
                 $.ajax({
                 type: "POST",
@@ -220,6 +241,8 @@
                     success: function (data) {
                         abp.ui.clearBusy();
                         $("#Qpartial" + ckId).html("");
+                        $("#Qpartial" + ckIdOld).html("");
+
                         $("#Qpartial" + ckId).html(data);
                         CKEDITOR.replace('description', {
                         height: '100px',
