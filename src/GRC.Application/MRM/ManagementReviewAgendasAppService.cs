@@ -39,7 +39,9 @@ namespace GRC.MRM
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Agenda.Contains(input.Filter))
 						.WhereIf(input.MinManagementReviewIdFilter != null, e => e.ManagementReviewId >= input.MinManagementReviewIdFilter)
 						.WhereIf(input.MaxManagementReviewIdFilter != null, e => e.ManagementReviewId <= input.MaxManagementReviewIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.AgendaFilter),  e => e.Agenda == input.AgendaFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AgendaFilter),  e => e.Agenda == input.AgendaFilter)
+						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter);
 
 			var pagedAndFilteredManagementReviewAgendas = filteredManagementReviewAgendas
                 .OrderBy(input.Sorting ?? "id asc")
@@ -51,6 +53,7 @@ namespace GRC.MRM
 							{
                                 ManagementReviewId = o.ManagementReviewId,
                                 Agenda = o.Agenda,
+                                Progress = o.Progress,
                                 Id = o.Id
 							}
 						};
@@ -127,7 +130,9 @@ namespace GRC.MRM
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Agenda.Contains(input.Filter))
 						.WhereIf(input.MinManagementReviewIdFilter != null, e => e.ManagementReviewId >= input.MinManagementReviewIdFilter)
 						.WhereIf(input.MaxManagementReviewIdFilter != null, e => e.ManagementReviewId <= input.MaxManagementReviewIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.AgendaFilter),  e => e.Agenda == input.AgendaFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AgendaFilter),  e => e.Agenda == input.AgendaFilter)
+						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter);
 
 			var query = (from o in filteredManagementReviewAgendas
                          select new GetManagementReviewAgendaForViewDto() { 
@@ -135,6 +140,7 @@ namespace GRC.MRM
 							{
                                 ManagementReviewId = o.ManagementReviewId,
                                 Agenda = o.Agenda,
+                                Progress = o.Progress,
                                 Id = o.Id
 							}
 						 });

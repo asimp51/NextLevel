@@ -5016,7 +5016,7 @@ body.nooverflow {
 
 .widget-toolbar {
 	display: inline-block;
-	float: right;
+	/* float: right; */
 	width: auto;
 	height: 32px;
 	line-height: 32px;
@@ -5024,7 +5024,7 @@ body.nooverflow {
 	border-left: 1px solid rgba(0, 0, 0, .09);
 	cursor: pointer;
 	padding: 0 8px;
-	text-align: center
+	text-align: center;
 }
 
 .widget-toolbar>:first-child {

@@ -57,6 +57,11 @@
 									<label for="ManagementReviewAgenda_Agenda">@L("Agenda")</label>
 									<input class="form-control" id="ManagementReviewAgenda_Agenda" value="@Model.ManagementReviewAgenda.Agenda" type="text" name="agenda"     />
 								</div>
+					
+								<div class="form-group">
+									<label for="ManagementReviewAgenda_Progress">@L("Progress")</label>
+									<input class="form-control m-input" id="ManagementReviewAgenda_Progress" value="@Model.ManagementReviewAgenda.Progress.ToString(CultureInfo.InvariantCulture)" type="number" name="progress"  />
+								</div>
 					                   
                     </div>
 			    </div>            

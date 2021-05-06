@@ -48,6 +48,10 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<Todolist> Todolists { get; set; }
+
+        public virtual DbSet<MeetingAttendee> MeetingAttendees { get; set; }
+
         public virtual DbSet<AuditQuestion> AuditQuestions { get; set; }
 
         public virtual DbSet<ObjectiveHint> ObjectiveHints { get; set; }
@@ -565,7 +569,17 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<AuditQuestion>(a =>
+           
+           
+            modelBuilder.Entity<Todolist>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<MeetingAttendee>(m =>
+            {
+                m.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<AuditQuestion>(a =>
             {
                 a.HasIndex(e => new { e.TenantId });
             });

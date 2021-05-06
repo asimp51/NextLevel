@@ -72,6 +72,15 @@
 									<input type="text" class="form-control" name="agendaFilter" id="AgendaFilterId">
 								</div>
                             </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinProgressFilterId">@L("MinMax") @L("Progress")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minProgressFilter" id="MinProgressFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxProgressFilter"  id="MaxProgressFilterId"/>
+									</div>
+                                </div>
+                            </div>
                 </div>
                 <div class="row mb-4">
                     <div class="col-xl-12">
@@ -86,6 +95,7 @@
                             <th>@L("Actions")</th>
 								<th>@L("ManagementReviewId")</th>
 								<th>@L("Agenda")</th>
+								<th>@L("Progress")</th>
                         </tr>
                     </thead>
                 </table>

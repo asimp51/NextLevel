@@ -30,6 +30,20 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var todolists = pages.CreateChildPermission(AppPermissions.Pages_Todolists, L("Todolists"));
+            todolists.CreateChildPermission(AppPermissions.Pages_Todolists_Create, L("CreateNewTodolist"));
+            todolists.CreateChildPermission(AppPermissions.Pages_Todolists_Edit, L("EditTodolist"));
+            todolists.CreateChildPermission(AppPermissions.Pages_Todolists_Delete, L("DeleteTodolist"));
+
+
+
+            var meetingAttendees = pages.CreateChildPermission(AppPermissions.Pages_MeetingAttendees, L("MeetingAttendees"));
+            meetingAttendees.CreateChildPermission(AppPermissions.Pages_MeetingAttendees_Create, L("CreateNewMeetingAttendee"));
+            meetingAttendees.CreateChildPermission(AppPermissions.Pages_MeetingAttendees_Edit, L("EditMeetingAttendee"));
+            meetingAttendees.CreateChildPermission(AppPermissions.Pages_MeetingAttendees_Delete, L("DeleteMeetingAttendee"));
+
+
+
             var auditQuestions = pages.CreateChildPermission(AppPermissions.Pages_AuditQuestions, L("AuditQuestions"));
             auditQuestions.CreateChildPermission(AppPermissions.Pages_AuditQuestions_Create, L("CreateNewAuditQuestion"));
             auditQuestions.CreateChildPermission(AppPermissions.Pages_AuditQuestions_Edit, L("EditAuditQuestion"));

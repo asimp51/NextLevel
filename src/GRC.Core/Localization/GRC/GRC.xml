@@ -1,6 +1,32 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="AuditQuestion">Audit question</text>
+  <texts>    <text name="Todolist">Todolist</text>
+    <text name="GRC.MRM.Todolist">Todolist</text>
+    <text name="Title">Title</text>
+    <text name="TaskId">Task id</text>
+    <text name="TodolistsHeaderInfo">Todolists header info</text>
+    <text name="CreateNewTodolist">Create new todolist</text>
+    <text name="EditTodolist">Edit todolist</text>
+    <text name="DeleteTodolist">Delete todolist</text>
+    <text name="Todolists">Todolists</text>
+    <text name="MeetingAttendee">Meeting attendee</text>
+    <text name="GRC.MRM.MeetingAttendee">MeetingAttendee</text>
+    <text name="MeetingAttendeesHeaderInfo">Meeting attendees header info</text>
+    <text name="CreateNewMeetingAttendee">Create new meeting attendee</text>
+    <text name="EditMeetingAttendee">Edit meeting attendee</text>
+    <text name="DeleteMeetingAttendee">Delete meeting attendee</text>
+    <text name="MeetingAttendees">Meeting attendees</text>
+    <text name="ManagementReviewMeetingLocation">Management review meeting location</text>
+    <text name="PickManagementReview">Pick management review</text>
+    <text name="IsNotify">Is notify</text>
+    <text name="NotIsNotify">Not is notify</text>
+    <text name="IsCompleted">Is completed</text>
+    <text name="NotIsCompleted">Not is completed</text>
+    <text name="OrganizationUnitDisplayName">Organization unit display name</text>
+    <text name="PickOrganizationUnit">Pick organization unit</text>
+    <text name="LTMonitoringFrequencyFrequencyName">L t monitoring frequency frequency name</text>
+    <text name="PickLTMonitoringFrequency">Pick l t monitoring frequency</text>
+    <text name="AuditQuestion">Audit question</text>
     <text name="GRC.Question.AuditQuestion">AuditQuestion</text>
     <text name="QuestionId">Question id</text>
     <text name="FindingId">Finding id</text>

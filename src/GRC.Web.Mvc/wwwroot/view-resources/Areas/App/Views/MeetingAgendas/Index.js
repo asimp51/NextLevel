@@ -58,9 +58,9 @@
 
                 api.column(1, { page: 'current' }).data().each(function (group, i) {
                     if (last !== group) {
-
+                        debugger
                         $(rows).eq(i).before(
-                            '<tr class="group"><td colspan="5" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + group + '</td></tr>'
+                            '<tr class="group"><td colspan="5" style="BACKGROUND-COLOR:#c6c6c6;font-weight:700;color:#000;text-decoration: underline">' + group + '</td><td>hello</td></tr>'
                         );
 
                         last = group;
@@ -142,6 +142,15 @@
             ]
         });
 
+        $('#example tbody').on('click', 'tr.group', function () {
+            var currentOrder = table.order()[0];
+            if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
+                table.order([groupColumn, 'desc']).draw();
+            }
+            else {
+                table.order([groupColumn, 'asc']).draw();
+            }
+        });
         function getMeetingAgendas() {
             dataTable.ajax.reload();
         }

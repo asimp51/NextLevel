@@ -7,7 +7,6 @@ using Abp.Linq.Extensions;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Domain.Repositories;
-using GRC.MRM.Exporting;
 using GRC.MRM.Dtos;
 using GRC.Dto;
 using Abp.Application.Services.Dto;
@@ -22,13 +21,11 @@ namespace GRC.MRM
     public class AgendaTasksAppService : GRCAppServiceBase, IAgendaTasksAppService
     {
 		 private readonly IRepository<AgendaTask> _agendaTaskRepository;
-		 private readonly IAgendaTasksExcelExporter _agendaTasksExcelExporter;
 		 
 
-		  public AgendaTasksAppService(IRepository<AgendaTask> agendaTaskRepository, IAgendaTasksExcelExporter agendaTasksExcelExporter ) 
+		  public AgendaTasksAppService(IRepository<AgendaTask> agendaTaskRepository ) 
 		  {
 			_agendaTaskRepository = agendaTaskRepository;
-			_agendaTasksExcelExporter = agendaTasksExcelExporter;
 			
 		  }
 
@@ -36,7 +33,17 @@ namespace GRC.MRM
          {
 			
 			var filteredAgendaTasks = _agendaTaskRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.TaskDetail.Contains(input.Filter));
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.TaskDetail.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.TaskTitle.Contains(input.Filter))
+						.WhereIf(input.MinTaskStatusFilter != null, e => e.TaskStatus >= input.MinTaskStatusFilter)
+						.WhereIf(input.MaxTaskStatusFilter != null, e => e.TaskStatus <= input.MaxTaskStatusFilter)
+						.WhereIf(input.MinTaskPriorityFilter != null, e => e.TaskPriority >= input.MinTaskPriorityFilter)
+						.WhereIf(input.MaxTaskPriorityFilter != null, e => e.TaskPriority <= input.MaxTaskPriorityFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.TaskTitleFilter),  e => e.TaskTitle == input.TaskTitleFilter)
+						.WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
+						.WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
+						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter);
 
 			var pagedAndFilteredAgendaTasks = filteredAgendaTasks
                 .OrderBy(input.Sorting ?? "id asc")
@@ -46,6 +53,12 @@ namespace GRC.MRM
                          select new GetAgendaTaskForViewDto() {
 							AgendaTask = new AgendaTaskDto
 							{
+                                TaskStatus = o.TaskStatus,
+                                TaskPriority = o.TaskPriority,
+                                FilePath = o.FilePath,
+                                TaskTitle = o.TaskTitle,
+                                ModuleId = o.ModuleId,
+                                Progress = o.Progress,
                                 Id = o.Id
 							}
 						};
@@ -114,27 +127,5 @@ namespace GRC.MRM
          {
             await _agendaTaskRepository.DeleteAsync(input.Id);
          } 
-
-		public async Task<FileDto> GetAgendaTasksToExcel(GetAllAgendaTasksForExcelInput input)
-         {
-			
-			var filteredAgendaTasks = _agendaTaskRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.TaskDetail.Contains(input.Filter));
-
-			var query = (from o in filteredAgendaTasks
-                         select new GetAgendaTaskForViewDto() { 
-							AgendaTask = new AgendaTaskDto
-							{
-                                Id = o.Id
-							}
-						 });
-
-
-            var agendaTaskListDtos = await query.ToListAsync();
-
-            return _agendaTasksExcelExporter.ExportToFile(agendaTaskListDtos);
-         }
-
-
     }
 }

@@ -41,20 +41,23 @@
                 inputFilter: function () {
                     return {
                         filter: $('#ManagementReviewsTableFilter').val(),
-                        minMeetingTypeFilter: $('#MinMeetingTypeFilterId').val(),
-                        maxMeetingTypeFilter: $('#MaxMeetingTypeFilterId').val(),
-                        minDepartmentFilter: $('#MinDepartmentFilterId').val(),
-                        maxDepartmentFilter: $('#MaxDepartmentFilterId').val(),
-                        minMeetingDateFilter: getDateFilter($('#MinMeetingDateFilterId')),
-                        maxMeetingDateFilter: getDateFilter($('#MaxMeetingDateFilterId')),
-                        meetingLocationFilter: $('#MeetingLocationFilterId').val()
+                        minStartTimeFilter: getDateFilter($('#MinStartTimeFilterId')),
+                        maxStartTimeFilter: getDateFilter($('#MaxStartTimeFilterId')),
+                        meetingLocationFilter: $('#MeetingLocationFilterId').val(),
+                        minEndTimeFilter: getDateFilter($('#MinEndTimeFilterId')),
+                        maxEndTimeFilter: getDateFilter($('#MaxEndTimeFilterId')),
+                        isNotifyFilter: $('#IsNotifyFilterId').val(),
+                        isCompletedFilter: $('#IsCompletedFilterId').val(),
+                        ltMeetingTypeMeetingTypeNameFilter: $('#LTMeetingTypeMeetingTypeNameFilterId').val(),
+                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+                        ltMonitoringFrequencyFrequencyNameFilter: $('#LTMonitoringFrequencyFrequencyNameFilterId').val()
                     };
                 }
             },
             columnDefs: [
                 {
                     width: 120,
-                    targets: 5,
+                    targets: 0,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -63,14 +66,14 @@
                         cssClass: 'btn btn-brand dropdown-toggle',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
+                            //{
+                            //                          text: app.localize('View'),
+                            //                          action: function (data) {
+                            //                              window.location="/App/ManagementReviews/ViewManagementReview/" + data.record.managementReview.id;
+                            //                          }
+                            //                  },
                             {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    window.location = "/App/ManagementReviews/ViewManagementReview/" + data.record.managementReview.id;
-                                }
-                            },
-                            {
-                                text: app.localize('Edit'),
+                                text: app.localize('Gotomeeting'),
                                 visible: function () {
                                     return _permissions.edit;
                                 },
@@ -79,7 +82,7 @@
                                 }
                             },
                             {
-                                text: app.localize('Delete'),
+                                text: app.localize('Cancel'),
                                 visible: function () {
                                     return _permissions.delete;
                                 },
@@ -90,37 +93,75 @@
                     }
                 },
                 {
-                    targets: 0,
-                    data: "ltMeetingTypeMeetingTypeName",
-                    name: "meetingTypeName"
-                },
-                {
                     targets: 1,
-                    data: "organizationUnitDisplayName",
-                    name: "departmentName"
-                },
-                {
-                    targets: 2,
-                    data: "managementReview.meetingDate",
-                    name: "meetingDate",
-                    render: function (meetingDate) {
-                        if (meetingDate) {
-                            return moment(meetingDate).format('L');
+                    data: "managementReview.startTime",
+                    name: "startTime",
+                    render: function (startTime) {
+                        if (startTime) {
+                            return moment(startTime).format('DD/MM/YYYY hh:mm');
                         }
                         return "";
                     }
 
                 },
                 {
+                    targets: 2,
+                    data: "managementReview.endTime",
+                    name: "endTime",
+                    render: function (endTime) {
+                        if (endTime) {
+                            return moment(endTime).format('DD/MM/YYYY hh:mm');
+                        }
+                        return "";
+                    }
+
+                },
+
+                {
                     targets: 3,
                     data: "managementReview.meetingLocation",
                     name: "meetingLocation"
                 },
+
                 {
                     targets: 4,
+                    data: "ltMeetingTypeMeetingTypeName",
+                    name: "meetingTypeFk.meetingTypeName"
+                },
+                {
+                    targets: 5,
+                    data: "organizationUnitDisplayName",
+                    name: "organizationUnitFk.displayName"
+                },
+                {
+                    targets: 6,
                     data: "ltMonitoringFrequencyFrequencyName",
-                    name: "lTMonitoringFrequencyFrequencyName"
-                }
+                    name: "monitoringFrequencyFk.frequencyName"
+                },
+                {
+                    targets: 7,
+                    data: "managementReview.isNotify",
+                    name: "isNotify",
+                    render: function (isNotify) {
+                        if (isNotify) {
+                            return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+                        }
+                        return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+                    }
+
+                },
+                {
+                    targets: 8,
+                    data: "managementReview.isCompleted",
+                    name: "isCompleted",
+                    render: function (isCompleted) {
+                        if (isCompleted) {
+                            return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+                        }
+                        return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+                    }
+
+                },
             ]
         });
 
@@ -163,13 +204,16 @@
             _managementReviewsService
                 .getManagementReviewsToExcel({
                     filter: $('#ManagementReviewsTableFilter').val(),
-                    minMeetingTypeFilter: $('#MinMeetingTypeFilterId').val(),
-                    maxMeetingTypeFilter: $('#MaxMeetingTypeFilterId').val(),
-                    minDepartmentFilter: $('#MinDepartmentFilterId').val(),
-                    maxDepartmentFilter: $('#MaxDepartmentFilterId').val(),
-                    minMeetingDateFilter: getDateFilter($('#MinMeetingDateFilterId')),
-                    maxMeetingDateFilter: getDateFilter($('#MaxMeetingDateFilterId')),
-                    meetingLocationFilter: $('#MeetingLocationFilterId').val()
+                    minStartTimeFilter: getDateFilter($('#MinStartTimeFilterId')),
+                    maxStartTimeFilter: getDateFilter($('#MaxStartTimeFilterId')),
+                    meetingLocationFilter: $('#MeetingLocationFilterId').val(),
+                    minEndTimeFilter: getDateFilter($('#MinEndTimeFilterId')),
+                    maxEndTimeFilter: getDateFilter($('#MaxEndTimeFilterId')),
+                    isNotifyFilter: $('#IsNotifyFilterId').val(),
+                    isCompletedFilter: $('#IsCompletedFilterId').val(),
+                    ltMeetingTypeMeetingTypeNameFilter: $('#LTMeetingTypeMeetingTypeNameFilterId').val(),
+                    organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+                    ltMonitoringFrequencyFrequencyNameFilter: $('#LTMonitoringFrequencyFrequencyNameFilterId').val()
                 })
                 .done(function (result) {
                     app.downloadTempFile(result);

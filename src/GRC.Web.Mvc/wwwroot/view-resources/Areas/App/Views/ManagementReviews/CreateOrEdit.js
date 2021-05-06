@@ -10,7 +10,7 @@
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
-            format: 'L'
+            format: 'DD/MM/YYYY hh:mm'
         });
 
         $(".selectpicker").selectpicker();

@@ -19,7 +19,7 @@ namespace GRC.MRM
 
 		Task<GetManagementReviewForEditOutput> GetManagementReviewForEdit(EntityDto input);
 
-		Task<object> CreateOrEdit(CreateOrEditManagementReviewDto input);
+		Task CreateOrEdit(CreateOrEditManagementReviewDto input);
 
 		Task Delete(EntityDto input);
 

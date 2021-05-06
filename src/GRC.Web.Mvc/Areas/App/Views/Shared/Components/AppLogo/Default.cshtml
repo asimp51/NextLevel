@@ -362,7 +362,7 @@
 
                 @if (Model.Languages.Count > 1)
                 {
-                    <a href="#" class="dropdown-toggle" data-toggle="dropdown"> <i class="@Model.CurrentLanguage.Icon" alt="United States"></i> <span> @Model.CurrentLanguage.DisplayName </span> <i class="fa fa-angle-down"></i> </a>
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown"> <img src="~/SmartAdmin/img/blank.gif" class="flag flag-@Model.CurrentLanguage.Name" alt="United States"> <span> @Model.CurrentLanguage.DisplayName </span> <i class="fa fa-angle-down"></i> </a>
                     <ul class="dropdown-menu pull-right">
                         
                         @foreach (var languageInfo in Model.Languages.Where(language => language.Name != Model.CurrentLanguage.Name))
@@ -373,8 +373,10 @@
                                         area = "",
                                         cultureName = languageInfo.Name,
                                         returnUrl = Context.Request.Path + Context.Request.QueryString
-                                    })" class="@languageInfo.Icon">
-                                    @languageInfo.DisplayName
+                                    })" >
+                                   
+                                    <img src="~/SmartAdmin/img/blank.gif" class="flag flag-@languageInfo.Name" alt="United States">
+                                    <span> @languageInfo.DisplayName </span>
                                 </a>
                             </li>
                         }

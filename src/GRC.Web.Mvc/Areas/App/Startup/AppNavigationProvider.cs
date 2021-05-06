@@ -15,6 +15,38 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard,L("Dashboard"),url: "App/HostDashboard",icon: "flaticon-line-graph",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.Todolists,
+                        L("Todolists"),
+                        url: "App/Todolists",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.ManagementReviewAgendas,
+                        L("ManagementReviewAgendas"),
+                        url: "App/ManagementReviewAgendas",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviewAgendas)
+                    )
+                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.MeetingAttendees,
+//                        L("MeetingAttendees"),
+//                        url: "App/MeetingAttendees",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MeetingAttendees)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ManagementReviews,
+//                        L("ManagementReviews"),
+//                        url: "App/ManagementReviews",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)
+//                    )
+//                )
 //.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.AuditQuestions,
 //                        L("AuditQuestions"),

@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Todolists = "Pages.Todolists";
+        public const string Pages_Todolists_Create = "Pages.Todolists.Create";
+        public const string Pages_Todolists_Edit = "Pages.Todolists.Edit";
+        public const string Pages_Todolists_Delete = "Pages.Todolists.Delete";
+
+        public const string Pages_MeetingAttendees = "Pages.MeetingAttendees";
+        public const string Pages_MeetingAttendees_Create = "Pages.MeetingAttendees.Create";
+        public const string Pages_MeetingAttendees_Edit = "Pages.MeetingAttendees.Edit";
+        public const string Pages_MeetingAttendees_Delete = "Pages.MeetingAttendees.Delete";
+
         public const string Pages_AuditQuestions = "Pages.AuditQuestions";
         public const string Pages_AuditQuestions_Create = "Pages.AuditQuestions.Create";
         public const string Pages_AuditQuestions_Edit = "Pages.AuditQuestions.Edit";

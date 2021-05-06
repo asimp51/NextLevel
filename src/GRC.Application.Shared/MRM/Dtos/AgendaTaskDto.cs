@@ -6,6 +6,18 @@ namespace GRC.MRM.Dtos
 {
     public class AgendaTaskDto : EntityDto
     {
+		public int TaskStatus { get; set; }
+
+		public int TaskPriority { get; set; }
+
+		public string FilePath { get; set; }
+
+		public string TaskTitle { get; set; }
+
+		public int ModuleId { get; set; }
+
+		public int Progress { get; set; }
+
 
 
     }

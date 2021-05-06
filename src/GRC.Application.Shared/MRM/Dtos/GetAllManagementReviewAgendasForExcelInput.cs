@@ -12,6 +12,9 @@ namespace GRC.MRM.Dtos
 
 		public string AgendaFilter { get; set; }
 
+		public int? MaxProgressFilter { get; set; }
+		public int? MinProgressFilter { get; set; }
+
 
 
     }

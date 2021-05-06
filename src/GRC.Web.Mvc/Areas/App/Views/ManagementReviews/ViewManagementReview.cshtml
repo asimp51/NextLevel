@@ -37,23 +37,39 @@
              <div id="ManagementReviewInformationsTab">        
                     <div class="row">
                                     <div class="col-6 mb-3">
-                <h6>@L("MeetingType") :</h6>
-                @Model.ManagementReview.MeetingTypeId
-            </div>
-            <div class="col-6 mb-3">
-                <h6>@L("Department") :</h6>
-                @Model.ManagementReview.OrganizationUnitId
-            </div>
-            <div class="col-6 mb-3">
-                <h6>@L("MeetingDate") :</h6>
-                @Model.ManagementReview.MeetingDate
+                <h6>@L("StartTime") :</h6>
+                @Model.ManagementReview.StartTime
             </div>
             <div class="col-6 mb-3">
                 <h6>@L("MeetingLocation") :</h6>
                 @Model.ManagementReview.MeetingLocation
             </div>
+            <div class="col-6 mb-3">
+                <h6>@L("EndTime") :</h6>
+                @Model.ManagementReview.EndTime
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsNotify") :</h6>
+                @Model.ManagementReview.IsNotify
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsCompleted") :</h6>
+                @Model.ManagementReview.IsCompleted
+            </div>
 
-                        
+                                    <div class="col-6 mb-3">
+                <h6>(@L("LTMeetingType")) @L("MeetingTypeName") :</h6>
+                @Model.LTMeetingTypeMeetingTypeName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("OrganizationUnit")) @L("DisplayName") :</h6>
+                @Model.OrganizationUnitDisplayName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("LTMonitoringFrequency")) @L("FrequencyName") :</h6>
+                @Model.LTMonitoringFrequencyFrequencyName
+            </div>
+
                     </div>
                 </div>
 			</div>

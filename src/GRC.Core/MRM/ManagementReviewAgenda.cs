@@ -16,6 +16,8 @@ namespace GRC.MRM
 		
 		public virtual string Agenda { get; set; }
 		
+		public virtual int Progress { get; set; }
+		
 
     }
 }

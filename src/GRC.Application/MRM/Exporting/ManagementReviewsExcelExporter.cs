@@ -35,22 +35,34 @@ namespace GRC.MRM.Exporting
 
                     AddHeader(
                         sheet,
-                        L("MeetingType"),
-                        L("Department"),
-                        L("MeetingDate"),
-                        L("MeetingLocation")
+                        L("StartTime"),
+                        L("MeetingLocation"),
+                        L("EndTime"),
+                        L("IsNotify"),
+                        L("IsCompleted"),
+                        (L("LTMeetingType")) + L("MeetingTypeName"),
+                        (L("OrganizationUnit")) + L("DisplayName"),
+                        (L("LTMonitoringFrequency")) + L("FrequencyName")
                         );
 
                     AddObjects(
                         sheet, 2, managementReviews,
-                        _ => _.ManagementReview.MeetingTypeId,
-                        _ => _.ManagementReview.OrganizationUnitId,
-                        _ => _timeZoneConverter.Convert(_.ManagementReview.MeetingDate, _abpSession.TenantId, _abpSession.GetUserId()),
-                        _ => _.ManagementReview.MeetingLocation
+                        _ => _timeZoneConverter.Convert(_.ManagementReview.StartTime, _abpSession.TenantId, _abpSession.GetUserId()),
+                        _ => _.ManagementReview.MeetingLocation,
+                        _ => _timeZoneConverter.Convert(_.ManagementReview.EndTime, _abpSession.TenantId, _abpSession.GetUserId()),
+                        _ => _.ManagementReview.IsNotify,
+                        _ => _.ManagementReview.IsCompleted,
+                        _ => _.LTMeetingTypeMeetingTypeName,
+                        _ => _.OrganizationUnitDisplayName,
+                        _ => _.LTMonitoringFrequencyFrequencyName
                         );
 
 					
 					for (var i = 1; i <= managementReviews.Count; i++)
+                    {
+                        SetCellDataFormat(sheet.GetRow(i).Cells[1], "yyyy-mm-dd");
+                    }
+                    sheet.AutoSizeColumn(1);for (var i = 1; i <= managementReviews.Count; i++)
                     {
                         SetCellDataFormat(sheet.GetRow(i).Cells[3], "yyyy-mm-dd");
                     }

@@ -1,0 +1,30 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.Application.Services;
+using Abp.Application.Services.Dto;
+using GRC.MRM.Dtos;
+using GRC.Dto;
+using System.Collections.Generic;
+
+
+namespace GRC.MRM
+{
+    public interface ITodolistsAppService : IApplicationService 
+    {
+        Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input);
+
+        Task<GetTodolistForViewDto> GetTodolistForView(int id);
+
+		Task<GetTodolistForEditOutput> GetTodolistForEdit(EntityDto input);
+
+		Task CreateOrEdit(CreateOrEditTodolistDto input);
+
+		Task Delete(EntityDto input);
+
+		Task<FileDto> GetTodolistsToExcel(GetAllTodolistsForExcelInput input);
+
+		
+		Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdown();
+		
+    }
+}

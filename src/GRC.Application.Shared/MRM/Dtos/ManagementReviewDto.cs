@@ -6,9 +6,19 @@ namespace GRC.MRM.Dtos
 {
     public class ManagementReviewDto : EntityDto
     {
-		public DateTime MeetingDate { get; set; }
+		public DateTime StartTime { get; set; }
 
 		public string MeetingLocation { get; set; }
+
+		public DateTime EndTime { get; set; }
+
+		public bool IsNotify { get; set; }
+
+		public bool IsCompleted { get; set; }
+
+		public DateTime? NotificationDate { get; set; }
+
+		public DateTime? CompletedDate { get; set; }
 
 
 		 public int MeetingTypeId { get; set; }

@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.MRM.Dtos
@@ -11,6 +12,6 @@ namespace GRC.MRM.Dtos
 
 		 public int LTMeetingTypeId { get; set; }
 
-		 
+		 public List<MeetingAgendaDto> Agenda { get; set; }
     }
 }

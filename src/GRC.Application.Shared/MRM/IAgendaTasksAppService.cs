@@ -20,8 +20,6 @@ namespace GRC.MRM
 
 		Task Delete(EntityDto input);
 
-		Task<FileDto> GetAgendaTasksToExcel(GetAllAgendaTasksForExcelInput input);
-
 		
     }
 }

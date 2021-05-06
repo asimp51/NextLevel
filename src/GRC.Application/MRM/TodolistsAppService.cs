@@ -1,0 +1,205 @@
+﻿using GRC.Authorization.Users;
+					using System.Collections.Generic;
+
+
+using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.MRM.Exporting;
+using GRC.MRM.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+
+namespace GRC.MRM
+{
+	[AbpAuthorize(AppPermissions.Pages_Todolists)]
+    public class TodolistsAppService : GRCAppServiceBase, ITodolistsAppService
+    {
+		 private readonly IRepository<Todolist> _todolistRepository;
+		 private readonly ITodolistsExcelExporter _todolistsExcelExporter;
+		 private readonly IRepository<User,long> _lookup_userRepository;
+		 
+
+		  public TodolistsAppService(IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		  {
+			_todolistRepository = todolistRepository;
+			_todolistsExcelExporter = todolistsExcelExporter;
+			_lookup_userRepository = lookup_userRepository;
+		
+		  }
+
+		 public async Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input)
+         {
+			
+			var filteredTodolists = _todolistRepository.GetAll()
+						.Include( e => e.AssignedToFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
+						.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
+						.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
+						.WhereIf(input.MinTaskIdFilter != null, e => e.TaskId >= input.MinTaskIdFilter)
+						.WhereIf(input.MaxTaskIdFilter != null, e => e.TaskId <= input.MaxTaskIdFilter)
+						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter);
+
+			var pagedAndFilteredTodolists = filteredTodolists
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+			var todolists = from o in pagedAndFilteredTodolists
+                         join o1 in _lookup_userRepository.GetAll() on o.AssignedTo equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         select new GetTodolistForViewDto() {
+							Todolist = new TodolistDto
+							{
+                                Title = o.Title,
+                                Description = o.Description,
+                                DueDate = o.DueDate,
+                                TaskId = o.TaskId,
+                                Progress = o.Progress,
+                                Id = o.Id
+							},
+                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+						};
+
+            var totalCount = await filteredTodolists.CountAsync();
+
+            return new PagedResultDto<GetTodolistForViewDto>(
+                totalCount,
+                await todolists.ToListAsync()
+            );
+         }
+		 
+		 public async Task<GetTodolistForViewDto> GetTodolistForView(int id)
+         {
+            var todolist = await _todolistRepository.GetAsync(id);
+
+            var output = new GetTodolistForViewDto { Todolist = ObjectMapper.Map<TodolistDto>(todolist) };
+
+		    if (output.Todolist.AssignedTo != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Todolist.AssignedTo);
+                output.UserName = _lookupUser?.Name?.ToString();
+            }
+			
+            return output;
+         }
+		 
+		 [AbpAuthorize(AppPermissions.Pages_Todolists_Edit)]
+		 public async Task<GetTodolistForEditOutput> GetTodolistForEdit(EntityDto input)
+         {
+            var todolist = await _todolistRepository.FirstOrDefaultAsync(input.Id);
+           
+		    var output = new GetTodolistForEditOutput {Todolist = ObjectMapper.Map<CreateOrEditTodolistDto>(todolist)};
+
+		    if (output.Todolist.AssignedTo != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Todolist.AssignedTo);
+                output.UserName = _lookupUser?.Name?.ToString();
+            }
+			
+            return output;
+         }
+
+		 public async Task CreateOrEdit(CreateOrEditTodolistDto input)
+         {
+            if(input.Id == null){
+				await Create(input);
+			}
+			else{
+				await Update(input);
+			}
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_Todolists_Create)]
+		 protected virtual async Task Create(CreateOrEditTodolistDto input)
+         {
+            var todolist = ObjectMapper.Map<Todolist>(input);
+
+			
+			if (AbpSession.TenantId != null)
+			{
+				todolist.TenantId = (int?) AbpSession.TenantId;
+			}
+		
+
+            await _todolistRepository.InsertAsync(todolist);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_Todolists_Edit)]
+		 protected virtual async Task Update(CreateOrEditTodolistDto input)
+         {
+            var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+             ObjectMapper.Map(input, todolist);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_Todolists_Delete)]
+         public async Task Delete(EntityDto input)
+         {
+            await _todolistRepository.DeleteAsync(input.Id);
+         } 
+
+		public async Task<FileDto> GetTodolistsToExcel(GetAllTodolistsForExcelInput input)
+         {
+			
+			var filteredTodolists = _todolistRepository.GetAll()
+						.Include( e => e.AssignedToFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
+						.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
+						.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
+						.WhereIf(input.MinTaskIdFilter != null, e => e.TaskId >= input.MinTaskIdFilter)
+						.WhereIf(input.MaxTaskIdFilter != null, e => e.TaskId <= input.MaxTaskIdFilter)
+						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter);
+
+			var query = (from o in filteredTodolists
+                         join o1 in _lookup_userRepository.GetAll() on o.AssignedTo equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         select new GetTodolistForViewDto() { 
+							Todolist = new TodolistDto
+							{
+                                Title = o.Title,
+                                Description = o.Description,
+                                DueDate = o.DueDate,
+                                TaskId = o.TaskId,
+                                Progress = o.Progress,
+                                Id = o.Id
+							},
+                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+						 });
+
+
+            var todolistListDtos = await query.ToListAsync();
+
+            return _todolistsExcelExporter.ExportToFile(todolistListDtos);
+         }
+
+
+			[AbpAuthorize(AppPermissions.Pages_Todolists)]
+			public async Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdown()
+			{
+				return await _lookup_userRepository.GetAll()
+					.Select(user => new TodolistUserLookupTableDto
+					{
+						Id = user.Id,
+						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+					}).ToListAsync();
+			}
+							
+    }
+}

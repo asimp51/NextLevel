@@ -15,9 +15,19 @@ namespace GRC.MRM
 			public int? TenantId { get; set; }
 			
 
-		public virtual DateTime MeetingDate { get; set; }
+		public virtual DateTime StartTime { get; set; }
 		
 		public virtual string MeetingLocation { get; set; }
+		
+		public virtual DateTime EndTime { get; set; }
+		
+		public virtual bool IsNotify { get; set; }
+		
+		public virtual bool IsCompleted { get; set; }
+		
+		public virtual DateTime? NotificationDate { get; set; }
+		
+		public virtual DateTime? CompletedDate { get; set; }
 		
 
 		public virtual int MeetingTypeId { get; set; }
@@ -28,7 +38,7 @@ namespace GRC.MRM
 		public virtual long? OrganizationUnitId { get; set; }
 		
         [ForeignKey("OrganizationUnitId")]
-		public OrganizationUnit OrganizationUnitFk  { get; set; }
+		public OrganizationUnit OrganizationUnitFk { get; set; }
 		
 		public virtual int MonitoringFrequencyId { get; set; }
 		

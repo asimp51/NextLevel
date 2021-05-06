@@ -14,6 +14,9 @@ namespace GRC.MRM.Dtos
 		public string Agenda { get; set; }
 		
 		
+		public int Progress { get; set; }
+		
+		
 
     }
 }

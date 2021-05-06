@@ -43,7 +43,9 @@
 					filter: $('#ManagementReviewAgendasTableFilter').val(),
 					minManagementReviewIdFilter: $('#MinManagementReviewIdFilterId').val(),
 					maxManagementReviewIdFilter: $('#MaxManagementReviewIdFilterId').val(),
-					agendaFilter: $('#AgendaFilterId').val()
+					agendaFilter: $('#AgendaFilterId').val(),
+					minProgressFilter: $('#MinProgressFilterId').val(),
+					maxProgressFilter: $('#MaxProgressFilterId').val()
                     };
                 }
             },
@@ -94,6 +96,11 @@
 						targets: 2,
 						 data: "managementReviewAgenda.agenda",
 						 name: "agenda"   
+					},
+					{
+						targets: 3,
+						 data: "managementReviewAgenda.progress",
+						 name: "progress"   
 					}
             ]
         });
@@ -139,7 +146,9 @@
 				filter : $('#ManagementReviewAgendasTableFilter').val(),
 					minManagementReviewIdFilter: $('#MinManagementReviewIdFilterId').val(),
 					maxManagementReviewIdFilter: $('#MaxManagementReviewIdFilterId').val(),
-					agendaFilter: $('#AgendaFilterId').val()
+					agendaFilter: $('#AgendaFilterId').val(),
+					minProgressFilter: $('#MinProgressFilterId').val(),
+					maxProgressFilter: $('#MaxProgressFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);
