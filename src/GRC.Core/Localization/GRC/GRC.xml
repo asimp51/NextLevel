@@ -1,6 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Todolist">Todolist</text>
+  <texts>    <text name="TaskAssignee">Task assignee</text>
+    <text name="GRC.MRM.TaskAssignee">TaskAssignee</text>
+    <text name="TaskAssigneesHeaderInfo">Task assignees header info</text>
+    <text name="CreateNewTaskAssignee">Create new task assignee</text>
+    <text name="EditTaskAssignee">Edit task assignee</text>
+    <text name="DeleteTaskAssignee">Delete task assignee</text>
+    <text name="TaskAssignees">Task assignees</text>
+    <text name="AgendaTaskTaskTitle">Agenda task task title</text>
+    <text name="PickAgendaTask">Pick agenda task</text>
+    <text name="Todolist">Todolist</text>
     <text name="GRC.MRM.Todolist">Todolist</text>
     <text name="Title">Title</text>
     <text name="TaskId">Task id</text>

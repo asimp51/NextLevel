@@ -98,6 +98,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditTaskAssigneeDto, TaskAssignee>().ReverseMap();
+            configuration.CreateMap<TaskAssigneeDto, TaskAssignee>().ReverseMap();
             configuration.CreateMap<CreateOrEditTodolistDto, Todolist>().ReverseMap();
             configuration.CreateMap<TodolistDto, Todolist>().ReverseMap();
             configuration.CreateMap<CreateOrEditMeetingAttendeeDto, MeetingAttendee>().ReverseMap();

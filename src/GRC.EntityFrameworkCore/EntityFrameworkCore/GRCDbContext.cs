@@ -48,6 +48,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<TaskAssignee> TaskAssignees { get; set; }
+
         public virtual DbSet<Todolist> Todolists { get; set; }
 
         public virtual DbSet<MeetingAttendee> MeetingAttendees { get; set; }
@@ -571,7 +573,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<Todolist>(t =>
+           
+            modelBuilder.Entity<TaskAssignee>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Todolist>(t =>
             {
                 t.HasIndex(e => new { e.TenantId });
             });

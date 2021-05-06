@@ -30,6 +30,13 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var taskAssignees = pages.CreateChildPermission(AppPermissions.Pages_TaskAssignees, L("TaskAssignees"));
+            taskAssignees.CreateChildPermission(AppPermissions.Pages_TaskAssignees_Create, L("CreateNewTaskAssignee"));
+            taskAssignees.CreateChildPermission(AppPermissions.Pages_TaskAssignees_Edit, L("EditTaskAssignee"));
+            taskAssignees.CreateChildPermission(AppPermissions.Pages_TaskAssignees_Delete, L("DeleteTaskAssignee"));
+
+
+
             var todolists = pages.CreateChildPermission(AppPermissions.Pages_Todolists, L("Todolists"));
             todolists.CreateChildPermission(AppPermissions.Pages_Todolists_Create, L("CreateNewTodolist"));
             todolists.CreateChildPermission(AppPermissions.Pages_Todolists_Edit, L("EditTodolist"));
