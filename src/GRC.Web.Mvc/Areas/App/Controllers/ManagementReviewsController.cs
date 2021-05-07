@@ -26,8 +26,9 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<ManagementReviewParticipant> _managementReviewParticipantRepository;
         private readonly IRepository<MeetingAgendas> _meetingAgendaRepository;
         private readonly IRepository<ManagementReviewAgenda> _managementReviewAgendaRepository;
+        private readonly IRepository<MeetingAttendee> _meetingAttendeeRepository;
 
-        public ManagementReviewsController(IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<MeetingAgendas> meetingAgendaRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<User, long> userRepository, IManagementReviewsAppService managementReviewsAppService)
+        public ManagementReviewsController(IRepository<MeetingAttendee> meetingAttendeeRepository,IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<MeetingAgendas> meetingAgendaRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<User, long> userRepository, IManagementReviewsAppService managementReviewsAppService)
         {
             _managementReviewsAppService = managementReviewsAppService;
           
@@ -35,6 +36,7 @@ namespace GRC.Web.Areas.App.Controllers
             _managementReviewParticipantRepository = managementReviewParticipantRepository;
             _meetingAgendaRepository = meetingAgendaRepository;
             _managementReviewAgendaRepository = managementReviewAgendaRepository;
+            _meetingAttendeeRepository = meetingAttendeeRepository;
         }
 
 
@@ -54,10 +56,15 @@ namespace GRC.Web.Areas.App.Controllers
 				GetManagementReviewForEditOutput getManagementReviewForEditOutput;
             List<User> Participants = null;
               List<long> MemberedParticipant = null;
+            List<long> MemberedAttendee = null;
+
             List<ManagementReviewAgendaDto> Agenda = null;
 
             if (id.HasValue){
                 getManagementReviewForEditOutput = await _managementReviewsAppService.GetManagementReviewForEdit(new EntityDto { Id = (int)id });
+                MemberedAttendee = (from o in _meetingAttendeeRepository.GetAll()
+                                       where o.ManagementReviewId == id
+                                       select Convert.ToInt64(o.UserId)).ToList();
                 MemberedParticipant = (from o in _managementReviewParticipantRepository.GetAll()
                                        where o.ManagementReviewId == id
                                        select Convert.ToInt64(o.ParticipantId)).ToList();
@@ -69,9 +76,10 @@ namespace GRC.Web.Areas.App.Controllers
 					getManagementReviewForEditOutput = new GetManagementReviewForEditOutput{
 						ManagementReview = new CreateOrEditManagementReviewDto()
 					};
-			//	getManagementReviewForEditOutput.ManagementReview.StartTime = DateTime.Now;
-			//	getManagementReviewForEditOutput.ManagementReview.EndTime = DateTime.Now;
-				}
+                //	getManagementReviewForEditOutput.ManagementReview.StartTime = DateTime.Now;
+                //	getManagementReviewForEditOutput.ManagementReview.EndTime = DateTime.Now;
+
+            }
             Participants = _userRepository.GetAllList();
 
             var viewModel = new CreateOrEditManagementReviewViewModel()

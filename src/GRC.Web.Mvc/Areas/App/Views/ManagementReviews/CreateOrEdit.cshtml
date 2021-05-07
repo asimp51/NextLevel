@@ -133,12 +133,12 @@
                                                     <div class="col-lg-2"></div>
                                                     <div class="col-lg-3">
                                                         <div class="form-group">
-                                                            <label for="ManagementReview_MeetingType">@L("MeetingType")</label>
+                                                            <label for="ManagementReview_MeetingType">@L("MeetingType")*</label>
                                                             @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control", @required = "required" })
                                                         </div>
                                                         <div class="form-group">
-                                                            <label for="ManagementReview_Department">@L("Department")</label>
-                                                            @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementReviewOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                                                            <label for="ManagementReview_Department">@L("Department")*</label>
+                                                            @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementReviewOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" , @required = "required",@readonly= @Model.IsEditMode ? "readonly" :"" })
 
                                                         </div>
                                                         <div class="form-group">
@@ -193,10 +193,48 @@
                                                         <div class="col-lg-2"></div>
                                                     }
                                                     else
-            {
+                                                    {
+                                                        <div class="col-lg-5">
+                                                            <select id="Participant" class="dual-listbox" multiple
+                                                                    data-available-title="Invitee"
+                                                                    data-selected-title="Attendee"
+                                                                    data-add="<i class='flaticon2-next'></i>"
+                                                                    data-remove="<i class='flaticon2-back'></i>"
+                                                                    data-add-all="<i class='flaticon2-fast-next'></i>"
+                                                                    data-remove-all="<i class='flaticon2-fast-back'></i>">
+                                                                @foreach (var flag in Model.Participant)
+                                                                {
+                                                                    if (Model.MemberedAttendee != null)
+                                                                    {
+                                                                        if (Model.MemberedAttendee != null && Model.MemberedAttendee.Contains(flag.Id))
+                                                                        {
+                                                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option value="@flag.Id">@flag.FullName</option>
 
-            }
-                                                    </div>
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        if (Model.MemberedParticipant != null && Model.MemberedParticipant.Contains(flag.Id))
+                                                                        {
+                                                                            <option value="@flag.Id">@flag.FullName</option>
+                                                                        }
+                                                                        @*else
+                                                                        {
+                                                                            <option value="@flag.Id">@flag.FullName</option>
+
+                                                                        }*@
+                                                                    }
+
+                                                                }
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-lg-2"></div>
+                                                    }
+                                                </div>
 
 
 

@@ -17,6 +17,8 @@ namespace GRC.Web.Areas.App.Models.ManagementReviews
 
         public List<User> Participant { get; set; }
         public List<long> MemberedParticipant { get; set; }
+        public List<long> MemberedAttendee { get; set; }
+
         public List<ManagementReviewAgendaDto> Agenda { get; set; }
         public List<ManagementReviewLTMeetingTypeLookupTableDto> ManagementReviewLTMeetingTypeList { get; set;}
 
