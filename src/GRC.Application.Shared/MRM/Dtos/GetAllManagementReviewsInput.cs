@@ -25,6 +25,17 @@ namespace GRC.MRM.Dtos
 		public DateTime? MaxCompletedDateFilter { get; set; }
 		public DateTime? MinCompletedDateFilter { get; set; }
 
+		public int IsCommunicatedFilter { get; set; }
+
+		public int? MaxProgressFilter { get; set; }
+		public int? MinProgressFilter { get; set; }
+
+		public int? MaxStatusFilter { get; set; }
+		public int? MinStatusFilter { get; set; }
+
+		public int? MaxReminderTimeFilter { get; set; }
+		public int? MinReminderTimeFilter { get; set; }
+
 
 		 public string LTMeetingTypeMeetingTypeNameFilter { get; set; }
 

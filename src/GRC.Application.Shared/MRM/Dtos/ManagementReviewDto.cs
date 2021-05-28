@@ -20,6 +20,14 @@ namespace GRC.MRM.Dtos
 
 		public DateTime? CompletedDate { get; set; }
 
+		public bool IsCommunicated { get; set; }
+
+		public int Progress { get; set; }
+
+		public int Status { get; set; }
+
+		public int ReminderTime { get; set; }
+
 
 		 public int MeetingTypeId { get; set; }
 

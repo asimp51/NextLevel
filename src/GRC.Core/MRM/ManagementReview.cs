@@ -29,6 +29,14 @@ namespace GRC.MRM
 		
 		public virtual DateTime? CompletedDate { get; set; }
 		
+		public virtual bool IsCommunicated { get; set; }
+		
+		public virtual int Progress { get; set; }
+		
+		public virtual int Status { get; set; }
+		
+		public virtual int ReminderTime { get; set; }
+		
 
 		public virtual int MeetingTypeId { get; set; }
 		
