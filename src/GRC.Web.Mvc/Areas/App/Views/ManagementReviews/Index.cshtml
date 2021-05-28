@@ -72,7 +72,7 @@
                         <div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
                             @if (IsGranted(AppPermissions.Pages_ManagementReviews_Create))
                             {
-                                <a href="\App\ManagementReviews\CreateOrEdit" id="CreateNewIssueCategoryButton" class="btn btn-primary btn-sm pull-right header-btn hidden-mobile"><i class="fa fa-plus"></i>  @L("CreateNewManagementReview")</a>
+                                <a href="\App\ManagementReviews\CreateOrEdit" id="CreateNewIssueCategoryButton" class="btn btn-primary btn-sm pull-right header-btn hidden-mobile"><i class="fa fa-plus"></i>  @L("CreateMeeting")</a>
                             }
                         </div>
                         <div class="col-lg-6">
@@ -237,12 +237,13 @@
                                 <thead>
                                     <tr>
                                         <th>@L("Actions")</th>
-                                        <th>@L("StartTime")</th>
-                                        <th>@L("EndTime")</th>
-                                        <th>@L("MeetingLocation")</th>
-                                        <th>@L("MeetingType")</th>
                                         <th>@L("Department")</th>
-                                        <th>@L("MeetingFrequency")</th>
+                                        <th>@L("MeetingType")</th>
+                                        <th>@L("MeetingLocation")</th>
+
+                                        <th>@L("MeetingDate/Time")</th>
+                                        @*<th>@L("EndTime")</th>*@
+                                        @*<th>@L("MeetingFrequency")</th>*@
                                         <th>@L("IsNotify")</th>
                                         <th>@L("IsCompleted")</th>
 

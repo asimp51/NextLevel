@@ -159,10 +159,10 @@
                                                             <label for="ManagementReview_MeetingLocation">@L("MeetingLocation")</label>
                                                             <input class="form-control" id="ManagementReview_MeetingLocation" required value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation" />
                                                         </div>
-                                                        <div class="form-group">
+                                                        @*<div class="form-group">
                                                             <label for="ManagementReview_MeetingLocation">@L("MeetingFrequency")</label>
                                                             @Html.DropDownList("monitoringFrequencyId", new SelectList(Model.ManagementReviewLTMonitoringFrequencyList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MonitoringFrequencyId.ToString() : "")), @L("SelectALTMonitoringFrequency"), new { @class = "form-control", @required = "required" })
-                                                        </div>
+                                                        </div>*@
                                                     </div>
                                                     @if (!Model.IsEditMode)
                                                     {
