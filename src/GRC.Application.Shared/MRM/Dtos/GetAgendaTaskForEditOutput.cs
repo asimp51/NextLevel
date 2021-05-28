@@ -8,6 +8,10 @@ namespace GRC.MRM.Dtos
     {
 		public CreateOrEditAgendaTaskDto AgendaTask { get; set; }
 
+		public string AgendaMinuteNotes { get; set;}
+
+		public string UserName { get; set;}
+
 
     }
 }

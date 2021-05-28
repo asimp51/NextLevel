@@ -98,6 +98,14 @@
                                 </div>
                             </div>
 							<div class="col-md-3">
+								<label for="IsCompletedFilterId">@L("IsCompleted")</label>
+								<select class="form-control" name="IsCompletedFilter" id="IsCompletedFilterId">
+									<option value="-1">@L("All")</option>
+									<option value="0">@L("False")</option>
+									<option value="1">@L("True")</option>
+								</select>
+                            </div>
+							<div class="col-md-3">
 								<div class="form-group">
 									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
 									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
@@ -120,6 +128,7 @@
 								<th>@L("DueDate")</th>
 								<th>@L("TaskId")</th>
 								<th>@L("Progress")</th>
+								<th>@L("IsCompleted")</th>
 								<th>@L("UserName")</th>
                         </tr>
                     </thead>

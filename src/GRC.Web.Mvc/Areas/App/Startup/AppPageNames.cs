@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string KeyResults = "ObjectiveManagement.KeyResults";
+            public const string Quarters = "ObjectiveManagement.Quarters";
             public const string TaskAssignees = "MRM.TaskAssignees";
             public const string Todolists = "MRM.Todolists";
             public const string MeetingAttendees = "MRM.MeetingAttendees";

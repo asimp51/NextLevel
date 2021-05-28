@@ -179,6 +179,79 @@
             ]
         });
 
+
+        var myData = [{
+            "head": "A",
+            "id": "aa",
+            "contents": "A Contents",
+            "children": [
+                {
+                    "head": "A-1",
+                    "id": "a1",
+                    "contents": "A-1 Contents",
+                    "children": [
+                        { "head": "A-1-1", "id": "a11", "contents": "A-1-1 Contents" }
+                    ]
+                },
+                {
+                    "head": "A-2",
+                    "id": "a2",
+                    "contents": "A-2 Contents",
+                    "children": [
+                        { "head": "A-2-1", "id": "a21", "contents": "A-2-1 Contents" },
+                        { "head": "A-2-2", "id": "a22", "contents": "A-2-2 Contents" }
+                    ]
+                }
+            ]
+        }]
+
+        $("#tree").jHTree({
+            callType: 'obj',
+            structureObj: myData,
+            nodeDropComplete: function (event, data) {
+                //----- Do Something @ Server side or client side -----------
+                //alert("Node ID: " + data.nodeId + " Parent Node ID: " + data.parentNodeId);
+                //-----------------------------------------------------------
+            }
+        });
+
+        var updateOutput = function (e) {
+            var list = e.length ? e : $(e.target), output = list.data('output');
+            if (window.JSON) {
+                output.val(window.JSON.stringify(list.nestable('serialize')));
+                //, null, 2));
+            } else {
+                output.val('JSON browser support required for this demo.');
+            }
+        };
+
+        // activate Nestable for list 1
+        $('#nestable').nestable({
+            group: 1
+        }).on('change', updateOutput);
+
+        // activate Nestable for list 2
+        //$('#nestable2').nestable({
+        //    group: 1
+        //}).on('change', updateOutput);
+
+        // output initial serialised data
+        updateOutput($('#nestable').data('output', $('#nestable-output')));
+        updateOutput($('#nestable2').data('output', $('#nestable2-output')));
+
+        $('#nestable-menu').click(function (e) {
+            var target = $(e.target), action = target.data('action');
+            if (action === 'expand-all') {
+                $('.dd').nestable('expandAll');
+            }
+            if (action === 'collapse-all') {
+                $('.dd').nestable('collapseAll');
+            }
+        });
+
+        //  $('#nestable3').nestable();
+
+
         function getObjectives() {
             dataTable.ajax.reload();
         }
@@ -250,4 +323,4 @@
             }
         });
     });
-})();s
+})(); 

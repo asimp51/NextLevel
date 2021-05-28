@@ -19,7 +19,7 @@ namespace GRC.ObjectiveManagement
 
 		Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input);
 
-		Task<object> CreateOrEdit(CreateOrEditObjectiveDto input);
+		Task CreateOrEdit(CreateOrEditObjectiveDto input);
 
 		Task Delete(EntityDto input);
 

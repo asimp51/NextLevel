@@ -18,28 +18,43 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.MRM.Exporting;
+using System.Globalization;
 
 namespace GRC.MRM
 {
 	[AbpAuthorize(AppPermissions.Pages_ManagementReviews)]
     public class ManagementReviewsAppService : GRCAppServiceBase, IManagementReviewsAppService
     {
-		 private readonly IRepository<ManagementReview> _managementReviewRepository;
-		 private readonly IRepository<LTMeetingType,int> _lookup_ltMeetingTypeRepository;
-		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
-		 private readonly IRepository<LTMonitoringFrequency,int> _lookup_ltMonitoringFrequencyRepository;
-		 
+		private readonly IRepository<ManagementReview> _managementReviewRepository;
+		private readonly IRepository<LTMeetingType, int> _lookup_ltMeetingTypeRepository;
+		private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+		private readonly IRepository<LTMonitoringFrequency, int> _lookup_ltMonitoringFrequencyRepository;
+		private readonly IManagementReviewsExcelExporter _managementReviewsExcelExporter;
+		private readonly IRepository<AgendaMinute> _agendaMinuteRepository;
+		private readonly IRepository<AgendaTask> _agendaTaskRepository;
+		private readonly IRepository<ManagementReviewAgenda> _managementReviewAgendaRepository;
+		private readonly IRepository<ManagementReviewParticipant> _managementReviewParticipantRepository;
+		private readonly IRepository<ManagementSystemType> _managementSystemTypeRepository;
+		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 
-		  public ManagementReviewsAppService(IRepository<ManagementReview> managementReviewRepository , IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository) 
-		  {
+		public ManagementReviewsAppService(IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
+		{
 			_managementReviewRepository = managementReviewRepository;
 			_lookup_ltMeetingTypeRepository = lookup_ltMeetingTypeRepository;
-		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
-		_lookup_ltMonitoringFrequencyRepository = lookup_ltMonitoringFrequencyRepository;
-		
-		  }
+			_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+			_lookup_ltMonitoringFrequencyRepository = lookup_ltMonitoringFrequencyRepository;
+			_managementReviewRepository = managementReviewRepository;
+			_managementReviewsExcelExporter = managementReviewsExcelExporter;
+			_agendaMinuteRepository = agendaMinuteRepository;
+			_agendaTaskRepository = agendaTaskRepository;
+			_managementReviewAgendaRepository = managementReviewAgendaRepository;
+			_managementReviewParticipantRepository = managementReviewParticipantRepository;
+			_managementSystemTypeRepository = managementSystemTypeRepository;
+			_organizationUnitRepository = organizationUnitRepository;
+		}
 
-		 public async Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input)
+	      public async Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input)
          {
 			
 			var filteredManagementReviews = _managementReviewRepository.GetAll()
@@ -156,17 +171,86 @@ namespace GRC.MRM
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditManagementReviewDto input)
-         {
-            if(input.Id == null){
-				await Create(input);
-			}
-			else{
-				await Update(input);
-			}
-         }
+		public async Task<object> CreateOrEdit(CreateOrEditManagementReviewDto input)
+		{
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+			input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+			input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementReviews_Create)]
+			var managementReview = ObjectMapper.Map<ManagementReview>(input);
+
+
+			if (AbpSession.TenantId != null)
+			{
+				managementReview.TenantId = (int?)AbpSession.TenantId;
+			}
+
+
+			var id = await _managementReviewRepository.InsertOrUpdateAndGetIdAsync(managementReview);
+			foreach (var itm in input.Agenda)
+			{
+				itm.ManagementReviewId = id;
+				var Agenda = ObjectMapper.Map<ManagementReviewAgenda>(itm);
+				if (AbpSession.TenantId != null)
+				{
+					Agenda.TenantId = (int?)AbpSession.TenantId;
+				}
+				await _managementReviewAgendaRepository.InsertOrUpdateAsync(Agenda);
+			}
+			var memberparticipent = (from mp in _managementReviewParticipantRepository.GetAll()
+									 where mp.ManagementReviewId == id
+									 select mp).ToList();
+			if (memberparticipent.Count !=0)
+			{
+				foreach (var itm in memberparticipent)
+				{
+
+					await _managementReviewParticipantRepository.HardDeleteAsync(itm);
+				}
+			}
+			foreach (var itm in input.Participant)
+			{
+				var ManagementReviewParticipant = new ManagementReviewParticipant();
+				if (AbpSession.TenantId != null)
+				{
+					ManagementReviewParticipant.TenantId = (int?)AbpSession.TenantId;
+				}
+				ManagementReviewParticipant.ManagementReviewId = id;
+				ManagementReviewParticipant.ParticipantId = itm;
+				await _managementReviewParticipantRepository.InsertAsync(ManagementReviewParticipant);
+			}
+			//var agendas = (from mp in _managementReviewAgendaRepository.GetAll()
+			//						 where mp.ManagementReviewId == id
+			//						 select mp).ToList();
+			//if (agendas != null)
+			//{
+			//	foreach (var itm in agendas)
+			//	{
+
+			//		await _managementReviewAgendaRepository.DeleteAsync(itm);
+			//	}
+			//}
+			
+			return id;
+		}
+
+
+		//public async Task CreateOrEdit(CreateOrEditManagementReviewDto input)
+		//      {
+		//         if(input.Id == null){
+		//	await Create(input);
+		//}
+		//else{
+		//	await Update(input);
+		//}
+		//      }
+
+		[AbpAuthorize(AppPermissions.Pages_ManagementReviews_Create)]
 		 protected virtual async Task Create(CreateOrEditManagementReviewDto input)
          {
             var managementReview = ObjectMapper.Map<ManagementReview>(input);
@@ -228,3 +312,5 @@ namespace GRC.MRM
 							
     }
 }
+
+

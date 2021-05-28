@@ -24,6 +24,10 @@ namespace GRC.MRM.Dtos
 		public int? MinProgressFilter { get; set; }
 
 
+		 public string AgendaMinuteNotesFilter { get; set; }
 
+		 		 public string UserNameFilter { get; set; }
+
+		 
     }
 }

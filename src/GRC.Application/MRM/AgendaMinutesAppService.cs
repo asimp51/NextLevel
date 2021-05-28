@@ -87,7 +87,7 @@ namespace GRC.MRM
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditAgendaMinuteDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditAgendaMinuteDto input)
          {
 			//         if(input.Id == null){
 			//	await Create(input);
@@ -98,18 +98,18 @@ namespace GRC.MRM
 			var agendaMinute = ObjectMapper.Map<AgendaMinute>(input);
 			var id = await _agendaMinuteRepository.InsertOrUpdateAndGetIdAsync(agendaMinute);
 
-			
-				foreach (var item in input.agendaActivity)
-				{
-					var AgendaTask = new AgendaTask();
-					AgendaTask.AgendaMinuteId = id;
-					AgendaTask.AssignedTo = Convert.ToInt64(item.AssignedTo);
-					AgendaTask.TaskDetail = item.TaskDetail;
-					AgendaTask.TargetDate = item.TargetDate;
 
-					await _agendaTaskRepository.InsertOrUpdateAsync(AgendaTask);
-				}
-				
+			//foreach (var item in input.agendaActivity)
+			//{
+			//	var AgendaTask = new AgendaTask();
+			//	AgendaTask.AgendaMinuteId = id;
+			//	AgendaTask.AssignedTo = Convert.ToInt64(item.AssignedTo);
+			//	AgendaTask.TaskDetail = item.TaskDetail;
+			//	AgendaTask.TargetDate = item.TargetDate;
+
+			//	await _agendaTaskRepository.InsertOrUpdateAsync(AgendaTask);
+			//}
+			return id;
 			
 		
 		}

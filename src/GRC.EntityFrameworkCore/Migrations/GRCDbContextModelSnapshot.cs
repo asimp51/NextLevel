@@ -5338,10 +5338,10 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<int>("AgendaMinuteId")
+                    b.Property<int?>("AgendaMinuteId")
                         .HasColumnType("int");
 
-                    b.Property<long>("AssignedTo")
+                    b.Property<long?>("AssignedTo")
                         .HasColumnType("bigint");
 
                     b.Property<string>("FilePath")
@@ -5372,6 +5372,10 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AgendaMinuteId");
+
+                    b.HasIndex("AssignedTo");
 
                     b.HasIndex("TenantId");
 
@@ -5457,13 +5461,13 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<string>("Agenda")
-                        .HasColumnType("longtext CHARACTER SET utf8mb4");
-
                     b.Property<int>("ManagementReviewId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Progress")
+                    b.Property<string>("MeetingAgenda")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<int?>("Progress")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
@@ -5649,6 +5653,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime>("DueDate")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime(6)");
@@ -6017,6 +6024,72 @@ namespace GRC.Migrations
                     b.ToTable("FollowUps");
                 });
 
+            modelBuilder.Entity("GRC.ObjectiveManagement.KeyResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("ObjectiveId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Progress")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ResultType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResultTypeName")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<string>("Score")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<string>("StartValue")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TargetValue")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ObjectiveId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("KeyResults");
+                });
+
             modelBuilder.Entity("GRC.ObjectiveManagement.Objective", b =>
                 {
                     b.Property<int>("Id")
@@ -6062,8 +6135,8 @@ namespace GRC.Migrations
                     b.Property<int>("ProcessId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Score")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
@@ -6149,6 +6222,37 @@ namespace GRC.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("ObjectiveResponsibilities");
+                });
+
+            modelBuilder.Entity("GRC.ObjectiveManagement.Quarter", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("Quarters");
                 });
 
             modelBuilder.Entity("GRC.OrganizationContext.ContextImpact", b =>
@@ -7805,6 +7909,17 @@ namespace GRC.Migrations
                         .HasForeignKey("UserId");
                 });
 
+            modelBuilder.Entity("GRC.MRM.AgendaTask", b =>
+                {
+                    b.HasOne("GRC.MRM.AgendaMinute", "AgendaMinuteFk")
+                        .WithMany()
+                        .HasForeignKey("AgendaMinuteId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "AssignedToFk")
+                        .WithMany()
+                        .HasForeignKey("AssignedTo");
+                });
+
             modelBuilder.Entity("GRC.MRM.ManagementReview", b =>
                 {
                     b.HasOne("GRC.LookUps.LTMeetingType", "MeetingTypeFk")
@@ -7890,6 +8005,21 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "LastModifierUser")
                         .WithMany()
                         .HasForeignKey("LastModifierUserId");
+                });
+
+            modelBuilder.Entity("GRC.ObjectiveManagement.KeyResult", b =>
+                {
+                    b.HasOne("GRC.ObjectiveManagement.Objective", "ObjectiveFk")
+                        .WithMany()
+                        .HasForeignKey("ObjectiveId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("GRC.ObjectiveManagement.Objective", b =>

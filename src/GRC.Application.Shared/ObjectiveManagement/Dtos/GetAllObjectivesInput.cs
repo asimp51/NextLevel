@@ -11,11 +11,10 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public int IsArchieveFilter { get; set; }
 
-		public int? MaxStatusFilter { get; set; }
-		public int? MinStatusFilter { get; set; }
+		public string ScoreFilter { get; set; }
 
 
-		 public string ObjectiveLevelNameFilter { get; set; }
+		 public string ObjectiveLevelLevelNameFilter { get; set; }
 
 		 		 public string OrganizationUnitDisplayNameFilter { get; set; }
 

@@ -7,11 +7,11 @@ namespace GRC.MRM.Dtos
 {
     public class MeetingAgendaDto : EntityDto
     {
-		public string MeetingAgenda { get; set; }
+        public virtual string MeetingAgenda  { get; set; }
+
+        public virtual int Progress { get; set; }
 
 
-		 public int LTMeetingTypeId { get; set; }
-
-		 public List<MeetingAgendaDto> Agenda { get; set; }
+        public List<MeetingAgendaDto> Agenda { get; set; }
     }
 }

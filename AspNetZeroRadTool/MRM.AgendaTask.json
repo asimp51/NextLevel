@@ -10,34 +10,15 @@
   "EntityHistory": true,
   "AutoMigration": true,
   "UpdateDatabase": true,
-  "CreateUserInterface": false,
+  "CreateUserInterface": true,
   "CreateViewOnly": true,
-  "CreateExcelExport": false,
+  "CreateExcelExport": true,
   "IsNonModalCRUDPage": false,
   "PagePermission": {
     "Host": true,
     "Tenant": true
   },
   "Properties": [
-    {
-      "Name": "AgendaMinuteId",
-      "Type": "int",
-      "MaxLength": -1,
-      "MinLength": -1,
-      "Range": {
-        "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
-      },
-      "Required": false,
-      "Nullable": false,
-      "Regex": "",
-      "UserInterface": {
-        "AdvancedFilter": false,
-        "List": false,
-        "CreateOrUpdate": true
-      }
-    },
     {
       "Name": "TaskDetail",
       "Type": "string",
@@ -60,25 +41,6 @@
     {
       "Name": "TargetDate",
       "Type": "DateTime",
-      "MaxLength": -1,
-      "MinLength": -1,
-      "Range": {
-        "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
-      },
-      "Required": false,
-      "Nullable": false,
-      "Regex": "",
-      "UserInterface": {
-        "AdvancedFilter": false,
-        "List": false,
-        "CreateOrUpdate": true
-      }
-    },
-    {
-      "Name": "AssignedTo",
-      "Type": "long",
       "MaxLength": -1,
       "MinLength": -1,
       "Range": {
@@ -210,7 +172,30 @@
       }
     }
   ],
-  "NavigationProperties": [],
+  "NavigationProperties": [
+    {
+      "Namespace": "GRC.MRM",
+      "ForeignEntityName": "AgendaMinute",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "AgendaMinuteId",
+      "DisplayPropertyName": "Notes",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.Authorization.Users",
+      "ForeignEntityName": "User",
+      "IdType": "long",
+      "IsNullable": true,
+      "PropertyName": "AssignedTo",
+      "DisplayPropertyName": "Name",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    }
+  ],
   "EnumDefinitions": [],
   "DbContext": null
 }

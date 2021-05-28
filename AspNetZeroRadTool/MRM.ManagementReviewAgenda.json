@@ -39,7 +39,7 @@
       }
     },
     {
-      "Name": "Agenda",
+      "Name": "MeetingAgenda",
       "Type": "string",
       "MaxLength": -1,
       "MinLength": -1,
@@ -68,7 +68,7 @@
         "MaximumValue": 0
       },
       "Required": false,
-      "Nullable": false,
+      "Nullable": true,
       "Regex": "",
       "UserInterface": {
         "AdvancedFilter": true,

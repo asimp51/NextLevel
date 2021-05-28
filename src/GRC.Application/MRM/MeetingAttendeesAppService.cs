@@ -156,7 +156,11 @@ namespace GRC.MRM
 		 [AbpAuthorize(AppPermissions.Pages_MeetingAttendees_Delete)]
          public async Task Delete(EntityDto input)
          {
-            await _meetingAttendeeRepository.DeleteAsync(input.Id);
+			var filteredMeetingAttendees = (from a in _meetingAttendeeRepository.GetAll()
+											where a.UserId == input.Id
+											select a).FirstOrDefault();
+
+			await _meetingAttendeeRepository.DeleteAsync(filteredMeetingAttendees.Id);
          } 
 
 		public async Task<FileDto> GetMeetingAttendeesToExcel(GetAllMeetingAttendeesForExcelInput input)

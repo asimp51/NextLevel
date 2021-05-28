@@ -1,4 +1,5 @@
-﻿using GRC.MRM;
+﻿using GRC.ObjectiveManagement;
+using GRC.MRM;
 using System;
 using System.Linq;
 using Abp.Organizations;
@@ -13,6 +14,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(KeyResult),
             typeof(Todolist),
             typeof(AgendaTask),
             typeof(OrganizationUnit), typeof(Role), typeof(Tenant)
@@ -20,6 +22,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(KeyResult),
             typeof(Todolist),
             typeof(AgendaTask),
             typeof(OrganizationUnit), typeof(Role)

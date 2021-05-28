@@ -1,5 +1,5 @@
 ﻿
-@using System.Globalization
+@*@using System.Globalization
 @using GRC.Authorization
 @using GRC.Web.Areas.App.Models.AgendaTasks
 @using GRC.Web.Areas.App.Startup
@@ -67,6 +67,36 @@
 									<label for="AgendaTask_AssignedTo">@L("AssignedTo")</label>
 									<input class="form-control m-input" id="AgendaTask_AssignedTo" value="@Model.AgendaTask.AssignedTo.ToString(CultureInfo.InvariantCulture)" type="number" name="assignedTo"  />
 								</div>
+					
+								<div class="form-group">
+									<label for="AgendaTask_TaskStatus">@L("TaskStatus")</label>
+									<input class="form-control m-input" id="AgendaTask_TaskStatus" value="@Model.AgendaTask.TaskStatus.ToString(CultureInfo.InvariantCulture)" type="number" name="taskStatus"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="AgendaTask_TaskPriority">@L("TaskPriority")</label>
+									<input class="form-control m-input" id="AgendaTask_TaskPriority" value="@Model.AgendaTask.TaskPriority.ToString(CultureInfo.InvariantCulture)" type="number" name="taskPriority"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="AgendaTask_FilePath">@L("FilePath")</label>
+									<input class="form-control" id="AgendaTask_FilePath" value="@Model.AgendaTask.FilePath" type="text" name="filePath"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="AgendaTask_TaskTitle">@L("TaskTitle")</label>
+									<input class="form-control" id="AgendaTask_TaskTitle" value="@Model.AgendaTask.TaskTitle" type="text" name="taskTitle"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="AgendaTask_ModuleId">@L("ModuleId")</label>
+									<input class="form-control m-input" id="AgendaTask_ModuleId" value="@Model.AgendaTask.ModuleId.ToString(CultureInfo.InvariantCulture)" type="number" name="moduleId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="AgendaTask_Progress">@L("Progress")</label>
+									<input class="form-control m-input" id="AgendaTask_Progress" value="@Model.AgendaTask.Progress.ToString(CultureInfo.InvariantCulture)" type="number" name="progress"  />
+								</div>
 					                   
                     </div>
 			    </div>            
@@ -85,4 +115,4 @@
          </form>
     </div>
   </div>
-</div>
+</div>*@

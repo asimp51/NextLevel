@@ -54,13 +54,13 @@
 								</div>
 					
 								<div class="form-group">
-									<label for="ManagementReviewAgenda_Agenda">@L("Agenda")</label>
-									<input class="form-control" id="ManagementReviewAgenda_Agenda" value="@Model.ManagementReviewAgenda.Agenda" type="text" name="agenda"     />
+									<label for="ManagementReviewAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
+									<input class="form-control" id="ManagementReviewAgenda_MeetingAgenda" value="@Model.ManagementReviewAgenda.MeetingAgenda" type="text" name="meetingAgenda"     />
 								</div>
 					
 								<div class="form-group">
 									<label for="ManagementReviewAgenda_Progress">@L("Progress")</label>
-									<input class="form-control m-input" id="ManagementReviewAgenda_Progress" value="@Model.ManagementReviewAgenda.Progress.ToString(CultureInfo.InvariantCulture)" type="number" name="progress"  />
+									<input class="form-control m-input" id="ManagementReviewAgenda_Progress" value="@Model.ManagementReviewAgenda.Progress?.ToString(CultureInfo.InvariantCulture)" type="number" name="progress"  />
 								</div>
 					                   
                     </div>

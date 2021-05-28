@@ -14,7 +14,7 @@ namespace GRC.ObjectiveManagement.Dtos
 		public bool IsArchieve { get; set; }
 		
 		
-		public int Status { get; set; }
+		public string Score { get; set; }
 		
 		
 		 public int? ObjectiveLevelId { get; set; }

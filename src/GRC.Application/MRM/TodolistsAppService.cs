@@ -50,6 +50,7 @@ namespace GRC.MRM
 						.WhereIf(input.MaxTaskIdFilter != null, e => e.TaskId <= input.MaxTaskIdFilter)
 						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
 						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+						.WhereIf(input.IsCompletedFilter > -1,  e => (input.IsCompletedFilter == 1 && e.IsCompleted) || (input.IsCompletedFilter == 0 && !e.IsCompleted) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter);
 
 			var pagedAndFilteredTodolists = filteredTodolists
@@ -68,6 +69,7 @@ namespace GRC.MRM
                                 DueDate = o.DueDate,
                                 TaskId = o.TaskId,
                                 Progress = o.Progress,
+                                IsCompleted = o.IsCompleted,
                                 Id = o.Id
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
@@ -164,6 +166,7 @@ namespace GRC.MRM
 						.WhereIf(input.MaxTaskIdFilter != null, e => e.TaskId <= input.MaxTaskIdFilter)
 						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
 						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+						.WhereIf(input.IsCompletedFilter > -1,  e => (input.IsCompletedFilter == 1 && e.IsCompleted) || (input.IsCompletedFilter == 0 && !e.IsCompleted) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter);
 
 			var query = (from o in filteredTodolists
@@ -178,6 +181,7 @@ namespace GRC.MRM
                                 DueDate = o.DueDate,
                                 TaskId = o.TaskId,
                                 Progress = o.Progress,
+                                IsCompleted = o.IsCompleted,
                                 Id = o.Id
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()

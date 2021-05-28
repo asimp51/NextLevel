@@ -172,14 +172,14 @@
         function deleteManagementReview(managementReview) {
             abp.message.confirm(
                 '',
-                app.localize('AreYouSure'),
+                app.localize('Doyouwanttocancelthismeetingandnotifytoinvitees'),
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _managementReviewsService.delete({
                             id: managementReview.id
                         }).done(function () {
                             getManagementReviews(true);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            abp.notify.success(app.localize('Meetingiscancelled'));
                         });
                     }
                 }

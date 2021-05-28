@@ -2,6 +2,7 @@
     $(function () {
         var _managementReviewsService = abp.services.app.managementReviews;
         var _managementReviewAgendasService = abp.services.app.managementReviewAgendas;
+        var _meetingAttendeesService = abp.services.app.meetingAttendees;
 
         var _$managementReviewInformationForm = $('form[name=ManagementReviewInformationsForm]');
         _$managementReviewInformationForm.validate();
@@ -14,6 +15,21 @@
         });
 
         $(".selectpicker").selectpicker();
+        $('.easyPieChart').easyPieChart({
+            barColor: '#ef1e25',
+            trackColor: '#f9f9f9',
+            scaleColor: '#dfe0e0',
+            scaleLength: 5,
+            lineCap: 'round',
+            lineWidth: 3,
+            trackWidth: undefined,
+            size: 50,
+            rotate: 0, // in degrees
+            animate: {
+                duration: 1000,
+                enabled: true
+            },
+        });
 
         $('#kt_repeater_1').repeater({
             initEmpty: false,
@@ -50,15 +66,19 @@
             }
         });
 
-        $("#MeetingTypeId").on("change", function () {
+        $("#meetingTypeId").on("change", function () {
             debugger;
             var id = this.value;
+            abp.ui.setBusy();
+
             $.ajax({
                 url: abp.appPath + "App/ManagementReviews/GetAgenda",
                 type: 'POST',
                 datatype: 'html',
                 data: { id: id },
                 success: function (data) {
+                    abp.ui.clearBusy();
+
                     $("#ManagementAgenda").html("");
                     $("#ManagementAgenda").html(data);
                     $('#kt_repeater_1').repeater({
@@ -78,8 +98,22 @@
                             }
                         }
                     });
-
-
+                    $(".addNote").hide();
+                    $('.easyPieChart').easyPieChart({
+                        barColor: '#ef1e25',
+                        trackColor: '#f9f9f9',
+                        scaleColor: '#dfe0e0',
+                        scaleLength: 5,
+                        lineCap: 'round',
+                        lineWidth: 3,
+                        trackWidth: undefined,
+                        size: 50,
+                        rotate: 0, // in degrees
+                        animate: {
+                            duration: 1000,
+                            enabled: true
+                        },
+                    });
                 }
 
             });
@@ -133,10 +167,36 @@
             // init dual listbox
             var dualListBox = new DualListbox($this.get(0), {
                 addEvent: function (value) {
-                    console.log(value);
+                    debugger;
+                    if ($("#IsEdit").val() == "true") {
+                        json = {};
+                        json["UserId"] = value;
+                        json["ManagementReviewId"] = $("#id").val();
+                        abp.ui.setBusy();
+                        _meetingAttendeesService.createOrEdit(
+                            json
+                        ).done(function () {
+                            abp.notify.info(app.localize('SavedSuccessfully'));
+                            // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
+
+                            //if (typeof (successCallback) === 'function') {
+                            //    successCallback();
+                            //}
+                        }).always(function () {
+                            abp.ui.clearBusy();
+                        });
+                    }
+                    // console.log(value);
+
                 },
                 removeEvent: function (value) {
-                    console.log(value);
+                    //  console.log(value);
+                    _meetingAttendeesService.delete({
+                        id: value
+                    }).done(function () {
+                        getMeetingAttendees(true);
+                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                    });
                 },
                 availableTitle: availableTitle,
                 selectedTitle: selectedTitle,
@@ -159,6 +219,8 @@
                 return;
             }
             debugger;
+            $('#meetingTypeId,#organizationUnitId').removeAttr('disabled');
+
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
             var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 
@@ -170,8 +232,10 @@
                 Agenda = [];
             for (i in managementReview.Repeated) {
                 var json = {};
-                json["Id"] = managementReview.Repeated[i].AgendaId || '';
-                json["Agenda"] = managementReview.Repeated[i].MeetingAgenda || '';
+                json["Id"] = managementReview.Repeated[i].AgendaId || '0';
+                json["MeetingAgenda"] = managementReview.Repeated[i].MeetingAgenda || '';
+                json["Progress"] = managementReview.Repeated[i].Progress || '0';
+
                 Agenda.push(json);
             }
 
@@ -186,6 +250,8 @@
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditManagementReviewModalSaved');
                 $("#Notification").show();
+                $(".addNote").show();
+
                 if (typeof (successCallback) === 'function') {
                     debugger;
                     successCallback(data);

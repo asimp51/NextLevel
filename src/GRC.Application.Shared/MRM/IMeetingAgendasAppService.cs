@@ -13,9 +13,9 @@ namespace GRC.MRM
     {
         Task<PagedResultDto<GetMeetingAgendaForViewDto>> GetAll(GetAllMeetingAgendasInput input);
 
-        Task<GetMeetingAgendaForViewDto> GetMeetingAgendaForView(int id);
+  //      Task<GetMeetingAgendaForViewDto> GetMeetingAgendaForView(int id);
 
-		Task<GetMeetingAgendaForEditOutput> GetMeetingAgendaForEdit(EntityDto input);
+		//Task<GetMeetingAgendaForEditOutput> GetMeetingAgendaForEdit(EntityDto input);
 
 		Task CreateOrEdit(List<CreateOrEditMeetingAgendaDto> input);
 

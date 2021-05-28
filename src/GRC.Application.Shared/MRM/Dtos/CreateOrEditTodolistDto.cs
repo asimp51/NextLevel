@@ -24,6 +24,9 @@ namespace GRC.MRM.Dtos
 		public int Progress { get; set; }
 		
 		
+		public bool IsCompleted { get; set; }
+		
+		
 		 public long? AssignedTo { get; set; }
 		 
 		 

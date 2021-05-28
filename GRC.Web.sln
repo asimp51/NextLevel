@@ -23,8 +23,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GRC.Web.Core", "src\GRC.Web
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GRC.EntityFrameworkCore", "src\GRC.EntityFrameworkCore\GRC.EntityFrameworkCore.csproj", "{A229F7D5-EE83-462E-8642-E9A2D5EA90FE}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{D04D9608-9CEB-4E0A-B548-410F7475E9F1}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{51D4784E-FE82-401A-BF2B-BCA1584FF3E2}"
 	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
 		common.props = common.props
 	EndProjectSection
 EndProject
@@ -53,9 +54,10 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{51D4784E-FE82-401A-BF2B-BCA1584FF3E2}"
 	ProjectSection(SolutionItems) = preProject
 		.editorconfig = .editorconfig
+		common.props = common.props
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "elFinder.NetCore", "src\elFinder.NetCore\elFinder.NetCore.csproj", "{401E98C6-7B92-42C4-BB90-68A12CBE8FB1}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "elFinder.NetCore", "src\elFinder.NetCore\elFinder.NetCore.csproj", "{401E98C6-7B92-42C4-BB90-68A12CBE8FB1}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

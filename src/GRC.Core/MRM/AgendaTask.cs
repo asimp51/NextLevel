@@ -1,4 +1,6 @@
-﻿using System;
+﻿using GRC.MRM;
+using GRC.Authorization.Users;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
@@ -14,13 +16,9 @@ namespace GRC.MRM
 			public int? TenantId { get; set; }
 			
 
-		public virtual int AgendaMinuteId { get; set; }
-		
 		public virtual string TaskDetail { get; set; }
 		
 		public virtual DateTime TargetDate { get; set; }
-		
-		public virtual long AssignedTo { get; set; }
 		
 		public virtual int TaskStatus { get; set; }
 		
@@ -35,5 +33,15 @@ namespace GRC.MRM
 		public virtual int Progress { get; set; }
 		
 
+		public virtual int? AgendaMinuteId { get; set; }
+		
+        [ForeignKey("AgendaMinuteId")]
+		public AgendaMinute AgendaMinuteFk { get; set; }
+		
+		public virtual long? AssignedTo { get; set; }
+		
+        [ForeignKey("AssignedTo")]
+		public User AssignedToFk { get; set; }
+		
     }
 }

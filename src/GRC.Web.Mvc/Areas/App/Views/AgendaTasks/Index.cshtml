@@ -28,7 +28,7 @@
                             <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
             @if (IsGranted(AppPermissions.Pages_AgendaTasks_Create))
                             {
-                                <a href="\App\AgendaTasks\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewAgendaTask")</a>                
+                                <button id="CreateNewAgendaTaskButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewAgendaTask")</button>                
                             }
                         </div>
                     </div>
@@ -57,6 +57,66 @@
 						<div class="kt-separator kt-separator--border-dashed"></div>
 					</div>
 
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinTaskStatusFilterId">@L("MinMax") @L("TaskStatus")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minTaskStatusFilter" id="MinTaskStatusFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxTaskStatusFilter"  id="MaxTaskStatusFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinTaskPriorityFilterId">@L("MinMax") @L("TaskPriority")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minTaskPriorityFilter" id="MinTaskPriorityFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxTaskPriorityFilter"  id="MaxTaskPriorityFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="FilePathFilterId">@L("FilePath")</label>
+									<input type="text" class="form-control" name="filePathFilter" id="FilePathFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TaskTitleFilterId">@L("TaskTitle")</label>
+									<input type="text" class="form-control" name="taskTitleFilter" id="TaskTitleFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinModuleIdFilterId">@L("MinMax") @L("ModuleId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minModuleIdFilter" id="MinModuleIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxModuleIdFilter"  id="MaxModuleIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinProgressFilterId">@L("MinMax") @L("Progress")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minProgressFilter" id="MinProgressFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxProgressFilter"  id="MaxProgressFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="AgendaMinuteNotesFilterId">(@L("AgendaMinute")) @L("Notes")</label>
+									<input type="text" class="form-control" name="agendaMinuteNotesFilter" id="AgendaMinuteNotesFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
+								</div>
+                            </div>
                 </div>
                 <div class="row mb-4">
                     <div class="col-xl-12">
@@ -69,6 +129,14 @@
                     <thead>
                         <tr>
                             <th>@L("Actions")</th>
+								<th>@L("TaskStatus")</th>
+								<th>@L("TaskPriority")</th>
+								<th>@L("FilePath")</th>
+								<th>@L("TaskTitle")</th>
+								<th>@L("ModuleId")</th>
+								<th>@L("Progress")</th>
+								<th>@L("AgendaMinuteNotes")</th>
+								<th>@L("UserName")</th>
                         </tr>
                     </thead>
                 </table>

@@ -10,7 +10,7 @@ namespace GRC.MRM.Dtos
 		public int? MaxManagementReviewIdFilter { get; set; }
 		public int? MinManagementReviewIdFilter { get; set; }
 
-		public string AgendaFilter { get; set; }
+		public string MeetingAgendaFilter { get; set; }
 
 		public int? MaxProgressFilter { get; set; }
 		public int? MinProgressFilter { get; set; }

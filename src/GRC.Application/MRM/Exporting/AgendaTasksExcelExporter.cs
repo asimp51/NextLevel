@@ -34,11 +34,27 @@ namespace GRC.MRM.Exporting
                     var sheet = excelPackage.CreateSheet(L("AgendaTasks"));
 
                     AddHeader(
-                        sheet
+                        sheet,
+                        L("TaskStatus"),
+                        L("TaskPriority"),
+                        L("FilePath"),
+                        L("TaskTitle"),
+                        L("ModuleId"),
+                        L("Progress"),
+                        (L("AgendaMinute")) + L("Notes"),
+                        (L("User")) + L("Name")
                         );
 
                     AddObjects(
-                        sheet, 2, agendaTasks
+                        sheet, 2, agendaTasks,
+                        _ => _.AgendaTask.TaskStatus,
+                        _ => _.AgendaTask.TaskPriority,
+                        _ => _.AgendaTask.FilePath,
+                        _ => _.AgendaTask.TaskTitle,
+                        _ => _.AgendaTask.ModuleId,
+                        _ => _.AgendaTask.Progress,
+                        _ => _.AgendaMinuteNotes,
+                        _ => _.UserName
                         );
 
 					

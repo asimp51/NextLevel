@@ -122,7 +122,7 @@
                                         <div id="ManagementReviewInformationsTab">
                                             @if (Model.IsEditMode)
                                             {
-                                                <input type="hidden" name="id" value="@Model.ManagementReview.Id" />
+                                                <input type="hidden" id="id" name="id" value="@Model.ManagementReview.Id" />
                                                 <input type="hidden" id="IsEdit" value="true" />
                                             }
 
@@ -134,24 +134,24 @@
                                                     <div class="col-lg-3">
                                                         <div class="form-group">
                                                             <label for="ManagementReview_MeetingType">@L("MeetingType")*</label>
-                                                            @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control", @required = "required" })
+                                                            @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control"})
                                                         </div>
                                                         <div class="form-group">
                                                             <label for="ManagementReview_Department">@L("Department")*</label>
-                                                            @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementReviewOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" , @required = "required",@readonly= @Model.IsEditMode ? "readonly" :"" })
+                                                            @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementReviewOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" }) @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
 
                                                         </div>
                                                         <div class="form-group">
                                                             <label for="ManagementReview_StartTime">@L("StartTime")</label>
                                                             <div class="input-group">
-                                                                <input class="form-control m-input date-picker" id="ManagementReview_StartTime" required type="text" name="startTime" value="@Model.ManagementReview.StartTime" />
+                                                                <input class="form-control m-input date-picker" id="ManagementReview_StartTime" required type="text" name="startTimeS" value=@(Model.IsEditMode ? Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy HH:mm") : "") />
                                                                 <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                                             </div>
                                                         </div>
                                                         <div class="form-group">
                                                             <label for="ManagementReview_StartTime">@L("EndTime")</label>
                                                             <div class="input-group">
-                                                                <input class="form-control m-input date-picker" id="ManagementReview_EndTime" required type="text" name="endTime" value="@Model.ManagementReview.EndTime" />
+                                                                <input class="form-control m-input date-picker" id="ManagementReview_EndTime" required type="text" name="endTimeS" value=@(Model.IsEditMode ? Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy HH:mm") : "") />
                                                                 <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                                             </div>
                                                         </div>
@@ -168,8 +168,8 @@
                                                     {
                                                         <div class="col-lg-5">
                                                             <select id="Participant" class="dual-listbox" multiple
-                                                                    data-available-title="Participants"
-                                                                    data-selected-title="Selected Participants"
+                                                                    data-available-title="Employees"
+                                                                    data-selected-title="Invitees"
                                                                     data-add="<i class='flaticon2-next'></i>"
                                                                     data-remove="<i class='flaticon2-back'></i>"
                                                                     data-add-all="<i class='flaticon2-fast-next'></i>"
@@ -196,8 +196,8 @@
                                                     {
                                                         <div class="col-lg-5">
                                                             <select id="Participant" class="dual-listbox" multiple
-                                                                    data-available-title="Invitee"
-                                                                    data-selected-title="Attendee"
+                                                                    data-available-title="Invitees"
+                                                                    data-selected-title="Attendees"
                                                                     data-add="<i class='flaticon2-next'></i>"
                                                                     data-remove="<i class='flaticon2-back'></i>"
                                                                     data-add-all="<i class='flaticon2-fast-next'></i>"
@@ -212,22 +212,13 @@
                                                                         }
                                                                         else
                                                                         {
-                                                                            <option value="@flag.Id">@flag.FullName</option>
-
+                                                                            if (Model.MemberedParticipant != null && Model.MemberedParticipant.Contains(flag.Id))
+                                                                            {
+                                                                                <option value="@flag.Id">@flag.FullName</option>
+                                                                            }
                                                                         }
                                                                     }
-                                                                    else
-                                                                    {
-                                                                        if (Model.MemberedParticipant != null && Model.MemberedParticipant.Contains(flag.Id))
-                                                                        {
-                                                                            <option value="@flag.Id">@flag.FullName</option>
-                                                                        }
-                                                                        @*else
-                                                                        {
-                                                                            <option value="@flag.Id">@flag.FullName</option>
-
-                                                                        }*@
-                                                                    }
+                                                                   
 
                                                                 }
                                                             </select>
@@ -244,21 +235,27 @@
                                                     <div id="kt_repeater_1">
                                                        
                                                             <div data-repeater-list="Repeated">
-                                                                @*<label for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>*@
+                                                                <div class="row">
+                                                                    <div class="col-md-2"></div>
+
+                                                                    <label class="col-md-2" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
+
+                                                                </div>                                                            
                                                                 @if (Model.Agenda.Count > 0)
+
                                                                 {
                                                                     @foreach (var itm in Model.Agenda)
                                                                     {
                                                                 <div data-repeater-item="">
                                                                     <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
                                                                     <div class="row">
-                                                                        @*<div class="col-md-2"></div>*@
-                                                                        <label class="col-md-2 control-label">Meeting Agenda</label>
+                                                                        <div class="col-md-2"></div>
+                                                                        @*<label class="col-md-2 control-label">Meeting Agenda</label>*@
 
                                                                         <div class="col-md-5">
 
                                                                             <div class="form-group">
-                                                                                <input class="form-control" id="MeetingAgenda" value="@itm.Agenda" type="text" name="MeetingAgenda" />
+                                                                                <input class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-md-3">
@@ -272,6 +269,13 @@
                 <i class="la la-plus"></i>
             </a>*@
                                                                         </div>
+                                                                        <div class="col-md-2">
+                                                                            <div class="easy-pie-chart txt-color-orange easyPieChart" data-percent="@itm.Progress" data-pie-size="60">
+                                                                                <span class="percent percent-sign txt-color-orange">@itm.Progress</span>
+                                                                            </div>
+                                                                            @*<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>*@
+                                                                        </div>
+
                                                                     </div>
                                                                 </div>
                                                                     }
@@ -291,8 +295,8 @@
                                                                         <a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
                                                                             <strong><i class="fa fa-trash-o fa-lg"></i></strong>
                                                                         </a>
-                                                                        <a href="#" class="btn btn-info btn-circle txt-color-white addNote">
-                                                                            <i class="la la-plus"></i>
+                                                                        <a href="#" class="deletebutton btn btn-primary addNote">
+                                                                            <i class="la la-edit"></i>Add Notes
                                                                         </a>
                                                                     </div>
                                                                 </div>
@@ -321,13 +325,14 @@
                                             <div class="form-actions">
                                                 <div class="row">
                                                     <div class="col-md-12">
-                                                        <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
                                                         @if (!Model.IsEditMode)
                                                         {
-                                                            <button type="button" id="saveAndNewBtn" class="btn btn-success"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                                                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNotify")</button>
+
+                                                            @*<button type="button" id="saveAndNewBtn" class="btn btn-success"><i class="fa fa-save"></i> @L("SaveAndNew")</button>*@
                                                         }
 
-                                                        <button @(Model.ManagementReview.Id == null ? ("style=display:none") : "") type="button" id="Notification" class="btn btn-success"><i class="fa fa-bell"></i> @L("AcceptAndNotify")</button>
+                                                        <button @(Model.ManagementReview.Id == null ? ("style=display:none") : "") type="button" id="Notification" class="btn btn-success"><i class="fa fa-bell"></i> @L("SaveAndEnd")</button>
                                                     </div>
                                                 </div>
                                             </div>

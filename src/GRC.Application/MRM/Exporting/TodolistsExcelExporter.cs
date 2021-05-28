@@ -40,6 +40,7 @@ namespace GRC.MRM.Exporting
                         L("DueDate"),
                         L("TaskId"),
                         L("Progress"),
+                        L("IsCompleted"),
                         (L("User")) + L("Name")
                         );
 
@@ -50,6 +51,7 @@ namespace GRC.MRM.Exporting
                         _ => _timeZoneConverter.Convert(_.Todolist.DueDate, _abpSession.TenantId, _abpSession.GetUserId()),
                         _ => _.Todolist.TaskId,
                         _ => _.Todolist.Progress,
+                        _ => _.Todolist.IsCompleted,
                         _ => _.UserName
                         );
 

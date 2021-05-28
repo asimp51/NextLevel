@@ -11,10 +11,10 @@ namespace GRC.MRM.Dtos
 		public int ManagementReviewId { get; set; }
 		
 		
-		public string Agenda { get; set; }
+		public string MeetingAgenda { get; set; }
 		
 		
-		public int Progress { get; set; }
+		public int? Progress { get; set; }
 		
 		
 

@@ -94,6 +94,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Participant = Participants,
                 Agenda = Agenda,
                 MemberedParticipant = MemberedParticipant,
+                MemberedAttendee= MemberedAttendee
             };
 
 				return View(viewModel);

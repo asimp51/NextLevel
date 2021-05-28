@@ -1,0 +1,81 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.KeyResults
+@model CreateOrEditKeyResultModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKeyResult")) : L("CreateNewKeyResult")))
+
+<div class="modal-body">
+        <div id="KeyResultInformationsTab">
+            <form name="KeyResultInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.KeyResult.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="objectiveId">@L("Objective")</label>
+							@Html.DropDownList("objectiveId", new SelectList(Model.KeyResultObjectiveList,"Id","DisplayName", (Model.IsEditMode ? Model.KeyResult.ObjectiveId.ToString() : "")),@L("SelectAObjective"), new { @class = "form-control"  , @required="required" })
+						</div>
+            
+						<div class="form-group">
+							<label for="userId">@L("User")</label>
+							@Html.DropDownList("userId", new SelectList(Model.KeyResultUserList,"Id","DisplayName", (Model.IsEditMode ? Model.KeyResult.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"  , @required="required" })
+						</div>
+
+
+				
+								<div class="form-group">
+									<label for="KeyResult_Title">@L("Title")</label>
+									<input class="form-control" id="KeyResult_Title" value="@Model.KeyResult.Title" type="text" name="title"  required    />
+								</div>
+					
+								<div class="form-group">
+									<label for="KeyResult_Status">@L("Status")</label>
+									<input class="form-control m-input" id="KeyResult_Status" value="@Model.KeyResult.Status.ToString(CultureInfo.InvariantCulture)" type="number" name="status"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="KeyResult_Score">@L("Score")</label>
+									<input class="form-control" id="KeyResult_Score" value="@Model.KeyResult.Score" type="text" name="score"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="KeyResult_DueDate">@L("DueDate")</label>
+									<input class="form-control m-input date-picker" id="KeyResult_DueDate" type="text" name="dueDate" value="@Model.KeyResult.DueDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="KeyResult_ResultType">@L("ResultType")</label>
+									<input class="form-control m-input" id="KeyResult_ResultType" value="@Model.KeyResult.ResultType.ToString(CultureInfo.InvariantCulture)" type="number" name="resultType"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="KeyResult_ResultTypeName">@L("ResultTypeName")</label>
+									<input class="form-control" id="KeyResult_ResultTypeName" value="@Model.KeyResult.ResultTypeName" type="text" name="resultTypeName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="KeyResult_StartValue">@L("StartValue")</label>
+									<input class="form-control" id="KeyResult_StartValue" value="@Model.KeyResult.StartValue" type="text" name="startValue"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="KeyResult_TargetValue">@L("TargetValue")</label>
+									<input class="form-control" id="KeyResult_TargetValue" value="@Model.KeyResult.TargetValue" type="text" name="targetValue"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="KeyResult_Progress">@L("Progress")</label>
+									<input class="form-control m-input" id="KeyResult_Progress" value="@Model.KeyResult.Progress.ToString(CultureInfo.InvariantCulture)" type="number" name="progress"  />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

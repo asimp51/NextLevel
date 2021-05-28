@@ -36,14 +36,14 @@ namespace GRC.MRM.Exporting
                     AddHeader(
                         sheet,
                         L("ManagementReviewId"),
-                        L("Agenda"),
+                        L("MeetingAgenda"),
                         L("Progress")
                         );
 
                     AddObjects(
                         sheet, 2, managementReviewAgendas,
                         _ => _.ManagementReviewAgenda.ManagementReviewId,
-                        _ => _.ManagementReviewAgenda.Agenda,
+                        _ => _.ManagementReviewAgenda.MeetingAgenda,
                         _ => _.ManagementReviewAgenda.Progress
                         );
 

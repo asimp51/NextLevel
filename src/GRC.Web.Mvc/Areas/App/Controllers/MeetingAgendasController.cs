@@ -38,49 +38,49 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_MeetingAgendas_Create, AppPermissions.Pages_MeetingAgendas_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
-			{
-				GetMeetingAgendaForEditOutput getMeetingAgendaForEditOutput;
-            List<MeetingAgendaDto> meetingAgenda = null;
-				if (id.HasValue){
-					getMeetingAgendaForEditOutput = await _meetingAgendasAppService.GetMeetingAgendaForEdit(new EntityDto { Id = (int) id });
-                meetingAgenda = ObjectMapper.Map<List<MeetingAgendaDto>>(from o in _meetingAgendaRepository.GetAll()
-                                                                         where o.LTMeetingTypeId == getMeetingAgendaForEditOutput.MeetingAgenda.LTMeetingTypeId
-                                                                         select o).ToList();
+//[AbpMvcAuthorize(AppPermissions.Pages_MeetingAgendas_Create, AppPermissions.Pages_MeetingAgendas_Edit)]
+//			public async Task<ActionResult> CreateOrEdit(int? id)
+//			{
+//				GetMeetingAgendaForEditOutput getMeetingAgendaForEditOutput;
+//            List<MeetingAgendaDto> meetingAgenda = null;
+//				if (id.HasValue){
+//					getMeetingAgendaForEditOutput = await _meetingAgendasAppService.GetMeetingAgendaForEdit(new EntityDto { Id = (int) id });
+//                meetingAgenda = ObjectMapper.Map<List<MeetingAgendaDto>>(from o in _meetingAgendaRepository.GetAll()
+//                                                                         where o.LTMeetingTypeId == getMeetingAgendaForEditOutput.MeetingAgenda.LTMeetingTypeId
+//                                                                         select o).ToList();
 
-            }
-				else {
-					getMeetingAgendaForEditOutput = new GetMeetingAgendaForEditOutput{
-						MeetingAgenda = new CreateOrEditMeetingAgendaDto()
-					};
-				}
+//            }
+//				else {
+//					getMeetingAgendaForEditOutput = new GetMeetingAgendaForEditOutput{
+//						MeetingAgenda = new CreateOrEditMeetingAgendaDto()
+//					};
+//				}
 
-				var viewModel = new CreateOrEditMeetingAgendaViewModel()
-				{
-					MeetingAgenda = getMeetingAgendaForEditOutput.MeetingAgenda,
-                    MeetingAgendaList= meetingAgenda,
-                    LTMeetingTypeMeetingTypeName = getMeetingAgendaForEditOutput.LTMeetingTypeMeetingTypeName,
-					MeetingAgendaLTMeetingTypeList = await _meetingAgendasAppService.GetAllLTMeetingTypeForTableDropdown(),                
-				};
+//				var viewModel = new CreateOrEditMeetingAgendaViewModel()
+//				{
+//					MeetingAgenda = getMeetingAgendaForEditOutput.MeetingAgenda,
+//                    MeetingAgendaList= meetingAgenda,
+//                    LTMeetingTypeMeetingTypeName = getMeetingAgendaForEditOutput.LTMeetingTypeMeetingTypeName,
+//					MeetingAgendaLTMeetingTypeList = await _meetingAgendasAppService.GetAllLTMeetingTypeForTableDropdown(),                
+//				};
 
-				return View(viewModel);
-			}
+//				return View(viewModel);
+//			}
 			
 
-        public async Task<ActionResult> ViewMeetingAgenda(int id)
-        {
-			var getMeetingAgendaForViewDto = await _meetingAgendasAppService.GetMeetingAgendaForView(id);
+//        public async Task<ActionResult> ViewMeetingAgenda(int id)
+//        {
+//			var getMeetingAgendaForViewDto = await _meetingAgendasAppService.GetMeetingAgendaForView(id);
 
-            var model = new MeetingAgendaViewModel()
-            {
-                MeetingAgenda = getMeetingAgendaForViewDto.MeetingAgenda
-                , LTMeetingTypeMeetingTypeName = getMeetingAgendaForViewDto.LTMeetingTypeMeetingTypeName 
+//            var model = new MeetingAgendaViewModel()
+//            {
+//                MeetingAgenda = getMeetingAgendaForViewDto.MeetingAgenda
+//                , LTMeetingTypeMeetingTypeName = getMeetingAgendaForViewDto.LTMeetingTypeMeetingTypeName 
 
-            };
+//            };
 
-            return View(model);
-        }
+//            return View(model);
+//        }
 
 
     }

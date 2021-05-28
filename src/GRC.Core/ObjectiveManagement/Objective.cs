@@ -21,7 +21,7 @@ namespace GRC.ObjectiveManagement
 		
 		public virtual bool IsArchieve { get; set; }
 		
-		public virtual int Status { get; set; }
+		public virtual string Score { get; set; }
 		
 
 		public virtual int? ObjectiveLevelId { get; set; }

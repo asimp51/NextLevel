@@ -1,0 +1,205 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.AgendaTasks
+@model CreateOrEditAgendaTaskModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAgendaTask")) : L("CreateNewAgendaTask")))
+
+<div class="modal-body">
+
+    <div id="AgendaTaskInformationsTab">
+        <form name="AgendaTaskInformationsForm" role="form" novalidate class="form-validation">
+
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" name="id" value="@Model.AgendaTask.Id" />
+            }
+            <input type="hidden" name="agendaMinuteId" value="@Model.AgendaTask.AgendaMinuteId" />
+            <input type="hidden" id="AgendaTask_ModuleId" value="1" name="moduleId" />
+
+
+            <fieldset>
+
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="AgendaTask_TaskTitle">@L("TaskTitle")</label>
+                            <input class="form-control" id="AgendaTask_TaskTitle" value="@Model.AgendaTask.TaskTitle" type="text" name="taskTitle" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="AgendaTask_TaskDetail">@L("TaskDetail")</label>
+                            <input class="form-control" id="AgendaTask_TaskDetail" value="@Model.AgendaTask.TaskDetail" type="text" name="taskDetail" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="AgendaTask_TargetDate">@L("TargetDate")</label>
+                            <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="targetDate" value="@Model.AgendaTask.TargetDate" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="AgendaTask_TaskStatus">@L("TaskStatus")</label>
+                            <select class="form-control m-input" id="AgendaTask_TaskStatus" name="taskStatus">
+                                @if (@Model.AgendaTask.TaskStatus == 1)
+                                {
+                                    <option value="1" selected="selected" data-content="<span style='background: rgb(198, 217, 255); color: rgb(32, 68, 141);'>Relish</span>">🆕 New</option>
+                                    <option value="2"><span style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">🏃‍♂️ In Progress</span></option>
+                                    <option value="3"><span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">✅  Done</span></option>
+                                }
+                                else if (@Model.AgendaTask.TaskStatus == 2)
+                                {
+                                    <option value="1"><span style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);">🆕 New</span></option>
+                                    <option value="2" selected="selected"><span style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">🏃‍♂️ In Progress</span></option>
+                                    <option value="3"><span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">✅  Done</span></option>
+
+                                }
+                                else if (@Model.AgendaTask.TaskStatus == 3)
+                                {
+                                    <option value="1"><span style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);">🆕 New</span></option>
+                                    <option value="2"><span style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">🏃‍♂️ In Progress</span></option>
+                                    <option value="3" selected="selected"><span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">✅  Done</span></option>
+                                }
+                                else
+                                {
+                                    <option value="1"><span style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);">🆕 New</span></option>
+                                    <option value="2"><span style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">🏃‍♂️ In Progress</span></option>
+                                    <option value="3"><span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">✅  Done</span></option>
+
+                                }
+
+
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="AgendaTask_TaskPriority">@L("TaskPriority")</label>
+                            <select class="form-control m-input" id="AgendaTask_TaskPriority" name="taskPriority">
+                                @*<option value="0" style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">None</option>*@
+
+                                @if (@Model.AgendaTask.TaskPriority == 1)
+                                {
+                                    <option value="1" selected="selected" style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">Low</option>
+                                    <option value="2" style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);">Medium</option>
+                                    <option value="3" style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">High</option>
+                                }
+                                else if (@Model.AgendaTask.TaskPriority == 2)
+                                {
+                                    <option value="1" style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">Low</option>
+                                    <option value="2" selected="selected" style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);">Medium</option>
+                                    <option value="3" style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">High</option>
+
+                                }
+                                else if (@Model.AgendaTask.TaskPriority == 3)
+                                {
+                                    <option value="1" style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">Low</option>
+                                    <option value="2" style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);">Medium</option>
+                                    <option value="3" selected="selected" style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">High</option>
+                                }
+                                else
+                                {
+                                    <option value="1" style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">Low</option>
+                                    <option value="2" style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);">Medium</option>
+                                    <option value="3" style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">High</option>
+
+                                }
+
+
+                            </select>
+                        </div>
+                    </div>
+                    @*<div class="col-md-4 smart-form">
+                            <div class="form-group">
+                                <label for="AgendaTask_FilePath">@L("FilePath")</label>
+
+                                <section>
+                                    <div class="input input-file">
+                                        <span class="button"><input class="form-control" id="AgendaTask_FilePath" value="@Model.AgendaTask.FilePath" type="file" name="filePath" />Browse</span><input type="text" placeholder="Include some files" readonly="">
+                                    </div>
+                                </section>
+
+                            </div>
+                        </div>*@
+
+
+
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="AgendaTask_Progress">@L("Progress")</label>
+                            <div class='progress progress-xs' id="AgendaTask_Progress" data-progressbar-value='0'><div class='progress-bar'></div></div>
+                        </div>
+                    </div>
+                </div>
+
+            </fieldset>
+            <legend>Sub Tasks</legend>
+
+            <div id="todorepeater">
+                <div data-repeater-list="Repeated">
+                    <div data-repeater-item="">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="Todolist_Title">@L("Title")</label>
+                                    <input class="form-control" id="Todolist_Title" type="text" name="title" required />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="Todolist_Description">@L("Description")</label>
+                                    <input class="form-control" id="Todolist_Description" type="text" name="description" />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="Todolist_DueDate">@L("DueDate")</label>
+                                    <input class="form-control m-input date-picker" id="Todolist_DueDate" type="text" name="dueDate" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <div class="form-group row">
+                    <div class="col-lg-3">
+                        <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                            <span class="btn-label"><i class="la la-plus"></i></span>
+                            Add
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- end content -->
+
+
+
+        </form>
+    </div>
+    <div id="todolist">
+        @if (Model.Todolist.Count > 0)
+        {
+
+            @await Html.PartialAsync("~/Areas/App/Views/Todolists/-subTaskList.cshtml", Model.Todolist)
+
+        }
+    </div>
+
+</div>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+
+

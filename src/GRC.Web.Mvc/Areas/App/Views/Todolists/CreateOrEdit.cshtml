@@ -77,6 +77,14 @@
 									<label for="Todolist_Progress">@L("Progress")</label>
 									<input class="form-control m-input" id="Todolist_Progress" value="@Model.Todolist.Progress.ToString(CultureInfo.InvariantCulture)" type="number" name="progress"  />
 								</div>
+					
+								<div class="kt-checkbox-list">
+									<label for="Todolist_IsCompleted" class="kt-checkbox">
+										<input id="Todolist_IsCompleted" type="checkbox" name="isCompleted" value="true" @Html.Raw(Model.Todolist.IsCompleted ?"checked=\"checked\"":"") />
+										@L("IsCompleted")
+										<span></span>
+									</label>
+								</div>
 					                   
                     </div>
 			    </div>            

@@ -26,6 +26,8 @@ namespace GRC.MRM
 		
 		public virtual int Progress { get; set; }
 		
+		public virtual bool IsCompleted { get; set; }
+		
 
 		public virtual long? AssignedTo { get; set; }
 		

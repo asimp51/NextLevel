@@ -20,6 +20,8 @@ namespace GRC.MRM.Dtos
 		public int? MaxProgressFilter { get; set; }
 		public int? MinProgressFilter { get; set; }
 
+		public int IsCompletedFilter { get; set; }
+
 
 		 public string UserNameFilter { get; set; }
 

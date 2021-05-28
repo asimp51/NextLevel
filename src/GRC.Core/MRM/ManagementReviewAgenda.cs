@@ -14,9 +14,9 @@ namespace GRC.MRM
 
 		public virtual int ManagementReviewId { get; set; }
 		
-		public virtual string Agenda { get; set; }
+		public virtual string MeetingAgenda { get; set; }
 		
-		public virtual int Progress { get; set; }
+		public virtual int? Progress { get; set; }
 		
 
     }

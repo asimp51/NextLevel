@@ -9,8 +9,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GRC.Migrations
 {
     [DbContext(typeof(GRCDbContext))]
-    [Migration("20210506173607_Regenerated_ManagementReviewAgenda1579")]
-    partial class Regenerated_ManagementReviewAgenda1579
+    [Migration("20210518142343_Regenerated_AgendaTask6310")]
+    partial class Regenerated_AgendaTask6310
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -5459,13 +5459,13 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<string>("Agenda")
-                        .HasColumnType("longtext CHARACTER SET utf8mb4");
-
                     b.Property<int>("ManagementReviewId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Progress")
+                    b.Property<string>("MeetingAgenda")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<int?>("Progress")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
@@ -5603,6 +5603,81 @@ namespace GRC.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("MeetingAttendees");
+                });
+
+            modelBuilder.Entity("GRC.MRM.TaskAssignee", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AgendaTaskId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("AssignedTo")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgendaTaskId");
+
+                    b.HasIndex("AssignedTo");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("TaskAssignees");
+                });
+
+            modelBuilder.Entity("GRC.MRM.Todolist", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<long?>("AssignedTo")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Progress")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TaskId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedTo");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("Todolists");
                 });
 
             modelBuilder.Entity("GRC.MultiTenancy.Accounting.Invoice", b =>
@@ -7771,6 +7846,24 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
                         .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.MRM.TaskAssignee", b =>
+                {
+                    b.HasOne("GRC.MRM.AgendaTask", "AgendaTaskFk")
+                        .WithMany()
+                        .HasForeignKey("AgendaTaskId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "AssignedToFk")
+                        .WithMany()
+                        .HasForeignKey("AssignedTo");
+                });
+
+            modelBuilder.Entity("GRC.MRM.Todolist", b =>
+                {
+                    b.HasOne("GRC.Authorization.Users.User", "AssignedToFk")
+                        .WithMany()
+                        .HasForeignKey("AssignedTo");
                 });
 
             modelBuilder.Entity("GRC.MultiTenancy.Payments.SubscriptionPayment", b =>

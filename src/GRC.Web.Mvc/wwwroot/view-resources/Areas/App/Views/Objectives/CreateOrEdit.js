@@ -408,17 +408,17 @@
             saveFollowup()
 
         });
-        window.setTimeout(function () {
-            $.jsPanel({
-                headerTitle: "Objective Hints",
-                //    position: { top: 770, left: 15 },
-                theme: "rebeccapurple",
-                content: "<h3>Lorem ipsum dolor ...</h3><p>... sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam ...</p>",
-                callback: function () {
-                    this.content.css("padding", "15px")
-                }
-            });
-        }, 1000);
+        //window.setTimeout(function () {
+        //    $.jsPanel({
+        //        headerTitle: "Objective Hints",
+        //        //    position: { top: 770, left: 15 },
+        //        theme: "rebeccapurple",
+        //        content: "<h3>Lorem ipsum dolor ...</h3><p>... sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam ...</p>",
+        //        callback: function () {
+        //            this.content.css("padding", "15px")
+        //        }
+        //    });
+        //}, 1000);
 
     });
 })();

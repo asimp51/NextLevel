@@ -55,6 +55,7 @@
 					maxTaskIdFilter: $('#MaxTaskIdFilterId').val(),
 					minProgressFilter: $('#MinProgressFilterId').val(),
 					maxProgressFilter: $('#MaxProgressFilterId').val(),
+					isCompletedFilter: $('#IsCompletedFilterId').val(),
 					userNameFilter: $('#UserNameFilterId').val()
                     };
                 }
@@ -143,6 +144,18 @@
 					},
 					{
 						targets: 6,
+						 data: "todolist.isCompleted",
+						 name: "isCompleted"  ,
+						render: function (isCompleted) {
+							if (isCompleted) {
+								return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+							}
+							return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+					}
+			 
+					},
+					{
+						targets: 7,
 						 data: "userName" ,
 						 name: "assignedToFk.name" 
 					}
@@ -196,6 +209,7 @@
 					maxTaskIdFilter: $('#MaxTaskIdFilterId').val(),
 					minProgressFilter: $('#MinProgressFilterId').val(),
 					maxProgressFilter: $('#MaxProgressFilterId').val(),
+					isCompletedFilter: $('#IsCompletedFilterId').val(),
 					userNameFilter: $('#UserNameFilterId').val()
 				})
                 .done(function (result) {

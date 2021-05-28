@@ -43,7 +43,7 @@
 					filter: $('#ManagementReviewAgendasTableFilter').val(),
 					minManagementReviewIdFilter: $('#MinManagementReviewIdFilterId').val(),
 					maxManagementReviewIdFilter: $('#MaxManagementReviewIdFilterId').val(),
-					agendaFilter: $('#AgendaFilterId').val(),
+					meetingAgendaFilter: $('#MeetingAgendaFilterId').val(),
 					minProgressFilter: $('#MinProgressFilterId').val(),
 					maxProgressFilter: $('#MaxProgressFilterId').val()
                     };
@@ -94,8 +94,8 @@
 					},
 					{
 						targets: 2,
-						 data: "managementReviewAgenda.agenda",
-						 name: "agenda"   
+						 data: "managementReviewAgenda.meetingAgenda",
+						 name: "meetingAgenda"   
 					},
 					{
 						targets: 3,
@@ -146,7 +146,7 @@
 				filter : $('#ManagementReviewAgendasTableFilter').val(),
 					minManagementReviewIdFilter: $('#MinManagementReviewIdFilterId').val(),
 					maxManagementReviewIdFilter: $('#MaxManagementReviewIdFilterId').val(),
-					agendaFilter: $('#AgendaFilterId').val(),
+					meetingAgendaFilter: $('#MeetingAgendaFilterId').val(),
 					minProgressFilter: $('#MinProgressFilterId').val(),
 					maxProgressFilter: $('#MaxProgressFilterId').val()
 				})

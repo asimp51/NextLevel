@@ -75,13 +75,13 @@ namespace GRC.Web.Areas.App.Controllers
                     }
                 };
             }
-            Responsibility = _userRepository.GetAllList();
+         //   Responsibility = _userRepository.GetAllList();
 
             var viewModel = new CreateOrEditAgendaMinuteModalViewModel()
             {
                 AgendaMinute = getAgendaMinuteForEditOutput.AgendaMinute,
                 AgendaTask = task,
-                Responsibility = Responsibility
+             //   Responsibility = Responsibility
 
             };
 

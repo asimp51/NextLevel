@@ -2,6 +2,9 @@
     app.modals.CreateOrEditAgendaMinuteModal = function () {
 
         var _agendaMinutesService = abp.services.app.agendaMinutes;
+        var _$agendaTasksTable = $('#AgendaTasksTable');
+
+        var _agendaTasksService = abp.services.app.agendaTasks;
 
         var _modalManager;
         var _$agendaMinuteInformationForm = null;
@@ -19,7 +22,7 @@
             //        $("#kt_repeater_2").hide();
             //    }
             //})
-            $(".selectpicker").selectpicker();
+           // $(".selectpicker").selectpicker();
 
             $("input[name='assignTask']").on('change', function (event, state) {
                 if (event.target.checked) {
@@ -28,11 +31,11 @@
                     $("#agendatask").hide();
                 }
             })
-            var modal = _modalManager.getModal();
-            modal.find('.date-picker').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'L'
-            });
+            //var modal = _modalManager.getModal();
+            //modal.find('.date-picker').datetimepicker({
+            //    locale: abp.localization.currentLanguage.name,
+            //    format: 'L'
+            //});
             //  $(".selectpicker").selectpicker();
             CKEDITOR.replace('notes', {
                 /**
@@ -69,43 +72,43 @@
             //    .catch(error => {
             //        console.error(error);
             //    });
-            $('#agendatask').repeater({
-                initEmpty: false,
+            //$('#agendatask').repeater({
+            //    initEmpty: false,
 
-                show: function () {
-                    $(this).find('.date-picker').datetimepicker({
-                        locale: abp.localization.currentLanguage.name,
-                        format: 'L'
-                    });
-                    $(".selectpicker").selectpicker();
+            //    show: function () {
+            //        $(this).find('.date-picker').datetimepicker({
+            //            locale: abp.localization.currentLanguage.name,
+            //            format: 'L'
+            //        });
+            //        $(".selectpicker").selectpicker();
 
-                    //  $(this).find(".selectpicker").selectpicker('destroy');
-                  //  $('.selectpicker').selectpicker('refresh');
-                    $(this).slideDown();
+            //        //  $(this).find(".selectpicker").selectpicker('destroy');
+            //      //  $('.selectpicker').selectpicker('refresh');
+            //        $(this).slideDown();
 
-                },
+            //    },
 
-                hide: function (deleteElement) {
-                    debugger;
+            //    hide: function (deleteElement) {
+            //        debugger;
 
-                    var agendaMinuteid = $(this).find("a").attr("id")
-                    abp.message.confirm(
-                        '',
-                        app.localize('AreYouSure'),
-                        function (isConfirmed) {
-                            if (isConfirmed) {
-                                _agendaMinutesService.delete({
-                                    id: agendaMinuteid
-                                }).done(function () {
-                                    $(this).slideUp(deleteElement);
-                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                });
-                            }
-                        }
-                    );
+            //        var agendaMinuteid = $(this).find("a").attr("id")
+            //        abp.message.confirm(
+            //            '',
+            //            app.localize('AreYouSure'),
+            //            function (isConfirmed) {
+            //                if (isConfirmed) {
+            //                    _agendaMinutesService.delete({
+            //                        id: agendaMinuteid
+            //                    }).done(function () {
+            //                        $(this).slideUp(deleteElement);
+            //                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+            //                    });
+            //                }
+            //            }
+            //        );
 
-                }
-            });
+            //    }
+            //});
 
             //const Dashboard = Uppy.Dashboard;
 
@@ -166,6 +169,198 @@
         //        }
         //    );
         //}
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditAgendaTaskModal'
+        });
+
+        var _viewAgendaTaskModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/AgendaTasks/ViewagendaTaskModal',
+            modalClass: 'ViewAgendaTaskModal'
+        });
+
+        var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
+        function entityHistoryIsEnabled() {
+            return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
+                abp.custom.EntityHistory &&
+                abp.custom.EntityHistory.IsEnabled &&
+                _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
+        }
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var dataTable = _$agendaTasksTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _agendaTasksService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#AgendaTasksTableFilter').val(),
+                        minTaskStatusFilter: $('#MinTaskStatusFilterId').val(),
+                        maxTaskStatusFilter: $('#MaxTaskStatusFilterId').val(),
+                        minTaskPriorityFilter: $('#MinTaskPriorityFilterId').val(),
+                        maxTaskPriorityFilter: $('#MaxTaskPriorityFilterId').val(),
+                        filePathFilter: $('#FilePathFilterId').val(),
+                        taskTitleFilter: $('#TaskTitleFilterId').val(),
+                        minModuleIdFilter: $('#MinModuleIdFilterId').val(),
+                        maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
+                        minProgressFilter: $('#MinProgressFilterId').val(),
+                        maxProgressFilter: $('#MaxProgressFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    _viewAgendaTaskModal.open({ id: data.record.agendaTask.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.agendaTask.id });
+                                }
+                            },
+                            {
+                                text: app.localize('History'),
+                                visible: function () {
+                                    return entityHistoryIsEnabled();
+                                },
+                                action: function (data) {
+                                    _entityTypeHistoryModal.open({
+                                        entityTypeFullName: _entityTypeFullName,
+                                        entityId: data.record.agendaTask.id
+                                    });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteAgendaTask(data.record.agendaTask);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "agendaTask.taskStatus",
+                    name: "taskStatus"
+                },
+                {
+                    targets: 2,
+                    data: "agendaTask.taskPriority",
+                    name: "taskPriority"
+                },
+                {
+                    targets: 3,
+                    data: "agendaTask.filePath",
+                    name: "filePath"
+                },
+                {
+                    targets: 4,
+                    data: "agendaTask.taskTitle",
+                    name: "taskTitle"
+                },
+                {
+                    targets: 5,
+                    data: "agendaTask.moduleId",
+                    name: "moduleId"
+                },
+                {
+                    targets: 6,
+                    data: "agendaTask.progress",
+                    name: "progress"
+                }
+            ]
+        });
+
+        function getAgendaTasks() {
+            dataTable.ajax.reload();
+        }
+
+        function deleteAgendaTask(agendaTask) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _agendaTasksService.delete({
+                            id: agendaTask.id
+                        }).done(function () {
+                            getAgendaTasks(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        
+
+        $('#CreateNewAgendaTaskButton').click(function () {
+            _createOrEditModal.open();
+        });
+
+        $('#ExportToExcelButton').click(function () {
+            _agendaTasksService
+                .getAgendaTasksToExcel({
+                    filter: $('#AgendaTasksTableFilter').val(),
+                    minTaskStatusFilter: $('#MinTaskStatusFilterId').val(),
+                    maxTaskStatusFilter: $('#MaxTaskStatusFilterId').val(),
+                    minTaskPriorityFilter: $('#MinTaskPriorityFilterId').val(),
+                    maxTaskPriorityFilter: $('#MaxTaskPriorityFilterId').val(),
+                    filePathFilter: $('#FilePathFilterId').val(),
+                    taskTitleFilter: $('#TaskTitleFilterId').val(),
+                    minModuleIdFilter: $('#MinModuleIdFilterId').val(),
+                    maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
+                    minProgressFilter: $('#MinProgressFilterId').val(),
+                    maxProgressFilter: $('#MaxProgressFilterId').val()
+                })
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditAgendaTaskModalSaved', function () {
+            getAgendaTasks();
+        });
+
+        $('#GetAgendaTasksButton').click(function (e) {
+            e.preventDefault();
+            getAgendaTasks();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getAgendaTasks();
+            }
+        });
 
         this.save = function () {
             if (!_$agendaMinuteInformationForm.valid()) {
@@ -175,23 +370,26 @@
             agendaActivity = [];
             $("#Notes").val(CKEDITOR.instances.Notes.getData())
             var agendaMinute = _$agendaMinuteInformationForm.serializeFormToObject();
-            debugger;
-            for (i in agendaMinute.Repeated) {
-                var json = {};
-                json["Id"] = agendaMinute.Repeated[i].id || '';
-                json["TaskDetail"] = agendaMinute.Repeated[i].taskDetail || '';
-                json["TargetDate"] = agendaMinute.Repeated[i].targetDate || '';
-                json["AssignedTo"] = agendaMinute.Repeated[i].assignedTo || '';
+            //debugger;
+            //for (i in agendaMinute.Repeated) {
+            //    var json = {};
+            //    json["Id"] = agendaMinute.Repeated[i].id || '';
+            //    json["TaskDetail"] = agendaMinute.Repeated[i].taskDetail || '';
+            //    json["TargetDate"] = agendaMinute.Repeated[i].targetDate || '';
+            //    json["AssignedTo"] = agendaMinute.Repeated[i].assignedTo || '';
 
-                agendaActivity.push(json);
-            }
-            agendaMinute.agendaActivity = agendaActivity,
+            //    agendaActivity.push(json);
+            //}
+            //agendaMinute.agendaActivity = agendaActivity,
                 _modalManager.setBusy(true);
             _agendaMinutesService.createOrEdit(
                 agendaMinute
-            ).done(function () {
+            ).done(function (data) {
                 abp.notify.info(app.localize('SavedSuccessfully'));
-                _modalManager.close();
+             //   _modalManager.close();
+                $("#assignTask").show();
+                $("#minuteId").val(data);
+
                 abp.event.trigger('app.createOrEditAgendaMinuteModalSaved');
             }).always(function () {
                 _modalManager.setBusy(false);

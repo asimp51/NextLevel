@@ -3,7 +3,8 @@
 
         var _$agendaTasksTable = $('#AgendaTasksTable');
         var _agendaTasksService = abp.services.app.agendaTasks;
-		
+		var _entityTypeFullName = 'GRC.MRM.AgendaTask';
+        
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,15 +16,24 @@
             'delete': abp.auth.hasPermission('Pages.AgendaTasks.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditAgendaTaskModal'
+        });       
 
 		 var _viewAgendaTaskModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/AgendaTasks/ViewagendaTaskModal',
             modalClass: 'ViewAgendaTaskModal'
         });
 
-		
-		
+		        var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
+		        function entityHistoryIsEnabled() {
+            return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
+                abp.custom.EntityHistory &&
+                abp.custom.EntityHistory.IsEnabled &&
+                _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
+        }
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
@@ -40,7 +50,19 @@
                 ajaxFunction: _agendaTasksService.getAll,
                 inputFilter: function () {
                     return {
-					filter: $('#AgendaTasksTableFilter').val()
+					filter: $('#AgendaTasksTableFilter').val(),
+					minTaskStatusFilter: $('#MinTaskStatusFilterId').val(),
+					maxTaskStatusFilter: $('#MaxTaskStatusFilterId').val(),
+					minTaskPriorityFilter: $('#MinTaskPriorityFilterId').val(),
+					maxTaskPriorityFilter: $('#MaxTaskPriorityFilterId').val(),
+					filePathFilter: $('#FilePathFilterId').val(),
+					taskTitleFilter: $('#TaskTitleFilterId').val(),
+					minModuleIdFilter: $('#MinModuleIdFilterId').val(),
+					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
+					minProgressFilter: $('#MinProgressFilterId').val(),
+					maxProgressFilter: $('#MaxProgressFilterId').val(),
+					agendaMinuteNotesFilter: $('#AgendaMinuteNotesFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val()
                     };
                 }
             },
@@ -59,7 +81,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/AgendaTasks/ViewAgendaTask/" + data.record.agendaTask.id;
+                                    _viewAgendaTaskModal.open({ id: data.record.agendaTask.id });
                                 }
                         },
 						{
@@ -68,9 +90,21 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/AgendaTasks/CreateOrEdit/" + data.record.agendaTask.id;                                
+                            _createOrEditModal.open({ id: data.record.agendaTask.id });                                
                             }
-                        }, 
+                        },
+                        {
+                            text: app.localize('History'),
+                            visible: function () {
+                                return entityHistoryIsEnabled();
+                            },
+                            action: function (data) {
+                                _entityTypeHistoryModal.open({
+                                    entityTypeFullName: _entityTypeFullName,
+                                    entityId: data.record.agendaTask.id
+                                });
+                            }
+						}, 
 						{
                             text: app.localize('Delete'),
                             visible: function () {
@@ -81,7 +115,47 @@
                             }
                         }]
                     }
-                }
+                },
+					{
+						targets: 1,
+						 data: "agendaTask.taskStatus",
+						 name: "taskStatus"   
+					},
+					{
+						targets: 2,
+						 data: "agendaTask.taskPriority",
+						 name: "taskPriority"   
+					},
+					{
+						targets: 3,
+						 data: "agendaTask.filePath",
+						 name: "filePath"   
+					},
+					{
+						targets: 4,
+						 data: "agendaTask.taskTitle",
+						 name: "taskTitle"   
+					},
+					{
+						targets: 5,
+						 data: "agendaTask.moduleId",
+						 name: "moduleId"   
+					},
+					{
+						targets: 6,
+						 data: "agendaTask.progress",
+						 name: "progress"   
+					},
+					{
+						targets: 7,
+						 data: "agendaMinuteNotes" ,
+						 name: "agendaMinuteFk.notes" 
+					},
+					{
+						targets: 8,
+						 data: "userName" ,
+						 name: "assignedToFk.name" 
+					}
             ]
         });
 
@@ -118,12 +192,26 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewAgendaTaskButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _agendaTasksService
                 .getAgendaTasksToExcel({
-				filter : $('#AgendaTasksTableFilter').val()
+				filter : $('#AgendaTasksTableFilter').val(),
+					minTaskStatusFilter: $('#MinTaskStatusFilterId').val(),
+					maxTaskStatusFilter: $('#MaxTaskStatusFilterId').val(),
+					minTaskPriorityFilter: $('#MinTaskPriorityFilterId').val(),
+					maxTaskPriorityFilter: $('#MaxTaskPriorityFilterId').val(),
+					filePathFilter: $('#FilePathFilterId').val(),
+					taskTitleFilter: $('#TaskTitleFilterId').val(),
+					minModuleIdFilter: $('#MinModuleIdFilterId').val(),
+					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
+					minProgressFilter: $('#MinProgressFilterId').val(),
+					maxProgressFilter: $('#MaxProgressFilterId').val(),
+					agendaMinuteNotesFilter: $('#AgendaMinuteNotesFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

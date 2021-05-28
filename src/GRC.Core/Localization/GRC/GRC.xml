@@ -1,6 +1,30 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="TaskAssignee">Task assignee</text>
+  <texts>    <text name="KeyResult">Key result</text>
+    <text name="GRC.ObjectiveManagement.KeyResult">KeyResult</text>
+    <text name="Score">Score</text>
+    <text name="ResultType">Result type</text>
+    <text name="ResultTypeName">Result type name</text>
+    <text name="StartValue">Start value</text>
+    <text name="KeyResultsHeaderInfo">Key results header info</text>
+    <text name="CreateNewKeyResult">Create new key result</text>
+    <text name="EditKeyResult">Edit key result</text>
+    <text name="DeleteKeyResult">Delete key result</text>
+    <text name="KeyResults">Key results</text>
+    <text name="Quarter">Quarter</text>
+    <text name="GRC.ObjectiveManagement.Quarter">Quarter</text>
+    <text name="QuartersHeaderInfo">Quarters header info</text>
+    <text name="CreateNewQuarter">Create new quarter</text>
+    <text name="EditQuarter">Edit quarter</text>
+    <text name="DeleteQuarter">Delete quarter</text>
+    <text name="Quarters">Quarters</text>
+    <text name="AgendaMinuteNotes">Agenda minute notes</text>
+    <text name="PickAgendaMinute">Pick agenda minute</text>
+    <text name="TaskStatus">Task status</text>
+    <text name="TaskPriority">Task priority</text>
+    <text name="TaskTitle">Task title</text>
+    <text name="ModuleId">Module id</text>
+    <text name="TaskAssignee">Task assignee</text>
     <text name="GRC.MRM.TaskAssignee">TaskAssignee</text>
     <text name="TaskAssigneesHeaderInfo">Task assignees header info</text>
     <text name="CreateNewTaskAssignee">Create new task assignee</text>

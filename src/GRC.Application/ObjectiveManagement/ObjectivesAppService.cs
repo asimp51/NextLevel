@@ -27,15 +27,14 @@ namespace GRC.ObjectiveManagement
     public class ObjectivesAppService : GRCAppServiceBase, IObjectivesAppService
     {
 		 private readonly IRepository<Objective> _objectiveRepository;
-		private readonly IRepository<FollowUp> _followUpRepository;
-		private readonly IRepository<ObjectiveLevel,int> _lookup_objectiveLevelRepository;
+		 private readonly IRepository<ObjectiveLevel,int> _lookup_objectiveLevelRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 private readonly IRepository<User,long> _lookup_userRepository;
 		 private readonly IRepository<LTMonitoringFrequency,int> _lookup_ltMonitoringFrequencyRepository;
 		 private readonly IRepository<LTProcess,int> _lookup_ltProcessRepository;
 		 
 
-		  public ObjectivesAppService(IRepository<FollowUp> followUpRepository,IRepository<Objective> objectiveRepository , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository, IRepository<LTProcess, int> lookup_ltProcessRepository) 
+		  public ObjectivesAppService(IRepository<Objective> objectiveRepository , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository, IRepository<LTProcess, int> lookup_ltProcessRepository) 
 		  {
 			_objectiveRepository = objectiveRepository;
 			_lookup_objectiveLevelRepository = lookup_objectiveLevelRepository;
@@ -43,7 +42,7 @@ namespace GRC.ObjectiveManagement
 		_lookup_userRepository = lookup_userRepository;
 		_lookup_ltMonitoringFrequencyRepository = lookup_ltMonitoringFrequencyRepository;
 		_lookup_ltProcessRepository = lookup_ltProcessRepository;
-			_followUpRepository = followUpRepository;
+		
 		  }
 
 		 public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input)
@@ -55,12 +54,11 @@ namespace GRC.ObjectiveManagement
 						.Include( e => e.UserFk)
 						.Include( e => e.MonitoringFrequencyFk)
 						.Include( e => e.ProcessFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.Score.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(input.IsArchieveFilter > -1,  e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve) )
-						.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
-						.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter),  e => e.Score == input.ScoreFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.LTMonitoringFrequencyFrequencyNameFilter), e => e.MonitoringFrequencyFk != null && e.MonitoringFrequencyFk.FrequencyName == input.LTMonitoringFrequencyFrequencyNameFilter)
@@ -91,9 +89,8 @@ namespace GRC.ObjectiveManagement
 							{
                                 Description = o.Description,
                                 IsArchieve = o.IsArchieve,
-                                Status = (from fu in  _followUpRepository.GetAll() where fu.ObjectiveId==o.Id orderby fu.Id descending select fu.Progress).First()==null ? 0: (from fu in _followUpRepository.GetAll() where fu.ObjectiveId == o.Id orderby fu.Id descending select fu.Progress).First(),
+                                Score = o.Score,
                                 Id = o.Id
-
 							},
                          	ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
                          	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
@@ -150,25 +147,14 @@ namespace GRC.ObjectiveManagement
             return output;
          }
 
-		 public async Task<object> CreateOrEdit(CreateOrEditObjectiveDto input)
+		 public async Task CreateOrEdit(CreateOrEditObjectiveDto input)
          {
-			//         if(input.Id == null){
-			//	await Create(input);
-			//}
-			//else{
-			//	await Update(input);
-			//}
-			var objective = ObjectMapper.Map<Objective>(input);
-
-
-			if (AbpSession.TenantId != null)
-			{
-				objective.TenantId = (int?)AbpSession.TenantId;
+            if(input.Id == null){
+				await Create(input);
 			}
-
-
-			var id=await _objectiveRepository.InsertOrUpdateAndGetIdAsync(objective);
-			return id;
+			else{
+				await Update(input);
+			}
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_Objectives_Create)]

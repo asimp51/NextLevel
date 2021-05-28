@@ -36,10 +36,10 @@ namespace GRC.MRM
          {
 			
 			var filteredManagementReviewAgendas = _managementReviewAgendaRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Agenda.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.MeetingAgenda.Contains(input.Filter))
 						.WhereIf(input.MinManagementReviewIdFilter != null, e => e.ManagementReviewId >= input.MinManagementReviewIdFilter)
 						.WhereIf(input.MaxManagementReviewIdFilter != null, e => e.ManagementReviewId <= input.MaxManagementReviewIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.AgendaFilter),  e => e.Agenda == input.AgendaFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.MeetingAgendaFilter),  e => e.MeetingAgenda == input.MeetingAgendaFilter)
 						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
 						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter);
 
@@ -52,7 +52,7 @@ namespace GRC.MRM
 							ManagementReviewAgenda = new ManagementReviewAgendaDto
 							{
                                 ManagementReviewId = o.ManagementReviewId,
-                                Agenda = o.Agenda,
+                                MeetingAgenda = o.MeetingAgenda,
                                 Progress = o.Progress,
                                 Id = o.Id
 							}
@@ -127,10 +127,10 @@ namespace GRC.MRM
          {
 			
 			var filteredManagementReviewAgendas = _managementReviewAgendaRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Agenda.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.MeetingAgenda.Contains(input.Filter))
 						.WhereIf(input.MinManagementReviewIdFilter != null, e => e.ManagementReviewId >= input.MinManagementReviewIdFilter)
 						.WhereIf(input.MaxManagementReviewIdFilter != null, e => e.ManagementReviewId <= input.MaxManagementReviewIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.AgendaFilter),  e => e.Agenda == input.AgendaFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.MeetingAgendaFilter),  e => e.MeetingAgenda == input.MeetingAgendaFilter)
 						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
 						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter);
 
@@ -139,7 +139,7 @@ namespace GRC.MRM
 							ManagementReviewAgenda = new ManagementReviewAgendaDto
 							{
                                 ManagementReviewId = o.ManagementReviewId,
-                                Agenda = o.Agenda,
+                                MeetingAgenda = o.MeetingAgenda,
                                 Progress = o.Progress,
                                 Id = o.Id
 							}

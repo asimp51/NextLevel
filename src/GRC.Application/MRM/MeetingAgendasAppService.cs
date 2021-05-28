@@ -70,36 +70,36 @@ namespace GRC.MRM
             );
          }
 		 
-		 public async Task<GetMeetingAgendaForViewDto> GetMeetingAgendaForView(int id)
-         {
-            var meetingAgenda = await _meetingAgendaRepository.GetAsync(id);
+		 //public async Task<GetMeetingAgendaForViewDto> GetMeetingAgendaForView(int id)
+   //      {
+   //         var meetingAgenda = await _meetingAgendaRepository.GetAsync(id);
 
-            var output = new GetMeetingAgendaForViewDto { MeetingAgenda = ObjectMapper.Map<MeetingAgendaDto>(meetingAgenda) };
+   //         var output = new GetMeetingAgendaForViewDto { MeetingAgenda = ObjectMapper.Map<MeetingAgendaDto>(meetingAgenda) };
 
-		    if (output.MeetingAgenda.LTMeetingTypeId != null)
-            {
-                var _lookupLTMeetingType = await _lookup_ltMeetingTypeRepository.FirstOrDefaultAsync((int)output.MeetingAgenda.LTMeetingTypeId);
-                output.LTMeetingTypeMeetingTypeName = _lookupLTMeetingType?.MeetingTypeName?.ToString();
-            }
+		 //   if (output.MeetingAgenda.LTMeetingTypeId != null)
+   //         {
+   //             var _lookupLTMeetingType = await _lookup_ltMeetingTypeRepository.FirstOrDefaultAsync((int)output.MeetingAgenda.LTMeetingTypeId);
+   //             output.LTMeetingTypeMeetingTypeName = _lookupLTMeetingType?.MeetingTypeName?.ToString();
+   //         }
 			
-            return output;
-         }
+   //         return output;
+   //      }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_MeetingAgendas_Edit)]
-		 public async Task<GetMeetingAgendaForEditOutput> GetMeetingAgendaForEdit(EntityDto input)
-         {
-            var meetingAgenda = await _meetingAgendaRepository.FirstOrDefaultAsync(input.Id);
+		 //[AbpAuthorize(AppPermissions.Pages_MeetingAgendas_Edit)]
+		 //public async Task<GetMeetingAgendaForEditOutput> GetMeetingAgendaForEdit(EntityDto input)
+   //      {
+   //         var meetingAgenda = await _meetingAgendaRepository.FirstOrDefaultAsync(input.Id);
            
-		    var output = new GetMeetingAgendaForEditOutput {MeetingAgenda = ObjectMapper.Map<CreateOrEditMeetingAgendaDto>(meetingAgenda)};
+		 //   var output = new GetMeetingAgendaForEditOutput {MeetingAgenda = ObjectMapper.Map<CreateOrEditMeetingAgendaDto>(meetingAgenda)};
 
-		    if (output.MeetingAgenda.LTMeetingTypeId != null)
-            {
-                var _lookupLTMeetingType = await _lookup_ltMeetingTypeRepository.FirstOrDefaultAsync((int)output.MeetingAgenda.LTMeetingTypeId);
-                output.LTMeetingTypeMeetingTypeName = _lookupLTMeetingType?.MeetingTypeName?.ToString();
-            }
+		 //   if (output.MeetingAgenda.LTMeetingTypeId != null)
+   //         {
+   //             var _lookupLTMeetingType = await _lookup_ltMeetingTypeRepository.FirstOrDefaultAsync((int)output.MeetingAgenda.LTMeetingTypeId);
+   //             output.LTMeetingTypeMeetingTypeName = _lookupLTMeetingType?.MeetingTypeName?.ToString();
+   //         }
 			
-            return output;
-         }
+   //         return output;
+   //      }
 
 		 public async Task CreateOrEdit(List<CreateOrEditMeetingAgendaDto> input)
          {

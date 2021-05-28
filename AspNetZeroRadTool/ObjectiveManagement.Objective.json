@@ -41,8 +41,8 @@
     {
       "Name": "IsArchieve",
       "Type": "bool",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -58,10 +58,10 @@
       }
     },
     {
-      "Name": "Status",
-      "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "Name": "Score",
+      "Type": "string",
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,

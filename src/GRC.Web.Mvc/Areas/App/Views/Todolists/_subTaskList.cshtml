@@ -1,0 +1,112 @@
+﻿@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Models.Todolists
+@model List<TodolistViewModel>
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Todolists;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Todolists/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<h5 class="todo-group-title"><i class="fa fa-warning"></i> Sub Tasks</h5>
+<ul id="sortable2" class="todo ui-sortable">
+    @if (Model.Count() > 0)
+    {
+
+        foreach (var itm in Model)
+        {
+            if (!itm.Todolist.IsCompleted)
+            {
+                <li>
+                    <span class="handle ui-sortable-handle">
+                        <label class="checkbox">
+                            <input type="checkbox" name="checkbox-inline" value="@itm.Todolist.Id">
+                            <i></i>
+                        </label>
+                    </span>
+                    <p>
+                        <strong>@itm.Todolist.Title</strong> - @itm.Todolist.Description<span class="date">@itm.Todolist.DueDate</span>
+                    </p>
+                </li>
+            }
+        }
+    }
+</ul>
+
+
+<h5 class="todo-group-title"><i class="fa fa-check"></i> Completed Tasks</h5>
+<ul id="sortable3" class="todo">
+    @if (Model.Count() > 0)
+    {
+
+        foreach (var itm in Model)
+        {
+            if (itm.Todolist.IsCompleted)
+            {
+    <li class="complete">
+        <span class="handle" style="display:none">
+            <label class="checkbox state-disabled">
+                <input type="checkbox" name="checkbox-inline" @Html.Raw(itm.Todolist.IsCompleted ? "checked=\"checked\"" : "") disabled="disabled">
+                <i></i>
+            </label>
+        </span>
+        <p>
+            <strong>@itm.Todolist.Title</strong> - @itm.Todolist.Description<span class="date">@itm.Todolist.DueDate</span>
+        </p>
+    </li>
+            }
+        }
+    }
+    
+
+    
+</ul>
+
+<script>
+    /*
+                * TODO: add a way to add more todo's to list
+                */
+
+    // initialize sortable
+    $(function () {
+        $("#sortable1, #sortable2").sortable({
+            handle: '.handle',
+            connectWith: ".todo",
+            update: countTasks
+        }).disableSelection();
+    });
+
+    // check and uncheck
+    $('.todo .checkbox > input[type="checkbox"]').click(function () {
+        var $this = $(this).parent().parent().parent();
+
+        if ($(this).prop('checked')) {
+            $this.addClass("complete");
+
+            // remove this if you want to undo a check list once checked
+            //$(this).attr("disabled", true);
+            $(this).parent().hide();
+
+            // once clicked - add class, copy to memory then remove and add to sortable3
+            $this.slideUp(500, function () {
+                $this.clone().prependTo("#sortable3").effect("highlight", {}, 800);
+                $this.remove();
+                countTasks();
+            });
+        } else {
+            // insert undo code here...
+        }
+
+    })
+    // count tasks
+    function countTasks() {
+
+        $('.todo-group-title').each(function () {
+            var $this = $(this);
+            $this.find(".num-of-tasks").text($this.next().find("li").size());
+        });
+
+    }
+
+</script>
