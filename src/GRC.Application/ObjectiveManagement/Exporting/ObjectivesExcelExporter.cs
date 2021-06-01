@@ -35,22 +35,28 @@ namespace GRC.ObjectiveManagement.Exporting
 
                     AddHeader(
                         sheet,
-                        L("ObjectiveLevelId"),
-                        L("DepartmentId"),
-                        L("ProcessId"),
-                        L("Responsibility"),
                         L("Description"),
-                        L("MonitoringId")
+                        L("IsArchieve"),
+                        L("Score"),
+                        L("ObjectivePeriod"),
+                        (L("ObjectiveLevel")) + L("LevelName"),
+                        (L("OrganizationUnit")) + L("DisplayName"),
+                        (L("User")) + L("Name"),
+                        (L("LTMonitoringFrequency")) + L("FrequencyName"),
+                        (L("LTProcess")) + L("ProcessName")
                         );
 
                     AddObjects(
                         sheet, 2, objectives,
-                        _ => _.Objective.ObjectiveLevelId,
-                        _ => _.Objective.OrganizationUnitId,
-                        _ => _.Objective.ProcessId,
-                        _ => _.Objective.UserId,
                         _ => _.Objective.Description,
-                        _ => _.Objective.MonitoringFrequencyId
+                        _ => _.Objective.IsArchieve,
+                        _ => _.Objective.Score,
+                        _ => _.Objective.ObjectivePeriod,
+                        _ => _.ObjectiveLevelLevelName,
+                        _ => _.OrganizationUnitDisplayName,
+                        _ => _.UserName,
+                        _ => _.LTMonitoringFrequencyFrequencyName,
+                        _ => _.LTProcessProcessName
                         );
 
 					

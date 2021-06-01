@@ -41,7 +41,12 @@ namespace GRC.MRM.Exporting
                         L("TaskTitle"),
                         L("ModuleId"),
                         L("Progress"),
-                        (L("AgendaMinute")) + L("Notes"),
+                        L("MasterRecordId"),
+                        L("Score"),
+                        L("ResultType"),
+                        L("ResultTypeName"),
+                        L("StartValue"),
+                        L("TargetValue"),
                         (L("User")) + L("Name")
                         );
 
@@ -53,7 +58,12 @@ namespace GRC.MRM.Exporting
                         _ => _.AgendaTask.TaskTitle,
                         _ => _.AgendaTask.ModuleId,
                         _ => _.AgendaTask.Progress,
-                        _ => _.AgendaMinuteNotes,
+                        _ => _.AgendaTask.MasterRecordId,
+                        _ => _.AgendaTask.Score,
+                        _ => _.AgendaTask.ResultType,
+                        _ => _.AgendaTask.ResultTypeName,
+                        _ => _.AgendaTask.StartValue,
+                        _ => _.AgendaTask.TargetValue,
                         _ => _.UserName
                         );
 

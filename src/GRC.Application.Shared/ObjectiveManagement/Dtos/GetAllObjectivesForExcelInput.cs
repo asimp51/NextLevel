@@ -7,24 +7,25 @@ namespace GRC.ObjectiveManagement.Dtos
     {
 		public string Filter { get; set; }
 
-		public int? MaxObjectiveLevelIdFilter { get; set; }
-		public int? MinObjectiveLevelIdFilter { get; set; }
-
-		public long? MaxDepartmentIdFilter { get; set; }
-		public long? MinDepartmentIdFilter { get; set; }
-
-		public int? MaxProcessIdFilter { get; set; }
-		public int? MinProcessIdFilter { get; set; }
-
-		public int? MaxResponsibilityFilter { get; set; }
-		public int? MinResponsibilityFilter { get; set; }
-
 		public string DescriptionFilter { get; set; }
 
-		public int? MaxMonitoringIdFilter { get; set; }
-		public int? MinMonitoringIdFilter { get; set; }
+		public int IsArchieveFilter { get; set; }
+
+		public string ScoreFilter { get; set; }
+
+		public string ObjectivePeriodFilter { get; set; }
 
 
+		 public string ObjectiveLevelLevelNameFilter { get; set; }
 
+		 		 public string OrganizationUnitDisplayNameFilter { get; set; }
+
+		 		 public string UserNameFilter { get; set; }
+
+		 		 public string LTMonitoringFrequencyFrequencyNameFilter { get; set; }
+
+		 		 public string LTProcessProcessNameFilter { get; set; }
+
+		 
     }
 }

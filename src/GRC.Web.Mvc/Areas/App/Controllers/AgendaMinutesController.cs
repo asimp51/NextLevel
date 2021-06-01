@@ -57,7 +57,7 @@ namespace GRC.Web.Areas.App.Controllers
             if (agendaminute != null)
             {
                 task = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from m in _agendaTaskRepository.GetAll()
-                                                                         where m.AgendaMinuteId == agendaminute.Id
+                                                                         where m.MasterRecordId == agendaminute.Id
                                                                          select m).ToList();
                 getAgendaMinuteForEditOutput = new GetAgendaMinuteForEditOutput
                 {

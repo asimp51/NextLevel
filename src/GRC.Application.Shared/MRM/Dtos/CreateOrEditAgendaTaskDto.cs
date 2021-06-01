@@ -2,7 +2,6 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
-using System.Collections.Generic;
 
 namespace GRC.MRM.Dtos
 {
@@ -33,12 +32,26 @@ namespace GRC.MRM.Dtos
 		public int Progress { get; set; }
 		
 		
-		 public int? AgendaMinuteId { get; set; }
+		public int MasterRecordId { get; set; }
+		
+		
+		public string Score { get; set; }
+		
+		
+		public int ResultType { get; set; }
+		
+		
+		public string ResultTypeName { get; set; }
+		
+		
+		public string StartValue { get; set; }
+		
+		
+		public string TargetValue { get; set; }
+		
+		
+		 public long? AssignedTo { get; set; }
 		 
-		  public long? AssignedTo { get; set; }
-
-		public List<TodolistDto> Todo { get; set; }
-
-
-	}
+		 
+    }
 }

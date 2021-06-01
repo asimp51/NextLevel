@@ -61,7 +61,14 @@
 					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
 					minProgressFilter: $('#MinProgressFilterId').val(),
 					maxProgressFilter: $('#MaxProgressFilterId').val(),
-					agendaMinuteNotesFilter: $('#AgendaMinuteNotesFilterId').val(),
+					minMasterRecordIdFilter: $('#MinMasterRecordIdFilterId').val(),
+					maxMasterRecordIdFilter: $('#MaxMasterRecordIdFilterId').val(),
+					scoreFilter: $('#ScoreFilterId').val(),
+					minResultTypeFilter: $('#MinResultTypeFilterId').val(),
+					maxResultTypeFilter: $('#MaxResultTypeFilterId').val(),
+					resultTypeNameFilter: $('#ResultTypeNameFilterId').val(),
+					startValueFilter: $('#StartValueFilterId').val(),
+					targetValueFilter: $('#TargetValueFilterId').val(),
 					userNameFilter: $('#UserNameFilterId').val()
                     };
                 }
@@ -148,11 +155,36 @@
 					},
 					{
 						targets: 7,
-						 data: "agendaMinuteNotes" ,
-						 name: "agendaMinuteFk.notes" 
+						 data: "agendaTask.masterRecordId",
+						 name: "masterRecordId"   
 					},
 					{
 						targets: 8,
+						 data: "agendaTask.score",
+						 name: "score"   
+					},
+					{
+						targets: 9,
+						 data: "agendaTask.resultType",
+						 name: "resultType"   
+					},
+					{
+						targets: 10,
+						 data: "agendaTask.resultTypeName",
+						 name: "resultTypeName"   
+					},
+					{
+						targets: 11,
+						 data: "agendaTask.startValue",
+						 name: "startValue"   
+					},
+					{
+						targets: 12,
+						 data: "agendaTask.targetValue",
+						 name: "targetValue"   
+					},
+					{
+						targets: 13,
 						 data: "userName" ,
 						 name: "assignedToFk.name" 
 					}
@@ -210,7 +242,14 @@
 					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
 					minProgressFilter: $('#MinProgressFilterId').val(),
 					maxProgressFilter: $('#MaxProgressFilterId').val(),
-					agendaMinuteNotesFilter: $('#AgendaMinuteNotesFilterId').val(),
+					minMasterRecordIdFilter: $('#MinMasterRecordIdFilterId').val(),
+					maxMasterRecordIdFilter: $('#MaxMasterRecordIdFilterId').val(),
+					scoreFilter: $('#ScoreFilterId').val(),
+					minResultTypeFilter: $('#MinResultTypeFilterId').val(),
+					maxResultTypeFilter: $('#MaxResultTypeFilterId').val(),
+					resultTypeNameFilter: $('#ResultTypeNameFilterId').val(),
+					startValueFilter: $('#StartValueFilterId').val(),
+					targetValueFilter: $('#TargetValueFilterId').val(),
 					userNameFilter: $('#UserNameFilterId').val()
 				})
                 .done(function (result) {

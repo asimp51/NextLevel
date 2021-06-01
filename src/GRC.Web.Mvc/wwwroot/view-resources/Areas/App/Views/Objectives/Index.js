@@ -15,14 +15,21 @@
             'delete': abp.auth.hasPermission('Pages.Objectives.Delete')
         };
 
-
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Objectives/ObjectiveWizard',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditAgendaTaskModal'
+        });
 
         var _viewObjectiveModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Objectives/ViewobjectiveModal',
             modalClass: 'ViewObjectiveModal'
         });
 
-
+        $('.addobjective').click(function (e) {
+            e.preventDefault();
+            _createOrEditModal.open();
+        });
 
 
         var getDateFilter = function (element) {

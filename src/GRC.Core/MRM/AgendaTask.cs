@@ -1,5 +1,4 @@
-﻿using GRC.MRM;
-using GRC.Authorization.Users;
+﻿using GRC.Authorization.Users;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -32,12 +31,19 @@ namespace GRC.MRM
 		
 		public virtual int Progress { get; set; }
 		
+		public virtual int MasterRecordId { get; set; }
+		
+		public virtual string Score { get; set; }
+		
+		public virtual int ResultType { get; set; }
+		
+		public virtual string ResultTypeName { get; set; }
+		
+		public virtual string StartValue { get; set; }
+		
+		public virtual string TargetValue { get; set; }
+		
 
-		public virtual int? AgendaMinuteId { get; set; }
-		
-        [ForeignKey("AgendaMinuteId")]
-		public AgendaMinute AgendaMinuteFk { get; set; }
-		
 		public virtual long? AssignedTo { get; set; }
 		
         [ForeignKey("AssignedTo")]

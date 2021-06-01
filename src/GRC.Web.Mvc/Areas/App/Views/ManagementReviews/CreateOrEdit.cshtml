@@ -11,6 +11,13 @@
 @section Scripts
 {
     <script abp-src="/view-resources/Areas/App/Views/ManagementReviews/CreateOrEdit.js" asp-append-version="true"></script>
+    <script abp-src="/lib/ion.rangeSlider/js/ion.rangeSlider.min.js" asp-append-version="true"></script>
+
+}
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.min.css" asp-append-version="true" />
+
 }
 
 
@@ -134,7 +141,7 @@
                                                     <div class="col-lg-3">
                                                         <div class="form-group">
                                                             <label for="ManagementReview_MeetingType">@L("MeetingType")*</label>
-                                                            @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control"})
+                                                            @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control" })
                                                         </div>
                                                         <div class="form-group">
                                                             <label for="ManagementReview_Department">@L("Department")*</label>
@@ -160,9 +167,9 @@
                                                             <input class="form-control" id="ManagementReview_MeetingLocation" required value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation" />
                                                         </div>
                                                         @*<div class="form-group">
-                                                            <label for="ManagementReview_MeetingLocation">@L("MeetingFrequency")</label>
-                                                            @Html.DropDownList("monitoringFrequencyId", new SelectList(Model.ManagementReviewLTMonitoringFrequencyList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MonitoringFrequencyId.ToString() : "")), @L("SelectALTMonitoringFrequency"), new { @class = "form-control", @required = "required" })
-                                                        </div>*@
+                                                                <label for="ManagementReview_MeetingLocation">@L("MeetingFrequency")</label>
+                                                                @Html.DropDownList("monitoringFrequencyId", new SelectList(Model.ManagementReviewLTMonitoringFrequencyList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MonitoringFrequencyId.ToString() : "")), @L("SelectALTMonitoringFrequency"), new { @class = "form-control", @required = "required" })
+                                                            </div>*@
                                                     </div>
                                                     @if (!Model.IsEditMode)
                                                     {
@@ -218,7 +225,7 @@
                                                                             }
                                                                         }
                                                                     }
-                                                                   
+
 
                                                                 }
                                                             </select>
@@ -233,87 +240,87 @@
                                                 @if (Model.IsEditMode)
                                                 {
                                                     <div id="kt_repeater_1">
-                                                       
-                                                            <div data-repeater-list="Repeated">
-                                                                <div class="row">
-                                                                    <div class="col-md-2"></div>
 
-                                                                    <label class="col-md-2" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
+                                                        <div data-repeater-list="Repeated">
+                                                            <div class="row">
+                                                                <div class="col-md-2"></div>
 
-                                                                </div>                                                            
-                                                                @if (Model.Agenda.Count > 0)
+                                                                <label class="col-md-2" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
 
+                                                            </div>
+                                                            @if (Model.Agenda.Count > 0)
+
+                                                            {
+                                                                @foreach (var itm in Model.Agenda)
                                                                 {
-                                                                    @foreach (var itm in Model.Agenda)
-                                                                    {
+                                                                    <div data-repeater-item="">
+                                                                        <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
+                                                                        <div class="row">
+                                                                            <div class="col-md-2"></div>
+                                                                            @*<label class="col-md-2 control-label">Meeting Agenda</label>*@
+
+                                                                            <div class="col-md-5">
+
+                                                                                <div class="form-group">
+                                                                                    <input class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-md-3">
+                                                                                <a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
+                                                                                    <strong><i class="fa fa-trash-o fa-lg"></i></strong>
+                                                                                </a>
+                                                                                <a href="#" id="@itm.Id" class="deletebutton btn btn-primary addNote">
+                                                                                    <i class="la la-edit"></i>Add Notes
+                                                                                </a>
+                                                                                @*<a href="#" id="@itm.Id" class="btn btn-info btn-circle txt-color-white addNote">
+                                                                                        <i class="la la-plus"></i>
+                                                                                    </a>*@
+                                                                            </div>
+                                                                            <div class="col-md-2">
+                                                                                <div class="easy-pie-chart txt-color-orange easyPieChart" data-percent="@itm.Progress" data-pie-size="60">
+                                                                                    <span class="percent percent-sign txt-color-orange">@itm.Progress</span>
+                                                                                </div>
+                                                                                @*<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>*@
+                                                                            </div>
+
+                                                                        </div>
+                                                                    </div>
+                                                                }
+                                                            }
+                                                            else
+                                                            {
                                                                 <div data-repeater-item="">
-                                                                    <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
                                                                     <div class="row">
                                                                         <div class="col-md-2"></div>
-                                                                        @*<label class="col-md-2 control-label">Meeting Agenda</label>*@
 
                                                                         <div class="col-md-5">
-
                                                                             <div class="form-group">
-                                                                                <input class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
+                                                                                <input class="form-control" id="MeetingAgenda" type="text" name="MeetingAgenda" />
                                                                             </div>
                                                                         </div>
-                                                                        <div class="col-md-3">
+                                                                        <div class="col-md-2">
                                                                             <a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
                                                                                 <strong><i class="fa fa-trash-o fa-lg"></i></strong>
                                                                             </a>
-                                                                            <a href="#" id="@itm.Id" class="deletebutton btn btn-primary addNote">
+                                                                            <a href="#" class="deletebutton btn btn-primary addNote">
                                                                                 <i class="la la-edit"></i>Add Notes
                                                                             </a>
-                                                                            @*<a href="#" id="@itm.Id" class="btn btn-info btn-circle txt-color-white addNote">
-                <i class="la la-plus"></i>
-            </a>*@
                                                                         </div>
-                                                                        <div class="col-md-2">
-                                                                            <div class="easy-pie-chart txt-color-orange easyPieChart" data-percent="@itm.Progress" data-pie-size="60">
-                                                                                <span class="percent percent-sign txt-color-orange">@itm.Progress</span>
-                                                                            </div>
-                                                                            @*<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>*@
-                                                                        </div>
-
                                                                     </div>
                                                                 </div>
-                                                                    }
-                                                                    }
-                                                                    else
-                                                                    {
-                                                            <div data-repeater-item="" >
-                                                                <div class="row">
-                                                                    <div class="col-md-2"></div>
+                                                            }
+                                                        </div>
 
-                                                                    <div class="col-md-5">
-                                                                        <div class="form-group">
-                                                                            <input class="form-control" id="MeetingAgenda" type="text" name="MeetingAgenda" />
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-md-2">
-                                                                        <a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
-                                                                            <strong><i class="fa fa-trash-o fa-lg"></i></strong>
-                                                                        </a>
-                                                                        <a href="#" class="deletebutton btn btn-primary addNote">
-                                                                            <i class="la la-edit"></i>Add Notes
-                                                                        </a>
-                                                                    </div>
+                                                        <div class="row">
+                                                            <div class="col-lg-2"></div>
+                                                            <div class="col-lg-4">
+                                                                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                    <i class="la la-plus"></i>Add Agenda Item
                                                                 </div>
                                                             </div>
-                                                                    }
-                                                                </div>
+                                                        </div>
 
-                                                                <div class="row">
-                                                                    <div class="col-lg-2"></div>
-                                                                    <div class="col-lg-4">
-                                                                        <div data-repeater-create="" class="deletebutton btn btn-primary">
-                                                                            <i class="la la-plus"></i>Add Agenda Item
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-
-                                                            </div>
+                                                    </div>
                                                 }
                                                 else
                                                 {
@@ -372,100 +379,100 @@
 @*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 
-    <div class="kt-subheader kt-grid__item">
-        <div class="@(await GetContainerClass())">
-            <div class="kt-subheader__main">
-                <h3 class="kt-subheader__title">
-                    <span>@(Model.IsEditMode ? (L("EditManagementReview")) : L("CreateNewManagementReview"))</span>
-                </h3>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <div class="kt-subheader__breadcrumbs">
-                    <a href="/App/ManagementReviews" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("ManagementReviews")</a>
-                    <span class="kt-subheader__breadcrumbs-separator"></span>
-                    <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
-                        @(Model.IsEditMode ? (L("Edit")) : L("Create"))
-                    </a>
+        <div class="kt-subheader kt-grid__item">
+            <div class="@(await GetContainerClass())">
+                <div class="kt-subheader__main">
+                    <h3 class="kt-subheader__title">
+                        <span>@(Model.IsEditMode ? (L("EditManagementReview")) : L("CreateNewManagementReview"))</span>
+                    </h3>
+                    <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                    <div class="kt-subheader__breadcrumbs">
+                        <a href="/App/ManagementReviews" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("ManagementReviews")</a>
+                        <span class="kt-subheader__breadcrumbs-separator"></span>
+                        <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                            @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
 
 
-    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-        <div class="kt-portlet kt-portlet--mobile">
-            <form name="ManagementReviewInformationsForm" role="form" novalidate class="form-validation">
-                <div class="kt-portlet__body">
-                    <div class="kt-form">
-                        <div id="ManagementReviewInformationsTab">
-                            @if (Model.IsEditMode)
-                            {
-                                <input type="hidden" name="id" value="@Model.ManagementReview.Id" />
-                            }
+        <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+            <div class="kt-portlet kt-portlet--mobile">
+                <form name="ManagementReviewInformationsForm" role="form" novalidate class="form-validation">
+                    <div class="kt-portlet__body">
+                        <div class="kt-form">
+                            <div id="ManagementReviewInformationsTab">
+                                @if (Model.IsEditMode)
+                                {
+                                    <input type="hidden" name="id" value="@Model.ManagementReview.Id" />
+                                }
 
 
-                            <div class="form-group">
-                                <label for="meetingTypeId">@L("LTMeetingType")</label>
-                                @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control", @required = "required" })
+                                <div class="form-group">
+                                    <label for="meetingTypeId">@L("LTMeetingType")</label>
+                                    @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control", @required = "required" })
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="organizationUnitId">@L("OrganizationUnit")</label>
+                                    @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementReviewOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="monitoringFrequencyId">@L("LTMonitoringFrequency")</label>
+                                    @Html.DropDownList("monitoringFrequencyId", new SelectList(Model.ManagementReviewLTMonitoringFrequencyList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MonitoringFrequencyId.ToString() : "")), @L("SelectALTMonitoringFrequency"), new { @class = "form-control", @required = "required" })
+                                </div>
+
+
+
+                                <div class="form-group position-relative">
+                                    <label for="ManagementReview_StartTime">@L("StartTime")</label>
+                                    <input class="form-control m-input date-picker" id="ManagementReview_StartTime" type="text" name="startTime" value="@Model.ManagementReview.StartTime" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementReview_MeetingLocation">@L("MeetingLocation")</label>
+                                    <input class="form-control" id="ManagementReview_MeetingLocation" value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation" />
+                                </div>
+
+                                <div class="form-group position-relative">
+                                    <label for="ManagementReview_EndTime">@L("EndTime")</label>
+                                    <input class="form-control m-input date-picker" id="ManagementReview_EndTime" type="text" name="endTime" value="@Model.ManagementReview.EndTime" />
+                                </div>
+
+                                <div class="kt-checkbox-list">
+                                    <label for="ManagementReview_IsNotify" class="kt-checkbox">
+                                        <input id="ManagementReview_IsNotify" type="checkbox" name="isNotify" value="true" @Html.Raw(Model.ManagementReview.IsNotify ? "checked=\"checked\"" : "") />
+                                        @L("IsNotify")
+                                        <span></span>
+                                    </label>
+                                </div>
+
+                                <div class="kt-checkbox-list">
+                                    <label for="ManagementReview_IsCompleted" class="kt-checkbox">
+                                        <input id="ManagementReview_IsCompleted" type="checkbox" name="isCompleted" value="true" @Html.Raw(Model.ManagementReview.IsCompleted ? "checked=\"checked\"" : "") />
+                                        @L("IsCompleted")
+                                        <span></span>
+                                    </label>
+                                </div>
+
                             </div>
-
-                            <div class="form-group">
-                                <label for="organizationUnitId">@L("OrganizationUnit")</label>
-                                @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementReviewOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
-                            </div>
-
-                            <div class="form-group">
-                                <label for="monitoringFrequencyId">@L("LTMonitoringFrequency")</label>
-                                @Html.DropDownList("monitoringFrequencyId", new SelectList(Model.ManagementReviewLTMonitoringFrequencyList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MonitoringFrequencyId.ToString() : "")), @L("SelectALTMonitoringFrequency"), new { @class = "form-control", @required = "required" })
-                            </div>
-
-
-
-                            <div class="form-group position-relative">
-                                <label for="ManagementReview_StartTime">@L("StartTime")</label>
-                                <input class="form-control m-input date-picker" id="ManagementReview_StartTime" type="text" name="startTime" value="@Model.ManagementReview.StartTime" />
-                            </div>
-
-                            <div class="form-group">
-                                <label for="ManagementReview_MeetingLocation">@L("MeetingLocation")</label>
-                                <input class="form-control" id="ManagementReview_MeetingLocation" value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation" />
-                            </div>
-
-                            <div class="form-group position-relative">
-                                <label for="ManagementReview_EndTime">@L("EndTime")</label>
-                                <input class="form-control m-input date-picker" id="ManagementReview_EndTime" type="text" name="endTime" value="@Model.ManagementReview.EndTime" />
-                            </div>
-
-                            <div class="kt-checkbox-list">
-                                <label for="ManagementReview_IsNotify" class="kt-checkbox">
-                                    <input id="ManagementReview_IsNotify" type="checkbox" name="isNotify" value="true" @Html.Raw(Model.ManagementReview.IsNotify ? "checked=\"checked\"" : "") />
-                                    @L("IsNotify")
-                                    <span></span>
-                                </label>
-                            </div>
-
-                            <div class="kt-checkbox-list">
-                                <label for="ManagementReview_IsCompleted" class="kt-checkbox">
-                                    <input id="ManagementReview_IsCompleted" type="checkbox" name="isCompleted" value="true" @Html.Raw(Model.ManagementReview.IsCompleted ? "checked=\"checked\"" : "") />
-                                    @L("IsCompleted")
-                                    <span></span>
-                                </label>
-                            </div>
-
                         </div>
                     </div>
-                </div>
-                <div class="kt-portlet__foot">
-                    <div class="row align-items-center">
-                        <div class="col-lg-12">
-                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                            @if (!Model.IsEditMode)
-                            {
-                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-                            }
+                    <div class="kt-portlet__foot">
+                        <div class="row align-items-center">
+                            <div class="col-lg-12">
+                                <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                @if (!Model.IsEditMode)
+                                {
+                                    <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                                }
+                            </div>
                         </div>
                     </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
-    </div>
-</div>*@
+    </div>*@

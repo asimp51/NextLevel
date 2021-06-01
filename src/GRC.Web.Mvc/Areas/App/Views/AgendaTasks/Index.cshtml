@@ -1,4 +1,4 @@
-﻿@using GRC.Authorization
+﻿@*@using GRC.Authorization
 @using GRC.Web.Areas.App.Models.AgendaTasks
 @using GRC.Web.Areas.App.Startup
 @model AgendaTasksViewModel
@@ -105,10 +105,46 @@
 									</div>
                                 </div>
                             </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinMasterRecordIdFilterId">@L("MinMax") @L("MasterRecordId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minMasterRecordIdFilter" id="MinMasterRecordIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxMasterRecordIdFilter"  id="MaxMasterRecordIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
 							<div class="col-md-3">
 								<div class="form-group">
-									<label for="AgendaMinuteNotesFilterId">(@L("AgendaMinute")) @L("Notes")</label>
-									<input type="text" class="form-control" name="agendaMinuteNotesFilter" id="AgendaMinuteNotesFilterId">
+									<label for="ScoreFilterId">@L("Score")</label>
+									<input type="text" class="form-control" name="scoreFilter" id="ScoreFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinResultTypeFilterId">@L("MinMax") @L("ResultType")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minResultTypeFilter" id="MinResultTypeFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxResultTypeFilter"  id="MaxResultTypeFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="ResultTypeNameFilterId">@L("ResultTypeName")</label>
+									<input type="text" class="form-control" name="resultTypeNameFilter" id="ResultTypeNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="StartValueFilterId">@L("StartValue")</label>
+									<input type="text" class="form-control" name="startValueFilter" id="StartValueFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TargetValueFilterId">@L("TargetValue")</label>
+									<input type="text" class="form-control" name="targetValueFilter" id="TargetValueFilterId">
 								</div>
                             </div>
 							<div class="col-md-3">
@@ -135,7 +171,12 @@
 								<th>@L("TaskTitle")</th>
 								<th>@L("ModuleId")</th>
 								<th>@L("Progress")</th>
-								<th>@L("AgendaMinuteNotes")</th>
+								<th>@L("MasterRecordId")</th>
+								<th>@L("Score")</th>
+								<th>@L("ResultType")</th>
+								<th>@L("ResultTypeName")</th>
+								<th>@L("StartValue")</th>
+								<th>@L("TargetValue")</th>
 								<th>@L("UserName")</th>
                         </tr>
                     </thead>
@@ -144,4 +185,4 @@
         </div>
     </div>
   </div>
-</div>
+</div>*@

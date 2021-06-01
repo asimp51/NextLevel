@@ -23,6 +23,8 @@ namespace GRC.ObjectiveManagement
 
 		Task Delete(EntityDto input);
 
+		Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input);
+
 		
 		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown();
 		

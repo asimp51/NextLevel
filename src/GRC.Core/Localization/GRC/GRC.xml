@@ -1,6 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="KeyResult">Key result</text>
+  <texts>    <text name="IsArchieve">Is archieve</text>
+    <text name="NotIsArchieve">Not is archieve</text>
+    <text name="ObjectivePeriod">Objective period</text>
+    <text name="ObjectiveLevelLevelName">Objective level level name</text>
+    <text name="PickObjectiveLevel">Pick objective level</text>
+    <text name="LTProcessProcessName">L t process process name</text>
+    <text name="PickLTProcess">Pick l t process</text>
+    <text name="MasterRecordId">Master record id</text>
+    <text name="KeyResult">Key result</text>
     <text name="GRC.ObjectiveManagement.KeyResult">KeyResult</text>
     <text name="Score">Score</text>
     <text name="ResultType">Result type</text>

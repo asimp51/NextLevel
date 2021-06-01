@@ -1,10 +1,13 @@
 ﻿(function ($) {
     app.modals.CreateOrEditAgendaMinuteModal = function () {
-
+        
         var _agendaMinutesService = abp.services.app.agendaMinutes;
         var _$agendaTasksTable = $('#AgendaTasksTable');
 
         var _agendaTasksService = abp.services.app.agendaTasks;
+        //var _$agendaTaskInformationForm = $('form[name=AgendaTaskInformationsForm]');
+        //_$agendaTaskInformationForm.validate();
+
 
         var _modalManager;
         var _$agendaMinuteInformationForm = null;
@@ -321,10 +324,143 @@
             );
         }
 
-        
+        $(document).on("click", "#saveMinBtn", function (e) {
+            e.preventDefault();
+            if (!$('form[name=AgendaTaskInformationsForm]').valid()) {
+                return;
+            }
+            var Tasks = [];
+            debugger;
+            var agendaTask = $('form[name=AgendaTaskInformationsForm]').serializeFormToObject();
 
-        $('#CreateNewAgendaTaskButton').click(function () {
-            _createOrEditModal.open();
+            //var json = {};
+            //json["TaskDetail"] = agendaTask.TaskDetail || '';
+            //json["TaskTitle"] = agendaTask.TaskTitle || '';
+            //json["AssignedTo"] = agendaTask.AssignedTo || '';
+            //json["TaskStatus"] = agendaTask.TaskStatus || '';
+            //json["TargetDate"] = agendaTask.TargetDate || '';
+            //json["TaskPriority"] = agendaTask.TaskPriority || '';
+            //json["FilePath"] = agendaTask.FilePath || '';
+            //json["Progress"] = agendaTask.Progress || '';
+
+            Tasks.push(agendaTask);
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/AgendaTasks/AddTasks',
+                dataType: "html",
+                contentType: "application/json; charset=utf-8",
+                data: JSON.stringify({
+                    "summaryItems": Tasks,
+
+                }),
+                success: function (data) {
+                    //    hideProgress();
+                    $("#AllTasks").html("");
+                    $("#AllTasks").html(data);
+                    //  $("#form2")[0].reset();
+                },
+                error: function (data) {
+
+
+                }
+            });
+        });
+
+
+        function AddTask() {
+            debugger;
+            var task = getAllTasks();
+         //   showProgress();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/AgendaTasks/AddTasks',
+                dataType: "html",
+                contentType: "application/json; charset=utf-8",
+                data: JSON.stringify({
+                    "summaryItems": task,
+
+                }),
+                success: function (data) {
+                //    hideProgress();
+                    $("#AllTasks").html("");
+                    $("#AllTasks").html(data);
+                  //  $("#form2")[0].reset();
+                },
+                error: function (data) {
+
+
+                }
+         });
+    }
+
+    
+
+    function getAllTasks() {
+        var Tasks = [];
+        debugger;
+        var count = 0;
+
+        $(".purchaseitemlisttrs").each(function () {
+            var current = $(this);
+            NewPurchaseItemExist = {
+
+
+                "TaskStatus": $("#TaskStatus" + count).val(),//_Data.variantcode,
+                "TaskTitle": $("#TaskTitle" + count).val(),//_Data.variantcode,
+                "TaskDetail": $("#TaskDetail").val(),//_Data.variantcode,
+                "TargetDate": $("#TargetDate" + count).val(),//_Data.variantcode,
+                "AssignedTo": $("#AssignedTo" + count).val(),//_Data.variantcode,
+                "TaskPriority": $("#TaskPriority" + count).val(),//_Data.variantcode,
+                "FilePath": $("#FilePath" + count).val(),//_Data.variantcode,
+                "Progress": $("#Progress" + count).val(),//_Data.variantcode,
+            };
+
+            count++;
+
+            console.log(NewPurchaseItemExist);
+            Tasks.push(NewPurchaseItemExist);
+        });
+
+       
+        return Tasks;
+    }
+        $('#CreateNewAgendaTaskButton').click(function (e) {
+       //     _createOrEditModal.open();
+            e.preventDefault()
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
+                dataType: "html",
+                contentType: "application/json; charset=utf-8",
+                //data: JSON.stringify({
+                //    "id": $(this).data("template-id")
+                //}),
+                success: function (data) {
+                    debugger;
+                    $(".agenda").html("");
+                    $(".agenda").html(data);
+                   
+                    $(".Prog").ionRangeSlider({
+                        min: 0,
+                        max: 100,
+                        // from: 550
+                        grid: true,
+                        prefix: "%"
+                    });
+                    $('.date-picker').datetimepicker({
+                        locale: abp.localization.currentLanguage.name,
+                        format: 'DD/MM/YYYY'
+                    });
+                    //$('html, body').animate({
+                    //    'scrollTop': $(".anidiv").offset().top
+                    //}, 500);
+                },
+                error: function (data) {
+
+                },
+            });
+
         });
 
         $('#ExportToExcelButton').click(function () {

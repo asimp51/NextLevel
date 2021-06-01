@@ -10,10 +10,10 @@
   "EntityHistory": false,
   "AutoMigration": true,
   "UpdateDatabase": true,
-  "CreateUserInterface": false,
+  "CreateUserInterface": true,
   "CreateViewOnly": false,
-  "CreateExcelExport": false,
-  "IsNonModalCRUDPage": false,
+  "CreateExcelExport": true,
+  "IsNonModalCRUDPage": true,
   "PagePermission": {
     "Host": true,
     "Tenant": true
@@ -59,6 +59,25 @@
     },
     {
       "Name": "Score",
+      "Type": "string",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0,
+        "MaximumValue": 0
+      },
+      "Required": false,
+      "Nullable": false,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": true,
+        "List": true,
+        "CreateOrUpdate": true
+      }
+    },
+    {
+      "Name": "ObjectivePeriod",
       "Type": "string",
       "MaxLength": -1,
       "MinLength": -1,

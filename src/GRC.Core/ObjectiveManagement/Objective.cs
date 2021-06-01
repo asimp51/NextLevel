@@ -23,6 +23,8 @@ namespace GRC.ObjectiveManagement
 		
 		public virtual string Score { get; set; }
 		
+		public virtual string ObjectivePeriod { get; set; }
+		
 
 		public virtual int? ObjectiveLevelId { get; set; }
 		

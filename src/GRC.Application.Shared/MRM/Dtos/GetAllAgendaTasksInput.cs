@@ -23,10 +23,22 @@ namespace GRC.MRM.Dtos
 		public int? MaxProgressFilter { get; set; }
 		public int? MinProgressFilter { get; set; }
 
+		public int? MaxMasterRecordIdFilter { get; set; }
+		public int? MinMasterRecordIdFilter { get; set; }
 
-		 public string AgendaMinuteNotesFilter { get; set; }
+		public string ScoreFilter { get; set; }
 
-		 		 public string UserNameFilter { get; set; }
+		public int? MaxResultTypeFilter { get; set; }
+		public int? MinResultTypeFilter { get; set; }
+
+		public string ResultTypeNameFilter { get; set; }
+
+		public string StartValueFilter { get; set; }
+
+		public string TargetValueFilter { get; set; }
+
+
+		 public string UserNameFilter { get; set; }
 
 		 
     }

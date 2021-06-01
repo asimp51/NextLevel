@@ -2,9 +2,7 @@
 @using GRC.Web.Areas.App.Models.Objectives
 @using GRC.Web.Areas.App.Startup
 @model ObjectivesViewModel
-@{
-    ViewBag.CurrentPageName = AppPageNames.Common.Objectives;
-}
+@{ ViewBag.CurrentPageName = AppPageNames.Common.Objectives; }
 @section Scripts
 {
     <script src="/lib/FamilyTree/Family-Tree-Organization-Chart-jHTree/js/jquery-ui-1.10.4.custom.min.js" asp-append-version="true"></script>
@@ -76,8 +74,8 @@
         <div class="col-xs-12 col-sm-2 col-md-2 col-lg-2">
             @if (IsGranted(AppPermissions.Pages_Objectives_Create))
             {
-                <a href="\App\Objectives\CreateOrEdit" class="btn btn-primary btn-sm pull-right header-btn hidden-mobile"><i class="fa fa-plus"></i> @L("CreateNewObjective")</a>
-            }
+        @*<a href="\App\Objectives\CreateOrEdit" class="btn btn-primary btn-sm pull-right header-btn hidden-mobile"><i class="fa fa-plus"></i> @L("CreateNewObjective")</a>*@
+                        <a href="#" class="btn btn-primary btn-sm pull-right header-btn hidden-mobile addobjective"><i class="fa fa-plus"></i> @L("CreateNewObjective")</a>            }
         </div>
     </div>
 

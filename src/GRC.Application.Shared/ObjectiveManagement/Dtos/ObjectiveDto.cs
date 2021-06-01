@@ -12,6 +12,8 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string Score { get; set; }
 
+		public string ObjectivePeriod { get; set; }
+
 
 		 public int? ObjectiveLevelId { get; set; }
 

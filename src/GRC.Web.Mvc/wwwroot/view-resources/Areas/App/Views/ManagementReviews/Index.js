@@ -86,14 +86,42 @@
                                 visible: function () {
                                     return _permissions.delete;
                                 },
-                                action: function (data) {
+                                  action: function (data) {
                                     deleteManagementReview(data.record.managementReview);
                                 }
+                            },
+                                {
+                                text: app.localize('ViewMinutes'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                }
+                            },
+                            {
+                                text: app.localize('Renotify'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                }
+                                                          
                             }]
                     }
                 },
                 {
                     targets: 1,
+                    data: "organizationUnitDisplayName",
+                    name: "organizationUnitFk.displayName"
+                },
+                {
+                    targets: 2,
+                    data: "ltMeetingTypeMeetingTypeName",
+                    name: "meetingTypeFk.meetingTypeName"
+                },
+                {
+                    targets: 3,
+                    data: "managementReview.meetingLocation",
+                    name: "meetingLocation"
+                },
+                {
+                    targets: 4,
                     data: "managementReview.startTime",
                     name: "startTime",
                     render: function (startTime) {
@@ -104,42 +132,28 @@
                     }
 
                 },
-                {
-                    targets: 2,
-                    data: "managementReview.endTime",
-                    name: "endTime",
-                    render: function (endTime) {
-                        if (endTime) {
-                            return moment(endTime).format('DD/MM/YYYY hh:mm');
-                        }
-                        return "";
-                    }
+                //{
+                //    targets: 2,
+                //    data: "managementReview.endTime",
+                //    name: "endTime",
+                //    render: function (endTime) {
+                //        if (endTime) {
+                //            return moment(endTime).format('DD/MM/YYYY hh:mm');
+                //        }
+                //        return "";
+                //    }
 
-                },
+                //},
 
-                {
-                    targets: 3,
-                    data: "managementReview.meetingLocation",
-                    name: "meetingLocation"
-                },
-
-                {
-                    targets: 4,
-                    data: "ltMeetingTypeMeetingTypeName",
-                    name: "meetingTypeFk.meetingTypeName"
-                },
+                           
+               
+                //{
+                //    targets: 6,
+                //    data: "ltMonitoringFrequencyFrequencyName",
+                //    name: "monitoringFrequencyFk.frequencyName"
+                //},
                 {
                     targets: 5,
-                    data: "organizationUnitDisplayName",
-                    name: "organizationUnitFk.displayName"
-                },
-                {
-                    targets: 6,
-                    data: "ltMonitoringFrequencyFrequencyName",
-                    name: "monitoringFrequencyFk.frequencyName"
-                },
-                {
-                    targets: 7,
                     data: "managementReview.isNotify",
                     name: "isNotify",
                     render: function (isNotify) {
@@ -151,7 +165,7 @@
 
                 },
                 {
-                    targets: 8,
+                    targets: 6,
                     data: "managementReview.isCompleted",
                     name: "isCompleted",
                     render: function (isCompleted) {

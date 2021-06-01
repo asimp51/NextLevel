@@ -5,7 +5,6 @@ using Abp.Application.Services.Dto;
 using GRC.MRM.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Collections.Generic;
 
 
 namespace GRC.MRM
@@ -18,14 +17,12 @@ namespace GRC.MRM
 
 		Task<GetAgendaTaskForEditOutput> GetAgendaTaskForEdit(EntityDto input);
 
-		Task<object> CreateOrEdit(CreateOrEditAgendaTaskDto input);
+		Task CreateOrEdit(CreateOrEditAgendaTaskDto input);
 
 		Task Delete(EntityDto input);
 
 		Task<FileDto> GetAgendaTasksToExcel(GetAllAgendaTasksForExcelInput input);
 
-		
-		Task<List<AgendaTaskAgendaMinuteLookupTableDto>> GetAllAgendaMinuteForTableDropdown();
 		
 		Task<List<AgendaTaskUserLookupTableDto>> GetAllUserForTableDropdown();
 		

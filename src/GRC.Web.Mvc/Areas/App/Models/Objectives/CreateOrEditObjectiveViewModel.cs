@@ -1,31 +1,40 @@
 ﻿using GRC.ObjectiveManagement.Dtos;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
 
 using Abp.Extensions;
-using Abp.Organizations;
-using GRC.Authorization.Users;
-using GRC.LookUps.Dtos;
-using System.Collections.Generic;
-using GRC.LookUps;
 
 namespace GRC.Web.Areas.App.Models.Objectives
 {
     public class CreateOrEditObjectiveViewModel
     {
        public CreateOrEditObjectiveDto Objective { get; set; }
-        public List<OrganizationUnit> Department { get; set; }
-        public List<ObjectiveLevel> ObjectiveLevel { get; set; }
 
-        public List<LTMonitoringFrequency> MonitoringFrequency { get; set; }
+	   		public string ObjectiveLevelLevelName { get; set;}
 
-        public List<LTProcess> Process { get; set; }
-        public List<ActionPlanDto> ActionPlans { get; set; }
-        public List<FollowUpDto> FollowUps { get; set; }
+		public string OrganizationUnitDisplayName { get; set;}
 
+		public string UserName { get; set;}
 
+		public string LTMonitoringFrequencyFrequencyName { get; set;}
 
-        public List<User> Responsibility { get; set; }
+		public string LTProcessProcessName { get; set;}
 
 
-        public bool IsEditMode => Objective.Id.HasValue;
+       public List<ObjectiveObjectiveLevelLookupTableDto> ObjectiveObjectiveLevelList { get; set;}
+
+public List<ObjectiveOrganizationUnitLookupTableDto> ObjectiveOrganizationUnitList { get; set;}
+
+public List<ObjectiveUserLookupTableDto> ObjectiveUserList { get; set;}
+
+public List<ObjectiveLTMonitoringFrequencyLookupTableDto> ObjectiveLTMonitoringFrequencyList { get; set;}
+
+public List<ObjectiveLTProcessLookupTableDto> ObjectiveLTProcessList { get; set;}
+
+
+	   public bool IsEditMode => Objective.Id.HasValue;
     }
 }

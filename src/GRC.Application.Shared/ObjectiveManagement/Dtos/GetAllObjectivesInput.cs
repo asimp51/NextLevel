@@ -13,6 +13,8 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string ScoreFilter { get; set; }
 
+		public string ObjectivePeriodFilter { get; set; }
+
 
 		 public string ObjectiveLevelLevelNameFilter { get; set; }
 

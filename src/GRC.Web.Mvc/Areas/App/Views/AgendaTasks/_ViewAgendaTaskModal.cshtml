@@ -33,11 +33,31 @@
                 <h6>@L("Progress") :</h6>
                 @Model.AgendaTask.Progress
             </div>
-
             <div class="col-6 mb-3">
-                <h6>(@L("AgendaMinute")) @L("Notes") :</h6>
-                @Model.AgendaMinuteNotes
+                <h6>@L("MasterRecordId") :</h6>
+                @Model.AgendaTask.MasterRecordId
             </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Score") :</h6>
+                @Model.AgendaTask.Score
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ResultType") :</h6>
+                @Model.AgendaTask.ResultType
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ResultTypeName") :</h6>
+                @Model.AgendaTask.ResultTypeName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("StartValue") :</h6>
+                @Model.AgendaTask.StartValue
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("TargetValue") :</h6>
+                @Model.AgendaTask.TargetValue
+            </div>
+
             <div class="col-6 mb-3">
                 <h6>(@L("User")) @L("Name") :</h6>
                 @Model.UserName

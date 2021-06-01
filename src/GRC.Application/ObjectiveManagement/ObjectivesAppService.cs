@@ -13,6 +13,7 @@ using Abp.Linq.Extensions;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Domain.Repositories;
+using GRC.ObjectiveManagement.Exporting;
 using GRC.ObjectiveManagement.Dtos;
 using GRC.Dto;
 using Abp.Application.Services.Dto;
@@ -27,6 +28,7 @@ namespace GRC.ObjectiveManagement
     public class ObjectivesAppService : GRCAppServiceBase, IObjectivesAppService
     {
 		 private readonly IRepository<Objective> _objectiveRepository;
+		 private readonly IObjectivesExcelExporter _objectivesExcelExporter;
 		 private readonly IRepository<ObjectiveLevel,int> _lookup_objectiveLevelRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 private readonly IRepository<User,long> _lookup_userRepository;
@@ -34,9 +36,10 @@ namespace GRC.ObjectiveManagement
 		 private readonly IRepository<LTProcess,int> _lookup_ltProcessRepository;
 		 
 
-		  public ObjectivesAppService(IRepository<Objective> objectiveRepository , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository, IRepository<LTProcess, int> lookup_ltProcessRepository) 
+		  public ObjectivesAppService(IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository, IRepository<LTProcess, int> lookup_ltProcessRepository) 
 		  {
 			_objectiveRepository = objectiveRepository;
+			_objectivesExcelExporter = objectivesExcelExporter;
 			_lookup_objectiveLevelRepository = lookup_objectiveLevelRepository;
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 		_lookup_userRepository = lookup_userRepository;
@@ -54,10 +57,11 @@ namespace GRC.ObjectiveManagement
 						.Include( e => e.UserFk)
 						.Include( e => e.MonitoringFrequencyFk)
 						.Include( e => e.ProcessFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.Score.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.Score.Contains(input.Filter) || e.ObjectivePeriod.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(input.IsArchieveFilter > -1,  e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter),  e => e.Score == input.ScoreFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ObjectivePeriodFilter),  e => e.ObjectivePeriod == input.ObjectivePeriodFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
@@ -90,6 +94,7 @@ namespace GRC.ObjectiveManagement
                                 Description = o.Description,
                                 IsArchieve = o.IsArchieve,
                                 Score = o.Score,
+                                ObjectivePeriod = o.ObjectivePeriod,
                                 Id = o.Id
 							},
                          	ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
@@ -184,6 +189,66 @@ namespace GRC.ObjectiveManagement
          {
             await _objectiveRepository.DeleteAsync(input.Id);
          } 
+
+		public async Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input)
+         {
+			
+			var filteredObjectives = _objectiveRepository.GetAll()
+						.Include( e => e.ObjectiveLevelFk)
+						.Include( e => e.OrganizationUnitFk)
+						.Include( e => e.UserFk)
+						.Include( e => e.MonitoringFrequencyFk)
+						.Include( e => e.ProcessFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.Score.Contains(input.Filter) || e.ObjectivePeriod.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
+						.WhereIf(input.IsArchieveFilter > -1,  e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve) )
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter),  e => e.Score == input.ScoreFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ObjectivePeriodFilter),  e => e.ObjectivePeriod == input.ObjectivePeriodFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.LTMonitoringFrequencyFrequencyNameFilter), e => e.MonitoringFrequencyFk != null && e.MonitoringFrequencyFk.FrequencyName == input.LTMonitoringFrequencyFrequencyNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.LTProcessProcessNameFilter), e => e.ProcessFk != null && e.ProcessFk.ProcessName == input.LTProcessProcessNameFilter);
+
+			var query = (from o in filteredObjectives
+                         join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
+                         
+                         join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
+                         from s3 in j3.DefaultIfEmpty()
+                         
+                         join o4 in _lookup_ltMonitoringFrequencyRepository.GetAll() on o.MonitoringFrequencyId equals o4.Id into j4
+                         from s4 in j4.DefaultIfEmpty()
+                         
+                         join o5 in _lookup_ltProcessRepository.GetAll() on o.ProcessId equals o5.Id into j5
+                         from s5 in j5.DefaultIfEmpty()
+                         
+                         select new GetObjectiveForViewDto() { 
+							Objective = new ObjectiveDto
+							{
+                                Description = o.Description,
+                                IsArchieve = o.IsArchieve,
+                                Score = o.Score,
+                                ObjectivePeriod = o.ObjectivePeriod,
+                                Id = o.Id
+							},
+                         	ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
+                         	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
+                         	UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+                         	LTMonitoringFrequencyFrequencyName = s4 == null || s4.FrequencyName == null ? "" : s4.FrequencyName.ToString(),
+                         	LTProcessProcessName = s5 == null || s5.ProcessName == null ? "" : s5.ProcessName.ToString()
+						 });
+
+
+            var objectiveListDtos = await query.ToListAsync();
+
+            return _objectivesExcelExporter.ExportToFile(objectiveListDtos);
+         }
+
+
 			[AbpAuthorize(AppPermissions.Pages_Objectives)]
 			public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown()
 			{

@@ -5338,14 +5338,14 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<int?>("AgendaMinuteId")
-                        .HasColumnType("int");
-
                     b.Property<long?>("AssignedTo")
                         .HasColumnType("bigint");
 
                     b.Property<string>("FilePath")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<int>("MasterRecordId")
+                        .HasColumnType("int");
 
                     b.Property<int>("ModuleId")
                         .HasColumnType("int");
@@ -5353,8 +5353,23 @@ namespace GRC.Migrations
                     b.Property<int>("Progress")
                         .HasColumnType("int");
 
+                    b.Property<int>("ResultType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResultTypeName")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<string>("Score")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<string>("StartValue")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
                     b.Property<DateTime>("TargetDate")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<string>("TargetValue")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
 
                     b.Property<string>("TaskDetail")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");
@@ -5372,8 +5387,6 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("AgendaMinuteId");
 
                     b.HasIndex("AssignedTo");
 
@@ -6140,6 +6153,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("ObjectiveLevelId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ObjectivePeriod")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
 
                     b.Property<long>("OrganizationUnitId")
                         .HasColumnType("bigint");
@@ -7923,10 +7939,6 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.MRM.AgendaTask", b =>
                 {
-                    b.HasOne("GRC.MRM.AgendaMinute", "AgendaMinuteFk")
-                        .WithMany()
-                        .HasForeignKey("AgendaMinuteId");
-
                     b.HasOne("GRC.Authorization.Users.User", "AssignedToFk")
                         .WithMany()
                         .HasForeignKey("AssignedTo");
