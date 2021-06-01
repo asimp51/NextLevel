@@ -55,11 +55,12 @@
                     <div class="widget-body">
 
                         <div id="AgendaTaskInformationsTab">
-                            <form name="AgendaTaskInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data">
+                            <form id="AgendaTaskInformationsForm" name="AgendaTaskInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AgendaTasks/AddTasks">
 
                                 @if (Model.IsEditMode)
                                 {
-                                    <input type="hidden" name="Id" value="@Model.AgendaTask.Id" />}
+                                    <input type="hidden" name="Id" value="@Model.AgendaTask.Id" />
+                                }
                                 <input type="hidden" name="MasterRecordId" value="@Model.AgendaTask.MasterRecordId" />
                                 <input type="hidden" id="AgendaTask_ModuleId" value="1" name="ModuleId" />
 
@@ -83,7 +84,7 @@
                                         <div class="col-md-3">
                                             <div class="form-group">
                                                 <label for="AgendaTask_TargetDate">@L("TargetDate")</label>
-                                                <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="TargetDate" value="@Model.AgendaTask.TargetDate" />
+                                                <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="TargetDate" value="@(Model.IsEditMode ? Model.AgendaTask.TargetDate.ToString("dd'/'MM'/'yyyy") : "")" />
                                             </div>
                                         </div>
                                         <div class="col-md-3">
@@ -166,7 +167,7 @@
                                         </div>
                                         <div class="col-md-4 smart-form">
                                             <div class="form-group">
-                                                <label for="AgendaTask_FilePath">@L("FilePath")</label>
+                                                <label for="AgendaTask_FilePath">@L("Attachment")</label>
 
                                                 <section>
                                                     <div class="input input-file">
@@ -186,7 +187,7 @@
                                             <div class="form-group">
                                                 <label for="AgendaTask_Progress">@L("Progress")</label>
                                                 @*<div class='progress progress-xs' id="AgendaTask_Progress" data-progressbar-value='0'><div class='progress-bar'></div></div>*@
-                                                <input class="form-control m-input Prog" id="AgendaTask_Progress" type="number" name="Progress" />
+                                                <input class="form-control m-input Prog" id="AgendaTask_Progress" type="number" name="Progress" value="0"   />
 
                                             </div>
                                         </div>
@@ -195,52 +196,52 @@
                                 </fieldset>
                                 @*<legend>Sub Tasks</legend>
 
-                <div id="todorepeater">
-                    <div data-repeater-list="Repeated">
-                        <div data-repeater-item="">
-                            <div class="row">
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="Todolist_Title">@L("Title")</label>
-                                        <input class="form-control" id="Todolist_Title" type="text" name="title" required />
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="Todolist_Description">@L("Description")</label>
-                                        <input class="form-control" id="Todolist_Description" type="text" name="description" />
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <div class="form-group position-relative">
-                                        <label for="Todolist_DueDate">@L("DueDate")</label>
-                                        <input class="form-control m-input date-picker" id="Todolist_DueDate" type="text" name="dueDate" />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                                    <div id="todorepeater">
+                                        <div data-repeater-list="Repeated">
+                                            <div data-repeater-item="">
+                                                <div class="row">
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <label for="Todolist_Title">@L("Title")</label>
+                                                            <input class="form-control" id="Todolist_Title" type="text" name="title" required />
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <label for="Todolist_Description">@L("Description")</label>
+                                                            <input class="form-control" id="Todolist_Description" type="text" name="description" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form-group position-relative">
+                                                            <label for="Todolist_DueDate">@L("DueDate")</label>
+                                                            <input class="form-control m-input date-picker" id="Todolist_DueDate" type="text" name="dueDate" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
 
 
 
-                    <div class="form-group row">
-                        <div class="col-lg-3">
-                            <div data-repeater-create="" class="btn btn-labeled btn-primary">
-                                <span class="btn-label"><i class="la la-plus"></i></span>
-                                Add
-                            </div>
-                        </div>
-                    </div>
+                                        <div class="form-group row">
+                                            <div class="col-lg-3">
+                                                <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                                                    <span class="btn-label"><i class="la la-plus"></i></span>
+                                                    Add
+                                                </div>
+                                            </div>
+                                        </div>
 
-                </div>*@
+                                    </div>*@
                                 <!-- end content -->
 
                                 <div class="form-actions">
-                                    <button type="button" id="saveMinBtn" class="btn btn-success float-right"><i class="fa fa-plus"></i> @L("Add")</button>
+                                    <button type="submit" id="saveMinBtn" class="btn btn-success float-right"><i class="fa fa-plus"></i> @L("Add")</button>
                                     @*@if (!Model.IsEditMode)
-                                    {
-                                        <button type="button" id="saveMinAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-                                    }*@
+                                        {
+                                            <button type="button" id="saveMinAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                                        }*@
                                 </div>
 
                             </form>
@@ -267,8 +268,85 @@
     <!-- end row -->
 
 </section>
-<!-- end widget grid -->
 
+@section Scripts{
+    @*<script>
+       
+     //   $('#AgendaTaskInformationsForm').ajaxForm(options);
+        $('#saveMinBtn').click(function () {
+            debugger;
+            var options = {
+                dataType: "html",
+                data: getAllTasks(),
+                success: function (response) {
+                    debugger
+                    if (response.success) {
+                        //you can get result and use it now.
+                        abp.message.success(app.localize("FileSavedSuccessfully", response.result));
+                    } else {
+                        abp.message.error(response.error.message);
+                    }
+                }
+            };
+            // inside event callbacks 'this' is the DOM element so we first
+            // wrap it in a jQuery object and then invoke ajaxSubmit
+            $(this).ajaxSubmit(options);
+
+            // !!! Important !!!
+            // always return false to prevent standard browser submit and page navigation
+            return false;
+        });
+         //   dataType: "html",
+          ////  contentType: "application/json; charset=utf-8",
+          //   data: JSON.stringify({
+          //       "summaryItems": getAllTasks(),
+
+          //      }),
+          //  success: function (response) {
+          //      debugger
+          //      if (response.success) {
+          //          //you can get result and use it now.
+          //          abp.message.success(app.localize("FileSavedSuccessfully", response.result));
+          //      } else {
+          //          abp.message.error(response.error.message);
+          //      }
+          //  }
+        //});
+
+        function getAllTasks() {
+            var Tasks = [];
+            debugger;
+            var count = 0;
+
+            $(".purchaseitemlisttrs").each(function () {
+                var current = $(this);
+                NewPurchaseItemExist = {
+
+
+                    "TaskStatus": $("#TaskStatus" + count).val(),//_Data.variantcode,
+                    "TaskTitle": $("#TaskTitle" + count).val(),//_Data.variantcode,
+                    "TaskDetail": $("#TaskDetail").val(),//_Data.variantcode,
+                    "TargetDate": $("#TargetDate" + count).val(),//_Data.variantcode,
+                    "AssignedTo": $("#AssignedTo" + count).val(),//_Data.variantcode,
+                    "TaskPriority": $("#TaskPriority" + count).val(),//_Data.variantcode,
+                    "FilePath": $("#FilePath" + count).val(),//_Data.variantcode,
+                    "Progress": $("#Progress" + count).val(),//_Data.variantcode,
+                };
+
+                count++;
+
+                console.log(NewPurchaseItemExist);
+                Tasks.push(NewPurchaseItemExist);
+            });
+            var agendaTask = $('form[name=AgendaTaskInformationsForm]').serializeFormToObject();
+            Tasks.push(agendaTask);
+
+            return Tasks;
+        }
+
+    </script>*@
+}
+<!-- end widget grid -->
 @*<div id="todolist">
             @if (Model.Todolist.Count > 0)
             {

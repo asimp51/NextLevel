@@ -162,7 +162,7 @@
             //});
 
             // get search option
-            var search = "false"; //($this.attr("data-search") != null) ? $this.attr("data-search") : "";
+            var search = "true"; //($this.attr("data-search") != null) ? $this.attr("data-search") : "";
 
             // init dual listbox
             var dualListBox = new DualListbox($this.get(0), {
@@ -250,6 +250,8 @@
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditManagementReviewModalSaved');
                 $("#Notification").show();
+                $("#id").val(data);
+
                 $(".addNote").show();
 
                 if (typeof (successCallback) === 'function') {

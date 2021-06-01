@@ -10,6 +10,12 @@ using GRC.MRM.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using System.Collections.Generic;
+using Microsoft.Extensions.Hosting;
+using System.IO;
+using System.Linq;
+using GRC.Authorization.Users;
+using GRC.MultiTenancy;
+using Abp.Runtime.Session;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -18,10 +24,15 @@ namespace GRC.Web.Areas.App.Controllers
     public class AgendaTasksController : GRCControllerBase
     {
         private readonly IAgendaTasksAppService _agendaTasksAppService;
-
-        public AgendaTasksController(IAgendaTasksAppService agendaTasksAppService)
+        private readonly IHostEnvironment _env;
+        private readonly UserManager _userManager;
+        private readonly TenantManager _tenantManager;
+        public AgendaTasksController(TenantManager tenantManager,UserManager userManager,IHostEnvironment env,IAgendaTasksAppService agendaTasksAppService)
         {
             _agendaTasksAppService = agendaTasksAppService;
+            _env = env;
+            _userManager = userManager;
+            _tenantManager = tenantManager;
         }
 
         public ActionResult Index()
@@ -47,7 +58,7 @@ namespace GRC.Web.Areas.App.Controllers
 					getAgendaTaskForEditOutput = new GetAgendaTaskForEditOutput{
 						AgendaTask = new CreateOrEditAgendaTaskDto()
 					};
-				getAgendaTaskForEditOutput.AgendaTask.TargetDate = DateTime.Now;
+				//getAgendaTaskForEditOutput.AgendaTask.TargetDate = DateTime.Now;
 				}
 
 				var viewModel = new CreateOrEditAgendaTaskModalViewModel()
@@ -74,14 +85,55 @@ namespace GRC.Web.Areas.App.Controllers
 
                 foreach (var items in summaryItems)
                 {
+
+                    ///////////////////   Non AjaxBased      /////////////////
+                    //var uniqueFileName = GetUniqueFileName(items.FileUpload.FileName);
+                    //var dir = Path.Combine(_env.ContentRootPath, "Images");
+                    //if (!Directory.Exists(dir))
+                    //{
+                    //    Directory.CreateDirectory(dir);
+                    //}
+                    //var filePath = Path.Combine(dir, uniqueFileName);
+                    //await items.FileUpload.CopyToAsync(new FileStream(filePath, FileMode.Create));
+
+                    ////////////////////// AjaxBased ///////////////////////////////
+                    var Username = _userManager.FindByIdAsync(items.AssignedTo.ToString()).Result.FullName;
+                    var tenant= _tenantManager.GetByIdAsync(AbpSession.GetTenantId());
+                    string filePath=string.Empty;
+                    string fileName=string.Empty;
+                    string fileExt= string.Empty;
+
+                    if (Request.Form.Files.Count > 0)
+                    {
+                        var file = Request.Form.Files.First();
+                        var uniqueFileName = GetUniqueFileName(file.FileName);
+                        var dir = Path.Combine(_env.ContentRootPath+"/"+ tenant + "/" + Username , "Files");
+                        if (!Directory.Exists(dir))
+                        {
+                            Directory.CreateDirectory(dir);
+                        }
+                         filePath = Path.Combine(dir, uniqueFileName);
+                        fileName = Path.GetFileName(file.FileName);
+                        fileExt = Path.GetExtension(file.FileName);
+                        await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+                      //  SaveImagePathToDb(input.Description, filePath);
+                    }
+
                     var Task = new CreateOrEditAgendaTaskDto();
+                    Task.MasterRecordId = items.MasterRecordId;
+                    Task.ModuleId = items.ModuleId;
                     Task.TaskTitle = items.TaskTitle;
                     Task.TaskDetail = items.TaskDetail;
                     Task.TargetDate = items.TargetDate;
-                    Task.TaskStatus = items.TaskStatus;
+                    Task.TargetDateString = items.TargetDate.ToString("dd/MM/yyyy");
                     Task.AssignedTo = items.AssignedTo;
+                    Task.AssignedToName= Username;
                     Task.TaskPriority = items.TaskPriority;
-                    Task.FilePath = items.FilePath;
+                    Task.TaskStatusName = items.TaskStatus==1 ? "Low" : items.TaskStatus ==2  ? "Medium":"High" ;
+                    Task.TaskPriorityName = items.TaskPriority == 1 ? "New" : items.TaskStatus == 2 ? "In Progress" : "Done";
+                    Task.FilePath = filePath;
+                    Task.FileExt = fileExt;
+                    Task.FileName = fileName;
                     Task.Progress = items.Progress;
                     TaskItem.Add(Task);
                 }
@@ -92,7 +144,14 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_AgendaTask", TaskItem);
         }
 
-
+        private string GetUniqueFileName(string fileName)
+        {
+            fileName = Path.GetFileName(fileName);
+            return Path.GetFileNameWithoutExtension(fileName)
+                   + "_"
+                   + Guid.NewGuid().ToString().Substring(0, 4)
+                   + Path.GetExtension(fileName);
+        }
         public async Task<PartialViewResult> ViewAgendaTaskModal(int id)
         {
 			var getAgendaTaskForViewDto = await _agendaTasksAppService.GetAgendaTaskForView(id);

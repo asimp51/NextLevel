@@ -323,48 +323,83 @@
                 }
             );
         }
-
-        $(document).on("click", "#saveMinBtn", function (e) {
-            e.preventDefault();
-            if (!$('form[name=AgendaTaskInformationsForm]').valid()) {
-                return;
-            }
-            var Tasks = [];
+        $(document).on("submit", "#AgendaTaskInformationsForm", function (e) {
             debugger;
-            var agendaTask = $('form[name=AgendaTaskInformationsForm]').serializeFormToObject();
-
-            //var json = {};
-            //json["TaskDetail"] = agendaTask.TaskDetail || '';
-            //json["TaskTitle"] = agendaTask.TaskTitle || '';
-            //json["AssignedTo"] = agendaTask.AssignedTo || '';
-            //json["TaskStatus"] = agendaTask.TaskStatus || '';
-            //json["TargetDate"] = agendaTask.TargetDate || '';
-            //json["TaskPriority"] = agendaTask.TaskPriority || '';
-            //json["FilePath"] = agendaTask.FilePath || '';
-            //json["Progress"] = agendaTask.Progress || '';
-
-            Tasks.push(agendaTask);
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + 'App/AgendaTasks/AddTasks',
+            _modalManager.setBusy(true);
+            //var options = {
+            //    dataType: "html",
+            //    data: { summaryItems: getAllTasks() } ,
+            //    success: function (response) {
+            //        debugger
+            //        if (response.success) {
+            //            //you can get result and use it now.
+            //            abp.message.success(app.localize("FileSavedSuccessfully", response.result));
+            //        } else {
+            //            abp.message.error(response.error.message);
+            //        }
+            //    }
+            //};
+            // inside event callbacks 'this' is the DOM element so we first
+            // wrap it in a jQuery object and then invoke ajaxSubmit
+            $(this).ajaxSubmit({
                 dataType: "html",
-                contentType: "application/json; charset=utf-8",
-                data: JSON.stringify({
-                    "summaryItems": Tasks,
-
-                }),
-                success: function (data) {
-                    //    hideProgress();
+                data: { summaryItems: getAllTasks() },
+                success: function (response) {
+                    debugger
+                    _modalManager.setBusy(false);
                     $("#AllTasks").html("");
-                    $("#AllTasks").html(data);
-                    //  $("#form2")[0].reset();
-                },
-                error: function (data) {
+                    $("#AllTasks").html(response);
+                    $("#AgendaTaskInformationsForm")[0].reset();
+                    $('.date-picker').val('');
 
-
+                    $('.date-picker').datetimepicker({
+                        locale: abp.localization.currentLanguage.name,
+                        format: 'L'
+                    });
+                    //if (response.success) {
+                    //    //you can get result and use it now.
+                    //    abp.message.success(app.localize("FileSavedSuccessfully", response.result));
+                    //} else {
+                    //    abp.message.error(response.error.message);
+                    //}
                 }
             });
+
+            // !!! Important !!!
+            // always return false to prevent standard browser submit and page navigation
+           return false;
         });
+
+        //$(document).on("click", "#saveMinBtn", function (e) {
+        //    e.preventDefault();
+        //    if (!$('form[name=AgendaTaskInformationsForm]').valid()) {
+        //        return;
+        //    }
+        //    var task = getAllTasks();
+
+        //    debugger;
+                        
+        //    abp.ajax({
+        //        type: "POST",
+        //        url: abp.appPath + 'App/AgendaTasks/AddTasks',
+        //        dataType: "html",
+        //        contentType: "application/json; charset=utf-8",
+        //        data: JSON.stringify({
+        //            "summaryItems": task,
+
+        //        }),
+        //        success: function (data) {
+        //            //    hideProgress();
+        //            $("#AllTasks").html("");
+        //            $("#AllTasks").html(data);
+        //            //  $("#form2")[0].reset();
+        //        },
+        //        error: function (data) {
+
+
+        //        }
+        //    });
+        //});
 
 
         function AddTask() {
@@ -403,11 +438,11 @@
         $(".purchaseitemlisttrs").each(function () {
             var current = $(this);
             NewPurchaseItemExist = {
-
-
+                "MasterRecordId": $("#MasterRecordId" + count).val(),//_Data.variantcode,
+                "ModuleId": $("#ModuleId" + count).val(),//_Data.variantcode,
                 "TaskStatus": $("#TaskStatus" + count).val(),//_Data.variantcode,
                 "TaskTitle": $("#TaskTitle" + count).val(),//_Data.variantcode,
-                "TaskDetail": $("#TaskDetail").val(),//_Data.variantcode,
+                "TaskDetail": $("#TaskDetail" + count).val(),//_Data.variantcode,
                 "TargetDate": $("#TargetDate" + count).val(),//_Data.variantcode,
                 "AssignedTo": $("#AssignedTo" + count).val(),//_Data.variantcode,
                 "TaskPriority": $("#TaskPriority" + count).val(),//_Data.variantcode,
@@ -420,10 +455,13 @@
             console.log(NewPurchaseItemExist);
             Tasks.push(NewPurchaseItemExist);
         });
-
+        var agendaTask = $('form[name=AgendaTaskInformationsForm]').serializeFormToObject();
+        Tasks.push(agendaTask);
        
         return Tasks;
-    }
+        }
+
+
         $('#CreateNewAgendaTaskButton').click(function (e) {
        //     _createOrEditModal.open();
             e.preventDefault()
@@ -450,8 +488,10 @@
                     });
                     $('.date-picker').datetimepicker({
                         locale: abp.localization.currentLanguage.name,
-                        format: 'DD/MM/YYYY'
+                        format: 'L'
                     });
+                    $(".selectpicker").selectpicker();
+
                     //$('html, body').animate({
                     //    'scrollTop': $(".anidiv").offset().top
                     //}, 500);

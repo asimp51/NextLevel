@@ -6,13 +6,13 @@
     <table class="table table-condensed m-b-0">
         <thead>
             <tr>
-                <td class="text-left" width="15%"><strong>@L("TaskTitle")</strong></td> \aq
+                <td class="text-left" width="15%"><strong>@L("TaskTitle")</strong></td>
                 <td class="text-left" width="15%"><strong>@L("TaskDetail") </strong></td>
                 <td class="text-left" width="15%"><strong>@L("TargetDate")</strong></td>
                 <td class="text-left" width="15%"><strong>@L("AssignedTo") </strong></td>
                 <td class="text-left" width="15%"><strong>@L("TaskStatus")</strong></td>
                 <td class="text-left" width="15%"><strong>@L("TaskPriority") </strong></td>
-                <td class="text-left" width="15%"><strong>@L("FilePath")</strong></td>
+                <td class="text-left" width="15%"><strong>@L("Attachment")</strong></td>
                 <td class="text-left" width="15%"><strong>@L("Progress") </strong></td>
 
                 @*@if (Model.PurchaseHeader != null && Model.PurchaseHeader.isPosted != true && Model.PurchaseHeader.LF_PurchaseOrderStatusID != 3)
@@ -33,7 +33,8 @@
 
             <tr data-id=@(i) style="display:none" id="_row_order_item@(i)0" class="purchaseitemlisttrs">
                 <td>
-                    <input type="hidden" id="ModuleId@(i)" value="1" name="moduleId" />
+                    <input type="hidden" id="ModuleId@(i)" value="@item.ModuleId" name="moduleId" />
+                    <input type="hidden" id="MasterRecordId@(i)" value="@item.MasterRecordId" name="moduleId" />
 
                     <input type="hidden" id="TaskTitle@(i)" name="taskTitle@(i)" value="@item.TaskTitle" />
                     <input type="hidden" id="TaskDetail@(i)" name="taskDetail@(i)" value="@item.TaskDetail" />
@@ -57,28 +58,52 @@
                     @item.TaskDetail
                 </td>
                 <td class="text-center" id="targetDate@(i)">
-                    @item.TargetDate
+                    @item.TargetDate.ToString("dd'/'MM'/'yyyy")
 
                 </td>
 
                 <td id="assignedTo@(i)">
-                    @item.AssignedTo
+                    @item.AssignedToName
                 </td>
                 <td class="text-center" id="taskStatus@(i)">
-                    @item.TaskStatus
+                    @item.TaskStatusName
 
                 </td>
 
                 <td id="taskPriority@(i)">
-                    @item.TaskPriority
+                    @item.TaskPriorityName
                 </td>
                 <td class="text-center" id="filePath@(i)">
+                    @if(item.FileExt == ".xls" || item.FileExt == ".xlsx")
+                    {
+                    <a href='@Url.Content(item.FilePath + "/" + item.FileName)'> <img src="~/Images/Excelicon.png" /></a>
+                    }
+                    else if (item.FileExt == ".doc" || item.FileExt == ".docx")
+                    {
+                    <a href='@Url.Content(item.FilePath + "/" +item.FileName)'>                          <img src="~/Images/Wordicon.png" /></a>
+                    }
+                    else if (item.FileExt == ".pdf" || item.FileExt == ".PDF")
+                    {
+                    <a href='@Url.Content(item.FilePath + "/" + item.FileName)'>
+                        <img src="~/Images/PDFicon.png" />
+                    </a>
+                    }
+                    else if (item.FileExt == ".jpg" || item.FileExt == ".jpeg")
+                    {
+                    <a href='@Url.Content(item.FilePath + "/" + item.FileName)'>              <img src='@Url.Content(item.FilePath + "/" + item.FileName)' /></a>
+                    }
+                    else
+                    {
+                    <a href='@Url.Content(item.FilePath + "/" + item.FileName)'>                  <img style="width:90px;height:60px" src="~/Images/NoImage.jpg" /></a>
+                    }
                     @item.FilePath
 
                 </td>
 
                 <td id="progress@(i)">
-                    @item.Progress
+                <div class='progress progress-xs' data-progressbar-value='" +  @item.Progress + "' %><div class='progress-bar'></div></div>
+
+                   
                 </td>
 
                 @*@if (Model.PurchaseHeader != null && Model.PurchaseHeader.isPosted != true && Model.PurchaseHeader.LF_PurchaseOrderStatusID != 3)

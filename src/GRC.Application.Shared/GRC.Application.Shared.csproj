@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <PackageReference Include="Abp.Web.Common" Version="5.9.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Http.Features" Version="5.0.6" />
     <PackageReference Include="System.ComponentModel.Annotations" Version="4.7.0" />
   </ItemGroup>
 
