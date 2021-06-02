@@ -8,7 +8,11 @@
         //var _$agendaTaskInformationForm = $('form[name=AgendaTaskInformationsForm]');
         //_$agendaTaskInformationForm.validate();
 
-
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.AgendaTasks.Create'),
+            edit: abp.auth.hasPermission('Pages.AgendaTasks.Edit'),
+            'delete': abp.auth.hasPermission('Pages.AgendaTasks.Delete')
+        };
         var _modalManager;
         var _$agendaMinuteInformationForm = null;
 
@@ -211,7 +215,7 @@
                         maxTaskStatusFilter: $('#MaxTaskStatusFilterId').val(),
                         minTaskPriorityFilter: $('#MinTaskPriorityFilterId').val(),
                         maxTaskPriorityFilter: $('#MaxTaskPriorityFilterId').val(),
-                        filePathFilter: $('#FilePathFilterId').val(),
+                        filePathFilter: $('#minuteId').val(),
                         taskTitleFilter: $('#TaskTitleFilterId').val(),
                         minModuleIdFilter: $('#MinModuleIdFilterId').val(),
                         maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
@@ -273,17 +277,51 @@
                 {
                     targets: 1,
                     data: "agendaTask.taskStatus",
-                    name: "taskStatus"
+                    name: "taskStatus",
+                    render: function (Status) {
+                        if (Status == 1) {
+                            return "New";
+                        }
+                        if (Status == 2) {
+                            return "In Progress";
+                        }
+                        else
+                            return "Done";
+
+                            //   return Status + " %";
+                        }
+
+                    
                 },
                 {
                     targets: 2,
                     data: "agendaTask.taskPriority",
-                    name: "taskPriority"
+                    name: "taskPriority",
+                    render: function (Priority) {
+                        if (Priority == 1) {
+                            return "Low";
+                        }
+                        if (Priority == 2) {
+                            return "Medium";
+                        }
+                        else
+                            return "High";
+
+                        //   return Status + " %";
+                    }
                 },
                 {
                     targets: 3,
-                    data: "agendaTask.filePath",
-                    name: "filePath"
+                    data: "agendaTask.fileName",
+                    name: "fileName",
+                    //render: function (Progress) {
+                    //    if (Progress) {
+                    //        return "<div class='progress progress-xs' data-progressbar-value='" + Progress + "' %><div class='progress-bar'></div></div>";
+                    //        //   return Status + " %";
+                    //    }
+
+                    //    return "<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
+                   // }
                 },
                 {
                     targets: 4,
@@ -292,20 +330,38 @@
                 },
                 {
                     targets: 5,
-                    data: "agendaTask.moduleId",
-                    name: "moduleId"
+                    data: "agendaTask.taskDetail",
+                    name: "taskDetail"
                 },
                 {
                     targets: 6,
-                    data: "agendaTask.progress",
-                    name: "progress"
-                }
+                    data: "userName",
+                    name: "assignedToFk.name"
+                },
+                //{
+                //    targets: 7,
+                //    data: "agendaTask.progress",
+                //    name: "progress",
+                //    render: function (Progress) {
+                //        if (Progress) {
+                //            return "<div class='progress progress-xs' data-progressbar-value='" + Progress + "' %><div class='progress-bar'></div></div>";
+                //            //   return Status + " %";
+                //        }
+
+                //        return "<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
+                //    }
+                //}
+               
             ]
         });
 
         function getAgendaTasks() {
             dataTable.ajax.reload();
         }
+
+        abp.event.on('app.createOrEditManagementReviewModalSaved', function () {
+            getAgendaTasks();
+        });
 
         function deleteAgendaTask(agendaTask) {
             abp.message.confirm(
@@ -323,6 +379,10 @@
                 }
             );
         }
+        
+
+      
+
         $(document).on("submit", "#AgendaTaskInformationsForm", function (e) {
             debugger;
             _modalManager.setBusy(true);
@@ -447,6 +507,9 @@
                 "AssignedTo": $("#AssignedTo" + count).val(),//_Data.variantcode,
                 "TaskPriority": $("#TaskPriority" + count).val(),//_Data.variantcode,
                 "FilePath": $("#FilePath" + count).val(),//_Data.variantcode,
+                "IsFile": $("#IsFile" + count).val(),//_Data.variantcode,
+                "FileExt": $("#FileExt" + count).val(),//_Data.variantcode,
+                "FileName": $("#FileName" + count).val(),//_Data.variantcode,
                 "Progress": $("#Progress" + count).val(),//_Data.variantcode,
             };
 
@@ -538,14 +601,50 @@
             }
         });
 
+
+        function getAllTask() {
+            var Tasks = [];
+            debugger;
+            var count = 0;
+
+            $(".purchaseitemlisttrs").each(function () {
+                var current = $(this);
+                NewPurchaseItemExist = {
+                    "masterRecordId": $("#MasterRecordId" + count).val(),//_Data.variantcode,
+                    "moduleId": $("#ModuleId" + count).val(),//_Data.variantcode,
+                    "taskStatus": $("#TaskStatus" + count).val(),//_Data.variantcode,
+                    "taskTitle": $("#TaskTitle" + count).val(),//_Data.variantcode,
+                    "taskDetail": $("#TaskDetail" + count).val(),//_Data.variantcode,
+                    "targetDate": $("#TargetDate" + count).val(),//_Data.variantcode,
+                    "assignedTo": $("#AssignedTo" + count).val(),//_Data.variantcode,
+                    "taskPriority": $("#TaskPriority" + count).val(),//_Data.variantcode,
+                    "filePath": $("#FilePath" + count).val(),//_Data.variantcode,
+                    "isFile": $("#IsFile" + count).val(),//_Data.variantcode,
+                    "fileExt": $("#FileExt" + count).val(),//_Data.variantcode,
+                    "fileName": $("#FileName" + count).val(),//_Data.variantcode,
+                    "progress": $("#Progress" + count).val(),//_Data.variantcode,
+                };
+
+                count++;
+
+                console.log(NewPurchaseItemExist);
+                Tasks.push(NewPurchaseItemExist);
+            });
+            //var agendaTask = $('form[name=AgendaTaskInformationsForm]').serializeFormToObject();
+            //Tasks.push(agendaTask);
+
+            return Tasks;
+        }
+
+
         this.save = function () {
             if (!_$agendaMinuteInformationForm.valid()) {
                 return;
             }
             debugger;
-            agendaActivity = [];
             $("#Notes").val(CKEDITOR.instances.Notes.getData())
             var agendaMinute = _$agendaMinuteInformationForm.serializeFormToObject();
+            agendaMinute.agendaTask = getAllTask();
             //debugger;
             //for (i in agendaMinute.Repeated) {
             //    var json = {};
@@ -563,10 +662,10 @@
             ).done(function (data) {
                 abp.notify.info(app.localize('SavedSuccessfully'));
              //   _modalManager.close();
-                $("#assignTask").show();
+              //  $("#assignTask").show();
                 $("#minuteId").val(data);
 
-                abp.event.trigger('app.createOrEditAgendaMinuteModalSaved');
+                abp.event.trigger('app.createOrEditAgendaTaskModalSaved');
             }).always(function () {
                 _modalManager.setBusy(false);
             });

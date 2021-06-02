@@ -20,7 +20,7 @@ namespace GRC.MRM.Dtos
 		
 		public bool AssignTask { get; set; }
 		
-		public List<CreateOrEditAgendaTaskDto> agendaActivity { get; set; }
+		public List<CreateOrEditAgendaTaskDto> agendaTask { get; set; }
 
 
 	}

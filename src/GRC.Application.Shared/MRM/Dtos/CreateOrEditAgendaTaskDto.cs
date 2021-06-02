@@ -10,8 +10,9 @@ namespace GRC.MRM.Dtos
     {
 
 		public string TaskDetail { get; set; }
-		
-		
+		public int? IsFile { get; set; }
+
+
 		public DateTime TargetDate { get; set; }
 		public string TargetDateString { get; set; }
 

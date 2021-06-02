@@ -97,17 +97,28 @@ namespace GRC.Web.Areas.App.Controllers
                     //await items.FileUpload.CopyToAsync(new FileStream(filePath, FileMode.Create));
 
                     ////////////////////// AjaxBased ///////////////////////////////
-                    var Username = _userManager.FindByIdAsync(items.AssignedTo.ToString()).Result.FullName;
-                    var tenant= _tenantManager.GetByIdAsync(AbpSession.GetTenantId());
+                    var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+                    var AssignedTo = _userManager.FindByIdAsync(items.AssignedTo.ToString()).Result.FullName;
+
+                    string tenant = "Think ISO";
+
+                    if (AbpSession.TenantId != null)
+                    {
+                        tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+                    }
+                  
                     string filePath=string.Empty;
-                    string fileName=string.Empty;
+                    string DirPath = "\\Areas\\App\\Clients\\" + tenant + "\\" + Username + "\\Files";
+                    string DirPathWithFileName = string.Empty;
+                    string fileName =string.Empty;
                     string fileExt= string.Empty;
 
-                    if (Request.Form.Files.Count > 0)
+                    if (Request.Form.Files.Count > 0 && items.IsFile!=0)
                     {
                         var file = Request.Form.Files.First();
                         var uniqueFileName = GetUniqueFileName(file.FileName);
-                        var dir = Path.Combine(_env.ContentRootPath+"/"+ tenant + "/" + Username , "Files");
+                        DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+                        var dir = Path.Combine(_env.ContentRootPath+ "\\Areas\\App\\Clients\\"+ tenant + "\\" + Username , "Files");
                         if (!Directory.Exists(dir))
                         {
                             Directory.CreateDirectory(dir);
@@ -119,7 +130,9 @@ namespace GRC.Web.Areas.App.Controllers
                       //  SaveImagePathToDb(input.Description, filePath);
                     }
 
+
                     var Task = new CreateOrEditAgendaTaskDto();
+                    Task.Id = items.Id;
                     Task.MasterRecordId = items.MasterRecordId;
                     Task.ModuleId = items.ModuleId;
                     Task.TaskTitle = items.TaskTitle;
@@ -127,13 +140,15 @@ namespace GRC.Web.Areas.App.Controllers
                     Task.TargetDate = items.TargetDate;
                     Task.TargetDateString = items.TargetDate.ToString("dd/MM/yyyy");
                     Task.AssignedTo = items.AssignedTo;
-                    Task.AssignedToName= Username;
+                    Task.AssignedToName= AssignedTo;
                     Task.TaskPriority = items.TaskPriority;
-                    Task.TaskStatusName = items.TaskStatus==1 ? "Low" : items.TaskStatus ==2  ? "Medium":"High" ;
-                    Task.TaskPriorityName = items.TaskPriority == 1 ? "New" : items.TaskStatus == 2 ? "In Progress" : "Done";
-                    Task.FilePath = filePath;
-                    Task.FileExt = fileExt;
-                    Task.FileName = fileName;
+                    Task.TaskStatus = items.TaskStatus;
+                    Task.TaskPriorityName = items.TaskPriority == 1 ? "Low" : items.TaskPriority == 2  ? "Medium":"High" ;
+                    Task.TaskStatusName = items.TaskStatus == 1 ? "New" : items.TaskStatus == 2 ? "In Progress" : "Done";
+                    Task.FilePath = DirPathWithFileName=="" ? items.FilePath :DirPathWithFileName;
+                    Task.IsFile = DirPathWithFileName == "" ? 0 : 0;
+                    Task.FileExt = fileExt == "" ? items.FileExt : fileExt;
+                    Task.FileName = fileName == "" ? items.FileName : fileName;
                     Task.Progress = items.Progress;
                     TaskItem.Add(Task);
                 }

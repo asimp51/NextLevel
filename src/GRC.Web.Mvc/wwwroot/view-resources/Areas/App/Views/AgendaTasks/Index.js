@@ -61,7 +61,7 @@
 					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
 					minProgressFilter: $('#MinProgressFilterId').val(),
 					maxProgressFilter: $('#MaxProgressFilterId').val(),
-					minMasterRecordIdFilter: $('#MinMasterRecordIdFilterId').val(),
+                    minMasterRecordIdFilter: $('#minuteId').val(),
 					maxMasterRecordIdFilter: $('#MaxMasterRecordIdFilterId').val(),
 					scoreFilter: $('#ScoreFilterId').val(),
 					minResultTypeFilter: $('#MinResultTypeFilterId').val(),

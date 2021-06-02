@@ -96,20 +96,27 @@ namespace GRC.MRM
 			//	await Update(input);
 			//}
 			var agendaMinute = ObjectMapper.Map<AgendaMinute>(input);
+			if (AbpSession.TenantId != null)
+			{
+				agendaMinute.TenantId = (int?)AbpSession.TenantId;
+			}
 			var id = await _agendaMinuteRepository.InsertOrUpdateAndGetIdAsync(agendaMinute);
 
+            foreach (var item in input.agendaTask)
+            {
+				var agendaTask = ObjectMapper.Map<AgendaTask>(item);
 
-			//foreach (var item in input.agendaActivity)
-			//{
-			//	var AgendaTask = new AgendaTask();
-			//	AgendaTask.AgendaMinuteId = id;
-			//	AgendaTask.AssignedTo = Convert.ToInt64(item.AssignedTo);
-			//	AgendaTask.TaskDetail = item.TaskDetail;
-			//	AgendaTask.TargetDate = item.TargetDate;
 
-			//	await _agendaTaskRepository.InsertOrUpdateAsync(AgendaTask);
-			//}
-			return id;
+				if (AbpSession.TenantId != null)
+				{
+					agendaTask.TenantId = (int?)AbpSession.TenantId;
+				}
+				agendaTask.MasterRecordId = id;
+				agendaTask.ModuleId= 1;
+
+				await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
+            }
+            return id;
 			
 		
 		}

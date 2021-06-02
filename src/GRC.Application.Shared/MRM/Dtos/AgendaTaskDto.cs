@@ -8,9 +8,14 @@ namespace GRC.MRM.Dtos
     {
 		public int TaskStatus { get; set; }
 
+		public string TaskDetail { get; set; }
+
 		public int TaskPriority { get; set; }
 
 		public string FilePath { get; set; }
+		public string FileName { get; set; }
+		public string FileExt { get; set; }
+
 
 		public string TaskTitle { get; set; }
 

@@ -21,7 +21,15 @@
                 format: 'L'
             });
            
-
+            modal.find(".Prog").ionRangeSlider({
+                min: 0,
+                max: 100,
+                // from: 550
+                grid: true,
+                prefix: "%"
+            });
+          
+            modal.find(".selectpicker").selectpicker();
             _$agendaTaskInformationForm = _modalManager.getModal().find('form[name=AgendaTaskInformationsForm]');
             _$agendaTaskInformationForm.validate();
         };
@@ -53,7 +61,7 @@
             }
 
             var agendaTask = _$agendaTaskInformationForm.serializeFormToObject();
-			
+            debugger;
 			 _modalManager.setBusy(true);
 			 _agendaTasksService.createOrEdit(
 				agendaTask

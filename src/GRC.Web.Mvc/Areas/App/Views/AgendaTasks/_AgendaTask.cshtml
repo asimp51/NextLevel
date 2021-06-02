@@ -34,8 +34,10 @@
             <tr data-id=@(i) style="display:none" id="_row_order_item@(i)0" class="purchaseitemlisttrs">
                 <td>
                     <input type="hidden" id="ModuleId@(i)" value="@item.ModuleId" name="moduleId" />
-                    <input type="hidden" id="MasterRecordId@(i)" value="@item.MasterRecordId" name="moduleId" />
+                    <input type="hidden" id="Id@(i)" value="@item.Id" name="id" />
 
+                    <input type="hidden" id="MasterRecordId@(i)" value="@item.MasterRecordId" name="moduleId" />
+                    <input type="hidden" id="IsFile@(i)" name="isFile@(i)" value="@item.IsFile" />
                     <input type="hidden" id="TaskTitle@(i)" name="taskTitle@(i)" value="@item.TaskTitle" />
                     <input type="hidden" id="TaskDetail@(i)" name="taskDetail@(i)" value="@item.TaskDetail" />
                     <input type="hidden" id="TargetDate@(i)" name="targetDate@(i)" value="@item.TargetDate" />
@@ -44,6 +46,9 @@
                     <input type="hidden" id="TaskPriority@(i)" name="taskPriority@(i)" value="@item.TaskPriority" />
                     <input type="hidden" id="FilePath@(i)" name="filePath@(i)" value="@item.FilePath" />
                     <input type="hidden" id="Progress@(i)" name="progress@(i)" value="@item.Progress" />
+                    <input type="hidden" id="FileExt@(i)" name="fileExt@(i)" value="@item.FileExt" />
+                    <input type="hidden" id="FileName@(i)" name="fileName@(i)" value="@item.FileName" />
+
 
                 </td>
 
@@ -96,12 +101,11 @@
                     {
                     <a href='@Url.Content(item.FilePath + "/" + item.FileName)'>                  <img style="width:90px;height:60px" src="~/Images/NoImage.jpg" /></a>
                     }
-                    @item.FilePath
 
                 </td>
 
                 <td id="progress@(i)">
-                <div class='progress progress-xs' data-progressbar-value='" +  @item.Progress + "' %><div class='progress-bar'></div></div>
+                <div class='progress progress-xs' data-progressbar-value='@item.Progress' %><div class='progress-bar'></div></div>
 
                    
                 </td>

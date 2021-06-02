@@ -11,7 +11,7 @@
 
         @if (Model.IsEditMode)
         {
-            <input type="hidden" name="id" value="@Model.AgendaMinute.Id" />
+            <input type="hidden" name="id" id="minuteId" value="@Model.AgendaMinute.Id" />
         }
         else
         {
@@ -27,7 +27,7 @@
                 <textarea class="form-control" id="Notes" name="notes">@Model.AgendaMinute.Notes</textarea>
             </div>
             @*<div class="form-group" id="drag-drop-area"></div>*@
-            <div class="form-group"  id="assignTask">
+            <div class="form-group" id="assignTask">
                 <div class="col-md-3">
                     <label class="toggle state-success">
                         <input id="AgendaMinute_AssignTask" type="checkbox" @*data-on-text="@L("Assigned")" data-off-text="@L("AssignTask")"*@ name="assignTask" value="true" @Html.Raw(Model.AgendaMinute.AssignTask ? "checked=\"checked\"" : "")>
@@ -39,8 +39,8 @@
             </div>
 
         </div>
-        <div id="AllTasks" style="padding-top:30px;padding-bottom:30px"></div>
     </form>
+    <div id="AllTasks" style="padding-top:30px;padding-bottom:30px"></div>
 
     <div class="agenda"></div>
 
@@ -49,7 +49,7 @@
 
 
 
-    <div id="agendatask" @Html.Raw(Model.AgendaMinute.AssignTask==false ? ("style=display:none") : ("style=display:block")) @*@(@Model.AgendaMinute.AssignTask==false ? ("style=display:none") : ("style=display:block"))*@>
+    <div id="agendatask" @Html.Raw(Model.AgendaMinute.AssignTask == false ? ("style=display:none") : ("style=display:block")) @*@(@Model.AgendaMinute.AssignTask==false ? ("style=display:none") : ("style=display:block"))*@>
 
 
 
@@ -128,8 +128,9 @@
                                             <th>@L("TaskPriority")</th>
                                             <th>@L("FilePath")</th>
                                             <th>@L("TaskTitle")</th>
-                                            <th>@L("ModuleId")</th>
-                                            <th>@L("Progress")</th>
+                                            <th>@L("TaskDetail")</th>
+                                            <th>@L("AssignedTo")</th>
+                                            @*<th>@L("Progress")</th>*@
                                         </tr>
                                     </thead>
                                 </table>
