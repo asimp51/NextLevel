@@ -3,6 +3,7 @@
         
         var _agendaMinutesService = abp.services.app.agendaMinutes;
         var _$agendaTasksTable = $('#AgendaTasksTable');
+        var _managementReviewAgendasService = abp.services.app.managementReviewAgendas;
 
         var _agendaTasksService = abp.services.app.agendaTasks;
         //var _$agendaTaskInformationForm = $('form[name=AgendaTaskInformationsForm]');
@@ -590,6 +591,32 @@
             getAgendaTasks();
         });
 
+
+        abp.event.on('app.UpdateAgendaProgress', function (id) {
+            debugger;
+            UpdateAgendaProgress(id);
+        });
+
+        function UpdateAgendaProgress(itm) {
+            debugger;
+            
+            _managementReviewAgendasService.update({
+                id: itm.id
+            }).done(function (data) {
+                debugger;
+              //  abp.notify.info(app.localize('SavedSuccessfully'));
+                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                $("#S" + data.id).html(data.progress)
+                $("#P" + data.id).data('easyPieChart').update(data.progress);
+
+
+            })
+        
+        }
+
+
+
+
         $('#GetAgendaTasksButton').click(function (e) {
             e.preventDefault();
             getAgendaTasks();
@@ -660,12 +687,17 @@
             _agendaMinutesService.createOrEdit(
                 agendaMinute
             ).done(function (data) {
+                debugger;
                 abp.notify.info(app.localize('SavedSuccessfully'));
              //   _modalManager.close();
               //  $("#assignTask").show();
-                $("#minuteId").val(data);
+                $("#minuteId").val(data.id);
 
                 abp.event.trigger('app.createOrEditAgendaTaskModalSaved');
+                abp.event.trigger('app.UpdateAgendaProgress', {
+                    id: data.agendaId,
+                  });
+
             }).always(function () {
                 _modalManager.setBusy(false);
             });

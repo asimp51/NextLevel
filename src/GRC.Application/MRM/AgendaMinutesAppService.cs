@@ -116,7 +116,7 @@ namespace GRC.MRM
 
 				await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
             }
-            return id;
+            return agendaMinute;
 			
 		
 		}

@@ -16,7 +16,7 @@
 
         $(".selectpicker").selectpicker();
         $('.easyPieChart').easyPieChart({
-            barColor: '#ef1e25',
+            barColor: '#5b835b',
             trackColor: '#f9f9f9',
             scaleColor: '#dfe0e0',
             scaleLength: 5,
@@ -266,23 +266,60 @@
         function clearForm() {
             _$managementReviewInformationForm[0].reset();
         }
-        var _createOrEditModal = new app.ModalManager({
+        var _ViewMinutesModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ManagementReviews/MeetingMinutes',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditAgendaTaskModal'
         });
 
         $('#ViewMinutes').click(function () {
-            _createOrEditModal.open({ id: $("#id").val() });
+            _ViewMinutesModal.open({ id: $("#id").val() });
 
         });
+        function UpdateMRMProgress(id) {
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/ManagementReviews/GetPercentage',
+                dataType: "Json",
+                //   contentType: "application/json; charset=utf-8",
+                data: JSON.stringify({
+                    "id": id
+                }),
+                success: function (data) {
+                    debugger;
+
+                },
+                error: function (data) {
+
+                },
+            });
+        }
+        function UpdateAgendaProgress(id) {
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/ManagementReviews/UpdateAgenda',
+                dataType: "Json",
+                //   contentType: "application/json; charset=utf-8",
+                data: JSON.stringify({
+                    "id": id
+                }),
+                success: function (data) {
+                    debugger;
+
+                },
+                error: function (data) {
+
+                },
+            });
+        }
+
         abp.event.on('app.UpdateMRMProgress', function () {
-            getMeetingMinutes();
+            UpdateMRMProgress();
         });
         abp.event.trigger('app.UpdateMRMProgress');
 
         abp.event.on('app.UpdateAgendaProgress', function () {
-            getMeetingMinutes();
+            UpdateAgendaProgress();
         });
         abp.event.trigger('app.UpdateAgendaProgress');
 

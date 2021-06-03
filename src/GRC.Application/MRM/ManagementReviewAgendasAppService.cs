@@ -91,7 +91,7 @@ namespace GRC.MRM
 				await Create(input);
 			}
 			else{
-				await Update(input);
+			//	await Update(input);
 			}
          }
 
@@ -110,12 +110,15 @@ namespace GRC.MRM
             await _managementReviewAgendaRepository.InsertAsync(managementReviewAgenda);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Edit)]
-		 protected virtual async Task Update(CreateOrEditManagementReviewAgendaDto input)
-         {
-            var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync((int)input.Id);
-             ObjectMapper.Map(input, managementReviewAgenda);
-         }
+		public async Task<object> Update(EntityDto input)
+		{
+			var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync(input.Id);
+			managementReviewAgenda.Progress = 100;
+			await _managementReviewAgendaRepository.UpdateAsync(managementReviewAgenda);
+
+			return managementReviewAgenda;
+
+		 }
 
 		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Delete)]
          public async Task Delete(EntityDto input)

@@ -2780,13 +2780,13 @@ ul.ColVis_collection li label {
 .easy-pie-chart .percent {
 	color: #444;
 	display: block;
-	font-size: 12px;
+	font-size: 9px;
 	font-weight: 700;
-	margin-top: -10px;
+	margin-top: -8px;
 	position: absolute;
 	top: 50%;
 	width: 100%;
-	text-align: center
+	text-align: center;
 }
 
 .easy-pie-chart .percent .fa {

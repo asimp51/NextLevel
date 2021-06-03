@@ -274,16 +274,17 @@
                                                                                     <strong><i class="fa fa-trash-o fa-lg"></i></strong>
                                                                                 </a>
                                                                                 <a href="#" id="@itm.Id" class="deletebutton btn btn-primary addNote">
-                                                                                    <i class="la la-edit"></i>Add Notes
+                                                                                    <i class="la la-edit"></i>Edit Notes
                                                                                 </a>
+                                                                                <div class="easy-pie-chart txt-color-orange easyPieChart" id="P@(itm.Id)" data-percent="@itm.Progress" data-pie-size="60">
+                                                                                    <span class="percent percent-sign txt-color-orange" id="S@(itm.Id)">@itm.Progress</span>
+                                                                                </div>
                                                                                 @*<a href="#" id="@itm.Id" class="btn btn-info btn-circle txt-color-white addNote">
-                                                                                        <i class="la la-plus"></i>
-                                                                                    </a>*@
+            <i class="la la-plus"></i>
+        </a>*@
                                                                             </div>
                                                                             <div class="col-md-2">
-                                                                                <div class="easy-pie-chart txt-color-orange easyPieChart" data-percent="@itm.Progress" data-pie-size="60">
-                                                                                    <span class="percent percent-sign txt-color-orange">@itm.Progress</span>
-                                                                                </div>
+                                                                               
                                                                                 @*<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>*@
                                                                             </div>
 

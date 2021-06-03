@@ -17,8 +17,9 @@ namespace GRC.MRM
 		Task<GetManagementReviewAgendaForEditOutput> GetManagementReviewAgendaForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditManagementReviewAgendaDto input);
+        Task<object> Update(EntityDto input);
 
-		Task Delete(EntityDto input);
+        Task Delete(EntityDto input);
 
 		Task<FileDto> GetManagementReviewAgendasToExcel(GetAllManagementReviewAgendasForExcelInput input);
 
