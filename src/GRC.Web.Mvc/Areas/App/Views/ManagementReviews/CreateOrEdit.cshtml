@@ -230,7 +230,11 @@
                                                                 }
                                                             </select>
                                                         </div>
-                                                        <div class="col-lg-2"></div>
+                                                        <div class="col-lg-2">
+                                                            <div class="easy-pie-chart txt-color-orange easyPieChart" data-percent="@Model.ManagementReview.Progress" data-pie-size="80">
+                                                                <span class="percent percent-sign txt-color-orange">@Model.ManagementReview.Progress</span>
+                                                            </div>
+                                                        </div>
                                                     }
                                                 </div>
 
@@ -336,10 +340,11 @@
                                                         {
                                                             <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNotify")</button>
 
-                                                            @*<button type="button" id="saveAndNewBtn" class="btn btn-success"><i class="fa fa-save"></i> @L("SaveAndNew")</button>*@
                                                         }
 
                                                         <button @(Model.ManagementReview.Id == null ? ("style=display:none") : "") type="button" id="Notification" class="btn btn-success"><i class="fa fa-bell"></i> @L("SaveAndEnd")</button>
+                                                        <button  type="button" id="ViewMinutes" class="btn btn-success"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+
                                                     </div>
                                                 </div>
                                             </div>

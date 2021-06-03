@@ -266,6 +266,30 @@
         function clearForm() {
             _$managementReviewInformationForm[0].reset();
         }
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ManagementReviews/MeetingMinutes',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditAgendaTaskModal'
+        });
+
+        $('#ViewMinutes').click(function () {
+            _createOrEditModal.open({ id: $("#id").val() });
+
+        });
+        abp.event.on('app.UpdateMRMProgress', function () {
+            getMeetingMinutes();
+        });
+        abp.event.trigger('app.UpdateMRMProgress');
+
+        abp.event.on('app.UpdateAgendaProgress', function () {
+            getMeetingMinutes();
+        });
+        abp.event.trigger('app.UpdateAgendaProgress');
+
+        abp.event.on('app.ViewMinutes', function () {
+            getMeetingMinutes();
+        });
+        abp.event.trigger('app.ViewMinutes');
 
         $('#saveBtn').click(function () {
             save(function (data) {

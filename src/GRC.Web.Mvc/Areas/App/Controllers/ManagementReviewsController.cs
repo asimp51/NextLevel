@@ -14,6 +14,7 @@ using GRC.Authorization.Users;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Collections.Generic;
+using Abp.Authorization;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -27,8 +28,9 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<MeetingAgendas> _meetingAgendaRepository;
         private readonly IRepository<ManagementReviewAgenda> _managementReviewAgendaRepository;
         private readonly IRepository<MeetingAttendee> _meetingAttendeeRepository;
+        private readonly IRepository<AgendaMinute> _agendaMinuteRepository;
 
-        public ManagementReviewsController(IRepository<MeetingAttendee> meetingAttendeeRepository,IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<MeetingAgendas> meetingAgendaRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<User, long> userRepository, IManagementReviewsAppService managementReviewsAppService)
+        public ManagementReviewsController(IRepository<AgendaMinute> agendaMinuteRepository,IRepository<MeetingAttendee> meetingAttendeeRepository,IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<MeetingAgendas> meetingAgendaRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<User, long> userRepository, IManagementReviewsAppService managementReviewsAppService)
         {
             _managementReviewsAppService = managementReviewsAppService;
           
@@ -37,6 +39,7 @@ namespace GRC.Web.Areas.App.Controllers
             _meetingAgendaRepository = meetingAgendaRepository;
             _managementReviewAgendaRepository = managementReviewAgendaRepository;
             _meetingAttendeeRepository = meetingAttendeeRepository;
+            _agendaMinuteRepository = agendaMinuteRepository;
         }
 
 
@@ -127,6 +130,40 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
+        public async Task<PartialViewResult> MeetingMinutes(int id)
+        {
+            //var getAgendaTaskForViewDto = await _agendaTasksAppService.GetAgendaTaskForView(id);
 
+            //var model = new AgendaTaskViewModel()
+            //{
+            //    AgendaTask = getAgendaTaskForViewDto.AgendaTask
+            //    ,
+            //    UserName = getAgendaTaskForViewDto.UserName
+
+            //};
+
+            return PartialView("MinutesOfMeeting");
+        }
+
+        [HttpPost]
+        [AbpAllowAnonymous]
+        public async Task<ActionResult> GetPercentage(int? id)
+        {
+            var viewModel = ObjectMapper.Map<List<MeetingAgendaDto>>(from o in await _managementReviewAgendaRepository.GetAllListAsync()
+                                                                     where o.ManagementReviewId == id
+                                                                     select o).ToList();
+            var meetingAgendaCount = viewModel.Count();
+            int TotalMin = 0;
+            decimal percentage;
+            foreach(var itm in viewModel)
+            {
+               int data= (from o in await _agendaMinuteRepository.GetAllListAsync()
+                 where o.AgendaId == itm.Id
+                 select o).Count();
+                TotalMin = TotalMin + data;
+            }
+            percentage = (TotalMin / meetingAgendaCount) * 100;
+            return Json(percentage);
+        }
     }
 }
