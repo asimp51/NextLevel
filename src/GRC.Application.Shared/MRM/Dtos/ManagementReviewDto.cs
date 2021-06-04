@@ -33,7 +33,7 @@ namespace GRC.MRM.Dtos
 
 		 		 public long? OrganizationUnitId { get; set; }
 
-		 		 public int MonitoringFrequencyId { get; set; }
+		 		 public int? LTMonitoringFrequencyId { get; set; }
 
 		 
     }

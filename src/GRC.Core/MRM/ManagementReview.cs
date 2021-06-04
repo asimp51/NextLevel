@@ -48,10 +48,10 @@ namespace GRC.MRM
         [ForeignKey("OrganizationUnitId")]
 		public OrganizationUnit OrganizationUnitFk { get; set; }
 		
-		public virtual int MonitoringFrequencyId { get; set; }
+		public virtual int? LTMonitoringFrequencyId { get; set; }
 		
-        [ForeignKey("MonitoringFrequencyId")]
-		public LTMonitoringFrequency MonitoringFrequencyFk { get; set; }
+        [ForeignKey("LTMonitoringFrequencyId")]
+		public LTMonitoringFrequency LTMonitoringFrequencyFk { get; set; }
 		
     }
 }

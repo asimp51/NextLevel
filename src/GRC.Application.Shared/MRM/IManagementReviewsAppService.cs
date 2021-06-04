@@ -5,30 +5,29 @@ using Abp.Application.Services.Dto;
 using GRC.MRM.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
+
 
 
 namespace GRC.MRM
 {
-    public interface IManagementReviewsAppService : IApplicationService 
-    {
-        Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input);
+	public interface IManagementReviewsAppService : IApplicationService
+	{
+		Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input);
 
-        Task<GetManagementReviewForViewDto> GetManagementReviewForView(int id);
+		Task<GetManagementReviewForViewDto> GetManagementReviewForView(int id);
 
 		Task<GetManagementReviewForEditOutput> GetManagementReviewForEdit(EntityDto input);
 
-		Task <object>CreateOrEdit(CreateOrEditManagementReviewDto input);
+		Task<object> CreateOrEdit(CreateOrEditManagementReviewDto input);
 
 		Task Delete(EntityDto input);
 
-		
+
 		Task<List<ManagementReviewLTMeetingTypeLookupTableDto>> GetAllLTMeetingTypeForTableDropdown();
-		
+
 		Task<List<ManagementReviewOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
-		
+
 		Task<List<ManagementReviewLTMonitoringFrequencyLookupTableDto>> GetAllLTMonitoringFrequencyForTableDropdown();
-		
-    }
+
+	}
 }

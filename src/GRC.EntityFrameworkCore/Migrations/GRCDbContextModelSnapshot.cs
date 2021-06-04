@@ -5431,6 +5431,9 @@ namespace GRC.Migrations
                     b.Property<bool>("IsNotify")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<int?>("LTMonitoringFrequencyId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime(6)");
 
@@ -5441,9 +5444,6 @@ namespace GRC.Migrations
                         .HasColumnType("longtext CHARACTER SET utf8mb4");
 
                     b.Property<int>("MeetingTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("MonitoringFrequencyId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("NotificationDate")
@@ -5469,9 +5469,9 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MeetingTypeId");
+                    b.HasIndex("LTMonitoringFrequencyId");
 
-                    b.HasIndex("MonitoringFrequencyId");
+                    b.HasIndex("MeetingTypeId");
 
                     b.HasIndex("OrganizationUnitId");
 
@@ -7946,15 +7946,13 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.MRM.ManagementReview", b =>
                 {
+                    b.HasOne("GRC.LookUps.LTMonitoringFrequency", "LTMonitoringFrequencyFk")
+                        .WithMany()
+                        .HasForeignKey("LTMonitoringFrequencyId");
+
                     b.HasOne("GRC.LookUps.LTMeetingType", "MeetingTypeFk")
                         .WithMany()
                         .HasForeignKey("MeetingTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("GRC.LookUps.LTMonitoringFrequency", "MonitoringFrequencyFk")
-                        .WithMany()
-                        .HasForeignKey("MonitoringFrequencyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

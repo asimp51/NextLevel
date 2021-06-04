@@ -61,7 +61,6 @@ namespace GRC.MRM
 			var filteredManagementReviews = _managementReviewRepository.GetAll()
 						.Include(e => e.MeetingTypeFk)
 						.Include(e => e.OrganizationUnitFk)
-						.Include(e => e.MonitoringFrequencyFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.MeetingLocation.Contains(input.Filter))
 						.WhereIf(input.MinStartTimeFilter != null, e => e.StartTime >= input.MinStartTimeFilter)
 						.WhereIf(input.MaxStartTimeFilter != null, e => e.StartTime <= input.MaxStartTimeFilter)
@@ -82,8 +81,7 @@ namespace GRC.MRM
 						.WhereIf(input.MinReminderTimeFilter != null, e => e.ReminderTime >= input.MinReminderTimeFilter)
 						.WhereIf(input.MaxReminderTimeFilter != null, e => e.ReminderTime <= input.MaxReminderTimeFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.LTMeetingTypeMeetingTypeNameFilter), e => e.MeetingTypeFk != null && e.MeetingTypeFk.MeetingTypeName == input.LTMeetingTypeMeetingTypeNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.LTMonitoringFrequencyFrequencyNameFilter), e => e.MonitoringFrequencyFk != null && e.MonitoringFrequencyFk.FrequencyName == input.LTMonitoringFrequencyFrequencyNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
 			var pagedAndFilteredManagementReviews = filteredManagementReviews
 				.OrderBy(input.Sorting ?? "id asc")
@@ -96,8 +94,8 @@ namespace GRC.MRM
 									join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
 									from s2 in j2.DefaultIfEmpty()
 
-									join o3 in _lookup_ltMonitoringFrequencyRepository.GetAll() on o.MonitoringFrequencyId equals o3.Id into j3
-									from s3 in j3.DefaultIfEmpty()
+									//join o3 in _lookup_ltMonitoringFrequencyRepository.GetAll() on o.MonitoringFrequencyId equals o3.Id into j3
+									//from s3 in j3.DefaultIfEmpty()
 
 									select new GetManagementReviewForViewDto()
 									{
@@ -118,7 +116,7 @@ namespace GRC.MRM
 										},
 										LTMeetingTypeMeetingTypeName = s1 == null || s1.MeetingTypeName == null ? "" : s1.MeetingTypeName.ToString(),
 										OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
-										LTMonitoringFrequencyFrequencyName = s3 == null || s3.FrequencyName == null ? "" : s3.FrequencyName.ToString()
+										//LTMonitoringFrequencyFrequencyName = s3 == null || s3.FrequencyName == null ? "" : s3.FrequencyName.ToString()
 									};
 
 			var totalCount = await filteredManagementReviews.CountAsync();
@@ -147,11 +145,11 @@ namespace GRC.MRM
 				output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
 			}
 
-			if (output.ManagementReview.MonitoringFrequencyId != null)
-			{
-				var _lookupLTMonitoringFrequency = await _lookup_ltMonitoringFrequencyRepository.FirstOrDefaultAsync((int)output.ManagementReview.MonitoringFrequencyId);
-				output.LTMonitoringFrequencyFrequencyName = _lookupLTMonitoringFrequency?.FrequencyName?.ToString();
-			}
+			//if (output.ManagementReview.MonitoringFrequencyId != null)
+			//{
+			//	var _lookupLTMonitoringFrequency = await _lookup_ltMonitoringFrequencyRepository.FirstOrDefaultAsync((int)output.ManagementReview.MonitoringFrequencyId);
+			//	output.LTMonitoringFrequencyFrequencyName = _lookupLTMonitoringFrequency?.FrequencyName?.ToString();
+			//}
 
 			return output;
 		}
@@ -175,11 +173,11 @@ namespace GRC.MRM
 				output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
 			}
 
-			if (output.ManagementReview.MonitoringFrequencyId != null)
-			{
-				var _lookupLTMonitoringFrequency = await _lookup_ltMonitoringFrequencyRepository.FirstOrDefaultAsync((int)output.ManagementReview.MonitoringFrequencyId);
-				output.LTMonitoringFrequencyFrequencyName = _lookupLTMonitoringFrequency?.FrequencyName?.ToString();
-			}
+			//if (output.ManagementReview.MonitoringFrequencyId != null)
+			//{
+			//	var _lookupLTMonitoringFrequency = await _lookup_ltMonitoringFrequencyRepository.FirstOrDefaultAsync((int)output.ManagementReview.MonitoringFrequencyId);
+			//	output.LTMonitoringFrequencyFrequencyName = _lookupLTMonitoringFrequency?.FrequencyName?.ToString();
+			//}
 
 			return output;
 		}

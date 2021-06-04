@@ -155,8 +155,8 @@
     {
       "Name": "IsCommunicated",
       "Type": "bool",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -174,8 +174,8 @@
     {
       "Name": "Progress",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -193,8 +193,8 @@
     {
       "Name": "Status",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -212,8 +212,8 @@
     {
       "Name": "ReminderTime",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -256,8 +256,8 @@
       "Namespace": "GRC.LookUps",
       "ForeignEntityName": "LTMonitoringFrequency",
       "IdType": "int",
-      "IsNullable": false,
-      "PropertyName": "MonitoringFrequencyId",
+      "IsNullable": true,
+      "PropertyName": "LTMonitoringFrequencyId",
       "DisplayPropertyName": "FrequencyName",
       "DuplicationNumber": 0,
       "RelationType": "single",
