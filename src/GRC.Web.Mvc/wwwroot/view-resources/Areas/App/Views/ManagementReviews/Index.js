@@ -57,7 +57,7 @@
             columnDefs: [
                 {
                     width: 120,
-                    targets: 0,
+                    targets: 6,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -81,15 +81,6 @@
                                     window.location = "/App/ManagementReviews/CreateOrEdit/" + data.record.managementReview.id;
                                 }
                             },
-                            {
-                                text: app.localize('Cancel'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                  action: function (data) {
-                                    deleteManagementReview(data.record.managementReview);
-                                }
-                            },
                                 {
                                 text: app.localize('ViewMinutes'),
                                 visible: function () {
@@ -102,26 +93,37 @@
                                     return _permissions.delete;
                                 }
                                                           
-                            }]
+                            },
+                            {
+                                text: app.localize('Cancel'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteManagementReview(data.record.managementReview);
+                                }
+                            }
+
+                        ]
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
                 },
                 {
-                    targets: 2,
+                    targets: 1,
                     data: "ltMeetingTypeMeetingTypeName",
                     name: "meetingTypeFk.meetingTypeName"
                 },
                 {
-                    targets: 3,
+                    targets: 2,
                     data: "managementReview.meetingLocation",
                     name: "meetingLocation"
                 },
                 {
-                    targets: 4,
+                    targets: 3,
                     data: "managementReview.startTime",
                     name: "startTime",
                     render: function (startTime) {
@@ -153,26 +155,26 @@
                 //    name: "monitoringFrequencyFk.frequencyName"
                 //},
                 {
-                    targets: 5,
+                    targets: 4,
                     data: "managementReview.isNotify",
                     name: "isNotify",
                     render: function (isNotify) {
                         if (isNotify) {
-                            return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+                            return '<div class="text-center"><i class="fa fa-check fa-lg kt--font-success" title="True"></i></div>';
                         }
-                        return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+                        return '<div class="text-center"><i class="fa fa-times-circle fa-lg" title="False"></i></div>';
                     }
 
                 },
                 {
-                    targets: 6,
+                    targets: 5,
                     data: "managementReview.isCompleted",
                     name: "isCompleted",
                     render: function (isCompleted) {
                         if (isCompleted) {
-                            return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+                            return '<div class="text-center"><i class="fa fa-check fa-lg kt--font-success" title="True"></i></div>';
                         }
-                        return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+                        return '<div class="text-center"><i class="fa fa-times-circle fa-lg" title="False"></i></div>';
                     }
 
                 },

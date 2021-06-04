@@ -52,5 +52,14 @@ namespace GRC.MRM.Dtos
 		public List<int> Participant { get; set; }
 
 
+		
+
+		public string StartTimeS { get; set; }
+
+
+		public string EndTimeS { get; set; }
+
+		
+
 	}
 }

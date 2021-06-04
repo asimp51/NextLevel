@@ -160,6 +160,7 @@
         {
             public const string Master = "Master";
             public const string General = "General";
+            public const string ManagementSystem = "ManagementSystem";
             public const string QMS = "QMS";
             public const string HSE = "HSE";
             public const string FSMS = "FSMS";
@@ -267,9 +268,9 @@
             public const string InternalAuditReport = "InternalAudit.InternalAuditReport";
             public const string InternalAuditChecklistMaster = "InternalAudit.InternalAuditChecklistMaster";
 
-            public const string MRM = "MRM";
-            public const string MRMAgendas = "MRM.MRMAgendas";
-            public const string LTMeetingTypes = "MRM.LTMeetingTypes";
+            public const string MRM = "Meetings";
+            public const string MRMAgendas = "MRM.MeetingAgendas";
+            public const string LTMeetingTypes = "MRM.MeetingTypes";
 
 
             /// <summary>

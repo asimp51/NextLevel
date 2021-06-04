@@ -19,6 +19,7 @@ using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GRC.MRM.Exporting;
+using System.Globalization;
 
 namespace GRC.MRM
 {
@@ -191,7 +192,8 @@ namespace GRC.MRM
 			//else{
 			//	await Update(input);
 			//}
-
+			input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+			input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
 			var managementReview = ObjectMapper.Map<ManagementReview>(input);
 
 

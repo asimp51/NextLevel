@@ -99,6 +99,8 @@
                         }
                     });
                     $(".addNote").hide();
+                    $(".easyPieChart").hide();
+
                     $('.easyPieChart').easyPieChart({
                         barColor: '#ef1e25',
                         trackColor: '#f9f9f9',
@@ -276,63 +278,64 @@
             _ViewMinutesModal.open({ id: $("#id").val() });
 
         });
-        function UpdateMRMProgress(id) {
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + 'App/ManagementReviews/GetPercentage',
-                dataType: "Json",
-                //   contentType: "application/json; charset=utf-8",
-                data: JSON.stringify({
-                    "id": id
-                }),
-                success: function (data) {
-                    debugger;
+        //function UpdateMRMProgress(id) {
+        //    $.ajax({
+        //        type: "POST",
+        //        url: abp.appPath + 'App/ManagementReviews/GetPercentage',
+        //        dataType: "Json",
+        //        //   contentType: "application/json; charset=utf-8",
+        //        data: JSON.stringify({
+        //            "id": id
+        //        }),
+        //        success: function (data) {
+        //            debugger;
 
-                },
-                error: function (data) {
+        //        },
+        //        error: function (data) {
 
-                },
-            });
-        }
-        function UpdateAgendaProgress(id) {
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + 'App/ManagementReviews/UpdateAgenda',
-                dataType: "Json",
-                //   contentType: "application/json; charset=utf-8",
-                data: JSON.stringify({
-                    "id": id
-                }),
-                success: function (data) {
-                    debugger;
+        //        },
+        //    });
+        //}
+        //function UpdateAgendaProgress(id) {
+        //    $.ajax({
+        //        type: "POST",
+        //        url: abp.appPath + 'App/ManagementReviews/UpdateAgenda',
+        //        dataType: "Json",
+        //        //   contentType: "application/json; charset=utf-8",
+        //        data: JSON.stringify({
+        //            "id": id
+        //        }),
+        //        success: function (data) {
+        //            debugger;
 
-                },
-                error: function (data) {
+        //        },
+        //        error: function (data) {
 
-                },
-            });
-        }
+        //        },
+        //    });
+        //}
 
-        abp.event.on('app.UpdateMRMProgress', function () {
-            UpdateMRMProgress();
-        });
-        abp.event.trigger('app.UpdateMRMProgress');
+        //abp.event.on('app.UpdateMRMProgress', function () {
+        //    UpdateMRMProgress();
+        //});
+        ////abp.event.trigger('app.UpdateMRMProgress');
 
-        abp.event.on('app.UpdateAgendaProgress', function () {
-            UpdateAgendaProgress();
-        });
-        abp.event.trigger('app.UpdateAgendaProgress');
+        ////abp.event.on('app.UpdateAgendaProgress', function () {
+        ////    UpdateAgendaProgress();
+        ////});
+        //abp.event.trigger('app.UpdateAgendaProgress');
 
-        abp.event.on('app.ViewMinutes', function () {
-            getMeetingMinutes();
-        });
-        abp.event.trigger('app.ViewMinutes');
+        //abp.event.on('app.ViewMinutes', function () {
+        //    getMeetingMinutes();
+        //});
+        //abp.event.trigger('app.ViewMinutes');
 
         $('#saveBtn').click(function () {
             save(function (data) {
                 debugger;
+                window.location = "/App/ManagementReviews";
 
-                window.location = "/App/ManagementReviews/CreateOrEdit?id=" + data;
+                //    window.location = "/App/ManagementReviews/CreateOrEdit?id=" + data;
             });
         });
 

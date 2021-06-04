@@ -36,51 +36,54 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
             return View(model);
-        } 
-       
-//[AbpMvcAuthorize(AppPermissions.Pages_MeetingAgendas_Create, AppPermissions.Pages_MeetingAgendas_Edit)]
-//			public async Task<ActionResult> CreateOrEdit(int? id)
-//			{
-//				GetMeetingAgendaForEditOutput getMeetingAgendaForEditOutput;
-//            List<MeetingAgendaDto> meetingAgenda = null;
-//				if (id.HasValue){
-//					getMeetingAgendaForEditOutput = await _meetingAgendasAppService.GetMeetingAgendaForEdit(new EntityDto { Id = (int) id });
-//                meetingAgenda = ObjectMapper.Map<List<MeetingAgendaDto>>(from o in _meetingAgendaRepository.GetAll()
-//                                                                         where o.LTMeetingTypeId == getMeetingAgendaForEditOutput.MeetingAgenda.LTMeetingTypeId
-//                                                                         select o).ToList();
+        }
 
-//            }
-//				else {
-//					getMeetingAgendaForEditOutput = new GetMeetingAgendaForEditOutput{
-//						MeetingAgenda = new CreateOrEditMeetingAgendaDto()
-//					};
-//				}
+        [AbpMvcAuthorize(AppPermissions.Pages_MeetingAgendas_Create, AppPermissions.Pages_MeetingAgendas_Edit)]
+        public async Task<ActionResult> CreateOrEdit(int? id)
+        {
+            GetMeetingAgendaForEditOutput getMeetingAgendaForEditOutput;
+            List<MeetingAgendaDto> meetingAgenda = null;
+            if (id.HasValue)
+            {
+                getMeetingAgendaForEditOutput = await _meetingAgendasAppService.GetMeetingAgendaForEdit(new EntityDto { Id = (int)id });
+                meetingAgenda = ObjectMapper.Map<List<MeetingAgendaDto>>(from o in _meetingAgendaRepository.GetAll()
+                                                                         where o.LTMeetingTypeId == getMeetingAgendaForEditOutput.MeetingAgenda.LTMeetingTypeId
+                                                                         select o).ToList();
 
-//				var viewModel = new CreateOrEditMeetingAgendaViewModel()
-//				{
-//					MeetingAgenda = getMeetingAgendaForEditOutput.MeetingAgenda,
-//                    MeetingAgendaList= meetingAgenda,
-//                    LTMeetingTypeMeetingTypeName = getMeetingAgendaForEditOutput.LTMeetingTypeMeetingTypeName,
-//					MeetingAgendaLTMeetingTypeList = await _meetingAgendasAppService.GetAllLTMeetingTypeForTableDropdown(),                
-//				};
+            }
+            else
+            {
+                getMeetingAgendaForEditOutput = new GetMeetingAgendaForEditOutput
+                {
+                    MeetingAgenda = new CreateOrEditMeetingAgendaDto()
+                };
+            }
 
-//				return View(viewModel);
-//			}
-			
+            var viewModel = new CreateOrEditMeetingAgendaViewModel()
+            {
+                MeetingAgenda = getMeetingAgendaForEditOutput.MeetingAgenda,
+                MeetingAgendaList = meetingAgenda,
+                LTMeetingTypeMeetingTypeName = getMeetingAgendaForEditOutput.LTMeetingTypeMeetingTypeName,
+                MeetingAgendaLTMeetingTypeList = await _meetingAgendasAppService.GetAllLTMeetingTypeForTableDropdown(),
+            };
 
-//        public async Task<ActionResult> ViewMeetingAgenda(int id)
-//        {
-//			var getMeetingAgendaForViewDto = await _meetingAgendasAppService.GetMeetingAgendaForView(id);
+            return View(viewModel);
+        }
 
-//            var model = new MeetingAgendaViewModel()
-//            {
-//                MeetingAgenda = getMeetingAgendaForViewDto.MeetingAgenda
-//                , LTMeetingTypeMeetingTypeName = getMeetingAgendaForViewDto.LTMeetingTypeMeetingTypeName 
 
-//            };
+        //        public async Task<ActionResult> ViewMeetingAgenda(int id)
+        //        {
+        //			var getMeetingAgendaForViewDto = await _meetingAgendasAppService.GetMeetingAgendaForView(id);
 
-//            return View(model);
-//        }
+        //            var model = new MeetingAgendaViewModel()
+        //            {
+        //                MeetingAgenda = getMeetingAgendaForViewDto.MeetingAgenda
+        //                , LTMeetingTypeMeetingTypeName = getMeetingAgendaForViewDto.LTMeetingTypeMeetingTypeName 
+
+        //            };
+
+        //            return View(model);
+        //        }
 
 
     }

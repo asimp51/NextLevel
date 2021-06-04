@@ -69,39 +69,39 @@ namespace GRC.MRM
                 await meetingAgendas.ToListAsync()
             );
          }
-		 
-		 //public async Task<GetMeetingAgendaForViewDto> GetMeetingAgendaForView(int id)
-   //      {
-   //         var meetingAgenda = await _meetingAgendaRepository.GetAsync(id);
 
-   //         var output = new GetMeetingAgendaForViewDto { MeetingAgenda = ObjectMapper.Map<MeetingAgendaDto>(meetingAgenda) };
+        //public async Task<GetMeetingAgendaForViewDto> GetMeetingAgendaForView(int id)
+        //{
+        //    var meetingAgenda = await _meetingAgendaRepository.GetAsync(id);
 
-		 //   if (output.MeetingAgenda.LTMeetingTypeId != null)
-   //         {
-   //             var _lookupLTMeetingType = await _lookup_ltMeetingTypeRepository.FirstOrDefaultAsync((int)output.MeetingAgenda.LTMeetingTypeId);
-   //             output.LTMeetingTypeMeetingTypeName = _lookupLTMeetingType?.MeetingTypeName?.ToString();
-   //         }
-			
-   //         return output;
-   //      }
-		 
-		 //[AbpAuthorize(AppPermissions.Pages_MeetingAgendas_Edit)]
-		 //public async Task<GetMeetingAgendaForEditOutput> GetMeetingAgendaForEdit(EntityDto input)
-   //      {
-   //         var meetingAgenda = await _meetingAgendaRepository.FirstOrDefaultAsync(input.Id);
-           
-		 //   var output = new GetMeetingAgendaForEditOutput {MeetingAgenda = ObjectMapper.Map<CreateOrEditMeetingAgendaDto>(meetingAgenda)};
+        //    var output = new GetMeetingAgendaForViewDto { MeetingAgenda = ObjectMapper.Map<MeetingAgendaDto>(meetingAgenda) };
 
-		 //   if (output.MeetingAgenda.LTMeetingTypeId != null)
-   //         {
-   //             var _lookupLTMeetingType = await _lookup_ltMeetingTypeRepository.FirstOrDefaultAsync((int)output.MeetingAgenda.LTMeetingTypeId);
-   //             output.LTMeetingTypeMeetingTypeName = _lookupLTMeetingType?.MeetingTypeName?.ToString();
-   //         }
-			
-   //         return output;
-   //      }
+        //    if (output.MeetingAgenda.LTMeetingTypeId != null)
+        //    {
+        //        var _lookupLTMeetingType = await _lookup_ltMeetingTypeRepository.FirstOrDefaultAsync((int)output.MeetingAgenda.LTMeetingTypeId);
+        //        output.LTMeetingTypeMeetingTypeName = _lookupLTMeetingType?.MeetingTypeName?.ToString();
+        //    }
 
-		 public async Task CreateOrEdit(List<CreateOrEditMeetingAgendaDto> input)
+        //    return output;
+        //}
+
+        //[AbpAuthorize(AppPermissions.Pages_MeetingAgendas_Edit)]
+        public async Task<GetMeetingAgendaForEditOutput> GetMeetingAgendaForEdit(EntityDto input)
+        {
+            var meetingAgenda = await _meetingAgendaRepository.FirstOrDefaultAsync(input.Id);
+
+            var output = new GetMeetingAgendaForEditOutput { MeetingAgenda = ObjectMapper.Map<CreateOrEditMeetingAgendaDto>(meetingAgenda) };
+
+            if (output.MeetingAgenda.LTMeetingTypeId != null)
+            {
+                var _lookupLTMeetingType = await _lookup_ltMeetingTypeRepository.FirstOrDefaultAsync((int)output.MeetingAgenda.LTMeetingTypeId);
+                output.LTMeetingTypeMeetingTypeName = _lookupLTMeetingType?.MeetingTypeName?.ToString();
+            }
+
+            return output;
+        }
+
+        public async Task CreateOrEdit(List<CreateOrEditMeetingAgendaDto> input)
          {
 			//         if(input.Id == null){
 			//	await Create(input);
