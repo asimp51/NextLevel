@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <PackageReference Include="Abp.EntityFrameworkCore.EFPlus" Version="5.9.0" />
+    <PackageReference Include="ChartJSCore" Version="1.5.8" />
     <PackageReference Include="NPOI" Version="2.5.1" />
   </ItemGroup>
 

@@ -21,7 +21,7 @@ namespace GRC.MRM
 		Task<object> CreateOrEdit(CreateOrEditManagementReviewDto input);
 
 		Task Delete(EntityDto input);
-
+		Task<object> GetChartDataWithStatus(EntityDto input);
 
 		Task<List<ManagementReviewLTMeetingTypeLookupTableDto>> GetAllLTMeetingTypeForTableDropdown();
 

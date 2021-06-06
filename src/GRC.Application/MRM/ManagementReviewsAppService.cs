@@ -182,6 +182,145 @@ namespace GRC.MRM
 			return output;
 		}
 
+		public async Task<GetManagementReviewAgendaForViewDto> GetChartDataWithDepatment(int id)
+		{
+			var managementReviewAgenda = await _managementReviewAgendaRepository.GetAsync(id);
+
+			var output = new GetManagementReviewAgendaForViewDto { ManagementReviewAgenda = ObjectMapper.Map<ManagementReviewAgendaDto>(managementReviewAgenda) };
+
+			return output;
+		}
+
+		public async Task<object> GetChartDataWithStatus(EntityDto input)
+		{
+			
+				var results = (from mr in _managementReviewRepository.GetAll()
+							   where mr.IsCompleted ==true
+							   group mr by mr.CreationTime.Month into bGroup
+							   orderby bGroup.Key
+							   select new
+							   {
+								   Count = bGroup.Count(),
+								   Month = bGroup.Key
+							   }
+								  ).ToList();
+				var chartData = new ChartDataStructure();
+				var labels = new List<KeyValuePair<int, string>> {
+					new KeyValuePair<int,string>(1,"January"),
+					new KeyValuePair<int,string>(2,"February"),
+					new KeyValuePair<int,string>(3,"March"),
+					new KeyValuePair<int,string>(4,"April"),
+					new KeyValuePair<int,string>(5,"May"),
+					new KeyValuePair<int,string>(6,"June"),
+					new KeyValuePair<int,string>(7,"July"),
+					new KeyValuePair<int,string>(8,"August"),
+					new KeyValuePair<int,string>(9,"September"),
+					new KeyValuePair<int,string>(10,"October"),
+					new KeyValuePair<int,string>(11,"November"),
+					new KeyValuePair<int,string>(12,"December")
+				};
+
+				var dataset1 = new ChartLabelData
+				{
+					backgroundColor = "rgb(0,255,0)",
+					borderColor = "rgb(0,128,0)",
+					pointBackgroundColor = "rgb(0,128,0)",
+					pointBorderWidth = "1",
+					label = "Completed",
+					yAxisID = "y-axis-1"
+				};
+
+				var data1 = new List<double>();
+				foreach (var label in labels)
+				{
+					var month = results.Where(x => x.Month == label.Key).FirstOrDefault();
+					if (month != null)
+					{
+						var totalData = results.Where(x => x.Month == label.Key).FirstOrDefault().Count;
+						data1.Add(totalData);
+					}
+					else
+					{
+						data1.Add(0);
+					}
+				}
+
+				dataset1.data = data1.ToArray();
+
+				var dataset2 = new ChartLabelData
+				{
+					backgroundColor = "rgb(255,0,0)",
+					borderColor = "rgb(128,0,0)",
+					pointBackgroundColor = "rgb(128,0,0)",
+					pointBorderWidth = "1",
+					label = "Planned",
+					yAxisID = "y-axis-1"
+				};
+
+				var result1 = (from mr in _managementReviewRepository.GetAll()
+							   where mr.IsCompleted == false
+							   group mr by mr.CreationTime.Month into bGroup
+							   orderby bGroup.Key
+							   select new
+							   {
+								   Count = bGroup.Count(),
+								   Month = bGroup.Key
+							   }
+								  ).ToList();
+
+			var data2 = new List<double>();
+				foreach (var label in labels)
+				{
+					var month = result1.Where(x => x.Month == label.Key).FirstOrDefault();
+					if (month != null)
+					{
+						var totalData = result1.Where(x => x.Month == label.Key).FirstOrDefault().Count;
+						data2.Add(totalData);
+					}
+					else
+					{
+						data2.Add(0);
+					}
+				}
+
+				dataset2.data = data2.ToArray();
+
+				chartData.labels = labels.Select(x => x.Value).ToArray();
+				chartData.dataSets = new[] { dataset1, dataset2 };
+				var json = new
+				{
+					chartData = new
+					{
+						chartData.labels,
+						datasets = chartData.dataSets.Select(x => new
+						{
+							x.borderColor,
+							x.backgroundColor,
+							x.pointBorderColor,
+							x.pointBackgroundColor,
+							x.label,
+							x.data
+
+						})
+					}
+
+				};
+				return json;
+					
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Edit)]
+		public async Task<GetManagementReviewAgendaForEditOutput> GetManagementReviewAgendaForEdit(EntityDto input)
+		{
+			var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync(input.Id);
+
+			var output = new GetManagementReviewAgendaForEditOutput { ManagementReviewAgenda = ObjectMapper.Map<CreateOrEditManagementReviewAgendaDto>(managementReviewAgenda) };
+
+			return output;
+		}
+
+
+
 		public async Task<object> CreateOrEdit(CreateOrEditManagementReviewDto input)
 		{
 			//         if(input.Id == null){
