@@ -259,12 +259,14 @@ namespace GRC.MRM
 
 				var result1 = (from mr in _managementReviewRepository.GetAll()
 							   where mr.IsCompleted == false
-							   group mr by mr.CreationTime.Month into bGroup
-							   orderby bGroup.Key
+							   group mr by new { mr.CreationTime.Month , mr.OrganizationUnitId } into bGroup
+							   orderby bGroup.Key.Month
 							   select new
 							   {
 								   Count = bGroup.Count(),
-								   Month = bGroup.Key
+								   Month = bGroup.Key.Month,
+								   Department = bGroup.Key.OrganizationUnitId
+
 							   }
 								  ).ToList();
 
