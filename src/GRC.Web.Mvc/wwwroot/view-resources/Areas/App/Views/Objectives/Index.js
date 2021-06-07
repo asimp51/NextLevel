@@ -3,7 +3,7 @@
 
         var _$objectivesTable = $('#ObjectivesTable');
         var _objectivesService = abp.services.app.objectives;
-		
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,32 +15,32 @@
             'delete': abp.auth.hasPermission('Pages.Objectives.Delete')
         };
 
-               
-		var _createOrEditModal = new app.ModalManager({
-			viewUrl: abp.appPath + 'App/Objectives/ObjectiveWizard',
-			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_CreateOrEditModal.js',
-			modalClass: 'CreateOrEditAgendaTaskModal'
-		});
 
-		var _viewObjectiveModal = new app.ModalManager({
-			viewUrl: abp.appPath + 'App/Objectives/ViewobjectiveModal',
-			modalClass: 'ViewObjectiveModal'
-		});
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Objectives/ObjectiveWizard',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditAgendaTaskModal'
+        });
 
-		$('.addobjective').click(function (e) {
-			e.preventDefault();
-			_createOrEditModal.open();
-		});
+        var _viewObjectiveModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Objectives/ViewobjectiveModal',
+            modalClass: 'ViewObjectiveModal'
+        });
 
-		
-		
+        $('.addobjective').click(function (e) {
+            e.preventDefault();
+            _createOrEditModal.open();
+        });
 
-        var getDateFilter = function (element) {
-            if (element.data("DateTimePicker").date() == null) {
-                return null;
-            }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
-        }
+
+
+
+        //var getDateFilter = function (element) {
+        //    if (element.data("DateTimePicker").date() == null) {
+        //        return null;
+        //    }
+        //    return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        //}
 
         var dataTable = _$objectivesTable.DataTable({
             paging: true,
@@ -50,23 +50,23 @@
                 ajaxFunction: _objectivesService.getAll,
                 inputFilter: function () {
                     return {
-					filter: $('#ObjectivesTableFilter').val(),
-					descriptionFilter: $('#DescriptionFilterId').val(),
-					isArchieveFilter: $('#IsArchieveFilterId').val(),
-					scoreFilter: $('#ScoreFilterId').val(),
-					minObjectivePeriodFilter: $('#MinObjectivePeriodFilterId').val(),
-					maxObjectivePeriodFilter: $('#MaxObjectivePeriodFilterId').val(),
-					minFromDateFilter:  getDateFilter($('#MinFromDateFilterId')),
-					maxFromDateFilter:  getDateFilter($('#MaxFromDateFilterId')),
-					minToDateFilter:  getDateFilter($('#MinToDateFilterId')),
-					maxToDateFilter:  getDateFilter($('#MaxToDateFilterId')),
-					isQuarterlyFilter: $('#IsQuarterlyFilterId').val(),
-					minProgressFilter: $('#MinProgressFilterId').val(),
-					maxProgressFilter: $('#MaxProgressFilterId').val(),
-					isTeamFilter: $('#IsTeamFilterId').val(),
-					objectiveLevelLevelNameFilter: $('#ObjectiveLevelLevelNameFilterId').val(),
-					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-					userNameFilter: $('#UserNameFilterId').val()
+                        filter: $('#ObjectivesTableFilter').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val(),
+                        isArchieveFilter: $('#IsArchieveFilterId').val(),
+                        scoreFilter: $('#ScoreFilterId').val(),
+                        minObjectivePeriodFilter: $('#MinObjectivePeriodFilterId').val(),
+                        maxObjectivePeriodFilter: $('#MaxObjectivePeriodFilterId').val(),
+                        //   minFromDateFilter: getDateFilter($('#MinFromDateFilterId')),
+                        //   maxFromDateFilter: getDateFilter($('#MaxFromDateFilterId')),
+                        //   minToDateFilter: getDateFilter($('#MinToDateFilterId')),
+                        //    maxToDateFilter: getDateFilter($('#MaxToDateFilterId')),
+                        isQuarterlyFilter: $('#IsQuarterlyFilterId').val(),
+                        minProgressFilter: $('#MinProgressFilterId').val(),
+                        maxProgressFilter: $('#MaxProgressFilterId').val(),
+                        isTeamFilter: $('#IsTeamFilterId').val(),
+                        objectiveLevelLevelNameFilter: $('#ObjectiveLevelLevelNameFilterId').val(),
+                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+                        userNameFilter: $('#UserNameFilterId').val()
                     };
                 }
             },
@@ -82,46 +82,46 @@
                         cssClass: 'btn btn-brand dropdown-toggle',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
-						{
-                            text: app.localize('Edit'),
-                            visible: function () {
-                                return _permissions.edit;
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/Objectives/CreateOrEdit/" + data.record.objective.id;
+                                }
                             },
-                            action: function (data) {
-                            window.location="/App/Objectives/CreateOrEdit/" + data.record.objective.id;                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            visible: function () {
-                                return _permissions.delete;
-                            },
-                            action: function (data) {
-                                deleteObjective(data.record.objective);
-                            }
-                        }]
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteObjective(data.record.objective);
+                                }
+                            }]
                     }
                 },
-					{
-						targets: 0,
-						 data: "objective.description",
-						 name: "description"   
-					},
-			
-					{
-						targets: 1,
-						 data: "objective.progress",
-						 name: "progress"   
-					},
-					,
-					{
-						targets: 2,
-						 data: "objectiveLevelLevelName" ,
-						 name: "objectiveLevelFk.levelName" 
-					},
-					
+                {
+                    targets: 0,
+                    data: "objective.description",
+                    name: "description"
+                },
+
+                {
+                    targets: 1,
+                    data: "objective.progress",
+                    name: "progress"
+                },
+
+                {
+                    targets: 2,
+                    data: "objectiveLevelLevelName",
+                    name: "objectiveLevelFk.levelName"
+                },
+
             ]
-		});
+        });
 
 
 
@@ -217,7 +217,7 @@
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
+        $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -229,29 +229,29 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
 
-		$('#ExportToExcelButton').click(function () {
+
+        $('#ExportToExcelButton').click(function () {
             _objectivesService
                 .getObjectivesToExcel({
-				filter : $('#ObjectivesTableFilter').val(),
-					descriptionFilter: $('#DescriptionFilterId').val(),
-					isArchieveFilter: $('#IsArchieveFilterId').val(),
-					scoreFilter: $('#ScoreFilterId').val(),
-					minObjectivePeriodFilter: $('#MinObjectivePeriodFilterId').val(),
-					maxObjectivePeriodFilter: $('#MaxObjectivePeriodFilterId').val(),
-					minFromDateFilter:  getDateFilter($('#MinFromDateFilterId')),
-					maxFromDateFilter:  getDateFilter($('#MaxFromDateFilterId')),
-					minToDateFilter:  getDateFilter($('#MinToDateFilterId')),
-					maxToDateFilter:  getDateFilter($('#MaxToDateFilterId')),
-					isQuarterlyFilter: $('#IsQuarterlyFilterId').val(),
-					minProgressFilter: $('#MinProgressFilterId').val(),
-					maxProgressFilter: $('#MaxProgressFilterId').val(),
-					isTeamFilter: $('#IsTeamFilterId').val(),
-					objectiveLevelLevelNameFilter: $('#ObjectiveLevelLevelNameFilterId').val(),
-					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-					userNameFilter: $('#UserNameFilterId').val()
-				})
+                    filter: $('#ObjectivesTableFilter').val(),
+                    descriptionFilter: $('#DescriptionFilterId').val(),
+                    isArchieveFilter: $('#IsArchieveFilterId').val(),
+                    scoreFilter: $('#ScoreFilterId').val(),
+                    minObjectivePeriodFilter: $('#MinObjectivePeriodFilterId').val(),
+                    maxObjectivePeriodFilter: $('#MaxObjectivePeriodFilterId').val(),
+                    minFromDateFilter: getDateFilter($('#MinFromDateFilterId')),
+                    maxFromDateFilter: getDateFilter($('#MaxFromDateFilterId')),
+                    minToDateFilter: getDateFilter($('#MinToDateFilterId')),
+                    maxToDateFilter: getDateFilter($('#MaxToDateFilterId')),
+                    isQuarterlyFilter: $('#IsQuarterlyFilterId').val(),
+                    minProgressFilter: $('#MinProgressFilterId').val(),
+                    maxProgressFilter: $('#MaxProgressFilterId').val(),
+                    isTeamFilter: $('#IsTeamFilterId').val(),
+                    objectiveLevelLevelNameFilter: $('#ObjectiveLevelLevelNameFilterId').val(),
+                    organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+                    userNameFilter: $('#UserNameFilterId').val()
+                })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
@@ -261,15 +261,15 @@
             getObjectives();
         });
 
-		$('#GetObjectivesButton').click(function (e) {
+        $('#GetObjectivesButton').click(function (e) {
             e.preventDefault();
             getObjectives();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getObjectives();
-		  }
-		});
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getObjectives();
+            }
+        });
     });
 })();

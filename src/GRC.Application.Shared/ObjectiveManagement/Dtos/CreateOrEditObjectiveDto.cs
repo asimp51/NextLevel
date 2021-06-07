@@ -41,6 +41,8 @@ namespace GRC.ObjectiveManagement.Dtos
 		 
 		 		 public long UserId { get; set; }
 		 
+		 		 public int? TeamId { get; set; }
+		 
 		 
     }
 }

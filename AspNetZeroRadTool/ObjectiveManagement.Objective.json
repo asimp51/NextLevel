@@ -98,8 +98,8 @@
     {
       "Name": "FromDate",
       "Type": "DateTime",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -117,8 +117,8 @@
     {
       "Name": "ToDate",
       "Type": "DateTime",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -136,15 +136,15 @@
     {
       "Name": "IsQuarterly",
       "Type": "bool",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
         "MaximumValue": 0
       },
       "Required": false,
-      "Nullable": true,
+      "Nullable": false,
       "Regex": "",
       "UserInterface": {
         "AdvancedFilter": true,
@@ -155,8 +155,8 @@
     {
       "Name": "Progress",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -174,15 +174,15 @@
     {
       "Name": "IsTeam",
       "Type": "bool",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
         "MaximumValue": 0
       },
       "Required": false,
-      "Nullable": true,
+      "Nullable": false,
       "Regex": "",
       "UserInterface": {
         "AdvancedFilter": true,
@@ -221,6 +221,17 @@
       "IsNullable": false,
       "PropertyName": "UserId",
       "DisplayPropertyName": "Name",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.LookUps",
+      "ForeignEntityName": "TblTeam",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "TeamId",
+      "DisplayPropertyName": "TeamName",
       "DuplicationNumber": 0,
       "RelationType": "single",
       "ViewType": "Dropdown"

@@ -11,7 +11,7 @@
     <script abp-src="/view-resources/Areas/App/Views/Objectives/CreateOrEdit.js" asp-append-version="true"></script>
     <script abp-src="/lib/jsPanel/source/jquery.jspanel-compiled.min.js" asp-append-version="true"></script>
     <script abp-src="/lib/ion.rangeSlider/js/ion.rangeSlider.min.js" asp-append-version="true"></script>
-    <script abp-src="/lib/dropzone/dist/dropzone.js" asp-append-version="true"></script>
+    @*<script abp-src="/lib/dropzone/dist/dropzone.js" asp-append-version="true"></script>*@
 
 
 }
@@ -19,7 +19,7 @@
 {
     <link rel="stylesheet" href="/lib/jsPanel/source/jquery.jspanel.css" asp-append-version="true" />
     <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.min.css" asp-append-version="true" />
-    <link rel="stylesheet" href="/lib/dropzone/dist/dropzone.css" asp-append-version="true" />
+    @*<link rel="stylesheet" href="/lib/dropzone/dist/dropzone.css" asp-append-version="true" />*@
 
 }
 
@@ -154,9 +154,9 @@
                                                 <div id="ObjectiveInformationsTab">
                                                     @if (Model.IsEditMode)
                                                     {
-                                                        <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
+                                        <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
                                                         <input type="hidden" id="IsEdit" value="true" />
-                                                    }
+                                                        }
 
 
                                                     <fieldset>
@@ -170,16 +170,46 @@
                                                                     @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("SelectAObjectiveLevel"), new { @class = "form-control" })
                                                                 </div>
                                                                 <div class="form-group">
+                                                                    <div class="btn-group" data-toggle="buttons">
+
+                                                                        <label class="btn btn-default btn-sm">
+                                                                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw(Model.Objective.IsTeam ? "checked=\"checked\"" : "") value="1"> <i>By Deparment</i>
+                                                                        </label>
+
+                                                                        <label class="btn btn-default btn-sm">
+                                                                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw(Model.Objective.IsTeam ? "checked=\"checked\"" : "") value="1"> <i>Create custom team</i>
+                                                                        </label>
+
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group" id="Deparment" style="display:none">
                                                                     <label for="organizationUnitId">@L("Department")</label>
                                                                     @Html.DropDownList("organizationUnitId", new SelectList(Model.ObjectiveOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
                                                                 </div>
 
-                                                                <div class="form-group">
+                                                                <div class="form-group" id="User" style="display:none">
                                                                     <label for="userId">@L("Responsibility")</label>
                                                                     @Html.DropDownList("userId", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
                                                                 </div>
-
+                                                                <div class="form-group" id="Team" style="display:none">
+                                                                    <label for="teamId">@L("TblTeam")</label>
+                                                                    @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("SelectATblTeam"), new { @class = "form-control" })
+                                                                </div>
                                                                 <div class="form-group">
+                                                                    <div class="btn-group" data-toggle="buttons">
+
+                                                                        <label class="btn btn-default btn-sm @Html.Raw(Model.Objective.IsQuarterly ? "active" : "")">
+
+                                                                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw(Model.Objective.IsQuarterly ? "checked=\"checked\"" : "") value="1"> <i>Quarterly</i>
+                                                                        </label>
+
+                                                                        <label class="btn btn-default btn-sm @Html.Raw(Model.Objective.IsQuarterly ? "active" : "")">
+                                                                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw(Model.Objective.IsQuarterly ? "checked=\"checked\"" : "") value="2"> <i>Custom timeline</i>
+                                                                        </label>
+
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group" id="Period" style="display:none">
                                                                     <label for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
                                                                     <select class="form-control" id="Objective_ObjectivePeriod" name="objectivePeriod">
                                                                         <option value="Quarter 1 @DateTime.Now.Year">Quarter 1 @DateTime.Now.Year</option>
@@ -188,314 +218,17 @@
                                                                         <option value="Quarter 4 @DateTime.Now.Year">Quarter 4 @DateTime.Now.Year</option>
 
                                                                     </select>
-                                                                    <input class="form-control" id="Objective_ObjectivePeriod" value="@Model.Objective.ObjectivePeriod" type="text" name="objectivePeriod" />
+                                                                </div>
+                                                                <div class="form-group  position-relative" id="From" style="display:none">
+                                                                    <label for="Objective_FromDate">@L("FromDate")</label>
+                                                                    <input class="form-control m-input date-picker" id="Objective_FromDate" type="text" name="fromDate" value="@Model.Objective.FromDate" />
+                                                                </div>
+
+                                                                <div class="form-group position-relative" id="To" style="display:none">
+                                                                    <label for="Objective_ToDate">@L("ToDate")</label>
+                                                                    <input class="form-control m-input date-picker" id="Objective_ToDate" type="text" name="toDate" value="@Model.Objective.ToDate" />
                                                                 </div>
                                                                 @*<div class="form-group">
-                                                <label for="ManagementReview_MeetingType">@L("ObjectiveLevel")</label>
-                                                <select id="objectiveLevelId" name="objectiveLevelId" class="form-control selectpicker" data-live-search="true">
-                                                    <option value="">Please Select</option>
-
-                                                    @foreach (var flag in Model.ObjectiveLevel)
-                                                    {
-
-                                                        if (Model.Objective.ObjectiveLevelId != null && Model.Objective.ObjectiveLevelId == flag.Id)
-                                                        {
-                                                            <option value="@flag.Id" selected="selected">@flag.LevelName</option>
-                                                        }
-                                                        else
-                                                        {
-                                                            <option value="@flag.Id">@flag.LevelName</option>
-
-                                                        }
-
-                                                    }
-                                                </select>
-                                            </div>
-                                            <div class="form-group">
-                                                <label for="ManagementReview_Department">@L("Department")</label>
-                                                <select id="organizationUnitId" name="organizationUnitId" class="form-control selectpicker" data-live-search="true">
-                                                    <option value="">Please Select</option>
-
-                                                    @foreach (var flag in Model.Department)
-                                                    {
-
-                                                        if (Model.Objective.OrganizationUnitId != null && Model.Objective.OrganizationUnitId == flag.Id)
-                                                        {
-                                                            <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                                        }
-                                                        else
-                                                        {
-                                                            <option value="@flag.Id">@flag.DisplayName</option>
-
-                                                        }
-
-                                                    }
-                                                </select>
-
-                                            </div>
-                                            <div class="form-group">
-                                                <label for="ManagementReview_MeetingDate">@L("Process")</label>
-                                                <select id="processId" name="processId" class="form-control selectpicker" data-live-search="true">
-                                                    <option value="">Please Select</option>
-
-                                                    @foreach (var flag in Model.Process)
-                                                    {
-
-                                                        if (Model.Objective.ProcessId != null && Model.Objective.ProcessId == flag.Id)
-                                                        {
-                                                            <option value="@flag.Id" selected="selected">@flag.ProcessName</option>
-                                                        }
-                                                        else
-                                                        {
-                                                            <option value="@flag.Id">@flag.ProcessName</option>
-
-                                                        }
-
-                                                    }
-                                                </select>
-                                            </div>
-                                            <div class="form-group">
-                                                <label for="ManagementReview_MeetingLocation">@L("Responsibility")</label>
-                                                <select id="userId" name="userId" class="form-control selectpicker" data-live-search="true">
-                                                    @foreach (var flag in Model.Responsibility)
-                                                    {
-
-                                                        if (Model.Objective.UserId != null && Model.Objective.UserId == flag.Id)
-                                                        {
-                                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
-                                                        }
-                                                        else
-                                                        {
-                                                            <option value="@flag.Id">@flag.FullName</option>
-
-                                                        }
-
-
-                                                    }
-                                                </select>
-                                            </div>
-                                            <div class="form-group">
-                                                <label for="ManagementReview_MeetingLocation">@L("MonitoringFrequency")</label>
-                                                <select id="monitoringFrequencyId" name="monitoringFrequencyId" class="form-control selectpicker" data-live-search="true">
-                                                    @foreach (var flag in Model.MonitoringFrequency)
-                                                    {
-
-                                                        if (Model.MonitoringFrequency != null && Model.Objective.MonitoringFrequencyId == flag.Id)
-                                                        {
-                                                            <option value="@flag.Id" selected="selected">@flag.FrequencyName</option>
-                                                        }
-                                                        else
-                                                        {
-                                                            <option value="@flag.Id">@flag.FrequencyName</option>
-
-                                                        }
-
-
-                                                    }
-                                                </select>
-                                            </div>*@
-
-                                                            </div>
-
-                                                            <div class="col-lg-5">
-                                                                @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
-                                                                <div class="input-group">
-
-                                                                    <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>
-                                                                    @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
-                                                    <span class="input-group-text">
-                                                        <a id="start_button" href="#" style="display: inline-block;">
-                                                            <img alt="Start" id="start_img" src="~/common/images/mic.gif">
-                                                        </a>
-                                                    </span>
-                                                </div>*@
-
-                                                                </div>
-                                                                @*<div id="info" style="visibility: visible;">
-                                                <p id="info_start" style="display: inline;">
-                                                    Click on the microphone icon and begin speaking for as long as you like.
-                                                </p>
-                                                <p id="info_speak_now" style="display: none;">
-                                                    Speak now.
-                                                </p>
-                                                <p id="info_no_speech" style="display:none">
-                                                    No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                                                        microphone
-                                                        settings
-                                                    </a>.
-                                                </p>
-                                                <p id="info_no_microphone" style="display:none">
-                                                    No microphone was found. Ensure that a microphone is installed and that
-                                                    <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                                                        microphone settings
-                                                    </a> are configured correctly.
-                                                </p>
-                                                <p id="info_allow" style="display: none;">
-                                                    Click the "Allow" button above to enable your microphone.
-                                                </p>
-                                                <p id="info_denied" style="display:none">
-                                                    Permission to use microphone was denied.
-                                                </p>
-                                                <p id="info_blocked" style="display:none">
-                                                    Permission to use microphone is blocked. To change, go to
-                                                    chrome://settings/contentExceptions#media-stream
-                                                </p>
-                                                <p id="info_upgrade" style="display:none">
-                                                    Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
-                                                </p>
-                                            </div>*@
-
-                                                            </div>
-                                                            <div class="col-lg-2">
-                                                            </div>
-                                                        </div>
-                                                    </fieldset>
-
-                                                </div>
-
-
-                                            </div>
-                                            <div class="tab-pane" id="tab2">
-                                                <br>
-                                                <h3><strong>Step 2</strong> - Key results</h3>
-
-                                                <div class="row">
-                                                    <div class="col-sm-4">
-                                                        <div class="form-group has-success">
-                                                            <div class="input-group">
-                                                                <span class="input-group-addon"><i class="fa fa-flag fa-lg fa-fw"></i></span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-4">
-                                                        <div class="form-group has-success">
-                                                            <div class="input-group">
-                                                                <span class="input-group-addon"><i class="fa fa-map-marker fa-lg fa-fw"></i></span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-4">
-                                                        <div class="form-group has-success">
-                                                            <div class="input-group">
-                                                                <span class="input-group-addon"><i class="fa fa-envelope-o fa-lg fa-fw"></i></span>
-                                                                <input class="form-control input-lg" placeholder="Postal Code" type="text" name="postal" id="postal" aria-required="true" aria-invalid="false">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-sm-6">
-                                                        <div class="form-group has-success">
-                                                            <div class="input-group">
-                                                                <span class="input-group-addon"><i class="fa fa-phone fa-lg fa-fw"></i></span>
-                                                                <input class="form-control input-lg" data-mask="+99 (999) 999-9999" data-mask-placeholder="X" placeholder="+1" type="text" name="wphone" id="wphone" aria-required="true" aria-invalid="true" aria-describedby="wphone-error">
-                                                            </div><span id="wphone-error" class="help-block" style="display: none;"></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <div class="form-group has-success">
-                                                            <div class="input-group">
-                                                                <span class="input-group-addon"><i class="fa fa-mobile fa-lg fa-fw"></i></span>
-                                                                <input class="form-control input-lg" data-mask="+99 (999) 999-9999" data-mask-placeholder="X" placeholder="+01" type="text" name="hphone" id="hphone" aria-required="true" aria-describedby="hphone-error" aria-invalid="false">
-                                                            </div><span id="hphone-error" class="help-block" style="display: none;"></span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="tab-pane" id="tab3">
-                                                <br>
-                                                <h3><strong>Step 3</strong> - Weekly Plan</h3>
-                                                <div class="alert alert-info fade in">
-                                                    <button class="close" data-dismiss="alert">
-                                                        ×
-                                                    </button>
-                                                    <i class="fa-fw fa fa-info"></i>
-                                                    <strong>Info!</strong> Place an info message box if you wish.
-                                                </div>
-                                                <div class="form-group has-success">
-                                                    <label>This is a label</label>
-                                                    <input class="form-control input-lg" placeholder="Another input box here..." type="text" name="etc" id="etc" aria-invalid="false">
-                                                </div>
-                                            </div>
-                                            <div class="tab-pane" id="tab4">
-                                                <br>
-                                                <h3><strong>Step 4</strong> - Save Form</h3>
-                                                <br>
-                                                <h1 class="text-center text-success"><strong><i class="fa fa-check fa-lg"></i> Complete</strong></h1>
-                                                <h4 class="text-center">Click next to finish</h4>
-                                                <br>
-                                                <br>
-                                            </div>
-
-                                            <div class="form-actions">
-                                                <div class="row">
-                                                    <div class="col-sm-12">
-                                                        <ul class="pager wizard no-margin no-steps-container">
-                                                            <!--<li class="previous first disabled">
-                                    <a href="javascript:void(0);" class="btn btn-lg btn-default"> First </a>
-                                    </li>-->
-                                                            <li class="previous disabled">
-                                                                <a href="javascript:void(0);" class="btn btn-lg btn-default"> Previous </a>
-                                                            </li>
-                                                            <!--<li class="next last">
-                                    <a href="javascript:void(0);" class="btn btn-lg btn-primary"> Last </a>
-                                    </li>-->
-                                                            <li class="next">
-                                                                <a href="javascript:void(0);" class="btn btn-lg txt-color-darken"> Next </a>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                        </div>
-                                    </div>
-                                </form>
-
-                            </div>
-                            <!--<form name="ObjectiveInformationsForm" role="form" novalidate class="smart-form">
-        <div class="card-body">
-            <div class="kt-form">
-                <div id="ObjectiveInformationsTab">
-                    @if (Model.IsEditMode)
-                    {
-        <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
-                        <input type="hidden" id="IsEdit" value="true" />
-                        }
-
-
-                    <fieldset>
-
-                        <div class="row">
-                            <div class="col-lg-2">
-                            </div>
-                            <div class="col-lg-3">
-                                <section class="col col-12">
-                                    <label class="input">
-                                        <i class="icon-prepend fa fa-user"></i>
-                                        <input type="text" name="name" placeholder="Objective Level">
-                                        <b class="tooltip tooltip-bottom-right">Needed objective level</b>
-                                    </label>
-                                </section>
-                                <section class="col col-12">
-                                    <label class="input">
-                                        <i class="icon-prepend fa fa-user"></i>
-                                        <input type="text" name="name" placeholder="Department">
-                                    </label>
-                                </section>
-                                <section class="col col-12">
-                                    <label class="input">
-                                        <i class="icon-prepend fa fa-user"></i>
-                                        <input type="text" name="name" placeholder="Process">
-                                    </label>
-                                </section>
-                                <section class="col col-12">
-                                    <label class="input">
-                                        <i class="icon-prepend fa fa-user"></i>
-                                        <input type="text" name="name" placeholder="Responsibility">
-                                    </label>
-                                </section>-->
-                            @*<div class="form-group">
             <label for="ManagementReview_MeetingType">@L("ObjectiveLevel")</label>
             <select id="objectiveLevelId" name="objectiveLevelId" class="form-control selectpicker" data-live-search="true">
                 <option value="">Please Select</option>
@@ -600,71 +333,376 @@
             </select>
         </div>*@
 
+                                                            </div>
+
+                                                            <div class="col-lg-5">
+                                                                @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
+                                                                <div class="input-group">
+
+                                                                    <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>
+                                                                    @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
+                                                                            <span class="input-group-text">
+                                                                                <a id="start_button" href="#" style="display: inline-block;">
+                                                                                    <img alt="Start" id="start_img" src="~/common/images/mic.gif">
+                                                                                </a>
+                                                                            </span>
+                                                                        </div>*@
+
+                                                                </div>
+                                                                @*<div id="info" style="visibility: visible;">
+                                                                        <p id="info_start" style="display: inline;">
+                                                                            Click on the microphone icon and begin speaking for as long as you like.
+                                                                        </p>
+                                                                        <p id="info_speak_now" style="display: none;">
+                                                                            Speak now.
+                                                                        </p>
+                                                                        <p id="info_no_speech" style="display:none">
+                                                                            No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                                                                microphone
+                                                                                settings
+                                                                            </a>.
+                                                                        </p>
+                                                                        <p id="info_no_microphone" style="display:none">
+                                                                            No microphone was found. Ensure that a microphone is installed and that
+                                                                            <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                                                                microphone settings
+                                                                            </a> are configured correctly.
+                                                                        </p>
+                                                                        <p id="info_allow" style="display: none;">
+                                                                            Click the "Allow" button above to enable your microphone.
+                                                                        </p>
+                                                                        <p id="info_denied" style="display:none">
+                                                                            Permission to use microphone was denied.
+                                                                        </p>
+                                                                        <p id="info_blocked" style="display:none">
+                                                                            Permission to use microphone is blocked. To change, go to
+                                                                            chrome://settings/contentExceptions#media-stream
+                                                                        </p>
+                                                                        <p id="info_upgrade" style="display:none">
+                                                                            Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
+                                                                        </p>
+                                                                    </div>*@
+
+                                                            </div>
+                                                            <div class="col-lg-2">
+                                                            </div>
+                                                        </div>
+                                                    </fieldset>
+
+                                                </div>
+
+
+                                            </div>
+                                            <div class="tab-pane" id="tab2">
+                                                <br>
+                                                <h3><strong>Step 2</strong> - Key results</h3>
+
+                                                <div class="row">
+                                                    <div class="col-sm-4">
+                                                        <div class="form-group has-success">
+                                                            <div class="input-group">
+                                                                <span class="input-group-addon"><i class="fa fa-flag fa-lg fa-fw"></i></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-4">
+                                                        <div class="form-group has-success">
+                                                            <div class="input-group">
+                                                                <span class="input-group-addon"><i class="fa fa-map-marker fa-lg fa-fw"></i></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-4">
+                                                        <div class="form-group has-success">
+                                                            <div class="input-group">
+                                                                <span class="input-group-addon"><i class="fa fa-envelope-o fa-lg fa-fw"></i></span>
+                                                                <input class="form-control input-lg" placeholder="Postal Code" type="text" name="postal" id="postal" aria-required="true" aria-invalid="false">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group has-success">
+                                                            <div class="input-group">
+                                                                <span class="input-group-addon"><i class="fa fa-phone fa-lg fa-fw"></i></span>
+                                                                <input class="form-control input-lg" data-mask="+99 (999) 999-9999" data-mask-placeholder="X" placeholder="+1" type="text" name="wphone" id="wphone" aria-required="true" aria-invalid="true" aria-describedby="wphone-error">
+                                                            </div><span id="wphone-error" class="help-block" style="display: none;"></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group has-success">
+                                                            <div class="input-group">
+                                                                <span class="input-group-addon"><i class="fa fa-mobile fa-lg fa-fw"></i></span>
+                                                                <input class="form-control input-lg" data-mask="+99 (999) 999-9999" data-mask-placeholder="X" placeholder="+01" type="text" name="hphone" id="hphone" aria-required="true" aria-describedby="hphone-error" aria-invalid="false">
+                                                            </div><span id="hphone-error" class="help-block" style="display: none;"></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="tab-pane" id="tab3">
+                                                <br>
+                                                <h3><strong>Step 3</strong> - Weekly Plan</h3>
+                                                <div class="alert alert-info fade in">
+                                                    <button class="close" data-dismiss="alert">
+                                                        ×
+                                                    </button>
+                                                    <i class="fa-fw fa fa-info"></i>
+                                                    <strong>Info!</strong> Place an info message box if you wish.
+                                                </div>
+                                                <div class="form-group has-success">
+                                                    <label>This is a label</label>
+                                                    <input class="form-control input-lg" placeholder="Another input box here..." type="text" name="etc" id="etc" aria-invalid="false">
+                                                </div>
+                                            </div>
+                                            <div class="tab-pane" id="tab4">
+                                                <br>
+                                                <h3><strong>Step 4</strong> - Save Form</h3>
+                                                <br>
+                                                <h1 class="text-center text-success"><strong><i class="fa fa-check fa-lg"></i> Complete</strong></h1>
+                                                <h4 class="text-center">Click next to finish</h4>
+                                                <br>
+                                                <br>
+                                            </div>
+
+                                            <div class="form-actions">
+                                                <div class="row">
+                                                    <div class="col-sm-12">
+                                                        <ul class="pager wizard no-margin no-steps-container">
+                                                            <!--<li class="previous first disabled">
+                                                            <a href="javascript:void(0);" class="btn btn-lg btn-default"> First </a>
+                                                            </li>-->
+                                                            <li class="previous disabled">
+                                                                <a href="javascript:void(0);" class="btn btn-lg btn-default"> Previous </a>
+                                                            </li>
+                                                            <!--<li class="next last">
+                                                            <a href="javascript:void(0);" class="btn btn-lg btn-primary"> Last </a>
+                                                            </li>-->
+                                                            <li class="next">
+                                                                <a href="javascript:void(0);" class="btn btn-lg txt-color-darken"> Next </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </form>
+
+                            </div>
+                            <!--<form name="ObjectiveInformationsForm" role="form" novalidate class="smart-form">
+                            <div class="card-body">
+                                <div class="kt-form">
+                                    <div id="ObjectiveInformationsTab">
+                                        @if (Model.IsEditMode)
+                                        {
+                            <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
+                                            <input type="hidden" id="IsEdit" value="true" />
+                                            }
+
+
+                                        <fieldset>
+
+                                            <div class="row">
+                                                <div class="col-lg-2">
+                                                </div>
+                                                <div class="col-lg-3">
+                                                    <section class="col col-12">
+                                                        <label class="input">
+                                                            <i class="icon-prepend fa fa-user"></i>
+                                                            <input type="text" name="name" placeholder="Objective Level">
+                                                            <b class="tooltip tooltip-bottom-right">Needed objective level</b>
+                                                        </label>
+                                                    </section>
+                                                    <section class="col col-12">
+                                                        <label class="input">
+                                                            <i class="icon-prepend fa fa-user"></i>
+                                                            <input type="text" name="name" placeholder="Department">
+                                                        </label>
+                                                    </section>
+                                                    <section class="col col-12">
+                                                        <label class="input">
+                                                            <i class="icon-prepend fa fa-user"></i>
+                                                            <input type="text" name="name" placeholder="Process">
+                                                        </label>
+                                                    </section>
+                                                    <section class="col col-12">
+                                                        <label class="input">
+                                                            <i class="icon-prepend fa fa-user"></i>
+                                                            <input type="text" name="name" placeholder="Responsibility">
+                                                        </label>
+                                                    </section>-->
+                            @*<div class="form-group">
+                                    <label for="ManagementReview_MeetingType">@L("ObjectiveLevel")</label>
+                                    <select id="objectiveLevelId" name="objectiveLevelId" class="form-control selectpicker" data-live-search="true">
+                                        <option value="">Please Select</option>
+
+                                        @foreach (var flag in Model.ObjectiveLevel)
+                                        {
+
+                                            if (Model.Objective.ObjectiveLevelId != null && Model.Objective.ObjectiveLevelId == flag.Id)
+                                            {
+                                                <option value="@flag.Id" selected="selected">@flag.LevelName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@flag.Id">@flag.LevelName</option>
+
+                                            }
+
+                                        }
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ManagementReview_Department">@L("Department")</label>
+                                    <select id="organizationUnitId" name="organizationUnitId" class="form-control selectpicker" data-live-search="true">
+                                        <option value="">Please Select</option>
+
+                                        @foreach (var flag in Model.Department)
+                                        {
+
+                                            if (Model.Objective.OrganizationUnitId != null && Model.Objective.OrganizationUnitId == flag.Id)
+                                            {
+                                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@flag.Id">@flag.DisplayName</option>
+
+                                            }
+
+                                        }
+                                    </select>
+
+                                </div>
+                                <div class="form-group">
+                                    <label for="ManagementReview_MeetingDate">@L("Process")</label>
+                                    <select id="processId" name="processId" class="form-control selectpicker" data-live-search="true">
+                                        <option value="">Please Select</option>
+
+                                        @foreach (var flag in Model.Process)
+                                        {
+
+                                            if (Model.Objective.ProcessId != null && Model.Objective.ProcessId == flag.Id)
+                                            {
+                                                <option value="@flag.Id" selected="selected">@flag.ProcessName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@flag.Id">@flag.ProcessName</option>
+
+                                            }
+
+                                        }
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ManagementReview_MeetingLocation">@L("Responsibility")</label>
+                                    <select id="userId" name="userId" class="form-control selectpicker" data-live-search="true">
+                                        @foreach (var flag in Model.Responsibility)
+                                        {
+
+                                            if (Model.Objective.UserId != null && Model.Objective.UserId == flag.Id)
+                                            {
+                                                <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@flag.Id">@flag.FullName</option>
+
+                                            }
+
+
+                                        }
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ManagementReview_MeetingLocation">@L("MonitoringFrequency")</label>
+                                    <select id="monitoringFrequencyId" name="monitoringFrequencyId" class="form-control selectpicker" data-live-search="true">
+                                        @foreach (var flag in Model.MonitoringFrequency)
+                                        {
+
+                                            if (Model.MonitoringFrequency != null && Model.Objective.MonitoringFrequencyId == flag.Id)
+                                            {
+                                                <option value="@flag.Id" selected="selected">@flag.FrequencyName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@flag.Id">@flag.FrequencyName</option>
+
+                                            }
+
+
+                                        }
+                                    </select>
+                                </div>*@
+
                             <!--</div>
 
-    <div class="col-lg-5">-->
+                            <div class="col-lg-5">-->
                             @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
                             <!--<div class="input-group">
 
-        <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>-->
+                            <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>-->
                             @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
-            <span class="input-group-text">
-                <a id="start_button" href="#" style="display: inline-block;">
-                    <img alt="Start" id="start_img" src="~/common/images/mic.gif">
-                </a>
-            </span>
-        </div>*@
+                                    <span class="input-group-text">
+                                        <a id="start_button" href="#" style="display: inline-block;">
+                                            <img alt="Start" id="start_img" src="~/common/images/mic.gif">
+                                        </a>
+                                    </span>
+                                </div>*@
 
                             <!--</div>-->
                             @*<div id="info" style="visibility: visible;">
-            <p id="info_start" style="display: inline;">
-                Click on the microphone icon and begin speaking for as long as you like.
-            </p>
-            <p id="info_speak_now" style="display: none;">
-                Speak now.
-            </p>
-            <p id="info_no_speech" style="display:none">
-                No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                    microphone
-                    settings
-                </a>.
-            </p>
-            <p id="info_no_microphone" style="display:none">
-                No microphone was found. Ensure that a microphone is installed and that
-                <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                    microphone settings
-                </a> are configured correctly.
-            </p>
-            <p id="info_allow" style="display: none;">
-                Click the "Allow" button above to enable your microphone.
-            </p>
-            <p id="info_denied" style="display:none">
-                Permission to use microphone was denied.
-            </p>
-            <p id="info_blocked" style="display:none">
-                Permission to use microphone is blocked. To change, go to
-                chrome://settings/contentExceptions#media-stream
-            </p>
-            <p id="info_upgrade" style="display:none">
-                Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
-            </p>
-        </div>*@
+                                    <p id="info_start" style="display: inline;">
+                                        Click on the microphone icon and begin speaking for as long as you like.
+                                    </p>
+                                    <p id="info_speak_now" style="display: none;">
+                                        Speak now.
+                                    </p>
+                                    <p id="info_no_speech" style="display:none">
+                                        No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                            microphone
+                                            settings
+                                        </a>.
+                                    </p>
+                                    <p id="info_no_microphone" style="display:none">
+                                        No microphone was found. Ensure that a microphone is installed and that
+                                        <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                            microphone settings
+                                        </a> are configured correctly.
+                                    </p>
+                                    <p id="info_allow" style="display: none;">
+                                        Click the "Allow" button above to enable your microphone.
+                                    </p>
+                                    <p id="info_denied" style="display:none">
+                                        Permission to use microphone was denied.
+                                    </p>
+                                    <p id="info_blocked" style="display:none">
+                                        Permission to use microphone is blocked. To change, go to
+                                        chrome://settings/contentExceptions#media-stream
+                                    </p>
+                                    <p id="info_upgrade" style="display:none">
+                                        Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
+                                    </p>
+                                </div>*@
 
                             <!--</div>
-                            <div class="col-lg-2">
-                            </div>
-                        </div>
-                    </fieldset>
-                    <div class="form-actions">
-                        <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                        @if (!Model.IsEditMode)
-                        {
-            <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </form>-->
+                                                    <div class="col-lg-2">
+                                                    </div>
+                                                </div>
+                                            </fieldset>
+                                            <div class="form-actions">
+                                                <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                                @if (!Model.IsEditMode)
+                                                {
+                                    <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>-->
 
 
 
@@ -676,7 +714,6 @@
                 </div>
                 <!-- end widget div -->
                 <!-- end widget -->
-             
                 <!-- end widget div -->
                 <!-- end widget -->
 
@@ -746,6 +783,134 @@
                             <div class="form-group">
                                 <label for="userId">@L("User")</label>
                                 @Html.DropDownList("userId", new SelectList(Model.ObjectiveUserList,"Id","DisplayName", (Model.IsEditMode ? Model.Objective.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"  , @required="required" })
+                            </div>
+
+
+
+                                    <div class="form-group">
+                                        <label for="Objective_Description">@L("Description")</label>
+                                        <input class="form-control" id="Objective_Description" value="@Model.Objective.Description" type="text" name="description"     />
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="Objective_IsArchieve" class="kt-checkbox">
+                                            <input id="Objective_IsArchieve" type="checkbox" name="isArchieve" value="true" @Html.Raw(Model.Objective.IsArchieve ?"checked=\"checked\"":"") />
+                                            @L("IsArchieve")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Objective_Score">@L("Score")</label>
+                                        <input class="form-control" id="Objective_Score" value="@Model.Objective.Score" type="text" name="score"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
+                                        <input class="form-control m-input" id="Objective_ObjectivePeriod" value="@Model.Objective.ObjectivePeriod?.ToString(CultureInfo.InvariantCulture)" type="number" name="objectivePeriod"  />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="Objective_FromDate">@L("FromDate")</label>
+                                        <input class="form-control m-input date-picker" id="Objective_FromDate" type="text" name="fromDate" value="@Model.Objective.FromDate"/>
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="Objective_ToDate">@L("ToDate")</label>
+                                        <input class="form-control m-input date-picker" id="Objective_ToDate" type="text" name="toDate" value="@Model.Objective.ToDate"/>
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="Objective_IsQuarterly" class="kt-checkbox">
+                                            <input id="Objective_IsQuarterly" type="checkbox" name="isQuarterly" value="true" @Html.Raw(Model.Objective.IsQuarterly ?"checked=\"checked\"":"") />
+                                            @L("IsQuarterly")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Objective_Progress">@L("Progress")</label>
+                                        <input class="form-control m-input" id="Objective_Progress" value="@Model.Objective.Progress?.ToString(CultureInfo.InvariantCulture)" type="number" name="progress"  />
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="Objective_IsTeam" class="kt-checkbox">
+                                            <input id="Objective_IsTeam" type="checkbox" name="isTeam" value="true" @Html.Raw(Model.Objective.IsTeam ?"checked=\"checked\"":"") />
+                                            @L("IsTeam")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="kt-portlet__foot">
+                    <div class="row align-items-center">
+                        <div class="col-lg-12">
+                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                            @if (!Model.IsEditMode)
+                            {
+                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+             </form>
+        </div>
+      </div>
+    </div>*@
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                    <div class="kt-subheader kt-grid__item">
+                      <div class="@(await GetContainerClass())">
+                        <div class="kt-subheader__main">
+                            <h3 class="kt-subheader__title">
+                                <span>@(Model.IsEditMode ? (L("EditObjective")) : L("CreateNewObjective"))</span>
+                            </h3>
+                            <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                            <div class="kt-subheader__breadcrumbs">
+                                <a href="/App/Objectives" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("Objectives")</a>
+                                <span class="kt-subheader__breadcrumbs-separator"></span>
+                                <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                                   @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                                </a>
+                            </div>
+                        </div>
+                      </div>
+                    </div>
+
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <div class="kt-portlet kt-portlet--mobile">
+            <form name="ObjectiveInformationsForm" role="form" novalidate class="form-validation">
+                <div class="kt-portlet__body">
+                    <div class="kt-form">
+                         <div id="ObjectiveInformationsTab">
+                                @if (Model.IsEditMode)
+                                {
+                                    <input type="hidden" name="id" value="@Model.Objective.Id" />
+                                }
+
+
+                            <div class="form-group">
+                                <label for="objectiveLevelId">@L("ObjectiveLevel")</label>
+                                @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList,"Id","DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")),@L("SelectAObjectiveLevel"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="organizationUnitId">@L("OrganizationUnit")</label>
+                                @Html.DropDownList("organizationUnitId", new SelectList(Model.ObjectiveOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.Objective.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"  , @required="required" })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="userId">@L("User")</label>
+                                @Html.DropDownList("userId", new SelectList(Model.ObjectiveUserList,"Id","DisplayName", (Model.IsEditMode ? Model.Objective.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"  , @required="required" })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="teamId">@L("TblTeam")</label>
+                                @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList,"Id","DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")),@L("SelectATblTeam"), new { @class = "form-control"   })
                             </div>
 
 

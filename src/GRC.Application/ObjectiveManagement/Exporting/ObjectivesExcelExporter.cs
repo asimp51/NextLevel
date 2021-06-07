@@ -46,7 +46,8 @@ namespace GRC.ObjectiveManagement.Exporting
                         L("IsTeam"),
                         (L("ObjectiveLevel")) + L("LevelName"),
                         (L("OrganizationUnit")) + L("DisplayName"),
-                        (L("User")) + L("Name")
+                        (L("User")) + L("Name"),
+                        (L("TblTeam")) + L("TeamName")
                         );
 
                     AddObjects(
@@ -62,7 +63,8 @@ namespace GRC.ObjectiveManagement.Exporting
                         _ => _.Objective.IsTeam,
                         _ => _.ObjectiveLevelLevelName,
                         _ => _.OrganizationUnitDisplayName,
-                        _ => _.UserName
+                        _ => _.UserName,
+                        _ => _.TblTeamTeamName
                         );
 
 					

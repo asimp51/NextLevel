@@ -21,6 +21,7 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Abp.Authorization.Users;
 
 namespace GRC.ObjectiveManagement
 {
@@ -32,16 +33,22 @@ namespace GRC.ObjectiveManagement
 		 private readonly IRepository<ObjectiveLevel,int> _lookup_objectiveLevelRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 private readonly IRepository<User,long> _lookup_userRepository;
+		private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
+
+		private readonly IRepository<TblTeam,int> _lookup_tblTeamRepository;
 		 
 
-		  public ObjectivesAppService(IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
+		  public ObjectivesAppService(IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository) 
 		  {
 			_objectiveRepository = objectiveRepository;
 			_objectivesExcelExporter = objectivesExcelExporter;
 			_lookup_objectiveLevelRepository = lookup_objectiveLevelRepository;
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 		_lookup_userRepository = lookup_userRepository;
-		
+		_lookup_tblTeamRepository = lookup_tblTeamRepository;
+			_userOrganizationUnitRepository = userOrganizationUnitRepository;
+
+
 		  }
 
 		 public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input)
@@ -51,6 +58,7 @@ namespace GRC.ObjectiveManagement
 						.Include( e => e.ObjectiveLevelFk)
 						.Include( e => e.OrganizationUnitFk)
 						.Include( e => e.UserFk)
+						.Include( e => e.TeamFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.Score.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(input.IsArchieveFilter > -1,  e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve) )
@@ -67,7 +75,8 @@ namespace GRC.ObjectiveManagement
 						.WhereIf(input.IsTeamFilter > -1,  e => (input.IsTeamFilter == 1 && e.IsTeam) || (input.IsTeamFilter == 0 && !e.IsTeam) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter);
 
 			var pagedAndFilteredObjectives = filteredObjectives
                 .OrderBy(input.Sorting ?? "id asc")
@@ -82,6 +91,9 @@ namespace GRC.ObjectiveManagement
                          
                          join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
                          from s3 in j3.DefaultIfEmpty()
+                         
+                         join o4 in _lookup_tblTeamRepository.GetAll() on o.TeamId equals o4.Id into j4
+                         from s4 in j4.DefaultIfEmpty()
                          
                          select new GetObjectiveForViewDto() {
 							Objective = new ObjectiveDto
@@ -99,7 +111,8 @@ namespace GRC.ObjectiveManagement
 							},
                          	ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
                          	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
-                         	UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString()
+                         	UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+                         	TblTeamTeamName = s4 == null || s4.TeamName == null ? "" : s4.TeamName.ToString()
 						};
 
             var totalCount = await filteredObjectives.CountAsync();
@@ -133,6 +146,12 @@ namespace GRC.ObjectiveManagement
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Objective.UserId);
                 output.UserName = _lookupUser?.Name?.ToString();
+            }
+
+		    if (output.Objective.TeamId != null)
+            {
+                var _lookupTblTeam = await _lookup_tblTeamRepository.FirstOrDefaultAsync((int)output.Objective.TeamId);
+                output.TblTeamTeamName = _lookupTblTeam?.TeamName?.ToString();
             }
 			
             return output;
@@ -183,6 +202,7 @@ namespace GRC.ObjectiveManagement
 						.Include( e => e.ObjectiveLevelFk)
 						.Include( e => e.OrganizationUnitFk)
 						.Include( e => e.UserFk)
+						.Include( e => e.TeamFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.Score.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(input.IsArchieveFilter > -1,  e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve) )
@@ -199,7 +219,8 @@ namespace GRC.ObjectiveManagement
 						.WhereIf(input.IsTeamFilter > -1,  e => (input.IsTeamFilter == 1 && e.IsTeam) || (input.IsTeamFilter == 0 && !e.IsTeam) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter);
 
 			var query = (from o in filteredObjectives
                          join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
@@ -210,6 +231,9 @@ namespace GRC.ObjectiveManagement
                          
                          join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
                          from s3 in j3.DefaultIfEmpty()
+                         
+                         join o4 in _lookup_tblTeamRepository.GetAll() on o.TeamId equals o4.Id into j4
+                         from s4 in j4.DefaultIfEmpty()
                          
                          select new GetObjectiveForViewDto() { 
 							Objective = new ObjectiveDto
@@ -227,7 +251,8 @@ namespace GRC.ObjectiveManagement
 							},
                          	ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
                          	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
-                         	UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString()
+                         	UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+                         	TblTeamTeamName = s4 == null || s4.TeamName == null ? "" : s4.TeamName.ToString()
 						 });
 
 
@@ -248,7 +273,6 @@ namespace GRC.ObjectiveManagement
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_Objectives)]
 			public async Task<List<ObjectiveOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
 			{
 				return await _lookup_organizationUnitRepository.GetAll()
@@ -259,14 +283,48 @@ namespace GRC.ObjectiveManagement
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_Objectives)]
 			public async Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()
 					.Select(user => new ObjectiveUserLookupTableDto
 					{
 						Id = user.Id,
-						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
+					}).ToListAsync();
+			}
+
+
+		public async Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdownByDepartment(long Id)
+		{
+
+			var result =await (from ouUser in _userOrganizationUnitRepository.GetAll()
+						join ou in _lookup_organizationUnitRepository.GetAll() on ouUser.OrganizationUnitId equals ou.Id
+						join user in UserManager.Users on ouUser.UserId equals user.Id
+						where ouUser.OrganizationUnitId == Id
+						 select new ObjectiveUserLookupTableDto
+						 {
+							 Id = user.Id,
+							 DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
+						 }).ToListAsync();
+
+			//return (from u in  _lookup_userRepository.GetAll()
+			//	where u.OrganizationUnits
+			//	.Select(user => new ObjectiveUserLookupTableDto
+			//	{
+			//		Id = user.Id,
+			//		DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
+			//	}).ToListAsync();
+			return result;
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_Objectives)]
+			public async Task<List<ObjectiveTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown()
+			{
+				return await _lookup_tblTeamRepository.GetAll()
+					.Select(tblTeam => new ObjectiveTblTeamLookupTableDto
+					{
+						Id = tblTeam.Id,
+						DisplayName = tblTeam == null || tblTeam.TeamName == null ? "" : tblTeam.TeamName.ToString()
 					}).ToListAsync();
 			}
 							

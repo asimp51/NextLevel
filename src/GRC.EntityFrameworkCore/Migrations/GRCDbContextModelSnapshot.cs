@@ -6221,6 +6221,9 @@ namespace GRC.Migrations
                     b.Property<string>("Score")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");
 
+                    b.Property<int?>("TeamId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
@@ -6235,6 +6238,8 @@ namespace GRC.Migrations
                     b.HasIndex("ObjectiveLevelId");
 
                     b.HasIndex("OrganizationUnitId");
+
+                    b.HasIndex("TeamId");
 
                     b.HasIndex("TenantId");
 
@@ -8116,6 +8121,10 @@ namespace GRC.Migrations
                         .HasForeignKey("OrganizationUnitId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("GRC.LookUps.TblTeam", "TeamFk")
+                        .WithMany()
+                        .HasForeignKey("TeamId");
 
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()

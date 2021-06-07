@@ -1,6 +1,7 @@
 ﻿using GRC.LookUps;
 using Abp.Organizations;
 using GRC.Authorization.Users;
+using GRC.LookUps;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -48,6 +49,11 @@ namespace GRC.ObjectiveManagement
 		
         [ForeignKey("UserId")]
 		public User UserFk { get; set; }
+		
+		public virtual int? TeamId { get; set; }
+		
+        [ForeignKey("TeamId")]
+		public TblTeam TeamFk { get; set; }
 		
     }
 }

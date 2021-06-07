@@ -4369,7 +4369,11 @@ article.sortable-grid {
 	line-height: 32px;
 	font-size: 111%
 }
-
+.tab-content{
+	margin-bottom:14px;
+	margin-left:-13px;
+	margin-right:-13px;
+}
 .jarviswidget>div {
 	float: left;
 	width: 100%;
