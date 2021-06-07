@@ -219,7 +219,7 @@ namespace GRC.MRM
 					new KeyValuePair<int,string>(11,"November"),
 					new KeyValuePair<int,string>(12,"December")
 				};
-
+			// Get all departments in a loop and make dataset dynamic
 				var dataset1 = new ChartLabelData
 				{
 					backgroundColor = "rgb(0,255,0)",

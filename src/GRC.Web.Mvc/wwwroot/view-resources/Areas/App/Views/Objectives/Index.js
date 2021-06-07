@@ -3,7 +3,7 @@
 
         var _$objectivesTable = $('#ObjectivesTable');
         var _objectivesService = abp.services.app.objectives;
-
+		
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,28 +15,31 @@
             'delete': abp.auth.hasPermission('Pages.Objectives.Delete')
         };
 
-        var _createOrEditModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/Objectives/ObjectiveWizard',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditAgendaTaskModal'
-        });
+               
+		var _createOrEditModal = new app.ModalManager({
+			viewUrl: abp.appPath + 'App/Objectives/ObjectiveWizard',
+			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_CreateOrEditModal.js',
+			modalClass: 'CreateOrEditAgendaTaskModal'
+		});
 
-        var _viewObjectiveModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/Objectives/ViewobjectiveModal',
-            modalClass: 'ViewObjectiveModal'
-        });
+		var _viewObjectiveModal = new app.ModalManager({
+			viewUrl: abp.appPath + 'App/Objectives/ViewobjectiveModal',
+			modalClass: 'ViewObjectiveModal'
+		});
 
-        $('.addobjective').click(function (e) {
-            e.preventDefault();
-            _createOrEditModal.open();
-        });
+		$('.addobjective').click(function (e) {
+			e.preventDefault();
+			_createOrEditModal.open();
+		});
 
+		
+		
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
         }
 
         var dataTable = _$objectivesTable.DataTable({
@@ -47,144 +50,79 @@
                 ajaxFunction: _objectivesService.getAll,
                 inputFilter: function () {
                     return {
-                        filter: $('#ObjectivesTableFilter').val(),
-                        minObjectiveLevelIdFilter: $('#MinObjectiveLevelIdFilterId').val(),
-                        maxObjectiveLevelIdFilter: $('#MaxObjectiveLevelIdFilterId').val(),
-                        minDepartmentIdFilter: $('#MinDepartmentIdFilterId').val(),
-                        maxDepartmentIdFilter: $('#MaxDepartmentIdFilterId').val(),
-                        minProcessIdFilter: $('#MinProcessIdFilterId').val(),
-                        maxProcessIdFilter: $('#MaxProcessIdFilterId').val(),
-                        minResponsibilityFilter: $('#MinResponsibilityFilterId').val(),
-                        maxResponsibilityFilter: $('#MaxResponsibilityFilterId').val(),
-                        descriptionFilter: $('#DescriptionFilterId').val(),
-                        minMonitoringIdFilter: $('#MinMonitoringIdFilterId').val(),
-                        maxMonitoringIdFilter: $('#MaxMonitoringIdFilterId').val()
+					filter: $('#ObjectivesTableFilter').val(),
+					descriptionFilter: $('#DescriptionFilterId').val(),
+					isArchieveFilter: $('#IsArchieveFilterId').val(),
+					scoreFilter: $('#ScoreFilterId').val(),
+					minObjectivePeriodFilter: $('#MinObjectivePeriodFilterId').val(),
+					maxObjectivePeriodFilter: $('#MaxObjectivePeriodFilterId').val(),
+					minFromDateFilter:  getDateFilter($('#MinFromDateFilterId')),
+					maxFromDateFilter:  getDateFilter($('#MaxFromDateFilterId')),
+					minToDateFilter:  getDateFilter($('#MinToDateFilterId')),
+					maxToDateFilter:  getDateFilter($('#MaxToDateFilterId')),
+					isQuarterlyFilter: $('#IsQuarterlyFilterId').val(),
+					minProgressFilter: $('#MinProgressFilterId').val(),
+					maxProgressFilter: $('#MaxProgressFilterId').val(),
+					isTeamFilter: $('#IsTeamFilterId').val(),
+					objectiveLevelLevelNameFilter: $('#ObjectiveLevelLevelNameFilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val()
                     };
                 }
             },
-            responsive: true,
-            pageLength: 25,
-            order: [[0, 'asc']],
-            drawCallback: function (settings) {
-                var api = this.api();
-                var rows = api.rows({ page: 'current' }).nodes();
-                var last = null;
-
-                api.column(0, { page: 'current' }).data().each(function (group, i) {
-                    debugger;
-                    if (last !== group) {
-
-                        $(rows).eq(i).before(
-                            '<tr class="group"><td colspan="7" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + group + '</td></tr>'
-                        );
-
-                        last = group;
-                    }
-                });
-            },
             columnDefs: [
-                //{
-                //    // hide columns by index number
-                //    targets: [0],
-                //    visible: false,
-                //},
-
                 {
-                    // width: 120,
-                    targets: 7,
-                    data: "objective.id",
-                    name: "id",
-                    title: 'Actions',
-                    orderable: false,
-                    render: function (data, type, full, meta) {
-                        debugger;
-                        return '\
-							<div class="dropdown action-button">\
-                                 <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
-                             <li display="'+ _permissions.edit + '"><a href="/App/Objectives/CreateOrEdit/' + full.objective.id + '">' + app.localize('Edit') + '</a></li>\
-                               <li display="'+ _permissions.delete + '"><a onclick="deleteObjective(' + full.objective + ')">' + app.localize('Delete') + '</a></li>\
-                              </ul >\
-                          <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
-                          <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
-                             </button></div >\
-						';
-                    },
-                    //              rowAction: {
-                    //                  cssClass: 'btn btn-brand dropdown-toggle',
-                    //                  text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                    //                  items: [
-                    //{
-                    //                          text: app.localize('View'),
-                    //                          action: function (data) {
-                    //                              window.location="/App/Objectives/ViewObjective/" + data.record.objective.id;
-                    //                          }
-                    //                  },
-                    //{
-                    //                      text: app.localize('Edit'),
-                    //                      visible: function () {
-                    //                          return _permissions.edit;
-                    //                      },
-                    //                      action: function (data) {
-                    //                      window.location="/App/Objectives/CreateOrEdit/" + data.record.objective.id;                                
-                    //                      }
-                    //                  }, 
-                    //{
-                    //                      text: app.localize('Delete'),
-                    //                      visible: function () {
-                    //                          return _permissions.delete;
-                    //                      },
-                    //                      action: function (data) {
-                    //                          deleteObjective(data.record.objective);
-                    //                      }
-                    //                  }]
-                    //              }
-                },
-                {
-                    targets: 0,
-                    data: "objectiveLevelLevelName",
-                    visible: false,
-                    name: "ObjectiveLevelFk.LevelName"
-                },
-                {
-                    targets: 1,
-                    data: "organizationUnitDisplayName",
-                    name: "organizationUnitDisplayName"
-                },
-                {
-                    targets: 2,
-                    data: "ltProcessProcessName",
-                    name: "processName"
-                },
-                {
+                    width: 120,
                     targets: 3,
-                    data: "userName",
-                    name: "userName"
-                },
-                {
-                    targets: 4,
-                    data: "objective.description",
-                    name: "description"
-                },
-                {
-                    targets: 5,
-                    data: "ltMonitoringFrequencyFrequencyName",
-                    name: "MonitoringFrequencyFk.FrequencyName"
-                },
-                {
-                    targets: 6,
-                    data: "objective.status",
-                    name: "Status",
-                    render: function (Status) {
-                        if (Status) {
-                            return "<div class='progress progress-xs' data-progressbar-value='" + Status + "' %><div class='progress-bar'></div></div>";
-                            //   return Status + " %";
-                        }
-
-                        return "<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+						{
+                            text: app.localize('Edit'),
+                            visible: function () {
+                                return _permissions.edit;
+                            },
+                            action: function (data) {
+                            window.location="/App/Objectives/CreateOrEdit/" + data.record.objective.id;                                
+                            }
+                        }, 
+						{
+                            text: app.localize('Delete'),
+                            visible: function () {
+                                return _permissions.delete;
+                            },
+                            action: function (data) {
+                                deleteObjective(data.record.objective);
+                            }
+                        }]
                     }
-                }
+                },
+					{
+						targets: 0,
+						 data: "objective.description",
+						 name: "description"   
+					},
+			
+					{
+						targets: 1,
+						 data: "objective.progress",
+						 name: "progress"   
+					},
+					,
+					{
+						targets: 2,
+						 data: "objectiveLevelLevelName" ,
+						 name: "objectiveLevelFk.levelName" 
+					},
+					
             ]
-        });
+		});
+
 
 
         var myData = [{
@@ -258,7 +196,6 @@
 
         //  $('#nestable3').nestable();
 
-
         function getObjectives() {
             dataTable.ajax.reload();
         }
@@ -280,7 +217,7 @@
             );
         }
 
-        $('#ShowAdvancedFiltersSpan').click(function () {
+		$('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -292,24 +229,29 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
+                
 
-
-        $('#ExportToExcelButton').click(function () {
+		$('#ExportToExcelButton').click(function () {
             _objectivesService
                 .getObjectivesToExcel({
-                    filter: $('#ObjectivesTableFilter').val(),
-                    minObjectiveLevelIdFilter: $('#MinObjectiveLevelIdFilterId').val(),
-                    maxObjectiveLevelIdFilter: $('#MaxObjectiveLevelIdFilterId').val(),
-                    minDepartmentIdFilter: $('#MinDepartmentIdFilterId').val(),
-                    maxDepartmentIdFilter: $('#MaxDepartmentIdFilterId').val(),
-                    minProcessIdFilter: $('#MinProcessIdFilterId').val(),
-                    maxProcessIdFilter: $('#MaxProcessIdFilterId').val(),
-                    minResponsibilityFilter: $('#MinResponsibilityFilterId').val(),
-                    maxResponsibilityFilter: $('#MaxResponsibilityFilterId').val(),
-                    descriptionFilter: $('#DescriptionFilterId').val(),
-                    minMonitoringIdFilter: $('#MinMonitoringIdFilterId').val(),
-                    maxMonitoringIdFilter: $('#MaxMonitoringIdFilterId').val()
-                })
+				filter : $('#ObjectivesTableFilter').val(),
+					descriptionFilter: $('#DescriptionFilterId').val(),
+					isArchieveFilter: $('#IsArchieveFilterId').val(),
+					scoreFilter: $('#ScoreFilterId').val(),
+					minObjectivePeriodFilter: $('#MinObjectivePeriodFilterId').val(),
+					maxObjectivePeriodFilter: $('#MaxObjectivePeriodFilterId').val(),
+					minFromDateFilter:  getDateFilter($('#MinFromDateFilterId')),
+					maxFromDateFilter:  getDateFilter($('#MaxFromDateFilterId')),
+					minToDateFilter:  getDateFilter($('#MinToDateFilterId')),
+					maxToDateFilter:  getDateFilter($('#MaxToDateFilterId')),
+					isQuarterlyFilter: $('#IsQuarterlyFilterId').val(),
+					minProgressFilter: $('#MinProgressFilterId').val(),
+					maxProgressFilter: $('#MaxProgressFilterId').val(),
+					isTeamFilter: $('#IsTeamFilterId').val(),
+					objectiveLevelLevelNameFilter: $('#ObjectiveLevelLevelNameFilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val()
+				})
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
@@ -319,15 +261,15 @@
             getObjectives();
         });
 
-        $('#GetObjectivesButton').click(function (e) {
+		$('#GetObjectivesButton').click(function (e) {
             e.preventDefault();
             getObjectives();
         });
 
-        $(document).keypress(function (e) {
-            if (e.which === 13) {
-                getObjectives();
-            }
-        });
+		$(document).keypress(function(e) {
+		  if(e.which === 13) {
+			getObjectives();
+		  }
+		});
     });
-})(); 
+})();

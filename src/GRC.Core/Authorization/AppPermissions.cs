@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_TblTeamMembers = "Pages.TblTeamMembers";
+        public const string Pages_TblTeamMembers_Create = "Pages.TblTeamMembers.Create";
+        public const string Pages_TblTeamMembers_Edit = "Pages.TblTeamMembers.Edit";
+        public const string Pages_TblTeamMembers_Delete = "Pages.TblTeamMembers.Delete";
+
+        public const string Pages_TblTeams = "Pages.TblTeams";
+        public const string Pages_TblTeams_Create = "Pages.TblTeams.Create";
+        public const string Pages_TblTeams_Edit = "Pages.TblTeams.Edit";
+        public const string Pages_TblTeams_Delete = "Pages.TblTeams.Delete";
+
         public const string Pages_KeyResults = "Pages.KeyResults";
         public const string Pages_KeyResults_Create = "Pages.KeyResults.Create";
         public const string Pages_KeyResults_Edit = "Pages.KeyResults.Edit";

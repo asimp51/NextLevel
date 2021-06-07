@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string TblTeamMembers = "Lookups.TblTeamMembers";
+            public const string TblTeams = "LookUps.TblTeams";
             public const string KeyResults = "ObjectiveManagement.KeyResults";
             public const string Quarters = "ObjectiveManagement.Quarters";
             public const string TaskAssignees = "MRM.TaskAssignees";

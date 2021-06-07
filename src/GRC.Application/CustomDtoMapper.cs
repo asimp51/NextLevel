@@ -1,4 +1,6 @@
-﻿using GRC.QMS.InternalAudit.Question.Dtos;
+﻿using GRC.Lookups.Dtos;
+using GRC.Lookups;
+using GRC.QMS.InternalAudit.Question.Dtos;
 using GRC.QMS.InternalAudit.Question;
 using GRC.Inspection.Dtos;
 using GRC.Inspection;
@@ -98,6 +100,10 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditTblTeamMemberDto, TblTeamMember>().ReverseMap();
+            configuration.CreateMap<TblTeamMemberDto, TblTeamMember>().ReverseMap();
+            configuration.CreateMap<CreateOrEditTblTeamDto, TblTeam>().ReverseMap();
+            configuration.CreateMap<TblTeamDto, TblTeam>().ReverseMap();
             configuration.CreateMap<CreateOrEditKeyResultDto, KeyResult>().ReverseMap();
             configuration.CreateMap<KeyResultDto, KeyResult>().ReverseMap();
             configuration.CreateMap<CreateOrEditQuarterDto, Quarter>().ReverseMap();

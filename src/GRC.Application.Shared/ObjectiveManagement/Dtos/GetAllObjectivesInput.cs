@@ -13,7 +13,21 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string ScoreFilter { get; set; }
 
-		public string ObjectivePeriodFilter { get; set; }
+		public int? MaxObjectivePeriodFilter { get; set; }
+		public int? MinObjectivePeriodFilter { get; set; }
+
+		public DateTime? MaxFromDateFilter { get; set; }
+		public DateTime? MinFromDateFilter { get; set; }
+
+		public DateTime? MaxToDateFilter { get; set; }
+		public DateTime? MinToDateFilter { get; set; }
+
+		public int IsQuarterlyFilter { get; set; }
+
+		public int? MaxProgressFilter { get; set; }
+		public int? MinProgressFilter { get; set; }
+
+		public int IsTeamFilter { get; set; }
 
 
 		 public string ObjectiveLevelLevelNameFilter { get; set; }
@@ -21,10 +35,6 @@ namespace GRC.ObjectiveManagement.Dtos
 		 		 public string OrganizationUnitDisplayNameFilter { get; set; }
 
 		 		 public string UserNameFilter { get; set; }
-
-		 		 public string LTMonitoringFrequencyFrequencyNameFilter { get; set; }
-
-		 		 public string LTProcessProcessNameFilter { get; set; }
 
 		 
     }

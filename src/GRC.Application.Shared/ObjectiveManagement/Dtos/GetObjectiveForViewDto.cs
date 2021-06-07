@@ -10,10 +10,6 @@
 
 		public string UserName { get; set;}
 
-		public string LTMonitoringFrequencyFrequencyName { get; set;}
-
-		public string LTProcessProcessName { get; set;}
-
 
     }
 }

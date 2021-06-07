@@ -17,14 +17,6 @@
             viewUrl: abp.appPath + 'App/Objectives/UserLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_ObjectiveUserLookupTableModal.js',
             modalClass: 'UserLookupTableModal'
-        });        var _ObjectiveltMonitoringFrequencyLookupTableModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/Objectives/LTMonitoringFrequencyLookupTableModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_ObjectiveLTMonitoringFrequencyLookupTableModal.js',
-            modalClass: 'LTMonitoringFrequencyLookupTableModal'
-        });        var _ObjectiveltProcessLookupTableModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/Objectives/LTProcessLookupTableModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_ObjectiveLTProcessLookupTableModal.js',
-            modalClass: 'LTProcessLookupTableModal'
         });
    
         $('.date-picker').datetimepicker({
@@ -77,36 +69,6 @@
                 _$objectiveInformationForm.find('input[name=userId]').val(''); 
         });
 		
-        $('#OpenLTMonitoringFrequencyLookupTableButton').click(function () {
-
-            var objective = _$objectiveInformationForm.serializeFormToObject();
-
-            _ObjectiveltMonitoringFrequencyLookupTableModal.open({ id: objective.monitoringFrequencyId, displayName: objective.ltMonitoringFrequencyFrequencyName }, function (data) {
-                _$objectiveInformationForm.find('input[name=ltMonitoringFrequencyFrequencyName]').val(data.displayName); 
-                _$objectiveInformationForm.find('input[name=monitoringFrequencyId]').val(data.id); 
-            });
-        });
-		
-		$('#ClearLTMonitoringFrequencyFrequencyNameButton').click(function () {
-                _$objectiveInformationForm.find('input[name=ltMonitoringFrequencyFrequencyName]').val(''); 
-                _$objectiveInformationForm.find('input[name=monitoringFrequencyId]').val(''); 
-        });
-		
-        $('#OpenLTProcessLookupTableButton').click(function () {
-
-            var objective = _$objectiveInformationForm.serializeFormToObject();
-
-            _ObjectiveltProcessLookupTableModal.open({ id: objective.processId, displayName: objective.ltProcessProcessName }, function (data) {
-                _$objectiveInformationForm.find('input[name=ltProcessProcessName]').val(data.displayName); 
-                _$objectiveInformationForm.find('input[name=processId]').val(data.id); 
-            });
-        });
-		
-		$('#ClearLTProcessProcessNameButton').click(function () {
-                _$objectiveInformationForm.find('input[name=ltProcessProcessName]').val(''); 
-                _$objectiveInformationForm.find('input[name=processId]').val(''); 
-        });
-		
 
 
         function save(successCallback) {
@@ -123,14 +85,6 @@
             }
             if ($('#Objective_UserId').prop('required') && $('#Objective_UserId').val() == '') {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#Objective_MonitoringFrequencyId').prop('required') && $('#Objective_MonitoringFrequencyId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('LTMonitoringFrequency')));
-                return;
-            }
-            if ($('#Objective_ProcessId').prop('required') && $('#Objective_ProcessId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('LTProcess')));
                 return;
             }
 

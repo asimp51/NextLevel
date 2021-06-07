@@ -5272,6 +5272,31 @@ namespace GRC.Migrations
                     b.ToTable("ObjectiveLevels");
                 });
 
+            modelBuilder.Entity("GRC.LookUps.TblTeam", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TeamName")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("tblTeams");
+                });
+
             modelBuilder.Entity("GRC.LookUps.UserDesignation", b =>
                 {
                     b.Property<int>("Id")
@@ -5302,6 +5327,30 @@ namespace GRC.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserDesignations");
+                });
+
+            modelBuilder.Entity("GRC.Lookups.TblTeamMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TblTeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TblTeamId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("tblTeamMembers");
                 });
 
             modelBuilder.Entity("GRC.MRM.AgendaMinute", b =>
@@ -6136,10 +6185,19 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");
 
+                    b.Property<DateTime?>("FromDate")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<bool>("IsArchieve")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsQuarterly")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsTeam")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<DateTime?>("LastModificationTime")
@@ -6148,19 +6206,16 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int?>("MonitoringFrequencyId")
-                        .HasColumnType("int");
-
                     b.Property<int?>("ObjectiveLevelId")
                         .HasColumnType("int");
 
-                    b.Property<string>("ObjectivePeriod")
-                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+                    b.Property<int?>("ObjectivePeriod")
+                        .HasColumnType("int");
 
                     b.Property<long>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("ProcessId")
+                    b.Property<int?>("Progress")
                         .HasColumnType("int");
 
                     b.Property<string>("Score")
@@ -6169,18 +6224,17 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ToDate")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<long>("UserId")
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MonitoringFrequencyId");
-
                     b.HasIndex("ObjectiveLevelId");
 
                     b.HasIndex("OrganizationUnitId");
-
-                    b.HasIndex("ProcessId");
 
                     b.HasIndex("TenantId");
 
@@ -7937,6 +7991,13 @@ namespace GRC.Migrations
                         .HasForeignKey("UserId");
                 });
 
+            modelBuilder.Entity("GRC.Lookups.TblTeamMember", b =>
+                {
+                    b.HasOne("GRC.LookUps.TblTeam", "TblTeamFk")
+                        .WithMany()
+                        .HasForeignKey("TblTeamId");
+                });
+
             modelBuilder.Entity("GRC.MRM.AgendaTask", b =>
                 {
                     b.HasOne("GRC.Authorization.Users.User", "AssignedToFk")
@@ -8046,10 +8107,6 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.ObjectiveManagement.Objective", b =>
                 {
-                    b.HasOne("GRC.LookUps.LTMonitoringFrequency", "MonitoringFrequencyFk")
-                        .WithMany()
-                        .HasForeignKey("MonitoringFrequencyId");
-
                     b.HasOne("GRC.LookUps.ObjectiveLevel", "ObjectiveLevelFk")
                         .WithMany()
                         .HasForeignKey("ObjectiveLevelId");
@@ -8057,12 +8114,6 @@ namespace GRC.Migrations
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
                         .HasForeignKey("OrganizationUnitId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("GRC.LookUps.LTProcess", "ProcessFk")
-                        .WithMany()
-                        .HasForeignKey("ProcessId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

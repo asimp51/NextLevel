@@ -7,8 +7,6 @@ using GRC.Dto;
 using System.Collections.Generic;
 using System.Collections.Generic;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
 
 
 namespace GRC.ObjectiveManagement
@@ -31,10 +29,6 @@ namespace GRC.ObjectiveManagement
 		Task<List<ObjectiveOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 		
 		Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdown();
-		
-		Task<List<ObjectiveLTMonitoringFrequencyLookupTableDto>> GetAllLTMonitoringFrequencyForTableDropdown();
-		
-		Task<List<ObjectiveLTProcessLookupTableDto>> GetAllLTProcessForTableDropdown();
 		
     }
 }

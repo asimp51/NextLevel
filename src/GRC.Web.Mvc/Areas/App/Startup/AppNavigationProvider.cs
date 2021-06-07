@@ -15,6 +15,30 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard,L("Dashboard"),url: "App/HostDashboard",icon: "flaticon-line-graph",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.TblTeamMembers,
+                        L("TblTeamMembers"),
+                        url: "App/TblTeamMembers",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblTeamMembers)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.TblTeams,
+                        L("TblTeams"),
+                        url: "App/TblTeams",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblTeams)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.Objectives,
+                        L("Objectives"),
+                        url: "App/Objectives",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives)
+                    )
+                )
 //.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.Objectives,
 //                        L("Objectives"),

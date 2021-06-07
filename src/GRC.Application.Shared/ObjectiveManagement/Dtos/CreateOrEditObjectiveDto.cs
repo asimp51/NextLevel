@@ -17,7 +17,22 @@ namespace GRC.ObjectiveManagement.Dtos
 		public string Score { get; set; }
 		
 		
-		public string ObjectivePeriod { get; set; }
+		public int? ObjectivePeriod { get; set; }
+		
+		
+		public DateTime? FromDate { get; set; }
+		
+		
+		public DateTime? ToDate { get; set; }
+		
+		
+		public bool IsQuarterly { get; set; }
+		
+		
+		public int? Progress { get; set; }
+		
+		
+		public bool IsTeam { get; set; }
 		
 		
 		 public int? ObjectiveLevelId { get; set; }
@@ -25,10 +40,6 @@ namespace GRC.ObjectiveManagement.Dtos
 		 		 public long OrganizationUnitId { get; set; }
 		 
 		 		 public long UserId { get; set; }
-		 
-		 		 public int? MonitoringFrequencyId { get; set; }
-		 
-		 		 public int ProcessId { get; set; }
 		 
 		 
     }

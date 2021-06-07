@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TblTeamMembers
+@model CreateOrEditTblTeamMemberModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTblTeamMember")) : L("CreateNewTblTeamMember")))
+
+<div class="modal-body">
+        <div id="TblTeamMemberInformationsTab">
+            <form name="TblTeamMemberInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.TblTeamMember.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="tblTeamId">@L("TblTeam")</label>
+							@Html.DropDownList("tblTeamId", new SelectList(Model.TblTeamMemberTblTeamList,"Id","DisplayName", (Model.IsEditMode ? Model.TblTeamMember.TblTeamId.ToString() : "")),@L("SelectATblTeam"), new { @class = "form-control"   })
+						</div>
+
+
+				
+								<div class="form-group">
+									<label for="TblTeamMember_UserId">@L("UserId")</label>
+									<input class="form-control m-input" id="TblTeamMember_UserId" value="@Model.TblTeamMember.UserId.ToString(CultureInfo.InvariantCulture)" type="number" name="userId"  />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -1,8 +1,6 @@
 ﻿using GRC.LookUps;
 using Abp.Organizations;
 using GRC.Authorization.Users;
-using GRC.LookUps;
-using GRC.LookUps;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -23,7 +21,17 @@ namespace GRC.ObjectiveManagement
 		
 		public virtual string Score { get; set; }
 		
-		public virtual string ObjectivePeriod { get; set; }
+		public virtual int? ObjectivePeriod { get; set; }
+		
+		public virtual DateTime? FromDate { get; set; }
+		
+		public virtual DateTime? ToDate { get; set; }
+		
+		public virtual bool IsQuarterly { get; set; }
+		
+		public virtual int? Progress { get; set; }
+		
+		public virtual bool IsTeam { get; set; }
 		
 
 		public virtual int? ObjectiveLevelId { get; set; }
@@ -40,16 +48,6 @@ namespace GRC.ObjectiveManagement
 		
         [ForeignKey("UserId")]
 		public User UserFk { get; set; }
-		
-		public virtual int? MonitoringFrequencyId { get; set; }
-		
-        [ForeignKey("MonitoringFrequencyId")]
-		public LTMonitoringFrequency MonitoringFrequencyFk { get; set; }
-		
-		public virtual int ProcessId { get; set; }
-		
-        [ForeignKey("ProcessId")]
-		public LTProcess ProcessFk { get; set; }
 		
     }
 }

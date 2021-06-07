@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using System.Collections.Generic;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
 
 using Abp.Extensions;
 
@@ -19,20 +17,12 @@ namespace GRC.Web.Areas.App.Models.Objectives
 
 		public string UserName { get; set;}
 
-		public string LTMonitoringFrequencyFrequencyName { get; set;}
-
-		public string LTProcessProcessName { get; set;}
-
 
        public List<ObjectiveObjectiveLevelLookupTableDto> ObjectiveObjectiveLevelList { get; set;}
 
 public List<ObjectiveOrganizationUnitLookupTableDto> ObjectiveOrganizationUnitList { get; set;}
 
 public List<ObjectiveUserLookupTableDto> ObjectiveUserList { get; set;}
-
-public List<ObjectiveLTMonitoringFrequencyLookupTableDto> ObjectiveLTMonitoringFrequencyList { get; set;}
-
-public List<ObjectiveLTProcessLookupTableDto> ObjectiveLTProcessList { get; set;}
 
 
 	   public bool IsEditMode => Objective.Id.HasValue;

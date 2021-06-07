@@ -1,6 +1,31 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="IsArchieve">Is archieve</text>
+  <texts>    <text name="TblTeamMember">Tbl team member</text>
+    <text name="GRC.Lookups.TblTeamMember">TblTeamMember</text>
+    <text name="TblTeamMembersHeaderInfo">Tbl team members header info</text>
+    <text name="CreateNewTblTeamMember">Create new tbl team member</text>
+    <text name="EditTblTeamMember">Edit tbl team member</text>
+    <text name="DeleteTblTeamMember">Delete tbl team member</text>
+    <text name="TblTeamMembers">Tbl team members</text>
+    <text name="TblTeamTeamName">Tbl team team name</text>
+    <text name="PickTblTeam">Pick tbl team</text>
+    <text name="TblTeam">Tbl team</text>
+    <text name="GRC.LookUps.TblTeam">TblTeam</text>
+    <text name="TeamName">Team name</text>
+    <text name="TblTeamsHeaderInfo">Tbl teams header info</text>
+    <text name="CreateNewTblTeam">Create new tbl team</text>
+    <text name="EditTblTeam">Edit tbl team</text>
+    <text name="DeleteTblTeam">Delete tbl team</text>
+    <text name="TblTeams">Tbl teams</text>
+    <text name="FromDate">From date</text>
+    <text name="ToDate">To date</text>
+    <text name="IsQuarterly">Is quarterly</text>
+    <text name="NotIsQuarterly">Not is quarterly</text>
+    <text name="IsTeam">Is team</text>
+    <text name="NotIsTeam">Not is team</text>
+    <text name="FromDateRange">From date range</text>
+    <text name="ToDateRange">To date range</text>
+    <text name="IsArchieve">Is archieve</text>
     <text name="NotIsArchieve">Not is archieve</text>
     <text name="ObjectivePeriod">Objective period</text>
     <text name="ObjectiveLevelLevelName">Objective level level name</text>

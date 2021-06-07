@@ -39,11 +39,14 @@ namespace GRC.ObjectiveManagement.Exporting
                         L("IsArchieve"),
                         L("Score"),
                         L("ObjectivePeriod"),
+                        L("FromDate"),
+                        L("ToDate"),
+                        L("IsQuarterly"),
+                        L("Progress"),
+                        L("IsTeam"),
                         (L("ObjectiveLevel")) + L("LevelName"),
                         (L("OrganizationUnit")) + L("DisplayName"),
-                        (L("User")) + L("Name"),
-                        (L("LTMonitoringFrequency")) + L("FrequencyName"),
-                        (L("LTProcess")) + L("ProcessName")
+                        (L("User")) + L("Name")
                         );
 
                     AddObjects(
@@ -52,15 +55,26 @@ namespace GRC.ObjectiveManagement.Exporting
                         _ => _.Objective.IsArchieve,
                         _ => _.Objective.Score,
                         _ => _.Objective.ObjectivePeriod,
+                        _ => _timeZoneConverter.Convert(_.Objective.FromDate, _abpSession.TenantId, _abpSession.GetUserId()),
+                        _ => _timeZoneConverter.Convert(_.Objective.ToDate, _abpSession.TenantId, _abpSession.GetUserId()),
+                        _ => _.Objective.IsQuarterly,
+                        _ => _.Objective.Progress,
+                        _ => _.Objective.IsTeam,
                         _ => _.ObjectiveLevelLevelName,
                         _ => _.OrganizationUnitDisplayName,
-                        _ => _.UserName,
-                        _ => _.LTMonitoringFrequencyFrequencyName,
-                        _ => _.LTProcessProcessName
+                        _ => _.UserName
                         );
 
 					
-					
+					for (var i = 1; i <= objectives.Count; i++)
+                    {
+                        SetCellDataFormat(sheet.GetRow(i).Cells[5], "yyyy-mm-dd");
+                    }
+                    sheet.AutoSizeColumn(5);for (var i = 1; i <= objectives.Count; i++)
+                    {
+                        SetCellDataFormat(sheet.GetRow(i).Cells[6], "yyyy-mm-dd");
+                    }
+                    sheet.AutoSizeColumn(6);
                 });
         }
     }

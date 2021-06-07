@@ -14,10 +14,6 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string UserName { get; set;}
 
-		public string LTMonitoringFrequencyFrequencyName { get; set;}
-
-		public string LTProcessProcessName { get; set;}
-
 
     }
 }
