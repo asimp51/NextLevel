@@ -9,6 +9,13 @@ using GRC.LookUps;
 using GRC.LookUps.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using Abp.Domain.Repositories;
+using GRC.Authorization.Users;
+using System.Collections.Generic;
+using GRC.Lookups;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -17,10 +24,14 @@ namespace GRC.Web.Areas.App.Controllers
     public class TblTeamsController : GRCControllerBase
     {
         private readonly ITblTeamsAppService _tblTeamsAppService;
+        private readonly IRepository<User, long> _userRepository;
+        private readonly IRepository<TblTeamMember> _tblTeamMemberRepository;
 
-        public TblTeamsController(ITblTeamsAppService tblTeamsAppService)
+        public TblTeamsController(IRepository<User, long> userRepository, IRepository<TblTeamMember> tblTeamMemberRepository, ITblTeamsAppService tblTeamsAppService)
         {
             _tblTeamsAppService = tblTeamsAppService;
+            _tblTeamMemberRepository = tblTeamMemberRepository;
+            _userRepository = userRepository;
         }
 
         public ActionResult Index()
@@ -34,14 +45,18 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_TblTeams_Create, AppPermissions.Pages_TblTeams_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetTblTeamForEditOutput getTblTeamForEditOutput;
+            List<long> MemberedTeam = null;
+            List<User> User= _userRepository.GetAllList();
 
-				if (id.HasValue){
+            if (id.HasValue){
 					getTblTeamForEditOutput = await _tblTeamsAppService.GetTblTeamForEdit(new EntityDto { Id = (int) id });
-				}
+                MemberedTeam = (from o in _tblTeamMemberRepository.GetAll()
+                                     where o.TblTeamId == id
+                                     select (long)o.UserId).ToList();
+            }
 				else {
 					getTblTeamForEditOutput = new GetTblTeamForEditOutput{
 						TblTeam = new CreateOrEditTblTeamDto()
@@ -50,8 +65,10 @@ namespace GRC.Web.Areas.App.Controllers
 
 				var viewModel = new CreateOrEditTblTeamModalViewModel()
 				{
-					TblTeam = getTblTeamForEditOutput.TblTeam,                
-				};
+					TblTeam = getTblTeamForEditOutput.TblTeam,    
+                    MemberedTeam= MemberedTeam,
+                    User=User
+                };
 
 				return PartialView("_CreateOrEditModal", viewModel);
 			}

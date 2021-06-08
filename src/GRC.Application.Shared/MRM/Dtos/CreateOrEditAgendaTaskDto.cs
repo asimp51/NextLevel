@@ -3,6 +3,8 @@ using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
+using System.Collections.Generic;
+using System.Web.Mvc;
 
 namespace GRC.MRM.Dtos
 {
@@ -66,5 +68,38 @@ namespace GRC.MRM.Dtos
 
 		public IFormFile FileUpload { get; set; }
 
+		private static SelectListGroup Percent { get; } = new SelectListGroup() { Name = "Percent" };
+		private static SelectListGroup Currency { get; } = new SelectListGroup() { Name = "Currency" };
+		private static SelectListGroup Units { get; } = new SelectListGroup() { Name = "Units" };
+
+		public List<SelectListItem> ResultTypeList { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "%", Group = Percent },
+		new SelectListItem { Value = "2", Text = "$", Group = Currency },
+		new SelectListItem { Value = "3", Text = "€", Group = Currency },
+		new SelectListItem { Value = "4", Text = "£", Group = Currency },
+		new SelectListItem { Value = "5", Text = "¥", Group = Currency },
+		new SelectListItem { Value = "6", Text = "USD", Group = Currency },
+		new SelectListItem { Value = "7", Text = "EUR", Group = Currency},
+		new SelectListItem { Value = "8", Text = "GBP", Group = Currency },
+		new SelectListItem { Value = "9", Text = "dollars", Group = Currency },
+		new SelectListItem { Value = "10", Text = "euros", Group = Currency },
+		new SelectListItem { Value = "11", Text = "pounds", Group = Currency },
+		new SelectListItem { Value = "12", Text = "answers", Group = Units },
+		new SelectListItem { Value = "13", Text = "articles", Group = Units },
+		new SelectListItem { Value = "14", Text = "clients", Group = Units },
+		new SelectListItem { Value = "15", Text = "items", Group = Units },
+		new SelectListItem { Value = "16", Text = "meetings#", Group = Units },
+		new SelectListItem { Value = "17", Text = "NPS", Group = Units },
+		new SelectListItem { Value = "18", Text = "people", Group = Units },
+		new SelectListItem { Value = "19", Text = "persons", Group = Units },
+		new SelectListItem { Value = "20", Text = "posts", Group = Units },
+		new SelectListItem { Value = "21", Text = "projects", Group = Units },
+		new SelectListItem { Value = "22", Text = "signups", Group = Units },
+		new SelectListItem { Value = "23", Text = "trials", Group = Units },
+		new SelectListItem { Value = "24", Text = "visitors", Group = Units },
+				new SelectListItem { Value = "25", Text = "Other"},
+
+	};
 	}
 }

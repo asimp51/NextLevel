@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Generic;
 
 using Abp.Extensions;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Models.Objectives
 {
@@ -20,8 +21,10 @@ namespace GRC.Web.Areas.App.Models.Objectives
 
 		public string TblTeamTeamName { get; set;}
 
+        public List<CreateOrEditAgendaTaskDto> AgendaTask { get; set; }
+        public CreateOrEditAgendaTaskDto AgendaTaskSingle { get; set; }
 
-       public List<ObjectiveObjectiveLevelLookupTableDto> ObjectiveObjectiveLevelList { get; set;}
+        public List<ObjectiveObjectiveLevelLookupTableDto> ObjectiveObjectiveLevelList { get; set;}
 
 public List<ObjectiveOrganizationUnitLookupTableDto> ObjectiveOrganizationUnitList { get; set;}
 

@@ -5,27 +5,45 @@
         var _$objectiveInformationForm = $('form[name=ObjectiveInformationsForm]');
         _$objectiveInformationForm.validate();
 
-		        var _ObjectiveobjectiveLevelLookupTableModal = new app.ModalManager({
+        var _ObjectiveobjectiveLevelLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Objectives/ObjectiveLevelLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_ObjectiveObjectiveLevelLookupTableModal.js',
             modalClass: 'ObjectiveLevelLookupTableModal'
-        });        var _ObjectiveorganizationUnitLookupTableModal = new app.ModalManager({
+        }); var _ObjectiveorganizationUnitLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Objectives/OrganizationUnitLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_ObjectiveOrganizationUnitLookupTableModal.js',
             modalClass: 'OrganizationUnitLookupTableModal'
-        });        var _ObjectiveuserLookupTableModal = new app.ModalManager({
+        }); var _ObjectiveuserLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Objectives/UserLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_ObjectiveUserLookupTableModal.js',
             modalClass: 'UserLookupTableModal'
-        });        var _ObjectivetblTeamLookupTableModal = new app.ModalManager({
+        }); var _ObjectivetblTeamLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Objectives/TblTeamLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_ObjectiveTblTeamLookupTableModal.js',
             modalClass: 'TblTeamLookupTableModal'
         });
-   
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
+        });
+
+        $('#kt_repeater_1').repeater({
+            initEmpty: false,
+
+            defaultValues: {
+                'text-input': 'foo'
+            },
+
+            show: function () {
+                $(this).slideDown();
+            },
+
+            hide: function (deleteElement) {
+                if (confirm('Are you sure you want to delete this element?')) {
+                    $(this).slideUp(deleteElement);
+                }
+            }
         });
 
         CKEDITOR.replace('description', {
@@ -282,65 +300,65 @@
         //}
 
 
-      
-	            $('#OpenObjectiveLevelLookupTableButton').click(function () {
+
+        $('#OpenObjectiveLevelLookupTableButton').click(function () {
 
             var objective = _$objectiveInformationForm.serializeFormToObject();
 
             _ObjectiveobjectiveLevelLookupTableModal.open({ id: objective.objectiveLevelId, displayName: objective.objectiveLevelLevelName }, function (data) {
-                _$objectiveInformationForm.find('input[name=objectiveLevelLevelName]').val(data.displayName); 
-                _$objectiveInformationForm.find('input[name=objectiveLevelId]').val(data.id); 
+                _$objectiveInformationForm.find('input[name=objectiveLevelLevelName]').val(data.displayName);
+                _$objectiveInformationForm.find('input[name=objectiveLevelId]').val(data.id);
             });
         });
-		
-		$('#ClearObjectiveLevelLevelNameButton').click(function () {
-                _$objectiveInformationForm.find('input[name=objectiveLevelLevelName]').val(''); 
-                _$objectiveInformationForm.find('input[name=objectiveLevelId]').val(''); 
+
+        $('#ClearObjectiveLevelLevelNameButton').click(function () {
+            _$objectiveInformationForm.find('input[name=objectiveLevelLevelName]').val('');
+            _$objectiveInformationForm.find('input[name=objectiveLevelId]').val('');
         });
-		
+
         $('#OpenOrganizationUnitLookupTableButton').click(function () {
 
             var objective = _$objectiveInformationForm.serializeFormToObject();
 
             _ObjectiveorganizationUnitLookupTableModal.open({ id: objective.organizationUnitId, displayName: objective.organizationUnitDisplayName }, function (data) {
-                _$objectiveInformationForm.find('input[name=organizationUnitDisplayName]').val(data.displayName); 
-                _$objectiveInformationForm.find('input[name=organizationUnitId]').val(data.id); 
+                _$objectiveInformationForm.find('input[name=organizationUnitDisplayName]').val(data.displayName);
+                _$objectiveInformationForm.find('input[name=organizationUnitId]').val(data.id);
             });
         });
-		
-		$('#ClearOrganizationUnitDisplayNameButton').click(function () {
-                _$objectiveInformationForm.find('input[name=organizationUnitDisplayName]').val(''); 
-                _$objectiveInformationForm.find('input[name=organizationUnitId]').val(''); 
+
+        $('#ClearOrganizationUnitDisplayNameButton').click(function () {
+            _$objectiveInformationForm.find('input[name=organizationUnitDisplayName]').val('');
+            _$objectiveInformationForm.find('input[name=organizationUnitId]').val('');
         });
-		
+
         $('#OpenUserLookupTableButton').click(function () {
 
             var objective = _$objectiveInformationForm.serializeFormToObject();
 
             _ObjectiveuserLookupTableModal.open({ id: objective.userId, displayName: objective.userName }, function (data) {
-                _$objectiveInformationForm.find('input[name=userName]').val(data.displayName); 
-                _$objectiveInformationForm.find('input[name=userId]').val(data.id); 
+                _$objectiveInformationForm.find('input[name=userName]').val(data.displayName);
+                _$objectiveInformationForm.find('input[name=userId]').val(data.id);
             });
         });
-		
-		$('#ClearUserNameButton').click(function () {
-                _$objectiveInformationForm.find('input[name=userName]').val(''); 
-                _$objectiveInformationForm.find('input[name=userId]').val(''); 
+
+        $('#ClearUserNameButton').click(function () {
+            _$objectiveInformationForm.find('input[name=userName]').val('');
+            _$objectiveInformationForm.find('input[name=userId]').val('');
         });
-		
+
         $('#OpenTblTeamLookupTableButton').click(function () {
 
             var objective = _$objectiveInformationForm.serializeFormToObject();
 
             _ObjectivetblTeamLookupTableModal.open({ id: objective.teamId, displayName: objective.tblTeamTeamName }, function (data) {
-                _$objectiveInformationForm.find('input[name=tblTeamTeamName]').val(data.displayName); 
-                _$objectiveInformationForm.find('input[name=teamId]').val(data.id); 
+                _$objectiveInformationForm.find('input[name=tblTeamTeamName]').val(data.displayName);
+                _$objectiveInformationForm.find('input[name=teamId]').val(data.id);
             });
         });
-		
-		$('#ClearTblTeamTeamNameButton').click(function () {
-                _$objectiveInformationForm.find('input[name=tblTeamTeamName]').val(''); 
-                _$objectiveInformationForm.find('input[name=teamId]').val(''); 
+
+        $('#ClearTblTeamTeamNameButton').click(function () {
+            _$objectiveInformationForm.find('input[name=tblTeamTeamName]').val('');
+            _$objectiveInformationForm.find('input[name=teamId]').val('');
         });
         var $validator = $("#wizard-1").validate({
 
@@ -424,14 +442,32 @@
             $this = $(this);
 
             if ($this.attr('value') === "1") {
-                $("#switch-1").show();
-                $("#switch-2").hide();
+                $("#Department").show();
+                $("#User").show();
+                $("#Team").hide();
             } else if ($this.attr('value') === "2") {
-                $("#switch-1").hide();
-                $("#switch-2").show();
+                $("#Department").hide();
+                $("#User").hide();
+                $("#Team").show();
             }
 
-        }); 
+        });
+
+        $('input[name="isQuarterly"]').change(function () {
+            //alert($(this).val())
+            $this = $(this);
+
+            if ($this.attr('value') === "2") {
+                $("#From").show();
+                $("#To").show();
+                $("#Period").hide();
+            } else if ($this.attr('value') === "1") {
+                $("#From").hide();
+                $("#To").hide();
+                $("#Period").show();
+            }
+
+        });
 
         function save(successCallback) {
             if (!_$objectiveInformationForm.valid()) {
@@ -455,36 +491,37 @@
             }
 
             var objective = _$objectiveInformationForm.serializeFormToObject();
-			
-			 abp.ui.setBusy();
-			 _objectivesService.createOrEdit(
-				objective
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
-               abp.event.trigger('app.createOrEditObjectiveModalSaved');
-               
-               if(typeof(successCallback)==='function'){
+
+            abp.ui.setBusy();
+            _objectivesService.createOrEdit(
+                objective
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.createOrEditObjectiveModalSaved');
+
+                if (typeof (successCallback) === 'function') {
                     successCallback();
-               }
-			 }).always(function () {
-			    abp.ui.clearBusy();
-			});
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
         };
-        
-        function clearForm(){
+
+
+        function clearForm() {
             _$objectiveInformationForm[0].reset();
         }
-        
-        $('#saveBtn').click(function(){
-            save(function(){
-                window.location="/App/Objectives";
+
+        $('#saveBtn').click(function () {
+            save(function () {
+                window.location = "/App/Objectives";
             });
         });
-        
-        $('#saveAndNewBtn').click(function(){
-            save(function(){
+
+        $('#saveAndNewBtn').click(function () {
+            save(function () {
                 if (!$('input[name=id]').val()) {//if it is create page
-                   clearForm();
+                    clearForm();
                 }
             });
         });

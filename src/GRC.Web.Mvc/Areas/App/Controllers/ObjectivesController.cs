@@ -10,6 +10,12 @@ using GRC.ObjectiveManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using System.Collections.Generic;
+using GRC.MRM;
+using Abp.Domain.Repositories;
+using GRC.MRM.Dtos;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -18,11 +24,14 @@ namespace GRC.Web.Areas.App.Controllers
     public class ObjectivesController : GRCControllerBase
     {
         private readonly IObjectivesAppService _objectivesAppService;
+		private readonly IRepository<AgendaTask> _agendaTaskRepository;
 
-        public ObjectivesController(IObjectivesAppService objectivesAppService)
+		public ObjectivesController(IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
         {
             _objectivesAppService = objectivesAppService;
-        }
+			_agendaTaskRepository = agendaTaskRepository;
+
+		}
 
         public ActionResult Index()
         {
@@ -39,31 +48,44 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				GetObjectiveForEditOutput getObjectiveForEditOutput;
 			List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
-				if (id.HasValue){
+			List<CreateOrEditAgendaTaskDto> task = new List<CreateOrEditAgendaTaskDto>();
+			CreateOrEditAgendaTaskDto Singletask = new  CreateOrEditAgendaTaskDto();
+
+
+
+			if (id.HasValue){
 					getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int) id });
 				ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId);
+				task = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from m in _agendaTaskRepository.GetAll()
+																		 where m.MasterRecordId == id
+																		 select m).ToList();
+
 			}
-				else {
+			else {
 					getObjectiveForEditOutput = new GetObjectiveForEditOutput{
 						Objective = new CreateOrEditObjectiveDto()
 					};
 				ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdown();
 				getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
 				getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
+				
 				}
 
-				var viewModel = new CreateOrEditObjectiveViewModel()
-				{
-					Objective = getObjectiveForEditOutput.Objective,
-					ObjectiveLevelLevelName = getObjectiveForEditOutput.ObjectiveLevelLevelName,
-					OrganizationUnitDisplayName = getObjectiveForEditOutput.OrganizationUnitDisplayName,
-					UserName = getObjectiveForEditOutput.UserName,
-					TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
-					ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(),
-					ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
-					ObjectiveUserList = ObjectiveUserList,// await _objectivesAppService.GetAllUserForTableDropdown(),
-					ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),                
-				};
+			var viewModel = new CreateOrEditObjectiveViewModel()
+			{
+				Objective = getObjectiveForEditOutput.Objective,
+				ObjectiveLevelLevelName = getObjectiveForEditOutput.ObjectiveLevelLevelName,
+				OrganizationUnitDisplayName = getObjectiveForEditOutput.OrganizationUnitDisplayName,
+				UserName = getObjectiveForEditOutput.UserName,
+				TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
+				ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(),
+				ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
+				ObjectiveUserList = ObjectiveUserList,// await _objectivesAppService.GetAllUserForTableDropdown(),
+				ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
+				AgendaTask = task,
+				AgendaTaskSingle = Singletask
+
+			};
 
 				return View(viewModel);
 			}

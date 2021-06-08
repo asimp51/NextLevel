@@ -4395,9 +4395,14 @@ article.sortable-grid {
 }
 
 .jarviswidget .widget-body {
-	min-height: 100px;
+    min-height: 100px;
 	position: relative;
-	padding-bottom: 13px
+	padding-bottom: 13px;
+}
+.jarviswidget .widget-body1 {
+	/* min-height: 100px; */
+	position: relative;
+	padding-bottom: 13px;
 }
 
 .jarviswidget .widget-body.widget-hide-overflow {
