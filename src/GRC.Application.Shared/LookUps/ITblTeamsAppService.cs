@@ -4,19 +4,21 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.LookUps.Dtos;
 using GRC.Dto;
-
+using System.Collections.Generic;
 
 namespace GRC.LookUps
 {
     public interface ITblTeamsAppService : IApplicationService 
     {
         Task<PagedResultDto<GetTblTeamForViewDto>> GetAll(GetAllTblTeamsInput input);
+        Task<object> GetAll();
+
 
         Task<GetTblTeamForViewDto> GetTblTeamForView(int id);
 
 		Task<GetTblTeamForEditOutput> GetTblTeamForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditTblTeamDto input);
+		Task<object> CreateOrEdit(CreateOrEditTblTeamDto input);
 
 		Task Delete(EntityDto input);
 

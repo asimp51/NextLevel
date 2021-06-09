@@ -525,5 +525,14 @@
                 }
             });
         });
+
+
+
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/TblTeams/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTblTeamModal'
+        });
+
     });
 })();

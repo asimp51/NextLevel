@@ -195,8 +195,12 @@
                                                                 </div>
                                                                 <div class="form-group" id="Team" style="display:none">
                                                                     <label for="teamId">@L("TblTeam")</label>
-                                                                    @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("SelectATblTeam"), new { @class = "form-control" })
-                                                                </div>
+                                                                    <div class="icon-addon addon-sm">
+                                                                        @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("SelectATblTeam"), new { @class = "form-control" })
+
+                                                                        <a id="addTeam"><label for="AddTeam" class="fa fa-plus" rel="tooltip" title="" data-original-title="Add Team"></label></a>
+                                                                    </div>
+                                                                    <div class="project-members"><a href="javascript:void(0)"><img src="img/avatars/female.png" class="offline"></a> <a href="javascript:void(0)"><img src="img/avatars/male.png" class="busy"></a><a href="javascript:void(0)"><img src="img/avatars/male.png" class="away"></a><a href="javascript:void(0)"><img src="img/avatars/male.png" class="online" alt="user"></a><a href="javascript:void(0)"><img src="img/avatars/male.png" class="online" alt="user"></a> </div>                                                                </div>
                                                                 <div class="form-group">
                                                                     <div class="btn-group" data-toggle="buttons">
 

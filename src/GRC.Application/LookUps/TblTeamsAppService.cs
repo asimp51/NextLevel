@@ -15,6 +15,7 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.Lookups;
 
 namespace GRC.LookUps
 {
@@ -23,13 +24,14 @@ namespace GRC.LookUps
     {
 		 private readonly IRepository<TblTeam> _tblTeamRepository;
 		 private readonly ITblTeamsExcelExporter _tblTeamsExcelExporter;
-		 
+		private readonly IRepository<TblTeamMember> _tblTeamMemberRepository;
 
-		  public TblTeamsAppService(IRepository<TblTeam> tblTeamRepository, ITblTeamsExcelExporter tblTeamsExcelExporter ) 
+
+		public TblTeamsAppService(IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<TblTeam> tblTeamRepository, ITblTeamsExcelExporter tblTeamsExcelExporter ) 
 		  {
 			_tblTeamRepository = tblTeamRepository;
 			_tblTeamsExcelExporter = tblTeamsExcelExporter;
-			
+			_tblTeamMemberRepository = tblTeamMemberRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetTblTeamForViewDto>> GetAll(GetAllTblTeamsInput input)
@@ -59,8 +61,20 @@ namespace GRC.LookUps
                 await tblTeams.ToListAsync()
             );
          }
-		 
-		 public async Task<GetTblTeamForViewDto> GetTblTeamForView(int id)
+
+
+public async Task<object> GetAll()
+		{
+			var team= await _tblTeamRepository.GetAll()
+				.Select(Team => new TblTeamDto
+				{
+					Id = Team.Id,
+					TeamName = Team == null || Team.TeamName == null ? "" : Team.TeamName.ToString()
+				}).ToListAsync();
+			return team;
+		}
+
+		public async Task<GetTblTeamForViewDto> GetTblTeamForView(int id)
          {
             var tblTeam = await _tblTeamRepository.GetAsync(id);
 
@@ -79,15 +93,41 @@ namespace GRC.LookUps
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditTblTeamDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditTblTeamDto input)
          {
-            if(input.Id == null){
-				await Create(input);
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+
+			var tblTeam = ObjectMapper.Map<TblTeam>(input);
+
+
+			if (AbpSession.TenantId != null)
+			{
+				tblTeam.TenantId = (int?)AbpSession.TenantId;
 			}
-			else{
-				await Update(input);
+
+
+			var id= await _tblTeamRepository.InsertOrUpdateAndGetIdAsync(tblTeam);
+			foreach (var item in input.MemberedTeam)
+			{
+
+
+				var TblTeamMembers = new TblTeamMember();
+				TblTeamMembers.TblTeamId = id;
+				TblTeamMembers.UserId = Convert.ToInt32(item);
+				if (AbpSession.TenantId != null)
+				{
+					TblTeamMembers.TenantId = (int?)AbpSession.TenantId;
+				}
+
+				await _tblTeamMemberRepository.InsertOrUpdateAsync(TblTeamMembers);
 			}
-         }
+			return id;
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_TblTeams_Create)]
 		 protected virtual async Task Create(CreateOrEditTblTeamDto input)

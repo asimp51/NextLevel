@@ -17,53 +17,61 @@
 
 
 
-
-                <div class="form-group">
-                    <label for="TblTeam_TeamName">@L("TeamName")</label>
-                    <input class="form-control" id="TblTeam_TeamName" value="@Model.TblTeam.TeamName" type="text" name="teamName" />
+            <div class="row">
+                <div class="col-md-3"></div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="TblTeam_TeamName">@L("TeamName")</label>
+                        <input class="form-control" id="TblTeam_TeamName" value="@Model.TblTeam.TeamName" type="text" name="teamName" />
+                    </div>
                 </div>
+                <div class="col-md-3"></div>
 
-                <div class="row">
-                    <section class="col col-md-6">
-                        <label class="input">
-                            <select id="MemberedAuditCriteria" class="dual-listbox" multiple
-                                    data-available-title="Audit Criteria"
-                                    data-selected-title="Selected Audit Criteria"
-                                    data-add="<i class='flaticon2-next'></i>"
-                                    data-remove="<i class='flaticon2-back'></i>"
-                                    data-add-all="<i class='flaticon2-fast-next'></i>"
-                                    data-remove-all="<i class='flaticon2-fast-back'></i>">
-                                @foreach (var flag in Model.User)
+            </div>
+            <div class="row">
+                <div class="col-md-3"></div>
+
+                <div class="col-md-6">
+                    <label class="input">
+                        <select id="MemberedTeam" class="dual-listbox" multiple
+                                data-available-title="Employees"
+                                data-selected-title="Team Members"
+                                data-add="<i class='flaticon2-next'></i>"
+                                data-remove="<i class='flaticon2-back'></i>"
+                                data-add-all="<i class='flaticon2-fast-next'></i>"
+                                data-remove-all="<i class='flaticon2-fast-back'></i>">
+                            @foreach (var flag in Model.User)
+                            {
+                                @if (Model.IsEditMode)
                                 {
-                                    @if (Model.IsEditMode)
+                                    if (Model.MemberedTeam.Contains(flag.Id))
                                     {
-                                        if (Model.MemberedTeam.Contains(flag.Id))
-                                        {
-                                            <option value="@flag.Id" selected="@flag.Id.ToString().ToLower()">@flag.FullName</option>
-                                        }
-                                        else
-                                        {
-                                            <option value="@flag.Id">@flag.FullName</option>
-
-                                        }
-
+                                        <option value="@flag.Id" selected="@flag.Id.ToString().ToLower()">@flag.FullName</option>
                                     }
                                     else
                                     {
                                         <option value="@flag.Id">@flag.FullName</option>
+
                                     }
+
                                 }
-                            </select>
+                                else
+                                {
+                                    <option value="@flag.Id">@flag.FullName</option>
+                                }
+                            }
+                        </select>
 
 
-                        </label>
-                    </section>
-
+                    </label>
                 </div>
+                <div class="col-md-3"></div>
+
+            </div>
 
 
 
-            </form>
+</form>
         </div>
 </div>
 

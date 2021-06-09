@@ -87,5 +87,14 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
+        public async Task<object> GetTeam()
+        {
+            var getTblTeamForViewDto = await _tblTeamsAppService.GetAll();
+
+           
+
+            return getTblTeamForViewDto;
+        }
+      
     }
 }
