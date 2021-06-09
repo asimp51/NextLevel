@@ -46,6 +46,8 @@
             paging: true,
             serverSide: true,
             processing: true,
+            //'select': 'multi',
+            //'order': [[1, 'asc']],
             listAction: {
                 ajaxFunction: _objectivesService.getAll,
                 inputFilter: function () {
@@ -71,59 +73,131 @@
                 }
             },
             columnDefs: [
+                //{
+                //    width: 120,
+                //    targets: 3,
+                //    data: null,
+                //    orderable: false,
+                //    autoWidth: false,
+                //    defaultContent: '',
+                //    rowAction: {
+                //        cssClass: 'btn btn-brand dropdown-toggle',
+                //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                //        items: [
+                //            {
+                //                text: app.localize('Edit'),
+                //                visible: function () {
+                //                    return _permissions.edit;
+                //                },
+                //                action: function (data) {
+                //                    window.location = "/App/Objectives/CreateOrEdit/" + data.record.objective.id;
+                //                }
+                //            },
+                //            {
+                //                text: app.localize('Delete'),
+                //                visible: function () {
+                //                    return _permissions.delete;
+                //                },
+                //                action: function (data) {
+                //                    deleteObjective(data.record.objective);
+                //                }
+                //            }]
+                //    }
+                //},
+
+
                 {
-                    width: 120,
-                    targets: 3,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    window.location = "/App/Objectives/CreateOrEdit/" + data.record.objective.id;
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteObjective(data.record.objective);
-                                }
-                            }]
-                    }
+                    'targets': 0,
+                    "class": 'details-control',
+                    "orderable": false,
+                    "data": null,
+                    "defaultContent": ''
+
+                    // 'targets': 0,
+
+                    //'render': function (data, type, row, meta) {
+                    //    if (type === 'display') {
+                    //        data = '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>';
+                    //    }
+
+                    //    return data;
+                    //},
+                    //'checkboxes': {
+                    //    'selectRow': true,
+                    //    'selectAllRender': '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>'
+                    //}
                 },
-                {
-                    targets: 0,
-                    data: "objective.description",
-                    name: "description"
-                },
+
 
                 {
                     targets: 1,
-                    data: "objective.progress",
-                    name: "progress"
+                    data: "objective.description",
+                    name: "description"
                 },
-
                 {
                     targets: 2,
                     data: "objectiveLevelLevelName",
                     name: "objectiveLevelFk.levelName"
                 },
 
+                {
+                    targets: 3,
+                    data: "objective.progress",
+                    name: "progress",
+                    render: function (progress) {
+                        if (progress) {
+                            return "<div class='progress progress-xs' data-progressbar-value='" + progress + "' %><div class='progress-bar'></div></div>";
+                            //   return Status + " %";
+                        }
+
+                        return "<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
+                    }
+                },
+
+
             ]
         });
 
+        $('#ObjectivesTable tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+            var row = dataTable.row(tr);
 
+            if (row.child.isShown()) {
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                debugger;
+                row.child(format(row.data())).show();
+                tr.addClass('shown');
+            }
+        });
+
+        function format(rowData) {
+            debugger;
+            var id = rowData.objective.id;
+            var div = $('<div/>')
+                .addClass('loading')
+                .text('Loading...');
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/Objectives/GetKR',
+                dataType: "html",
+                data: { id: id },
+                async: false,
+                success: function (data) {
+                    debugger;
+                    div.html(data).removeClass('loading');
+
+
+                },
+                error: function (data) {
+
+                },
+            });
+            return div;
+
+        }
 
         var myData = [{
             "head": "A",

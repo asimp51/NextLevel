@@ -30,6 +30,13 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var applicationCommentses = pages.CreateChildPermission(AppPermissions.Pages_ApplicationCommentses, L("ApplicationCommentses"));
+            applicationCommentses.CreateChildPermission(AppPermissions.Pages_ApplicationCommentses_Create, L("CreateNewApplicationComments"));
+            applicationCommentses.CreateChildPermission(AppPermissions.Pages_ApplicationCommentses_Edit, L("EditApplicationComments"));
+            applicationCommentses.CreateChildPermission(AppPermissions.Pages_ApplicationCommentses_Delete, L("DeleteApplicationComments"));
+
+
+
             var tblTeamMembers = pages.CreateChildPermission(AppPermissions.Pages_TblTeamMembers, L("TblTeamMembers"));
             tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Create, L("CreateNewTblTeamMember"));
             tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Edit, L("EditTblTeamMember"));

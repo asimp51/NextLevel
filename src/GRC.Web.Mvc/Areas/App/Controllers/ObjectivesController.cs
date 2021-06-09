@@ -89,9 +89,17 @@ namespace GRC.Web.Areas.App.Controllers
 
 				return View(viewModel);
 			}
-			
+
+		[HttpPost]
+		public async Task<PartialViewResult> GetKR(int? id)
+		{
+			var viewModel = ObjectMapper.Map<List<AgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
+																	 where o.MasterRecordId == id && o.ModuleId==2
+																	 select o).ToList();
+
+			return PartialView("_GetKR", viewModel);
+		}
 
 
-
-    }
+	}
 }

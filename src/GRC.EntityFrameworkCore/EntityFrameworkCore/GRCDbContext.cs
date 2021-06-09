@@ -1,4 +1,5 @@
-﻿using GRC.Lookups;
+﻿using GRC.Common;
+using GRC.Lookups;
 using GRC.QMS.InternalAudit.Question;
 using GRC.Inspection;
 using GRC.QMS.App.InternalAudit;
@@ -49,6 +50,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ApplicationComments> ApplicationCommentses { get; set; }
+
         public virtual DbSet<TblTeamMember> TblTeamMembers { get; set; }
 
         public virtual DbSet<TblTeam> TblTeams { get; set; }
@@ -587,7 +590,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<TblTeamMember>(t =>
+           
+            modelBuilder.Entity<ApplicationComments>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TblTeamMember>(t =>
             {
                 t.HasIndex(e => new { e.TenantId });
             });

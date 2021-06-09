@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string ApplicationCommentses = "Common.ApplicationCommentses";
             public const string TblTeamMembers = "Lookups.TblTeamMembers";
             public const string TblTeams = "LookUps.TblTeams";
             public const string KeyResults = "ObjectiveManagement.KeyResults";

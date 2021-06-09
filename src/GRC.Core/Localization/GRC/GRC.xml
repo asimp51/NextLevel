@@ -1,6 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="TblTeamMember">Tbl team member</text>
+  <texts>    <text name="Common">Common</text>
+    <text name="ApplicationComments">Application comments</text>
+    <text name="GRC.Common.ApplicationComments">ApplicationComments</text>
+    <text name="ModuleName">Module name</text>
+    <text name="Username">Username</text>
+    <text name="ApplicationCommentsesHeaderInfo">Application commentses header info</text>
+    <text name="CreateNewApplicationComments">Create new application comments</text>
+    <text name="EditApplicationComments">Edit application comments</text>
+    <text name="DeleteApplicationComments">Delete application comments</text>
+    <text name="ApplicationCommentses">Application commentses</text>
+    <text name="TblTeamMember">Tbl team member</text>
     <text name="GRC.Lookups.TblTeamMember">TblTeamMember</text>
     <text name="TblTeamMembersHeaderInfo">Tbl team members header info</text>
     <text name="CreateNewTblTeamMember">Create new tbl team member</text>
