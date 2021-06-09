@@ -423,6 +423,7 @@
             'tabClass': 'form-wizard',
             'onNext': function (tab, navigation, index) {
                 var $valid = $("#wizard-1").valid();
+                debugger;
                 if (!$valid) {
                     $validator.focusInvalid();
                     return false;
@@ -432,20 +433,41 @@
                     $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).find('.step')
                         .html('<i class="fa fa-check"></i>');
                 }
+            },
+            'onTabClick': function (tab, navigation, index) {
+                // Disable the posibility to click on tabs
+                return false;
+            },
+
+            onTabShow: function (tab, navigation, index) {
+                var $total = navigation.find('li').length;
+                var $current = index + 1;
+                var $percent = ($current / $total) * 100;
+                $('#bootstrap-wizard-1 .progress-bar').css({ width: $percent + '%' });
+                var wizard = navigation.closest('#bootstrap-wizard-1');
+
+                // If it's the last tab then hide the last button and show the finish instead
+                if ($current >= $total) {
+                    $(wizard).find('.btn-next').hide();
+                    $(wizard).find('.btn-finish').show();
+                } else {
+                    $(wizard).find('.btn-next').show();
+                    $(wizard).find('.btn-finish').hide();
+                }
             }
         });
 
 
         // switch style change
         $('input[name="isTeam"]').change(function () {
-            //alert($(this).val())
+            debugger;
             $this = $(this);
 
-            if ($this.attr('value') === "1") {
+            if ($this.attr('value') === "true") {
                 $("#Department").show();
                 $("#User").show();
                 $("#Team").hide();
-            } else if ($this.attr('value') === "2") {
+            } else if ($this.attr('value') === "false") {
                 $("#Department").hide();
                 $("#User").hide();
                 $("#Team").show();
@@ -457,17 +479,40 @@
             //alert($(this).val())
             $this = $(this);
 
-            if ($this.attr('value') === "2") {
+            if ($this.attr('value') === "false") {
                 $("#From").show();
                 $("#To").show();
                 $("#Period").hide();
-            } else if ($this.attr('value') === "1") {
+            } else if ($this.attr('value') === "true") {
                 $("#From").hide();
                 $("#To").hide();
                 $("#Period").show();
             }
 
         });
+
+        function getAllTasks(objective) {
+            var Tasks = [];
+            debugger;
+            $.each(objective, function (i, val) {
+                //NewPurchaseItemExist = {
+                //    "ResultType": $("#resultType" + i).val(),//_Data.variantcode,
+                //    "ResultTypeName": $("#resultTypeName" + i).val(),//_Data.variantcode,
+                //    "StartValue": $("#startValue" + i).val(),//_Data.variantcode,
+                //    "TargetValue": $("#targetValue" + i).val(),//_Data.variantcode,
+                //    "AssignedTo": $("#AssignedTo" + i).val(),//_Data.variantcode,
+
+                //};
+
+
+                console.log(val);
+                Tasks.push(val);
+            });
+
+            return Tasks;
+        }
+
+
 
         function save(successCallback) {
             if (!_$objectiveInformationForm.valid()) {
@@ -489,8 +534,11 @@
                 abp.message.error(app.localize('{0}IsRequired', app.localize('TblTeam')));
                 return;
             }
+            debugger;
+            $("#description").val(CKEDITOR.instances.description.getData())
 
             var objective = _$objectiveInformationForm.serializeFormToObject();
+            objective.agendaTask = getAllTasks(objective.Repeated);
 
             abp.ui.setBusy();
             _objectivesService.createOrEdit(
@@ -526,7 +574,9 @@
             });
         });
 
-
+        $('#addTeam').click(function () {
+            _createOrEditModal.open();
+        });
 
         var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/TblTeams/CreateOrEditModal',

@@ -2,6 +2,8 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using GRC.MRM.Dtos;
+using System.Collections.Generic;
 
 namespace GRC.ObjectiveManagement.Dtos
 {
@@ -42,7 +44,9 @@ namespace GRC.ObjectiveManagement.Dtos
 		 		 public long UserId { get; set; }
 		 
 		 		 public int? TeamId { get; set; }
-		 
-		 
-    }
+
+		public List<CreateOrEditAgendaTaskDto> agendaTask { get; set; }
+
+
+	}
 }

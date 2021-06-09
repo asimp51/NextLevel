@@ -12,7 +12,6 @@
     <script abp-src="/lib/jsPanel/source/jquery.jspanel-compiled.min.js" asp-append-version="true"></script>
     <script abp-src="/lib/ion.rangeSlider/js/ion.rangeSlider.min.js" asp-append-version="true"></script>
     @*<script abp-src="/lib/dropzone/dist/dropzone.js" asp-append-version="true"></script>*@
-    <script src="js/plugin/bootstrap-wizard/jquery.bootstrap.wizard.min.js"></script>
 
     <script src="~/Plugins/bootstrap-wizard/jquery.bootstrap.wizard.min.js" asp-append-version="true"></script>
 
@@ -140,13 +139,16 @@
                                                     <a href="#tab2" data-toggle="tab" aria-expanded="false"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Key Results</span> </a>
                                                 </li>
                                                 @*<li data-target="#step3" class="">
-                                                        <a href="#tab3" data-toggle="tab" aria-expanded="false"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Weekly Plans</span> </a>
-                                                    </li>*@
+                <a href="#tab3" data-toggle="tab" aria-expanded="false"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Weekly Plans</span> </a>
+            </li>*@
                                                 <li data-target="#step4" class="">
                                                     <a href="#tab4" data-toggle="tab" aria-expanded="false"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Save Form</span> </a>
                                                 </li>
                                             </ul>
                                             <div class="clearfix"></div>
+                                            <div id="bar" class="progress">
+                                                <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                                            </div>
                                         </div>
                                         <div class="tab-content">
                                             <div class="tab-pane active" id="tab1">
@@ -169,17 +171,17 @@
                                                             <div class="col-lg-3">
                                                                 <div class="form-group">
                                                                     <label for="objectiveLevelId">@L("ObjectiveLevel")</label>
-                                                                    @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("SelectAObjectiveLevel"), new { @class = "form-control" })
+                                                                    @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("SelectAObjectiveLevel"), new { @class = "form-control", @required = "required" })
                                                                 </div>
                                                                 <div class="form-group">
                                                                     <div class="btn-group" data-toggle="buttons">
 
                                                                         <label class="btn btn-default btn-sm @Html.Raw((Model.IsEditMode) &&Model.Objective.IsTeam ? "active" : "")">
-                                                                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw(Model.Objective.IsTeam ? "checked=\"checked\"" : "") value="1"> <i>By Department</i>
+                                                                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw(Model.Objective.IsTeam ? "checked=\"checked\"" : "") value=true> <i>By Department</i>
                                                                         </label>
 
                                                                         <label class="btn btn-default btn-sm @Html.Raw((Model.IsEditMode) &&!Model.Objective.IsTeam ? "active" : "")">
-                                                                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw(!Model.Objective.IsTeam ? "checked=\"checked\"" : "") value="2"> <i>Create custom team</i>
+                                                                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw(!Model.Objective.IsTeam ? "checked=\"checked\"" : "") value=false> <i>Create custom team</i>
                                                                         </label>
 
                                                                     </div>
@@ -196,7 +198,7 @@
                                                                 <div class="form-group" id="Team" style="display:none">
                                                                     <label for="teamId">@L("TblTeam")</label>
                                                                     <div class="icon-addon addon-sm">
-                                                                        @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("SelectATblTeam"), new { @class = "form-control" })
+                                                                        @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("SelectATblTeam"), new { @class = "form-control", @required = "required" })
 
                                                                         <a id="addTeam"><label for="AddTeam" class="fa fa-plus" rel="tooltip" title="" data-original-title="Add Team"></label></a>
                                                                     </div>
@@ -206,11 +208,11 @@
 
                                                                         <label class="btn btn-default btn-sm @Html.Raw((Model.IsEditMode) && Model.Objective.IsQuarterly ? "active" : "")">
 
-                                                                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw(Model.Objective.IsQuarterly ? "checked=\"checked\"" : "") value="1"> <i>Quarterly</i>
+                                                                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw(Model.Objective.IsQuarterly ? "checked=\"checked\"" : "") value=true> <i>Quarterly</i>
                                                                         </label>
 
                                                                         <label class="btn btn-default btn-sm @Html.Raw((Model.IsEditMode) && !Model.Objective.IsQuarterly ? "active" : "")">
-                                                                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw(!Model.Objective.IsQuarterly ? "checked=\"checked\"" : "") value="2"> <i>Custom timeline</i>
+                                                                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw(!Model.Objective.IsQuarterly ? "checked=\"checked\"" : "") value=false> <i>Custom timeline</i>
                                                                         </label>
 
                                                                     </div>
@@ -218,10 +220,10 @@
                                                                 <div class="form-group" id="Period" style="display:none">
                                                                     <label for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
                                                                     <select class="form-control" id="Objective_ObjectivePeriod" name="objectivePeriod">
-                                                                        <option value="Quarter 1 @DateTime.Now.Year">Quarter 1 @DateTime.Now.Year</option>
-                                                                        <option value="Quarter 2 @DateTime.Now.Year">Quarter 2 @DateTime.Now.Year</option>
-                                                                        <option value="Quarter 3 @DateTime.Now.Year">Quarter 3 @DateTime.Now.Year</option>
-                                                                        <option value="Quarter 4 @DateTime.Now.Year">Quarter 4 @DateTime.Now.Year</option>
+                                                                        <option value="1">Quarter 1 @DateTime.Now.Year</option>
+                                                                        <option value="2">Quarter 2 @DateTime.Now.Year</option>
+                                                                        <option value="3">Quarter 3 @DateTime.Now.Year</option>
+                                                                        <option value="4">Quarter 4 @DateTime.Now.Year</option>
 
                                                                     </select>
                                                                 </div>
@@ -557,7 +559,7 @@
                                                                                         <label class="control-label col-md-1">@L("ResultType")</label>
                                                                                         <div class="col-md-2">
 
-                                                                                            @Html.DropDownList("resultType", new SelectList(Model.AgendaTaskSingle.ResultTypeList, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control" })
+                                                                                            @Html.DropDownList("resultType", new SelectList(Model.AgendaTaskSingle.ResultTypeList, "Value", "Text"), @L("SelectAType"), new { @class = "form-control" })
 
 
                                                                                         </div>
@@ -627,7 +629,7 @@
         </div>*@
                                             <div class="tab-pane" id="tab4">
                                                 <br>
-                                                <h3><strong>Step 4</strong> - Save Form</h3>
+                                                <h3><strong>Step 3</strong> - Save Form</h3>
                                                 <br>
                                                 <h1 class="text-center text-success"><strong><i class="fa fa-check fa-lg"></i> Complete</strong></h1>
                                                 <h4 class="text-center">Click next to finish</h4>
@@ -640,16 +642,19 @@
                                                     <div class="col-sm-12">
                                                         <ul class="pager wizard no-margin no-steps-container">
                                                             <!--<li class="previous first disabled">
-                    <a href="javascript:void(0);" class="btn btn-lg btn-default"> First </a>
-                    </li>-->
-                                                            <li class="previous disabled">
+    <a href="javascript:void(0);" class="btn btn-lg btn-default"> First </a>
+    </li>-->
+                                                            <li class="previous">
                                                                 <a href="javascript:void(0);" class="btn btn-lg btn-default"> Previous </a>
                                                             </li>
                                                             <!--<li class="next last">
-                    <a href="javascript:void(0);" class="btn btn-lg btn-primary"> Last </a>
-                    </li>-->
+    <a href="javascript:void(0);" class="btn btn-lg btn-primary"> Last </a>
+    </li>-->
                                                             <li class="next">
                                                                 <a href="javascript:void(0);" class="btn btn-lg txt-color-darken"> Next </a>
+                                                            </li>
+                                                            <li class="finish" style="float:right">
+                                                                <a href="javascript:void(0);" id="saveBtn" class="btn btn-lg txt-color-darken"> Save </a>
                                                             </li>
                                                         </ul>
                                                     </div>

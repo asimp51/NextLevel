@@ -22,6 +22,7 @@ using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.Authorization.Users;
+using GRC.MRM;
 
 namespace GRC.ObjectiveManagement
 {
@@ -34,11 +35,12 @@ namespace GRC.ObjectiveManagement
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 private readonly IRepository<User,long> _lookup_userRepository;
 		private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
+		private readonly IRepository<AgendaTask> _agendaTaskRepository;
 
 		private readonly IRepository<TblTeam,int> _lookup_tblTeamRepository;
 		 
 
-		  public ObjectivesAppService(IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository) 
+		  public ObjectivesAppService(IRepository<AgendaTask> agendaTaskRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository) 
 		  {
 			_objectiveRepository = objectiveRepository;
 			_objectivesExcelExporter = objectivesExcelExporter;
@@ -47,7 +49,7 @@ namespace GRC.ObjectiveManagement
 		_lookup_userRepository = lookup_userRepository;
 		_lookup_tblTeamRepository = lookup_tblTeamRepository;
 			_userOrganizationUnitRepository = userOrganizationUnitRepository;
-
+			_agendaTaskRepository = agendaTaskRepository;
 
 		  }
 
@@ -179,8 +181,23 @@ namespace GRC.ObjectiveManagement
 			}
 		
 
-            await _objectiveRepository.InsertAsync(objective);
-         }
+           var id= await _objectiveRepository.InsertOrUpdateAndGetIdAsync(objective);
+
+			foreach (var item in input.agendaTask)
+			{
+				var agendaTask = ObjectMapper.Map<AgendaTask>(item);
+
+
+				if (AbpSession.TenantId != null)
+				{
+					agendaTask.TenantId = (int?)AbpSession.TenantId;
+				}
+				agendaTask.MasterRecordId = id;
+				agendaTask.ModuleId = 2;
+
+				await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
+			}
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_Objectives_Edit)]
 		 protected virtual async Task Update(CreateOrEditObjectiveDto input)
