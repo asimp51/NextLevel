@@ -16,7 +16,7 @@
 }
 
 @section Styles{
-    @*<link rel="stylesheet" abp-href="/Common/Styles/Themes/default/datatables@(CultureHelper.IsRtl ? "-rtl":"").css" asp-append-version="true" />*@
+    <link rel="stylesheet" abp-href="/Common/Styles/Themes/default/datatables@(CultureHelper.IsRtl ? "-rtl":"").css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", false)
 }
 
