@@ -169,7 +169,18 @@ namespace GRC.MRM
              ObjectMapper.Map(input, agendaTask);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AgendaTasks_Delete)]
+        public async Task<object> Update(EntityDto input)
+        {
+
+            var managementReviewAgenda = await _agendaTaskRepository.FirstOrDefaultAsync(input.Id);
+            managementReviewAgenda.Progress = 100;
+            await _agendaTaskRepository.UpdateAsync(managementReviewAgenda);
+
+            return managementReviewAgenda;
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_AgendaTasks_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _agendaTaskRepository.DeleteAsync(input.Id);

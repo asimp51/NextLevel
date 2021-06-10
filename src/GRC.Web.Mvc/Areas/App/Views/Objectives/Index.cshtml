@@ -9,15 +9,9 @@
 
     <script src="/lib/FamilyTree/Family-Tree-Organization-Chart-jHTree/js/jQuery.jHTree.js" asp-append-version="true"></script>
     <script abp-src="/view-resources/Areas/App/Views/Objectives/Index.js" asp-append-version="true"></script>
-    @*<script src="/Plugins/datatables/dataTables.tableTools.min.js" asp-append-version="true"></script>
-    <script src="/Plugins/datatables/dataTables.colVis.min.js" asp-append-version="true"></script>
-    <script src="/Plugins/datatables/dataTables.bootstrap.min.js" asp-append-version="true"></script>
-    <script src="/Plugins/datatables/jquery.dataTables.min.js" asp-append-version="true"></script>
-    <script src="/Plugins/datatable-responsive/datatables.responsive.min.js" asp-append-version="true"></script>*@
 
+    <script abp-src="/lib/ion.rangeSlider/js/ion.rangeSlider.min.js" asp-append-version="true"></script>
 
-    @*<link rel="stylesheet" href="/lib/SortableCollapsibletTree/jquery-sortable-lists.js" asp-append-version="true" />
-        <link rel="stylesheet" href="/lib/kanban/kanban.bundle.js" asp-append-version="true" />*@
 
 
 }
@@ -25,10 +19,11 @@
 {
     @*<link rel="stylesheet" href="/lib/AnimatedTree/style.css" asp-append-version="true" />*@
     <link rel="stylesheet" href="/lib/FamilyTree/Family-Tree-Organization-Chart-jHTree/CSS/jHTree.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.min.css" asp-append-version="true" />
 
 }
 <div id="ribbon">
-
+    <input type="hidden" id="MasterRecordId">
     <span class="ribbon-button-alignment">
         <span id="refresh" class="btn btn-ribbon" data-action="resetWidgets" data-title="refresh" rel="tooltip" data-placement="bottom" data-original-title="<i class='text-warning fa fa-warning'></i> Warning! This will reset all your widget settings." data-html="true">
             <i class="fa fa-refresh"></i>

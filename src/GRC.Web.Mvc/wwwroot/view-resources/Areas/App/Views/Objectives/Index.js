@@ -170,6 +170,38 @@
                 debugger;
                 row.child(format(row.data())).show();
                 tr.addClass('shown');
+                $(".Prog").ionRangeSlider({
+                    min: 0,
+                    max: 100,
+                    // from: 550
+                    grid: true,
+                    prefix: "%",
+                    onChange: function (data) {
+                        // Called every time handle position is changed
+
+                        //console.log(data.from);
+                        //alert("change"+data.from)
+                        //alert("change" + data.to)
+                        //alert("change" + data.from_percent)
+
+                    },
+
+                    //onFinish: function (data) {
+                    //    // Called then action is done and mouse is released
+
+                    //    console.log(data.to);
+                    //    alert("finish" +data.to)
+
+                    //},
+
+                    //onUpdate: function (data) {
+                    //    // Called then slider is changed using Update public method
+
+                    //    console.log(data.from_percent);
+                    //    alert("update" +data.from_percent)
+
+                    //}
+                });
             }
         });
 

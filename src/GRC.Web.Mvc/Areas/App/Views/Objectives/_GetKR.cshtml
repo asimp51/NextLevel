@@ -1,18 +1,28 @@
 ﻿
 
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.MRM.Dtos
+@using GRC.Web.Areas.App.Startup
+@model List<AgendaTaskDto>;
 
 
+@{
+    var count = Model.Count;
+}
 <ul id="myTab2" class="nav nav-tabs bordered">
     <li class="active">
-        <a href="#s1" id="l" data-toggle="tab" aria-expanded="false"><i class="fa fa-th-list"></i>Key Results
-                                                                     <span class="badge bg-color-blue txt-color-white">12</span></a>
+        <a href="#s4" id="l" data-toggle="tab" aria-expanded="true">
+            <i class="fa fa-th-list"></i>Key Results
+            <span class="badge bg-color-blue txt-color-white">@count</span>
+        </a>
 
     </li>
     <li class="">
         <a href="#s2" id="h" data-toggle="tab" aria-expanded="false"><i class="fa fa-sitemap"></i>Weekly Plan @*<span class="badge bg-color-blue txt-color-white">12</span>*@</a>
     </li>
     <li class="">
-        <a href="#s3" id="t" data-toggle="tab" aria-expanded="true"><i class="fa fa-indent"></i> Comments</a>
+        <a href="#s3" id="t" data-toggle="tab" aria-expanded="false"><i class="fa fa-indent"></i> Comments</a>
     </li>
 
     @*<li class="pull-right">
@@ -21,22 +31,58 @@
             </a>
         </li>*@
 </ul>
-
+<input type="hidden" id="RecordId">
 <div id="myTabContent2" class="tab-content padding-10">
-    <div class="tab-pane fade in active" id="s1">
-        <p>
-            I have six locks on my door all in a row. When I go out, I lock every other one. I figure no matter how long somebody stands there picking the locks, they are always locking three.
-        </p>
+    <div class="tab-pane fade active in" id="s4">
+        @if (Model.Count > 0)
+        {
+            <div class="table-responsive">
+
+                <table class="table table-bordered">
+
+
+                    @foreach (var itm in Model)
+                    {
+                        <tr>
+                            @*<td><input type="text" class="form-control" value="@itm.TaskTitle" /></td>*@
+                            <td>@itm.TaskTitle</td>
+
+                            <td>
+                                <input class="form-control m-input Prog" id="@itm.Id" value="@itm.Progress" type="number" name="progress" />
+                            </td>
+                            <td><a class="btn btn-xs btn-info editdetailplan" data-template-id="@itm.Id"> <span class="fa fa-edit"></span></a><a class="btn btn-xs btn-danger  js-delete" data-template-id="@itm.Id "><span class="glyphicon glyphicon-trash"></span></a></td>
+                        </tr>
+
+                    }
+
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <p>
+                No Record Found
+            </p>
+        }
     </div>
     <div class="tab-pane fade" id="s2">
         <p>
-            Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony.
-        </p>
+test        </p>
     </div>
     <div class="tab-pane fade" id="s3">
         <p>
-            Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony.
-        </p>
+test2        </p>
     </div>
-   
+
 </div>
+
+
+
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Objectives/CreateOrEdit.js" asp-append-version="true"></script>
+   
+
+}
