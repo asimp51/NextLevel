@@ -36,9 +36,11 @@ namespace GRC.Common
          {
 			
 			var filteredApplicationCommentses = _applicationCommentsRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Comment.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.ModuleId.Contains(input.Filter) || e.Username.Contains(input.Filter) || e.UserId.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Comment.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.ModuleId.Contains(input.Filter) || e.Username.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Coordinates.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.CommentFilter),  e => e.Comment == input.CommentFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserIdFilter),  e => e.UserId == input.UserIdFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.LatitudeFilter),  e => e.Latitude == input.LatitudeFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.LongitudeFilter),  e => e.Longitude == input.LongitudeFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.CoordinatesFilter),  e => e.Coordinates == input.CoordinatesFilter);
 
 			var pagedAndFilteredApplicationCommentses = filteredApplicationCommentses
                 .OrderBy(input.Sorting ?? "id asc")
@@ -53,9 +55,11 @@ namespace GRC.Common
                                 ModuleName = o.ModuleName,
                                 ModuleId = o.ModuleId,
                                 Username = o.Username,
-                                UserId = o.UserId,
                                 FilePath = o.FilePath,
                                 ParentId = o.ParentId,
+                                Latitude = o.Latitude,
+                                Longitude = o.Longitude,
+                                Coordinates = o.Coordinates,
                                 Id = o.Id
 							}
 						};
@@ -129,9 +133,11 @@ namespace GRC.Common
          {
 			
 			var filteredApplicationCommentses = _applicationCommentsRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Comment.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.ModuleId.Contains(input.Filter) || e.Username.Contains(input.Filter) || e.UserId.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Comment.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.ModuleId.Contains(input.Filter) || e.Username.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Coordinates.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.CommentFilter),  e => e.Comment == input.CommentFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserIdFilter),  e => e.UserId == input.UserIdFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.LatitudeFilter),  e => e.Latitude == input.LatitudeFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.LongitudeFilter),  e => e.Longitude == input.LongitudeFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.CoordinatesFilter),  e => e.Coordinates == input.CoordinatesFilter);
 
 			var query = (from o in filteredApplicationCommentses
                          select new GetApplicationCommentsForViewDto() { 
@@ -142,9 +148,11 @@ namespace GRC.Common
                                 ModuleName = o.ModuleName,
                                 ModuleId = o.ModuleId,
                                 Username = o.Username,
-                                UserId = o.UserId,
                                 FilePath = o.FilePath,
                                 ParentId = o.ParentId,
+                                Latitude = o.Latitude,
+                                Longitude = o.Longitude,
+                                Coordinates = o.Coordinates,
                                 Id = o.Id
 							}
 						 });

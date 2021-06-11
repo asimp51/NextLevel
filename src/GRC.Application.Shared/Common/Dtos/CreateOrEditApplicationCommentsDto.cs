@@ -23,13 +23,19 @@ namespace GRC.Common.Dtos
 		public string Username { get; set; }
 		
 		
-		public string UserId { get; set; }
-		
-		
 		public string FilePath { get; set; }
 		
 		
 		public int ParentId { get; set; }
+		
+		
+		public string Latitude { get; set; }
+		
+		
+		public string Longitude { get; set; }
+		
+		
+		public string Coordinates { get; set; }
 		
 		
 

@@ -22,11 +22,15 @@ namespace GRC.Common
 		
 		public virtual string Username { get; set; }
 		
-		public virtual string UserId { get; set; }
-		
 		public virtual string FilePath { get; set; }
 		
 		public virtual int ParentId { get; set; }
+		
+		public virtual string Latitude { get; set; }
+		
+		public virtual string Longitude { get; set; }
+		
+		public virtual string Coordinates { get; set; }
 		
 
     }

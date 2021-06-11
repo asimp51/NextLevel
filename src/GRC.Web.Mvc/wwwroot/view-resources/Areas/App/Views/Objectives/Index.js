@@ -162,6 +162,27 @@
             ]
         });
 
+        abp.event.on('app.UpdateObjective', function (data) {
+            UpdateObjectives(data);
+        });
+        function UpdateObjectives(data) {
+            debugger;
+            abp.ui.setBusy();
+
+            _objectivesService.update({
+                id: $("#MasterRecordId").val(),
+                progress: data.Progress
+
+            }).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+
+
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        };
+
+
         $('#ObjectivesTable tbody').on('click', 'td.details-control', function () {
             var tr = $(this).closest('tr');
             var row = dataTable.row(tr);
@@ -201,7 +222,10 @@
                             //$("#P" + data.id).attr("data-percent", data.progress.toString());
                             var dataR = $("#MasterRecordId").val();
                             $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
+                            abp.event.trigger('app.UpdateObjective', {
+                                Progress: data,
 
+                            });
                         })
 
                     },
@@ -222,11 +246,49 @@
 
                     //}
                 });
+
+
+                $("#sortable1, #sortable2").sortable({
+                    handle: '.handle',
+                    connectWith: ".todo",
+                    update: countTasks
+                }).disableSelection();
+
+
+                $('.todo .checkbox > input[type="checkbox"]').click(function () {
+                    var $this = $(this).parent().parent().parent();
+
+                    if ($(this).prop('checked')) {
+                        $this.addClass("complete");
+
+                        // remove this if you want to undo a check list once checked
+                        //$(this).attr("disabled", true);
+                        $(this).parent().hide();
+
+                        // once clicked - add class, copy to memory then remove and add to sortable3
+                        $this.slideUp(500, function () {
+                            $this.clone().prependTo("#sortable3").effect("highlight", {}, 800);
+                            $this.remove();
+                            countTasks();
+                        });
+                    } else {
+                        // insert undo code here...
+                    }
+
+                })
+                // count tasks
+                function countTasks() {
+
+                    $('.todo-group-title').each(function () {
+                        var $this = $(this);
+                        $this.find(".num-of-tasks").text($this.next().find("li").size());
+                    });
+
+                }
             }
         });
 
         function format(rowData) {
-            debugger;
             var id = rowData.objective.id;
             $("#MasterRecordId").val(id);
             var div = $('<div/>')
@@ -239,7 +301,6 @@
                 data: { id: id },
                 async: false,
                 success: function (data) {
-                    debugger;
                     div.html(data).removeClass('loading');
 
 
@@ -322,6 +383,8 @@
         });
 
         //  $('#nestable3').nestable();
+
+
 
         function getObjectives() {
             dataTable.ajax.reload();

@@ -40,9 +40,11 @@ namespace GRC.Common.Exporting
                         L("ModuleName"),
                         L("ModuleId"),
                         L("Username"),
-                        L("UserId"),
                         L("FilePath"),
-                        L("ParentId")
+                        L("ParentId"),
+                        L("Latitude"),
+                        L("Longitude"),
+                        L("Coordinates")
                         );
 
                     AddObjects(
@@ -52,9 +54,11 @@ namespace GRC.Common.Exporting
                         _ => _.ApplicationComments.ModuleName,
                         _ => _.ApplicationComments.ModuleId,
                         _ => _.ApplicationComments.Username,
-                        _ => _.ApplicationComments.UserId,
                         _ => _.ApplicationComments.FilePath,
-                        _ => _.ApplicationComments.ParentId
+                        _ => _.ApplicationComments.ParentId,
+                        _ => _.ApplicationComments.Latitude,
+                        _ => _.ApplicationComments.Longitude,
+                        _ => _.ApplicationComments.Coordinates
                         );
 
 					

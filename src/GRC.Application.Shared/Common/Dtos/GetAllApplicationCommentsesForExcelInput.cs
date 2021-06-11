@@ -9,7 +9,11 @@ namespace GRC.Common.Dtos
 
 		public string CommentFilter { get; set; }
 
-		public string UserIdFilter { get; set; }
+		public string LatitudeFilter { get; set; }
+
+		public string LongitudeFilter { get; set; }
+
+		public string CoordinatesFilter { get; set; }
 
 
 

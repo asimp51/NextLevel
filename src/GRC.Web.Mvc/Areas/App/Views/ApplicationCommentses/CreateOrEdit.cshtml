@@ -74,11 +74,6 @@
 								</div>
 					
 								<div class="form-group">
-									<label for="ApplicationComments_UserId">@L("UserId")</label>
-									<input class="form-control" id="ApplicationComments_UserId" value="@Model.ApplicationComments.UserId" type="text" name="userId"     />
-								</div>
-					
-								<div class="form-group">
 									<label for="ApplicationComments_FilePath">@L("FilePath")</label>
 									<input class="form-control" id="ApplicationComments_FilePath" value="@Model.ApplicationComments.FilePath" type="text" name="filePath"     />
 								</div>
@@ -86,6 +81,21 @@
 								<div class="form-group">
 									<label for="ApplicationComments_ParentId">@L("ParentId")</label>
 									<input class="form-control m-input" id="ApplicationComments_ParentId" value="@Model.ApplicationComments.ParentId.ToString(CultureInfo.InvariantCulture)" type="number" name="parentId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ApplicationComments_Latitude">@L("Latitude")</label>
+									<input class="form-control" id="ApplicationComments_Latitude" value="@Model.ApplicationComments.Latitude" type="text" name="latitude"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="ApplicationComments_Longitude">@L("Longitude")</label>
+									<input class="form-control" id="ApplicationComments_Longitude" value="@Model.ApplicationComments.Longitude" type="text" name="longitude"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="ApplicationComments_Coordinates">@L("Coordinates")</label>
+									<input class="form-control" id="ApplicationComments_Coordinates" value="@Model.ApplicationComments.Coordinates" type="text" name="coordinates"     />
 								</div>
 					                   
                     </div>

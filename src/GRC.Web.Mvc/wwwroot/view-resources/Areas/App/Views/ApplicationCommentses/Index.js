@@ -42,7 +42,9 @@
                     return {
 					filter: $('#ApplicationCommentsesTableFilter').val(),
 					commentFilter: $('#CommentFilterId').val(),
-					userIdFilter: $('#UserIdFilterId').val()
+					latitudeFilter: $('#LatitudeFilterId').val(),
+					longitudeFilter: $('#LongitudeFilterId').val(),
+					coordinatesFilter: $('#CoordinatesFilterId').val()
                     };
                 }
             },
@@ -111,18 +113,28 @@
 					},
 					{
 						targets: 6,
-						 data: "applicationComments.userId",
-						 name: "userId"   
-					},
-					{
-						targets: 7,
 						 data: "applicationComments.filePath",
 						 name: "filePath"   
 					},
 					{
-						targets: 8,
+						targets: 7,
 						 data: "applicationComments.parentId",
 						 name: "parentId"   
+					},
+					{
+						targets: 8,
+						 data: "applicationComments.latitude",
+						 name: "latitude"   
+					},
+					{
+						targets: 9,
+						 data: "applicationComments.longitude",
+						 name: "longitude"   
+					},
+					{
+						targets: 10,
+						 data: "applicationComments.coordinates",
+						 name: "coordinates"   
 					}
             ]
         });
@@ -167,7 +179,9 @@
                 .getApplicationCommentsesToExcel({
 				filter : $('#ApplicationCommentsesTableFilter').val(),
 					commentFilter: $('#CommentFilterId').val(),
-					userIdFilter: $('#UserIdFilterId').val()
+					latitudeFilter: $('#LatitudeFilterId').val(),
+					longitudeFilter: $('#LongitudeFilterId').val(),
+					coordinatesFilter: $('#CoordinatesFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

@@ -161,13 +161,38 @@ namespace GRC.ObjectiveManagement
 
 		 public async Task CreateOrEdit(CreateOrEditObjectiveDto input)
          {
-            if(input.Id == null){
-				await Create(input);
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+			var objective = ObjectMapper.Map<Objective>(input);
+
+
+			if (AbpSession.TenantId != null)
+			{
+				objective.TenantId = (int?)AbpSession.TenantId;
 			}
-			else{
-				await Update(input);
+
+
+			var id = await _objectiveRepository.InsertOrUpdateAndGetIdAsync(objective);
+
+			foreach (var item in input.agendaTask)
+			{
+				var agendaTask = ObjectMapper.Map<AgendaTask>(item);
+
+
+				if (AbpSession.TenantId != null)
+				{
+					agendaTask.TenantId = (int?)AbpSession.TenantId;
+				}
+				agendaTask.MasterRecordId = id;
+				agendaTask.ModuleId = 2;
+
+				await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
 			}
-         }
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_Objectives_Create)]
 		 protected virtual async Task Create(CreateOrEditObjectiveDto input)
@@ -199,12 +224,13 @@ namespace GRC.ObjectiveManagement
 			}
 		}
 
-		 [AbpAuthorize(AppPermissions.Pages_Objectives_Edit)]
-		 protected virtual async Task Update(CreateOrEditObjectiveDto input)
+		public async Task Update(CreateOrEditObjectiveDto input)
          {
             var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
-             ObjectMapper.Map(input, objective);
-         }
+			objective.Progress = input.Progress;
+			await _objectiveRepository.InsertOrUpdateAsync(objective);
+			//   ObjectMapper.Map(input, objective);
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
          public async Task Delete(EntityDto input)
