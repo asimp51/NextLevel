@@ -19,6 +19,8 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using System.IO;
+using GRC.ObjectiveManagement;
+using Abp.Domain.Uow;
 
 namespace GRC.MRM
 {
@@ -28,15 +30,19 @@ namespace GRC.MRM
 		 private readonly IRepository<AgendaTask> _agendaTaskRepository;
 		 private readonly IAgendaTasksExcelExporter _agendaTasksExcelExporter;
 		 private readonly IRepository<User,long> _lookup_userRepository;
+		private readonly IRepository<Objective> _objectiveRepository;
+		private readonly IUnitOfWorkManager _unitOfWorkManager;
 
 		private readonly IHostEnvironment _env;
 
-		public AgendaTasksAppService(IHostEnvironment env,IRepository<AgendaTask> agendaTaskRepository, IAgendaTasksExcelExporter agendaTasksExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public AgendaTasksAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<Objective> objectiveRepository,IHostEnvironment env,IRepository<AgendaTask> agendaTaskRepository, IAgendaTasksExcelExporter agendaTasksExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_agendaTaskRepository = agendaTaskRepository;
 			_agendaTasksExcelExporter = agendaTasksExcelExporter;
 			_lookup_userRepository = lookup_userRepository;
 			_env = env;
+			_objectiveRepository = objectiveRepository;
+			_unitOfWorkManager = unitOfWorkManager;
 		}
 
 		 public async Task<PagedResultDto<GetAgendaTaskForViewDto>> GetAll(GetAllAgendaTasksInput input)
@@ -162,21 +168,32 @@ namespace GRC.MRM
             await _agendaTaskRepository.InsertAsync(agendaTask);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AgendaTasks_Edit)]
-		 protected virtual async Task Update(CreateOrEditAgendaTaskDto input)
-         {
-            var agendaTask = await _agendaTaskRepository.FirstOrDefaultAsync((int)input.Id);
-             ObjectMapper.Map(input, agendaTask);
-         }
+		 //protected virtual async Task Update(CreateOrEditAgendaTaskDto input)
+   //      {
+   //         var agendaTask = await _agendaTaskRepository.FirstOrDefaultAsync((int)input.Id);
+   //          ObjectMapper.Map(input, agendaTask);
+   //      }
 
-        public async Task<object> Update(EntityDto input)
+        public async Task<object> Update(CreateOrEditAgendaTaskDto input)
         {
+			AgendaTask agendaTask = new AgendaTask();
+			using (var unitOfWork = _unitOfWorkManager.Begin())
+			{
+				 agendaTask = await _agendaTaskRepository.FirstOrDefaultAsync((int)input.Id);
+				agendaTask.Progress = input.Progress;
+				await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
+				await _unitOfWorkManager.Current.SaveChangesAsync();
 
-            var managementReviewAgenda = await _agendaTaskRepository.FirstOrDefaultAsync(input.Id);
-            managementReviewAgenda.Progress = 100;
-            await _agendaTaskRepository.UpdateAsync(managementReviewAgenda);
+				unitOfWork.Complete();
+			}
+		
+			var totalRecord =(from a in _objectiveRepository.GetAll()
+							join ag in _agendaTaskRepository.GetAll() on a.Id equals ag.MasterRecordId
+			 where a.Id == agendaTask.MasterRecordId && ag.ModuleId==2
+			 select ag.Progress).ToList();
+		var totalProgress= Math.Round(totalRecord.Average());
 
-            return managementReviewAgenda;
+			return totalProgress;
 
         }
 

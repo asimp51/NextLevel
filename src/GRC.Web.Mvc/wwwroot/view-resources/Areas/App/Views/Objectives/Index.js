@@ -14,6 +14,7 @@
             edit: abp.auth.hasPermission('Pages.Objectives.Edit'),
             'delete': abp.auth.hasPermission('Pages.Objectives.Delete')
         };
+        var _agendaTasksService = abp.services.app.agendaTasks;
 
 
         var _createOrEditModal = new app.ModalManager({
@@ -71,6 +72,9 @@
                         userNameFilter: $('#UserNameFilterId').val()
                     };
                 }
+            },
+            "fnCreatedRow": function (nRow, aData, iDataIndex) {
+                $(nRow).attr('id', "Ob" + aData.objective.id);
             },
             columnDefs: [
                 //{
@@ -167,7 +171,6 @@
                 tr.removeClass('shown');
             }
             else {
-                debugger;
                 row.child(format(row.data())).show();
                 tr.addClass('shown');
                 $(".Prog").ionRangeSlider({
@@ -178,11 +181,28 @@
                     prefix: "%",
                     onChange: function (data) {
                         // Called every time handle position is changed
-
+                        debugger;
+                        // alert(data.input[0].id)
                         //console.log(data.from);
                         //alert("change"+data.from)
                         //alert("change" + data.to)
                         //alert("change" + data.from_percent)
+                        _agendaTasksService.update({
+                            id: data.input[0].id,
+                            progress: data.from,
+                            // contentType: "application/json; charset=utf-8",
+                            //data: JSON.stringify({
+                            //    "Progress": data.from,
+
+                            //}),
+
+                        }).done(function (data) {
+                            //  abp.notify.info(app.localize('SavedSuccessfully'));
+                            //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                            var dataR = $("#MasterRecordId").val();
+                            $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
+
+                        })
 
                     },
 
@@ -208,6 +228,7 @@
         function format(rowData) {
             debugger;
             var id = rowData.objective.id;
+            $("#MasterRecordId").val(id);
             var div = $('<div/>')
                 .addClass('loading')
                 .text('Loading...');
