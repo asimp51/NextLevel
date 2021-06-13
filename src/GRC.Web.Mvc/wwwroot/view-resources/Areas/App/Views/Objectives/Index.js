@@ -150,7 +150,7 @@
                     name: "progress",
                     render: function (progress) {
                         if (progress) {
-                            return "<div class='progress progress-xs' data-progressbar-value='" + progress + "' %><div class='progress-bar'></div></div>";
+                            return "<div class='progress progress-xs progress-striped active' data-progressbar-value='" + progress + "' %><div class='progress-bar'></div></div>";
                             //   return Status + " %";
                         }
 
@@ -194,58 +194,58 @@
             else {
                 row.child(format(row.data())).show();
                 tr.addClass('shown');
-                $(".Prog").ionRangeSlider({
-                    min: 0,
-                    max: 100,
-                    // from: 550
-                    grid: true,
-                    prefix: "%",
-                    onChange: function (data) {
-                        // Called every time handle position is changed
-                        debugger;
-                        // alert(data.input[0].id)
-                        //console.log(data.from);
-                        //alert("change"+data.from)
-                        //alert("change" + data.to)
-                        //alert("change" + data.from_percent)
-                        _agendaTasksService.update({
-                            id: data.input[0].id,
-                            progress: data.from,
-                            // contentType: "application/json; charset=utf-8",
-                            //data: JSON.stringify({
-                            //    "Progress": data.from,
+                //$(".Prog").ionRangeSlider({
+                //    min: 0,
+                //    max: 100,
+                //    // from: 550
+                //    grid: true,
+                //    prefix: "%",
+                //    onChange: function (data) {
+                //        // Called every time handle position is changed
+                //        debugger;
+                //        // alert(data.input[0].id)
+                //        //console.log(data.from);
+                //        //alert("change"+data.from)
+                //        //alert("change" + data.to)
+                //        //alert("change" + data.from_percent)
+                //        _agendaTasksService.update({
+                //            id: data.input[0].id,
+                //            progress: data.from,
+                //            // contentType: "application/json; charset=utf-8",
+                //            //data: JSON.stringify({
+                //            //    "Progress": data.from,
 
-                            //}),
+                //            //}),
 
-                        }).done(function (data) {
-                            //  abp.notify.info(app.localize('SavedSuccessfully'));
-                            //$("#P" + data.id).attr("data-percent", data.progress.toString());
-                            var dataR = $("#MasterRecordId").val();
-                            $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
-                            abp.event.trigger('app.UpdateObjective', {
-                                Progress: data,
+                //        }).done(function (data) {
+                //            //  abp.notify.info(app.localize('SavedSuccessfully'));
+                //            //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                //            var dataR = $("#MasterRecordId").val();
+                //            $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
+                //            abp.event.trigger('app.UpdateObjective', {
+                //                Progress: data,
 
-                            });
-                        })
+                //            });
+                //        })
 
-                    },
+                //    },
 
-                    //onFinish: function (data) {
-                    //    // Called then action is done and mouse is released
+                //    //onFinish: function (data) {
+                //    //    // Called then action is done and mouse is released
 
-                    //    console.log(data.to);
-                    //    alert("finish" +data.to)
+                //    //    console.log(data.to);
+                //    //    alert("finish" +data.to)
 
-                    //},
+                //    //},
 
-                    //onUpdate: function (data) {
-                    //    // Called then slider is changed using Update public method
+                //    //onUpdate: function (data) {
+                //    //    // Called then slider is changed using Update public method
 
-                    //    console.log(data.from_percent);
-                    //    alert("update" +data.from_percent)
+                //    //    console.log(data.from_percent);
+                //    //    alert("update" +data.from_percent)
 
-                    //}
-                });
+                //    //}
+                //});
 
 
                 $("#sortable1, #sortable2").sortable({

@@ -40,123 +40,56 @@
         {
             @foreach (var itm in Model)
             {
-                <div class="row">
 
-                    <div class="col-lg-2">
-                        <div class="form-group">
-                            <label for="objectiveLevelId">@itm.TaskTitle</label>
-                        </div>
-                    </div>
-                    <div class="col-lg-2">
-                        <div class="form-group">
-                            <input class="form-control m-input P@(itm.Id)" id="@itm.Id" value="@itm.Progress" type="number" name="progress" />
-                        </div>
-                    </div>
-                    <div class="col-lg-2">
-                        <div class="form-group">
-                            <a class="btn btn-xs btn-info editdetailplan" data-template-id="@itm.Id"> <span class="fa fa-edit"></span></a><a class="btn btn-xs btn-danger  js-delete" data-template-id="@itm.Id "><span class="glyphicon glyphicon-trash"></span></a>
-                        </div>
-                    </div>
-
-
-                    <div class="col-lg-5">
-                        <div class="widget-body no-padding smart-form">
-                            <!-- content goes here -->
-                            @*<h5 class="todo-group-title"><i class="fa fa-warning"></i> Critical Tasks (<small class="num-of-tasks">1</small>)</h5>
-                            <ul id="sortable1" class="todo ui-sortable">
-                                <li>
-                                    <span class="handle ui-sortable-handle">
-                                        <label class="checkbox">
-                                            <input type="checkbox" name="checkbox-inline">
-                                            <i></i>
-                                        </label>
-                                    </span>
-                                    <p>
-                                        <strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
-                                        <span class="date">Jan 1, 2014</span>
-                                    </p>
-                                </li>
-                            </ul>*@
-                            <h5 class="todo-group-title"><i class="fa fa-exclamation"></i> Important Tasks (<small class="num-of-tasks">3</small>)</h5>
-                            <ul id="sortable2" class="todo ui-sortable">
-                                <li>
-                                    <span class="handle ui-sortable-handle">
-                                        <label class="checkbox">
-                                            <input type="checkbox" name="checkbox-inline">
-                                            <i></i>
-                                        </label>
-                                    </span>
-                                    <p>
-                                        <strong>Ticket #1347</strong> - Inbox email is being sent twice <small>(bug fix)</small> [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="date">Nov 22, 2013</span>
-                                    </p>
-                                </li>
-                                <li>
-                                    <span class="handle ui-sortable-handle">
-                                        <label class="checkbox">
-                                            <input type="checkbox" name="checkbox-inline">
-                                            <i></i>
-                                        </label>
-                                    </span>
-                                    <p>
-                                        <strong>Ticket #1314</strong> - Call customer support re: Issue <a href="javascript:void(0);" class="font-xs">#6134</a><small>(code review)</small>
-                                        <span class="date">Nov 22, 2013</span>
-                                    </p>
-                                </li>
-                                <li>
-                                    <span class="handle ui-sortable-handle">
-                                        <label class="checkbox">
-                                            <input type="checkbox" name="checkbox-inline">
-                                            <i></i>
-                                        </label>
-                                    </span>
-                                    <p>
-                                        <strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
-                                        <span class="date">Jan 1, 2014</span>
-                                    </p>
-                                </li>
-                            </ul>
-
-                            <h5 class="todo-group-title"><i class="fa fa-check"></i> Completed Tasks (<small class="num-of-tasks">1</small>)</h5>
-                            <ul id="sortable3" class="todo">
-                                <li class="complete">
-                                    <span class="handle" style="display:none">
-                                        <label class="checkbox state-disabled">
-                                            <input type="checkbox" name="checkbox-inline" checked="checked" disabled="disabled">
-                                            <i></i>
-                                        </label>
-                                    </span>
-                                    <p>
-                                        <strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
-                                        <span class="date">Jan 1, 2014</span>
-                                    </p>
-                                </li>
-                            </ul>
-
-                            <!-- end content -->
-                        </div>
-
-                    </div>
-
-
-
-
-                    @*@foreach (var itm in Model)
-                    {
+                <table class="table table-striped table-hover table-condensed">
+                  
                         <tr>
-                            <td>@itm.TaskTitle</td>
-
-                            <td>
-                                <input class="form-control m-input Prog" id="@itm.Id" value="@itm.Progress" type="number" name="progress" />
+                            <td width="60%"><a href="javascript:void(0);">@itm.TaskTitle</a>
                             </td>
-                            <td><a class="btn btn-xs btn-info editdetailplan" data-template-id="@itm.Id"> <span class="fa fa-edit"></span></a><a class="btn btn-xs btn-danger  js-delete" data-template-id="@itm.Id "><span class="glyphicon glyphicon-trash"></span></a></td>
+                            <td width="35%">
+                                <input class="form-control m-input P@(itm.Id)" id="@itm.Id" value="@itm.Progress" type="number" name="progress" />
+                            </td>
+                           
+                            <td width="5%" class="text-align-center">
+                                @*<div class="sparkline display-inline" data-sparkline-type="pie" data-sparkline-piecolor="[&quot;#E979BB&quot;, &quot;#57889C&quot;]" data-sparkline-offset="90" data-sparkline-piesize="23px"><canvas width="23" height="23" style="display: inline-block; width: 23px; height: 23px; vertical-align: top;"></canvas></div>*@
+                                <div class="btn-group display-inline pull-right text-align-left hidden-tablet">
+                                    <button class="btn btn-xs btn-default dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa fa-cog fa-lg"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-xs pull-right">
+                                        <li>
+                                            <a href="javascript:void(0);" data-template-id="@itm.Id" class="editdetailplan"><i class="fa fa-file fa-lg fa-fw txt-color-greenLight"></i> <u>E</u>dit</a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void(0);" data-template-id="@itm.Id" class="js-delete"><i class="fa fa-times fa-lg fa-fw txt-color-red"></i> <u>D</u>elete</a>
+                                        </li>
+                                        @*<li class="divider"></li>
+                                        <li class="text-align-center">
+                                            <a href="javascript:void(0);">Cancel</a>
+                                        </li>*@
+                                    </ul>
+                                </div>
+                            </td>
                         </tr>
+                    <tr>
+                        <td colspan="3">
+                            <div class="panel-group smart-accordion-default" id="accordion-2@(itm.Id)">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h4 class="panel-title"><a data-toggle="collapse" data-parent="#accordion-2@(itm.Id)" href="#collapseOne-1@(itm.Id)" aria-expanded="false" class="collapsed"> <i class="fa fa-fw fa-plus-circle txt-color-green"></i> <i class="fa fa-fw fa-minus-circle txt-color-red"></i> Todo List</a></h4>
+                                    </div>
+                                    <div id="collapseOne-1@(itm.Id)" class="panel-collapse collapse" aria-expanded="false" style="height: 0px;">
+                                        <div class="panel-body">
 
-                    }
-                    *@
-
-
-
-                </div>
+                                        </div>
+                                    </div>
+                                </div>                              
+                            </div>
+                        </td>
+                    </tr>
+                      
+                 
+                </table>
                 <script>
                     debugger;
                     var _agendaTasksService = abp.services.app.agendaTasks;
@@ -164,6 +97,7 @@
                     $(".P"+@itm.Id).ionRangeSlider({
                         min:@itm.StartValue,
                         max: @itm.TargetValue,
+                        skin: "modern",
                         // from: 550
                      //   grid: true,
                      //   prefix: "%",
