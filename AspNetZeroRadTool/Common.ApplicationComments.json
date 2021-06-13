@@ -7,7 +7,7 @@
   "TableName": "ApplicationCommentses",
   "PrimaryKeyType": "int",
   "BaseClass": "FullAuditedEntity",
-  "EntityHistory": false,
+  "EntityHistory": true,
   "AutoMigration": true,
   "UpdateDatabase": true,
   "CreateUserInterface": true,
@@ -78,26 +78,7 @@
     },
     {
       "Name": "ModuleId",
-      "Type": "string",
-      "MaxLength": -1,
-      "MinLength": -1,
-      "Range": {
-        "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
-      },
-      "Required": false,
-      "Nullable": false,
-      "Regex": "",
-      "UserInterface": {
-        "AdvancedFilter": false,
-        "List": true,
-        "CreateOrUpdate": true
-      }
-    },
-    {
-      "Name": "Username",
-      "Type": "string",
+      "Type": "int",
       "MaxLength": -1,
       "MinLength": -1,
       "Range": {
@@ -208,9 +189,70 @@
         "List": true,
         "CreateOrUpdate": true
       }
+    },
+    {
+      "Name": "ReadState",
+      "Type": "int",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0,
+        "MaximumValue": 0
+      },
+      "Required": false,
+      "Nullable": true,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": true,
+        "List": true,
+        "CreateOrUpdate": true
+      }
+    },
+    {
+      "Name": "ReceiverReadState",
+      "Type": "int",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0,
+        "MaximumValue": 0
+      },
+      "Required": false,
+      "Nullable": true,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": true,
+        "List": true,
+        "CreateOrUpdate": true
+      }
     }
   ],
-  "NavigationProperties": [],
+  "NavigationProperties": [
+    {
+      "Namespace": "GRC.Authorization.Users",
+      "ForeignEntityName": "User",
+      "IdType": "long",
+      "IsNullable": true,
+      "PropertyName": "UserId",
+      "DisplayPropertyName": "Name",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.Authorization.Users",
+      "ForeignEntityName": "User",
+      "IdType": "long",
+      "IsNullable": true,
+      "PropertyName": "TargetUserId",
+      "DisplayPropertyName": "Name",
+      "DuplicationNumber": 2,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    }
+  ],
   "EnumDefinitions": [],
   "DbContext": null
 }

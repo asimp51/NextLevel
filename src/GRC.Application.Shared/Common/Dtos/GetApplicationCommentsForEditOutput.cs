@@ -8,6 +8,10 @@ namespace GRC.Common.Dtos
     {
 		public CreateOrEditApplicationCommentsDto ApplicationComments { get; set; }
 
+		public string UserName { get; set;}
+
+		public string UserName2 { get; set;}
+
 
     }
 }

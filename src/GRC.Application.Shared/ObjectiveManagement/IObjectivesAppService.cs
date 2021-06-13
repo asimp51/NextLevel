@@ -22,6 +22,9 @@ namespace GRC.ObjectiveManagement
 
 		Task Update(CreateOrEditObjectiveDto input);
 
+		Task<object> GetAllObjective(Hierarchy input);
+
+
 		Task Delete(EntityDto input);
 
 		Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input);

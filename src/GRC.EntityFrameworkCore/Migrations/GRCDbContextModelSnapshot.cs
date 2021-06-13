@@ -1870,8 +1870,8 @@ namespace GRC.Migrations
                     b.Property<int>("MasterRecordId")
                         .HasColumnType("int");
 
-                    b.Property<string>("ModuleId")
-                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+                    b.Property<int>("ModuleId")
+                        .HasColumnType("int");
 
                     b.Property<string>("ModuleName")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");
@@ -1879,15 +1879,28 @@ namespace GRC.Migrations
                     b.Property<int>("ParentId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ReadState")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ReceiverReadState")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("TargetUserId")
+                        .HasColumnType("bigint");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Username")
-                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("TargetUserId");
+
                     b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("ApplicationCommentses");
                 });
@@ -7925,6 +7938,17 @@ namespace GRC.Migrations
                     b.HasOne("GRC.CalibrationManagement.Equipment", "EquipmentFk")
                         .WithMany()
                         .HasForeignKey("EquipmentId");
+                });
+
+            modelBuilder.Entity("GRC.Common.ApplicationComments", b =>
+                {
+                    b.HasOne("GRC.Authorization.Users.User", "TargetUserFk")
+                        .WithMany()
+                        .HasForeignKey("TargetUserId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
                 });
 
             modelBuilder.Entity("GRC.HSE.Master.Operations.TblHSEEmergencyContactList", b =>

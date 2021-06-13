@@ -3,7 +3,8 @@
 
         var _$applicationCommentsesTable = $('#ApplicationCommentsesTable');
         var _applicationCommentsesService = abp.services.app.applicationCommentses;
-		
+		var _entityTypeFullName = 'GRC.Common.ApplicationComments';
+        
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -22,8 +23,13 @@
             modalClass: 'ViewApplicationCommentsModal'
         });
 
-		
-		
+		        var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
+		        function entityHistoryIsEnabled() {
+            return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
+                abp.custom.EntityHistory &&
+                abp.custom.EntityHistory.IsEnabled &&
+                _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
+        }
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
@@ -44,7 +50,13 @@
 					commentFilter: $('#CommentFilterId').val(),
 					latitudeFilter: $('#LatitudeFilterId').val(),
 					longitudeFilter: $('#LongitudeFilterId').val(),
-					coordinatesFilter: $('#CoordinatesFilterId').val()
+					coordinatesFilter: $('#CoordinatesFilterId').val(),
+					minReadStateFilter: $('#MinReadStateFilterId').val(),
+					maxReadStateFilter: $('#MaxReadStateFilterId').val(),
+					minReceiverReadStateFilter: $('#MinReceiverReadStateFilterId').val(),
+					maxReceiverReadStateFilter: $('#MaxReceiverReadStateFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val(),
+					userName2Filter: $('#UserName2FilterId').val()
                     };
                 }
             },
@@ -74,7 +86,19 @@
                             action: function (data) {
                             window.location="/App/ApplicationCommentses/CreateOrEdit/" + data.record.applicationComments.id;                                
                             }
-                        }, 
+                        },
+                        {
+                            text: app.localize('History'),
+                            visible: function () {
+                                return entityHistoryIsEnabled();
+                            },
+                            action: function (data) {
+                                _entityTypeHistoryModal.open({
+                                    entityTypeFullName: _entityTypeFullName,
+                                    entityId: data.record.applicationComments.id
+                                });
+                            }
+						}, 
 						{
                             text: app.localize('Delete'),
                             visible: function () {
@@ -108,33 +132,48 @@
 					},
 					{
 						targets: 5,
-						 data: "applicationComments.username",
-						 name: "username"   
-					},
-					{
-						targets: 6,
 						 data: "applicationComments.filePath",
 						 name: "filePath"   
 					},
 					{
-						targets: 7,
+						targets: 6,
 						 data: "applicationComments.parentId",
 						 name: "parentId"   
 					},
 					{
-						targets: 8,
+						targets: 7,
 						 data: "applicationComments.latitude",
 						 name: "latitude"   
 					},
 					{
-						targets: 9,
+						targets: 8,
 						 data: "applicationComments.longitude",
 						 name: "longitude"   
 					},
 					{
-						targets: 10,
+						targets: 9,
 						 data: "applicationComments.coordinates",
 						 name: "coordinates"   
+					},
+					{
+						targets: 10,
+						 data: "applicationComments.readState",
+						 name: "readState"   
+					},
+					{
+						targets: 11,
+						 data: "applicationComments.receiverReadState",
+						 name: "receiverReadState"   
+					},
+					{
+						targets: 12,
+						 data: "userName" ,
+						 name: "userFk.name" 
+					},
+					{
+						targets: 13,
+						 data: "userName2" ,
+						 name: "targetUserFk.name" 
 					}
             ]
         });
@@ -181,7 +220,13 @@
 					commentFilter: $('#CommentFilterId').val(),
 					latitudeFilter: $('#LatitudeFilterId').val(),
 					longitudeFilter: $('#LongitudeFilterId').val(),
-					coordinatesFilter: $('#CoordinatesFilterId').val()
+					coordinatesFilter: $('#CoordinatesFilterId').val(),
+					minReadStateFilter: $('#MinReadStateFilterId').val(),
+					maxReadStateFilter: $('#MaxReadStateFilterId').val(),
+					minReceiverReadStateFilter: $('#MinReceiverReadStateFilterId').val(),
+					maxReceiverReadStateFilter: $('#MaxReceiverReadStateFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val(),
+					userName2Filter: $('#UserName2FilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

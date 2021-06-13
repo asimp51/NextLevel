@@ -180,7 +180,8 @@ namespace GRC.MRM
 			using (var unitOfWork = _unitOfWorkManager.Begin())
 			{
 				 agendaTask = await _agendaTaskRepository.FirstOrDefaultAsync((int)input.Id);
-				agendaTask.Progress = input.Progress;
+				var result = ((input.Progress - Convert.ToInt32(agendaTask.StartValue)) * 100) / (Convert.ToInt32(agendaTask.TargetValue) - Convert.ToInt32(agendaTask.StartValue));
+				agendaTask.Progress = result;
 				await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
 				await _unitOfWorkManager.Current.SaveChangesAsync();
 

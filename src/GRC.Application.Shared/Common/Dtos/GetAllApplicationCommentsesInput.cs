@@ -15,7 +15,17 @@ namespace GRC.Common.Dtos
 
 		public string CoordinatesFilter { get; set; }
 
+		public int? MaxReadStateFilter { get; set; }
+		public int? MinReadStateFilter { get; set; }
+
+		public int? MaxReceiverReadStateFilter { get; set; }
+		public int? MinReceiverReadStateFilter { get; set; }
 
 
+		 public string UserNameFilter { get; set; }
+
+		 		 public string UserName2Filter { get; set; }
+
+		 
     }
 }

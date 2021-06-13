@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Latitude">Latitude</text>
+  <texts>    <text name="ReceiverReadState">Receiver read state</text>
+    <text name="Latitude">Latitude</text>
     <text name="Longitude">Longitude</text>
     <text name="Coordinates">Coordinates</text>
     <text name="Common">Common</text>

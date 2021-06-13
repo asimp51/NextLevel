@@ -53,10 +53,6 @@
                 @Model.ApplicationComments.ModuleId
             </div>
             <div class="col-6 mb-3">
-                <h6>@L("Username") :</h6>
-                @Model.ApplicationComments.Username
-            </div>
-            <div class="col-6 mb-3">
                 <h6>@L("FilePath") :</h6>
                 @Model.ApplicationComments.FilePath
             </div>
@@ -76,8 +72,21 @@
                 <h6>@L("Coordinates") :</h6>
                 @Model.ApplicationComments.Coordinates
             </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ReadState") :</h6>
+                @Model.ApplicationComments.ReadState
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ReceiverReadState") :</h6>
+                @Model.ApplicationComments.ReceiverReadState
+            </div>
 
-                        
+                                    <div class="col-6 mb-3">
+                <h6>(@L("User")) @L("Name") :</h6>
+                @Model.UserName
+            </div>
+           
+
                     </div>
                 </div>
 			</div>

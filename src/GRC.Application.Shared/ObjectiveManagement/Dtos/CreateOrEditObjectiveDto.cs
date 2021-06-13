@@ -49,4 +49,24 @@ namespace GRC.ObjectiveManagement.Dtos
 
 
 	}
+
+
+
+	public class Hierarchy 
+	{
+
+		public string head { get; set; }
+
+
+		public int id { get; set; }
+
+
+		public string contents { get; set; }
+
+
+		public List<Hierarchy> children { get; set; }
+
+
+	}
+
 }

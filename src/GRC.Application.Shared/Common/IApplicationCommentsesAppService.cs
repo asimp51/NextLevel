@@ -4,6 +4,8 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.Common.Dtos;
 using GRC.Dto;
+using System.Collections.Generic;
+using System.Collections.Generic;
 
 
 namespace GRC.Common
@@ -22,6 +24,8 @@ namespace GRC.Common
 
 		Task<FileDto> GetApplicationCommentsesToExcel(GetAllApplicationCommentsesForExcelInput input);
 
+		
+		Task<List<ApplicationCommentsUserLookupTableDto>> GetAllUserForTableDropdown();
 		
     }
 }

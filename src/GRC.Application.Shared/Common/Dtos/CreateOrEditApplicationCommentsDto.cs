@@ -17,10 +17,7 @@ namespace GRC.Common.Dtos
 		public string ModuleName { get; set; }
 		
 		
-		public string ModuleId { get; set; }
-		
-		
-		public string Username { get; set; }
+		public int ModuleId { get; set; }
 		
 		
 		public string FilePath { get; set; }
@@ -38,6 +35,16 @@ namespace GRC.Common.Dtos
 		public string Coordinates { get; set; }
 		
 		
-
+		public int? ReadState { get; set; }
+		
+		
+		public int? ReceiverReadState { get; set; }
+		
+		
+		 public long? UserId { get; set; }
+		 
+		 		 public long? TargetUserId { get; set; }
+		 
+		 
     }
 }

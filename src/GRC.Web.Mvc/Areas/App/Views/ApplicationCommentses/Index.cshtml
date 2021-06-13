@@ -81,6 +81,36 @@
 									<input type="text" class="form-control" name="coordinatesFilter" id="CoordinatesFilterId">
 								</div>
                             </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinReadStateFilterId">@L("MinMax") @L("ReadState")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minReadStateFilter" id="MinReadStateFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxReadStateFilter"  id="MaxReadStateFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinReceiverReadStateFilterId">@L("MinMax") @L("ReceiverReadState")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minReceiverReadStateFilter" id="MinReceiverReadStateFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxReceiverReadStateFilter"  id="MaxReceiverReadStateFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserName2FilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userName2Filter" id="UserName2FilterId">
+								</div>
+                            </div>
                 </div>
                 <div class="row mb-4">
                     <div class="col-xl-12">
@@ -97,12 +127,15 @@
 								<th>@L("MasterRecordId")</th>
 								<th>@L("ModuleName")</th>
 								<th>@L("ModuleId")</th>
-								<th>@L("Username")</th>
 								<th>@L("FilePath")</th>
 								<th>@L("ParentId")</th>
 								<th>@L("Latitude")</th>
 								<th>@L("Longitude")</th>
 								<th>@L("Coordinates")</th>
+								<th>@L("ReadState")</th>
+								<th>@L("ReceiverReadState")</th>
+								<th>@L("UserName")</th>
+								<th>@L("UserName")</th>
                         </tr>
                     </thead>
                 </table>

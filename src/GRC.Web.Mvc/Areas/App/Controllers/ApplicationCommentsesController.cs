@@ -49,7 +49,10 @@ namespace GRC.Web.Areas.App.Controllers
 
 				var viewModel = new CreateOrEditApplicationCommentsViewModel()
 				{
-					ApplicationComments = getApplicationCommentsForEditOutput.ApplicationComments,                
+					ApplicationComments = getApplicationCommentsForEditOutput.ApplicationComments,
+					UserName = getApplicationCommentsForEditOutput.UserName,
+					UserName2 = getApplicationCommentsForEditOutput.UserName2,
+					ApplicationCommentsUserList = await _applicationCommentsesAppService.GetAllUserForTableDropdown(),                
 				};
 
 				return View(viewModel);
@@ -63,6 +66,9 @@ namespace GRC.Web.Areas.App.Controllers
             var model = new ApplicationCommentsViewModel()
             {
                 ApplicationComments = getApplicationCommentsForViewDto.ApplicationComments
+                , UserName = getApplicationCommentsForViewDto.UserName 
+
+
             };
 
             return View(model);

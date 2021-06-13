@@ -1,4 +1,6 @@
-﻿
+﻿using GRC.Authorization.Users;
+					using System.Collections.Generic;
+
 
 using System;
 using System.Linq;
@@ -23,30 +25,46 @@ namespace GRC.Common
     {
 		 private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
 		 private readonly IApplicationCommentsesExcelExporter _applicationCommentsesExcelExporter;
+		 private readonly IRepository<User,long> _lookup_userRepository;
 		 
 
-		  public ApplicationCommentsesAppService(IRepository<ApplicationComments> applicationCommentsRepository, IApplicationCommentsesExcelExporter applicationCommentsesExcelExporter ) 
+		  public ApplicationCommentsesAppService(IRepository<ApplicationComments> applicationCommentsRepository, IApplicationCommentsesExcelExporter applicationCommentsesExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_applicationCommentsRepository = applicationCommentsRepository;
 			_applicationCommentsesExcelExporter = applicationCommentsesExcelExporter;
-			
+			_lookup_userRepository = lookup_userRepository;
+		
 		  }
 
 		 public async Task<PagedResultDto<GetApplicationCommentsForViewDto>> GetAll(GetAllApplicationCommentsesInput input)
          {
 			
 			var filteredApplicationCommentses = _applicationCommentsRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Comment.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.ModuleId.Contains(input.Filter) || e.Username.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Coordinates.Contains(input.Filter))
+						.Include( e => e.UserFk)
+						.Include( e => e.TargetUserFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Comment.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Coordinates.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.CommentFilter),  e => e.Comment == input.CommentFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.LatitudeFilter),  e => e.Latitude == input.LatitudeFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.LongitudeFilter),  e => e.Longitude == input.LongitudeFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.CoordinatesFilter),  e => e.Coordinates == input.CoordinatesFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.CoordinatesFilter),  e => e.Coordinates == input.CoordinatesFilter)
+						.WhereIf(input.MinReadStateFilter != null, e => e.ReadState >= input.MinReadStateFilter)
+						.WhereIf(input.MaxReadStateFilter != null, e => e.ReadState <= input.MaxReadStateFilter)
+						.WhereIf(input.MinReceiverReadStateFilter != null, e => e.ReceiverReadState >= input.MinReceiverReadStateFilter)
+						.WhereIf(input.MaxReceiverReadStateFilter != null, e => e.ReceiverReadState <= input.MaxReceiverReadStateFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.TargetUserFk != null && e.TargetUserFk.Name == input.UserName2Filter);
 
 			var pagedAndFilteredApplicationCommentses = filteredApplicationCommentses
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
 			var applicationCommentses = from o in pagedAndFilteredApplicationCommentses
+                         join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_userRepository.GetAll() on o.TargetUserId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
+                         
                          select new GetApplicationCommentsForViewDto() {
 							ApplicationComments = new ApplicationCommentsDto
 							{
@@ -54,14 +72,16 @@ namespace GRC.Common
                                 MasterRecordId = o.MasterRecordId,
                                 ModuleName = o.ModuleName,
                                 ModuleId = o.ModuleId,
-                                Username = o.Username,
                                 FilePath = o.FilePath,
                                 ParentId = o.ParentId,
                                 Latitude = o.Latitude,
                                 Longitude = o.Longitude,
                                 Coordinates = o.Coordinates,
+                                ReadState = o.ReadState,
+                                ReceiverReadState = o.ReceiverReadState,
                                 Id = o.Id
-							}
+							},
+                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
 						};
 
             var totalCount = await filteredApplicationCommentses.CountAsync();
@@ -77,6 +97,17 @@ namespace GRC.Common
             var applicationComments = await _applicationCommentsRepository.GetAsync(id);
 
             var output = new GetApplicationCommentsForViewDto { ApplicationComments = ObjectMapper.Map<ApplicationCommentsDto>(applicationComments) };
+
+		    if (output.ApplicationComments.UserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.ApplicationComments.UserId);
+                output.UserName = _lookupUser?.Name?.ToString();
+            }
+
+		    if (output.ApplicationComments.TargetUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.ApplicationComments.TargetUserId);
+            }
 			
             return output;
          }
@@ -87,6 +118,18 @@ namespace GRC.Common
             var applicationComments = await _applicationCommentsRepository.FirstOrDefaultAsync(input.Id);
            
 		    var output = new GetApplicationCommentsForEditOutput {ApplicationComments = ObjectMapper.Map<CreateOrEditApplicationCommentsDto>(applicationComments)};
+
+		    if (output.ApplicationComments.UserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.ApplicationComments.UserId);
+                output.UserName = _lookupUser?.Name?.ToString();
+            }
+
+		    if (output.ApplicationComments.TargetUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.ApplicationComments.TargetUserId);
+                output.UserName2 = _lookupUser?.Name?.ToString();
+            }
 			
             return output;
          }
@@ -133,13 +176,27 @@ namespace GRC.Common
          {
 			
 			var filteredApplicationCommentses = _applicationCommentsRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Comment.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.ModuleId.Contains(input.Filter) || e.Username.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Coordinates.Contains(input.Filter))
+						.Include( e => e.UserFk)
+						.Include( e => e.TargetUserFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Comment.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Coordinates.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.CommentFilter),  e => e.Comment == input.CommentFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.LatitudeFilter),  e => e.Latitude == input.LatitudeFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.LongitudeFilter),  e => e.Longitude == input.LongitudeFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.CoordinatesFilter),  e => e.Coordinates == input.CoordinatesFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.CoordinatesFilter),  e => e.Coordinates == input.CoordinatesFilter)
+						.WhereIf(input.MinReadStateFilter != null, e => e.ReadState >= input.MinReadStateFilter)
+						.WhereIf(input.MaxReadStateFilter != null, e => e.ReadState <= input.MaxReadStateFilter)
+						.WhereIf(input.MinReceiverReadStateFilter != null, e => e.ReceiverReadState >= input.MinReceiverReadStateFilter)
+						.WhereIf(input.MaxReceiverReadStateFilter != null, e => e.ReceiverReadState <= input.MaxReceiverReadStateFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.TargetUserFk != null && e.TargetUserFk.Name == input.UserName2Filter);
 
 			var query = (from o in filteredApplicationCommentses
+                         join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_userRepository.GetAll() on o.TargetUserId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
+                         
                          select new GetApplicationCommentsForViewDto() { 
 							ApplicationComments = new ApplicationCommentsDto
 							{
@@ -147,14 +204,16 @@ namespace GRC.Common
                                 MasterRecordId = o.MasterRecordId,
                                 ModuleName = o.ModuleName,
                                 ModuleId = o.ModuleId,
-                                Username = o.Username,
                                 FilePath = o.FilePath,
                                 ParentId = o.ParentId,
                                 Latitude = o.Latitude,
                                 Longitude = o.Longitude,
                                 Coordinates = o.Coordinates,
+                                ReadState = o.ReadState,
+                                ReceiverReadState = o.ReceiverReadState,
                                 Id = o.Id
-							}
+							},
+                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
 						 });
 
 
@@ -164,5 +223,16 @@ namespace GRC.Common
          }
 
 
+			[AbpAuthorize(AppPermissions.Pages_ApplicationCommentses)]
+			public async Task<List<ApplicationCommentsUserLookupTableDto>> GetAllUserForTableDropdown()
+			{
+				return await _lookup_userRepository.GetAll()
+					.Select(user => new ApplicationCommentsUserLookupTableDto
+					{
+						Id = user.Id,
+						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+					}).ToListAsync();
+			}
+							
     }
 }

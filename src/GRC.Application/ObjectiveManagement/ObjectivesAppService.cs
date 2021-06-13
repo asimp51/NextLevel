@@ -231,8 +231,11 @@ namespace GRC.ObjectiveManagement
 			await _objectiveRepository.InsertOrUpdateAsync(objective);
 			//   ObjectMapper.Map(input, objective);
 		}
-
-		 [AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
+		public async Task<object> GetAllObjective (Hierarchy input)
+		{
+			return null;
+		}
+		[AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _objectiveRepository.DeleteAsync(input.Id);

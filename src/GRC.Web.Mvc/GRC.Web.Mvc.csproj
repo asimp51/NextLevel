@@ -25,9 +25,13 @@
 
   <ItemGroup>
     <Compile Remove="App_Data\Logs\**" />
+    <Compile Remove="Areas\App\Views\Shared\Components\ApplicationCommentses\**" />
     <Content Remove="App_Data\Logs\**" />
+    <Content Remove="Areas\App\Views\Shared\Components\ApplicationCommentses\**" />
     <EmbeddedResource Remove="App_Data\Logs\**" />
+    <EmbeddedResource Remove="Areas\App\Views\Shared\Components\ApplicationCommentses\**" />
     <None Remove="App_Data\Logs\**" />
+    <None Remove="Areas\App\Views\Shared\Components\ApplicationCommentses\**" />
   </ItemGroup>
 
   <ItemGroup>
