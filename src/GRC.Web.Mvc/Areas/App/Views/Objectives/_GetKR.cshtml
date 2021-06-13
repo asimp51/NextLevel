@@ -80,6 +80,80 @@
                                     </div>
                                     <div id="collapseOne-1@(itm.Id)" class="panel-collapse collapse" aria-expanded="false" style="height: 0px;">
                                         <div class="panel-body">
+                                            <div class="row">
+
+                                                <div class="col-sm-4">
+
+                                                    <div class="input-group">
+                                                        <input class="form-control" type="text" placeholder="Enter the Todo task">
+                                                        <div class="input-group-btn">
+                                                            <button class="btn btn-default todosave" type="button" id="@itm.Id" >
+                                                                <i class="fa fa-floppy-o"></i> Save
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="widget-body smart-form">
+
+                                                <h5 class="todo-group-title"><i class="fa fa-exclamation"></i> Important Tasks (<small class="num-of-tasks">3</small>)</h5>
+                                                <ul id="sortable2" class="todo ui-sortable">
+                                                    <li>
+                                                        <span class="handle ui-sortable-handle">
+                                                            <label class="checkbox">
+                                                                <input type="checkbox" name="checkbox-inline">
+                                                                <i></i>
+                                                            </label>
+                                                        </span>
+                                                        <p>
+                                                            <strong>Ticket #1347</strong> - Inbox email is being sent twice <small>(bug fix)</small> [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="date">Nov 22, 2013</span>
+                                                        </p>
+                                                    </li>
+                                                    <li>
+                                                        <span class="handle ui-sortable-handle">
+                                                            <label class="checkbox">
+                                                                <input type="checkbox" name="checkbox-inline">
+                                                                <i></i>
+                                                            </label>
+                                                        </span>
+                                                        <p>
+                                                            <strong>Ticket #1314</strong> - Call customer support re: Issue <a href="javascript:void(0);" class="font-xs">#6134</a><small>(code review)</small>
+                                                            <span class="date">Nov 22, 2013</span>
+                                                        </p>
+                                                    </li>
+                                                    <li>
+                                                        <span class="handle ui-sortable-handle">
+                                                            <label class="checkbox">
+                                                                <input type="checkbox" name="checkbox-inline">
+                                                                <i></i>
+                                                            </label>
+                                                        </span>
+                                                        <p>
+                                                            <strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
+                                                            <span class="date">Jan 1, 2014</span>
+                                                        </p>
+                                                    </li>
+                                                </ul>
+
+                                                <h5 class="todo-group-title"><i class="fa fa-check"></i> Completed Tasks (<small class="num-of-tasks">1</small>)</h5>
+                                                <ul id="sortable3" class="todo">
+                                                    <li class="complete">
+                                                        <span class="handle" style="display:none">
+                                                            <label class="checkbox state-disabled">
+                                                                <input type="checkbox" name="checkbox-inline" checked="checked" disabled="disabled">
+                                                                <i></i>
+                                                            </label>
+                                                        </span>
+                                                        <p>
+                                                            <strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
+                                                            <span class="date">Jan 1, 2014</span>
+                                                        </p>
+                                                    </li>
+                                                </ul>
+
+                                                <!-- end content -->
+                                            </div>
 
                                         </div>
                                     </div>
@@ -264,80 +338,6 @@
     </div>
 
     <div class="tab-pane fade" id="s5">
-        <div class="widget-body no-padding smart-form">
-            <!-- content goes here -->
-            @*<h5 class="todo-group-title"><i class="fa fa-warning"></i> Critical Tasks (<small class="num-of-tasks">1</small>)</h5>
-                <ul id="sortable1" class="todo ui-sortable">
-                    <li>
-                        <span class="handle ui-sortable-handle">
-                            <label class="checkbox">
-                                <input type="checkbox" name="checkbox-inline">
-                                <i></i>
-                            </label>
-                        </span>
-                        <p>
-                            <strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
-                            <span class="date">Jan 1, 2014</span>
-                        </p>
-                    </li>
-                </ul>*@
-            <h5 class="todo-group-title"><i class="fa fa-exclamation"></i> Important Tasks (<small class="num-of-tasks">3</small>)</h5>
-            <ul id="sortable2" class="todo ui-sortable">
-                <li>
-                    <span class="handle ui-sortable-handle">
-                        <label class="checkbox">
-                            <input type="checkbox" name="checkbox-inline">
-                            <i></i>
-                        </label>
-                    </span>
-                    <p>
-                        <strong>Ticket #1347</strong> - Inbox email is being sent twice <small>(bug fix)</small> [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="date">Nov 22, 2013</span>
-                    </p>
-                </li>
-                <li>
-                    <span class="handle ui-sortable-handle">
-                        <label class="checkbox">
-                            <input type="checkbox" name="checkbox-inline">
-                            <i></i>
-                        </label>
-                    </span>
-                    <p>
-                        <strong>Ticket #1314</strong> - Call customer support re: Issue <a href="javascript:void(0);" class="font-xs">#6134</a><small>(code review)</small>
-                        <span class="date">Nov 22, 2013</span>
-                    </p>
-                </li>
-                <li>
-                    <span class="handle ui-sortable-handle">
-                        <label class="checkbox">
-                            <input type="checkbox" name="checkbox-inline">
-                            <i></i>
-                        </label>
-                    </span>
-                    <p>
-                        <strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
-                        <span class="date">Jan 1, 2014</span>
-                    </p>
-                </li>
-            </ul>
-
-            <h5 class="todo-group-title"><i class="fa fa-check"></i> Completed Tasks (<small class="num-of-tasks">1</small>)</h5>
-            <ul id="sortable3" class="todo">
-                <li class="complete">
-                    <span class="handle" style="display:none">
-                        <label class="checkbox state-disabled">
-                            <input type="checkbox" name="checkbox-inline" checked="checked" disabled="disabled">
-                            <i></i>
-                        </label>
-                    </span>
-                    <p>
-                        <strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
-                        <span class="date">Jan 1, 2014</span>
-                    </p>
-                </li>
-            </ul>
-
-            <!-- end content -->
-        </div>
     </div>
 
 </div>
