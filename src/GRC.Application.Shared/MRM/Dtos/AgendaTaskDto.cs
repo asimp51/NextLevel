@@ -1,6 +1,8 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
+using GRC.Common.Dtos;
 
 namespace GRC.MRM.Dtos
 {
@@ -38,6 +40,17 @@ namespace GRC.MRM.Dtos
 
 		 public long? AssignedTo { get; set; }
 
-		 
-    }
+		public GetApplicationCommentsForViewDto Comments { get; set; }
+}
+
+
+
+	public class AgendaCommentsDto : EntityDto
+	{
+
+		public IList<AgendaTaskDto> Agenda { get; set; }
+
+		public IList<GetApplicationCommentsForViewDto> Comments { get; set; }
+	}
+
 }

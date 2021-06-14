@@ -32,6 +32,7 @@
             e.preventDefault();
             _createOrEditModal.open();
         });
+        var collapsedGroups = {};
 
 
 
@@ -43,12 +44,13 @@
         //    return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         //}
 
+
         var dataTable = _$objectivesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
             //'select': 'multi',
-            //'order': [[1, 'asc']],
+            'order': [[2, 'asc']],
             listAction: {
                 ajaxFunction: _objectivesService.getAll,
                 inputFilter: function () {
@@ -75,6 +77,26 @@
             },
             "fnCreatedRow": function (nRow, aData, iDataIndex) {
                 $(nRow).attr('id', "Ob" + aData.objective.id);
+            },
+            rowGroup: {
+                // Uses the 'row group' plugin
+                dataSrc: "objectiveLevelLevelName",
+                startRender: function (rows, group) {
+                    var collapsed = !!collapsedGroups[group];
+
+                    rows.nodes().each(function (r) {
+                        r.style.display = 'none';
+                        if (collapsed) {
+                            r.style.display = '';
+                        }
+                    });
+
+                    // Add category name to the <tr>. NOTE: Hardcoded colspan
+                    return $('<tr/>')
+                        .append('<td colspan="8">' + group + ' (' + rows.count() + ')</td>')
+                        .attr('data-name', group)
+                        .toggleClass('collapsed', collapsed);
+                }
             },
             columnDefs: [
                 //{
@@ -182,6 +204,11 @@
             });
         };
 
+        $('#ObjectivesTable tbody').on('click', 'tr.group-start', function () {
+            var name = $(this).data('name');
+            collapsedGroups[name] = !collapsedGroups[name];
+            dataTable.draw(false);
+        });
 
         $('#ObjectivesTable tbody').on('click', 'td.details-control', function () {
             var tr = $(this).closest('tr');
@@ -192,60 +219,14 @@
                 tr.removeClass('shown');
             }
             else {
+                //row.child(format(row.data())).show();
+                //tr.addClass('shown');
+
+                if (dataTable.row('.shown').length) {
+                    $('.details-control', dataTable.row('.shown').node()).click();
+                }
                 row.child(format(row.data())).show();
                 tr.addClass('shown');
-                //$(".Prog").ionRangeSlider({
-                //    min: 0,
-                //    max: 100,
-                //    // from: 550
-                //    grid: true,
-                //    prefix: "%",
-                //    onChange: function (data) {
-                //        // Called every time handle position is changed
-                //        debugger;
-                //        // alert(data.input[0].id)
-                //        //console.log(data.from);
-                //        //alert("change"+data.from)
-                //        //alert("change" + data.to)
-                //        //alert("change" + data.from_percent)
-                //        _agendaTasksService.update({
-                //            id: data.input[0].id,
-                //            progress: data.from,
-                //            // contentType: "application/json; charset=utf-8",
-                //            //data: JSON.stringify({
-                //            //    "Progress": data.from,
-
-                //            //}),
-
-                //        }).done(function (data) {
-                //            //  abp.notify.info(app.localize('SavedSuccessfully'));
-                //            //$("#P" + data.id).attr("data-percent", data.progress.toString());
-                //            var dataR = $("#MasterRecordId").val();
-                //            $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
-                //            abp.event.trigger('app.UpdateObjective', {
-                //                Progress: data,
-
-                //            });
-                //        })
-
-                //    },
-
-                //    //onFinish: function (data) {
-                //    //    // Called then action is done and mouse is released
-
-                //    //    console.log(data.to);
-                //    //    alert("finish" +data.to)
-
-                //    //},
-
-                //    //onUpdate: function (data) {
-                //    //    // Called then slider is changed using Update public method
-
-                //    //    console.log(data.from_percent);
-                //    //    alert("update" +data.from_percent)
-
-                //    //}
-                //});
 
 
                 $("#sortable1, #sortable2").sortable({

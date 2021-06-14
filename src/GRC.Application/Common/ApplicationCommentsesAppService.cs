@@ -17,6 +17,8 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using System.IO;
+using Microsoft.Extensions.Hosting;
 
 namespace GRC.Common
 {
@@ -26,15 +28,17 @@ namespace GRC.Common
 		 private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
 		 private readonly IApplicationCommentsesExcelExporter _applicationCommentsesExcelExporter;
 		 private readonly IRepository<User,long> _lookup_userRepository;
-		 
 
-		  public ApplicationCommentsesAppService(IRepository<ApplicationComments> applicationCommentsRepository, IApplicationCommentsesExcelExporter applicationCommentsesExcelExporter , IRepository<User, long> lookup_userRepository) 
+        private readonly IHostEnvironment _env;
+
+        public ApplicationCommentsesAppService(IHostEnvironment env,IRepository<ApplicationComments> applicationCommentsRepository, IApplicationCommentsesExcelExporter applicationCommentsesExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_applicationCommentsRepository = applicationCommentsRepository;
 			_applicationCommentsesExcelExporter = applicationCommentsesExcelExporter;
 			_lookup_userRepository = lookup_userRepository;
-		
-		  }
+            _env = env;
+
+          }
 
 		 public async Task<PagedResultDto<GetApplicationCommentsForViewDto>> GetAll(GetAllApplicationCommentsesInput input)
          {
@@ -233,6 +237,36 @@ namespace GRC.Common
 						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
 					}).ToListAsync();
 			}
-							
+        public async Task<object> GetAllComments(int MasterRecordId, int ModuleId)
+        {
+            var UserComment = from o in await _applicationCommentsRepository.GetAllListAsync()
+                              join o1 in await _lookup_userRepository.GetAllListAsync() on o.UserId equals o1.Id into j1
+                              from o1 in j1.DefaultIfEmpty()
+                              where o.MasterRecordId == MasterRecordId && o.ModuleId == ModuleId
+
+                              select new GetApplicationCommentsForViewDto()
+                              {
+                                  ApplicationComments = new ApplicationCommentsDto
+                                  {
+                                      UserId = o.UserId,
+                                      Comment = o.Comment,
+                                      Id = o.Id,
+                                      ParentId = o.ParentId,
+                                      Coordinates = o.Coordinates,
+                                      FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
+                                      FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                      FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                      Latitude = o.Latitude,
+                                      Longitude = o.Longitude,
+                                      CreationTime = o.CreationTime,
+                                      MasterRecordId = o.MasterRecordId,
+
+                                  },
+                                  UserName = o1 == null || o1.FullName == null ? "" : o1.FullName.ToString()
+                              };
+            return UserComment;
+
+        }
+
     }
 }

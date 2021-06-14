@@ -101,5 +101,17 @@ namespace GRC.Web.Areas.App.Controllers
 		}
 
 
+
+		//[HttpPost]
+		//public async Task<PartialViewResult> GetKR(int id)
+		//{
+		//	AgendaCommentsDto agendaComments = new AgendaCommentsDto();
+		//	agendaComments.Agenda = ObjectMapper.Map<List<AgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
+		//																  where o.MasterRecordId == id && o.ModuleId == 2
+		//																  select o).ToList();
+		//	agendaComments.Comments = ObjectMapper.Map<List<GetApplicationCommentsForViewDto>>(await _applicationCommentsesAppService.GetAllComments(id, 2));
+
+		//	return PartialView("_GetKR", agendaComments);
+		//}
 	}
 }

@@ -15,6 +15,7 @@ namespace GRC.Common
         Task<PagedResultDto<GetApplicationCommentsForViewDto>> GetAll(GetAllApplicationCommentsesInput input);
 
         Task<GetApplicationCommentsForViewDto> GetApplicationCommentsForView(int id);
+		Task<object> GetAllComments(int MasterRecordId, int ModuleId);
 
 		Task<GetApplicationCommentsForEditOutput> GetApplicationCommentsForEdit(EntityDto input);
 

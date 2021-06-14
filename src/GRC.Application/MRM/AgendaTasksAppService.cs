@@ -261,7 +261,6 @@ namespace GRC.MRM
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_AgendaTasks)]
 			public async Task<List<AgendaTaskUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()
@@ -271,6 +270,6 @@ namespace GRC.MRM
 						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
 					}).ToListAsync();
 			}
-							
-    }
+
+	}
 }

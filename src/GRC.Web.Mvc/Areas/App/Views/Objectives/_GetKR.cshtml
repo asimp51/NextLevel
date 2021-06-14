@@ -58,7 +58,7 @@
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-xs pull-right">
                                         <li>
-                                            <a href="javascript:void(0);" data-template-id="@itm.Id" class="editdetailplan"><i class="fa fa-file fa-lg fa-fw txt-color-greenLight"></i> <u>E</u>dit</a>
+                                            <a href="javascript:void(0);" data-template-id="@itm.Id" class="editdetailplan"><i class="fa fa-edit fa-lg fa-fw txt-color-greenLight"></i> <u>E</u>dit</a>
                                         </li>
                                         <li>
                                             <a href="javascript:void(0);" data-template-id="@itm.Id" class="js-delete"><i class="fa fa-times fa-lg fa-fw txt-color-red"></i> <u>D</u>elete</a>
@@ -221,7 +221,19 @@
 
                         //}
                     });
+                    var _createOrEditModalAg = new app.ModalManager({
+                        viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
+                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+                        modalClass: 'CreateOrEditAgendaTaskModal'
+                    });
 
+
+                    $('.editdetailplan').click(function (e) {
+                        var button = $(this);
+                        _createOrEditModalAg.open({ id: button.attr("data-template-id"), ModuleId: 2 });
+
+
+                    });
                 </script>
 
             }
@@ -236,7 +248,6 @@
     </div>
     <div class="tab-pane fade" id="s6">
         <div id="chat-body" class="chat-body custom-scroll">
-            @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = 2 })*@
         
         </div>
         <div class="chat-footer">

@@ -249,7 +249,7 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.agendaTask.id });
+                                    _createOrEditModal.open({ id: data.record.agendaTask.id,ModuleId:1 });
                                 }
                             },
                             {

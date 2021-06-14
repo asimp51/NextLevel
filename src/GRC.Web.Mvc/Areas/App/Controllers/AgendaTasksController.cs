@@ -47,7 +47,7 @@ namespace GRC.Web.Areas.App.Controllers
        
 
 			 [AbpMvcAuthorize(AppPermissions.Pages_AgendaTasks_Create, AppPermissions.Pages_AgendaTasks_Edit)]
-			public async Task<PartialViewResult> CreateOrEditModal(int? id)
+			public async Task<PartialViewResult> CreateOrEditModal(int? id,int ModuleId)
 			{
 				GetAgendaTaskForEditOutput getAgendaTaskForEditOutput;
 
