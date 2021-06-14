@@ -80,7 +80,7 @@
                             <div class="panel-group smart-accordion-default" id="accordion-2@(itm.Id)">
                                 <div class="panel panel-default">
                                     <div class="panel-heading">
-                                        <h4 class="panel-title"><a data-toggle="collapse" data-parent="#accordion-2@(itm.Id)" href="#collapseOne-1@(itm.Id)" aria-expanded="false" class="collapsed"> <i class="fa fa-fw fa-plus-circle txt-color-green"></i> <i class="fa fa-fw fa-minus-circle txt-color-red"></i> Todo List</a></h4>
+                                        <h4 class="panel-title"><a data-toggle="collapse" data-parent="#accordion-2@(itm.Id)" href="#collapseOne-1@(itm.Id)" aria-expanded="false" class="collapsed"> <i class="fa fa-fw fa-plus-circle txt-color-blue"></i> <i class="fa fa-fw fa-minus-circle txt-color-red"></i> Todo List</a></h4>
                                     </div>
                                     <div id="collapseOne-1@(itm.Id)" class="panel-collapse collapse" aria-expanded="false" style="height: 0px;">
                                         <div class="panel-body">
@@ -170,11 +170,22 @@
                 </table>
                 <script>
                     var _agendaTasksService = abp.services.app.agendaTasks;
+                    $('.editdetailplan').click(function (e) {
+                        var button = $(this);
+                        _createOrEditModalAg.open({ id: button.attr("data-template-id"), ModuleId: 2 });
 
+
+                    });
+
+                    var _createOrEditModalAg = new app.ModalManager({
+                        viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
+                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+                        modalClass: 'CreateOrEditAgendaTaskModal'
+                    });
                     $(".P"+@itm.Id).ionRangeSlider({
                         min:@itm.StartValue,
                         max: @itm.TargetValue,
-                        skin: "modern",
+                        skin: "big",
                         from: @actualval,
                      //   grid: true,
                         prefix: '@resultval -',
@@ -349,7 +360,8 @@
 </div>
 
 <script>
-               
+    var _applicationCommentsesService = abp.services.app.applicationCommentses;
+
 
                     var _createOrEditModalAg = new app.ModalManager({
                         viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
@@ -364,7 +376,61 @@
 
 
                     });
-    
+    abp.event.on('app.UpdateCommentVC', function (data) {
+        UpdateCommentVC(data);
+    });
+
+    function UpdateCommentVC(data) {
+        debugger;
+        abp.ui.setBusy();
+        e.preventDefault()
+
+        $.ajax({
+            type: "POST",
+            url: abp.appPath + 'App/Objective/UpdateCommentVC',
+            dataType: "html",
+           // contentType: "application/json; charset=utf-8",
+            data: { ModuleId: data.ModuleId, MasterRecordId: data.MasterRecordId},
+            success: function (data) {
+                debugger;
+                $(".custom-scroll").html("");
+                $(".custom-scroll").html(data);
+
+            },
+            error: function (data) {
+
+            },
+        });
+        
+    }
+
+                        $('#submitreply').click(function (e) {
+
+                            _applicationCommentsesService.createOrEdit({
+                                comment: $("#comment").val(),
+                                masterRecordId:@MasterRecordId,
+                                moduleId:2
+                                // contentType: "application/json; charset=utf-8",
+                                //data: JSON.stringify({
+                                //    "Progress": data.from,
+
+                                //}),
+
+                            }).done(function (data) {
+                                //  abp.notify.info(app.localize('SavedSuccessfully'));
+                                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                                var dataR = $("#MasterRecordId").val();
+                                $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
+                                abp.event.trigger('app.UpdateCommentVC', {
+                                    MasterRecordId: @MasterRecordId,
+                                    ModuleId:2
+
+                                });
+                            })
+
+                        },
+
+
     @*$('#comments').click(function (e) {
                         debugger;
                         e.preventDefault()
@@ -395,8 +461,8 @@
 
 </script>
 
-@section Scripts
+@*@section Scripts
 {
     <script abp-src="/view-resources/Areas/App/Views/Objectives/CreateOrEdit.js" asp-append-version="true"></script>
 
-}
+}*@

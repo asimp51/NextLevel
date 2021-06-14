@@ -158,8 +158,7 @@ namespace GRC.Common
 			{
 				applicationComments.TenantId = (int?) AbpSession.TenantId;
 			}
-		
-
+            applicationComments.UserId = AbpSession.UserId;
             await _applicationCommentsRepository.InsertAsync(applicationComments);
          }
 

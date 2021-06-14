@@ -120,6 +120,13 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_GetComments", UserComment);
 		}
 
+
+
+		public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId)
+		{
+
+			return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = 2 });
+		}
 		//[HttpPost]
 		//public async Task<PartialViewResult> GetKR(int id)
 		//{
