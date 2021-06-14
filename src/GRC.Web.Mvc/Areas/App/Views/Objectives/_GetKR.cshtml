@@ -49,7 +49,11 @@
                             <td width="35%">
                                 <input class="form-control m-input P@(itm.Id)" id="@itm.Id" value="@itm.Progress" type="number" name="progress" />
                             </td>
-                           
+                           @{
+                               var actualval = ((Convert.ToInt16(itm.TargetValue)- Convert.ToInt16(itm.StartValue)) / 100) * itm.Progress;
+                               var resultval = itm.ResultTypeList.Where(c => c.Value==itm.ResultType.ToString()).FirstOrDefault().Text;
+
+                           }
                             <td width="5%" class="text-align-center">
                                 @*<div class="sparkline display-inline" data-sparkline-type="pie" data-sparkline-piecolor="[&quot;#E979BB&quot;, &quot;#57889C&quot;]" data-sparkline-offset="90" data-sparkline-piesize="23px"><canvas width="23" height="23" style="display: inline-block; width: 23px; height: 23px; vertical-align: top;"></canvas></div>*@
                                 <div class="btn-group display-inline pull-right text-align-left hidden-tablet">
@@ -172,9 +176,9 @@
                         min:@itm.StartValue,
                         max: @itm.TargetValue,
                         skin: "modern",
-                        // from: 550
+                        from: @actualval,
                      //   grid: true,
-                     //   prefix: "%",
+                        prefix: '@resultval -',
                         onFinish: function (data) {
                             // Called every time handle position is changed
                             debugger;
