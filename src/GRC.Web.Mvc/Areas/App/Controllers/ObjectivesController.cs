@@ -16,6 +16,11 @@ using GRC.MRM.Dtos;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
+using GRC.Common;
+using GRC.Authorization.Users;
+using Microsoft.Extensions.Hosting;
+using GRC.Common.Dtos;
+using System.IO;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -25,12 +30,19 @@ namespace GRC.Web.Areas.App.Controllers
     {
         private readonly IObjectivesAppService _objectivesAppService;
 		private readonly IRepository<AgendaTask> _agendaTaskRepository;
+		private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
+		private readonly IRepository<User, long> _lookup_userRepository;
+		private readonly IHostEnvironment _env;
+		private readonly IApplicationCommentsesAppService _applicationCommentsesAppService;
 
-		public ObjectivesController(IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
+		public ObjectivesController(IApplicationCommentsesAppService applicationCommentsesAppService,IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository,IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
         {
             _objectivesAppService = objectivesAppService;
 			_agendaTaskRepository = agendaTaskRepository;
-
+			_applicationCommentsRepository = applicationCommentsRepository;
+			_lookup_userRepository = lookup_userRepository;
+			_env = env;
+			_applicationCommentsesAppService = applicationCommentsesAppService;
 		}
 
         public ActionResult Index()
@@ -100,7 +112,13 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_GetKR", viewModel);
 		}
 
+		[HttpPost]
+		public async Task<PartialViewResult> GetComments(int? MasterRecordId)
+		{
+			var UserComment = await _applicationCommentsesAppService.GetAllComments(MasterRecordId,2);
 
+			return PartialView("_GetComments", UserComment);
+		}
 
 		//[HttpPost]
 		//public async Task<PartialViewResult> GetKR(int id)

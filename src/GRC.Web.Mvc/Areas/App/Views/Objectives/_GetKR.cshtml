@@ -14,7 +14,7 @@
 }
 <ul id="myTab2" class="nav nav-tabs bordered">
     <li class="active">
-        <a href="#s4" id="l" data-toggle="tab" aria-expanded="true">
+        <a href="#s4" id="KR" data-toggle="tab" aria-expanded="true">
             <i class="fa fa-th-list"></i>Key Results
             <span class="badge bg-color-blue txt-color-white">@count</span>
         </a>
@@ -22,10 +22,10 @@
     </li>
 
     <li class="">
-        <a href="#s6" id="t" data-toggle="tab" aria-expanded="false"><i class="fa fa-indent"></i> Comments</a>
+        <a href="#s6" id="comments" data-toggle="tab" aria-expanded="false"><i class="fa fa-indent"></i> Comments</a>
     </li>
     <li class="">
-        <a href="#s5" id="h" data-toggle="tab" aria-expanded="false"><i class="fa fa-sitemap"></i>History @*<span class="badge bg-color-blue txt-color-white">12</span>*@</a>
+        <a href="#s5" id="history" data-toggle="tab" aria-expanded="false"><i class="fa fa-sitemap"></i>History @*<span class="badge bg-color-blue txt-color-white">12</span>*@</a>
     </li>
     @*<li class="pull-right">
             <a href="javascript:void(0);">
@@ -50,7 +50,7 @@
                                 <input class="form-control m-input P@(itm.Id)" id="@itm.Id" value="@itm.Progress" type="number" name="progress" />
                             </td>
                            @{
-                               var actualval = ((Convert.ToInt16(itm.TargetValue)- Convert.ToInt16(itm.StartValue)) / 100) * itm.Progress;
+                               var actualval = ((Convert.ToInt64(itm.TargetValue)- Convert.ToInt64(itm.StartValue)) / 100) * itm.Progress;
                                var resultval = itm.ResultTypeList.Where(c => c.Value==itm.ResultType.ToString()).FirstOrDefault().Text;
 
                            }
@@ -169,7 +169,6 @@
                  
                 </table>
                 <script>
-                    debugger;
                     var _agendaTasksService = abp.services.app.agendaTasks;
 
                     $(".P"+@itm.Id).ionRangeSlider({
@@ -225,19 +224,10 @@
 
                         //}
                     });
-                    var _createOrEditModalAg = new app.ModalManager({
-                        viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
-                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
-                        modalClass: 'CreateOrEditAgendaTaskModal'
-                    });
 
 
-                    $('.editdetailplan').click(function (e) {
-                        var button = $(this);
-                        _createOrEditModalAg.open({ id: button.attr("data-template-id"), ModuleId: 2 });
+                  
 
-
-                    });
                 </script>
 
             }
@@ -252,7 +242,8 @@
     </div>
     <div class="tab-pane fade" id="s6">
         <div id="chat-body" class="chat-body custom-scroll">
-        
+            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = 2 })
+
         </div>
         <div class="chat-footer">
 
@@ -357,7 +348,52 @@
 
 </div>
 
+<script>
+               
 
+                    var _createOrEditModalAg = new app.ModalManager({
+                        viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
+                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+                        modalClass: 'CreateOrEditAgendaTaskModal'
+                    });
+
+
+                    $('.editdetailplan').click(function (e) {
+                        var button = $(this);
+                        _createOrEditModalAg.open({ id: button.attr("data-template-id"), ModuleId: 2 });
+
+
+                    });
+    
+    @*$('#comments').click(function (e) {
+                        debugger;
+                        e.preventDefault()
+
+                        $.ajax({
+                            type: "POST",
+                            url: abp.appPath + 'App/Objectives/GetComments',
+                            dataType: "html",
+                            contentType: "application/json; charset=utf-8",
+                            data: { MasterRecordId: @MasterRecordId },
+
+                            success: function (data) {
+                                debugger;
+                                $(".custom-scroll").html("");
+                                $(".custom-scroll").html(data);
+
+
+                                //$('html, body').animate({
+                                //    'scrollTop': $(".anidiv").offset().top
+                                //}, 500);
+                            },
+                            error: function (data) {
+
+                            },
+                        });
+
+                    });*@
+
+</script>
 
 @section Scripts
 {

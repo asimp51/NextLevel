@@ -11,10 +11,10 @@
         @foreach (var itm in Model)
         {
             <li class="message">
-                <img src="@Url.Action("GetProfilePicture", "Profile", new { Id = @itm.ApplicationComments.Id })?t=@Clock.Now.Ticks.ToString()" alt="me" class="online" />
+                <img src="@Url.Action("GetProfilePicture", "Profile", new { Id = @itm.ApplicationComments.UserId })?t=@Clock.Now.Ticks.ToString()" alt="me" class="online" />
                 <div class="message-text">
                     <time>
-                        @itm.ApplicationComments.CreationTime.ToString("YYYY-MM-dd")
+                        @itm.ApplicationComments.CreationTime.ToString("yyyy-MM-dd")
                     </time>
                     <a href="javascript:void(0);" class="username">@itm.UserName</a>
                     @itm.ApplicationComments.Comment <i class="fa fa-smile-o txt-color-orange"></i>

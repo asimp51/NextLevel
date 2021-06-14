@@ -237,13 +237,13 @@ namespace GRC.Common
 						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
 					}).ToListAsync();
 			}
-        public async Task<object> GetAllComments(int MasterRecordId, int ModuleId)
+        public async Task<object> GetAllComments(int? MasterRecordId, int ModuleId)
         {
-            var UserComment = from o in await _applicationCommentsRepository.GetAllListAsync()
+            var UserComment = (from o in await _applicationCommentsRepository.GetAllListAsync()
                               join o1 in await _lookup_userRepository.GetAllListAsync() on o.UserId equals o1.Id into j1
                               from o1 in j1.DefaultIfEmpty()
                               where o.MasterRecordId == MasterRecordId && o.ModuleId == ModuleId
-
+                             // select o).ToList();
                               select new GetApplicationCommentsForViewDto()
                               {
                                   ApplicationComments = new ApplicationCommentsDto
@@ -263,7 +263,7 @@ namespace GRC.Common
 
                                   },
                                   UserName = o1 == null || o1.FullName == null ? "" : o1.FullName.ToString()
-                              };
+                              });
             return UserComment;
 
         }
