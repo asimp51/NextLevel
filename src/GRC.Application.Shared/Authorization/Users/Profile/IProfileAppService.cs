@@ -20,7 +20,6 @@ namespace GRC.Authorization.Users.Profile
         Task<GetPasswordComplexitySettingOutput> GetPasswordComplexitySetting();
 
         Task<GetProfilePictureOutput> GetProfilePicture();
-        Task<GetProfilePictureOutput> GetProfilePicture(long Id);
 
 
         Task<GetProfilePictureOutput> GetProfilePictureByUser(long userId);

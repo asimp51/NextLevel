@@ -299,19 +299,7 @@ namespace GRC.Authorization.Users.Profile
                 return new GetProfilePictureOutput(profilePictureContent);
             }
         }
-        public async Task<GetProfilePictureOutput> GetProfilePicture(long Id)
-        {
-            var User = new UserIdentifier(AbpSession.TenantId, Id);
-         
-            using (var profileImageService = await _profileImageServiceFactory.Get(User))
-            {
-                var profilePictureContent = await profileImageService.Object.GetProfilePictureContentForUser(
-                    AbpSession.ToUserIdentifier()
-                );
-
-                return new GetProfilePictureOutput(profilePictureContent);
-            }
-        }
+       
 
         [AbpAllowAnonymous]
         public async Task<GetProfilePictureOutput> GetProfilePictureByUserName(string username)

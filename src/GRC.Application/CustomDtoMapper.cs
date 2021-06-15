@@ -1,4 +1,6 @@
-﻿using GRC.Common.Dtos;
+﻿using GRC.Improvement.Dtos;
+using GRC.Improvement;
+using GRC.Common.Dtos;
 using GRC.Common;
 using GRC.Lookups.Dtos;
 using GRC.Lookups;
@@ -102,6 +104,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditImprovementProjectDto, ImprovementProject>().ReverseMap();
+            configuration.CreateMap<ImprovementProjectDto, ImprovementProject>().ReverseMap();
             configuration.CreateMap<CreateOrEditApplicationCommentsDto, ApplicationComments>().ReverseMap();
             configuration.CreateMap<ApplicationCommentsDto, ApplicationComments>().ReverseMap();
             configuration.CreateMap<CreateOrEditTblTeamMemberDto, TblTeamMember>().ReverseMap();

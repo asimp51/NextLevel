@@ -1,6 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="ReceiverReadState">Receiver read state</text>
+  <texts>    <text name="IsApproved">Is approved</text>
+    <text name="NotIsApproved">Not is approved</text>
+    <text name="ImprovementProject">Improvement project</text>
+    <text name="GRC.Improvement.ImprovementProject">ImprovementProject</text>
+    <text name="Budget">Budget</text>
+    <text name="ImprovementProjectsHeaderInfo">Improvement projects header info</text>
+    <text name="CreateNewImprovementProject">Create new improvement project</text>
+    <text name="EditImprovementProject">Edit improvement project</text>
+    <text name="DeleteImprovementProject">Delete improvement project</text>
+    <text name="ImprovementProjects">Improvement projects</text>
+    <text name="ReceiverReadState">Receiver read state</text>
     <text name="Latitude">Latitude</text>
     <text name="Longitude">Longitude</text>
     <text name="Coordinates">Coordinates</text>

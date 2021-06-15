@@ -1,0 +1,44 @@
+﻿
+using System;
+using Abp.Application.Services.Dto;
+
+namespace GRC.Improvement.Dtos
+{
+    public class ImprovementProjectDto : EntityDto
+    {
+		public string Title { get; set; }
+
+		public string FilePath { get; set; }
+
+		public string Description { get; set; }
+
+		public int? Status { get; set; }
+
+		public int? Priority { get; set; }
+
+		public decimal? Budget { get; set; }
+
+		public DateTime? StartDate { get; set; }
+
+		public DateTime? EndDate { get; set; }
+
+		public int? Progress { get; set; }
+
+		public bool IsApproved { get; set; }
+
+		public bool IsTeam { get; set; }
+
+
+		 public int? TeamId { get; set; }
+
+		 		 public long? ProjectManagerId { get; set; }
+
+		 		 public long? ProjectApproverId { get; set; }
+
+		 		 public long? DepartmentId { get; set; }
+
+		 		 public long? ResponsibilityId { get; set; }
+
+		 
+    }
+}

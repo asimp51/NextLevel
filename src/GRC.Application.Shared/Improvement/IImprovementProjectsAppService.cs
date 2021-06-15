@@ -1,0 +1,38 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.Application.Services;
+using Abp.Application.Services.Dto;
+using GRC.Improvement.Dtos;
+using GRC.Dto;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+
+
+namespace GRC.Improvement
+{
+    public interface IImprovementProjectsAppService : IApplicationService 
+    {
+        Task<PagedResultDto<GetImprovementProjectForViewDto>> GetAll(GetAllImprovementProjectsInput input);
+
+        Task<GetImprovementProjectForViewDto> GetImprovementProjectForView(int id);
+
+		Task<GetImprovementProjectForEditOutput> GetImprovementProjectForEdit(EntityDto input);
+
+		Task CreateOrEdit(CreateOrEditImprovementProjectDto input);
+
+		Task Delete(EntityDto input);
+
+		Task<FileDto> GetImprovementProjectsToExcel(GetAllImprovementProjectsForExcelInput input);
+
+		
+		Task<List<ImprovementProjectTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown();
+		
+		Task<List<ImprovementProjectUserLookupTableDto>> GetAllUserForTableDropdown();
+		
+		Task<List<ImprovementProjectOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+		
+    }
+}

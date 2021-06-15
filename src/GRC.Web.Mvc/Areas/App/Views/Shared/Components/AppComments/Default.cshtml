@@ -11,7 +11,7 @@
         @foreach (var itm in Model)
         {
             <li class="message">
-                <img height="50" width="50" src="@Url.Action("GetProfilePicture", "Profile", new { Id = @itm.ApplicationComments.UserId })?t=@Clock.Now.Ticks.ToString()" alt="me" class="online" />
+                <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @itm.ApplicationComments.UserId })?t=@Clock.Now.Ticks.ToString()" alt="me" class="online" />
                 <div class="message-text">
                     <time>
                         @itm.ApplicationComments.CreationTime.ToString("yyyy-MM-dd")

@@ -4388,6 +4388,102 @@ namespace GRC.Migrations
                     b.ToTable("tblAssetCategories");
                 });
 
+            modelBuilder.Entity("GRC.Improvement.ImprovementProject", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Budget")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("DepartmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsTeam")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Progress")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("ProjectApproverId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ProjectManagerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ResponsibilityId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("ProjectApproverId");
+
+                    b.HasIndex("ProjectManagerId");
+
+                    b.HasIndex("ResponsibilityId");
+
+                    b.HasIndex("TeamId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("ImprovementProjects");
+                });
+
             modelBuilder.Entity("GRC.Inspection.Incident", b =>
                 {
                     b.Property<int>("Id")
@@ -8028,6 +8124,29 @@ namespace GRC.Migrations
                         .HasForeignKey("IncidentCategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.Improvement.ImprovementProject", b =>
+                {
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "DepartmentFk")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "ProjectApproverFk")
+                        .WithMany()
+                        .HasForeignKey("ProjectApproverId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "ProjectManagerFk")
+                        .WithMany()
+                        .HasForeignKey("ProjectManagerId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "ResponsibilityFk")
+                        .WithMany()
+                        .HasForeignKey("ResponsibilityId");
+
+                    b.HasOne("GRC.LookUps.TblTeam", "TeamFk")
+                        .WithMany()
+                        .HasForeignKey("TeamId");
                 });
 
             modelBuilder.Entity("GRC.Inspection.Incident", b =>

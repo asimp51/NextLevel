@@ -9,6 +9,7 @@ using GRC.Timing;
 using GRC.Timing.Dto;
 using GRC.Web.Areas.App.Models.Profile;
 using GRC.Web.Controllers;
+using GRC.Authorization.Users.Profile.Dto;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -54,7 +55,7 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ChangePasswordModal");
         }
 
-        
+       
 
         public PartialViewResult SmsVerificationModal()
         {
