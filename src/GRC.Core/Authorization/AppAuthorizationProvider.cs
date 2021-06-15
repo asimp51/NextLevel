@@ -30,6 +30,20 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var weekdays = pages.CreateChildPermission(AppPermissions.Pages_Weekdays, L("Weekdays"));
+            weekdays.CreateChildPermission(AppPermissions.Pages_Weekdays_Create, L("CreateNewWeekday"));
+            weekdays.CreateChildPermission(AppPermissions.Pages_Weekdays_Edit, L("EditWeekday"));
+            weekdays.CreateChildPermission(AppPermissions.Pages_Weekdays_Delete, L("DeleteWeekday"));
+
+
+
+            var projectBudgets = pages.CreateChildPermission(AppPermissions.Pages_ProjectBudgets, L("ProjectBudgets"));
+            projectBudgets.CreateChildPermission(AppPermissions.Pages_ProjectBudgets_Create, L("CreateNewProjectBudget"));
+            projectBudgets.CreateChildPermission(AppPermissions.Pages_ProjectBudgets_Edit, L("EditProjectBudget"));
+            projectBudgets.CreateChildPermission(AppPermissions.Pages_ProjectBudgets_Delete, L("DeleteProjectBudget"));
+
+
+
             var requiredResouses = pages.CreateChildPermission(AppPermissions.Pages_RequiredResouses, L("RequiredResouses"));
             requiredResouses.CreateChildPermission(AppPermissions.Pages_RequiredResouses_Create, L("CreateNewRequiredResouse"));
             requiredResouses.CreateChildPermission(AppPermissions.Pages_RequiredResouses_Edit, L("EditRequiredResouse"));

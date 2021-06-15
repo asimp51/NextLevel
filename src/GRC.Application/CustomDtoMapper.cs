@@ -104,6 +104,10 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditWeekdayDto, Weekday>().ReverseMap();
+            configuration.CreateMap<WeekdayDto, Weekday>().ReverseMap();
+            configuration.CreateMap<CreateOrEditProjectBudgetDto, ProjectBudget>().ReverseMap();
+            configuration.CreateMap<ProjectBudgetDto, ProjectBudget>().ReverseMap();
             configuration.CreateMap<CreateOrEditRequiredResouseDto, RequiredResouse>().ReverseMap();
             configuration.CreateMap<RequiredResouseDto, RequiredResouse>().ReverseMap();
             configuration.CreateMap<CreateOrEditGoalDto, Goal>().ReverseMap();

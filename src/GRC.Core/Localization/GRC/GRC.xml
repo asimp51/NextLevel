@@ -1,6 +1,24 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="RequiredResouseTitle">Required resouse title</text>
+  <texts>    <text name="Weekday">Weekday</text>
+    <text name="GRC.LookUps.Weekday">Weekday</text>
+    <text name="DayName">Day name</text>
+    <text name="WeekdaysHeaderInfo">Weekdays header info</text>
+    <text name="CreateNewWeekday">Create new weekday</text>
+    <text name="EditWeekday">Edit weekday</text>
+    <text name="DeleteWeekday">Delete weekday</text>
+    <text name="Weekdays">Weekdays</text>
+    <text name="ProjectBudget">Project budget</text>
+    <text name="GRC.Improvement.ProjectBudget">ProjectBudget</text>
+    <text name="BudgetedAmount">Budgeted amount</text>
+    <text name="ActualAmount">Actual amount</text>
+    <text name="BalancedAmount">Balanced amount</text>
+    <text name="ProjectBudgetsHeaderInfo">Project budgets header info</text>
+    <text name="CreateNewProjectBudget">Create new project budget</text>
+    <text name="EditProjectBudget">Edit project budget</text>
+    <text name="DeleteProjectBudget">Delete project budget</text>
+    <text name="ProjectBudgets">Project budgets</text>
+    <text name="RequiredResouseTitle">Required resouse title</text>
     <text name="PickRequiredResouse">Pick required resouse</text>
     <text name="RequiredResouse">Required resouse</text>
     <text name="GRC.LookUps.RequiredResouse">RequiredResouse</text>

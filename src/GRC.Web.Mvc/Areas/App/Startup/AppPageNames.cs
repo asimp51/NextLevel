@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string Weekdays = "LookUps.Weekdays";
+            public const string ProjectBudgets = "Improvement.ProjectBudgets";
             public const string RequiredResouses = "LookUps.RequiredResouses";
             public const string Goals = "LookUps.Goals";
             public const string ProjectResources = "Improvement.ProjectResources";

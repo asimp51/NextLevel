@@ -4494,6 +4494,60 @@ namespace GRC.Migrations
                     b.ToTable("ImprovementProjects");
                 });
 
+            modelBuilder.Entity("GRC.Improvement.ProjectBudget", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("ActualAmount")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<decimal?>("BalancedAmount")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<decimal>("BudgetedAmount")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<int?>("ImprovementProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImprovementProjectId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("ProjectBudgets");
+                });
+
             modelBuilder.Entity("GRC.Improvement.ProjectGoal", b =>
                 {
                     b.Property<int>("Id")
@@ -5766,6 +5820,55 @@ namespace GRC.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserDesignations");
+                });
+
+            modelBuilder.Entity("GRC.LookUps.Weekday", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("DayName")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("MasterRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModuleId")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<string>("ModuleName")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("Weekdays");
                 });
 
             modelBuilder.Entity("GRC.Lookups.TblTeamMember", b =>
@@ -8418,6 +8521,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.LookUps.TblTeam", "TeamFk")
                         .WithMany()
                         .HasForeignKey("TeamId");
+                });
+
+            modelBuilder.Entity("GRC.Improvement.ProjectBudget", b =>
+                {
+                    b.HasOne("GRC.Improvement.ImprovementProject", "ImprovementProjectFk")
+                        .WithMany()
+                        .HasForeignKey("ImprovementProjectId");
                 });
 
             modelBuilder.Entity("GRC.Improvement.ProjectGoal", b =>

@@ -1,0 +1,88 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Weekdays
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditWeekdayViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Weekdays;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Weekdays/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditWeekday")) : L("CreateNewWeekday"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/Weekdays" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("Weekdays")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="WeekdayInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="WeekdayInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.Weekday.Id" />
+                            }
+
+				            
+
+				            
+								<div class="form-group">
+									<label for="Weekday_DayName">@L("DayName")</label>
+									<input class="form-control" id="Weekday_DayName" value="@Model.Weekday.DayName" type="text" name="dayName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Weekday_MasterRecordId">@L("MasterRecordId")</label>
+									<input class="form-control m-input" id="Weekday_MasterRecordId" value="@Model.Weekday.MasterRecordId.ToString(CultureInfo.InvariantCulture)" type="number" name="masterRecordId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Weekday_ModuleId">@L("ModuleId")</label>
+									<input class="form-control" id="Weekday_ModuleId" value="@Model.Weekday.ModuleId" type="text" name="moduleId"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Weekday_ModuleName">@L("ModuleName")</label>
+									<input class="form-control" id="Weekday_ModuleName" value="@Model.Weekday.ModuleName" type="text" name="moduleName"     />
+								</div>
+					                   
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div>

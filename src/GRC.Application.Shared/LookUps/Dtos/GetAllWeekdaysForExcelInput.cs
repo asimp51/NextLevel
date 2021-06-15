@@ -1,0 +1,22 @@
+﻿using Abp.Application.Services.Dto;
+using System;
+
+namespace GRC.LookUps.Dtos
+{
+    public class GetAllWeekdaysForExcelInput
+    {
+		public string Filter { get; set; }
+
+		public string DayNameFilter { get; set; }
+
+		public int? MaxMasterRecordIdFilter { get; set; }
+		public int? MinMasterRecordIdFilter { get; set; }
+
+		public string ModuleIdFilter { get; set; }
+
+		public string ModuleNameFilter { get; set; }
+
+
+
+    }
+}

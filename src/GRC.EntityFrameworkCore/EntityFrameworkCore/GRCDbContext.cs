@@ -51,6 +51,10 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<Weekday> Weekdays { get; set; }
+
+        public virtual DbSet<ProjectBudget> ProjectBudgets { get; set; }
+
         public virtual DbSet<RequiredResouse> RequiredResouses { get; set; }
 
         public virtual DbSet<Goal> Goals { get; set; }
@@ -613,7 +617,17 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<RequiredResouse>(r =>
+           
+           
+            modelBuilder.Entity<Weekday>(w =>
+            {
+                w.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ProjectBudget>(p =>
+            {
+                p.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<RequiredResouse>(r =>
             {
                 r.HasIndex(e => new { e.TenantId });
             });

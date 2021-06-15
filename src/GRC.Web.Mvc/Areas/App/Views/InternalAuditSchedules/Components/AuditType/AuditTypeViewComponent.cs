@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditType
 {
-    public class AppCommentsViewComponent : GRCViewComponent
+    public class AuditTypeViewComponent : GRCViewComponent
     {
       
 

@@ -50,23 +50,23 @@
             }
         });
 
-        CKEDITOR.replace('description', {
-            /**
-   Configure CKWebSpeech default settings, if this line is not added 
-   by default starts with English-United States (en-us)
-   **/
-            //ckwebspeech = {
-            //    'culture': 'en-us',
-            //    'commandvoice': 'okay', // trigger command listener
-            //    'commands': [            // action list
-            //        // {'[action]': '['text to trigger action']'}
-            //        { 'newline': 'new line' },
-            //        { 'newparagraph': 'new paragraph' },
-            //        { 'undo': 'undo' },
-            //        { 'redo': 'redo' }
-            //    ]
-            //}
-        });
+   //     CKEDITOR.replace('description', {
+   //         /**
+   //Configure CKWebSpeech default settings, if this line is not added 
+   //by default starts with English-United States (en-us)
+   //**/
+   //         //ckwebspeech = {
+   //         //    'culture': 'en-us',
+   //         //    'commandvoice': 'okay', // trigger command listener
+   //         //    'commands': [            // action list
+   //         //        // {'[action]': '['text to trigger action']'}
+   //         //        { 'newline': 'new line' },
+   //         //        { 'newparagraph': 'new paragraph' },
+   //         //        { 'undo': 'undo' },
+   //         //        { 'redo': 'redo' }
+   //         //    ]
+   //         //}
+   //     });
 
 
         $('.date-picker').datetimepicker({
@@ -105,13 +105,7 @@
         });
 
 
-        $(".Prog").ionRangeSlider({
-            min: 0,
-            max: 100,
-            // from: 550
-            grid: true,
-            prefix: "%"
-        });
+       
 
         //$('.button-voice').on('click', function (e) {
         //    e.preventDefault();
@@ -303,7 +297,7 @@
         //    //email_info.style.display = 'none';
         //}
 
-        var $validator = $("#wizard-1").validate({
+        var $validator = $("#my-wizard").validate({
 
             rules: {
                 email: {
@@ -362,44 +356,28 @@
             }
         });
 
-        $('#bootstrap-wizard-1').bootstrapWizard({
-            'tabClass': 'form-wizard',
-            'onNext': function (tab, navigation, index) {
-                var $valid = $("#wizard-1").valid();
-                debugger;
-                if (!$valid) {
-                    $validator.focusInvalid();
-                    return false;
-                } else {
-                    $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).addClass(
-                        'complete');
-                    $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).find('.step')
-                        .html('<i class="fa fa-check"></i>');
-                }
-            },
-            'onTabClick': function (tab, navigation, index) {
-                // Disable the posibility to click on tabs
-                return false;
-            },
-
-            onTabShow: function (tab, navigation, index) {
-                var $total = navigation.find('li').length;
-                var $current = index + 1;
-                var $percent = ($current / $total) * 100;
-                $('#bootstrap-wizard-1 .progress-bar').css({ width: $percent + '%' });
-                var wizard = navigation.closest('#bootstrap-wizard-1');
-
-                // If it's the last tab then hide the last button and show the finish instead
-                if ($current >= $total) {
-                    $(wizard).find('.btn-next').hide();
-                    $(wizard).find('.btn-finish').show();
-                } else {
-                    $(wizard).find('.btn-next').show();
-                    $(wizard).find('.btn-finish').hide();
-                }
+        $('#my-wizard').on('change', function (e, data) {
+            console.log('change');
+            if (data.step === 3 && data.direction === 'next') {
+                // return e.preventDefault();
             }
         });
 
+        $('#my-wizard').on('changed', function (e, data) {
+            console.log('changed');
+        });
+
+        $('#my-wizard').on('finished', function (e, data) {
+            console.log('finished');
+        });
+
+        $('.btn-prev').on('click', function () {
+            console.log('prev');
+        });
+
+        $('.btn-next').on('click', function () {
+            console.log('next');
+        });
 
         // switch style change
         $('input[name="isTeam"]').change(function () {

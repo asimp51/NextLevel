@@ -121,7 +121,7 @@ namespace GRC.Web.Areas.App.Controllers
 		}
 
 
-
+		[HttpPost]
 		public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId)
 		{
 

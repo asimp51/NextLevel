@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Weekdays = "Pages.Weekdays";
+        public const string Pages_Weekdays_Create = "Pages.Weekdays.Create";
+        public const string Pages_Weekdays_Edit = "Pages.Weekdays.Edit";
+        public const string Pages_Weekdays_Delete = "Pages.Weekdays.Delete";
+
+        public const string Pages_ProjectBudgets = "Pages.ProjectBudgets";
+        public const string Pages_ProjectBudgets_Create = "Pages.ProjectBudgets.Create";
+        public const string Pages_ProjectBudgets_Edit = "Pages.ProjectBudgets.Edit";
+        public const string Pages_ProjectBudgets_Delete = "Pages.ProjectBudgets.Delete";
+
         public const string Pages_RequiredResouses = "Pages.RequiredResouses";
         public const string Pages_RequiredResouses_Create = "Pages.RequiredResouses.Create";
         public const string Pages_RequiredResouses_Edit = "Pages.RequiredResouses.Edit";
