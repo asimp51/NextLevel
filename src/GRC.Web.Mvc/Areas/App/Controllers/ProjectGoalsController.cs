@@ -51,7 +51,9 @@ namespace GRC.Web.Areas.App.Controllers
 				{
 					ProjectGoal = getProjectGoalForEditOutput.ProjectGoal,
 					ImprovementProjectTitle = getProjectGoalForEditOutput.ImprovementProjectTitle,
-					ProjectGoalImprovementProjectList = await _projectGoalsAppService.GetAllImprovementProjectForTableDropdown(),                
+					GoalName = getProjectGoalForEditOutput.GoalName,
+					ProjectGoalImprovementProjectList = await _projectGoalsAppService.GetAllImprovementProjectForTableDropdown(),
+					ProjectGoalGoalList = await _projectGoalsAppService.GetAllGoalForTableDropdown(),                
 				};
 
 				return View(viewModel);
@@ -66,6 +68,8 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 ProjectGoal = getProjectGoalForViewDto.ProjectGoal
                 , ImprovementProjectTitle = getProjectGoalForViewDto.ImprovementProjectTitle 
+
+                , GoalName = getProjectGoalForViewDto.GoalName 
 
             };
 

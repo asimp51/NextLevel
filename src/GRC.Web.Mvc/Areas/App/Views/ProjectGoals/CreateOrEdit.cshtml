@@ -50,14 +50,14 @@
 							<label for="improvementProjectId">@L("ImprovementProject")</label>
 							@Html.DropDownList("improvementProjectId", new SelectList(Model.ProjectGoalImprovementProjectList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectGoal.ImprovementProjectId.ToString() : "")),@L("SelectAImprovementProject"), new { @class = "form-control"   })
 						</div>
+            
+						<div class="form-group">
+							<label for="goalId">@L("Goal")</label>
+							@Html.DropDownList("goalId", new SelectList(Model.ProjectGoalGoalList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectGoal.GoalId.ToString() : "")),@L("SelectAGoal"), new { @class = "form-control"   })
+						</div>
 
 
-				            
-								<div class="form-group">
-									<label for="ProjectGoal_Name">@L("Name")</label>
-									<input class="form-control" id="ProjectGoal_Name" value="@Model.ProjectGoal.Name" type="text" name="name"     />
-								</div>
-					                   
+				                               
                     </div>
 			    </div>            
             </div>

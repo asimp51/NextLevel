@@ -1,5 +1,7 @@
 ﻿using GRC.Improvement;
 					using System.Collections.Generic;
+using GRC.LookUps;
+					using System.Collections.Generic;
 
 
 using System;
@@ -26,13 +28,15 @@ namespace GRC.Improvement
 		 private readonly IRepository<ProjectGoal> _projectGoalRepository;
 		 private readonly IProjectGoalsExcelExporter _projectGoalsExcelExporter;
 		 private readonly IRepository<ImprovementProject,int> _lookup_improvementProjectRepository;
+		 private readonly IRepository<Goal,int> _lookup_goalRepository;
 		 
 
-		  public ProjectGoalsAppService(IRepository<ProjectGoal> projectGoalRepository, IProjectGoalsExcelExporter projectGoalsExcelExporter , IRepository<ImprovementProject, int> lookup_improvementProjectRepository) 
+		  public ProjectGoalsAppService(IRepository<ProjectGoal> projectGoalRepository, IProjectGoalsExcelExporter projectGoalsExcelExporter , IRepository<ImprovementProject, int> lookup_improvementProjectRepository, IRepository<Goal, int> lookup_goalRepository) 
 		  {
 			_projectGoalRepository = projectGoalRepository;
 			_projectGoalsExcelExporter = projectGoalsExcelExporter;
 			_lookup_improvementProjectRepository = lookup_improvementProjectRepository;
+		_lookup_goalRepository = lookup_goalRepository;
 		
 		  }
 
@@ -41,9 +45,10 @@ namespace GRC.Improvement
 			
 			var filteredProjectGoals = _projectGoalRepository.GetAll()
 						.Include( e => e.ImprovementProjectFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter),  e => e.Name == input.NameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ImprovementProjectTitleFilter), e => e.ImprovementProjectFk != null && e.ImprovementProjectFk.Title == input.ImprovementProjectTitleFilter);
+						.Include( e => e.GoalFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ImprovementProjectTitleFilter), e => e.ImprovementProjectFk != null && e.ImprovementProjectFk.Title == input.ImprovementProjectTitleFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.GoalNameFilter), e => e.GoalFk != null && e.GoalFk.Name == input.GoalNameFilter);
 
 			var pagedAndFilteredProjectGoals = filteredProjectGoals
                 .OrderBy(input.Sorting ?? "id asc")
@@ -53,13 +58,16 @@ namespace GRC.Improvement
                          join o1 in _lookup_improvementProjectRepository.GetAll() on o.ImprovementProjectId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
                          
+                         join o2 in _lookup_goalRepository.GetAll() on o.GoalId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
+                         
                          select new GetProjectGoalForViewDto() {
 							ProjectGoal = new ProjectGoalDto
 							{
-                                Name = o.Name,
                                 Id = o.Id
 							},
-                         	ImprovementProjectTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString()
+                         	ImprovementProjectTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
+                         	GoalName = s2 == null || s2.Name == null ? "" : s2.Name.ToString()
 						};
 
             var totalCount = await filteredProjectGoals.CountAsync();
@@ -81,6 +89,12 @@ namespace GRC.Improvement
                 var _lookupImprovementProject = await _lookup_improvementProjectRepository.FirstOrDefaultAsync((int)output.ProjectGoal.ImprovementProjectId);
                 output.ImprovementProjectTitle = _lookupImprovementProject?.Title?.ToString();
             }
+
+		    if (output.ProjectGoal.GoalId != null)
+            {
+                var _lookupGoal = await _lookup_goalRepository.FirstOrDefaultAsync((int)output.ProjectGoal.GoalId);
+                output.GoalName = _lookupGoal?.Name?.ToString();
+            }
 			
             return output;
          }
@@ -96,6 +110,12 @@ namespace GRC.Improvement
             {
                 var _lookupImprovementProject = await _lookup_improvementProjectRepository.FirstOrDefaultAsync((int)output.ProjectGoal.ImprovementProjectId);
                 output.ImprovementProjectTitle = _lookupImprovementProject?.Title?.ToString();
+            }
+
+		    if (output.ProjectGoal.GoalId != null)
+            {
+                var _lookupGoal = await _lookup_goalRepository.FirstOrDefaultAsync((int)output.ProjectGoal.GoalId);
+                output.GoalName = _lookupGoal?.Name?.ToString();
             }
 			
             return output;
@@ -144,21 +164,25 @@ namespace GRC.Improvement
 			
 			var filteredProjectGoals = _projectGoalRepository.GetAll()
 						.Include( e => e.ImprovementProjectFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter),  e => e.Name == input.NameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ImprovementProjectTitleFilter), e => e.ImprovementProjectFk != null && e.ImprovementProjectFk.Title == input.ImprovementProjectTitleFilter);
+						.Include( e => e.GoalFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ImprovementProjectTitleFilter), e => e.ImprovementProjectFk != null && e.ImprovementProjectFk.Title == input.ImprovementProjectTitleFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.GoalNameFilter), e => e.GoalFk != null && e.GoalFk.Name == input.GoalNameFilter);
 
 			var query = (from o in filteredProjectGoals
                          join o1 in _lookup_improvementProjectRepository.GetAll() on o.ImprovementProjectId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
                          
+                         join o2 in _lookup_goalRepository.GetAll() on o.GoalId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
+                         
                          select new GetProjectGoalForViewDto() { 
 							ProjectGoal = new ProjectGoalDto
 							{
-                                Name = o.Name,
                                 Id = o.Id
 							},
-                         	ImprovementProjectTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString()
+                         	ImprovementProjectTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
+                         	GoalName = s2 == null || s2.Name == null ? "" : s2.Name.ToString()
 						 });
 
 
@@ -176,6 +200,17 @@ namespace GRC.Improvement
 					{
 						Id = improvementProject.Id,
 						DisplayName = improvementProject == null || improvementProject.Title == null ? "" : improvementProject.Title.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_ProjectGoals)]
+			public async Task<List<ProjectGoalGoalLookupTableDto>> GetAllGoalForTableDropdown()
+			{
+				return await _lookup_goalRepository.GetAll()
+					.Select(goal => new ProjectGoalGoalLookupTableDto
+					{
+						Id = goal.Id,
+						DisplayName = goal == null || goal.Name == null ? "" : goal.Name.ToString()
 					}).ToListAsync();
 			}
 							

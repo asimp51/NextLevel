@@ -41,8 +41,8 @@
                 inputFilter: function () {
                     return {
 					filter: $('#ProjectResourcesTableFilter').val(),
-					titleFilter: $('#TitleFilterId').val(),
-					descriptionFilter: $('#DescriptionFilterId').val()
+					improvementProjectTitleFilter: $('#ImprovementProjectTitleFilterId').val(),
+					requiredResouseTitleFilter: $('#RequiredResouseTitleFilterId').val()
                     };
                 }
             },
@@ -86,13 +86,13 @@
                 },
 					{
 						targets: 1,
-						 data: "projectResource.title",
-						 name: "title"   
+						 data: "improvementProjectTitle" ,
+						 name: "improvementProjectFk.title" 
 					},
 					{
 						targets: 2,
-						 data: "projectResource.description",
-						 name: "description"   
+						 data: "requiredResouseTitle" ,
+						 name: "requiredResouseFk.title" 
 					}
             ]
         });
@@ -136,8 +136,8 @@
             _projectResourcesService
                 .getProjectResourcesToExcel({
 				filter : $('#ProjectResourcesTableFilter').val(),
-					titleFilter: $('#TitleFilterId').val(),
-					descriptionFilter: $('#DescriptionFilterId').val()
+					improvementProjectTitleFilter: $('#ImprovementProjectTitleFilterId').val(),
+					requiredResouseTitleFilter: $('#RequiredResouseTitleFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

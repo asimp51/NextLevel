@@ -1,4 +1,8 @@
-﻿
+﻿using GRC.Improvement;
+					using System.Collections.Generic;
+using GRC.LookUps;
+					using System.Collections.Generic;
+
 
 using System;
 using System.Linq;
@@ -23,35 +27,47 @@ namespace GRC.Improvement
     {
 		 private readonly IRepository<ProjectResource> _projectResourceRepository;
 		 private readonly IProjectResourcesExcelExporter _projectResourcesExcelExporter;
+		 private readonly IRepository<ImprovementProject,int> _lookup_improvementProjectRepository;
+		 private readonly IRepository<RequiredResouse,int> _lookup_requiredResouseRepository;
 		 
 
-		  public ProjectResourcesAppService(IRepository<ProjectResource> projectResourceRepository, IProjectResourcesExcelExporter projectResourcesExcelExporter ) 
+		  public ProjectResourcesAppService(IRepository<ProjectResource> projectResourceRepository, IProjectResourcesExcelExporter projectResourcesExcelExporter , IRepository<ImprovementProject, int> lookup_improvementProjectRepository, IRepository<RequiredResouse, int> lookup_requiredResouseRepository) 
 		  {
 			_projectResourceRepository = projectResourceRepository;
 			_projectResourcesExcelExporter = projectResourcesExcelExporter;
-			
+			_lookup_improvementProjectRepository = lookup_improvementProjectRepository;
+		_lookup_requiredResouseRepository = lookup_requiredResouseRepository;
+		
 		  }
 
 		 public async Task<PagedResultDto<GetProjectResourceForViewDto>> GetAll(GetAllProjectResourcesInput input)
          {
 			
 			var filteredProjectResources = _projectResourceRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter);
+						.Include( e => e.ImprovementProjectFk)
+						.Include( e => e.RequiredResouseFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ImprovementProjectTitleFilter), e => e.ImprovementProjectFk != null && e.ImprovementProjectFk.Title == input.ImprovementProjectTitleFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.RequiredResouseTitleFilter), e => e.RequiredResouseFk != null && e.RequiredResouseFk.Title == input.RequiredResouseTitleFilter);
 
 			var pagedAndFilteredProjectResources = filteredProjectResources
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
 			var projectResources = from o in pagedAndFilteredProjectResources
+                         join o1 in _lookup_improvementProjectRepository.GetAll() on o.ImprovementProjectId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_requiredResouseRepository.GetAll() on o.RequiredResouseId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
+                         
                          select new GetProjectResourceForViewDto() {
 							ProjectResource = new ProjectResourceDto
 							{
-                                Title = o.Title,
-                                Description = o.Description,
                                 Id = o.Id
-							}
+							},
+                         	ImprovementProjectTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
+                         	RequiredResouseTitle = s2 == null || s2.Title == null ? "" : s2.Title.ToString()
 						};
 
             var totalCount = await filteredProjectResources.CountAsync();
@@ -67,6 +83,18 @@ namespace GRC.Improvement
             var projectResource = await _projectResourceRepository.GetAsync(id);
 
             var output = new GetProjectResourceForViewDto { ProjectResource = ObjectMapper.Map<ProjectResourceDto>(projectResource) };
+
+		    if (output.ProjectResource.ImprovementProjectId != null)
+            {
+                var _lookupImprovementProject = await _lookup_improvementProjectRepository.FirstOrDefaultAsync((int)output.ProjectResource.ImprovementProjectId);
+                output.ImprovementProjectTitle = _lookupImprovementProject?.Title?.ToString();
+            }
+
+		    if (output.ProjectResource.RequiredResouseId != null)
+            {
+                var _lookupRequiredResouse = await _lookup_requiredResouseRepository.FirstOrDefaultAsync((int)output.ProjectResource.RequiredResouseId);
+                output.RequiredResouseTitle = _lookupRequiredResouse?.Title?.ToString();
+            }
 			
             return output;
          }
@@ -77,6 +105,18 @@ namespace GRC.Improvement
             var projectResource = await _projectResourceRepository.FirstOrDefaultAsync(input.Id);
            
 		    var output = new GetProjectResourceForEditOutput {ProjectResource = ObjectMapper.Map<CreateOrEditProjectResourceDto>(projectResource)};
+
+		    if (output.ProjectResource.ImprovementProjectId != null)
+            {
+                var _lookupImprovementProject = await _lookup_improvementProjectRepository.FirstOrDefaultAsync((int)output.ProjectResource.ImprovementProjectId);
+                output.ImprovementProjectTitle = _lookupImprovementProject?.Title?.ToString();
+            }
+
+		    if (output.ProjectResource.RequiredResouseId != null)
+            {
+                var _lookupRequiredResouse = await _lookup_requiredResouseRepository.FirstOrDefaultAsync((int)output.ProjectResource.RequiredResouseId);
+                output.RequiredResouseTitle = _lookupRequiredResouse?.Title?.ToString();
+            }
 			
             return output;
          }
@@ -123,18 +163,26 @@ namespace GRC.Improvement
          {
 			
 			var filteredProjectResources = _projectResourceRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter);
+						.Include( e => e.ImprovementProjectFk)
+						.Include( e => e.RequiredResouseFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ImprovementProjectTitleFilter), e => e.ImprovementProjectFk != null && e.ImprovementProjectFk.Title == input.ImprovementProjectTitleFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.RequiredResouseTitleFilter), e => e.RequiredResouseFk != null && e.RequiredResouseFk.Title == input.RequiredResouseTitleFilter);
 
 			var query = (from o in filteredProjectResources
+                         join o1 in _lookup_improvementProjectRepository.GetAll() on o.ImprovementProjectId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_requiredResouseRepository.GetAll() on o.RequiredResouseId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
+                         
                          select new GetProjectResourceForViewDto() { 
 							ProjectResource = new ProjectResourceDto
 							{
-                                Title = o.Title,
-                                Description = o.Description,
                                 Id = o.Id
-							}
+							},
+                         	ImprovementProjectTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
+                         	RequiredResouseTitle = s2 == null || s2.Title == null ? "" : s2.Title.ToString()
 						 });
 
 
@@ -144,5 +192,27 @@ namespace GRC.Improvement
          }
 
 
+			[AbpAuthorize(AppPermissions.Pages_ProjectResources)]
+			public async Task<List<ProjectResourceImprovementProjectLookupTableDto>> GetAllImprovementProjectForTableDropdown()
+			{
+				return await _lookup_improvementProjectRepository.GetAll()
+					.Select(improvementProject => new ProjectResourceImprovementProjectLookupTableDto
+					{
+						Id = improvementProject.Id,
+						DisplayName = improvementProject == null || improvementProject.Title == null ? "" : improvementProject.Title.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_ProjectResources)]
+			public async Task<List<ProjectResourceRequiredResouseLookupTableDto>> GetAllRequiredResouseForTableDropdown()
+			{
+				return await _lookup_requiredResouseRepository.GetAll()
+					.Select(requiredResouse => new ProjectResourceRequiredResouseLookupTableDto
+					{
+						Id = requiredResouse.Id,
+						DisplayName = requiredResouse == null || requiredResouse.Title == null ? "" : requiredResouse.Title.ToString()
+					}).ToListAsync();
+			}
+							
     }
 }

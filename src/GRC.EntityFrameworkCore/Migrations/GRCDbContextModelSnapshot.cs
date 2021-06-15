@@ -4512,6 +4512,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("GoalId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ImprovementProjectId")
                         .HasColumnType("int");
 
@@ -4524,13 +4527,12 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("Name")
-                        .HasColumnType("longtext CHARACTER SET utf8mb4");
-
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GoalId");
 
                     b.HasIndex("ImprovementProjectId");
 
@@ -4557,8 +4559,8 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<string>("Description")
-                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+                    b.Property<int?>("ImprovementProjectId")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");
@@ -4569,13 +4571,17 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("RequiredResouseId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Title")
-                        .HasColumnType("longtext CHARACTER SET utf8mb4");
-
                     b.HasKey("Id");
+
+                    b.HasIndex("ImprovementProjectId");
+
+                    b.HasIndex("RequiredResouseId");
 
                     b.HasIndex("TenantId");
 
@@ -5295,6 +5301,34 @@ namespace GRC.Migrations
                     b.ToTable("OrganizationProcesses");
                 });
 
+            modelBuilder.Entity("GRC.LookUps.Goal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("Goals");
+                });
+
             modelBuilder.Entity("GRC.LookUps.LTAuditCriteria", b =>
                 {
                     b.Property<int>("Id")
@@ -5632,6 +5666,49 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("ObjectiveLevels");
+                });
+
+            modelBuilder.Entity("GRC.LookUps.RequiredResouse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("RequiredResouses");
                 });
 
             modelBuilder.Entity("GRC.LookUps.TblTeam", b =>
@@ -8345,9 +8422,24 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.Improvement.ProjectGoal", b =>
                 {
+                    b.HasOne("GRC.LookUps.Goal", "GoalFk")
+                        .WithMany()
+                        .HasForeignKey("GoalId");
+
                     b.HasOne("GRC.Improvement.ImprovementProject", "ImprovementProjectFk")
                         .WithMany()
                         .HasForeignKey("ImprovementProjectId");
+                });
+
+            modelBuilder.Entity("GRC.Improvement.ProjectResource", b =>
+                {
+                    b.HasOne("GRC.Improvement.ImprovementProject", "ImprovementProjectFk")
+                        .WithMany()
+                        .HasForeignKey("ImprovementProjectId");
+
+                    b.HasOne("GRC.LookUps.RequiredResouse", "RequiredResouseFk")
+                        .WithMany()
+                        .HasForeignKey("RequiredResouseId");
                 });
 
             modelBuilder.Entity("GRC.Improvement.ProjectSubType", b =>

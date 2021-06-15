@@ -1,5 +1,5 @@
 {
-  "IsRegenerate": false,
+  "IsRegenerate": true,
   "MenuPosition": "main",
   "RelativeNamespace": "Improvement",
   "EntityName": "ProjectGoal",
@@ -18,27 +18,7 @@
     "Host": true,
     "Tenant": true
   },
-  "Properties": [
-    {
-      "Name": "Name",
-      "Type": "string",
-      "MaxLength": -1,
-      "MinLength": -1,
-      "Range": {
-        "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
-      },
-      "Required": false,
-      "Nullable": false,
-      "Regex": "",
-      "UserInterface": {
-        "AdvancedFilter": true,
-        "List": true,
-        "CreateOrUpdate": true
-      }
-    }
-  ],
+  "Properties": [],
   "NavigationProperties": [
     {
       "Namespace": "GRC.Improvement",
@@ -47,6 +27,17 @@
       "IsNullable": true,
       "PropertyName": "ImprovementProjectId",
       "DisplayPropertyName": "Title",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.LookUps",
+      "ForeignEntityName": "Goal",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "GoalId",
+      "DisplayPropertyName": "Name",
       "DuplicationNumber": 0,
       "RelationType": "single",
       "ViewType": "Dropdown"

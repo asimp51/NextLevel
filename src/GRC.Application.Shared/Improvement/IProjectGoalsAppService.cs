@@ -5,6 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.Improvement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
+using System.Collections.Generic;
 
 
 namespace GRC.Improvement
@@ -25,6 +26,8 @@ namespace GRC.Improvement
 
 		
 		Task<List<ProjectGoalImprovementProjectLookupTableDto>> GetAllImprovementProjectForTableDropdown();
+		
+		Task<List<ProjectGoalGoalLookupTableDto>> GetAllGoalForTableDropdown();
 		
     }
 }

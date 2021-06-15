@@ -1,5 +1,5 @@
 {
-  "IsRegenerate": false,
+  "IsRegenerate": true,
   "MenuPosition": "main",
   "RelativeNamespace": "Improvement",
   "EntityName": "ProjectResource",
@@ -18,47 +18,31 @@
     "Host": true,
     "Tenant": true
   },
-  "Properties": [
+  "Properties": [],
+  "NavigationProperties": [
     {
-      "Name": "Title",
-      "Type": "string",
-      "MaxLength": -1,
-      "MinLength": -1,
-      "Range": {
-        "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
-      },
-      "Required": false,
-      "Nullable": false,
-      "Regex": "",
-      "UserInterface": {
-        "AdvancedFilter": true,
-        "List": true,
-        "CreateOrUpdate": true
-      }
+      "Namespace": "GRC.Improvement",
+      "ForeignEntityName": "ImprovementProject",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "ImprovementProjectId",
+      "DisplayPropertyName": "Title",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
     },
     {
-      "Name": "Description",
-      "Type": "string",
-      "MaxLength": -1,
-      "MinLength": -1,
-      "Range": {
-        "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
-      },
-      "Required": false,
-      "Nullable": false,
-      "Regex": "",
-      "UserInterface": {
-        "AdvancedFilter": true,
-        "List": true,
-        "CreateOrUpdate": true
-      }
+      "Namespace": "GRC.LookUps",
+      "ForeignEntityName": "RequiredResouse",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "RequiredResouseId",
+      "DisplayPropertyName": "Title",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
     }
   ],
-  "NavigationProperties": [],
   "EnumDefinitions": [],
   "DbContext": null
 }

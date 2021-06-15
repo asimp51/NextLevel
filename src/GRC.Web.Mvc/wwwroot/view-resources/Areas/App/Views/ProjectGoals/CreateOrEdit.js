@@ -9,6 +9,10 @@
             viewUrl: abp.appPath + 'App/ProjectGoals/ImprovementProjectLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectGoals/_ProjectGoalImprovementProjectLookupTableModal.js',
             modalClass: 'ImprovementProjectLookupTableModal'
+        });        var _ProjectGoalgoalLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ProjectGoals/GoalLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectGoals/_ProjectGoalGoalLookupTableModal.js',
+            modalClass: 'GoalLookupTableModal'
         });
    
         $('.date-picker').datetimepicker({
@@ -31,6 +35,21 @@
                 _$projectGoalInformationForm.find('input[name=improvementProjectId]').val(''); 
         });
 		
+        $('#OpenGoalLookupTableButton').click(function () {
+
+            var projectGoal = _$projectGoalInformationForm.serializeFormToObject();
+
+            _ProjectGoalgoalLookupTableModal.open({ id: projectGoal.goalId, displayName: projectGoal.goalName }, function (data) {
+                _$projectGoalInformationForm.find('input[name=goalName]').val(data.displayName); 
+                _$projectGoalInformationForm.find('input[name=goalId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearGoalNameButton').click(function () {
+                _$projectGoalInformationForm.find('input[name=goalName]').val(''); 
+                _$projectGoalInformationForm.find('input[name=goalId]').val(''); 
+        });
+		
 
 
         function save(successCallback) {
@@ -39,6 +58,10 @@
             }
             if ($('#ProjectGoal_ImprovementProjectId').prop('required') && $('#ProjectGoal_ImprovementProjectId').val() == '') {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('ImprovementProject')));
+                return;
+            }
+            if ($('#ProjectGoal_GoalId').prop('required') && $('#ProjectGoal_GoalId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('Goal')));
                 return;
             }
 

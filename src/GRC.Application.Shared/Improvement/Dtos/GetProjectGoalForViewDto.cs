@@ -6,6 +6,8 @@
 
 		public string ImprovementProjectTitle { get; set;}
 
+		public string GoalName { get; set;}
+
 
     }
 }

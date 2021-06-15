@@ -35,14 +35,14 @@ namespace GRC.Improvement.Exporting
 
                     AddHeader(
                         sheet,
-                        L("Name"),
-                        (L("ImprovementProject")) + L("Title")
+                        (L("ImprovementProject")) + L("Title"),
+                        (L("Goal")) + L("Name")
                         );
 
                     AddObjects(
                         sheet, 2, projectGoals,
-                        _ => _.ProjectGoal.Name,
-                        _ => _.ImprovementProjectTitle
+                        _ => _.ImprovementProjectTitle,
+                        _ => _.GoalName
                         );
 
 					

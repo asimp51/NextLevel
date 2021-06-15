@@ -45,19 +45,19 @@
                                 <input type="hidden" name="id" value="@Model.ProjectResource.Id" />
                             }
 
-				            
+				                        
+						<div class="form-group">
+							<label for="improvementProjectId">@L("ImprovementProject")</label>
+							@Html.DropDownList("improvementProjectId", new SelectList(Model.ProjectResourceImprovementProjectList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectResource.ImprovementProjectId.ToString() : "")),@L("SelectAImprovementProject"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="requiredResouseId">@L("RequiredResouse")</label>
+							@Html.DropDownList("requiredResouseId", new SelectList(Model.ProjectResourceRequiredResouseList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectResource.RequiredResouseId.ToString() : "")),@L("SelectARequiredResouse"), new { @class = "form-control"   })
+						</div>
 
-				            
-								<div class="form-group">
-									<label for="ProjectResource_Title">@L("Title")</label>
-									<input class="form-control" id="ProjectResource_Title" value="@Model.ProjectResource.Title" type="text" name="title"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="ProjectResource_Description">@L("Description")</label>
-									<input class="form-control" id="ProjectResource_Description" value="@Model.ProjectResource.Description" type="text" name="description"     />
-								</div>
-					                   
+
+				                               
                     </div>
 			    </div>            
             </div>

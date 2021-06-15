@@ -7,10 +7,10 @@ namespace GRC.Improvement.Dtos
     {
 		public string Filter { get; set; }
 
-		public string NameFilter { get; set; }
-
 
 		 public string ImprovementProjectTitleFilter { get; set; }
+
+		 		 public string GoalNameFilter { get; set; }
 
 		 
     }

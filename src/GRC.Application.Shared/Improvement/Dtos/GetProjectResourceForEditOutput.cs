@@ -8,6 +8,10 @@ namespace GRC.Improvement.Dtos
     {
 		public CreateOrEditProjectResourceDto ProjectResource { get; set; }
 
+		public string ImprovementProjectTitle { get; set;}
+
+		public string RequiredResouseTitle { get; set;}
+
 
     }
 }

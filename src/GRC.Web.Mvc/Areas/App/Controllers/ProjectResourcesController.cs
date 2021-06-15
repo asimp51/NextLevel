@@ -49,7 +49,11 @@ namespace GRC.Web.Areas.App.Controllers
 
 				var viewModel = new CreateOrEditProjectResourceViewModel()
 				{
-					ProjectResource = getProjectResourceForEditOutput.ProjectResource,                
+					ProjectResource = getProjectResourceForEditOutput.ProjectResource,
+					ImprovementProjectTitle = getProjectResourceForEditOutput.ImprovementProjectTitle,
+					RequiredResouseTitle = getProjectResourceForEditOutput.RequiredResouseTitle,
+					ProjectResourceImprovementProjectList = await _projectResourcesAppService.GetAllImprovementProjectForTableDropdown(),
+					ProjectResourceRequiredResouseList = await _projectResourcesAppService.GetAllRequiredResouseForTableDropdown(),                
 				};
 
 				return View(viewModel);
@@ -63,6 +67,10 @@ namespace GRC.Web.Areas.App.Controllers
             var model = new ProjectResourceViewModel()
             {
                 ProjectResource = getProjectResourceForViewDto.ProjectResource
+                , ImprovementProjectTitle = getProjectResourceForViewDto.ImprovementProjectTitle 
+
+                , RequiredResouseTitle = getProjectResourceForViewDto.RequiredResouseTitle 
+
             };
 
             return View(model);

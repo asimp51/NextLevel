@@ -1,6 +1,24 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="ProjectResource">Project resource</text>
+  <texts>    <text name="RequiredResouseTitle">Required resouse title</text>
+    <text name="PickRequiredResouse">Pick required resouse</text>
+    <text name="RequiredResouse">Required resouse</text>
+    <text name="GRC.LookUps.RequiredResouse">RequiredResouse</text>
+    <text name="RequiredResousesHeaderInfo">Required resouses header info</text>
+    <text name="CreateNewRequiredResouse">Create new required resouse</text>
+    <text name="EditRequiredResouse">Edit required resouse</text>
+    <text name="DeleteRequiredResouse">Delete required resouse</text>
+    <text name="RequiredResouses">Required resouses</text>
+    <text name="GoalName">Goal name</text>
+    <text name="PickGoal">Pick goal</text>
+    <text name="Goal">Goal</text>
+    <text name="GRC.LookUps.Goal">Goal</text>
+    <text name="GoalsHeaderInfo">Goals header info</text>
+    <text name="CreateNewGoal">Create new goal</text>
+    <text name="EditGoal">Edit goal</text>
+    <text name="DeleteGoal">Delete goal</text>
+    <text name="Goals">Goals</text>
+    <text name="ProjectResource">Project resource</text>
     <text name="GRC.Improvement.ProjectResource">ProjectResource</text>
     <text name="ProjectResourcesHeaderInfo">Project resources header info</text>
     <text name="CreateNewProjectResource">Create new project resource</text>
