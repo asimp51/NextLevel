@@ -104,6 +104,10 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditProjectResourceDto, ProjectResource>().ReverseMap();
+            configuration.CreateMap<ProjectResourceDto, ProjectResource>().ReverseMap();
+            configuration.CreateMap<CreateOrEditProjectGoalDto, ProjectGoal>().ReverseMap();
+            configuration.CreateMap<ProjectGoalDto, ProjectGoal>().ReverseMap();
             configuration.CreateMap<CreateOrEditProjectSubTypeDto, ProjectSubType>().ReverseMap();
             configuration.CreateMap<ProjectSubTypeDto, ProjectSubType>().ReverseMap();
             configuration.CreateMap<CreateOrEditProjectTypeDto, ProjectType>().ReverseMap();

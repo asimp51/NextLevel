@@ -1,6 +1,24 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Icon">Icon</text>
+  <texts>    <text name="ProjectResource">Project resource</text>
+    <text name="GRC.Improvement.ProjectResource">ProjectResource</text>
+    <text name="ProjectResourcesHeaderInfo">Project resources header info</text>
+    <text name="CreateNewProjectResource">Create new project resource</text>
+    <text name="EditProjectResource">Edit project resource</text>
+    <text name="DeleteProjectResource">Delete project resource</text>
+    <text name="ProjectResources">Project resources</text>
+    <text name="ProjectGoal">Project goal</text>
+    <text name="GRC.Improvement.ProjectGoal">ProjectGoal</text>
+    <text name="ProjectGoalsHeaderInfo">Project goals header info</text>
+    <text name="CreateNewProjectGoal">Create new project goal</text>
+    <text name="EditProjectGoal">Edit project goal</text>
+    <text name="DeleteProjectGoal">Delete project goal</text>
+    <text name="ProjectGoals">Project goals</text>
+    <text name="ImprovementProjectTitle">Improvement project title</text>
+    <text name="PickImprovementProject">Pick improvement project</text>
+    <text name="ProjectSubTypeName">Project sub type name</text>
+    <text name="PickProjectSubType">Pick project sub type</text>
+    <text name="Icon">Icon</text>
     <text name="ProjectSubType">Project sub type</text>
     <text name="GRC.Improvement.ProjectSubType">ProjectSubType</text>
     <text name="ProjectSubTypesHeaderInfo">Project sub types header info</text>

@@ -8,6 +8,19 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.ImprovementProjects;
 }
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/ImprovementProjects/CreateOrEdit.js" asp-append-version="true"></script>
+}
+
+
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.ImprovementProjects
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditImprovementProjectViewModel
+
+@{ ViewBag.CurrentPageName = AppPageNames.Common.ImprovementProjects; }
 
 @section Scripts
 {
@@ -165,8 +178,7 @@
                                                 <div id="ObjectiveInformationsTab">
                                                     @if (Model.IsEditMode)
                                                     {
-                                                        <input type="hidden" name="id" value="@Model.ImprovementProject.Id" />
-                                                    }
+                                        <input type="hidden" name="id" value="@Model.ImprovementProject.Id" />}
 
 
                                                     <fieldset>
@@ -222,55 +234,55 @@
                                                                 </div>
                                                                 @*<div class="form-group">
 
-        </div>
+                                                                    </div>
 
-        <div class="col-lg-5">
-            @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
+                                                                    <div class="col-lg-5">
+                                                                        @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
                                                                 <div class="input-group">
 
                                                                     <textarea class="form-control" id="description" value="@Model.ImprovementProject.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.ImprovementProject.Description</textarea>
                                                                     @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
-                <span class="input-group-text">
-                    <a id="start_button" href="#" style="display: inline-block;">
-                        <img alt="Start" id="start_img" src="~/common/images/mic.gif">
-                    </a>
-                </span>
-            </div>*@
+                                                                            <span class="input-group-text">
+                                                                                <a id="start_button" href="#" style="display: inline-block;">
+                                                                                    <img alt="Start" id="start_img" src="~/common/images/mic.gif">
+                                                                                </a>
+                                                                            </span>
+                                                                        </div>*@
 
                                                                 </div>
                                                                 @*<div id="info" style="visibility: visible;">
-            <p id="info_start" style="display: inline;">
-                Click on the microphone icon and begin speaking for as long as you like.
-            </p>
-            <p id="info_speak_now" style="display: none;">
-                Speak now.
-            </p>
-            <p id="info_no_speech" style="display:none">
-                No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                    microphone
-                    settings
-                </a>.
-            </p>
-            <p id="info_no_microphone" style="display:none">
-                No microphone was found. Ensure that a microphone is installed and that
-                <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                    microphone settings
-                </a> are configured correctly.
-            </p>
-            <p id="info_allow" style="display: none;">
-                Click the "Allow" button above to enable your microphone.
-            </p>
-            <p id="info_denied" style="display:none">
-                Permission to use microphone was denied.
-            </p>
-            <p id="info_blocked" style="display:none">
-                Permission to use microphone is blocked. To change, go to
-                chrome://settings/contentExceptions#media-stream
-            </p>
-            <p id="info_upgrade" style="display:none">
-                Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
-            </p>
-        </div>*@
+                                                                        <p id="info_start" style="display: inline;">
+                                                                            Click on the microphone icon and begin speaking for as long as you like.
+                                                                        </p>
+                                                                        <p id="info_speak_now" style="display: none;">
+                                                                            Speak now.
+                                                                        </p>
+                                                                        <p id="info_no_speech" style="display:none">
+                                                                            No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                                                                microphone
+                                                                                settings
+                                                                            </a>.
+                                                                        </p>
+                                                                        <p id="info_no_microphone" style="display:none">
+                                                                            No microphone was found. Ensure that a microphone is installed and that
+                                                                            <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                                                                microphone settings
+                                                                            </a> are configured correctly.
+                                                                        </p>
+                                                                        <p id="info_allow" style="display: none;">
+                                                                            Click the "Allow" button above to enable your microphone.
+                                                                        </p>
+                                                                        <p id="info_denied" style="display:none">
+                                                                            Permission to use microphone was denied.
+                                                                        </p>
+                                                                        <p id="info_blocked" style="display:none">
+                                                                            Permission to use microphone is blocked. To change, go to
+                                                                            chrome://settings/contentExceptions#media-stream
+                                                                        </p>
+                                                                        <p id="info_upgrade" style="display:none">
+                                                                            Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
+                                                                        </p>
+                                                                    </div>*@
 
                                                             </div>
                                                             <div class="col-lg-2">
@@ -289,198 +301,193 @@
                                                     <div data-repeater-list="Repeated">
                                                         @if (Model.IsEditMode)
                                                         {
-                                                            @if (Model.AgendaTask.Count > 0)
+                                            @if (Model.AgendaTask.Count > 0)
 
-                                                            {
-                                                                @foreach (var itm in Model.AgendaTask)
-                                                                {
-                                                                    <div data-repeater-item="">
-                                                                        <div class="jarviswidget jarviswidget-color-darken" id="wid-id-16" data-widget-sortable="false" data-widget-colorbutton="false" data-widget-togglebutton="false" data-widget-editbutton="false" data-widget-fullscreenbutton="false" data-widget-deletebutton="false" role="widget">
-                                                                            <!-- widget options:
-                                                                                usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+                                            {
+                            @foreach (var itm in Model.AgendaTask)
+                            {
+        <div data-repeater-item="">
+            <div class="jarviswidget jarviswidget-color-darken" id="wid-id-16" data-widget-sortable="false" data-widget-colorbutton="false" data-widget-togglebutton="false" data-widget-editbutton="false" data-widget-fullscreenbutton="false" data-widget-deletebutton="false" role="widget">
+                <!-- widget options:
+                    usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
 
-                                                                                data-widget-colorbutton="false"
-                                                                                data-widget-editbutton="false"
-                                                                                data-widget-togglebutton="false"
-                                                                                data-widget-deletebutton="false"
-                                                                                data-widget-fullscreenbutton="false"
-                                                                                data-widget-custombutton="false"
-                                                                                data-widget-collapsed="true"
-                                                                                data-widget-sortable="false"
+                    data-widget-colorbutton="false"
+                    data-widget-editbutton="false"
+                    data-widget-togglebutton="false"
+                    data-widget-deletebutton="false"
+                    data-widget-fullscreenbutton="false"
+                    data-widget-custombutton="false"
+                    data-widget-collapsed="true"
+                    data-widget-sortable="false"
 
-                                                                            -->
-                                                                            <header role="heading">
-                                                                                @*<span class="widget-icon"> <i class="fa fa-lock"></i> </span>
-                                                                                    <h2><strong>Locked</strong> <i>Widget</i> </h2>*@
-                                                                                <div class="widget-toolbar1 smart-form" role="menu">
+                -->
+                <header role="heading">
+                    @*<span class="widget-icon"> <i class="fa fa-lock"></i> </span>
+                        <h2><strong>Locked</strong> <i>Widget</i> </h2>*@
+                    <div class="widget-toolbar1 smart-form" role="menu">
 
-                                                                                    <label class="input">
-                                                                                        <i class="icon-append fa fa-question-circle"></i>
-                                                                                        <input type="text" placeholder="Add a key result">
-                                                                                        <b class="tooltip tooltip-top-right">
-                                                                                            <i class="fa fa-warning txt-color-teal"></i>
-                                                                                            Some helpful information
-                                                                                        </b>
-                                                                                    </label>
+                        <label class="input">
+                            <i class="icon-append fa fa-question-circle"></i>
+                            <input type="text" placeholder="Add a key result">
+                            <b class="tooltip tooltip-top-right">
+                                <i class="fa fa-warning txt-color-teal"></i>
+                                Some helpful information
+                            </b>
+                        </label>
 
-                                                                                </div>
+                    </div>
 
-                                                                                <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
-                                                                            </header>
+                    <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                </header>
 
-                                                                            <!-- widget div-->
-                                                                            <div role="content">
+                <!-- widget div-->
+                <div role="content">
 
-                                                                                <!-- widget edit box -->
-                                                                                <div class="jarviswidget-editbox">
-                                                                                    <!-- This area used as dropdown edit box -->
-                                                                                </div>
-                                                                                <!-- end widget edit box -->
-                                                                                <!-- widget content -->
-                                                                                <div class="widget-body1">
+                    <!-- widget edit box -->
+                    <div class="jarviswidget-editbox">
+                        <!-- This area used as dropdown edit box -->
+                    </div>
+                    <!-- end widget edit box -->
+                    <!-- widget content -->
+                    <div class="widget-body1">
 
-                                                                                    <div class="row">
+                        <div class="row">
 
-                                                                                        <fieldset>
-                                                                                            <div class="form-group">
-                                                                                                <label class="control-label col-md-1">@L("ResultType")</label>
-                                                                                                <div class="col-md-2">
+                            <fieldset>
+                                <div class="form-group">
+                                    <label class="control-label col-md-1">@L("ResultType")</label>
+                                    <div class="col-md-2">
 
-                                                                                                    @Html.DropDownList("resultType", new SelectList(itm.ResultTypeList, "Value", "Text", (Model.IsEditMode ? itm.ResultType.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
-
-
-                                                                                                </div>
-                                                                                                <div class="col-md-2">
-                                                                                                    <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" />
-                                                                                                </div>
-                                                                                                <label class="control-label col-md-1">@L("StartValue")</label>
-                                                                                                <div class="col-md-1">
-                                                                                                    <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" />
-
-                                                                                                </div>
-
-                                                                                                <label class="control-label col-md-1">@L("TargetValue")</label>
-                                                                                                <div class="col-md-1">
-                                                                                                    <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" />
-
-                                                                                                </div>
-                                                                                                <label class="control-label col-md-1">@L("AssignedTo")</label>
-                                                                                                <div class="col-md-2">
-                                                                                                    @*@Html.DropDownList("assignedTo", new SelectList(Model.AgendaTaskUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.AgendaTask.AssignedTo.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })*@
-                                                                                                    <input class="form-control input-sm" id="AgendaTask_TargetValue" type="text" name="targetValue" />
-
-                                                                                                </div>
-                                                                                            </div>
+                                        @Html.DropDownList("resultType", new SelectList(itm.ResultTypeList, "Value", "Text", (Model.IsEditMode ? itm.ResultType.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
 
 
-                                                                                        </fieldset>
-                                                                                    </div>
-                                                                                </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" />
+                                    </div>
+                                    <label class="control-label col-md-1">@L("StartValue")</label>
+                                    <div class="col-md-1">
+                                        <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" />
 
-                                                                            </div>
+                                    </div>
 
-                                                                        </div>
+                                    <label class="control-label col-md-1">@L("TargetValue")</label>
+                                    <div class="col-md-1">
+                                        <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" />
+
+                                    </div>
+                                    <label class="control-label col-md-1">@L("AssignedTo")</label>
+                                    <div class="col-md-2">
+                                        @*@Html.DropDownList("assignedTo", new SelectList(Model.AgendaTaskUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.AgendaTask.AssignedTo.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })*@
+                                        <input class="form-control input-sm" id="AgendaTask_TargetValue" type="text" name="targetValue" />
+
+                                    </div>
+                                </div>
 
 
-                                                                    </div>
-                                                                }
-                                                            }
-                                                        }
+                            </fieldset>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>}} }
                                                         else
                                                         {
-                                                            <div data-repeater-item="">
-                                                                <div class="jarviswidget jarviswidget-color-darken" id="wid-id-16" data-widget-sortable="false" data-widget-colorbutton="false" data-widget-togglebutton="false" data-widget-editbutton="false" data-widget-fullscreenbutton="false" data-widget-deletebutton="false" role="widget">
-                                                                    <!-- widget options:
-                                                                        usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+                                            <div data-repeater-item="">
+                                                <div class="jarviswidget jarviswidget-color-darken" id="wid-id-16" data-widget-sortable="false" data-widget-colorbutton="false" data-widget-togglebutton="false" data-widget-editbutton="false" data-widget-fullscreenbutton="false" data-widget-deletebutton="false" role="widget">
+                                                    <!-- widget options:
+                                                        usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
 
-                                                                        data-widget-colorbutton="false"
-                                                                        data-widget-editbutton="false"
-                                                                        data-widget-togglebutton="false"
-                                                                        data-widget-deletebutton="false"
-                                                                        data-widget-fullscreenbutton="false"
-                                                                        data-widget-custombutton="false"
-                                                                        data-widget-collapsed="true"
-                                                                        data-widget-sortable="false"
+                                                        data-widget-colorbutton="false"
+                                                        data-widget-editbutton="false"
+                                                        data-widget-togglebutton="false"
+                                                        data-widget-deletebutton="false"
+                                                        data-widget-fullscreenbutton="false"
+                                                        data-widget-custombutton="false"
+                                                        data-widget-collapsed="true"
+                                                        data-widget-sortable="false"
 
-                                                                    -->
-                                                                    <header role="heading">
-                                                                        @*<span class="widget-icon"> <i class="fa fa-lock"></i> </span>
-                                                                            <h2><strong>Locked</strong> <i>Widget</i> </h2>*@
-                                                                        <div class="widget-toolbar1 smart-form" role="menu">
+                                                    -->
+                                                    <header role="heading">
+                                                        @*<span class="widget-icon"> <i class="fa fa-lock"></i> </span>
+                                                            <h2><strong>Locked</strong> <i>Widget</i> </h2>*@
+                                                        <div class="widget-toolbar1 smart-form" role="menu">
 
-                                                                            <label class="input">
-                                                                                <i class="icon-append fa fa-trash-o" data-repeater-delete=""></i>
-                                                                                <input type="text" id="AgendaTask_TaskTitle" name="taskTitle" placeholder="Add a key result">
-                                                                                <b class="tooltip tooltip-top-right">
-                                                                                    <i class="fa fa-warning txt-color-teal"></i>
-                                                                                    Some helpful information
-                                                                                </b>
-                                                                                @*<a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
-                                                                                        <i class="fa fa-trash-o fa-lg"></i>
-                                                                                    </a>*@
-                                                                            </label>
+                                                            <label class="input">
+                                                                <i class="icon-append fa fa-trash-o" data-repeater-delete=""></i>
+                                                                <input type="text" id="AgendaTask_TaskTitle" name="taskTitle" placeholder="Add a key result">
+                                                                <b class="tooltip tooltip-top-right">
+                                                                    <i class="fa fa-warning txt-color-teal"></i>
+                                                                    Some helpful information
+                                                                </b>
+                                                                @*<a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
+                                                                        <i class="fa fa-trash-o fa-lg"></i>
+                                                                    </a>*@
+                                                            </label>
+
+                                                        </div>
+
+                                                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                                                    </header>
+
+                                                    <!-- widget div-->
+                                                    <div role="content">
+
+                                                        <!-- widget edit box -->
+                                                        <div class="jarviswidget-editbox">
+                                                            <!-- This area used as dropdown edit box -->
+                                                        </div>
+                                                        <!-- end widget edit box -->
+                                                        <!-- widget content -->
+                                                        <div class="widget-body1">
+
+                                                            <div class="row">
+
+                                                                <fieldset>
+                                                                    <div class="form-group">
+                                                                        <label class="control-label col-md-1">@L("ResultType")</label>
+                                                                        <div class="col-md-2">
+
+                                                                            @Html.DropDownList("resultType", new SelectList(Model.AgendaTaskSingle.ResultTypeList, "Value", "Text"), @L("SelectAType"), new { @class = "form-control" })
+
+
+                                                                        </div>
+                                                                        <div class="col-md-2">
+                                                                            <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" />
+                                                                        </div>
+                                                                        <label class="control-label col-md-1">@L("StartValue")</label>
+                                                                        <div class="col-md-1">
+                                                                            <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" />
 
                                                                         </div>
 
-                                                                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
-                                                                    </header>
+                                                                        <label class="control-label col-md-1">@L("TargetValue")</label>
+                                                                        <div class="col-md-1">
+                                                                            <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" />
 
-                                                                    <!-- widget div-->
-                                                                    <div role="content">
-
-                                                                        <!-- widget edit box -->
-                                                                        <div class="jarviswidget-editbox">
-                                                                            <!-- This area used as dropdown edit box -->
                                                                         </div>
-                                                                        <!-- end widget edit box -->
-                                                                        <!-- widget content -->
-                                                                        <div class="widget-body1">
+                                                                        <label class="control-label col-md-1">@L("AssignedTo")</label>
+                                                                        <div class="col-md-2">
+                                                                            @Html.DropDownList("assignedTo", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName"), @L("SelectAUser"), new { @class = "form-control" })
 
-                                                                            <div class="row">
-
-                                                                                <fieldset>
-                                                                                    <div class="form-group">
-                                                                                        <label class="control-label col-md-1">@L("ResultType")</label>
-                                                                                        <div class="col-md-2">
-
-                                                                                            @Html.DropDownList("resultType", new SelectList(Model.AgendaTaskSingle.ResultTypeList, "Value", "Text"), @L("SelectAType"), new { @class = "form-control" })
-
-
-                                                                                        </div>
-                                                                                        <div class="col-md-2">
-                                                                                            <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" />
-                                                                                        </div>
-                                                                                        <label class="control-label col-md-1">@L("StartValue")</label>
-                                                                                        <div class="col-md-1">
-                                                                                            <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" />
-
-                                                                                        </div>
-
-                                                                                        <label class="control-label col-md-1">@L("TargetValue")</label>
-                                                                                        <div class="col-md-1">
-                                                                                            <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" />
-
-                                                                                        </div>
-                                                                                        <label class="control-label col-md-1">@L("AssignedTo")</label>
-                                                                                        <div class="col-md-2">
-                                                                                            @Html.DropDownList("assignedTo", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName"), @L("SelectAUser"), new { @class = "form-control" })
-
-                                                                                        </div>
-                                                                                    </div>
-
-
-                                                                                </fieldset>
-                                                                            </div>
                                                                         </div>
-
                                                                     </div>
 
-                                                                </div>
 
-
+                                                                </fieldset>
                                                             </div>
+                                                        </div>
 
-                                                        }
+                                                    </div>
+
+                                                </div>
+
+
+                                            </div>}
                                                         <!-- end widget content -->
 
                                                     </div>
@@ -789,6 +796,7 @@
 
 </div>
 
+
 @*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 
@@ -846,6 +854,16 @@
                             <div class="form-group">
                                 <label for="responsibilityId">@L("User")</label>
                                 @Html.DropDownList("responsibilityId", new SelectList(Model.ImprovementProjectUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ResponsibilityId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="projectTypeId">@L("ProjectType")</label>
+                                @Html.DropDownList("projectTypeId", new SelectList(Model.ImprovementProjectProjectTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectTypeId.ToString() : "")),@L("SelectAProjectType"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="projectSubTypeId">@L("ProjectSubType")</label>
+                                @Html.DropDownList("projectSubTypeId", new SelectList(Model.ImprovementProjectProjectSubTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectSubTypeId.ToString() : "")),@L("SelectAProjectSubType"), new { @class = "form-control"   })
                             </div>
 
 

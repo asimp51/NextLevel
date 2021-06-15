@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_ProjectResources = "Pages.ProjectResources";
+        public const string Pages_ProjectResources_Create = "Pages.ProjectResources.Create";
+        public const string Pages_ProjectResources_Edit = "Pages.ProjectResources.Edit";
+        public const string Pages_ProjectResources_Delete = "Pages.ProjectResources.Delete";
+
+        public const string Pages_ProjectGoals = "Pages.ProjectGoals";
+        public const string Pages_ProjectGoals_Create = "Pages.ProjectGoals.Create";
+        public const string Pages_ProjectGoals_Edit = "Pages.ProjectGoals.Edit";
+        public const string Pages_ProjectGoals_Delete = "Pages.ProjectGoals.Delete";
+
         public const string Pages_ProjectSubTypes = "Pages.ProjectSubTypes";
         public const string Pages_ProjectSubTypes_Create = "Pages.ProjectSubTypes.Create";
         public const string Pages_ProjectSubTypes_Edit = "Pages.ProjectSubTypes.Edit";

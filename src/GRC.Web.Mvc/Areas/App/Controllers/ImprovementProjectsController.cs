@@ -57,9 +57,13 @@ namespace GRC.Web.Areas.App.Controllers
 					UserName2 = getImprovementProjectForEditOutput.UserName2,
 					OrganizationUnitDisplayName = getImprovementProjectForEditOutput.OrganizationUnitDisplayName,
 					UserName3 = getImprovementProjectForEditOutput.UserName3,
+					ProjectTypeName = getImprovementProjectForEditOutput.ProjectTypeName,
+					ProjectSubTypeName = getImprovementProjectForEditOutput.ProjectSubTypeName,
 					ImprovementProjectTblTeamList = await _improvementProjectsAppService.GetAllTblTeamForTableDropdown(),
 					ImprovementProjectUserList = await _improvementProjectsAppService.GetAllUserForTableDropdown(),
-					ImprovementProjectOrganizationUnitList = await _improvementProjectsAppService.GetAllOrganizationUnitForTableDropdown(),                
+					ImprovementProjectOrganizationUnitList = await _improvementProjectsAppService.GetAllOrganizationUnitForTableDropdown(),
+					ImprovementProjectProjectTypeList = await _improvementProjectsAppService.GetAllProjectTypeForTableDropdown(),
+					ImprovementProjectProjectSubTypeList = await _improvementProjectsAppService.GetAllProjectSubTypeForTableDropdown(),                
 				};
 
 				return View(viewModel);
@@ -82,6 +86,10 @@ namespace GRC.Web.Areas.App.Controllers
                 , OrganizationUnitDisplayName = getImprovementProjectForViewDto.OrganizationUnitDisplayName 
 
                 , UserName3 = getImprovementProjectForViewDto.UserName3 
+
+                , ProjectTypeName = getImprovementProjectForViewDto.ProjectTypeName 
+
+                , ProjectSubTypeName = getImprovementProjectForViewDto.ProjectSubTypeName 
 
             };
 

@@ -4,6 +4,8 @@ using GRC.Authorization.Users;
 					using System.Collections.Generic;
 using Abp.Organizations;
 					using System.Collections.Generic;
+using GRC.Improvement;
+					using System.Collections.Generic;
 
 
 using System;
@@ -32,15 +34,19 @@ namespace GRC.Improvement
 		 private readonly IRepository<TblTeam,int> _lookup_tblTeamRepository;
 		 private readonly IRepository<User,long> _lookup_userRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
+		 private readonly IRepository<ProjectType,int> _lookup_projectTypeRepository;
+		 private readonly IRepository<ProjectSubType,int> _lookup_projectSubTypeRepository;
 		 
 
-		  public ImprovementProjectsAppService(IRepository<ImprovementProject> improvementProjectRepository, IImprovementProjectsExcelExporter improvementProjectsExcelExporter , IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+		  public ImprovementProjectsAppService(IRepository<ImprovementProject> improvementProjectRepository, IImprovementProjectsExcelExporter improvementProjectsExcelExporter , IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectType, int> lookup_projectTypeRepository, IRepository<ProjectSubType, int> lookup_projectSubTypeRepository) 
 		  {
 			_improvementProjectRepository = improvementProjectRepository;
 			_improvementProjectsExcelExporter = improvementProjectsExcelExporter;
 			_lookup_tblTeamRepository = lookup_tblTeamRepository;
 		_lookup_userRepository = lookup_userRepository;
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+		_lookup_projectTypeRepository = lookup_projectTypeRepository;
+		_lookup_projectSubTypeRepository = lookup_projectSubTypeRepository;
 		
 		  }
 
@@ -53,6 +59,8 @@ namespace GRC.Improvement
 						.Include( e => e.ProjectApproverFk)
 						.Include( e => e.DepartmentFk)
 						.Include( e => e.ResponsibilityFk)
+						.Include( e => e.ProjectTypeFk)
+						.Include( e => e.ProjectSubTypeFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Description.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
@@ -75,7 +83,9 @@ namespace GRC.Improvement
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.ProjectManagerFk != null && e.ProjectManagerFk.Name == input.UserNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ProjectApproverFk != null && e.ProjectApproverFk.Name == input.UserName2Filter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.DepartmentFk != null && e.DepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.ResponsibilityFk != null && e.ResponsibilityFk.Name == input.UserName3Filter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.ResponsibilityFk != null && e.ResponsibilityFk.Name == input.UserName3Filter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ProjectTypeNameFilter), e => e.ProjectTypeFk != null && e.ProjectTypeFk.Name == input.ProjectTypeNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ProjectSubTypeNameFilter), e => e.ProjectSubTypeFk != null && e.ProjectSubTypeFk.Name == input.ProjectSubTypeNameFilter);
 
 			var pagedAndFilteredImprovementProjects = filteredImprovementProjects
                 .OrderBy(input.Sorting ?? "id asc")
@@ -97,6 +107,12 @@ namespace GRC.Improvement
                          join o5 in _lookup_userRepository.GetAll() on o.ResponsibilityId equals o5.Id into j5
                          from s5 in j5.DefaultIfEmpty()
                          
+                         join o6 in _lookup_projectTypeRepository.GetAll() on o.ProjectTypeId equals o6.Id into j6
+                         from s6 in j6.DefaultIfEmpty()
+                         
+                         join o7 in _lookup_projectSubTypeRepository.GetAll() on o.ProjectSubTypeId equals o7.Id into j7
+                         from s7 in j7.DefaultIfEmpty()
+                         
                          select new GetImprovementProjectForViewDto() {
 							ImprovementProject = new ImprovementProjectDto
 							{
@@ -117,7 +133,9 @@ namespace GRC.Improvement
                          	UserName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
                          	UserName2 = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
                          	OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
-                         	UserName3 = s5 == null || s5.Name == null ? "" : s5.Name.ToString()
+                         	UserName3 = s5 == null || s5.Name == null ? "" : s5.Name.ToString(),
+                         	ProjectTypeName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
+                         	ProjectSubTypeName = s7 == null || s7.Name == null ? "" : s7.Name.ToString()
 						};
 
             var totalCount = await filteredImprovementProjects.CountAsync();
@@ -163,6 +181,18 @@ namespace GRC.Improvement
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.ImprovementProject.ResponsibilityId);
                 output.UserName3 = _lookupUser?.Name?.ToString();
             }
+
+		    if (output.ImprovementProject.ProjectTypeId != null)
+            {
+                var _lookupProjectType = await _lookup_projectTypeRepository.FirstOrDefaultAsync((int)output.ImprovementProject.ProjectTypeId);
+                output.ProjectTypeName = _lookupProjectType?.Name?.ToString();
+            }
+
+		    if (output.ImprovementProject.ProjectSubTypeId != null)
+            {
+                var _lookupProjectSubType = await _lookup_projectSubTypeRepository.FirstOrDefaultAsync((int)output.ImprovementProject.ProjectSubTypeId);
+                output.ProjectSubTypeName = _lookupProjectSubType?.Name?.ToString();
+            }
 			
             return output;
          }
@@ -202,6 +232,18 @@ namespace GRC.Improvement
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.ImprovementProject.ResponsibilityId);
                 output.UserName3 = _lookupUser?.Name?.ToString();
+            }
+
+		    if (output.ImprovementProject.ProjectTypeId != null)
+            {
+                var _lookupProjectType = await _lookup_projectTypeRepository.FirstOrDefaultAsync((int)output.ImprovementProject.ProjectTypeId);
+                output.ProjectTypeName = _lookupProjectType?.Name?.ToString();
+            }
+
+		    if (output.ImprovementProject.ProjectSubTypeId != null)
+            {
+                var _lookupProjectSubType = await _lookup_projectSubTypeRepository.FirstOrDefaultAsync((int)output.ImprovementProject.ProjectSubTypeId);
+                output.ProjectSubTypeName = _lookupProjectSubType?.Name?.ToString();
             }
 			
             return output;
@@ -254,6 +296,8 @@ namespace GRC.Improvement
 						.Include( e => e.ProjectApproverFk)
 						.Include( e => e.DepartmentFk)
 						.Include( e => e.ResponsibilityFk)
+						.Include( e => e.ProjectTypeFk)
+						.Include( e => e.ProjectSubTypeFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Description.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
@@ -276,7 +320,9 @@ namespace GRC.Improvement
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.ProjectManagerFk != null && e.ProjectManagerFk.Name == input.UserNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ProjectApproverFk != null && e.ProjectApproverFk.Name == input.UserName2Filter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.DepartmentFk != null && e.DepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.ResponsibilityFk != null && e.ResponsibilityFk.Name == input.UserName3Filter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.ResponsibilityFk != null && e.ResponsibilityFk.Name == input.UserName3Filter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ProjectTypeNameFilter), e => e.ProjectTypeFk != null && e.ProjectTypeFk.Name == input.ProjectTypeNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ProjectSubTypeNameFilter), e => e.ProjectSubTypeFk != null && e.ProjectSubTypeFk.Name == input.ProjectSubTypeNameFilter);
 
 			var query = (from o in filteredImprovementProjects
                          join o1 in _lookup_tblTeamRepository.GetAll() on o.TeamId equals o1.Id into j1
@@ -293,6 +339,12 @@ namespace GRC.Improvement
                          
                          join o5 in _lookup_userRepository.GetAll() on o.ResponsibilityId equals o5.Id into j5
                          from s5 in j5.DefaultIfEmpty()
+                         
+                         join o6 in _lookup_projectTypeRepository.GetAll() on o.ProjectTypeId equals o6.Id into j6
+                         from s6 in j6.DefaultIfEmpty()
+                         
+                         join o7 in _lookup_projectSubTypeRepository.GetAll() on o.ProjectSubTypeId equals o7.Id into j7
+                         from s7 in j7.DefaultIfEmpty()
                          
                          select new GetImprovementProjectForViewDto() { 
 							ImprovementProject = new ImprovementProjectDto
@@ -314,7 +366,9 @@ namespace GRC.Improvement
                          	UserName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
                          	UserName2 = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
                          	OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
-                         	UserName3 = s5 == null || s5.Name == null ? "" : s5.Name.ToString()
+                         	UserName3 = s5 == null || s5.Name == null ? "" : s5.Name.ToString(),
+                         	ProjectTypeName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
+                         	ProjectSubTypeName = s7 == null || s7.Name == null ? "" : s7.Name.ToString()
 						 });
 
 
@@ -354,6 +408,28 @@ namespace GRC.Improvement
 					{
 						Id = organizationUnit.Id,
 						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_ImprovementProjects)]
+			public async Task<List<ImprovementProjectProjectTypeLookupTableDto>> GetAllProjectTypeForTableDropdown()
+			{
+				return await _lookup_projectTypeRepository.GetAll()
+					.Select(projectType => new ImprovementProjectProjectTypeLookupTableDto
+					{
+						Id = projectType.Id,
+						DisplayName = projectType == null || projectType.Name == null ? "" : projectType.Name.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_ImprovementProjects)]
+			public async Task<List<ImprovementProjectProjectSubTypeLookupTableDto>> GetAllProjectSubTypeForTableDropdown()
+			{
+				return await _lookup_projectSubTypeRepository.GetAll()
+					.Select(projectSubType => new ImprovementProjectProjectSubTypeLookupTableDto
+					{
+						Id = projectSubType.Id,
+						DisplayName = projectSubType == null || projectSubType.Name == null ? "" : projectSubType.Name.ToString()
 					}).ToListAsync();
 			}
 							

@@ -52,6 +52,10 @@ namespace GRC.Improvement.Dtos
 		 
 		 		 public long? ResponsibilityId { get; set; }
 		 
+		 		 public int? ProjectTypeId { get; set; }
+		 
+		 		 public int? ProjectSubTypeId { get; set; }
+		 
 		 
     }
 }

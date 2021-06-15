@@ -68,7 +68,9 @@
 					userNameFilter: $('#UserNameFilterId').val(),
 					userName2Filter: $('#UserName2FilterId').val(),
 					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-					userName3Filter: $('#UserName3FilterId').val()
+					userName3Filter: $('#UserName3FilterId').val(),
+					projectTypeNameFilter: $('#ProjectTypeNameFilterId').val(),
+					projectSubTypeNameFilter: $('#ProjectSubTypeNameFilterId').val()
                     };
                 }
             },
@@ -229,6 +231,16 @@
 						targets: 16,
 						 data: "userName3" ,
 						 name: "responsibilityFk.name" 
+					},
+					{
+						targets: 17,
+						 data: "projectTypeName" ,
+						 name: "projectTypeFk.name" 
+					},
+					{
+						targets: 18,
+						 data: "projectSubTypeName" ,
+						 name: "projectSubTypeFk.name" 
 					}
             ]
         });
@@ -293,7 +305,9 @@
 					userNameFilter: $('#UserNameFilterId').val(),
 					userName2Filter: $('#UserName2FilterId').val(),
 					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-					userName3Filter: $('#UserName3FilterId').val()
+					userName3Filter: $('#UserName3FilterId').val(),
+					projectTypeNameFilter: $('#ProjectTypeNameFilterId').val(),
+					projectSubTypeNameFilter: $('#ProjectSubTypeNameFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

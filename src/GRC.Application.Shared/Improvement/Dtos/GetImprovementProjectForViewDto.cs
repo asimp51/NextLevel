@@ -14,6 +14,10 @@
 
 		public string UserName3 { get; set;}
 
+		public string ProjectTypeName { get; set;}
+
+		public string ProjectSubTypeName { get; set;}
+
 
     }
 }

@@ -46,6 +46,10 @@ namespace GRC.Improvement.Dtos
 
 		 		 public string UserName3Filter { get; set; }
 
+		 		 public string ProjectTypeNameFilter { get; set; }
+
+		 		 public string ProjectSubTypeNameFilter { get; set; }
+
 		 
     }
 }

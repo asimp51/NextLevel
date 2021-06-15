@@ -3,6 +3,8 @@ using GRC.Authorization.Users;
 using GRC.Authorization.Users;
 using Abp.Organizations;
 using GRC.Authorization.Users;
+using GRC.Improvement;
+using GRC.Improvement;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -67,6 +69,16 @@ namespace GRC.Improvement
 		
         [ForeignKey("ResponsibilityId")]
 		public User ResponsibilityFk { get; set; }
+		
+		public virtual int? ProjectTypeId { get; set; }
+		
+        [ForeignKey("ProjectTypeId")]
+		public ProjectType ProjectTypeFk { get; set; }
+		
+		public virtual int? ProjectSubTypeId { get; set; }
+		
+        [ForeignKey("ProjectSubTypeId")]
+		public ProjectSubType ProjectSubTypeFk { get; set; }
 		
     }
 }

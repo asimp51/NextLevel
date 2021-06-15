@@ -51,6 +51,10 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ProjectResource> ProjectResources { get; set; }
+
+        public virtual DbSet<ProjectGoal> ProjectGoals { get; set; }
+
         public virtual DbSet<ProjectSubType> ProjectSubTypes { get; set; }
 
         public virtual DbSet<ProjectType> ProjectTypes { get; set; }
@@ -601,7 +605,17 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<ProjectSubType>(p =>
+           
+           
+            modelBuilder.Entity<ProjectResource>(p =>
+            {
+                p.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ProjectGoal>(p =>
+            {
+                p.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ProjectSubType>(p =>
             {
                 p.HasIndex(e => new { e.TenantId });
             });

@@ -212,8 +212,8 @@
     {
       "Name": "IsTeam",
       "Type": "bool",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -282,6 +282,28 @@
       "PropertyName": "ResponsibilityId",
       "DisplayPropertyName": "Name",
       "DuplicationNumber": 3,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.Improvement",
+      "ForeignEntityName": "ProjectType",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "ProjectTypeId",
+      "DisplayPropertyName": "Name",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.Improvement",
+      "ForeignEntityName": "ProjectSubType",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "ProjectSubTypeId",
+      "DisplayPropertyName": "Name",
+      "DuplicationNumber": 0,
       "RelationType": "single",
       "ViewType": "Dropdown"
     }

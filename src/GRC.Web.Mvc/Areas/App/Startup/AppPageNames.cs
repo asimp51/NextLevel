@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string ProjectResources = "Improvement.ProjectResources";
+            public const string ProjectGoals = "Improvement.ProjectGoals";
             public const string ProjectSubTypes = "Improvement.ProjectSubTypes";
             public const string ProjectTypes = "Improvement.ProjectTypes";
             public const string ImprovementProjects = "Improvement.ImprovementProjects";

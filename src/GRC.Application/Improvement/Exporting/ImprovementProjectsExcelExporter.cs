@@ -50,7 +50,9 @@ namespace GRC.Improvement.Exporting
                         (L("User")) + L("Name"),
                         (L("User")) + L("Name"),
                         (L("OrganizationUnit")) + L("DisplayName"),
-                        (L("User")) + L("Name")
+                        (L("User")) + L("Name"),
+                        (L("ProjectType")) + L("Name"),
+                        (L("ProjectSubType")) + L("Name")
                         );
 
                     AddObjects(
@@ -70,7 +72,9 @@ namespace GRC.Improvement.Exporting
                         _ => _.UserName,
                         _ => _.UserName2,
                         _ => _.OrganizationUnitDisplayName,
-                        _ => _.UserName3
+                        _ => _.UserName3,
+                        _ => _.ProjectTypeName,
+                        _ => _.ProjectSubTypeName
                         );
 
 					

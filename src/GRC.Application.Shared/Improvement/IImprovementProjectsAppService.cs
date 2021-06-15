@@ -9,6 +9,8 @@ using System.Collections.Generic;
 using System.Collections.Generic;
 using System.Collections.Generic;
 using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
 
 
 namespace GRC.Improvement
@@ -33,6 +35,10 @@ namespace GRC.Improvement
 		Task<List<ImprovementProjectUserLookupTableDto>> GetAllUserForTableDropdown();
 		
 		Task<List<ImprovementProjectOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+		
+		Task<List<ImprovementProjectProjectTypeLookupTableDto>> GetAllProjectTypeForTableDropdown();
+		
+		Task<List<ImprovementProjectProjectSubTypeLookupTableDto>> GetAllProjectSubTypeForTableDropdown();
 		
     }
 }

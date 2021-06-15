@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Collections.Generic;
 using System.Collections.Generic;
 using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
 
 using Abp.Extensions;
 
@@ -23,12 +25,20 @@ namespace GRC.Web.Areas.App.Models.ImprovementProjects
 
 		public string UserName3 { get; set;}
 
+		public string ProjectTypeName { get; set;}
+
+		public string ProjectSubTypeName { get; set;}
+
 
        public List<ImprovementProjectTblTeamLookupTableDto> ImprovementProjectTblTeamList { get; set;}
 
 public List<ImprovementProjectUserLookupTableDto> ImprovementProjectUserList { get; set;}
 
 public List<ImprovementProjectOrganizationUnitLookupTableDto> ImprovementProjectOrganizationUnitList { get; set;}
+
+public List<ImprovementProjectProjectTypeLookupTableDto> ImprovementProjectProjectTypeList { get; set;}
+
+public List<ImprovementProjectProjectSubTypeLookupTableDto> ImprovementProjectProjectSubTypeList { get; set;}
 
 
 	   public bool IsEditMode => ImprovementProject.Id.HasValue;

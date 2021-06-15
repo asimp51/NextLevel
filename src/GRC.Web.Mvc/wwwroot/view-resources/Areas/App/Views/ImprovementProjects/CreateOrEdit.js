@@ -17,6 +17,14 @@
             viewUrl: abp.appPath + 'App/ImprovementProjects/OrganizationUnitLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ImprovementProjects/_ImprovementProjectOrganizationUnitLookupTableModal.js',
             modalClass: 'OrganizationUnitLookupTableModal'
+        });        var _ImprovementProjectprojectTypeLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ImprovementProjects/ProjectTypeLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ImprovementProjects/_ImprovementProjectProjectTypeLookupTableModal.js',
+            modalClass: 'ProjectTypeLookupTableModal'
+        });        var _ImprovementProjectprojectSubTypeLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ImprovementProjects/ProjectSubTypeLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ImprovementProjects/_ImprovementProjectProjectSubTypeLookupTableModal.js',
+            modalClass: 'ProjectSubTypeLookupTableModal'
         });
    
         $('.date-picker').datetimepicker({
@@ -433,8 +441,7 @@
         }
 
 
-
-
+      
 	            $('#OpenTblTeamLookupTableButton').click(function () {
 
             var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
@@ -510,6 +517,36 @@
                 _$improvementProjectInformationForm.find('input[name=responsibilityId]').val(''); 
         });
 		
+        $('#OpenProjectTypeLookupTableButton').click(function () {
+
+            var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
+
+            _ImprovementProjectprojectTypeLookupTableModal.open({ id: improvementProject.projectTypeId, displayName: improvementProject.projectTypeName }, function (data) {
+                _$improvementProjectInformationForm.find('input[name=projectTypeName]').val(data.displayName); 
+                _$improvementProjectInformationForm.find('input[name=projectTypeId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearProjectTypeNameButton').click(function () {
+                _$improvementProjectInformationForm.find('input[name=projectTypeName]').val(''); 
+                _$improvementProjectInformationForm.find('input[name=projectTypeId]').val(''); 
+        });
+		
+        $('#OpenProjectSubTypeLookupTableButton').click(function () {
+
+            var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
+
+            _ImprovementProjectprojectSubTypeLookupTableModal.open({ id: improvementProject.projectSubTypeId, displayName: improvementProject.projectSubTypeName }, function (data) {
+                _$improvementProjectInformationForm.find('input[name=projectSubTypeName]').val(data.displayName); 
+                _$improvementProjectInformationForm.find('input[name=projectSubTypeId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearProjectSubTypeNameButton').click(function () {
+                _$improvementProjectInformationForm.find('input[name=projectSubTypeName]').val(''); 
+                _$improvementProjectInformationForm.find('input[name=projectSubTypeId]').val(''); 
+        });
+		
 
 
         function save(successCallback) {
@@ -536,13 +573,21 @@
                 abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
                 return;
             }
-            debugger;
+            if ($('#ImprovementProject_ProjectTypeId').prop('required') && $('#ImprovementProject_ProjectTypeId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('ProjectType')));
+                return;
+            }
+            if ($('#ImprovementProject_ProjectSubTypeId').prop('required') && $('#ImprovementProject_ProjectSubTypeId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('ProjectSubType')));
+                return;
+            }
+
             $("#description").val(CKEDITOR.instances.description.getData())
 
 
             var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
             improvementProject.agendaTask = getAllTasks(objective.Repeated);
-
+			
 			 abp.ui.setBusy();
 			 _improvementProjectsService.createOrEdit(
 				improvementProject
