@@ -8,147 +8,920 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.ImprovementProjects;
 }
+
 @section Scripts
 {
     <script abp-src="/view-resources/Areas/App/Views/ImprovementProjects/CreateOrEdit.js" asp-append-version="true"></script>
+    <script abp-src="/lib/jsPanel/source/jquery.jspanel-compiled.min.js" asp-append-version="true"></script>
+    <script abp-src="/lib/ion.rangeSlider/js/ion.rangeSlider.min.js" asp-append-version="true"></script>
+    @*<script abp-src="/lib/dropzone/dist/dropzone.js" asp-append-version="true"></script>*@
+
+    <script src="~/Plugins/bootstrap-wizard/jquery.bootstrap.wizard.min.js" asp-append-version="true"></script>
+
 }
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/jsPanel/source/jquery.jspanel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.min.css" asp-append-version="true" />
+    @*<link rel="stylesheet" href="/lib/dropzone/dist/dropzone.css" asp-append-version="true" />*@
+
+}
 
 
-                <div class="kt-subheader kt-grid__item">
-                  <div class="@(await GetContainerClass())">
-                    <div class="kt-subheader__main">
-                        <h3 class="kt-subheader__title">
-                            <span>@(Model.IsEditMode ? (L("EditImprovementProject")) : L("CreateNewImprovementProject"))</span>
-                        </h3>
-                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                        <div class="kt-subheader__breadcrumbs">
-                            <a href="/App/ImprovementProjects" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("ImprovementProjects")</a>
-                            <span class="kt-subheader__breadcrumbs-separator"></span>
-                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
-                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
-                            </a>
+<div id="ribbon">
+
+    <span class="ribbon-button-alignment">
+        <span id="refresh" class="btn btn-ribbon" data-action="resetWidgets" data-title="refresh" rel="tooltip" data-placement="bottom" data-original-title="<i class='text-warning fa fa-warning'></i> Warning! This will reset all your widget settings." data-html="true">
+            <i class="fa fa-refresh"></i>
+        </span>
+    </span>
+
+    <!-- breadcrumb -->
+    <ol class="breadcrumb">
+        <li>@L("Home")</li>
+        <li>@L("Improvement")</li>
+        <li>@(Model.IsEditMode ? (L("EditImprovementProject")) : L("CreateNewImprovementProject"))</li>
+    </ol>
+    <!-- end breadcrumb -->
+    <!-- You can also add more buttons to the
+    ribbon for further usability
+
+    Example below: -->
+
+    <span class="ribbon-button-alignment pull-right">
+        @*<span id="search" class="btn btn-ribbon hidden-xs" data-title="search"><i class="fa-grid"></i> Change Grid</span>*@
+        @*@if (IsGranted(AppPermissions.Pages_Tenants_Create))
+            {
+                <span id="CreateNewTenantButton" class="btn btn-ribbon"><i class="fa fa-plus"></i>  @L("CreateNewTenant")</span>
+            }*@
+        @*<span id="search" class="btn btn-ribbon" data-title="search"><i class="fa-search"></i> <span class="hidden-mobile">Search</span></span>*@
+    </span>
+
+</div>
+
+
+<div id="content">
+
+    <div class="row">
+        <div class="col-xs-12 col-sm-9 col-md-9 col-lg-9">
+            <h1 class="page-title txt-color-blueDark">
+                <i class="flaticon-pie-chart-1"></i>
+                <a href="#">&thinsp;@L("ImprovementProjects")</a>
+                <span>
+                    &gt;
+                    <a href="javascript:;">
+                        @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                    </a>
+                </span>
+            </h1>
+        </div>
+        @*<div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
+                @if (IsGranted(AppPermissions.Pages_Tenants_Create))
+                {
+                    <button id="CreateNewTenantButton" class="btn btn-primary btn-sm pull-right header-btn"><i class="fa fa-plus"></i> @L("CreateNewTenant")</button>
+                }
+            </div>*@
+    </div>
+
+
+    <!-- widget grid -->
+    <section id="widget-grid" class="">
+
+        <!-- row -->
+        <div class="row">
+
+            <!-- NEW WIDGET START -->
+            <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12 sortable-grid ui-sortable">
+
+                <!-- Widget ID (each widget will need unique ID)-->
+                <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-0" data-widget-editbutton="false" role="widget">
+                    <!-- widget options:
+                    usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+
+                    data-widget-colorbutton="false"
+                    data-widget-editbutton="false"
+                    data-widget-togglebutton="false"
+                    data-widget-deletebutton="false"
+                    data-widget-fullscreenbutton="false"
+                    data-widget-custombutton="false"
+                    data-widget-collapsed="true"
+                    data-widget-sortable="false"
+
+                    -->
+                    <header role="heading" class="ui-sortable-handle">
+                        <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
+                        <span class="widget-icon"> <i class="fa fa-table"></i> </span>
+                        <h2>
+                            @L("ImprovementProjects")
+                        </h2>
+
+                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                    </header>
+
+
+                    <!-- widget div-->
+                    <div role="content">
+
+                        <!-- widget edit box -->
+                        <div class="jarviswidget-editbox">
+                            <!-- This area used as dropdown edit box -->
+
+                        </div>
+                        <!-- end widget edit box -->
+                        <!-- widget content -->
+                        <div class="widget-body">
+                            <div id="ObjectiveInformationsTab">
+                                <form name="ObjectiveInformationsForm" id="wizard-1" novalidate="novalidate">
+                                    <div id="bootstrap-wizard-1" class="col-sm-12">
+                                        <div class="form-bootstrapWizard">
+                                            <ul class="bootstrapWizard form-wizard">
+                                                <li class="active" data-target="#step1">
+                                                    <a href="#tab1" data-toggle="tab" aria-expanded="true"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Objective</span> </a>
+                                                </li>
+                                                <li data-target="#step2" class="">
+                                                    <a href="#tab2" data-toggle="tab" aria-expanded="false"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Key Results</span> </a>
+                                                </li>
+                                                @*<li data-target="#step3" class="">
+                                                        <a href="#tab3" data-toggle="tab" aria-expanded="false"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Weekly Plans</span> </a>
+                                                    </li>*@
+                                                <li data-target="#step4" class="">
+                                                    <a href="#tab4" data-toggle="tab" aria-expanded="false"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Save Form</span> </a>
+                                                </li>
+                                            </ul>
+                                            <div class="clearfix"></div>
+                                            <div id="bar" class="progress">
+                                                <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                                            </div>
+                                        </div>
+                                        <div class="tab-content">
+                                            <div class="tab-pane active" id="tab1">
+                                                <br>
+                                                <h3><strong>Step 1 </strong> - Objective</h3>
+
+                                                <div id="ObjectiveInformationsTab">
+                                                    @if (Model.IsEditMode)
+                                                    {
+                                                        <input type="hidden" name="id" value="@Model.ImprovementProject.Id" />
+                                                    }
+
+
+                                                    <fieldset>
+
+                                                        <div class="row">
+                                                            <div class="col-lg-2">
+                                                            </div>
+                                                            <div class="col-lg-3">
+                                                                <div class="form-group">
+                                                                    <label for="ImprovementProject_FilePath">@L("FilePath")</label>
+                                                                    <input class="form-control" id="ImprovementProject_FilePath" value="@Model.ImprovementProject.FilePath" type="text" name="filePath" />
+                                                                </div>
+                                                                <div class="form-group">
+                                                                    <div class="btn-group" data-toggle="buttons">
+
+                                                                        <label class="btn btn-default btn-sm @Html.Raw((Model.IsEditMode) &&Model.ImprovementProject.IsTeam ? "active" : "")">
+                                                                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw(Model.ImprovementProject.IsTeam ? "checked=\"checked\"" : "") value=true> <i>By Department</i>
+                                                                        </label>
+
+                                                                        <label class="btn btn-default btn-sm @Html.Raw((Model.IsEditMode) &&!Model.ImprovementProject.IsTeam ? "active" : "")">
+                                                                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw(!Model.ImprovementProject.IsTeam ? "checked=\"checked\"" : "") value=false> <i>Create custom team</i>
+                                                                        </label>
+
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group" id="Department" style="display:none">
+                                                                    <label for="organizationUnitId">@L("Department")</label>
+                                                                    @Html.DropDownList("organizationUnitId", new SelectList(Model.ImprovementProjectOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.DepartmentId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
+                                                                </div>
+
+                                                                <div class="form-group" id="User" style="display:none">
+                                                                    <label for="userId">@L("Responsibility")</label>
+                                                                    @Html.DropDownList("userId", new SelectList(Model.ImprovementProjectUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                                                                </div>
+                                                                <div class="form-group" id="Team" style="display:none">
+                                                                    <label for="teamId">@L("TblTeam")</label>
+                                                                    <div class="icon-addon addon-sm">
+                                                                        @Html.DropDownList("teamId", new SelectList(Model.ImprovementProjectTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.TeamId.ToString() : "")), @L("SelectATblTeam"), new { @class = "form-control", @required = "required" })
+
+                                                                        <a id="addTeam"><label for="AddTeam" class="fa fa-plus" rel="tooltip" title="" data-original-title="Add Team"></label></a>
+                                                                    </div>
+                                                                    <div class="project-members"><a href="javascript:void(0)"><img src="img/avatars/female.png" class="offline"></a> <a href="javascript:void(0)"><img src="img/avatars/male.png" class="busy"></a><a href="javascript:void(0)"><img src="img/avatars/male.png" class="away"></a><a href="javascript:void(0)"><img src="img/avatars/male.png" class="online" alt="user"></a><a href="javascript:void(0)"><img src="img/avatars/male.png" class="online" alt="user"></a> </div>
+                                                                </div>
+
+                                                                <div class="form-group position-relative">
+                                                                    <label for="ImprovementProject_StartDate">@L("StartDate")</label>
+                                                                    <input class="form-control m-input date-picker" id="ImprovementProject_StartDate" type="text" name="startDate" value="@Model.ImprovementProject.StartDate" />
+                                                                </div>
+
+                                                                <div class="form-group position-relative">
+                                                                    <label for="ImprovementProject_EndDate">@L("EndDate")</label>
+                                                                    <input class="form-control m-input date-picker" id="ImprovementProject_EndDate" type="text" name="endDate" value="@Model.ImprovementProject.EndDate" />
+                                                                </div>
+                                                                @*<div class="form-group">
+
+        </div>
+
+        <div class="col-lg-5">
+            @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
+                                                                <div class="input-group">
+
+                                                                    <textarea class="form-control" id="description" value="@Model.ImprovementProject.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.ImprovementProject.Description</textarea>
+                                                                    @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
+                <span class="input-group-text">
+                    <a id="start_button" href="#" style="display: inline-block;">
+                        <img alt="Start" id="start_img" src="~/common/images/mic.gif">
+                    </a>
+                </span>
+            </div>*@
+
+                                                                </div>
+                                                                @*<div id="info" style="visibility: visible;">
+            <p id="info_start" style="display: inline;">
+                Click on the microphone icon and begin speaking for as long as you like.
+            </p>
+            <p id="info_speak_now" style="display: none;">
+                Speak now.
+            </p>
+            <p id="info_no_speech" style="display:none">
+                No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                    microphone
+                    settings
+                </a>.
+            </p>
+            <p id="info_no_microphone" style="display:none">
+                No microphone was found. Ensure that a microphone is installed and that
+                <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                    microphone settings
+                </a> are configured correctly.
+            </p>
+            <p id="info_allow" style="display: none;">
+                Click the "Allow" button above to enable your microphone.
+            </p>
+            <p id="info_denied" style="display:none">
+                Permission to use microphone was denied.
+            </p>
+            <p id="info_blocked" style="display:none">
+                Permission to use microphone is blocked. To change, go to
+                chrome://settings/contentExceptions#media-stream
+            </p>
+            <p id="info_upgrade" style="display:none">
+                Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
+            </p>
+        </div>*@
+
+                                                            </div>
+                                                            <div class="col-lg-2">
+                                                            </div>
+                                                        </div>
+                                                    </fieldset>
+
+                                                </div>
+
+
+                                            </div>
+                                            <div class="tab-pane" id="tab2">
+                                                <br>
+                                                <h3><strong>Step 2</strong> - Key results</h3>
+                                                <div id="kt_repeater_1">
+                                                    <div data-repeater-list="Repeated">
+                                                        @if (Model.IsEditMode)
+                                                        {
+                                                            @if (Model.AgendaTask.Count > 0)
+
+                                                            {
+                                                                @foreach (var itm in Model.AgendaTask)
+                                                                {
+                                                                    <div data-repeater-item="">
+                                                                        <div class="jarviswidget jarviswidget-color-darken" id="wid-id-16" data-widget-sortable="false" data-widget-colorbutton="false" data-widget-togglebutton="false" data-widget-editbutton="false" data-widget-fullscreenbutton="false" data-widget-deletebutton="false" role="widget">
+                                                                            <!-- widget options:
+                                                                                usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+
+                                                                                data-widget-colorbutton="false"
+                                                                                data-widget-editbutton="false"
+                                                                                data-widget-togglebutton="false"
+                                                                                data-widget-deletebutton="false"
+                                                                                data-widget-fullscreenbutton="false"
+                                                                                data-widget-custombutton="false"
+                                                                                data-widget-collapsed="true"
+                                                                                data-widget-sortable="false"
+
+                                                                            -->
+                                                                            <header role="heading">
+                                                                                @*<span class="widget-icon"> <i class="fa fa-lock"></i> </span>
+                                                                                    <h2><strong>Locked</strong> <i>Widget</i> </h2>*@
+                                                                                <div class="widget-toolbar1 smart-form" role="menu">
+
+                                                                                    <label class="input">
+                                                                                        <i class="icon-append fa fa-question-circle"></i>
+                                                                                        <input type="text" placeholder="Add a key result">
+                                                                                        <b class="tooltip tooltip-top-right">
+                                                                                            <i class="fa fa-warning txt-color-teal"></i>
+                                                                                            Some helpful information
+                                                                                        </b>
+                                                                                    </label>
+
+                                                                                </div>
+
+                                                                                <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                                                                            </header>
+
+                                                                            <!-- widget div-->
+                                                                            <div role="content">
+
+                                                                                <!-- widget edit box -->
+                                                                                <div class="jarviswidget-editbox">
+                                                                                    <!-- This area used as dropdown edit box -->
+                                                                                </div>
+                                                                                <!-- end widget edit box -->
+                                                                                <!-- widget content -->
+                                                                                <div class="widget-body1">
+
+                                                                                    <div class="row">
+
+                                                                                        <fieldset>
+                                                                                            <div class="form-group">
+                                                                                                <label class="control-label col-md-1">@L("ResultType")</label>
+                                                                                                <div class="col-md-2">
+
+                                                                                                    @Html.DropDownList("resultType", new SelectList(itm.ResultTypeList, "Value", "Text", (Model.IsEditMode ? itm.ResultType.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+
+
+                                                                                                </div>
+                                                                                                <div class="col-md-2">
+                                                                                                    <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" />
+                                                                                                </div>
+                                                                                                <label class="control-label col-md-1">@L("StartValue")</label>
+                                                                                                <div class="col-md-1">
+                                                                                                    <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" />
+
+                                                                                                </div>
+
+                                                                                                <label class="control-label col-md-1">@L("TargetValue")</label>
+                                                                                                <div class="col-md-1">
+                                                                                                    <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" />
+
+                                                                                                </div>
+                                                                                                <label class="control-label col-md-1">@L("AssignedTo")</label>
+                                                                                                <div class="col-md-2">
+                                                                                                    @*@Html.DropDownList("assignedTo", new SelectList(Model.AgendaTaskUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.AgendaTask.AssignedTo.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })*@
+                                                                                                    <input class="form-control input-sm" id="AgendaTask_TargetValue" type="text" name="targetValue" />
+
+                                                                                                </div>
+                                                                                            </div>
+
+
+                                                                                        </fieldset>
+                                                                                    </div>
+                                                                                </div>
+
+                                                                            </div>
+
+                                                                        </div>
+
+
+                                                                    </div>
+                                                                }
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <div data-repeater-item="">
+                                                                <div class="jarviswidget jarviswidget-color-darken" id="wid-id-16" data-widget-sortable="false" data-widget-colorbutton="false" data-widget-togglebutton="false" data-widget-editbutton="false" data-widget-fullscreenbutton="false" data-widget-deletebutton="false" role="widget">
+                                                                    <!-- widget options:
+                                                                        usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+
+                                                                        data-widget-colorbutton="false"
+                                                                        data-widget-editbutton="false"
+                                                                        data-widget-togglebutton="false"
+                                                                        data-widget-deletebutton="false"
+                                                                        data-widget-fullscreenbutton="false"
+                                                                        data-widget-custombutton="false"
+                                                                        data-widget-collapsed="true"
+                                                                        data-widget-sortable="false"
+
+                                                                    -->
+                                                                    <header role="heading">
+                                                                        @*<span class="widget-icon"> <i class="fa fa-lock"></i> </span>
+                                                                            <h2><strong>Locked</strong> <i>Widget</i> </h2>*@
+                                                                        <div class="widget-toolbar1 smart-form" role="menu">
+
+                                                                            <label class="input">
+                                                                                <i class="icon-append fa fa-trash-o" data-repeater-delete=""></i>
+                                                                                <input type="text" id="AgendaTask_TaskTitle" name="taskTitle" placeholder="Add a key result">
+                                                                                <b class="tooltip tooltip-top-right">
+                                                                                    <i class="fa fa-warning txt-color-teal"></i>
+                                                                                    Some helpful information
+                                                                                </b>
+                                                                                @*<a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
+                                                                                        <i class="fa fa-trash-o fa-lg"></i>
+                                                                                    </a>*@
+                                                                            </label>
+
+                                                                        </div>
+
+                                                                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                                                                    </header>
+
+                                                                    <!-- widget div-->
+                                                                    <div role="content">
+
+                                                                        <!-- widget edit box -->
+                                                                        <div class="jarviswidget-editbox">
+                                                                            <!-- This area used as dropdown edit box -->
+                                                                        </div>
+                                                                        <!-- end widget edit box -->
+                                                                        <!-- widget content -->
+                                                                        <div class="widget-body1">
+
+                                                                            <div class="row">
+
+                                                                                <fieldset>
+                                                                                    <div class="form-group">
+                                                                                        <label class="control-label col-md-1">@L("ResultType")</label>
+                                                                                        <div class="col-md-2">
+
+                                                                                            @Html.DropDownList("resultType", new SelectList(Model.AgendaTaskSingle.ResultTypeList, "Value", "Text"), @L("SelectAType"), new { @class = "form-control" })
+
+
+                                                                                        </div>
+                                                                                        <div class="col-md-2">
+                                                                                            <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" />
+                                                                                        </div>
+                                                                                        <label class="control-label col-md-1">@L("StartValue")</label>
+                                                                                        <div class="col-md-1">
+                                                                                            <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" />
+
+                                                                                        </div>
+
+                                                                                        <label class="control-label col-md-1">@L("TargetValue")</label>
+                                                                                        <div class="col-md-1">
+                                                                                            <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" />
+
+                                                                                        </div>
+                                                                                        <label class="control-label col-md-1">@L("AssignedTo")</label>
+                                                                                        <div class="col-md-2">
+                                                                                            @Html.DropDownList("assignedTo", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName"), @L("SelectAUser"), new { @class = "form-control" })
+
+                                                                                        </div>
+                                                                                    </div>
+
+
+                                                                                </fieldset>
+                                                                            </div>
+                                                                        </div>
+
+                                                                    </div>
+
+                                                                </div>
+
+
+                                                            </div>
+
+                                                        }
+                                                        <!-- end widget content -->
+
+                                                    </div>
+                                                    <!-- end widget div -->
+                                                    <div class="row">
+                                                        <div class="col-lg-4">
+                                                            <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                <i class="la la-plus"></i>Add another Key Result
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                            @*<div class="tab-pane" id="tab3">
+                                                    <br>
+                                                    <h3><strong>Step 3</strong> - Weekly Plan</h3>
+                                                    <div class="alert alert-info fade in">
+                                                        <button class="close" data-dismiss="alert">
+                                                            ×
+                                                        </button>
+                                                        <i class="fa-fw fa fa-info"></i>
+                                                        <strong>Info!</strong> Place an info message box if you wish.
+                                                    </div>
+                                                    <div class="form-group has-success">
+                                                        <label>This is a label</label>
+                                                        <input class="form-control input-lg" placeholder="Another input box here..." type="text" name="etc" id="etc" aria-invalid="false">
+                                                    </div>
+                                                </div>*@
+                                            <div class="tab-pane" id="tab4">
+                                                <br>
+                                                <h3><strong>Step 3</strong> - Save Form</h3>
+                                                <br>
+                                                <h1 class="text-center text-success"><strong><i class="fa fa-check fa-lg"></i> Complete</strong></h1>
+                                                <h4 class="text-center">Click next to finish</h4>
+                                                <br>
+                                                <br>
+                                            </div>
+
+                                            <div class="form-actions">
+                                                <div class="row">
+                                                    <div class="col-sm-12">
+                                                        <ul class="pager wizard no-margin no-steps-container">
+                                                            <!--<li class="previous first disabled">
+                                                            <a href="javascript:void(0);" class="btn btn-lg btn-default"> First </a>
+                                                            </li>-->
+                                                            <li class="previous">
+                                                                <a href="javascript:void(0);" class="btn btn-lg btn-default"> Previous </a>
+                                                            </li>
+                                                            <!--<li class="next last">
+                                                            <a href="javascript:void(0);" class="btn btn-lg btn-primary"> Last </a>
+                                                            </li>-->
+                                                            <li class="next">
+                                                                <a href="javascript:void(0);" class="btn btn-lg txt-color-darken"> Next </a>
+                                                            </li>
+                                                            <li class="finish" style="float:right">
+                                                                <a href="javascript:void(0);" id="saveBtn" class="btn btn-lg txt-color-darken"> Save </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </form>
+
+                            </div>
+                            <!--<form name="ObjectiveInformationsForm" role="form" novalidate class="smart-form">
+                            <div class="card-body">
+                                <div class="kt-form">
+                                    <div id="ObjectiveInformationsTab">
+                                        @if (Model.IsEditMode)
+                                        {
+                            <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
+                                            <input type="hidden" id="IsEdit" value="true" />
+                                            }
+
+
+                                        <fieldset>
+
+                                            <div class="row">
+                                                <div class="col-lg-2">
+                                                </div>
+                                                <div class="col-lg-3">
+                                                    <section class="col col-12">
+                                                        <label class="input">
+                                                            <i class="icon-prepend fa fa-user"></i>
+                                                            <input type="text" name="name" placeholder="Objective Level">
+                                                            <b class="tooltip tooltip-bottom-right">Needed objective level</b>
+                                                        </label>
+                                                    </section>
+                                                    <section class="col col-12">
+                                                        <label class="input">
+                                                            <i class="icon-prepend fa fa-user"></i>
+                                                            <input type="text" name="name" placeholder="Department">
+                                                        </label>
+                                                    </section>
+                                                    <section class="col col-12">
+                                                        <label class="input">
+                                                            <i class="icon-prepend fa fa-user"></i>
+                                                            <input type="text" name="name" placeholder="Process">
+                                                        </label>
+                                                    </section>
+                                                    <section class="col col-12">
+                                                        <label class="input">
+                                                            <i class="icon-prepend fa fa-user"></i>
+                                                            <input type="text" name="name" placeholder="Responsibility">
+                                                        </label>
+                                                    </section>-->
+                            @*<div class="form-group">
+                                    <label for="ManagementReview_MeetingType">@L("ObjectiveLevel")</label>
+                                    <select id="objectiveLevelId" name="objectiveLevelId" class="form-control selectpicker" data-live-search="true">
+                                        <option value="">Please Select</option>
+
+                                        @foreach (var flag in Model.ObjectiveLevel)
+                                        {
+
+                                            if (Model.Objective.ObjectiveLevelId != null && Model.Objective.ObjectiveLevelId == flag.Id)
+                                            {
+                                                <option value="@flag.Id" selected="selected">@flag.LevelName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@flag.Id">@flag.LevelName</option>
+
+                                            }
+
+                                        }
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ManagementReview_Department">@L("Department")</label>
+                                    <select id="organizationUnitId" name="organizationUnitId" class="form-control selectpicker" data-live-search="true">
+                                        <option value="">Please Select</option>
+
+                                        @foreach (var flag in Model.Department)
+                                        {
+
+                                            if (Model.Objective.OrganizationUnitId != null && Model.Objective.OrganizationUnitId == flag.Id)
+                                            {
+                                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@flag.Id">@flag.DisplayName</option>
+
+                                            }
+
+                                        }
+                                    </select>
+
+                                </div>
+                                <div class="form-group">
+                                    <label for="ManagementReview_MeetingDate">@L("Process")</label>
+                                    <select id="processId" name="processId" class="form-control selectpicker" data-live-search="true">
+                                        <option value="">Please Select</option>
+
+                                        @foreach (var flag in Model.Process)
+                                        {
+
+                                            if (Model.Objective.ProcessId != null && Model.Objective.ProcessId == flag.Id)
+                                            {
+                                                <option value="@flag.Id" selected="selected">@flag.ProcessName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@flag.Id">@flag.ProcessName</option>
+
+                                            }
+
+                                        }
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ManagementReview_MeetingLocation">@L("Responsibility")</label>
+                                    <select id="userId" name="userId" class="form-control selectpicker" data-live-search="true">
+                                        @foreach (var flag in Model.Responsibility)
+                                        {
+
+                                            if (Model.Objective.UserId != null && Model.Objective.UserId == flag.Id)
+                                            {
+                                                <option value="@flag.Id" selected="selected">@flag.FullName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@flag.Id">@flag.FullName</option>
+
+                                            }
+
+
+                                        }
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ManagementReview_MeetingLocation">@L("MonitoringFrequency")</label>
+                                    <select id="monitoringFrequencyId" name="monitoringFrequencyId" class="form-control selectpicker" data-live-search="true">
+                                        @foreach (var flag in Model.MonitoringFrequency)
+                                        {
+
+                                            if (Model.MonitoringFrequency != null && Model.Objective.MonitoringFrequencyId == flag.Id)
+                                            {
+                                                <option value="@flag.Id" selected="selected">@flag.FrequencyName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@flag.Id">@flag.FrequencyName</option>
+
+                                            }
+
+
+                                        }
+                                    </select>
+                                </div>*@
+
+                            <!--</div>
+
+                            <div class="col-lg-5">-->
+                            @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
+                            <!--<div class="input-group">
+
+                            <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>-->
+                            @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
+                                    <span class="input-group-text">
+                                        <a id="start_button" href="#" style="display: inline-block;">
+                                            <img alt="Start" id="start_img" src="~/common/images/mic.gif">
+                                        </a>
+                                    </span>
+                                </div>*@
+
+                            <!--</div>-->
+                            @*<div id="info" style="visibility: visible;">
+                                    <p id="info_start" style="display: inline;">
+                                        Click on the microphone icon and begin speaking for as long as you like.
+                                    </p>
+                                    <p id="info_speak_now" style="display: none;">
+                                        Speak now.
+                                    </p>
+                                    <p id="info_no_speech" style="display:none">
+                                        No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                            microphone
+                                            settings
+                                        </a>.
+                                    </p>
+                                    <p id="info_no_microphone" style="display:none">
+                                        No microphone was found. Ensure that a microphone is installed and that
+                                        <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                            microphone settings
+                                        </a> are configured correctly.
+                                    </p>
+                                    <p id="info_allow" style="display: none;">
+                                        Click the "Allow" button above to enable your microphone.
+                                    </p>
+                                    <p id="info_denied" style="display:none">
+                                        Permission to use microphone was denied.
+                                    </p>
+                                    <p id="info_blocked" style="display:none">
+                                        Permission to use microphone is blocked. To change, go to
+                                        chrome://settings/contentExceptions#media-stream
+                                    </p>
+                                    <p id="info_upgrade" style="display:none">
+                                        Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
+                                    </p>
+                                </div>*@
+
+                            <!--</div>
+                                                    <div class="col-lg-2">
+                                                    </div>
+                                                </div>
+                                            </fieldset>
+                                            <div class="form-actions">
+                                                <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                                @if (!Model.IsEditMode)
+                                                {
+                                    <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>-->
+
+
+
+                        </div>
+
+                    </div>
+                    <!-- end widget content -->
+
+                </div>
+                <!-- end widget div -->
+                <!-- end widget -->
+                <!-- end widget div -->
+                <!-- end widget -->
+
+            </article>
+            <!-- WIDGET END -->
+
+        </div>
+
+        <!-- end row -->
+        <!-- end row -->
+
+    </section>
+    <!-- end widget grid -->
+
+</div>
+
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                    <div class="kt-subheader kt-grid__item">
+                      <div class="@(await GetContainerClass())">
+                        <div class="kt-subheader__main">
+                            <h3 class="kt-subheader__title">
+                                <span>@(Model.IsEditMode ? (L("EditImprovementProject")) : L("CreateNewImprovementProject"))</span>
+                            </h3>
+                            <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                            <div class="kt-subheader__breadcrumbs">
+                                <a href="/App/ImprovementProjects" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("ImprovementProjects")</a>
+                                <span class="kt-subheader__breadcrumbs-separator"></span>
+                                <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                                   @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                                </a>
+                            </div>
+                        </div>
+                      </div>
+                    </div>
+
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <div class="kt-portlet kt-portlet--mobile">
+            <form name="ImprovementProjectInformationsForm" role="form" novalidate class="form-validation">
+                <div class="kt-portlet__body">
+                    <div class="kt-form">
+                         <div id="ImprovementProjectInformationsTab">
+                                @if (Model.IsEditMode)
+                                {
+                                    <input type="hidden" name="id" value="@Model.ImprovementProject.Id" />
+                                }
+
+
+                            <div class="form-group">
+                                <label for="teamId">@L("TblTeam")</label>
+                                @Html.DropDownList("teamId", new SelectList(Model.ImprovementProjectTblTeamList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.TeamId.ToString() : "")),@L("SelectATblTeam"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="projectManagerId">@L("User")</label>
+                                @Html.DropDownList("projectManagerId", new SelectList(Model.ImprovementProjectUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectManagerId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="projectApproverId">@L("User")</label>
+                                @Html.DropDownList("projectApproverId", new SelectList(Model.ImprovementProjectUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectApproverId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="departmentId">@L("OrganizationUnit")</label>
+                                @Html.DropDownList("departmentId", new SelectList(Model.ImprovementProjectOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.DepartmentId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="responsibilityId">@L("User")</label>
+                                @Html.DropDownList("responsibilityId", new SelectList(Model.ImprovementProjectUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ResponsibilityId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_Title">@L("Title")</label>
+                                        <input class="form-control" id="ImprovementProject_Title" value="@Model.ImprovementProject.Title" type="text" name="title"  required    />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_FilePath">@L("FilePath")</label>
+                                        <input class="form-control" id="ImprovementProject_FilePath" value="@Model.ImprovementProject.FilePath" type="text" name="filePath"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_Description">@L("Description")</label>
+                                        <input class="form-control" id="ImprovementProject_Description" value="@Model.ImprovementProject.Description" type="text" name="description"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_Status">@L("Status")</label>
+                                        <input class="form-control m-input" id="ImprovementProject_Status" value="@Model.ImprovementProject.Status?.ToString(CultureInfo.InvariantCulture)" type="number" name="status"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_Priority">@L("Priority")</label>
+                                        <input class="form-control m-input" id="ImprovementProject_Priority" value="@Model.ImprovementProject.Priority?.ToString(CultureInfo.InvariantCulture)" type="number" name="priority"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_Budget">@L("Budget")</label>
+                                        <input class="form-control m-input" id="ImprovementProject_Budget" value="@Model.ImprovementProject.Budget?.ToString(CultureInfo.InvariantCulture)" type="number" name="budget"  />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="ImprovementProject_StartDate">@L("StartDate")</label>
+                                        <input class="form-control m-input date-picker" id="ImprovementProject_StartDate" type="text" name="startDate" value="@Model.ImprovementProject.StartDate"/>
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="ImprovementProject_EndDate">@L("EndDate")</label>
+                                        <input class="form-control m-input date-picker" id="ImprovementProject_EndDate" type="text" name="endDate" value="@Model.ImprovementProject.EndDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_Progress">@L("Progress")</label>
+                                        <input class="form-control m-input" id="ImprovementProject_Progress" value="@Model.ImprovementProject.Progress?.ToString(CultureInfo.InvariantCulture)" type="number" name="progress"  />
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="ImprovementProject_IsApproved" class="kt-checkbox">
+                                            <input id="ImprovementProject_IsApproved" type="checkbox" name="isApproved" value="true" @Html.Raw(Model.ImprovementProject.IsApproved ?"checked=\"checked\"":"") />
+                                            @L("IsApproved")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="ImprovementProject_IsTeam" class="kt-checkbox">
+                                            <input id="ImprovementProject_IsTeam" type="checkbox" name="isTeam" value="true" @Html.Raw(Model.ImprovementProject.IsTeam ?"checked=\"checked\"":"") />
+                                            @L("IsTeam")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
                         </div>
                     </div>
-                  </div>
                 </div>
-            
-
-<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-    <div class="kt-portlet kt-portlet--mobile">
-        <form name="ImprovementProjectInformationsForm" role="form" novalidate class="form-validation">
-            <div class="kt-portlet__body">
-                <div class="kt-form">
-                     <div id="ImprovementProjectInformationsTab">   
-                            @if (Model.IsEditMode)
+                <div class="kt-portlet__foot">
+                    <div class="row align-items-center">
+                        <div class="col-lg-12">
+                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                            @if (!Model.IsEditMode)
                             {
-                                <input type="hidden" name="id" value="@Model.ImprovementProject.Id" />
+                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
                             }
-
-				                        
-						<div class="form-group">
-							<label for="teamId">@L("TblTeam")</label>
-							@Html.DropDownList("teamId", new SelectList(Model.ImprovementProjectTblTeamList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.TeamId.ToString() : "")),@L("SelectATblTeam"), new { @class = "form-control"   })
-						</div>
-            
-						<div class="form-group">
-							<label for="projectManagerId">@L("User")</label>
-							@Html.DropDownList("projectManagerId", new SelectList(Model.ImprovementProjectUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectManagerId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
-						</div>
-            
-						<div class="form-group">
-							<label for="projectApproverId">@L("User")</label>
-							@Html.DropDownList("projectApproverId", new SelectList(Model.ImprovementProjectUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectApproverId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
-						</div>
-            
-						<div class="form-group">
-							<label for="departmentId">@L("OrganizationUnit")</label>
-							@Html.DropDownList("departmentId", new SelectList(Model.ImprovementProjectOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.DepartmentId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
-						</div>
-            
-						<div class="form-group">
-							<label for="responsibilityId">@L("User")</label>
-							@Html.DropDownList("responsibilityId", new SelectList(Model.ImprovementProjectUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ResponsibilityId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
-						</div>
-
-
-				            
-								<div class="form-group">
-									<label for="ImprovementProject_Title">@L("Title")</label>
-									<input class="form-control" id="ImprovementProject_Title" value="@Model.ImprovementProject.Title" type="text" name="title"  required    />
-								</div>
-					
-								<div class="form-group">
-									<label for="ImprovementProject_FilePath">@L("FilePath")</label>
-									<input class="form-control" id="ImprovementProject_FilePath" value="@Model.ImprovementProject.FilePath" type="text" name="filePath"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="ImprovementProject_Description">@L("Description")</label>
-									<input class="form-control" id="ImprovementProject_Description" value="@Model.ImprovementProject.Description" type="text" name="description"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="ImprovementProject_Status">@L("Status")</label>
-									<input class="form-control m-input" id="ImprovementProject_Status" value="@Model.ImprovementProject.Status?.ToString(CultureInfo.InvariantCulture)" type="number" name="status"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="ImprovementProject_Priority">@L("Priority")</label>
-									<input class="form-control m-input" id="ImprovementProject_Priority" value="@Model.ImprovementProject.Priority?.ToString(CultureInfo.InvariantCulture)" type="number" name="priority"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="ImprovementProject_Budget">@L("Budget")</label>
-									<input class="form-control m-input" id="ImprovementProject_Budget" value="@Model.ImprovementProject.Budget?.ToString(CultureInfo.InvariantCulture)" type="number" name="budget"  />
-								</div>
-					
-								<div class="form-group position-relative">
-									<label for="ImprovementProject_StartDate">@L("StartDate")</label>
-									<input class="form-control m-input date-picker" id="ImprovementProject_StartDate" type="text" name="startDate" value="@Model.ImprovementProject.StartDate"/>
-								</div>
-					
-								<div class="form-group position-relative">
-									<label for="ImprovementProject_EndDate">@L("EndDate")</label>
-									<input class="form-control m-input date-picker" id="ImprovementProject_EndDate" type="text" name="endDate" value="@Model.ImprovementProject.EndDate"/>
-								</div>
-					
-								<div class="form-group">
-									<label for="ImprovementProject_Progress">@L("Progress")</label>
-									<input class="form-control m-input" id="ImprovementProject_Progress" value="@Model.ImprovementProject.Progress?.ToString(CultureInfo.InvariantCulture)" type="number" name="progress"  />
-								</div>
-					
-								<div class="kt-checkbox-list">
-									<label for="ImprovementProject_IsApproved" class="kt-checkbox">
-										<input id="ImprovementProject_IsApproved" type="checkbox" name="isApproved" value="true" @Html.Raw(Model.ImprovementProject.IsApproved ?"checked=\"checked\"":"") />
-										@L("IsApproved")
-										<span></span>
-									</label>
-								</div>
-					
-								<div class="kt-checkbox-list">
-									<label for="ImprovementProject_IsTeam" class="kt-checkbox">
-										<input id="ImprovementProject_IsTeam" type="checkbox" name="isTeam" value="true" @Html.Raw(Model.ImprovementProject.IsTeam ?"checked=\"checked\"":"") />
-										@L("IsTeam")
-										<span></span>
-									</label>
-								</div>
-					                   
+                        </div>
                     </div>
-			    </div>            
-            </div>
-            <div class="kt-portlet__foot">
-			    <div class="row align-items-center">
-				    <div class="col-lg-12">
-					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-					    @if (!Model.IsEditMode)
-                        {
-					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-					    }
-				    </div>
-			    </div>
-		    </div>
-         </form>
-    </div>
-  </div>
-</div>
+                </div>
+             </form>
+        </div>
+      </div>
+    </div>*@
