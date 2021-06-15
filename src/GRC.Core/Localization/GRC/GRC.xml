@@ -1,6 +1,23 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="IsApproved">Is approved</text>
+  <texts>    <text name="Icon">Icon</text>
+    <text name="ProjectSubType">Project sub type</text>
+    <text name="GRC.Improvement.ProjectSubType">ProjectSubType</text>
+    <text name="ProjectSubTypesHeaderInfo">Project sub types header info</text>
+    <text name="CreateNewProjectSubType">Create new project sub type</text>
+    <text name="EditProjectSubType">Edit project sub type</text>
+    <text name="DeleteProjectSubType">Delete project sub type</text>
+    <text name="ProjectSubTypes">Project sub types</text>
+    <text name="ProjectTypeName">Project type name</text>
+    <text name="PickProjectType">Pick project type</text>
+    <text name="ProjectType">Project type</text>
+    <text name="GRC.Improvement.ProjectType">ProjectType</text>
+    <text name="ProjectTypesHeaderInfo">Project types header info</text>
+    <text name="CreateNewProjectType">Create new project type</text>
+    <text name="EditProjectType">Edit project type</text>
+    <text name="DeleteProjectType">Delete project type</text>
+    <text name="ProjectTypes">Project types</text>
+    <text name="IsApproved">Is approved</text>
     <text name="NotIsApproved">Not is approved</text>
     <text name="ImprovementProject">Improvement project</text>
     <text name="GRC.Improvement.ImprovementProject">ImprovementProject</text>

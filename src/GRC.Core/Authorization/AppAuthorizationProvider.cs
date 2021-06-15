@@ -30,6 +30,20 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var projectSubTypes = pages.CreateChildPermission(AppPermissions.Pages_ProjectSubTypes, L("ProjectSubTypes"));
+            projectSubTypes.CreateChildPermission(AppPermissions.Pages_ProjectSubTypes_Create, L("CreateNewProjectSubType"));
+            projectSubTypes.CreateChildPermission(AppPermissions.Pages_ProjectSubTypes_Edit, L("EditProjectSubType"));
+            projectSubTypes.CreateChildPermission(AppPermissions.Pages_ProjectSubTypes_Delete, L("DeleteProjectSubType"));
+
+
+
+            var projectTypes = pages.CreateChildPermission(AppPermissions.Pages_ProjectTypes, L("ProjectTypes"));
+            projectTypes.CreateChildPermission(AppPermissions.Pages_ProjectTypes_Create, L("CreateNewProjectType"));
+            projectTypes.CreateChildPermission(AppPermissions.Pages_ProjectTypes_Edit, L("EditProjectType"));
+            projectTypes.CreateChildPermission(AppPermissions.Pages_ProjectTypes_Delete, L("DeleteProjectType"));
+
+
+
             var improvementProjects = pages.CreateChildPermission(AppPermissions.Pages_ImprovementProjects, L("ImprovementProjects"));
             improvementProjects.CreateChildPermission(AppPermissions.Pages_ImprovementProjects_Create, L("CreateNewImprovementProject"));
             improvementProjects.CreateChildPermission(AppPermissions.Pages_ImprovementProjects_Edit, L("EditImprovementProject"));

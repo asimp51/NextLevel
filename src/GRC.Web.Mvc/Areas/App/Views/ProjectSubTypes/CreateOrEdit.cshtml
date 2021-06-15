@@ -1,0 +1,78 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.ProjectSubTypes
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditProjectSubTypeViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.ProjectSubTypes;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/ProjectSubTypes/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditProjectSubType")) : L("CreateNewProjectSubType"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/ProjectSubTypes" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("ProjectSubTypes")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="ProjectSubTypeInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="ProjectSubTypeInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.ProjectSubType.Id" />
+                            }
+
+				                        
+						<div class="form-group">
+							<label for="projectTypeId">@L("ProjectType")</label>
+							@Html.DropDownList("projectTypeId", new SelectList(Model.ProjectSubTypeProjectTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectSubType.ProjectTypeId.ToString() : "")),@L("SelectAProjectType"), new { @class = "form-control"   })
+						</div>
+
+
+				            
+								<div class="form-group">
+									<label for="ProjectSubType_Name">@L("Name")</label>
+									<input class="form-control" id="ProjectSubType_Name" value="@Model.ProjectSubType.Name" type="text" name="name"     />
+								</div>
+					                   
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div>
