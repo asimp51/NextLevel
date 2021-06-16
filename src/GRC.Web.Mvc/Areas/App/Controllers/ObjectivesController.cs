@@ -21,6 +21,7 @@ using GRC.Authorization.Users;
 using Microsoft.Extensions.Hosting;
 using GRC.Common.Dtos;
 using System.IO;
+using GRC.Web.Areas.App.Models.Todolists;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -34,8 +35,9 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly IRepository<User, long> _lookup_userRepository;
 		private readonly IHostEnvironment _env;
 		private readonly IApplicationCommentsesAppService _applicationCommentsesAppService;
+		private readonly ITodolistsAppService _todolistsAppService;
 
-		public ObjectivesController(IApplicationCommentsesAppService applicationCommentsesAppService,IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository,IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
+		public ObjectivesController(ITodolistsAppService todolistsAppService,IApplicationCommentsesAppService applicationCommentsesAppService,IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository,IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
         {
             _objectivesAppService = objectivesAppService;
 			_agendaTaskRepository = agendaTaskRepository;
@@ -43,6 +45,7 @@ namespace GRC.Web.Areas.App.Controllers
 			_lookup_userRepository = lookup_userRepository;
 			_env = env;
 			_applicationCommentsesAppService = applicationCommentsesAppService;
+			_todolistsAppService = todolistsAppService;
 		}
 
         public ActionResult Index()
@@ -105,9 +108,22 @@ namespace GRC.Web.Areas.App.Controllers
 		[HttpPost]
 		public async Task<PartialViewResult> GetKR(int? id)
 		{
-			var viewModel = ObjectMapper.Map<List<AgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
+			var AgendaTask = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
 																	 where o.MasterRecordId == id && o.ModuleId==2
 																	 select o).ToList();
+			var TodoList = new CreateOrEditTodolistViewModel()
+			{
+				Todolist = new CreateOrEditTodolistDto(),
+				TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
+			};
+			var viewModel = new CreateOrEditObjectiveViewModel()
+			{
+				AgendaTask = AgendaTask,
+				Todo = TodoList
+			};
+
+
+
 
 			return PartialView("_GetKR", viewModel);
 		}

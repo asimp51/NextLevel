@@ -40,6 +40,7 @@ namespace GRC.MRM.Dtos
 
 
 		 public long? AssignedTo { get; set; }
+		
 
 		public GetApplicationCommentsForViewDto Comments { get; set; }
 		private static SelectListGroup Percent { get; } = new SelectListGroup() { Name = "Percent" };

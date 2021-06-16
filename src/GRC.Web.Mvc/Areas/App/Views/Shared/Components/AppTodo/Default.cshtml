@@ -1,33 +1,62 @@
-﻿@using GRC.Web.Areas.App.Models.ApplicationCommentses
+﻿@using GRC.Web.Areas.App.Models.Todolists
 @using Abp.Timing
 @using Abp.Configuration
 @using Abp.Extensions
-@using GRC.Common.Dtos
-@model IEnumerable<GetApplicationCommentsForViewDto>
-
-<ul>
-    @if (Model.Count() > 0)
-    {
-        @foreach (var itm in Model)
+@using GRC.MRM.Dtos
+@model IEnumerable<GetTodolistForViewDto>
+    <h5 class="todo-group-title"><i class="fa fa-exclamation"></i> Tasks (<small class="num-of-tasks">@Model.Where(c=>c.Todolist.IsCompleted==false).Count()</small>)</h5>
+    <ul id="sortable2" class="todo ui-sortable">
+        @if (Model.Count() > 0)
         {
-            <li class="message">
-                <img src="@Url.Action("GetProfilePicture", "Profile", new { Id = @itm.ApplicationComments.Id })?t=@Clock.Now.Ticks.ToString()" alt="me" class="online" />
-                <div class="message-text">
-                    <time>
-                        @itm.ApplicationComments.CreationTime.ToString("YYYY-MM-dd")
-                    </time>
-                    <a href="javascript:void(0);" class="username">@itm.UserName</a>
-                    @itm.ApplicationComments.Comment <i class="fa fa-smile-o txt-color-orange"></i>
-                </div>
-            </li>
-        }
-        @*<li class="message">
-                <img src="img/avatars/sunny.png" class="online" alt="">
-                <div class="message-text">
-                    <time>
-                        2014-01-13
-                    </time> <a href="javascript:void(0);" class="username">John Doe</a> Haha! Yeah I know what you mean. Thanks for the file Sadi! <i class="fa fa-smile-o txt-color-orange"></i>
-                </div>
-            </li>*@
-    }
-</ul>
+            @foreach (var itm in Model)
+            {
+                if (!itm.Todolist.IsCompleted)
+                {
+                <li>
+                    <span class="handle ui-sortable-handle">
+                        <label class="checkbox">
+                            <input type="checkbox" id="@itm.Todolist.Id" name="checkbox-inline">
+                            <i></i>
+                        </label>
+                    </span>
+                    <p>
+                        @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
+                        @*<strong>Ticket #1347</strong>Inbox email is being sent twice <small>(bug fix)</small> [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="date">Nov 22, 2013</span>*@
+                    </p>
+
+                </li>
+                 }
+
+              }
+
+         }
+    </ul>
+   
+
+    <h5 class="todo-group-title"><i class="fa fa-check"></i> Completed Tasks (<small class="num-of-tasks">@Model.Where(c => c.Todolist.IsCompleted == true).Count()</small>)</h5>
+    <ul id="sortable3" class="todo">
+        @if (Model.Count() > 0)
+        {
+            @foreach (var itm in Model)
+            {
+                if (itm.Todolist.IsCompleted)
+                {
+                <li class="complete">
+                    <span class="handle" style="display:none">
+                        <label class="checkbox state-disabled">
+                            <input type="checkbox" name="checkbox-inline" checked="checked" disabled="disabled">
+                            <i></i>
+                        </label>
+                    </span>
+                    <p>
+                        @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
+
+                        @*<strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
+        <span class="date">Jan 1, 2014</span>*@
+                    </p>
+                </li>
+                    }
+                }
+            }
+
+            </ul>

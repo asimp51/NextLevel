@@ -204,6 +204,32 @@ namespace GRC.MRM
 						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
 					}).ToListAsync();
 			}
-							
+
+
+        public async Task<object> GetAllTodo(int TaskId)
+        {
+            var UserTodo = (from o in await _todolistRepository.GetAllListAsync()
+							   join o1 in _lookup_userRepository.GetAll() on o.AssignedTo equals o1.Id into j1
+							   from s1 in j1.DefaultIfEmpty()
+
+							   select new GetTodolistForViewDto()
+							   {
+								   Todolist = new TodolistDto
+								   {
+									   Title = o.Title,
+									   Description = o.Description,
+									   DueDate = o.DueDate,
+									   TaskId = o.TaskId,
+									   Progress = o.Progress,
+									   IsCompleted = o.IsCompleted,
+									   Id = o.Id
+								   },
+								   UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+							   });
+			return UserTodo;
+
+        }
+
+
     }
 }

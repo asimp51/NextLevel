@@ -19,49 +19,19 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppTodo
 {
     public class AppTodoViewComponent : GRCViewComponent
     {
-        private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
-        private readonly IAbpSession _abpSession;
-        private readonly IRepository<User, long> _lookup_userRepository;
-        private readonly IHostEnvironment _env;
-        private readonly IRepository<AgendaTask> _agendaTaskRepository;
+        private readonly ITodolistsAppService _todolistsAppService;
 
-        public AppTodoViewComponent(IHostEnvironment env, IRepository<User, long> lookup_userRepository, IAbpSession abpSession, IRepository<ApplicationComments> applicationCommentsRepository)
+
+        public AppTodoViewComponent(ITodolistsAppService todolistsAppService)
         {
-            _applicationCommentsRepository = applicationCommentsRepository;
-            _abpSession = abpSession;
-            _lookup_userRepository = lookup_userRepository;
-            _env = env;
+            _todolistsAppService = todolistsAppService;
 
         }
-        public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId, int ModuleId)
+        public async Task<IViewComponentResult> InvokeAsync(int TaskId)
         {
-            var UserComment = from o in _applicationCommentsRepository.GetAll()
-                              join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
-                              from o1 in j1.DefaultIfEmpty()
-                              where o.MasterRecordId == MasterRecordId && o.ModuleId == ModuleId
+           var todolist = await _todolistsAppService.GetAllTodo(TaskId);
 
-                              select new GetApplicationCommentsForViewDto()
-                              {
-                                  ApplicationComments = new ApplicationCommentsDto
-                                  {
-                                      UserId = o.UserId,
-                                      Comment = o.Comment,
-                                      Id = o.Id,
-                                      ParentId = o.ParentId,
-                                      Coordinates = o.Coordinates,
-                                      FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
-                                      FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
-                                      FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
-                                      Latitude = o.Latitude,
-                                      Longitude = o.Longitude,
-                                      CreationTime = o.CreationTime,
-                                      MasterRecordId = o.MasterRecordId,
-
-                                  },
-                                  UserName = o1 == null || o1.FullName == null ? "" : o1.FullName.ToString()
-                              };
-
-            return View(UserComment);
+            return View(todolist);
         }
     }
 }

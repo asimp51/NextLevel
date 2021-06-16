@@ -4,12 +4,15 @@
 @using Abp.Extensions
 @using GRC.Common.Dtos
 @model IEnumerable<GetApplicationCommentsForViewDto>
-
+<script>
+    $("#commnetscounts").html(@Model.Count())
+</script>
 <ul>
     @if (Model.Count() > 0)
     {
         @foreach (var itm in Model)
         {
+            
             <li class="message">
                 <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @itm.ApplicationComments.UserId })" alt="me" class="online" />
                 <div class="message-text">

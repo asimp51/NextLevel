@@ -2,6 +2,7 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace GRC.MRM.Dtos
 {
@@ -28,7 +29,8 @@ namespace GRC.MRM.Dtos
 		
 		
 		 public long? AssignedTo { get; set; }
-		 
-		 
-    }
+
+		public List<TodolistUserLookupTableDto> TodolistUserList { get; set; }
+
+	}
 }

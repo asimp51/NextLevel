@@ -6,6 +6,7 @@ using System.Collections.Generic;
 
 using Abp.Extensions;
 using GRC.MRM.Dtos;
+using GRC.Web.Areas.App.Models.Todolists;
 
 namespace GRC.Web.Areas.App.Models.Objectives
 {
@@ -24,9 +25,11 @@ namespace GRC.Web.Areas.App.Models.Objectives
         public List<CreateOrEditAgendaTaskDto> AgendaTask { get; set; }
         public CreateOrEditAgendaTaskDto AgendaTaskSingle { get; set; }
 
-        public List<ObjectiveObjectiveLevelLookupTableDto> ObjectiveObjectiveLevelList { get; set;}
 
-public List<ObjectiveOrganizationUnitLookupTableDto> ObjectiveOrganizationUnitList { get; set;}
+        public List<ObjectiveObjectiveLevelLookupTableDto> ObjectiveObjectiveLevelList { get; set;}
+        public CreateOrEditTodolistViewModel Todo { get; set; }
+
+        public List<ObjectiveOrganizationUnitLookupTableDto> ObjectiveOrganizationUnitList { get; set;}
 
 public List<ObjectiveUserLookupTableDto> ObjectiveUserList { get; set;}
 
