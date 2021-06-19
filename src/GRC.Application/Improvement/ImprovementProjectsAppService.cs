@@ -23,6 +23,7 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.LookUps.Dtos;
 
 namespace GRC.Improvement
 {
@@ -36,9 +37,11 @@ namespace GRC.Improvement
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 private readonly IRepository<ProjectType,int> _lookup_projectTypeRepository;
 		 private readonly IRepository<ProjectSubType,int> _lookup_projectSubTypeRepository;
-		 
+		private readonly IRepository<Goal> _goalRepository;
+		private readonly IRepository<RequiredResouse> _requiredResouseRepository;
 
-		  public ImprovementProjectsAppService(IRepository<ImprovementProject> improvementProjectRepository, IImprovementProjectsExcelExporter improvementProjectsExcelExporter , IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectType, int> lookup_projectTypeRepository, IRepository<ProjectSubType, int> lookup_projectSubTypeRepository) 
+
+		public ImprovementProjectsAppService(IRepository<RequiredResouse> requiredResouseRepository,IRepository<Goal> goalRepository,IRepository<ImprovementProject> improvementProjectRepository, IImprovementProjectsExcelExporter improvementProjectsExcelExporter , IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectType, int> lookup_projectTypeRepository, IRepository<ProjectSubType, int> lookup_projectSubTypeRepository) 
 		  {
 			_improvementProjectRepository = improvementProjectRepository;
 			_improvementProjectsExcelExporter = improvementProjectsExcelExporter;
@@ -47,7 +50,10 @@ namespace GRC.Improvement
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 		_lookup_projectTypeRepository = lookup_projectTypeRepository;
 		_lookup_projectSubTypeRepository = lookup_projectSubTypeRepository;
-		
+			_goalRepository = goalRepository;
+			_requiredResouseRepository = requiredResouseRepository;
+
+
 		  }
 
 		 public async Task<PagedResultDto<GetImprovementProjectForViewDto>> GetAll(GetAllImprovementProjectsInput input)
@@ -251,13 +257,20 @@ namespace GRC.Improvement
 
 		 public async Task CreateOrEdit(CreateOrEditImprovementProjectDto input)
          {
-            if(input.Id == null){
-				await Create(input);
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+			var improvementProject = ObjectMapper.Map<ImprovementProject>(input);
+
+
+			if (AbpSession.TenantId != null)
+			{
+				improvementProject.TenantId = (int?)AbpSession.TenantId;
 			}
-			else{
-				await Update(input);
-			}
-         }
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_ImprovementProjects_Create)]
 		 protected virtual async Task Create(CreateOrEditImprovementProjectDto input)
@@ -376,9 +389,26 @@ namespace GRC.Improvement
 
             return _improvementProjectsExcelExporter.ExportToFile(improvementProjectListDtos);
          }
+		public async Task<List<GoalDto>> GetAllGoalForTableDropdown()
+		{
+			return await _goalRepository.GetAll()
+				.Select(tblTeam => new GoalDto
+				{
+					Id = tblTeam.Id,
+					Name = tblTeam == null || tblTeam.Name == null ? "" : tblTeam.Name.ToString()
+				}).ToListAsync();
+		}
+		public async Task<List<RequiredResouseDto>> GetAllRequiredResouseForTableDropdown()
+		{
+			return await _requiredResouseRepository.GetAll()
+				.Select(tblTeam => new RequiredResouseDto
+				{
+					Id = tblTeam.Id,
+					Title = tblTeam == null || tblTeam.Title == null ? "" : tblTeam.Title.ToString()
+				}).ToListAsync();
+		}
 
-
-			[AbpAuthorize(AppPermissions.Pages_ImprovementProjects)]
+		[AbpAuthorize(AppPermissions.Pages_ImprovementProjects)]
 			public async Task<List<ImprovementProjectTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown()
 			{
 				return await _lookup_tblTeamRepository.GetAll()

@@ -49,22 +49,26 @@ namespace GRC.Web.Areas.App.Controllers
 				getImprovementProjectForEditOutput.ImprovementProject.EndDate = DateTime.Now;
 				}
 
-				var viewModel = new CreateOrEditImprovementProjectViewModel()
-				{
-					ImprovementProject = getImprovementProjectForEditOutput.ImprovementProject,
-					TblTeamTeamName = getImprovementProjectForEditOutput.TblTeamTeamName,
-					UserName = getImprovementProjectForEditOutput.UserName,
-					UserName2 = getImprovementProjectForEditOutput.UserName2,
-					OrganizationUnitDisplayName = getImprovementProjectForEditOutput.OrganizationUnitDisplayName,
-					UserName3 = getImprovementProjectForEditOutput.UserName3,
-					ProjectTypeName = getImprovementProjectForEditOutput.ProjectTypeName,
-					ProjectSubTypeName = getImprovementProjectForEditOutput.ProjectSubTypeName,
-					ImprovementProjectTblTeamList = await _improvementProjectsAppService.GetAllTblTeamForTableDropdown(),
-					ImprovementProjectUserList = await _improvementProjectsAppService.GetAllUserForTableDropdown(),
-					ImprovementProjectOrganizationUnitList = await _improvementProjectsAppService.GetAllOrganizationUnitForTableDropdown(),
-					ImprovementProjectProjectTypeList = await _improvementProjectsAppService.GetAllProjectTypeForTableDropdown(),
-					ImprovementProjectProjectSubTypeList = await _improvementProjectsAppService.GetAllProjectSubTypeForTableDropdown(),                
-				};
+			var viewModel = new CreateOrEditImprovementProjectViewModel()
+			{
+				ImprovementProject = getImprovementProjectForEditOutput.ImprovementProject,
+				TblTeamTeamName = getImprovementProjectForEditOutput.TblTeamTeamName,
+				UserName = getImprovementProjectForEditOutput.UserName,
+				UserName2 = getImprovementProjectForEditOutput.UserName2,
+				OrganizationUnitDisplayName = getImprovementProjectForEditOutput.OrganizationUnitDisplayName,
+				UserName3 = getImprovementProjectForEditOutput.UserName3,
+				ProjectTypeName = getImprovementProjectForEditOutput.ProjectTypeName,
+				ProjectSubTypeName = getImprovementProjectForEditOutput.ProjectSubTypeName,
+				ImprovementProjectTblTeamList = await _improvementProjectsAppService.GetAllTblTeamForTableDropdown(),
+				ImprovementProjectUserList = await _improvementProjectsAppService.GetAllUserForTableDropdown(),
+				ImprovementProjectOrganizationUnitList = await _improvementProjectsAppService.GetAllOrganizationUnitForTableDropdown(),
+				ImprovementProjectProjectTypeList = await _improvementProjectsAppService.GetAllProjectTypeForTableDropdown(),
+				ImprovementProjectProjectSubTypeList = await _improvementProjectsAppService.GetAllProjectSubTypeForTableDropdown(),
+				GoalList = await _improvementProjectsAppService.GetAllGoalForTableDropdown(),
+				RequiredResouseList = await _improvementProjectsAppService.GetAllRequiredResouseForTableDropdown(),
+				ProjectBudget = new CreateOrEditProjectBudgetDto()
+
+		};
 
 				return View(viewModel);
 			}

@@ -13,7 +13,9 @@
 @section Scripts
 {
     <script abp-src="/view-resources/Areas/App/Views/ImprovementProjects/CreateOrEdit.js" asp-append-version="true"></script>
-     <script src="~/Plugins/fuelux/wizard/wizard.min.js" asp-append-version="true"></script>
+    <script src="~/Plugins/fuelux/enchanter.js" asp-append-version="true"></script>
+    <script src="~/Plugins/bootstrap-wizard/jquery.bootstrap.wizard.min.js" asp-append-version="true"></script>
+
 
 }
 
@@ -123,92 +125,104 @@
                         <div class="widget-body">
                             <div id="ObjectiveInformationsTab">
                                 <form name="ObjectiveInformationsForm" id="wizard-1" novalidate="novalidate">
-                                    <div class="widget-body fuelux">
-
-                                        <div class="wizard no-steps-container">
-                                            <ul class="steps">
-                                                <li data-target="#step1" class="active">
-                                                    <span class="badge badge-info">1</span>Step 1<span class="chevron"></span>
+                                    <div id="bootstrap-wizard-1" class="col-sm-12">
+                                        <div class="form-bootstrapWizard">
+                                            <ul class="bootstrapWizard1 form-wizard">
+                                                <li class="active" data-target="#step1">
+                                                    <a href="#tab1" data-toggle="tab" aria-expanded="true"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Project</span> </a>
                                                 </li>
-                                                <li data-target="#step2">
-                                                    <span class="badge">2</span>Step 2<span class="chevron"></span>
+                                                <li data-target="#step2" class="">
+                                                    <a href="#tab2" data-toggle="tab" aria-expanded="false"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Project Goals</span> </a>
                                                 </li>
-                                                <li data-target="#step3">
-                                                    <span class="badge">3</span>Step 3<span class="chevron"></span>
+                                                <li data-target="#step3" class="">
+                                                    <a href="#tab3" data-toggle="tab" aria-expanded="false"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Required Resource</span> </a>
                                                 </li>
-                                                <li data-target="#step4">
-                                                    <span class="badge">4</span>Step 4<span class="chevron"></span>
+                                                <li data-target="#step4" class="">
+                                                    <a href="#tab4" data-toggle="tab" aria-expanded="false"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Budget</span> </a>
                                                 </li>
-                                                <li data-target="#step5">
-                                                    <span class="badge">5</span>Step 5<span class="chevron"></span>
+                                                <li data-target="#step5" class="">
+                                                    <a href="#tab5" data-toggle="tab" aria-expanded="false"> <span class="step"><i class="fa fa-check"></i></span> <span class="title">Send For Approval</span> </a>
                                                 </li>
                                             </ul>
-                                            <div class="actions">
-                                                <button type="button" class="btn btn-sm btn-primary btn-prev">
-                                                    <i class="fa fa-arrow-left"></i>Prev
-                                                </button>
-                                                <button type="button" class="btn btn-sm btn-success btn-next" data-last="Finish">
-                                                    Next
-                                                    <i class="fa fa-arrow-right"></i>
-                                                </button>
+                                            <div class="clearfix"></div>
+                                            <div id="bar" class="progress">
+                                                <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
                                             </div>
                                         </div>
-                                        <div class="step-content">
-                                            <form class="form-horizontal" id="fuelux-wizard" method="post">
+                                        <div class="tab-content">
+                                            <div class="tab-pane active" id="tab1">
+                                                <br>
+                                                <h3><strong>Step 1 </strong> - Project</h3>
 
-                                                <div class="step-pane active" id="step1">
-                                                    <h3><strong>Step 1 </strong> - Validation states</h3>
+                                                <div id="ObjectiveInformationsTab">
+                                                    @if (Model.IsEditMode)
+                                                    {
+                                                        <input type="hidden" id="ImprovementProjectId" name="id" value="@Model.ImprovementProject.Id" />
+                                                        <input type="hidden" id="IsEdit" value="true" />
+                                                    }
 
-                                                    <!-- wizard form starts here -->
+
                                                     <fieldset>
 
-                                                        <div class="form-group has-warning">
-                                                            <label class="col-md-2 control-label">Input warning</label>
-                                                            <div class="col-md-10">
-                                                                <div class="input-group">
-                                                                    <input class="form-control" type="text">
-                                                                    <span class="input-group-addon"><i class="fa fa-warning"></i></span>
+                                                        <div class="row">
+                                                            <div class="col-lg-2">
+                                                            </div>
+                                                            <div class="col-lg-3">
+                                                                <div class="form-group">
+                                                                    <label for="ImprovementProject_Title">@L("ProjectTitle")</label>
+                                                                    <input class="form-control" id="ImprovementProject_Title" value="@Model.ImprovementProject.Title" type="text" name="title" required />
                                                                 </div>
-                                                                <span class="help-block">Something may have gone wrong</span>
+                                                                <div class="form-group">
+                                                                    <label for="projectTypeId">@L("ProjectType")</label>
+                                                                    @Html.DropDownList("projectTypeId", new SelectList(Model.ImprovementProjectProjectTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectTypeId.ToString() : "")), @L("SelectAProjectType"), new { @class = "form-control" })
+                                                                </div>
+
+                                                                <div class="form-group">
+                                                                    <label for="projectSubTypeId">@L("ProjectSubType")</label>
+                                                                    @Html.DropDownList("projectSubTypeId", new SelectList(Model.ImprovementProjectProjectSubTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectSubTypeId.ToString() : "")), @L("SelectAProjectSubType"), new { @class = "form-control" })
+                                                                </div>
+
+
+                                                                <div class="form-group  position-relative" id="From">
+                                                                    <label for="Objective_FromDate">@L("ProjectStartDate")</label>
+                                                                    <input class="form-control m-input date-picker" id="Objective_FromDate" type="text" name="fromDate" value="@Model.ImprovementProject.StartDate" />
+                                                                </div>
+
+                                                                <div class="form-group position-relative" id="To">
+                                                                    <label for="Objective_ToDate">@L("ProjectEndDate")</label>
+                                                                    <input class="form-control m-input date-picker" id="Objective_ToDate" type="text" name="toDate" value="@Model.ImprovementProject.EndDate" />
+                                                                </div>
+
+
                                                             </div>
 
-                                                        </div>
+                                                            <div class="col-lg-5">
+                                                                <div class="form-group">
+                                                                    <label for="Objective_ToDate">@L("Description")</label>
 
-                                                        <div class="form-group has-error">
-                                                            <label class="col-md-2 control-label">Input error</label>
-                                                            <div class="col-md-10">
-                                                                <div class="input-group">
-                                                                    <input class="form-control" type="text">
-                                                                    <span class="input-group-addon"><i class="glyphicon glyphicon-remove-circle"></i></span>
+                                                                    <textarea class="form-control" id="description" value="@Model.ImprovementProject.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" rows="8" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.ImprovementProject.Description</textarea>
+
+
                                                                 </div>
-                                                                <span class="help-block"><i class="fa fa-warning"></i> Please correct the error</span>
-                                                            </div>
-                                                        </div>
-
-                                                        <div class="form-group has-success">
-                                                            <label class="col-md-2 control-label">Input success</label>
-                                                            <div class="col-md-10">
-                                                                <div class="input-group">
-                                                                    <span class="input-group-addon"><i class="fa fa-dollar"></i></span>
-                                                                    <input class="form-control" type="text">
-                                                                    <span class="input-group-addon"><i class="fa fa-check"></i></span>
-                                                                </div>
-                                                                <span class="help-block">Something may have gone wrong</span>
-                                                            </div>
-                                                        </div>
-
-                                                        <div class="form-group">
-                                                            <label class="control-label col-md-2">Input icon success</label>
-                                                            <div class="col-md-10">
-                                                                <div class="row">
-                                                                    <div class="col-sm-12">
-
-                                                                        <div class="input-icon-left">
-                                                                            <i class="fa txt-color-green fa-check"></i>
-                                                                            <input class="form-control" placeholder="Left Icon" type="text">
-                                                                        </div>
+                                                                <div class="form-group">
+                                                                    <label class="control-label">WeekDays</label>
+                                                                    <div class="">
+                                                                        @foreach (var itm in Model.Days)
+                                                                        {
+                                                                            <label class="checkbox-inline">
+                                                                                <input type="checkbox" id="@itm.id" class="checkbox style-0">
+                                                                                <span>@itm.name.Substring(0, 3)</span>
+                                                                            </label>
+                                                                        }
 
                                                                     </div>
+                                                                </div>
+
+                                                                <div class="form-group">
+                                                                    <label for="projectApproverId">@L("ProjectApprover")</label>
+                                                                    @Html.DropDownList("projectApproverId", new SelectList(Model.ImprovementProjectUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectApproverId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                                </div>
+                                                                <div class="col-lg-2">
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -217,88 +231,269 @@
 
                                                 </div>
 
-                                                <div class="step-pane" id="step2">
-                                                    <h3><strong>Step 2 </strong> - Alerts</h3>
 
-                                                    <div class="alert alert-warning fade in">
-                                                        <button class="close" data-dismiss="alert">
-                                                            ×
-                                                        </button>
-                                                        <i class="fa-fw fa fa-warning"></i>
-                                                        <strong>Warning</strong> Your monthly traffic is reaching limit.
-                                                    </div>
+                                            </div>
+                                            <div class="tab-pane" id="tab2">
+                                                <br>
+                                                <h3><strong>Step 2</strong> - Project Goals</h3>
+                                                <div class="row">
+                                                    <div class="col-md-3"></div>
+                                                    <div class="col-md-6">
+                                                        <select id="ProjectGoal" class="dual-listbox" multiple
+                                                                data-available-title=""
+                                                                data-selected-title=""
+                                                                data-add="<i class='flaticon2-next'></i>"
+                                                                data-remove="<i class='flaticon2-back'></i>"
+                                                                data-add-all="<i class='flaticon2-fast-next'></i>"
+                                                                data-remove-all="<i class='flaticon2-fast-back'></i>">
+                                                            @foreach (var flag in Model.GoalList)
+                                                            {
 
-                                                    <div class="alert alert-success fade in">
-                                                        <button class="close" data-dismiss="alert">
-                                                            ×
-                                                        </button>
-                                                        <i class="fa-fw fa fa-check"></i>
-                                                        <strong>Success</strong> The page has been added.
-                                                    </div>
 
-                                                    <div class="alert alert-info fade in">
-                                                        <button class="close" data-dismiss="alert">
-                                                            ×
-                                                        </button>
-                                                        <i class="fa-fw fa fa-info"></i>
-                                                        <strong>Info!</strong> You have 198 unread messages.
-                                                    </div>
+                                                                <option value="@flag.Id">@flag.Name</option>
 
-                                                    <div class="alert alert-danger fade in">
-                                                        <button class="close" data-dismiss="alert">
-                                                            ×
-                                                        </button>
-                                                        <i class="fa-fw fa fa-times"></i>
-                                                        <strong>Error!</strong> The daily cronjob has failed.
+
+                                                            }
+                                                        </select>
+
                                                     </div>
+                                                    <div class="col-md-3"></div>
+                                                </div>
+
 
                                                 </div>
 
-                                                <div class="step-pane" id="step3">
-                                                    <h3><strong>Step 3 </strong> - Wizard continued</h3>
-                                                    <br>
-                                                    <br>
-                                                    <h1 class="text-center text-primary"> This will be your Step 3 </h1>
-                                                    <br>
-                                                    <br>
-                                                    <br>
-                                                    <br>
+                                            <div class="tab-pane" id="tab3">
+                                                <br>
+                                                <h3><strong>Step 3</strong> Required Resource</h3>
+                                                <div class="row">
+                                                    <div class="col-md-3"></div>
+                                                    <div class="col-md-6">
+                                                        <label for="projectManagerId">@L("ProjectManager")</label>
+
+                                                        <div class="form-group">
+                                                            @Html.DropDownList("projectManagerId", new SelectList(Model.ImprovementProjectUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectManagerId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                        </div>
+
+                                                    </div>
+                                                    <div class="col-md-3"></div>
+
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-3"></div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label" for="ImprovementProject_Title">@L("SelectProjectTeam")</label>
+
+                                                        <div class="form-group">
+
+                                                            <div class="btn-group" data-toggle="buttons">
+
+                                                                <label class="btn btn-default btn-sm @Html.Raw((Model.IsEditMode) &&Model.ImprovementProject.IsTeam ? "active" : "")">
+                                                                    <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw(Model.ImprovementProject.IsTeam ? "checked=\"checked\"" : "") value=true> <i>By Department</i>
+                                                                </label>
+
+                                                                <label class="btn btn-default btn-sm @Html.Raw((Model.IsEditMode) &&!Model.ImprovementProject.IsTeam ? "active" : "")">
+                                                                    <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw(!Model.ImprovementProject.IsTeam ? "checked=\"checked\"" : "") value=false> <i>Create custom team</i>
+                                                                </label>
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group" id="Department" style="display:none">
+                                                            <label for="organizationUnitId">@L("Department")</label>
+                                                            @Html.DropDownList("organizationUnitId", new SelectList(Model.ImprovementProjectOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.DepartmentId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
+                                                        </div>
+
+                                                        @*<div class="form-group" id="User" style="display:none">
+                        <label for="userId">@L("Responsibility")</label>
+                        @Html.DropDownList("userId", new SelectList(Model.ImprovementProjectUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ResponsibilityId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                    </div>*@
+                                                        <div class="form-group" id="Team" style="display:none">
+                                                            <label for="teamId">@L("TblTeam")</label>
+                                                            <div class="icon-addon addon-sm">
+                                                                @Html.DropDownList("teamId", new SelectList(Model.ImprovementProjectTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.TeamId.ToString() : "")), @L("SelectATblTeam"), new { @class = "form-control", @required = "required" })
+
+                                                                <a id="addTeam"><label for="AddTeam" class="fa fa-plus" rel="tooltip" title="" data-original-title="Add Team"></label></a>
+                                                            </div>
+                                                            <div class="project-members"><a href="javascript:void(0)"><img src="img/avatars/female.png" class="offline"></a> <a href="javascript:void(0)"><img src="img/avatars/male.png" class="busy"></a><a href="javascript:void(0)"><img src="img/avatars/male.png" class="away"></a><a href="javascript:void(0)"><img src="img/avatars/male.png" class="online" alt="user"></a><a href="javascript:void(0)"><img src="img/avatars/male.png" class="online" alt="user"></a> </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3"></div>
+
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-3"></div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label" for="ImprovementProject_Title">@L("Resources")</label>
+                                                        <select id="ProjectResources" class="dual-listbox" multiple
+                                                                data-available-title=""
+                                                                data-selected-title=""
+                                                                data-add="<i class='flaticon2-next'></i>"
+                                                                data-remove="<i class='flaticon2-back'></i>"
+                                                                data-add-all="<i class='flaticon2-fast-next'></i>"
+                                                                data-remove-all="<i class='flaticon2-fast-back'></i>">
+                                                            @foreach (var flag in Model.RequiredResouseList)
+                                                            {
+
+
+                                                                <option value="@flag.Id">@flag.Title</option>
+
+
+                                                            }
+                                                        </select>
+
+
+                                                    </div>
+                                                    <div class="col-md-3"></div>
+
                                                 </div>
 
-                                                <div class="step-pane" id="step4">
-                                                    <h3><strong>Step 4 </strong> - Wizard continued...</h3>
-                                                    <br>
-                                                    <br>
-                                                    <h1 class="text-center text-danger"> This will be your Step 4 </h1>
-                                                    <br>
-                                                    <br>
-                                                    <br>
-                                                    <br>
-                                                </div>
+                                            </div>
+                                            <div class="tab-pane" id="tab4">
+                                                <br>
+                                                <h3><strong>Step 4</strong> - Budget</h3>
+                                                <div id="kt_repeater_1">
+                                                    <div data-repeater-list="Repeated">
+                                                        <div data-repeater-item="">
+                                                            <div class="jarviswidget jarviswidget-color-darken" id="wid-id-16" data-widget-sortable="false" data-widget-colorbutton="false" data-widget-togglebutton="false" data-widget-editbutton="false" data-widget-fullscreenbutton="false" data-widget-deletebutton="false" role="widget">
+                                                                <!-- widget options:
+                    usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
 
-                                                <div class="step-pane" id="step5">
-                                                    <h3><strong>Step 5 </strong> - Finished!</h3>
-                                                    <br>
-                                                    <br>
-                                                    <h1 class="text-center text-success">
-                                                        <i class="fa fa-check"></i> Congratulations!
-                                                        <br>
-                                                        <small>Click finish to end wizard</small>
-                                                    </h1>
-                                                    <br>
-                                                    <br>
-                                                    <br>
-                                                    <br>
-                                                </div>
+                    data-widget-colorbutton="false"
+                    data-widget-editbutton="false"
+                    data-widget-togglebutton="false"
+                    data-widget-deletebutton="false"
+                    data-widget-fullscreenbutton="false"
+                    data-widget-custombutton="false"
+                    data-widget-collapsed="true"
+                    data-widget-sortable="false"
 
-                                            </form>
+                -->
+                                                                <header role="heading">
+                                                                    @*<span class="widget-icon"> <i class="fa fa-lock"></i> </span>
+                        <h2><strong>Locked</strong> <i>Widget</i> </h2>*@
+                                                                    <div class="widget-toolbar1 smart-form" role="menu">
+
+                                                                        <label class="input">
+                                                                            <i class="icon-append fa fa-trash-o" data-repeater-delete=""></i>
+                                                                            <input class="form-control" id="ProjectBudget_Description" value="@Model.ProjectBudget.Description" type="text" name="description" placeholder="Item Description" />
+                                                                            <b class="tooltip tooltip-top-right">
+                                                                                <i class="fa fa-warning txt-color-teal"></i>
+                                                                                Some helpful information
+                                                                            </b>
+                                                                            @*<a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
+                                    <i class="fa fa-trash-o fa-lg"></i>
+                                </a>*@
+                                                                        </label>
+
+                                                                    </div>
+
+                                                                    <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                                                                </header>
+
+                                                                <!-- widget div-->
+                                                                <div role="content">
+
+                                                                    <!-- widget edit box -->
+                                                                    <div class="jarviswidget-editbox">
+                                                                        <!-- This area used as dropdown edit box -->
+                                                                    </div>
+                                                                    <!-- end widget edit box -->
+                                                                    <!-- widget content -->
+                                                                    <div class="widget-body1">
+
+                                                                        <div class="row">
+
+                                                                            <fieldset>
+                                                                                <div class="form-group">
+                                                                                    <label class="control-label col-md-1">@L("BudgetedAmount")</label>
+                                                                                    <div class="col-md-2">
+
+                                                                                        <input class="form-control m-input" id="ProjectBudget_BudgetedAmount" value="@Model.ProjectBudget.BudgetedAmount.ToString(CultureInfo.InvariantCulture)" type="number" name="budgetedAmount" />
+
+
+                                                                                    </div>
+                                                                                  
+                                                                                    @*<label class="control-label col-md-1">@L("ActualAmount")</label>
+                                                                                    <div class="col-md-1">
+                                                                                        <input class="form-control m-input" id="ProjectBudget_ActualAmount" value="@Model.ProjectBudget.ActualAmount?.ToString(CultureInfo.InvariantCulture)" type="number" name="actualAmount" />
+
+                                                                                    </div>
+
+                                                                                    <label class="control-label col-md-1">@L("BalancedAmount")</label>
+                                                                                    <div class="col-md-1">
+                                                                                        <input class="form-control m-input" id="ProjectBudget_BalancedAmount" value="@Model.ProjectBudget.BalancedAmount?.ToString(CultureInfo.InvariantCulture)" type="number" name="balancedAmount" />
+
+                                                                                    </div>*@
+                                                                                    <label class="control-label col-md-1">@L("Currency")</label>
+                                                                                    <div class="col-md-2">
+                                                                                        <input class="form-control m-input" id="ProjectBudget_Currency" value="@Model.ProjectBudget.CurrencyName" type="text" name="currency" />
+
+                                                                                    </div>
+                                                                                </div>
+
+
+                                                                            </fieldset>
+                                                                        </div>
+                                                                    </div>
+
+                                                                </div>
+
+                                                            </div>
+
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-lg-4">
+                                                            <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                <i class="la la-plus"></i>Add another item
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="tab-pane" id="tab5">
+                                                <br>
+                                                <h3><strong>Step 5</strong> - Send For Approval</h3>
+                                                <br>
+                                                <h1 class="text-center text-success"><strong><i class="fa fa-check fa-lg"></i> Complete</strong></h1>
+                                                <h4 class="text-center">Click next to finish</h4>
+                                                <br>
+                                                <br>
+                                            </div>
+
+                                            <div class="form-actions1">
+                                                <div class="row">
+                                                    <div class="col-sm-12">
+                                                        <ul class="pager wizard no-margin no-steps-container">
+                                                            <!--<li class="previous first disabled">
+                    <a href="javascript:void(0);" class="btn btn-lg btn-default"> First </a>
+                    </li>-->
+                                                            <li class="previous">
+                                                                <a href="javascript:void(0);" class="btn btn-lg btn-default"> Previous </a>
+                                                            </li>
+                                                            <!--<li class="next last">
+                    <a href="javascript:void(0);" class="btn btn-lg btn-primary"> Last </a>
+                    </li>-->
+                                                            <li class="next">
+                                                                <a href="javascript:void(0);" class="btn btn-lg txt-color-darken"> Next </a>
+                                                            </li>
+                                                            <li class="finish" style="float:right">
+                                                                <a href="javascript:void(0);" id="saveBtn" class="btn btn-lg txt-color-darken"> Save </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+
                                         </div>
+                                            </div>
 
-                                    </div>
                                 </form>
 
                             </div>
-                         
+
 
 
 

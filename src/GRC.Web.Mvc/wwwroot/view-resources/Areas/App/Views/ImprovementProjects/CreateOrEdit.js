@@ -5,28 +5,28 @@
         var _$improvementProjectInformationForm = $('form[name=ImprovementProjectInformationsForm]');
         _$improvementProjectInformationForm.validate();
 
-		        var _ImprovementProjecttblTeamLookupTableModal = new app.ModalManager({
+        var _ImprovementProjecttblTeamLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ImprovementProjects/TblTeamLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ImprovementProjects/_ImprovementProjectTblTeamLookupTableModal.js',
             modalClass: 'TblTeamLookupTableModal'
-        });        var _ImprovementProjectuserLookupTableModal = new app.ModalManager({
+        }); var _ImprovementProjectuserLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ImprovementProjects/UserLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ImprovementProjects/_ImprovementProjectUserLookupTableModal.js',
             modalClass: 'UserLookupTableModal'
-        });        var _ImprovementProjectorganizationUnitLookupTableModal = new app.ModalManager({
+        }); var _ImprovementProjectorganizationUnitLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ImprovementProjects/OrganizationUnitLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ImprovementProjects/_ImprovementProjectOrganizationUnitLookupTableModal.js',
             modalClass: 'OrganizationUnitLookupTableModal'
-        });        var _ImprovementProjectprojectTypeLookupTableModal = new app.ModalManager({
+        }); var _ImprovementProjectprojectTypeLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ImprovementProjects/ProjectTypeLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ImprovementProjects/_ImprovementProjectProjectTypeLookupTableModal.js',
             modalClass: 'ProjectTypeLookupTableModal'
-        });        var _ImprovementProjectprojectSubTypeLookupTableModal = new app.ModalManager({
+        }); var _ImprovementProjectprojectSubTypeLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ImprovementProjects/ProjectSubTypeLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ImprovementProjects/_ImprovementProjectProjectSubTypeLookupTableModal.js',
             modalClass: 'ProjectSubTypeLookupTableModal'
         });
-   
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -50,23 +50,23 @@
             }
         });
 
-   //     CKEDITOR.replace('description', {
-   //         /**
-   //Configure CKWebSpeech default settings, if this line is not added 
-   //by default starts with English-United States (en-us)
-   //**/
-   //         //ckwebspeech = {
-   //         //    'culture': 'en-us',
-   //         //    'commandvoice': 'okay', // trigger command listener
-   //         //    'commands': [            // action list
-   //         //        // {'[action]': '['text to trigger action']'}
-   //         //        { 'newline': 'new line' },
-   //         //        { 'newparagraph': 'new paragraph' },
-   //         //        { 'undo': 'undo' },
-   //         //        { 'redo': 'redo' }
-   //         //    ]
-   //         //}
-   //     });
+        //     CKEDITOR.replace('description', {
+        //         /**
+        //Configure CKWebSpeech default settings, if this line is not added 
+        //by default starts with English-United States (en-us)
+        //**/
+        //         //ckwebspeech = {
+        //         //    'culture': 'en-us',
+        //         //    'commandvoice': 'okay', // trigger command listener
+        //         //    'commands': [            // action list
+        //         //        // {'[action]': '['text to trigger action']'}
+        //         //        { 'newline': 'new line' },
+        //         //        { 'newparagraph': 'new paragraph' },
+        //         //        { 'undo': 'undo' },
+        //         //        { 'redo': 'redo' }
+        //         //    ]
+        //         //}
+        //     });
 
 
         $('.date-picker').datetimepicker({
@@ -105,7 +105,7 @@
         });
 
 
-       
+
 
         //$('.button-voice').on('click', function (e) {
         //    e.preventDefault();
@@ -297,6 +297,8 @@
         //    //email_info.style.display = 'none';
         //}
 
+
+
         var $validator = $("#my-wizard").validate({
 
             rules: {
@@ -356,28 +358,7 @@
             }
         });
 
-        $('#my-wizard').on('change', function (e, data) {
-            console.log('change');
-            if (data.step === 3 && data.direction === 'next') {
-                // return e.preventDefault();
-            }
-        });
 
-        $('#my-wizard').on('changed', function (e, data) {
-            console.log('changed');
-        });
-
-        $('#my-wizard').on('finished', function (e, data) {
-            console.log('finished');
-        });
-
-        $('.btn-prev').on('click', function () {
-            console.log('prev');
-        });
-
-        $('.btn-next').on('click', function () {
-            console.log('next');
-        });
 
         // switch style change
         $('input[name="isTeam"]').change(function () {
@@ -397,10 +378,10 @@
         });
 
 
-        function getAllTasks(objective) {
-            var Tasks = [];
+        function getAllTasks(improvementProject) {
+            var Budget = [];
             debugger;
-            $.each(objective, function (i, val) {
+            $.each(improvementProject, function (i, val) {
                 //NewPurchaseItemExist = {
                 //    "ResultType": $("#resultType" + i).val(),//_Data.variantcode,
                 //    "ResultTypeName": $("#resultTypeName" + i).val(),//_Data.variantcode,
@@ -412,129 +393,180 @@
 
 
                 console.log(val);
-                Tasks.push(val);
+                Budget.push(val);
             });
 
-            return Tasks;
+            return Budget;
         }
+        // Dual Listbox
+        var listBoxes = $(".dual-listbox");
+
+        listBoxes.each(function () {
+            var $this = $(this);
+            // get titles
+            var availableTitle = ($this.attr("data-available-title") != null) ? $this.attr("data-available-title") : "Available options";
+            var selectedTitle = ($this.attr("data-selected-title") != null) ? $this.attr("data-selected-title") : "Selected options";
+
+            // get button labels
+            var addLabel = ($this.attr("data-add") != null) ? $this.attr("data-add") : "Add";
+            var removeLabel = ($this.attr("data-remove") != null) ? $this.attr("data-remove") : "Remove";
+            var addAllLabel = ($this.attr("data-add-all") != null) ? $this.attr("data-add-all") : "Add All";
+            var removeAllLabel = ($this.attr("data-remove-all") != null) ? $this.attr("data-remove-all") : "Remove All";
+
+            // get options
+            //var options = [];
+            //$this.children("option").each(function () {
+            //    var value = $(this).val();
+            //    var label = $(this).text();
+            //    options.push({
+            //        text: label,
+            //        value: value
+            //    });
+            //});
+
+            // get search option
+            var search = "false"; //($this.attr("data-search") != null) ? $this.attr("data-search") : "";
+
+            // init dual listbox
+            var dualListBox = new DualListbox($this.get(0), {
+                addEvent: function (value) {
+                    console.log(value);
+                },
+                removeEvent: function (value) {
+                    console.log(value);
+                },
+                availableTitle: availableTitle,
+                selectedTitle: selectedTitle,
+                addButtonText: addLabel,
+                removeButtonText: removeLabel,
+                addAllButtonText: addAllLabel,
+                removeAllButtonText: removeAllLabel,
+                //  options: options,
+            });
+            debugger;
+            if (search == "false") {
+                dualListBox.search.classList.add("dual-listbox__search--hidden");
+            }
 
 
-      
-	            $('#OpenTblTeamLookupTableButton').click(function () {
+        });
+
+
+        $('#OpenTblTeamLookupTableButton').click(function () {
 
             var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
 
             _ImprovementProjecttblTeamLookupTableModal.open({ id: improvementProject.teamId, displayName: improvementProject.tblTeamTeamName }, function (data) {
-                _$improvementProjectInformationForm.find('input[name=tblTeamTeamName]').val(data.displayName); 
-                _$improvementProjectInformationForm.find('input[name=teamId]').val(data.id); 
+                _$improvementProjectInformationForm.find('input[name=tblTeamTeamName]').val(data.displayName);
+                _$improvementProjectInformationForm.find('input[name=teamId]').val(data.id);
             });
         });
-		
-		$('#ClearTblTeamTeamNameButton').click(function () {
-                _$improvementProjectInformationForm.find('input[name=tblTeamTeamName]').val(''); 
-                _$improvementProjectInformationForm.find('input[name=teamId]').val(''); 
+
+        $('#ClearTblTeamTeamNameButton').click(function () {
+            _$improvementProjectInformationForm.find('input[name=tblTeamTeamName]').val('');
+            _$improvementProjectInformationForm.find('input[name=teamId]').val('');
         });
-		
+
         $('#OpenUserLookupTableButton').click(function () {
 
             var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
 
             _ImprovementProjectuserLookupTableModal.open({ id: improvementProject.projectManagerId, displayName: improvementProject.userName }, function (data) {
-                _$improvementProjectInformationForm.find('input[name=userName]').val(data.displayName); 
-                _$improvementProjectInformationForm.find('input[name=projectManagerId]').val(data.id); 
+                _$improvementProjectInformationForm.find('input[name=userName]').val(data.displayName);
+                _$improvementProjectInformationForm.find('input[name=projectManagerId]').val(data.id);
             });
         });
-		
-		$('#ClearUserNameButton').click(function () {
-                _$improvementProjectInformationForm.find('input[name=userName]').val(''); 
-                _$improvementProjectInformationForm.find('input[name=projectManagerId]').val(''); 
+
+        $('#ClearUserNameButton').click(function () {
+            _$improvementProjectInformationForm.find('input[name=userName]').val('');
+            _$improvementProjectInformationForm.find('input[name=projectManagerId]').val('');
         });
-		
+
         $('#OpenUser2LookupTableButton').click(function () {
 
             var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
 
             _ImprovementProjectuserLookupTableModal.open({ id: improvementProject.projectApproverId, displayName: improvementProject.userName2 }, function (data) {
-                _$improvementProjectInformationForm.find('input[name=userName2]').val(data.displayName); 
-                _$improvementProjectInformationForm.find('input[name=projectApproverId]').val(data.id); 
+                _$improvementProjectInformationForm.find('input[name=userName2]').val(data.displayName);
+                _$improvementProjectInformationForm.find('input[name=projectApproverId]').val(data.id);
             });
         });
-		
-		$('#ClearUserName2Button').click(function () {
-                _$improvementProjectInformationForm.find('input[name=userName2]').val(''); 
-                _$improvementProjectInformationForm.find('input[name=projectApproverId]').val(''); 
+
+        $('#ClearUserName2Button').click(function () {
+            _$improvementProjectInformationForm.find('input[name=userName2]').val('');
+            _$improvementProjectInformationForm.find('input[name=projectApproverId]').val('');
         });
-		
+
         $('#OpenOrganizationUnitLookupTableButton').click(function () {
 
             var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
 
             _ImprovementProjectorganizationUnitLookupTableModal.open({ id: improvementProject.departmentId, displayName: improvementProject.organizationUnitDisplayName }, function (data) {
-                _$improvementProjectInformationForm.find('input[name=organizationUnitDisplayName]').val(data.displayName); 
-                _$improvementProjectInformationForm.find('input[name=departmentId]').val(data.id); 
+                _$improvementProjectInformationForm.find('input[name=organizationUnitDisplayName]').val(data.displayName);
+                _$improvementProjectInformationForm.find('input[name=departmentId]').val(data.id);
             });
         });
-		
-		$('#ClearOrganizationUnitDisplayNameButton').click(function () {
-                _$improvementProjectInformationForm.find('input[name=organizationUnitDisplayName]').val(''); 
-                _$improvementProjectInformationForm.find('input[name=departmentId]').val(''); 
+
+        $('#ClearOrganizationUnitDisplayNameButton').click(function () {
+            _$improvementProjectInformationForm.find('input[name=organizationUnitDisplayName]').val('');
+            _$improvementProjectInformationForm.find('input[name=departmentId]').val('');
         });
-		
+
         $('#OpenUser3LookupTableButton').click(function () {
 
             var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
 
             _ImprovementProjectuserLookupTableModal.open({ id: improvementProject.responsibilityId, displayName: improvementProject.userName3 }, function (data) {
-                _$improvementProjectInformationForm.find('input[name=userName3]').val(data.displayName); 
-                _$improvementProjectInformationForm.find('input[name=responsibilityId]').val(data.id); 
+                _$improvementProjectInformationForm.find('input[name=userName3]').val(data.displayName);
+                _$improvementProjectInformationForm.find('input[name=responsibilityId]').val(data.id);
             });
         });
-		
-		$('#ClearUserName3Button').click(function () {
-                _$improvementProjectInformationForm.find('input[name=userName3]').val(''); 
-                _$improvementProjectInformationForm.find('input[name=responsibilityId]').val(''); 
+
+        $('#ClearUserName3Button').click(function () {
+            _$improvementProjectInformationForm.find('input[name=userName3]').val('');
+            _$improvementProjectInformationForm.find('input[name=responsibilityId]').val('');
         });
-		
+
         $('#OpenProjectTypeLookupTableButton').click(function () {
 
             var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
 
             _ImprovementProjectprojectTypeLookupTableModal.open({ id: improvementProject.projectTypeId, displayName: improvementProject.projectTypeName }, function (data) {
-                _$improvementProjectInformationForm.find('input[name=projectTypeName]').val(data.displayName); 
-                _$improvementProjectInformationForm.find('input[name=projectTypeId]').val(data.id); 
+                _$improvementProjectInformationForm.find('input[name=projectTypeName]').val(data.displayName);
+                _$improvementProjectInformationForm.find('input[name=projectTypeId]').val(data.id);
             });
         });
-		
-		$('#ClearProjectTypeNameButton').click(function () {
-                _$improvementProjectInformationForm.find('input[name=projectTypeName]').val(''); 
-                _$improvementProjectInformationForm.find('input[name=projectTypeId]').val(''); 
+
+        $('#ClearProjectTypeNameButton').click(function () {
+            _$improvementProjectInformationForm.find('input[name=projectTypeName]').val('');
+            _$improvementProjectInformationForm.find('input[name=projectTypeId]').val('');
         });
-		
+
         $('#OpenProjectSubTypeLookupTableButton').click(function () {
 
             var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
 
             _ImprovementProjectprojectSubTypeLookupTableModal.open({ id: improvementProject.projectSubTypeId, displayName: improvementProject.projectSubTypeName }, function (data) {
-                _$improvementProjectInformationForm.find('input[name=projectSubTypeName]').val(data.displayName); 
-                _$improvementProjectInformationForm.find('input[name=projectSubTypeId]').val(data.id); 
+                _$improvementProjectInformationForm.find('input[name=projectSubTypeName]').val(data.displayName);
+                _$improvementProjectInformationForm.find('input[name=projectSubTypeId]').val(data.id);
             });
         });
-		
-		$('#ClearProjectSubTypeNameButton').click(function () {
-                _$improvementProjectInformationForm.find('input[name=projectSubTypeName]').val(''); 
-                _$improvementProjectInformationForm.find('input[name=projectSubTypeId]').val(''); 
+
+        $('#ClearProjectSubTypeNameButton').click(function () {
+            _$improvementProjectInformationForm.find('input[name=projectSubTypeName]').val('');
+            _$improvementProjectInformationForm.find('input[name=projectSubTypeId]').val('');
         });
-		
+
 
 
         function save(successCallback) {
             if (!_$improvementProjectInformationForm.valid()) {
                 return;
             }
-            if ($('#ImprovementProject_TeamId').prop('required') && $('#ImprovementProject_TeamId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('TblTeam')));
-                return;
-            }
+            //if ($('#ImprovementProject_TeamId').prop('required') && $('#ImprovementProject_TeamId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('TblTeam')));
+            //    return;
+            //}
             if ($('#ImprovementProject_ProjectManagerId').prop('required') && $('#ImprovementProject_ProjectManagerId').val() == '') {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
                 return;
@@ -543,43 +575,89 @@
                 abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
                 return;
             }
-            if ($('#ImprovementProject_DepartmentId').prop('required') && $('#ImprovementProject_DepartmentId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
-                return;
-            }
-            if ($('#ImprovementProject_ResponsibilityId').prop('required') && $('#ImprovementProject_ResponsibilityId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#ImprovementProject_ProjectTypeId').prop('required') && $('#ImprovementProject_ProjectTypeId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('ProjectType')));
-                return;
-            }
-            if ($('#ImprovementProject_ProjectSubTypeId').prop('required') && $('#ImprovementProject_ProjectSubTypeId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('ProjectSubType')));
-                return;
-            }
+            //if ($('#ImprovementProject_DepartmentId').prop('required') && $('#ImprovementProject_DepartmentId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
+            //    return;
+            //}
+            //if ($('#ImprovementProject_ResponsibilityId').prop('required') && $('#ImprovementProject_ResponsibilityId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+            //    return;
+            //}
+            //if ($('#ImprovementProject_ProjectTypeId').prop('required') && $('#ImprovementProject_ProjectTypeId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('ProjectType')));
+            //    return;
+            //}
+            //if ($('#ImprovementProject_ProjectSubTypeId').prop('required') && $('#ImprovementProject_ProjectSubTypeId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('ProjectSubType')));
+            //    return;
+            //}
 
             $("#description").val(CKEDITOR.instances.description.getData())
+            $("#ProjectResources :selected").each(function () {
+                ProjectResources.push(this.value);
+            });
+            $("#ProjectGoal :selected").each(function () {
+                ProjectGoal.push(this.value);
+            });
+
 
 
             var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
-            improvementProject.agendaTask = getAllTasks(objective.Repeated);
-			
-			 abp.ui.setBusy();
-			 _improvementProjectsService.createOrEdit(
-				improvementProject
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
-               abp.event.trigger('app.createOrEditImprovementProjectModalSaved');
-               
-               if(typeof(successCallback)==='function'){
+            improvementProject.ProjectBudget = getAllTasks(improvementProject.Repeated);
+            improvementProject.ProjectResources = ProjectResources,
+                improvementProject.ProjectGoal = ProjectGoal,
+                abp.ui.setBusy();
+            _improvementProjectsService.createOrEdit(
+                improvementProject
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.createOrEditImprovementProjectModalSaved');
+
+                if (typeof (successCallback) === 'function') {
                     successCallback();
-               }
-			 }).always(function () {
-			    abp.ui.clearBusy();
-			});
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
         };
+
+        $('#bootstrap-wizard-1').bootstrapWizard({
+            'tabClass': 'form-wizard',
+            'onNext': function (tab, navigation, index) {
+                var $valid = $("#wizard-1").valid();
+                debugger;
+                if (!$valid) {
+                    $validator.focusInvalid();
+                    return false;
+                } else {
+                    $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).addClass(
+                        'complete');
+                    $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).find('.step')
+                        .html('<i class="fa fa-check"></i>');
+                }
+            },
+            'onTabClick': function (tab, navigation, index) {
+                // Disable the posibility to click on tabs
+                return false;
+            },
+
+            onTabShow: function (tab, navigation, index) {
+                var $total = navigation.find('li').length;
+                var $current = index + 1;
+                var $percent = ($current / $total) * 100;
+                $('#bootstrap-wizard-1 .progress-bar').css({ width: $percent + '%' });
+                var wizard = navigation.closest('#bootstrap-wizard-1');
+
+                // If it's the last tab then hide the last button and show the finish instead
+                if ($current >= $total) {
+                    $(wizard).find('.btn-next').hide();
+                    $(wizard).find('.btn-finish').show();
+                } else {
+                    $(wizard).find('.btn-next').show();
+                    $(wizard).find('.btn-finish').hide();
+                }
+            }
+        });
 
         $('#addTeam').click(function () {
             _createOrEditModal.open();
@@ -590,20 +668,20 @@
             modalClass: 'CreateOrEditTblTeamModal'
         });
 
-        function clearForm(){
+        function clearForm() {
             _$improvementProjectInformationForm[0].reset();
         }
-        
-        $('#saveBtn').click(function(){
-            save(function(){
-                window.location="/App/ImprovementProjects";
+
+        $('#saveBtn').click(function () {
+            save(function () {
+                window.location = "/App/ImprovementProjects";
             });
         });
-        
-        $('#saveAndNewBtn').click(function(){
-            save(function(){
+
+        $('#saveAndNewBtn').click(function () {
+            save(function () {
                 if (!$('input[name=id]').val()) {//if it is create page
-                   clearForm();
+                    clearForm();
                 }
             });
         });

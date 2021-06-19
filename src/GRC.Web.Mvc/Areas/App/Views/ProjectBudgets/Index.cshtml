@@ -90,6 +90,21 @@
 									</div>
                                 </div>
                             </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinCurrencyFilterId">@L("MinMax") @L("Currency")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minCurrencyFilter" id="MinCurrencyFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxCurrencyFilter"  id="MaxCurrencyFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="CurrencyNameFilterId">@L("CurrencyName")</label>
+									<input type="text" class="form-control" name="currencyNameFilter" id="CurrencyNameFilterId">
+								</div>
+                            </div>
 							<div class="col-md-3">
 								<div class="form-group">
 									<label for="ImprovementProjectTitleFilterId">(@L("ImprovementProject")) @L("Title")</label>
@@ -112,6 +127,8 @@
 								<th>@L("BudgetedAmount")</th>
 								<th>@L("ActualAmount")</th>
 								<th>@L("BalancedAmount")</th>
+								<th>@L("Currency")</th>
+								<th>@L("CurrencyName")</th>
 								<th>@L("ImprovementProjectTitle")</th>
                         </tr>
                     </thead>

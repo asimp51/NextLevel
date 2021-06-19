@@ -46,7 +46,8 @@ namespace GRC.Improvement
 			var filteredProjectResources = _projectResourceRepository.GetAll()
 						.Include( e => e.ImprovementProjectFk)
 						.Include( e => e.RequiredResouseFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ImprovementProjectTitleFilter), e => e.ImprovementProjectFk != null && e.ImprovementProjectFk.Title == input.ImprovementProjectTitleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.RequiredResouseTitleFilter), e => e.RequiredResouseFk != null && e.RequiredResouseFk.Title == input.RequiredResouseTitleFilter);
 
@@ -64,6 +65,7 @@ namespace GRC.Improvement
                          select new GetProjectResourceForViewDto() {
 							ProjectResource = new ProjectResourceDto
 							{
+                                Description = o.Description,
                                 Id = o.Id
 							},
                          	ImprovementProjectTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
@@ -165,7 +167,8 @@ namespace GRC.Improvement
 			var filteredProjectResources = _projectResourceRepository.GetAll()
 						.Include( e => e.ImprovementProjectFk)
 						.Include( e => e.RequiredResouseFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ImprovementProjectTitleFilter), e => e.ImprovementProjectFk != null && e.ImprovementProjectFk.Title == input.ImprovementProjectTitleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.RequiredResouseTitleFilter), e => e.RequiredResouseFk != null && e.RequiredResouseFk.Title == input.RequiredResouseTitleFilter);
 
@@ -179,6 +182,7 @@ namespace GRC.Improvement
                          select new GetProjectResourceForViewDto() { 
 							ProjectResource = new ProjectResourceDto
 							{
+                                Description = o.Description,
                                 Id = o.Id
 							},
                          	ImprovementProjectTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),

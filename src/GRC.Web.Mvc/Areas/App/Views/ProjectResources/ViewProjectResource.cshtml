@@ -36,7 +36,11 @@
         <div class="kt-portlet__body ">
              <div id="ProjectResourceInformationsTab">        
                     <div class="row">
-                        
+                                    <div class="col-6 mb-3">
+                <h6>@L("Description") :</h6>
+                @Model.ProjectResource.Description
+            </div>
+
                                     <div class="col-6 mb-3">
                 <h6>(@L("ImprovementProject")) @L("Title") :</h6>
                 @Model.ImprovementProjectTitle

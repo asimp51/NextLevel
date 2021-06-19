@@ -19,7 +19,7 @@ namespace GRC.MRM
 
 		Task<GetTodolistForEditOutput> GetTodolistForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditTodolistDto input);
+		Task<object> CreateOrEdit(CreateOrEditTodolistDto input);
 
 		Task Delete(EntityDto input);
 

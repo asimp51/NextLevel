@@ -394,8 +394,71 @@
                                 });
                             })
 
-                        }
+    }
 
+
+
+    abp.event.on('app.UpdateTodoVC', function (data) {
+        UpdateTodoVC(data);
+    });
+
+    function UpdateTodoVC(data) {
+        debugger;
+        abp.ui.setBusy();
+
+        $.ajax({
+            type: "POST",
+            url: abp.appPath + 'App/Objectives/UpdateTodoVC',
+            dataType: "html",
+            // contentType: "application/json; charset=utf-8",
+            data: { TaskId: data.TaskId },
+            success: function (data) {
+                debugger;
+                $(".smart-form").html("");
+                $(".smart-form").html(data);
+                abp.ui.clearBusy();
+
+            },
+            error: function (data) {
+                abp.ui.clearBusy();
+
+            },
+        });
+
+    }
+
+    var _todolistsService = abp.services.app.todolists;
+
+    var _$todolistInformationForm = $('form[name=TodolistInformationsForm]');
+    _$todolistInformationForm.validate();
+
+    $('#saveTodo').click(function () {
+        save();
+    });
+
+    function save() {
+        if (!_$todolistInformationForm.valid()) {
+            return;
+        }
+        if ($('#Todolist_AssignedTo').prop('required') && $('#Todolist_AssignedTo').val() == '') {
+            abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+            return;
+        }
+
+        var todolist = _$todolistInformationForm.serializeFormToObject();
+
+        abp.ui.setBusy();
+        _todolistsService.createOrEdit(
+            todolist
+        ).done(function (data) {
+            abp.notify.info(app.localize('SavedSuccessfully'));
+            debugger;
+            abp.event.trigger('app.UpdateTodoVC', {TaskId: data });
+
+        }).always(function () {
+            abp.ui.clearBusy();
+        });
+    };
 
     @*$('#comments').click(function (e) {
                         debugger;

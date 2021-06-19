@@ -55,12 +55,12 @@
 					
 								<div class="form-group">
 									<label for="Weekday_MasterRecordId">@L("MasterRecordId")</label>
-									<input class="form-control m-input" id="Weekday_MasterRecordId" value="@Model.Weekday.MasterRecordId.ToString(CultureInfo.InvariantCulture)" type="number" name="masterRecordId"  />
+									<input class="form-control m-input" id="Weekday_MasterRecordId" value="@Model.Weekday.MasterRecordId?.ToString(CultureInfo.InvariantCulture)" type="number" name="masterRecordId"  />
 								</div>
 					
 								<div class="form-group">
 									<label for="Weekday_ModuleId">@L("ModuleId")</label>
-									<input class="form-control" id="Weekday_ModuleId" value="@Model.Weekday.ModuleId" type="text" name="moduleId"     />
+									<input class="form-control m-input" id="Weekday_ModuleId" value="@Model.Weekday.ModuleId?.ToString(CultureInfo.InvariantCulture)" type="number" name="moduleId"  />
 								</div>
 					
 								<div class="form-group">

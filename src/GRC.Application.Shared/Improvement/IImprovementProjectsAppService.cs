@@ -11,7 +11,7 @@ using System.Collections.Generic;
 using System.Collections.Generic;
 using System.Collections.Generic;
 using System.Collections.Generic;
-
+using GRC.LookUps.Dtos;
 
 namespace GRC.Improvement
 {
@@ -39,6 +39,9 @@ namespace GRC.Improvement
 		Task<List<ImprovementProjectProjectTypeLookupTableDto>> GetAllProjectTypeForTableDropdown();
 		
 		Task<List<ImprovementProjectProjectSubTypeLookupTableDto>> GetAllProjectSubTypeForTableDropdown();
-		
-    }
+		Task<List<GoalDto>> GetAllGoalForTableDropdown();
+		Task<List<RequiredResouseDto>> GetAllRequiredResouseForTableDropdown();
+
+
+	}
 }

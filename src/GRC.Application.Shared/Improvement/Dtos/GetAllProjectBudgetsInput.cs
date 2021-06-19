@@ -18,6 +18,11 @@ namespace GRC.Improvement.Dtos
 		public decimal? MaxBalancedAmountFilter { get; set; }
 		public decimal? MinBalancedAmountFilter { get; set; }
 
+		public int? MaxCurrencyFilter { get; set; }
+		public int? MinCurrencyFilter { get; set; }
+
+		public string CurrencyNameFilter { get; set; }
+
 
 		 public string ImprovementProjectTitleFilter { get; set; }
 

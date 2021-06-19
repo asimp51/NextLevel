@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Collections.Generic;
 
 using Abp.Extensions;
+using GRC.LookUps.Dtos;
 
 namespace GRC.Web.Areas.App.Models.ImprovementProjects
 {
@@ -40,7 +41,39 @@ public List<ImprovementProjectProjectTypeLookupTableDto> ImprovementProjectProje
 
 public List<ImprovementProjectProjectSubTypeLookupTableDto> ImprovementProjectProjectSubTypeList { get; set;}
 
+		public List<ProjectGoalGoalLookupTableDto> ProjectGoalGoalList { get; set; }
+		public List<GoalDto> GoalList { get; set; }
+		public  CreateOrEditProjectBudgetDto ProjectBudget { get; set; }
 
-	   public bool IsEditMode => ImprovementProject.Id.HasValue;
-    }
+
+		public List<RequiredResouseDto> RequiredResouseList{ get; set; }
+
+		public bool IsEditMode => ImprovementProject.Id.HasValue;
+
+		public List<Days> Days { get; private set; } = new List<Days>
+	{
+		new Days { id = 1, name = "Monday" },
+				new Days { id = 2, name = "Tuesday" },
+		new Days { id = 3, name = "Wednesday" },
+		new Days { id = 4, name = "Thursday" },
+		new Days { id = 5, name = "Friday" },
+		new Days { id = 6, name = "Saturday" },
+		new Days { id = 7, name = "Sunday" },
+
+
+	};
+
+	}
+	public class Days
+	{
+
+		public string name { get; set; }
+
+
+		public int id { get; set; }
+
+
+		
+
+	}
 }

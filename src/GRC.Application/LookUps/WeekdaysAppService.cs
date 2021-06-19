@@ -36,11 +36,12 @@ namespace GRC.LookUps
          {
 			
 			var filteredWeekdays = _weekdayRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DayName.Contains(input.Filter) || e.ModuleId.Contains(input.Filter) || e.ModuleName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DayName.Contains(input.Filter) || e.ModuleName.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DayNameFilter),  e => e.DayName == input.DayNameFilter)
 						.WhereIf(input.MinMasterRecordIdFilter != null, e => e.MasterRecordId >= input.MinMasterRecordIdFilter)
 						.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId <= input.MaxMasterRecordIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ModuleIdFilter),  e => e.ModuleId == input.ModuleIdFilter)
+						.WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
+						.WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ModuleNameFilter),  e => e.ModuleName == input.ModuleNameFilter);
 
 			var pagedAndFilteredWeekdays = filteredWeekdays
@@ -128,11 +129,12 @@ namespace GRC.LookUps
          {
 			
 			var filteredWeekdays = _weekdayRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DayName.Contains(input.Filter) || e.ModuleId.Contains(input.Filter) || e.ModuleName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DayName.Contains(input.Filter) || e.ModuleName.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DayNameFilter),  e => e.DayName == input.DayNameFilter)
 						.WhereIf(input.MinMasterRecordIdFilter != null, e => e.MasterRecordId >= input.MinMasterRecordIdFilter)
 						.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId <= input.MaxMasterRecordIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ModuleIdFilter),  e => e.ModuleId == input.ModuleIdFilter)
+						.WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
+						.WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ModuleNameFilter),  e => e.ModuleName == input.ModuleNameFilter);
 
 			var query = (from o in filteredWeekdays

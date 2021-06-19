@@ -8,6 +8,9 @@ namespace GRC.Improvement.Dtos
     public class CreateOrEditProjectResourceDto : EntityDto<int?>
     {
 
+		public string Description { get; set; }
+		
+		
 		 public int? ImprovementProjectId { get; set; }
 		 
 		 		 public int? RequiredResouseId { get; set; }

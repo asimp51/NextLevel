@@ -6,6 +6,8 @@ namespace GRC.Improvement.Dtos
 {
     public class ProjectResourceDto : EntityDto
     {
+		public string Description { get; set; }
+
 
 		 public int? ImprovementProjectId { get; set; }
 

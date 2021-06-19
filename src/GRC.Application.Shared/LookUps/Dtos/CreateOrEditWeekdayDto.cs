@@ -11,10 +11,10 @@ namespace GRC.LookUps.Dtos
 		public string DayName { get; set; }
 		
 		
-		public int MasterRecordId { get; set; }
+		public int? MasterRecordId { get; set; }
 		
 		
-		public string ModuleId { get; set; }
+		public int? ModuleId { get; set; }
 		
 		
 		public string ModuleName { get; set; }

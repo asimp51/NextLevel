@@ -41,6 +41,7 @@
                 inputFilter: function () {
                     return {
 					filter: $('#ProjectResourcesTableFilter').val(),
+					descriptionFilter: $('#DescriptionFilterId').val(),
 					improvementProjectTitleFilter: $('#ImprovementProjectTitleFilterId').val(),
 					requiredResouseTitleFilter: $('#RequiredResouseTitleFilterId').val()
                     };
@@ -86,11 +87,16 @@
                 },
 					{
 						targets: 1,
+						 data: "projectResource.description",
+						 name: "description"   
+					},
+					{
+						targets: 2,
 						 data: "improvementProjectTitle" ,
 						 name: "improvementProjectFk.title" 
 					},
 					{
-						targets: 2,
+						targets: 3,
 						 data: "requiredResouseTitle" ,
 						 name: "requiredResouseFk.title" 
 					}
@@ -136,6 +142,7 @@
             _projectResourcesService
                 .getProjectResourcesToExcel({
 				filter : $('#ProjectResourcesTableFilter').val(),
+					descriptionFilter: $('#DescriptionFilterId').val(),
 					improvementProjectTitleFilter: $('#ImprovementProjectTitleFilterId').val(),
 					requiredResouseTitleFilter: $('#RequiredResouseTitleFilterId').val()
 				})

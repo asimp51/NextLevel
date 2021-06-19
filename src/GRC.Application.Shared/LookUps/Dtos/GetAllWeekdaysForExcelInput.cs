@@ -12,7 +12,8 @@ namespace GRC.LookUps.Dtos
 		public int? MaxMasterRecordIdFilter { get; set; }
 		public int? MinMasterRecordIdFilter { get; set; }
 
-		public string ModuleIdFilter { get; set; }
+		public int? MaxModuleIdFilter { get; set; }
+		public int? MinModuleIdFilter { get; set; }
 
 		public string ModuleNameFilter { get; set; }
 

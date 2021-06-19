@@ -114,15 +114,26 @@ namespace GRC.MRM
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditTodolistDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditTodolistDto input)
          {
-            if(input.Id == null){
-				await Create(input);
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+			var todolist = ObjectMapper.Map<Todolist>(input);
+
+
+			if (AbpSession.TenantId != null)
+			{
+				todolist.TenantId = (int?)AbpSession.TenantId;
 			}
-			else{
-				await Update(input);
-			}
-         }
+
+
+		var Id=	await _todolistRepository.InsertOrUpdateAndGetIdAsync(todolist);
+			return Id;
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_Todolists_Create)]
 		 protected virtual async Task Create(CreateOrEditTodolistDto input)

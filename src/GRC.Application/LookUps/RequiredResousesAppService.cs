@@ -117,8 +117,16 @@ namespace GRC.LookUps
          public async Task Delete(EntityDto input)
          {
             await _requiredResouseRepository.DeleteAsync(input.Id);
-         } 
-
+         }
+		public async Task<List<RequiredResouseDto>> GetAllRequiredResouseForTableDropdown()
+		{
+			return await _requiredResouseRepository.GetAll()
+				.Select(tblTeam => new RequiredResouseDto
+				{
+					Id = tblTeam.Id,
+					Title = tblTeam == null || tblTeam.Title == null ? "" : tblTeam.Title.ToString()
+				}).ToListAsync();
+		}
 		public async Task<FileDto> GetRequiredResousesToExcel(GetAllRequiredResousesForExcelInput input)
          {
 			

@@ -14,6 +14,10 @@ namespace GRC.Improvement.Dtos
 
 		public decimal? BalancedAmount { get; set; }
 
+		public int Currency { get; set; }
+
+		public string CurrencyName { get; set; }
+
 
 		 public int? ImprovementProjectId { get; set; }
 

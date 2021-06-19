@@ -14,6 +14,8 @@ namespace GRC.Improvement
 			public int? TenantId { get; set; }
 			
 
+		public virtual string Description { get; set; }
+		
 
 		public virtual int? ImprovementProjectId { get; set; }
 		

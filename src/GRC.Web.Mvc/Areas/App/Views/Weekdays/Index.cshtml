@@ -72,11 +72,14 @@
 									</div>
                                 </div>
                             </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="ModuleIdFilterId">@L("ModuleId")</label>
-									<input type="text" class="form-control" name="moduleIdFilter" id="ModuleIdFilterId">
-								</div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinModuleIdFilterId">@L("MinMax") @L("ModuleId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minModuleIdFilter" id="MinModuleIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxModuleIdFilter"  id="MaxModuleIdFilterId"/>
+									</div>
+                                </div>
                             </div>
 							<div class="col-md-3">
 								<div class="form-group">

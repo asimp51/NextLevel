@@ -1,6 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Weekday">Weekday</text>
+  <texts>    <text name="CurrencyName">Currency name</text>
+    <text name="Currency">Currency</text>
+    <text name="Weekday">Weekday</text>
     <text name="GRC.LookUps.Weekday">Weekday</text>
     <text name="DayName">Day name</text>
     <text name="WeekdaysHeaderInfo">Weekdays header info</text>

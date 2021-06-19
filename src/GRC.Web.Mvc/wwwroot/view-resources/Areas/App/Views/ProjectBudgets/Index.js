@@ -48,6 +48,9 @@
 					maxActualAmountFilter: $('#MaxActualAmountFilterId').val(),
 					minBalancedAmountFilter: $('#MinBalancedAmountFilterId').val(),
 					maxBalancedAmountFilter: $('#MaxBalancedAmountFilterId').val(),
+					minCurrencyFilter: $('#MinCurrencyFilterId').val(),
+					maxCurrencyFilter: $('#MaxCurrencyFilterId').val(),
+					currencyNameFilter: $('#CurrencyNameFilterId').val(),
 					improvementProjectTitleFilter: $('#ImprovementProjectTitleFilterId').val()
                     };
                 }
@@ -112,6 +115,16 @@
 					},
 					{
 						targets: 5,
+						 data: "projectBudget.currency",
+						 name: "currency"   
+					},
+					{
+						targets: 6,
+						 data: "projectBudget.currencyName",
+						 name: "currencyName"   
+					},
+					{
+						targets: 7,
 						 data: "improvementProjectTitle" ,
 						 name: "improvementProjectFk.title" 
 					}
@@ -164,6 +177,9 @@
 					maxActualAmountFilter: $('#MaxActualAmountFilterId').val(),
 					minBalancedAmountFilter: $('#MinBalancedAmountFilterId').val(),
 					maxBalancedAmountFilter: $('#MaxBalancedAmountFilterId').val(),
+					minCurrencyFilter: $('#MinCurrencyFilterId').val(),
+					maxCurrencyFilter: $('#MaxCurrencyFilterId').val(),
+					currencyNameFilter: $('#CurrencyNameFilterId').val(),
 					improvementProjectTitleFilter: $('#ImprovementProjectTitleFilterId').val()
 				})
                 .done(function (result) {

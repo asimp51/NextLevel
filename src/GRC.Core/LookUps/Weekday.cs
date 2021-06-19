@@ -14,9 +14,9 @@ namespace GRC.LookUps
 
 		public virtual string DayName { get; set; }
 		
-		public virtual int MasterRecordId { get; set; }
+		public virtual int? MasterRecordId { get; set; }
 		
-		public virtual string ModuleId { get; set; }
+		public virtual int? ModuleId { get; set; }
 		
 		public virtual string ModuleName { get; set; }
 		

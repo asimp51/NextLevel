@@ -2,6 +2,7 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace GRC.Improvement.Dtos
 {
@@ -55,7 +56,11 @@ namespace GRC.Improvement.Dtos
 		 		 public int? ProjectTypeId { get; set; }
 		 
 		 		 public int? ProjectSubTypeId { get; set; }
-		 
-		 
-    }
+		public List<int> ProjectGoal { get; set; }
+
+		public List<int> ProjectResources { get; set; }
+		public List<CreateOrEditProjectBudgetDto> ProjectBudget { get; set; }
+
+
+	}
 }

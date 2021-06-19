@@ -4515,6 +4515,12 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int>("Currency")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CurrencyName")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
 
@@ -4612,6 +4618,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
 
                     b.Property<int?>("ImprovementProjectId")
                         .HasColumnType("int");
@@ -5852,11 +5861,11 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("MasterRecordId")
+                    b.Property<int?>("MasterRecordId")
                         .HasColumnType("int");
 
-                    b.Property<string>("ModuleId")
-                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+                    b.Property<int?>("ModuleId")
+                        .HasColumnType("int");
 
                     b.Property<string>("ModuleName")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");

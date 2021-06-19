@@ -21,6 +21,10 @@ namespace GRC.Improvement
 		
 		public virtual decimal? BalancedAmount { get; set; }
 		
+		public virtual int Currency { get; set; }
+		
+		public virtual string CurrencyName { get; set; }
+		
 
 		public virtual int? ImprovementProjectId { get; set; }
 		

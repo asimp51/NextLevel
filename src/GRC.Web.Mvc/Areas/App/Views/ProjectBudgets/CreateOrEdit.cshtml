@@ -72,6 +72,16 @@
 									<label for="ProjectBudget_BalancedAmount">@L("BalancedAmount")</label>
 									<input class="form-control m-input" id="ProjectBudget_BalancedAmount" value="@Model.ProjectBudget.BalancedAmount?.ToString(CultureInfo.InvariantCulture)" type="number" name="balancedAmount"  />
 								</div>
+					
+								<div class="form-group">
+									<label for="ProjectBudget_Currency">@L("Currency")</label>
+									<input class="form-control m-input" id="ProjectBudget_Currency" value="@Model.ProjectBudget.Currency.ToString(CultureInfo.InvariantCulture)" type="number" name="currency"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ProjectBudget_CurrencyName">@L("CurrencyName")</label>
+									<input class="form-control" id="ProjectBudget_CurrencyName" value="@Model.ProjectBudget.CurrencyName" type="text" name="currencyName"     />
+								</div>
 					                   
                     </div>
 			    </div>            

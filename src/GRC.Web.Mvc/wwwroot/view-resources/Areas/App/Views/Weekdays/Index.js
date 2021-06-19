@@ -44,7 +44,8 @@
 					dayNameFilter: $('#DayNameFilterId').val(),
 					minMasterRecordIdFilter: $('#MinMasterRecordIdFilterId').val(),
 					maxMasterRecordIdFilter: $('#MaxMasterRecordIdFilterId').val(),
-					moduleIdFilter: $('#ModuleIdFilterId').val(),
+					minModuleIdFilter: $('#MinModuleIdFilterId').val(),
+					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
 					moduleNameFilter: $('#ModuleNameFilterId').val()
                     };
                 }
@@ -152,7 +153,8 @@
 					dayNameFilter: $('#DayNameFilterId').val(),
 					minMasterRecordIdFilter: $('#MinMasterRecordIdFilterId').val(),
 					maxMasterRecordIdFilter: $('#MaxMasterRecordIdFilterId').val(),
-					moduleIdFilter: $('#ModuleIdFilterId').val(),
+					minModuleIdFilter: $('#MinModuleIdFilterId').val(),
+					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
 					moduleNameFilter: $('#ModuleNameFilterId').val()
 				})
                 .done(function (result) {
