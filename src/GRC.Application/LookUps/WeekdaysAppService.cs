@@ -42,7 +42,9 @@ namespace GRC.LookUps
 						.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId <= input.MaxMasterRecordIdFilter)
 						.WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
 						.WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ModuleNameFilter),  e => e.ModuleName == input.ModuleNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ModuleNameFilter),  e => e.ModuleName == input.ModuleNameFilter)
+						.WhereIf(input.MinDayIdFilter != null, e => e.DayId >= input.MinDayIdFilter)
+						.WhereIf(input.MaxDayIdFilter != null, e => e.DayId <= input.MaxDayIdFilter);
 
 			var pagedAndFilteredWeekdays = filteredWeekdays
                 .OrderBy(input.Sorting ?? "id asc")
@@ -56,6 +58,7 @@ namespace GRC.LookUps
                                 MasterRecordId = o.MasterRecordId,
                                 ModuleId = o.ModuleId,
                                 ModuleName = o.ModuleName,
+                                DayId = o.DayId,
                                 Id = o.Id
 							}
 						};
@@ -135,7 +138,9 @@ namespace GRC.LookUps
 						.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId <= input.MaxMasterRecordIdFilter)
 						.WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
 						.WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ModuleNameFilter),  e => e.ModuleName == input.ModuleNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ModuleNameFilter),  e => e.ModuleName == input.ModuleNameFilter)
+						.WhereIf(input.MinDayIdFilter != null, e => e.DayId >= input.MinDayIdFilter)
+						.WhereIf(input.MaxDayIdFilter != null, e => e.DayId <= input.MaxDayIdFilter);
 
 			var query = (from o in filteredWeekdays
                          select new GetWeekdayForViewDto() { 
@@ -145,6 +150,7 @@ namespace GRC.LookUps
                                 MasterRecordId = o.MasterRecordId,
                                 ModuleId = o.ModuleId,
                                 ModuleName = o.ModuleName,
+                                DayId = o.DayId,
                                 Id = o.Id
 							}
 						 });

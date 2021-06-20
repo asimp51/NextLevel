@@ -9,6 +9,7 @@ using System.Collections.Generic;
 
 using Abp.Extensions;
 using GRC.LookUps.Dtos;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Models.ImprovementProjects
 {
@@ -44,7 +45,14 @@ public List<ImprovementProjectProjectSubTypeLookupTableDto> ImprovementProjectPr
 		public List<ProjectGoalGoalLookupTableDto> ProjectGoalGoalList { get; set; }
 		public List<GoalDto> GoalList { get; set; }
 		public  CreateOrEditProjectBudgetDto ProjectBudget { get; set; }
+		public List<CreateOrEditProjectBudgetDto> ProjectBudgetList { get; set; }
+		public List<CreateOrEditAgendaTaskDto> TaskList { get; set; }
 
+
+		public List<CreateOrEditTodolistDto> TodoList { get; set; }
+
+
+		public CreateOrEditAgendaTaskDto TaskSingle { get; set; }
 
 		public List<RequiredResouseDto> RequiredResouseList{ get; set; }
 

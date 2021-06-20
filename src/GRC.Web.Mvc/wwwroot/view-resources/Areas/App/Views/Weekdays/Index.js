@@ -46,7 +46,9 @@
 					maxMasterRecordIdFilter: $('#MaxMasterRecordIdFilterId').val(),
 					minModuleIdFilter: $('#MinModuleIdFilterId').val(),
 					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
-					moduleNameFilter: $('#ModuleNameFilterId').val()
+					moduleNameFilter: $('#ModuleNameFilterId').val(),
+					minDayIdFilter: $('#MinDayIdFilterId').val(),
+					maxDayIdFilter: $('#MaxDayIdFilterId').val()
                     };
                 }
             },
@@ -107,6 +109,11 @@
 						targets: 4,
 						 data: "weekday.moduleName",
 						 name: "moduleName"   
+					},
+					{
+						targets: 5,
+						 data: "weekday.dayId",
+						 name: "dayId"   
 					}
             ]
         });
@@ -155,7 +162,9 @@
 					maxMasterRecordIdFilter: $('#MaxMasterRecordIdFilterId').val(),
 					minModuleIdFilter: $('#MinModuleIdFilterId').val(),
 					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
-					moduleNameFilter: $('#ModuleNameFilterId').val()
+					moduleNameFilter: $('#ModuleNameFilterId').val(),
+					minDayIdFilter: $('#MinDayIdFilterId').val(),
+					maxDayIdFilter: $('#MaxDayIdFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

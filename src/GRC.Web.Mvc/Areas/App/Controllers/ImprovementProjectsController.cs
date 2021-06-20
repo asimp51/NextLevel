@@ -9,6 +9,8 @@ using GRC.Improvement;
 using GRC.Improvement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using System.Collections.Generic;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -42,9 +44,11 @@ namespace GRC.Web.Areas.App.Controllers
 					getImprovementProjectForEditOutput = await _improvementProjectsAppService.GetImprovementProjectForEdit(new EntityDto { Id = (int) id });
 				}
 				else {
-					getImprovementProjectForEditOutput = new GetImprovementProjectForEditOutput{
-						ImprovementProject = new CreateOrEditImprovementProjectDto()
-					};
+				getImprovementProjectForEditOutput = new GetImprovementProjectForEditOutput {
+					ImprovementProject = new CreateOrEditImprovementProjectDto(),
+					
+
+				};
 				getImprovementProjectForEditOutput.ImprovementProject.StartDate = DateTime.Now;
 				getImprovementProjectForEditOutput.ImprovementProject.EndDate = DateTime.Now;
 				}
@@ -66,7 +70,11 @@ namespace GRC.Web.Areas.App.Controllers
 				ImprovementProjectProjectSubTypeList = await _improvementProjectsAppService.GetAllProjectSubTypeForTableDropdown(),
 				GoalList = await _improvementProjectsAppService.GetAllGoalForTableDropdown(),
 				RequiredResouseList = await _improvementProjectsAppService.GetAllRequiredResouseForTableDropdown(),
-				ProjectBudget = new CreateOrEditProjectBudgetDto()
+				ProjectBudget = new CreateOrEditProjectBudgetDto(),
+				TaskList = new List<CreateOrEditAgendaTaskDto>(),
+				ProjectBudgetList = new List<CreateOrEditProjectBudgetDto>(),
+				TodoList = new List<CreateOrEditTodolistDto>(),
+				TaskSingle = new CreateOrEditAgendaTaskDto()
 
 		};
 

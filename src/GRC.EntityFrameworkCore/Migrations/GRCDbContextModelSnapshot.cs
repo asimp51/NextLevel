@@ -5843,6 +5843,9 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("DayId")
+                        .HasColumnType("int");
+
                     b.Property<string>("DayName")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");
 

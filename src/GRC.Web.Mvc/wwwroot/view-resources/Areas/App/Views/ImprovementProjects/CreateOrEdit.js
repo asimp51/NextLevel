@@ -49,24 +49,42 @@
                 }
             }
         });
+        $('#kt_repeater_2').repeater({
+            initEmpty: false,
 
-        //     CKEDITOR.replace('description', {
-        //         /**
-        //Configure CKWebSpeech default settings, if this line is not added 
-        //by default starts with English-United States (en-us)
-        //**/
-        //         //ckwebspeech = {
-        //         //    'culture': 'en-us',
-        //         //    'commandvoice': 'okay', // trigger command listener
-        //         //    'commands': [            // action list
-        //         //        // {'[action]': '['text to trigger action']'}
-        //         //        { 'newline': 'new line' },
-        //         //        { 'newparagraph': 'new paragraph' },
-        //         //        { 'undo': 'undo' },
-        //         //        { 'redo': 'redo' }
-        //         //    ]
-        //         //}
-        //     });
+            defaultValues: {
+                'text-input': 'foo'
+            },
+
+            show: function () {
+                $(this).slideDown();
+            },
+
+            hide: function (deleteElement) {
+                if (confirm('Are you sure you want to delete this element?')) {
+                    $(this).slideUp(deleteElement);
+                }
+            }
+        });
+
+
+        CKEDITOR.replace('description', {
+            /**
+   Configure CKWebSpeech default settings, if this line is not added 
+   by default starts with English-United States (en-us)
+   **/
+            //ckwebspeech = {
+            //    'culture': 'en-us',
+            //    'commandvoice': 'okay', // trigger command listener
+            //    'commands': [            // action list
+            //        // {'[action]': '['text to trigger action']'}
+            //        { 'newline': 'new line' },
+            //        { 'newparagraph': 'new paragraph' },
+            //        { 'undo': 'undo' },
+            //        { 'redo': 'redo' }
+            //    ]
+            //}
+        });
 
 
         $('.date-picker').datetimepicker({
@@ -591,6 +609,9 @@
             //    abp.message.error(app.localize('{0}IsRequired', app.localize('ProjectSubType')));
             //    return;
             //}
+            var ProjectResources = [];
+            var ProjectGoal = [];
+            var WeekDay = [];
 
             $("#description").val(CKEDITOR.instances.description.getData())
             $("#ProjectResources :selected").each(function () {
@@ -599,14 +620,21 @@
             $("#ProjectGoal :selected").each(function () {
                 ProjectGoal.push(this.value);
             });
-
+            $('[name="DayId"]').each(function (i, e) {
+                if ($(e).is(':checked')) {
+                    //  var comma = areaofinterest.length === 0 ? '' : ',';
+                    WeekDay.push(e.value); //(comma + e.value);
+                }
+            });
 
 
             var improvementProject = _$improvementProjectInformationForm.serializeFormToObject();
             improvementProject.ProjectBudget = getAllTasks(improvementProject.Repeated);
-            improvementProject.ProjectResources = ProjectResources,
+            improvementProject.ProjectResources = getAllTasks(improvementProject.Repeated1),
                 improvementProject.ProjectGoal = ProjectGoal,
-                abp.ui.setBusy();
+                improvementProject.ProjectDay = WeekDay
+
+            abp.ui.setBusy();
             _improvementProjectsService.createOrEdit(
                 improvementProject
             ).done(function () {

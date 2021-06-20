@@ -38,7 +38,8 @@ namespace GRC.LookUps.Exporting
                         L("DayName"),
                         L("MasterRecordId"),
                         L("ModuleId"),
-                        L("ModuleName")
+                        L("ModuleName"),
+                        L("DayId")
                         );
 
                     AddObjects(
@@ -46,7 +47,8 @@ namespace GRC.LookUps.Exporting
                         _ => _.Weekday.DayName,
                         _ => _.Weekday.MasterRecordId,
                         _ => _.Weekday.ModuleId,
-                        _ => _.Weekday.ModuleName
+                        _ => _.Weekday.ModuleName,
+                        _ => _.Weekday.DayId
                         );
 
 					

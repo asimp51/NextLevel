@@ -67,6 +67,11 @@
 									<label for="Weekday_ModuleName">@L("ModuleName")</label>
 									<input class="form-control" id="Weekday_ModuleName" value="@Model.Weekday.ModuleName" type="text" name="moduleName"     />
 								</div>
+					
+								<div class="form-group">
+									<label for="Weekday_DayId">@L("DayId")</label>
+									<input class="form-control m-input" id="Weekday_DayId" value="@Model.Weekday.DayId?.ToString(CultureInfo.InvariantCulture)" type="number" name="dayId"  />
+								</div>
 					                   
                     </div>
 			    </div>            

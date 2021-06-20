@@ -20,6 +20,9 @@ namespace GRC.LookUps.Dtos
 		public string ModuleName { get; set; }
 		
 		
+		public int? DayId { get; set; }
+		
+		
 
     }
 }

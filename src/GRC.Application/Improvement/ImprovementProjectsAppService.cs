@@ -39,9 +39,12 @@ namespace GRC.Improvement
 		 private readonly IRepository<ProjectSubType,int> _lookup_projectSubTypeRepository;
 		private readonly IRepository<Goal> _goalRepository;
 		private readonly IRepository<RequiredResouse> _requiredResouseRepository;
+		private readonly IRepository<ProjectBudget> _projectBudgetRepository;
+		private readonly IRepository<ProjectResource> _projectResourceRepository;
+		private readonly IRepository<ProjectGoal> _projectGoalRepository;
+		private readonly IRepository<Weekday> _weekdayRepository;
 
-
-		public ImprovementProjectsAppService(IRepository<RequiredResouse> requiredResouseRepository,IRepository<Goal> goalRepository,IRepository<ImprovementProject> improvementProjectRepository, IImprovementProjectsExcelExporter improvementProjectsExcelExporter , IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectType, int> lookup_projectTypeRepository, IRepository<ProjectSubType, int> lookup_projectSubTypeRepository) 
+		public ImprovementProjectsAppService(IRepository<Weekday> weekdayRepository,IRepository<ProjectGoal> projectGoalRepository,IRepository<ProjectResource> projectResourceRepository,IRepository<ProjectBudget> projectBudgetRepository,IRepository<RequiredResouse> requiredResouseRepository,IRepository<Goal> goalRepository,IRepository<ImprovementProject> improvementProjectRepository, IImprovementProjectsExcelExporter improvementProjectsExcelExporter , IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectType, int> lookup_projectTypeRepository, IRepository<ProjectSubType, int> lookup_projectSubTypeRepository) 
 		  {
 			_improvementProjectRepository = improvementProjectRepository;
 			_improvementProjectsExcelExporter = improvementProjectsExcelExporter;
@@ -52,19 +55,19 @@ namespace GRC.Improvement
 		_lookup_projectSubTypeRepository = lookup_projectSubTypeRepository;
 			_goalRepository = goalRepository;
 			_requiredResouseRepository = requiredResouseRepository;
-
-
+			_projectBudgetRepository = projectBudgetRepository;
+			_projectResourceRepository = projectResourceRepository;
+			_projectGoalRepository = projectGoalRepository;
+			_weekdayRepository = weekdayRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetImprovementProjectForViewDto>> GetAll(GetAllImprovementProjectsInput input)
          {
 			
 			var filteredImprovementProjects = _improvementProjectRepository.GetAll()
-						.Include( e => e.TeamFk)
 						.Include( e => e.ProjectManagerFk)
 						.Include( e => e.ProjectApproverFk)
-						.Include( e => e.DepartmentFk)
-						.Include( e => e.ResponsibilityFk)
+					
 						.Include( e => e.ProjectTypeFk)
 						.Include( e => e.ProjectSubTypeFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Description.Contains(input.Filter))
@@ -84,12 +87,8 @@ namespace GRC.Improvement
 						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
 						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
 						.WhereIf(input.IsApprovedFilter > -1,  e => (input.IsApprovedFilter == 1 && e.IsApproved) || (input.IsApprovedFilter == 0 && !e.IsApproved) )
-						.WhereIf(input.IsTeamFilter > -1,  e => (input.IsTeamFilter == 1 && e.IsTeam) || (input.IsTeamFilter == 0 && !e.IsTeam) )
-						.WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.ProjectManagerFk != null && e.ProjectManagerFk.Name == input.UserNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ProjectApproverFk != null && e.ProjectApproverFk.Name == input.UserName2Filter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.DepartmentFk != null && e.DepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.ResponsibilityFk != null && e.ResponsibilityFk.Name == input.UserName3Filter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ProjectTypeNameFilter), e => e.ProjectTypeFk != null && e.ProjectTypeFk.Name == input.ProjectTypeNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ProjectSubTypeNameFilter), e => e.ProjectSubTypeFk != null && e.ProjectSubTypeFk.Name == input.ProjectSubTypeNameFilter);
 
@@ -270,9 +269,63 @@ namespace GRC.Improvement
 			{
 				improvementProject.TenantId = (int?)AbpSession.TenantId;
 			}
+			var Id = await _improvementProjectRepository.InsertAndGetIdAsync(improvementProject);
+			foreach (var item in input.ProjectGoal)
+			{
+				var ProjectGoal = new ProjectGoal();
+
+				ProjectGoal.ImprovementProjectId = Id;
+				ProjectGoal.GoalId = item;
+				if (AbpSession.TenantId != null)
+				{
+					improvementProject.TenantId = (int?)AbpSession.TenantId;
+				}
+				await _projectGoalRepository.InsertAsync(ProjectGoal);
+			}
+			foreach (var item in input.ProjectResources)
+			{
+				var ProjectResources = new ProjectResource();
+				ProjectResources.ImprovementProjectId = Id;
+				ProjectResources.RequiredResouseId = item.Id;
+				ProjectResources.Description = item.Description;
+
+				if (AbpSession.TenantId != null)
+				{
+					ProjectResources.TenantId = (int?)AbpSession.TenantId;
+				}
+				await _projectResourceRepository.InsertAsync(ProjectResources);
+			}
+			foreach (var item in input.ProjectBudget)
+			{
+				var ProjectBudget = new ProjectBudget();
+				ProjectBudget.ImprovementProjectId = Id;
+
+				ProjectBudget.Description = item.Description;
+				ProjectBudget.BudgetedAmount = item.BudgetedAmount;
+				ProjectBudget.CurrencyName = item.CurrencyName;
+				if (AbpSession.TenantId != null)
+				{
+					ProjectBudget.TenantId = (int?)AbpSession.TenantId;
+				}
+
+				await _projectBudgetRepository.InsertAsync(ProjectBudget);
+			}
+			foreach (var item in input.ProjectDay)
+			{
+				var Weekday = new Weekday();
+				Weekday.MasterRecordId = Id;
+				Weekday.DayId = item;
+				Weekday.ModuleName = "ImprovementProject";
+				if (AbpSession.TenantId != null)
+				{
+					Weekday.TenantId = (int?)AbpSession.TenantId;
+				}
+				await _weekdayRepository.InsertAsync(Weekday);
+			}
+
 		}
 
-		 [AbpAuthorize(AppPermissions.Pages_ImprovementProjects_Create)]
+		[AbpAuthorize(AppPermissions.Pages_ImprovementProjects_Create)]
 		 protected virtual async Task Create(CreateOrEditImprovementProjectDto input)
          {
             var improvementProject = ObjectMapper.Map<ImprovementProject>(input);

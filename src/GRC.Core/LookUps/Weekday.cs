@@ -20,6 +20,8 @@ namespace GRC.LookUps
 		
 		public virtual string ModuleName { get; set; }
 		
+		public virtual int? DayId { get; set; }
+		
 
     }
 }

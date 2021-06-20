@@ -17,6 +17,9 @@ namespace GRC.LookUps.Dtos
 
 		public string ModuleNameFilter { get; set; }
 
+		public int? MaxDayIdFilter { get; set; }
+		public int? MinDayIdFilter { get; set; }
+
 
 
     }

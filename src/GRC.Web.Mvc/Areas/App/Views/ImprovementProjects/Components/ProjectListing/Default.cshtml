@@ -1,0 +1,133 @@
+﻿@using GRC.Improvement.Dtos
+@using Abp.Application.Services.Dto;
+
+@model PagedResultDto<GetImprovementProjectForViewDto>
+
+@foreach (var itm in Model.Items)
+{
+    <div class="row projects">
+        <div class="col-lg-6">
+            <div class="hpanel hblue">
+                <div class="panel-body">
+                    <span class="label label-info pull-right">@itm.ImprovementProject.Status</span>
+                    <div class="row">
+                        <div class="col-sm-8">
+                            <h4><a href=""> @itm.ImprovementProject.Title</a></h4>
+                            <p>
+                                @itm.ImprovementProject.Description
+                            </p>
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <div class="project-label">Approver</div>
+                                    <small>@itm.UserName2</small>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="project-label">VERSION</div>
+                                    <small>2.5.2</small>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="project-label">DEDLINE</div>
+                                    <small>10.01.2015</small>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="project-label">PROGRESS</div>
+                                    <div class="progress m-t-xs full progress-small">
+                                        <div class='progress progress-xs' data-progressbar-value='@itm.ImprovementProject.Progress'><div class='progress-bar'></div></div>
+
+                                        @*<div style="width: 43%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="43" role="progressbar" class=" progress-bar progress-bar-info">
+        </div>*@
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 project-info">
+                            <div class="project-action m-t-md">
+                                <div class="btn-group">
+                                    <a class="btn btn-xs btn-default"> View</a>
+                                    <a class="btn btn-xs btn-default" href="~/App/ImprovementProjects/CreateOrEdit/@itm.ImprovementProject.Id"> Edit</a>
+                                    <a class="btn btn-xs btn-default"> Delete</a>
+                                </div>
+                            </div>
+                            <div class="project-value">
+                                <h2 class="text-info">
+                                    $456,20
+                                </h2>
+                            </div>
+                            <div class="project-people">
+                                <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @itm.ImprovementProject.IsApproved })" alt="me" class="online" />
+
+                               
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-footer">
+                    Additional information about project in footer
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="hpanel hgreen">
+                <div class="panel-body">
+                    <span class="label label-success pull-right">NEW</span>
+                    <div class="row">
+                        <div class="col-sm-8">
+                            <h4><a href=""> Desing project</a></h4>
+                            <p>
+                                It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a
+                                more-or-less normal distribution of letters, as opposed to using.
+                            </p>
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <div class="project-label">CLIENT</div>
+                                    <small>Hendrix Corp</small>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="project-label">VERSION</div>
+                                    <small>1.5.2</small>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="project-label">DEDLINE</div>
+                                    <small>12.06.2015</small>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="project-label">PROGRESS</div>
+                                    <div class="progress m-t-xs full progress-small">
+                                        <div style="width: 12%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="12" role="progressbar" class=" progress-bar progress-bar-success">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 project-info">
+                            <div class="project-action m-t-md">
+                                <div class="btn-group">
+                                    <button class="btn btn-xs btn-default"> View</button>
+                                    <button class="btn btn-xs btn-default"> Edit</button>
+                                    <button class="btn btn-xs btn-default"> Delete</button>
+                                </div>
+                            </div>
+                            <div class="project-value">
+                                <h2 class="text-success">
+                                    $1 206,40
+                                </h2>
+                            </div>
+                            <div class="project-people">
+                                <img alt="logo" class="img-circle" src="images/a1.jpg">
+                                <img alt="logo" class="img-circle" src="images/a2.jpg">
+                                <img alt="logo" class="img-circle" src="images/a3.jpg">
+                                <img alt="logo" class="img-circle" src="images/a4.jpg">
+                                <img alt="logo" class="img-circle" src="images/a5.jpg">
+                                <img alt="logo" class="img-circle" src="images/a6.jpg">
+                                <img alt="logo" class="img-circle" src="images/a7.jpg">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-footer">
+                    Additional information about project in footer
+                </div>
+            </div>
+        </div>
+    </div>
+}
