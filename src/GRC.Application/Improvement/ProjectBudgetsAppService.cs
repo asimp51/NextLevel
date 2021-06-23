@@ -41,7 +41,7 @@ namespace GRC.Improvement
 			
 			var filteredProjectBudgets = _projectBudgetRepository.GetAll()
 						.Include( e => e.ImprovementProjectFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.CurrencyName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.CurrencyName.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Comments.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(input.MinBudgetedAmountFilter != null, e => e.BudgetedAmount >= input.MinBudgetedAmountFilter)
 						.WhereIf(input.MaxBudgetedAmountFilter != null, e => e.BudgetedAmount <= input.MaxBudgetedAmountFilter)
@@ -52,6 +52,8 @@ namespace GRC.Improvement
 						.WhereIf(input.MinCurrencyFilter != null, e => e.Currency >= input.MinCurrencyFilter)
 						.WhereIf(input.MaxCurrencyFilter != null, e => e.Currency <= input.MaxCurrencyFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.CurrencyNameFilter),  e => e.CurrencyName == input.CurrencyNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.CommentsFilter),  e => e.Comments == input.CommentsFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ImprovementProjectTitleFilter), e => e.ImprovementProjectFk != null && e.ImprovementProjectFk.Title == input.ImprovementProjectTitleFilter);
 
 			var pagedAndFilteredProjectBudgets = filteredProjectBudgets
@@ -71,6 +73,8 @@ namespace GRC.Improvement
                                 BalancedAmount = o.BalancedAmount,
                                 Currency = o.Currency,
                                 CurrencyName = o.CurrencyName,
+                                FilePath = o.FilePath,
+                                Comments = o.Comments,
                                 Id = o.Id
 							},
                          	ImprovementProjectTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString()
@@ -158,7 +162,7 @@ namespace GRC.Improvement
 			
 			var filteredProjectBudgets = _projectBudgetRepository.GetAll()
 						.Include( e => e.ImprovementProjectFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.CurrencyName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.CurrencyName.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Comments.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(input.MinBudgetedAmountFilter != null, e => e.BudgetedAmount >= input.MinBudgetedAmountFilter)
 						.WhereIf(input.MaxBudgetedAmountFilter != null, e => e.BudgetedAmount <= input.MaxBudgetedAmountFilter)
@@ -169,6 +173,8 @@ namespace GRC.Improvement
 						.WhereIf(input.MinCurrencyFilter != null, e => e.Currency >= input.MinCurrencyFilter)
 						.WhereIf(input.MaxCurrencyFilter != null, e => e.Currency <= input.MaxCurrencyFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.CurrencyNameFilter),  e => e.CurrencyName == input.CurrencyNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.CommentsFilter),  e => e.Comments == input.CommentsFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ImprovementProjectTitleFilter), e => e.ImprovementProjectFk != null && e.ImprovementProjectFk.Title == input.ImprovementProjectTitleFilter);
 
 			var query = (from o in filteredProjectBudgets
@@ -184,6 +190,8 @@ namespace GRC.Improvement
                                 BalancedAmount = o.BalancedAmount,
                                 Currency = o.Currency,
                                 CurrencyName = o.CurrencyName,
+                                FilePath = o.FilePath,
+                                Comments = o.Comments,
                                 Id = o.Id
 							},
                          	ImprovementProjectTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString()

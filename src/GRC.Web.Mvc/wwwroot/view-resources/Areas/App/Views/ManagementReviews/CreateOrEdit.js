@@ -31,6 +31,15 @@
             },
         });
 
+        //$('input, textarea, select').focusout(function () {
+        //    debugger;
+        //    selectedInput = this;
+        //}).blur(function () {
+        //    selectedInput = null;
+        //});
+
+
+
         $('#kt_repeater_1').repeater({
             initEmpty: false,
 
@@ -43,7 +52,6 @@
             },
 
             hide: function (deleteElement) {
-                debugger;
                 var params = [this];
                 var id = $(this).find("a")[1].id;
 
@@ -52,7 +60,6 @@
                     app.localize('AreYouSure'),
                     function (isConfirmed) {
                         if (isConfirmed) {
-                            debugger
                             _managementReviewAgendasService.delete({
                                 id: id
                             }).done(function () {
@@ -67,7 +74,6 @@
         });
 
         $("#meetingTypeId").on("change", function () {
-            debugger;
             var id = this.value;
             abp.ui.setBusy();
 
@@ -129,9 +135,14 @@
             modalClass: 'CreateOrEditAgendaMinuteModal'
         });
 
+        var _reportModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ManagementReviews/GetReport',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/ReportView.js',
+            modalClass: 'CreateOrEditReportModal'
+        });
+
 
         $(".addNote").on("click", function () {
-            debugger;
             var id = this.id;
             _createOrEditModal.open({ id: id });
 
@@ -169,7 +180,6 @@
             // init dual listbox
             var dualListBox = new DualListbox($this.get(0), {
                 addEvent: function (value) {
-                    debugger;
                     if ($("#IsEdit").val() == "true") {
                         json = {};
                         json["UserId"] = value;
@@ -220,7 +230,6 @@
             if (!_$managementReviewInformationForm.valid()) {
                 return;
             }
-            debugger;
             $('#meetingTypeId,#organizationUnitId').removeAttr('disabled');
 
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
@@ -257,7 +266,6 @@
                 $(".addNote").show();
 
                 if (typeof (successCallback) === 'function') {
-                    debugger;
                     successCallback(data);
                 }
             }).always(function () {
@@ -332,11 +340,48 @@
 
         $('#saveBtn').click(function () {
             save(function (data) {
-                debugger;
                 window.location = "/App/ManagementReviews";
 
                 //    window.location = "/App/ManagementReviews/CreateOrEdit?id=" + data;
             });
+        });
+
+        function getAllTasks(objective) {
+            var Tasks = [];
+            $.each(objective, function (i, val) {
+                //NewPurchaseItemExist = {
+                //    "ResultType": $("#resultType" + i).val(),//_Data.variantcode,
+                //    "ResultTypeName": $("#resultTypeName" + i).val(),//_Data.variantcode,
+                //    "StartValue": $("#startValue" + i).val(),//_Data.variantcode,
+                //    "TargetValue": $("#targetValue" + i).val(),//_Data.variantcode,
+                //    "AssignedTo": $("#AssignedTo" + i).val(),//_Data.variantcode,
+
+                //};
+
+
+                console.log(val);
+                Tasks.push(val);
+            });
+
+            return Tasks;
+        }
+
+        $("#reportBtn").on("click", function () {
+            var MR = _$managementReviewInformationForm.serializeFormToObject();
+            var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+
+            $("#Participant :selected").each(function () {
+                Participant.push(this.text);
+            });
+
+            MR.ParticipantName = Participant,
+                MR.MeetingTypeName = $("#meetingTypeId option:selected").html(),
+                MR.DepartmentName = $("#organizationUnitId option:selected").html(),
+                MR.Agenda = getAllTasks(MR.Repeated)
+            _reportModal.open({
+                obj: MR
+            });
+
         });
 
         $('#saveAndNewBtn').click(function () {

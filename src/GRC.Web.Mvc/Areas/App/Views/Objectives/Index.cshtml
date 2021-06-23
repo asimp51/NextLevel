@@ -1,6 +1,8 @@
 ﻿@using GRC.Authorization
 @using GRC.Web.Areas.App.Models.Objectives
 @using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveListing;
+
 @model ObjectivesViewModel
 @{ ViewBag.CurrentPageName = AppPageNames.Common.Objectives; }
 @section Scripts
@@ -185,20 +187,20 @@
                         <!-- widget content -->
                         <div class="widget-body no-padding">
 
-                            <div class="dt-toolbar">
-                                <div class="col-xs-12 col-sm-6">
-                                    <div id="datatable_col_reorder_filter" class="dataTables_filter">
-                                        <label>
-                                            <span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>
-                                            <input type="search" class="form-control" placeholder="" aria-controls="datatable_col_reorder">
-                                        </label>
+                            @*<div class="dt-toolbar">
+                                    <div class="col-xs-12 col-sm-6">
+                                        <div id="datatable_col_reorder_filter" class="dataTables_filter">
+                                            <label>
+                                                <span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>
+                                                <input type="search" class="form-control" placeholder="" aria-controls="datatable_col_reorder">
+                                            </label>
+                                        </div>
+                                    </div><div class="col-sm-6 col-xs-6 hidden-xs">
+                                        <div class="ColVis">
+                                            <button class="ColVis_Button ColVis_MasterButton"><span>Show / hide columns</span></button>
+                                        </div>
                                     </div>
-                                </div><div class="col-sm-6 col-xs-6 hidden-xs">
-                                    <div class="ColVis">
-                                        <button class="ColVis_Button ColVis_MasterButton"><span>Show / hide columns</span></button>
-                                    </div>
-                                </div>
-                            </div>
+                                </div>*@
                             <div role="content">
 
                                 <!-- widget edit box -->
@@ -232,18 +234,19 @@
 
                                     <div id="myTabContent1" class="tab-content">
                                         <div class="tab-pane fade active in" id="s1">
-                                            <table id="ObjectivesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
-                                                <thead>
-                                                    <tr>
-                                                        <th width="10%"></th>
-                                                        <th width="40%">@L("Description")</th>
-                                                        <th width="20%">@L("ObjectiveLevelLevelName")</th>
-                                                        <th width="30%">@L("Progress")</th>
-                                                        @*<th>@L("Actions")</th>*@
+                                            <!--<table id="ObjectivesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%"></th>
+                                                    <th width="40%">@L("Description")</th>
+                                                    <th width="20%">@L("ObjectiveLevelLevelName")</th>
+                                                    <th width="30%">@L("Progress")</th>-->
+                                            @*<th>@L("Actions")</th>*@
 
-                                                    </tr>
+                                            <!--</tr>
                                                 </thead>
-                                            </table>
+                                            </table>-->
+                                            @await Component.InvokeAsync(typeof(ObjectiveListingViewComponent), new { count = 10 })
 
                                         </div>
                                         <div class="tab-pane fade" id="s2">

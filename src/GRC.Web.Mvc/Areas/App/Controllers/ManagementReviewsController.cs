@@ -15,6 +15,7 @@ using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Collections.Generic;
 using Abp.Authorization;
+using System.Globalization;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -143,6 +144,14 @@ namespace GRC.Web.Areas.App.Controllers
             //};
 
             return PartialView("MinutesOfMeeting");
+        }
+
+        public async Task<PartialViewResult> GetReport(CreateOrEditManagementReviewDto obj)
+        {
+            obj.StartTime = DateTime.ParseExact(obj.StartTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+            obj.EndTime = DateTime.ParseExact(obj.EndTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+            obj.ParticipantsName = string.Join(", ", obj.ParticipantName);
+            return PartialView("_Report", obj);
         }
 
         [HttpPost]

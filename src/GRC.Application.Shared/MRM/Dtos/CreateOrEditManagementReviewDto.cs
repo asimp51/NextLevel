@@ -3,6 +3,7 @@ using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 using System.Collections.Generic;
+using GRC.Sessions.Dto;
 
 namespace GRC.MRM.Dtos
 {
@@ -43,19 +44,38 @@ namespace GRC.MRM.Dtos
 
 
 		public int MeetingTypeId { get; set; }
+		public string MeetingTypeName{ get; set; }
+
 
 		public long? OrganizationUnitId { get; set; }
+
+		public string DepartmentName { get; set; }
+
 
 		public int MonitoringFrequencyId { get; set; }
 
 		public List<ManagementReviewAgendaDto> Agenda { get; set; }
 		public List<int> Participant { get; set; }
+		public List<string> ParticipantName { get; set; }
+		public string ParticipantsName { get; set; }
 
+		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
+		public string GetLogoUrl(string appPath, string logoSkin)
+		{
+			if (LoginInformations?.Tenant?.LogoId == null)
+			{
+				return appPath + $"Common/Images/thinkproxlogo.png";
+			}
+
+			//id parameter is used to prevent caching only.
+			return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
+		}
 
 
 		public string StartTimeS { get; set; }
 
+		public string TemplateMRM { get; set; }
 
 		public string EndTimeS { get; set; }
 

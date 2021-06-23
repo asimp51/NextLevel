@@ -108,6 +108,26 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
+		public async Task<PartialViewResult> GetReport(CreateOrEditImprovementProjectDto input)
+		{
+			//var AgendaTask = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
+			//																   where o.MasterRecordId == id && o.ModuleId == 2
+			//																   select o).ToList();
+			//var TodoList = new CreateOrEditTodolistViewModel()
+			//{
+			//	Todolist = new CreateOrEditTodolistDto(),
+			//	TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
+			//};
+			//var viewModel = new CreateOrEditObjectiveViewModel()
+			//{
+			//	AgendaTask = AgendaTask,
+			//	Todo = TodoList
+			//};
 
-    }
+
+
+
+			return PartialView("_ImpReport");
+		}
+	}
 }

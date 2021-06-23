@@ -20,6 +20,9 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GRC.MRM.Exporting;
 using System.Globalization;
+using GRC.Authorization.Users;
+using GRC.Notifications;
+using Abp.Notifications;
 
 namespace GRC.MRM
 {
@@ -37,8 +40,12 @@ namespace GRC.MRM
 		private readonly IRepository<ManagementReviewParticipant> _managementReviewParticipantRepository;
 		private readonly IRepository<ManagementSystemType> _managementSystemTypeRepository;
 		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+		private readonly IUserEmailer _userEmailer;
+		private readonly IAppNotifier _appNotifier;
+		private readonly UserManager _userManager;
 
-		public ManagementReviewsAppService(IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
+
+		public ManagementReviewsAppService(UserManager userManager,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
 		{
 			_managementReviewRepository = managementReviewRepository;
 			_lookup_ltMeetingTypeRepository = lookup_ltMeetingTypeRepository;
@@ -52,6 +59,9 @@ namespace GRC.MRM
 			_managementReviewParticipantRepository = managementReviewParticipantRepository;
 			_managementSystemTypeRepository = managementSystemTypeRepository;
 			_organizationUnitRepository = organizationUnitRepository;
+			_userEmailer = userEmailer;
+			_appNotifier = appNotifier;
+			_userManager = userManager;
 
 		}
 
@@ -331,8 +341,10 @@ namespace GRC.MRM
 			//else{
 			//	await Update(input);
 			//}
+			
 			input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
 			input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+			input.IsNotify = true;
 			var managementReview = ObjectMapper.Map<ManagementReview>(input);
 
 
@@ -385,6 +397,13 @@ namespace GRC.MRM
 					Agenda.TenantId = (int?)AbpSession.TenantId;
 				}
 				await _managementReviewAgendaRepository.InsertOrUpdateAsync(Agenda);
+			}
+			foreach(var itm in input.Participant)
+            {
+				var user = await UserManager.GetUserByIdAsync(itm);
+				//await _userEmailer.(
+				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(),"Hello", NotificationSeverity.Info);
+
 			}
 			return id;
 		}

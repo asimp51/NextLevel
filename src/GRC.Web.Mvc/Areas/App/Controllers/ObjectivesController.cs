@@ -128,6 +128,17 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_GetKR", viewModel);
 		}
 
+
+		public async Task<PartialViewResult> GetReport(CreateOrEditObjectiveDto input)
+		{
+			
+
+
+
+
+			return PartialView("_ObjReport");
+		}
+
 		[HttpPost]
 		public async Task<PartialViewResult> GetComments(int? MasterRecordId)
 		{

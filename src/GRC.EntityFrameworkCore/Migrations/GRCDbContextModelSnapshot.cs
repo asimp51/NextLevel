@@ -4509,6 +4509,9 @@ namespace GRC.Migrations
                     b.Property<decimal>("BudgetedAmount")
                         .HasColumnType("decimal(65,30)");
 
+                    b.Property<string>("Comments")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime(6)");
 
@@ -4528,6 +4531,9 @@ namespace GRC.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("Description")
+                        .HasColumnType("longtext CHARACTER SET utf8mb4");
+
+                    b.Property<string>("FilePath")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");
 
                     b.Property<int?>("ImprovementProjectId")

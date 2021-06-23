@@ -175,7 +175,9 @@
                                 //  abp.notify.info(app.localize('SavedSuccessfully'));
                                 //$("#P" + data.id).attr("data-percent", data.progress.toString());
                                 var dataR = $("#MasterRecordId").val();
-                                $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
+                                $("#progress" + dataR).css('width', data + "%");
+
+                                //$("#progress" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
                                 abp.event.trigger('app.UpdateObjective', {
                                     Progress: data,
 
@@ -444,7 +446,7 @@
             abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
             return;
         }
-
+        debugger;
         var todolist = _$todolistInformationForm.serializeFormToObject();
 
         abp.ui.setBusy();

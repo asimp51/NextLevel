@@ -38,12 +38,23 @@ namespace GRC.ObjectiveManagement.Dtos
 		
 		
 		 public int? ObjectiveLevelId { get; set; }
-		 
-		 		 public long OrganizationUnitId { get; set; }
-		 
-		 		 public long UserId { get; set; }
-		 
-		 		 public int? TeamId { get; set; }
+		public string ObjectiveLevelName{ get; set; }
+
+
+		public long OrganizationUnitId { get; set; }
+
+		public string  DepartmentName { get; set; }
+
+
+		public long UserId { get; set; }
+
+		public string ResposibleName { get; set; }
+
+
+		public int? TeamId { get; set; }
+
+		public string TeamName { get; set; }
+
 
 		public List<CreateOrEditAgendaTaskDto> agendaTask { get; set; }
 

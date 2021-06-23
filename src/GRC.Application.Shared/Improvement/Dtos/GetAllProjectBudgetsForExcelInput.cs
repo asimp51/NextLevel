@@ -23,6 +23,10 @@ namespace GRC.Improvement.Dtos
 
 		public string CurrencyNameFilter { get; set; }
 
+		public string FilePathFilter { get; set; }
+
+		public string CommentsFilter { get; set; }
+
 
 		 public string ImprovementProjectTitleFilter { get; set; }
 

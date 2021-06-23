@@ -11,10 +11,10 @@ using GRC.Improvement.Dtos;
 
 namespace GRC.Web.Areas.App.Views.ImprovementProjects.Components.ProjectListing
 {
-    public class ProjectListingViewComponent : GRCViewComponent
+    public class ObjectiveListingViewComponent : GRCViewComponent
     {
         private readonly IImprovementProjectsAppService _improvementProjectsAppService;
-        public ProjectListingViewComponent(IImprovementProjectsAppService improvementProjectsAppService)
+        public ObjectiveListingViewComponent(IImprovementProjectsAppService improvementProjectsAppService)
 		{
             _improvementProjectsAppService = improvementProjectsAppService;
 		

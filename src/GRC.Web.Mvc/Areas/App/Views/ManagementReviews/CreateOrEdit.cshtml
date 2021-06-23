@@ -12,11 +12,16 @@
 {
     <script abp-src="/view-resources/Areas/App/Views/ManagementReviews/CreateOrEdit.js" asp-append-version="true"></script>
     <script abp-src="/lib/ion.rangeSlider/js/ion.rangeSlider.min.js" asp-append-version="true"></script>
+    <script src="/lib/signature-pad-master/jquery.signaturepad.js" asp-append-version="true"></script>
+    <script src="/lib/signature-pad-master/assets/flashcanvas.js" asp-append-version="true"></script>
+    <script src="/lib/signature-pad-master/assets/json2.min.js" asp-append-version="true"></script>
+
 
 }
 @section Styles
 {
     <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/lib/signature-pad-master/assets/jquery.signaturepad.css" asp-append-version="true" />
 
 }
 
@@ -125,6 +130,7 @@
                         <div class="widget-body">
                             <form name="ManagementReviewInformationsForm" role="form" novalidate class="form-validation">
                                 <div class="kt-portlet__body">
+                                    <div style="display:none" name="templateMRM" id="templateMRM"></div>
                                     <div class="kt-form">
                                         <div id="ManagementReviewInformationsTab">
                                             @if (Model.IsEditMode)
@@ -163,8 +169,8 @@
                                                             </div>
                                                         </div>
                                                         <div class="form-group">
-                                                            <label for="ManagementReview_MeetingLocation">@L("MeetingLocation")</label>
-                                                            <input class="form-control" id="ManagementReview_MeetingLocation" required value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation" />
+                                                            <label for="ManagementReview_MeetingLocation">@L("MeetingLocation / Link")</label>
+                                                            <textarea class="form-control" id="ManagementReview_MeetingLocation" required value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation">@Model.ManagementReview.MeetingLocation</textarea>
                                                         </div>
                                                         @*<div class="form-group">
                                                                 <label for="ManagementReview_MeetingLocation">@L("MeetingFrequency")</label>
@@ -231,9 +237,12 @@
                                                             </select>
                                                         </div>
                                                         <div class="col-lg-2">
-                                                            <div class="easy-pie-chart txt-color-orange easyPieChart" data-percent="@Model.ManagementReview.Progress" data-pie-size="80">
-                                                                <span class="percent percent-sign txt-color-orange">@Model.ManagementReview.Progress</span>
+                                                            <div class="progress vertical bottom">
+                                                                <div class="progress-bar bg-color-teal" data-transitiongoal="@Model.ManagementReview.Progress" aria-valuenow="@Model.ManagementReview.Progress" style="height: @Model.ManagementReview.Progress%;">@Model.ManagementReview.Progress%</div>
                                                             </div>
+                                                            @*<div class="easy-pie-chart txt-color-orange easyPieChart" data-percent="@Model.ManagementReview.Progress" data-pie-size="80">
+                                                                    <span class="percent percent-sign txt-color-orange">@Model.ManagementReview.Progress</span>
+                                                                </div>*@
                                                         </div>
                                                     }
                                                 </div>
@@ -280,11 +289,11 @@
                                                                                     <span class="percent percent-sign txt-color-orange" id="S@(itm.Id)">@itm.Progress</span>
                                                                                 </div>
                                                                                 @*<a href="#" id="@itm.Id" class="btn btn-info btn-circle txt-color-white addNote">
-            <i class="la la-plus"></i>
-        </a>*@
+                                                                                        <i class="la la-plus"></i>
+                                                                                    </a>*@
                                                                             </div>
                                                                             <div class="col-md-2">
-                                                                               
+
                                                                                 @*<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>*@
                                                                             </div>
 
@@ -339,13 +348,16 @@
                                                     <div class="col-md-12">
                                                         @if (!Model.IsEditMode)
                                                         {
-                                                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNotify")</button>
+                                                            @*<button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNotify")</button>*@
+                                                            <button type="button" id="reportBtn" class="btn btn-success float-right"><i class="fa fa-eye"></i> @L("View")</button>
 
                                                         }
+                                                        else
+                                                        {
 
-                                                        <button @(Model.ManagementReview.Id == null ? ("style=display:none") : "") type="button" id="Notification" class="btn btn-success"><i class="fa fa-bell"></i> @L("SaveAndEnd")</button>
-                                                        <button  type="button" id="ViewMinutes" class="btn btn-success"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-
+                                                            <button type="button" id="Notification" class="btn btn-success"><i class="fa fa-bell"></i> @L("SaveAndEnd")</button>
+                                                            <button type="button" id="ViewMinutes" class="btn btn-success"><i class="fa fa-save"></i> @L("Save")</button>
+                                                        }
                                                     </div>
                                                 </div>
                                             </div>

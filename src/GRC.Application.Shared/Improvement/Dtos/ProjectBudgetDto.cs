@@ -18,6 +18,10 @@ namespace GRC.Improvement.Dtos
 
 		public string CurrencyName { get; set; }
 
+		public string FilePath { get; set; }
+
+		public string Comments { get; set; }
+
 
 		 public int? ImprovementProjectId { get; set; }
 

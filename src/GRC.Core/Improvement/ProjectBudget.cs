@@ -25,6 +25,10 @@ namespace GRC.Improvement
 		
 		public virtual string CurrencyName { get; set; }
 		
+		public virtual string FilePath { get; set; }
+		
+		public virtual string Comments { get; set; }
+		
 
 		public virtual int? ImprovementProjectId { get; set; }
 		

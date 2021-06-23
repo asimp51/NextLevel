@@ -41,6 +41,8 @@ namespace GRC.Improvement.Exporting
                         L("BalancedAmount"),
                         L("Currency"),
                         L("CurrencyName"),
+                        L("FilePath"),
+                        L("Comments"),
                         (L("ImprovementProject")) + L("Title")
                         );
 
@@ -52,6 +54,8 @@ namespace GRC.Improvement.Exporting
                         _ => _.ProjectBudget.BalancedAmount,
                         _ => _.ProjectBudget.Currency,
                         _ => _.ProjectBudget.CurrencyName,
+                        _ => _.ProjectBudget.FilePath,
+                        _ => _.ProjectBudget.Comments,
                         _ => _.ImprovementProjectTitle
                         );
 

@@ -51,6 +51,8 @@
 					minCurrencyFilter: $('#MinCurrencyFilterId').val(),
 					maxCurrencyFilter: $('#MaxCurrencyFilterId').val(),
 					currencyNameFilter: $('#CurrencyNameFilterId').val(),
+					filePathFilter: $('#FilePathFilterId').val(),
+					commentsFilter: $('#CommentsFilterId').val(),
 					improvementProjectTitleFilter: $('#ImprovementProjectTitleFilterId').val()
                     };
                 }
@@ -125,6 +127,16 @@
 					},
 					{
 						targets: 7,
+						 data: "projectBudget.filePath",
+						 name: "filePath"   
+					},
+					{
+						targets: 8,
+						 data: "projectBudget.comments",
+						 name: "comments"   
+					},
+					{
+						targets: 9,
 						 data: "improvementProjectTitle" ,
 						 name: "improvementProjectFk.title" 
 					}
@@ -180,6 +192,8 @@
 					minCurrencyFilter: $('#MinCurrencyFilterId').val(),
 					maxCurrencyFilter: $('#MaxCurrencyFilterId').val(),
 					currencyNameFilter: $('#CurrencyNameFilterId').val(),
+					filePathFilter: $('#FilePathFilterId').val(),
+					commentsFilter: $('#CommentsFilterId').val(),
 					improvementProjectTitleFilter: $('#ImprovementProjectTitleFilterId').val()
 				})
                 .done(function (result) {
