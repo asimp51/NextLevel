@@ -4,6 +4,7 @@ using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 using GRC.MRM.Dtos;
 using System.Collections.Generic;
+using GRC.Sessions.Dto;
 
 namespace GRC.ObjectiveManagement.Dtos
 {
@@ -26,8 +27,12 @@ namespace GRC.ObjectiveManagement.Dtos
 		
 		
 		public DateTime? ToDate { get; set; }
-		
-		
+
+		public string FromDateS { get; set; }
+
+
+		public string ToDateS { get; set; }
+
 		public bool IsQuarterly { get; set; }
 		
 		
@@ -58,7 +63,18 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public List<CreateOrEditAgendaTaskDto> agendaTask { get; set; }
 
+		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
+		public string GetLogoUrl(string appPath, string logoSkin)
+		{
+			if (LoginInformations?.Tenant?.LogoId == null)
+			{
+				return appPath + $"Common/Images/thinkproxlogo.png";
+			}
+
+			//id parameter is used to prevent caching only.
+			return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
+		}
 	}
 
 

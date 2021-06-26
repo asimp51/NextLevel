@@ -32,6 +32,9 @@
             e.preventDefault();
             _createOrEditModal.open();
         });
+
+
+
         var collapsedGroups = {};
 
 
@@ -293,6 +296,53 @@
             return div;
 
         }
+
+        var _createOrEditKR = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Objectives/GetKR',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/index.js',
+            modalClass: 'EditKeyResult'
+        });
+        $('.edit').click(function (e) {
+            var id = this.id;
+            $("#MasterRecordId").val(id);
+            _createOrEditKR.open({ id: id });
+
+            //    $.ajax({
+            //        type: "POST",
+            //        url: abp.appPath + 'App/Objectives/GetKR',
+            //        dataType: "html",
+            //        data: { id: id },
+            //        async: false,
+            //        success: function (data) {
+            //            $(".panel-footer" + id).html(data);
+
+
+            //        },
+            //        error: function (data) {
+
+            //        },
+            //    });
+        });
+        //$('.edit').click(function (e) {
+        //    var id = this.id;
+        //    $("#MasterRecordId").val(id);
+
+        //    $.ajax({
+        //        type: "POST",
+        //        url: abp.appPath + 'App/Objectives/GetKR',
+        //        dataType: "html",
+        //        data: { id: id },
+        //        async: false,
+        //        success: function (data) {
+        //            $(".panel-footer" + id).html(data);
+
+
+        //        },
+        //        error: function (data) {
+
+        //        },
+        //    });
+        //});
 
         var myData = [{
             "head": "A",

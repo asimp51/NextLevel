@@ -231,7 +231,7 @@
                 return;
             }
             $('#meetingTypeId,#organizationUnitId').removeAttr('disabled');
-
+            $('templateMRM').html('disabled');
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
             var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 

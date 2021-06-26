@@ -11,8 +11,9 @@ namespace GRC.Web.Areas.App.Models.AgendaTasks
 
 	   		public string UserName { get; set;}
 
+        public int? ModuleId { get; set; }
 
-       public List<AgendaTaskUserLookupTableDto> AgendaTaskUserList { get; set;}
+        public List<AgendaTaskUserLookupTableDto> AgendaTaskUserList { get; set;}
 
 
 	   public bool IsEditMode => AgendaTask.Id.HasValue;

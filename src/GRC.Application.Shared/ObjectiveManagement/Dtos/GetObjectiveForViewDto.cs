@@ -1,4 +1,6 @@
-﻿namespace GRC.ObjectiveManagement.Dtos
+﻿using System.Collections.Generic;
+
+namespace GRC.ObjectiveManagement.Dtos
 {
     public class GetObjectiveForViewDto
     {
@@ -12,6 +14,7 @@
 
 		public string TblTeamTeamName { get; set;}
 
+		public List<long> TblTeamId { get; set; }
 
-    }
+	}
 }

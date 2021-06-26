@@ -2,6 +2,8 @@
 @using GRC.Web.Areas.App.Models.Objectives
 @using GRC.Web.Areas.App.Views.Shared.Components.AppComments
 @using GRC.Web.Areas.App.Views.Shared.Components.AppTodo
+@using GRC.Web.Areas.App.Models.Common.Modals
+
 @model CreateOrEditObjectiveViewModel;
 
 
@@ -9,133 +11,138 @@
     var count = Model.AgendaTask.Count;
     int MasterRecordId = Model.AgendaTask[0].MasterRecordId;
 }
-<ul id="myTab2" class="nav nav-tabs bordered">
-    <li class="active">
-        <a href="#s4" id="KR" data-toggle="tab" aria-expanded="true">
-            <i class="fa fa-th-list"></i>Key Results
-            <span class="badge bg-color-blue txt-color-white">@count</span>
-        </a>
+@*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAgendaMinute")) : L("CreateNewAgendaMinute")))*@
 
-    </li>
+<div class="modal-body">
+    <input type="hidden" id="RecordId">
 
-    <li class="">
-        <a href="#s6" id="comments" data-toggle="tab" aria-expanded="false">
-            <i class="fa fa-indent"></i> Comments
-            <span class="badge bg-color-blue txt-color-white" id="commnetscounts"></span>
-        </a>
-    </li>
-    <li class="">
-        <a href="#s5" id="history" data-toggle="tab" aria-expanded="false"><i class="fa fa-sitemap"></i>History @*<span class="badge bg-color-blue txt-color-white">12</span>*@</a>
-    </li>
-    @*<li class="pull-right">
-            <a href="javascript:void(0);">
-                <div class="sparkline txt-color-pinkDark text-align-right" data-sparkline-height="18px" data-sparkline-width="90px" data-sparkline-barwidth="7"><canvas width="52" height="18" style="display: inline-block; width: 52px; height: 18px; vertical-align: top;"></canvas></div>
+    <ul id="myTab2" class="nav nav-tabs bordered">
+        <li class="active">
+            <a href="#s4" id="KR" data-toggle="tab" aria-expanded="true">
+                <i class="fa fa-th-list"></i>Key Results
+                <span class="badge bg-color-blue txt-color-white">@count</span>
             </a>
-        </li>*@
-</ul>
-<input type="hidden" id="RecordId">
-<div id="myTabContent2" class="tab-content padding-10">
-    <div class="tab-pane fade active in" id="s4">
-        @if (Model.AgendaTask.Count > 0)
-        {
-            @foreach (var itm in Model.AgendaTask)
+
+        </li>
+
+        <li class="">
+            <a href="#s6" id="comments" data-toggle="tab" aria-expanded="false">
+                <i class="fa fa-indent"></i> Comments
+                <span class="badge bg-color-blue txt-color-white" id="commnetscounts"></span>
+            </a>
+        </li>
+        <li class="">
+            <a href="#s5" id="history" data-toggle="tab" aria-expanded="false"><i class="fa fa-sitemap"></i>History @*<span class="badge bg-color-blue txt-color-white">12</span>*@</a>
+        </li>
+        @*<li class="pull-right">
+                <a href="javascript:void(0);">
+                    <div class="sparkline txt-color-pinkDark text-align-right" data-sparkline-height="18px" data-sparkline-width="90px" data-sparkline-barwidth="7"><canvas width="52" height="18" style="display: inline-block; width: 52px; height: 18px; vertical-align: top;"></canvas></div>
+                </a>
+            </li>*@
+    </ul>
+    <div id="myTabContent2" class="tab-content padding-10">
+        <div class="tab-pane fade active in" id="s4">
+            @if (Model.AgendaTask.Count > 0)
             {
+                @foreach (var itm in Model.AgendaTask)
+                {
 
-                <table class="table table-striped table-hover table-condensed">
+                    <table class="table table-striped table-hover table-condensed" style="border: 1px solid #ddd;">
 
-                    <tr>
-                        <td width="60%">
-                            <a href="javascript:void(0);">@itm.TaskTitle</a>
-                        </td>
-                        <td width="35%">
-                            <input class="form-control m-input P@(itm.Id)" id="@itm.Id" value="@itm.Progress" type="number" name="progress" />
-                        </td>
-                        @{
-                            var actualval = ((Convert.ToInt64(itm.TargetValue) - Convert.ToInt64(itm.StartValue)) / 100) * itm.Progress;
-                            var resultval = itm.ResultTypeList.Where(c => c.Value == itm.ResultType.ToString()).FirstOrDefault().Text;
+                        <tr>
+                            <td width="60%">
+                                <a href="javascript:void(0);">@itm.TaskTitle</a>
+                            </td>
+                            <td width="35%">
+                                <input class="form-control m-input P@(itm.Id)" id="@itm.Id" value="@itm.Progress" type="number" name="progress" />
+                            </td>
+                            @{
+                                var actualval = ((Convert.ToInt64(itm.TargetValue) - Convert.ToInt64(itm.StartValue)) / 100) * itm.Progress;
+                                var resultval = itm.ResultTypeList.Where(c => c.Value == itm.ResultType.ToString()).FirstOrDefault().Text;
 
-                        }
-                        <td width="5%" class="text-align-center">
-                            @*<div class="sparkline display-inline" data-sparkline-type="pie" data-sparkline-piecolor="[&quot;#E979BB&quot;, &quot;#57889C&quot;]" data-sparkline-offset="90" data-sparkline-piesize="23px"><canvas width="23" height="23" style="display: inline-block; width: 23px; height: 23px; vertical-align: top;"></canvas></div>*@
-                            <div class="btn-group display-inline pull-right text-align-left hidden-tablet">
-                                <button class="btn btn-xs btn-default dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
-                                    <i class="fa fa-cog fa-lg"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-xs pull-right">
-                                    <li>
-                                        <a href="javascript:void(0);" data-template-id="@itm.Id" class="editdetailplan"><i class="fa fa-edit fa-lg fa-fw txt-color-greenLight"></i> <u>E</u>dit</a>
-                                    </li>
-                                    <li>
-                                        <a href="javascript:void(0);" data-template-id="@itm.Id" class="js-delete"><i class="fa fa-times fa-lg fa-fw txt-color-red"></i> <u>D</u>elete</a>
-                                    </li>
-                                    @*<li class="divider"></li>
-                                        <li class="text-align-center">
-                                            <a href="javascript:void(0);">Cancel</a>
-                                        </li>*@
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td colspan="3">
-                            <div class="panel-group smart-accordion-default" id="accordion-2@(itm.Id)">
-                                <div class="panel panel-default">
-                                    <div class="panel-heading">
-                                        <h4 class="panel-title"><a data-toggle="collapse" data-parent="#accordion-2@(itm.Id)" href="#collapseOne-1@(itm.Id)" aria-expanded="false" class="collapsed"> <i class="fa fa-fw fa-plus-circle txt-color-blue"></i> <i class="fa fa-fw fa-minus-circle txt-color-red"></i> Todo List</a></h4>
-                                    </div>
-                                    <div id="collapseOne-1@(itm.Id)" class="panel-collapse collapse" aria-expanded="false" style="height: 0px;">
-                                        <form name="TodolistInformationsForm" role="form" novalidate class="form-validation">
-                                            <div class="panel-body">
-                                                <div class="row">
+                            }
+                            <td width="5%" class="text-align-center">
+                                @*<div class="sparkline display-inline" data-sparkline-type="pie" data-sparkline-piecolor="[&quot;#E979BB&quot;, &quot;#57889C&quot;]" data-sparkline-offset="90" data-sparkline-piesize="23px"><canvas width="23" height="23" style="display: inline-block; width: 23px; height: 23px; vertical-align: top;"></canvas></div>*@
+                                <div class="btn-group display-inline pull-right text-align-left hidden-tablet">
+                                    <button class="btn btn-xs btn-default dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa fa-cog fa-lg"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-xs pull-right">
+                                        <li>
+                                            <a href="javascript:void(0);" data-template-id="@itm.Id" class="editdetailplan"><i class="fa fa-edit fa-lg fa-fw txt-color-greenLight"></i> <u>E</u>dit</a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void(0);" data-template-id="@itm.Id" class="js-delete"><i class="fa fa-times fa-lg fa-fw txt-color-red"></i> <u>D</u>elete</a>
+                                        </li>
+                                        @*<li class="divider"></li>
+                                    <li class="text-align-center">
+                                        <a href="javascript:void(0);">Cancel</a>
+                                    </li>*@
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">
+                                <div class="panel-group smart-accordion-default" id="accordion-2@(itm.Id)">
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading">
+                                            <h4 class="panel-title"><a data-toggle="collapse" data-parent="#accordion-2@(itm.Id)" href="#collapseOne-1@(itm.Id)" aria-expanded="false" class="collapsed"> <i class="fa fa-fw fa-plus-circle txt-color-blue"></i> <i class="fa fa-fw fa-minus-circle txt-color-red"></i> Todo List</a></h4>
+                                        </div>
+                                        <div id="collapseOne-1@(itm.Id)" class="panel-collapse collapse" aria-expanded="false" style="height: 0px;">
+                                            <form name="TodolistInformationsForm@(itm.Id)" role="form" novalidate class="form">
+                                                <div class="panel-body">
+                                                    <div class="row">
+                                                        <input  value="@itm.Id" type="hidden" name="taskId"  />
 
-                                                    <div class="col-sm-4">
-                                                        <div class="form-group">
-                                                            <label for="Todolist_Title">@L("Title")</label>
-                                                            <input class="form-control" id="Todolist_Title" value="@Model.Todo.Todolist.Title" type="text" name="title" required />
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group">
+                                                                <label for="Todolist_Title">@L("Title")</label>
+                                                                <input class="form-control" id="Todolist_Title" value="@Model.Todo.Todolist.Title" type="text" name="title" required />
+                                                            </div>
+                                                            @*<div class="input-group">
+                <input class="form-control" type="text" placeholder="Enter the Todo task">
+                <div class="input-group-btn">
+                    <button class="btn btn-default todosave" type="button" id="@itm.Id">
+                        <i class="fa fa-floppy-o"></i> Save
+                    </button>
+                </div>
+            </div>*@
                                                         </div>
-                                                        @*<div class="input-group">
-                                                                <input class="form-control" type="text" placeholder="Enter the Todo task">
-                                                                <div class="input-group-btn">
-                                                                    <button class="btn btn-default todosave" type="button" id="@itm.Id">
-                                                                        <i class="fa fa-floppy-o"></i> Save
-                                                                    </button>
-                                                                </div>
-                                                            </div>*@
-                                                    </div>
-                                                    <div class="col-sm-4">
-                                                        <div class="form-group">
-                                                            <label for="assignedTo">@L("User")</label>
-                                                            @Html.DropDownList("assignedTo", new SelectList(Model.Todo.TodolistUserList, "Id", "DisplayName", ""), @L("SelectAUser"), new { @class = "form-control" })
-                                                        </div>
-
-                                                    </div>
-                                                    <div class="col-sm-4">
-                                                        <div class="form-group" style="padding-top:22px">
-                                                            <button type="button" id="saveTodo" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                                        <div class="col-sm-4">
+                                                            <div class="form-group">
+                                                                <label for="assignedTo">@L("User")</label>
+                                                                @Html.DropDownList("assignedTo", new SelectList(Model.Todo.TodolistUserList, "Id", "DisplayName", ""), @L("SelectAUser"), new { @class = "form-control" })
+                                                            </div>
 
                                                         </div>
+                                                        <div class="col-sm-2">
+                                                            <div class="form-group" style="padding-top:22px">
+                                                                <button type="button" id="@itm.Id" class="btn btn-success float-right edittodo"><i class="fa fa-save"></i> </button>
+
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="widget-body smart-form">
+                                                        @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.Id })
+
 
                                                     </div>
+
                                                 </div>
-                                                <div class="widget-body smart-form">
-                                                    @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.Id })
-
-
-                                                </div>
-
-                                            </div>
-                                        </form>
+                                            </form>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </td>
-                    </tr>
+                            </td>
+                        </tr>
 
-
-                </table>
-                <script>
+                    </table>
+                    <script>
                     var _agendaTasksService = abp.services.app.agendaTasks;
-                    $('.editdetailplan').click(function (e) {
+                        $('.editdetailplan,.addKR').click(function (e) {
+                            e.preventDefault();
                         var button = $(this);
                         _createOrEditModalAg.open({ id: button.attr("data-template-id"), ModuleId: 2 });
 
@@ -205,128 +212,197 @@
 
 
 
+                        abp.event.on('app.UpdateTodoVC', function (data) {
+                            UpdateTodoVC(data);
+                        });
 
-                </script>
+                        function UpdateTodoVC(data) {
+                            debugger;
+                            abp.ui.setBusy();
+
+                            $.ajax({
+                                type: "POST",
+                                url: abp.appPath + 'App/Objectives/UpdateTodoVC',
+                                dataType: "html",
+                                // contentType: "application/json; charset=utf-8",
+                                data: { TaskId: data.TaskId },
+                                success: function (data) {
+                                    debugger;
+                                    $(".smart-form").html("");
+                                    $(".smart-form").html(data);
+                                    abp.ui.clearBusy();
+
+                                },
+                                error: function (data) {
+                                    abp.ui.clearBusy();
+
+                                },
+                            });
+
+                        }
+
+                        var _todolistsService = abp.services.app.todolists;
+
+
+
+                        $('.edittodo').click(function (e) {
+                            e.stopImmediatePropagation();
+
+                            var id = this.id;
+
+                            save(id);
+                        });
+
+                        function save(id) {
+                            var _$todolistInformationForm = $('form[name="TodolistInformationsForm'+id+'"]');
+                        _$todolistInformationForm.validate();
+                            if (!_$todolistInformationForm.valid()) {
+                                return;
+                            }
+                            if ($('#Todolist_AssignedTo').prop('required') && $('#Todolist_AssignedTo').val() == '') {
+                                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                                return;
+                            }
+                            debugger;
+                            var todolist = _$todolistInformationForm.serializeFormToObject();
+
+                            abp.ui.setBusy();
+                            _todolistsService.createOrEdit(
+                                todolist
+                            ).done(function (data) {
+                                abp.notify.info(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: data });
+
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        };
+
+
+                    </script>
+
+                }
 
             }
-
-        }
-        else
-        {
-            <p>
-                No Record Found
-            </p>
-        }
-    </div>
-    <div class="tab-pane fade" id="s6">
-        <div id="chat-body" class="chat-body custom-scroll">
-            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = 2 })
+            else
+            {
+                <p>
+                    No Record Found
+                </p>
+            }
+            <button class="btn btn-info addKR">Add Key Result</button>
 
         </div>
-        <div class="chat-footer">
+        <div class="tab-pane fade" id="s6">
+            <div id="chat-body" class="chat-body custom-scroll">
+                @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = 2 })
 
-            <!-- CHAT TEXTAREA -->
-            <div class="textarea-div">
+            </div>
+            <div class="chat-footer">
 
-                <div class="typearea">
-                    <textarea placeholder="Write a reply..." id="comment" name="comment" class="custom-scroll"></textarea>
+                <!-- CHAT TEXTAREA -->
+                <div class="textarea-div">
+
+                    <div class="typearea">
+                        <textarea placeholder="Write a reply..." id="comment" name="comment" class="custom-scroll"></textarea>
+                    </div>
+
                 </div>
 
-            </div>
-
-            <!-- CHAT REPLY/SEND -->
-            <span class="textarea-controls">
-                <button class="btn btn-sm btn-primary pull-right" onclick="Myreply(); return false" id="submitreply">
-                    Reply
-                </button>
-                @*<span class="pull-right smart-form" style="margin-top: 3px; margin-right: 10px;">
-                            <label class="checkbox pull-right">
-                                <input type="checkbox" name="comment" id="comment">
-                                <i></i>Press <strong> ENTER </strong> to send
-                            </label>
-                        </span>
-                    <a href="javascript:void(0);" class="pull-left"><i class="fa fa-camera fa-fw fa-lg"></i></a>*@
-            </span>
-
-        </div>
-        @*<div class="chat-body no-padding profile-message">
-                <ul>
-                    <li class="message">
-                        <img src="img/avatars/1.png" class="online">
-                        <span class="message-text">
-                            <a href="javascript:void(0);" class="username">
-                                Alisha Molly
-                                <span class="badge">Purchase Verified</span>
-                                <span class="pull-right">
-                                    <i class="fa fa-star fa-2x text-primary"></i>
-                                    <i class="fa fa-star fa-2x text-primary"></i>
-                                    <i class="fa fa-star fa-2x text-primary"></i>
-                                    <i class="fa fa-star fa-2x text-primary"></i>
-                                    <i class="fa fa-star fa-2x text-muted"></i>
-                                </span>
-                            </a>
-
-
-                            Can't divide were divide fish forth fish to. Was can't form the, living life grass darkness very image let unto fowl isn't in blessed fill life yielding above all moved
-                        </span>
-                        <ul class="list-inline font-xs">
-                            <li>
-                                <a href="javascript:void(0);" class="text-info"><i class="fa fa-thumbs-up"></i> This was helpful (22)</a>
-                            </li>
-                            <li class="pull-right">
-                                <small class="text-muted pull-right ultra-light"> Posted 1 year ago </small>
-                            </li>
-                        </ul>
-                    </li>
-                    <li class="message">
-                        <img src="img/avatars/2.png" class="online">
-                        <span class="message-text">
-                            <a href="javascript:void(0);" class="username">
-                                Aragon Zarko
-                                <span class="badge">Purchase Verified</span>
-                                <span class="pull-right">
-                                    <i class="fa fa-star fa-2x text-primary"></i>
-                                    <i class="fa fa-star fa-2x text-primary"></i>
-                                    <i class="fa fa-star fa-2x text-primary"></i>
-                                    <i class="fa fa-star fa-2x text-primary"></i>
-                                    <i class="fa fa-star fa-2x text-primary"></i>
-                                </span>
-                            </a>
-
-
-                            Excellent product, love it!
-                        </span>
-                        <ul class="list-inline font-xs">
-                            <li>
-                                <a href="javascript:void(0);" class="text-info"><i class="fa fa-thumbs-up"></i> This was helpful (22)</a>
-                            </li>
-                            <li class="pull-right">
-                                <small class="text-muted pull-right ultra-light"> Posted 1 year ago </small>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-            <form method="post" class="well padding-bottom-10" onsubmit="return false;">
-                <textarea rows="2" class="form-control" placeholder="Write a review"></textarea>
-                <div class="margin-top-10">
-                    <button type="submit" class="btn btn-sm btn-primary pull-right">
-                        Submit Review
+                <!-- CHAT REPLY/SEND -->
+                <span class="textarea-controls">
+                    <button class="btn btn-sm btn-primary pull-right" onclick="Myreply(); return false" id="submitreply">
+                        Reply
                     </button>
-                    <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Location"><i class="fa fa-location-arrow"></i></a>
-                    <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Voice"><i class="fa fa-microphone"></i></a>
-                    <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Photo"><i class="fa fa-camera"></i></a>
-                    <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add File"><i class="fa fa-file"></i></a>
+                    @*<span class="pull-right smart-form" style="margin-top: 3px; margin-right: 10px;">
+                                <label class="checkbox pull-right">
+                                    <input type="checkbox" name="comment" id="comment">
+                                    <i></i>Press <strong> ENTER </strong> to send
+                                </label>
+                            </span>
+                        <a href="javascript:void(0);" class="pull-left"><i class="fa fa-camera fa-fw fa-lg"></i></a>*@
+                </span>
+
+            </div>
+            @*<div class="chat-body no-padding profile-message">
+                    <ul>
+                        <li class="message">
+                            <img src="img/avatars/1.png" class="online">
+                            <span class="message-text">
+                                <a href="javascript:void(0);" class="username">
+                                    Alisha Molly
+                                    <span class="badge">Purchase Verified</span>
+                                    <span class="pull-right">
+                                        <i class="fa fa-star fa-2x text-primary"></i>
+                                        <i class="fa fa-star fa-2x text-primary"></i>
+                                        <i class="fa fa-star fa-2x text-primary"></i>
+                                        <i class="fa fa-star fa-2x text-primary"></i>
+                                        <i class="fa fa-star fa-2x text-muted"></i>
+                                    </span>
+                                </a>
+
+
+                                Can't divide were divide fish forth fish to. Was can't form the, living life grass darkness very image let unto fowl isn't in blessed fill life yielding above all moved
+                            </span>
+                            <ul class="list-inline font-xs">
+                                <li>
+                                    <a href="javascript:void(0);" class="text-info"><i class="fa fa-thumbs-up"></i> This was helpful (22)</a>
+                                </li>
+                                <li class="pull-right">
+                                    <small class="text-muted pull-right ultra-light"> Posted 1 year ago </small>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="message">
+                            <img src="img/avatars/2.png" class="online">
+                            <span class="message-text">
+                                <a href="javascript:void(0);" class="username">
+                                    Aragon Zarko
+                                    <span class="badge">Purchase Verified</span>
+                                    <span class="pull-right">
+                                        <i class="fa fa-star fa-2x text-primary"></i>
+                                        <i class="fa fa-star fa-2x text-primary"></i>
+                                        <i class="fa fa-star fa-2x text-primary"></i>
+                                        <i class="fa fa-star fa-2x text-primary"></i>
+                                        <i class="fa fa-star fa-2x text-primary"></i>
+                                    </span>
+                                </a>
+
+
+                                Excellent product, love it!
+                            </span>
+                            <ul class="list-inline font-xs">
+                                <li>
+                                    <a href="javascript:void(0);" class="text-info"><i class="fa fa-thumbs-up"></i> This was helpful (22)</a>
+                                </li>
+                                <li class="pull-right">
+                                    <small class="text-muted pull-right ultra-light"> Posted 1 year ago </small>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
                 </div>
-            </form>*@
+                <form method="post" class="well padding-bottom-10" onsubmit="return false;">
+                    <textarea rows="2" class="form-control" placeholder="Write a review"></textarea>
+                    <div class="margin-top-10">
+                        <button type="submit" class="btn btn-sm btn-primary pull-right">
+                            Submit Review
+                        </button>
+                        <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Location"><i class="fa fa-location-arrow"></i></a>
+                        <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Voice"><i class="fa fa-microphone"></i></a>
+                        <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Photo"><i class="fa fa-camera"></i></a>
+                        <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add File"><i class="fa fa-file"></i></a>
+                    </div>
+                </form>*@
+        </div>
+
+        <div class="tab-pane fade" id="s5">
+        </div>
+
     </div>
 
-    <div class="tab-pane fade" id="s5">
-    </div>
-
-</div>
-
-<script>
+    <script>
     var _applicationCommentsesService = abp.services.app.applicationCommentses;
 
 
@@ -360,7 +436,10 @@
             success: function (data) {
                 debugger;
                 $(".custom-scroll").html("");
+                
                 $(".custom-scroll").html(data);
+                $("#comment").val("");
+
                 abp.ui.clearBusy();
 
             },
@@ -400,68 +479,6 @@
 
 
 
-    abp.event.on('app.UpdateTodoVC', function (data) {
-        UpdateTodoVC(data);
-    });
-
-    function UpdateTodoVC(data) {
-        debugger;
-        abp.ui.setBusy();
-
-        $.ajax({
-            type: "POST",
-            url: abp.appPath + 'App/Objectives/UpdateTodoVC',
-            dataType: "html",
-            // contentType: "application/json; charset=utf-8",
-            data: { TaskId: data.TaskId },
-            success: function (data) {
-                debugger;
-                $(".smart-form").html("");
-                $(".smart-form").html(data);
-                abp.ui.clearBusy();
-
-            },
-            error: function (data) {
-                abp.ui.clearBusy();
-
-            },
-        });
-
-    }
-
-    var _todolistsService = abp.services.app.todolists;
-
-    var _$todolistInformationForm = $('form[name=TodolistInformationsForm]');
-    _$todolistInformationForm.validate();
-
-    $('#saveTodo').click(function () {
-        save();
-    });
-
-    function save() {
-        if (!_$todolistInformationForm.valid()) {
-            return;
-        }
-        if ($('#Todolist_AssignedTo').prop('required') && $('#Todolist_AssignedTo').val() == '') {
-            abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-            return;
-        }
-        debugger;
-        var todolist = _$todolistInformationForm.serializeFormToObject();
-
-        abp.ui.setBusy();
-        _todolistsService.createOrEdit(
-            todolist
-        ).done(function (data) {
-            abp.notify.info(app.localize('SavedSuccessfully'));
-            debugger;
-            abp.event.trigger('app.UpdateTodoVC', {TaskId: data });
-
-        }).always(function () {
-            abp.ui.clearBusy();
-        });
-    };
-
     @*$('#comments').click(function (e) {
                         debugger;
                         e.preventDefault()
@@ -490,5 +507,7 @@
 
                     });*@
 
-</script>
+    </script>
+</div>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 

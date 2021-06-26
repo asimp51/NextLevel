@@ -22,6 +22,7 @@ using Microsoft.Extensions.Hosting;
 using GRC.Common.Dtos;
 using System.IO;
 using GRC.Web.Areas.App.Models.Todolists;
+using System.Globalization;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -111,6 +112,7 @@ namespace GRC.Web.Areas.App.Controllers
 			var AgendaTask = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
 																	 where o.MasterRecordId == id && o.ModuleId==2
 																	 select o).ToList();
+			//var data = await _todolistsAppService.GetAllTodo(9);
 			var TodoList = new CreateOrEditTodolistViewModel()
 			{
 				Todolist = new CreateOrEditTodolistDto(),
@@ -118,6 +120,8 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 			var viewModel = new CreateOrEditObjectiveViewModel()
 			{
+				Objective = new CreateOrEditObjectiveDto { Id= id },
+
 				AgendaTask = AgendaTask,
 				Todo = TodoList
 			};
@@ -128,15 +132,13 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_GetKR", viewModel);
 		}
 
-
-		public async Task<PartialViewResult> GetReport(CreateOrEditObjectiveDto input)
+		[HttpPost]
+		public async Task<PartialViewResult> GetReport(CreateOrEditObjectiveDto obj)
 		{
-			
 
-
-
-
-			return PartialView("_ObjReport");
+            obj.FromDate = DateTime.ParseExact(obj.FromDateS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+            obj.ToDate = DateTime.ParseExact(obj.ToDateS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+            return PartialView("_ObjReport", obj);
 		}
 
 		[HttpPost]

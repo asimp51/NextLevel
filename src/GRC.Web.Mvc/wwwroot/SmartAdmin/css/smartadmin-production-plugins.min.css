@@ -859,6 +859,10 @@
 .nav-tabs li.bv-tab-error>a {
 	color: #a94442
 }
+.nav-tabs.bordered+.tab-content {
+    border: 1px solid #ddd;
+    border-top: none;
+}
 
 [class^=col-]>.form-control+.form-control-feedback {
 	right: 13px

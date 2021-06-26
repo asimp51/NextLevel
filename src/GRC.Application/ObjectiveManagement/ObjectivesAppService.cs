@@ -23,6 +23,7 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.Authorization.Users;
 using GRC.MRM;
+using GRC.Lookups;
 
 namespace GRC.ObjectiveManagement
 {
@@ -36,11 +37,12 @@ namespace GRC.ObjectiveManagement
 		 private readonly IRepository<User,long> _lookup_userRepository;
 		private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
 		private readonly IRepository<AgendaTask> _agendaTaskRepository;
+		private readonly IRepository<TblTeamMember> _tblTeamMemberRepository;
 
 		private readonly IRepository<TblTeam,int> _lookup_tblTeamRepository;
 		 
 
-		  public ObjectivesAppService(IRepository<AgendaTask> agendaTaskRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository) 
+		  public ObjectivesAppService(IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository) 
 		  {
 			_objectiveRepository = objectiveRepository;
 			_objectivesExcelExporter = objectivesExcelExporter;
@@ -50,6 +52,7 @@ namespace GRC.ObjectiveManagement
 		_lookup_tblTeamRepository = lookup_tblTeamRepository;
 			_userOrganizationUnitRepository = userOrganizationUnitRepository;
 			_agendaTaskRepository = agendaTaskRepository;
+			_tblTeamMemberRepository = tblTeamMemberRepository;
 
 		  }
 
@@ -85,37 +88,43 @@ namespace GRC.ObjectiveManagement
                 .PageBy(input);
 
 			var objectives = from o in pagedAndFilteredObjectives
-                         join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
-                         from s1 in j1.DefaultIfEmpty()
-                         
-                         join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
-                         from s2 in j2.DefaultIfEmpty()
-                         
-                         join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
-                         from s3 in j3.DefaultIfEmpty()
-                         
-                         join o4 in _lookup_tblTeamRepository.GetAll() on o.TeamId equals o4.Id into j4
-                         from s4 in j4.DefaultIfEmpty()
-                         
-                         select new GetObjectiveForViewDto() {
-							Objective = new ObjectiveDto
-							{
-                                Description = o.Description,
-                                IsArchieve = o.IsArchieve,
-                                Score = o.Score,
-                                ObjectivePeriod = o.ObjectivePeriod,
-                                FromDate = o.FromDate,
-                                ToDate = o.ToDate,
-                                IsQuarterly = o.IsQuarterly,
-                                Progress = o.Progress,
-                                IsTeam = o.IsTeam,
-                                Id = o.Id
-							},
-                         	ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
-                         	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
-                         	UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
-                         	TblTeamTeamName = s4 == null || s4.TeamName == null ? "" : s4.TeamName.ToString()
-						};
+							 join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
+							 from s1 in j1.DefaultIfEmpty()
+
+							 join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
+							 from s2 in j2.DefaultIfEmpty()
+
+							 join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
+							 from s3 in j3.DefaultIfEmpty()
+
+							 join o4 in _lookup_tblTeamRepository.GetAll() on o.TeamId equals o4.Id into j4
+							 from s4 in j4.DefaultIfEmpty()
+
+							 join o5 in _tblTeamMemberRepository.GetAll() on o.TeamId equals o5.Id into j5
+							 from s5 in j5.DefaultIfEmpty()
+
+								 // let team = 
+
+							 select new GetObjectiveForViewDto() {
+								 Objective = new ObjectiveDto
+								 {
+									 Description = o.Description,
+									 IsArchieve = o.IsArchieve,
+									 Score = o.Score,
+									 ObjectivePeriod = o.ObjectivePeriod,
+									 FromDate = o.FromDate,
+									 ToDate = o.ToDate,
+									 IsQuarterly = o.IsQuarterly,
+									 Progress = o.Progress,
+									 IsTeam = o.IsTeam,
+									 Id = o.Id
+								 },
+								 ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
+								 OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
+								 UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+								 TblTeamTeamName = s4 == null || s4.TeamName == null ? "" : s4.TeamName.ToString(),
+								 TblTeamId = (from u in _tblTeamMemberRepository.GetAll() where u.TblTeamId == o.TeamId select u.UserId).ToList()
+							 };
 
             var totalCount = await filteredObjectives.CountAsync();
 

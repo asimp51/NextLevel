@@ -3,6 +3,8 @@
 @using GRC.Authorization
 @using GRC.Web.Areas.App.Models.DocumentManagements
 @using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Shared.Components.AppComments
+
 @model CreateOrEditDocumentManagementViewModel
 
 @{
@@ -16,42 +18,42 @@
     <script abp-src="/view-resources/Areas/App/Views/DocumentManagements/CreateOrEdit.js" asp-append-version="true"></script>
 }
 <style>
-    .document-editor {
-        border: 1px solid var(--ck-color-base-border);
-        border-radius: var(--ck-border-radius);
-        /* Set vertical boundaries for the document editor. */
-        max-height: 700px;
-        /* This element is a flex container for easier rendering. */
-        display: flex;
-        flex-flow: column nowrap;
-    }
-    /* Make the editable container look like the inside of a native word processor application. */
-    .document-editor__editable-container {
-        padding: calc( 2 * var(--ck-spacing-large) );
-/*        background: var(--ck-color-base-foreground);
-*/        /* Make it possible to scroll the "page" of the edited content. */
-        overflow-y: scroll;
-    }
-
-        .document-editor__editable-container .ck-editor__editable {
-            /* Set the dimensions of the "page". */
-/*            width: 15.8cm;
-*/            min-height: 21cm;
-            /* Keep the "page" off the boundaries of the container. */
-            padding: 1cm 2cm 2cm;
-            border: 1px hsl( 0,0%,82.7% ) solid;
+        .document-editor {
+            border: 1px solid var(--ck-color-base-border);
             border-radius: var(--ck-border-radius);
-            background: white;
-            /* The "page" should cast a slight shadow (3D illusion). */
-            box-shadow: 0 0 5px hsla( 0,0%,0%,.1 );
-            /* Center the "page". */
-            margin: 0 auto;
+            /* Set vertical boundaries for the document editor. */
+            max-height: 700px;
+            /* This element is a flex container for easier rendering. */
+            display: flex;
+            flex-flow: column nowrap;
+        }
+        /* Make the editable container look like the inside of a native word processor application. */
+        .document-editor__editable-container {
+            padding: calc( 2 * var(--ck-spacing-large) );
+            /*        background: var(--ck-color-base-foreground);
+    */ /* Make it possible to scroll the "page" of the edited content. */
+            overflow-y: scroll;
         }
 
-    .document-editor .ck-content,
-    .document-editor .ck-heading-dropdown .ck-list .ck-button__label {
-        font: 16px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
-    }
+            .document-editor__editable-container .ck-editor__editable {
+                /* Set the dimensions of the "page". */
+                /*            width: 15.8cm;
+    */ min-height: 21cm;
+                /* Keep the "page" off the boundaries of the container. */
+                padding: 1cm 2cm 2cm;
+                border: 1px hsl( 0,0%,82.7% ) solid;
+                border-radius: var(--ck-border-radius);
+                background: white;
+                /* The "page" should cast a slight shadow (3D illusion). */
+                box-shadow: 0 0 5px hsla( 0,0%,0%,.1 );
+                /* Center the "page". */
+                margin: 0 auto;
+            }
+
+        .document-editor .ck-content,
+        .document-editor .ck-heading-dropdown .ck-list .ck-button__label {
+            font: 16px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
 </style>
 
 <div id="ribbon">
@@ -122,18 +124,18 @@
                 <!-- Widget ID (each widget will need unique ID)-->
                 <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-0" data-widget-editbutton="false" role="widget">
                     <!-- widget options:
-        usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+                    usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
 
-        data-widget-colorbutton="false"
-        data-widget-editbutton="false"
-        data-widget-togglebutton="false"
-        data-widget-deletebutton="false"
-        data-widget-fullscreenbutton="false"
-        data-widget-custombutton="false"
-        data-widget-collapsed="true"
-        data-widget-sortable="false"
+                    data-widget-colorbutton="false"
+                    data-widget-editbutton="false"
+                    data-widget-togglebutton="false"
+                    data-widget-deletebutton="false"
+                    data-widget-fullscreenbutton="false"
+                    data-widget-custombutton="false"
+                    data-widget-collapsed="true"
+                    data-widget-sortable="false"
 
-        -->
+                    -->
                     <header role="heading" class="ui-sortable-handle">
                         <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
                         <span class="widget-icon"> <i class="fa fa-table"></i> </span>
@@ -413,7 +415,9 @@
                                                 </div>
                                             </div>
                                             <div id="explorer">
-                                                <div id="elfinder"></div>
+                                                @*<div id="elfinder"></div>*@
+                                                <input class="form-control" id="DocumentManagement_DocumentName" value="@Model.DocumentManagement.FilePath" type="file" name="documentName" />
+
                                             </div>
                                         </div>
                                     </div>
@@ -437,468 +441,104 @@
 
                     </div>
                     <!-- end widget content -->
-                  
+
 
                 </div>
-                <!-- end widget div -->
-                <!-- end widget -->
-                <!-- Widget ID (each widget will need unique ID)-->
-                <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-0" data-widget-editbutton="false" role="widget">
-                    <!-- widget options:
-    usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+                @if (Model.IsEditMode)
+                {
+                    <!-- end widget div -->
+                    <!-- end widget -->
+                    <!-- Widget ID (each widget will need unique ID)-->
+                    <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-0" data-widget-editbutton="false" role="widget">
+                        <!-- widget options:
+                        usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
 
-    data-widget-colorbutton="false"
-    data-widget-editbutton="false"
-    data-widget-togglebutton="false"
-    data-widget-deletebutton="false"
-    data-widget-fullscreenbutton="false"
-    data-widget-custombutton="false"
-    data-widget-collapsed="true"
-    data-widget-sortable="false"
+                        data-widget-colorbutton="false"
+                        data-widget-editbutton="false"
+                        data-widget-togglebutton="false"
+                        data-widget-deletebutton="false"
+                        data-widget-fullscreenbutton="false"
+                        data-widget-custombutton="false"
+                        data-widget-collapsed="true"
+                        data-widget-sortable="false"
 
-    -->
-                    <header role="heading" class="ui-sortable-handle">
-                        <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
-                        <span class="widget-icon"> <i class="fa fa-table"></i> </span>
-                        <h2>
-                            @L("DocumentManagements")
-                        </h2>
+                        -->
+                        <header role="heading" class="ui-sortable-handle">
+                            <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
+                            <span class="widget-icon"> <i class="fa fa-table"></i> </span>
+                            <h2>
+                                @L("DocumentManagements")
+                            </h2>
 
-                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
-                    </header>
-
-
-                    <!-- widget div-->
-                    <div role="content">
-
-                        <!-- widget edit box -->
-                        <div class="jarviswidget-editbox">
-                            <!-- This area used as dropdown edit box -->
-
-                        </div>
-                        <!-- end widget edit box -->
-                        <!-- widget content -->
-                        <div class="widget-body">
-
-                            <div class="row">
-
-                                <div class="col-xs-12 col-sm-4 col-md-4 col-lg-4">
-
-                                    <div class="well well-sm">
-                                        <!-- Timeline Content -->
-                                        <div class="smart-timeline">
-                                            <ul class="smart-timeline-list">
-                                                <li>
-                                                    <div class="smart-timeline-icon">
-                                                        <img src="img/avatars/sunny.png" width="32" height="32" alt="user">
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>just now</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <a href="javascript:void(0);"><strong>Trip to Adalaskar</strong></a>
-                                                        </p>
-                                                        <p>
-                                                            Check out my tour to Adalaskar
-                                                        </p>
-                                                        <p>
-                                                            <a href="javascript:void(0);" class="btn btn-xs btn-primary"><i class="fa fa-file"></i> Read the post</a>
-                                                        </p>
-                                                        <img src="img/superbox/superbox-thumb-4.jpg" alt="img" width="150">
+                            <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                        </header>
 
 
+                        <!-- widget div-->
+                        <div role="content">
 
-                                                    </div>
-                                                </li>
-                                                <li>
-                                                    <div class="smart-timeline-icon">
-                                                        <i class="fa fa-file-text"></i>
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>1 min ago</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <strong>Meeting invite for "GENERAL GNU" [<a href="javascript:void(0);"><i>Go to my calendar</i></a>]</strong>
-                                                        </p>
+                            <!-- widget edit box -->
+                            <div class="jarviswidget-editbox">
+                                <!-- This area used as dropdown edit box -->
 
-                                                        <div class="well well-sm display-inline">
-                                                            <p>Will you be able to attend the meeting - <strong> 10:00 am</strong> tomorrow?</p>
-                                                            <button class="btn btn-xs btn-default">Confirm Attendance</button>
-                                                        </div>
+                            </div>
+                            <!-- end widget edit box -->
+                            <!-- widget content -->
+                            <div class="widget-body">
 
-                                                    </div>
-                                                </li>
-                                                <li>
-                                                    <div class="smart-timeline-icon bg-color-greenDark">
-                                                        <i class="fa fa-bar-chart-o"></i>
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>5 hrs ago</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <strong class="txt-color-greenDark">24hrs User Feed</strong>
-                                                        </p>
+                                <div class="row">
 
-                                                        <div class="sparkline" data-sparkline-type="compositeline" data-sparkline-spotradius-top="5" data-sparkline-color-top="#3a6965" data-sparkline-line-width-top="3" data-sparkline-color-bottom="#2b5c59" data-sparkline-spot-color="#2b5c59" data-sparkline-minspot-color-top="#97bfbf" data-sparkline-maxspot-color-top="#c2cccc" data-sparkline-highlightline-color-top="#cce8e4" data-sparkline-highlightspot-color-top="#9dbdb9" data-sparkline-width="170px" data-sparkline-height="40px" data-sparkline-line-val="[6,4,7,8,4,3,2,2,5,6,7,4,1,5,7,9,9,8,7,6]" data-sparkline-bar-val="[4,1,5,7,9,9,8,7,6,6,4,7,8,4,3,2,2,5,6,7]"><canvas width="170" height="40" style="display: inline-block; width: 170px; height: 40px; vertical-align: top;"></canvas></div>
+                                    <div class="col-xs-12 col-sm-4 col-md-4 col-lg-4">
 
-                                                        <br>
-                                                    </div>
-                                                </li>
-                                                <li>
-                                                    <div class="smart-timeline-icon">
-                                                        <i class="fa fa-user"></i>
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>yesterday</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <a href="javascript:void(0);"><strong>Update user information</strong></a>
-                                                        </p>
-                                                        <p>
-                                                            Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus. Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus.
-                                                        </p>
+                                        <div class="well well-sm viewdoc">
+                                          
 
-                                                        Tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit
-
-                                                        <ul class="list-inline">
-                                                            <li>
-                                                                <img src="img/superbox/superbox-thumb-6.jpg" alt="img" width="50">
-                                                            </li>
-                                                            <li>
-                                                                <img src="img/superbox/superbox-thumb-5.jpg" alt="img" width="50">
-                                                            </li>
-                                                            <li>
-                                                                <img src="img/superbox/superbox-thumb-7.jpg" alt="img" width="50">
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </li>
-                                                <li>
-                                                    <div class="smart-timeline-icon">
-                                                        <i class="fa fa-pencil"></i>
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>12 Mar, 2013</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <a href="javascript:void(0);"><strong>Nabi Resource Report</strong></a>
-                                                        </p>
-                                                        <p>
-                                                            Ean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra quis.
-                                                        </p>
-                                                        <a href="javascript:void(0);" class="btn btn-xs btn-default">Read more</a>
-                                                    </div>
-                                                </li>
-                                                <li class="text-center">
-                                                    <a href="javascript:void(0)" class="btn btn-sm btn-default"><i class="fa fa-arrow-down text-muted"></i> LOAD MORE</a>
-                                                </li>
-                                            </ul>
                                         </div>
-                                        <!-- END Timeline Content -->
-
                                     </div>
-                                    <form method="post" class="well padding-bottom-10" onsubmit="return false;">
-                                        <div style="height:100px" contenteditable="true" rows="10" class="form-control" placeholder="Write a review"></div>
-                                        <div class="margin-top-10">
-                                            <button type="submit" class="btn btn-sm btn-primary pull-right">
-                                                Submit Review
-                                            </button>
-                                            <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Location"><i class="fa fa-location-arrow"></i></a>
-                                            @*<a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Voice"><i class="fa fa-microphone"></i></a>*@
-                                            <a id="cke_31" class="cke_button cke_button__webspeechenabled cke_button_off" href="javascript:void('Enable')" title="Enable" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_31_label" aria-describedby="cke_31_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(32,event);" onfocus="return CKEDITOR.tools.callFunction(33,event);" onclick="CKEDITOR.tools.callFunction(34,this);return false;"><span class="cke_button_icon cke_button__webspeechenabled_icon" style="background-image: url(&quot;https://localhost:44302/lib/ckeditor/plugins/ckwebspeech/icons/webspeech.png&quot;); background-position: 0px 0px; background-size: 16px;">&nbsp;</span><span id="cke_31_label" class="cke_button_label cke_button__webspeechenabled_label" aria-hidden="false">Enable</span><span id="cke_31_description" class="cke_button_label" aria-hidden="false"></span></a>
-                                            <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Photo"><i class="fa fa-camera"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add File"><i class="fa fa-file"></i></a>
+                                    <div class="col-xs-12 col-sm-4 col-md-4 col-lg-4">
+
+                                        <div class="well well-sm">
+                                         
+
                                         </div>
-                                    </form>
-                                </div>
-                                <div class="col-xs-12 col-sm-4 col-md-4 col-lg-4">
-
-                                    <div class="well well-sm">
-                                        <!-- Timeline Content -->
-                                        <div class="smart-timeline">
-                                            <ul class="smart-timeline-list">
-                                                <li>
-                                                    <div class="smart-timeline-icon">
-                                                        <img src="img/avatars/sunny.png" width="32" height="32" alt="user">
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>just now</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <a href="javascript:void(0);"><strong>Trip to Adalaskar</strong></a>
-                                                        </p>
-                                                        <p>
-                                                            Check out my tour to Adalaskar
-                                                        </p>
-                                                        <p>
-                                                            <a href="javascript:void(0);" class="btn btn-xs btn-primary"><i class="fa fa-file"></i> Read the post</a>
-                                                        </p>
-                                                        <img src="img/superbox/superbox-thumb-4.jpg" alt="img" width="150">
-
-
-
-                                                    </div>
-                                                </li>
-                                                <li>
-                                                    <div class="smart-timeline-icon">
-                                                        <i class="fa fa-file-text"></i>
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>1 min ago</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <strong>Meeting invite for "GENERAL GNU" [<a href="javascript:void(0);"><i>Go to my calendar</i></a>]</strong>
-                                                        </p>
-
-                                                        <div class="well well-sm display-inline">
-                                                            <p>Will you be able to attend the meeting - <strong> 10:00 am</strong> tomorrow?</p>
-                                                            <button class="btn btn-xs btn-default">Confirm Attendance</button>
-                                                        </div>
-
-                                                    </div>
-                                                </li>
-                                                <li>
-                                                    <div class="smart-timeline-icon bg-color-greenDark">
-                                                        <i class="fa fa-bar-chart-o"></i>
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>5 hrs ago</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <strong class="txt-color-greenDark">24hrs User Feed</strong>
-                                                        </p>
-
-                                                        <div class="sparkline" data-sparkline-type="compositeline" data-sparkline-spotradius-top="5" data-sparkline-color-top="#3a6965" data-sparkline-line-width-top="3" data-sparkline-color-bottom="#2b5c59" data-sparkline-spot-color="#2b5c59" data-sparkline-minspot-color-top="#97bfbf" data-sparkline-maxspot-color-top="#c2cccc" data-sparkline-highlightline-color-top="#cce8e4" data-sparkline-highlightspot-color-top="#9dbdb9" data-sparkline-width="170px" data-sparkline-height="40px" data-sparkline-line-val="[6,4,7,8,4,3,2,2,5,6,7,4,1,5,7,9,9,8,7,6]" data-sparkline-bar-val="[4,1,5,7,9,9,8,7,6,6,4,7,8,4,3,2,2,5,6,7]"><canvas width="170" height="40" style="display: inline-block; width: 170px; height: 40px; vertical-align: top;"></canvas></div>
-
-                                                        <br>
-                                                    </div>
-                                                </li>
-                                                <li>
-                                                    <div class="smart-timeline-icon">
-                                                        <i class="fa fa-user"></i>
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>yesterday</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <a href="javascript:void(0);"><strong>Update user information</strong></a>
-                                                        </p>
-                                                        <p>
-                                                            Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus. Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus.
-                                                        </p>
-
-                                                        Tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit
-
-                                                        <ul class="list-inline">
-                                                            <li>
-                                                                <img src="img/superbox/superbox-thumb-6.jpg" alt="img" width="50">
-                                                            </li>
-                                                            <li>
-                                                                <img src="img/superbox/superbox-thumb-5.jpg" alt="img" width="50">
-                                                            </li>
-                                                            <li>
-                                                                <img src="img/superbox/superbox-thumb-7.jpg" alt="img" width="50">
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </li>
-                                                <li>
-                                                    <div class="smart-timeline-icon">
-                                                        <i class="fa fa-pencil"></i>
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>12 Mar, 2013</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <a href="javascript:void(0);"><strong>Nabi Resource Report</strong></a>
-                                                        </p>
-                                                        <p>
-                                                            Ean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra quis.
-                                                        </p>
-                                                        <a href="javascript:void(0);" class="btn btn-xs btn-default">Read more</a>
-                                                    </div>
-                                                </li>
-                                                <li class="text-center">
-                                                    <a href="javascript:void(0)" class="btn btn-sm btn-default"><i class="fa fa-arrow-down text-muted"></i> LOAD MORE</a>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                        <!-- END Timeline Content -->
-
                                     </div>
-                                    <form method="post" class="well padding-bottom-10" onsubmit="return false;">
-                                        <div style="height:100px" contenteditable="true" rows="10" class="form-control" placeholder="Write a review"></div>
-                                        <div class="margin-top-10">
-                                            <button type="submit" class="btn btn-sm btn-primary pull-right">
-                                                Submit Review
-                                            </button>
-                                            <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Location"><i class="fa fa-location-arrow"></i></a>
-                                            @*<a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Voice"><i class="fa fa-microphone"></i></a>*@
-                                            <a id="cke_31" class="cke_button cke_button__webspeechenabled cke_button_off" href="javascript:void('Enable')" title="Enable" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_31_label" aria-describedby="cke_31_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(32,event);" onfocus="return CKEDITOR.tools.callFunction(33,event);" onclick="CKEDITOR.tools.callFunction(34,this);return false;"><span class="cke_button_icon cke_button__webspeechenabled_icon" style="background-image: url(&quot;https://localhost:44302/lib/ckeditor/plugins/ckwebspeech/icons/webspeech.png&quot;); background-position: 0px 0px; background-size: 16px;">&nbsp;</span><span id="cke_31_label" class="cke_button_label cke_button__webspeechenabled_label" aria-hidden="false">Enable</span><span id="cke_31_description" class="cke_button_label" aria-hidden="false"></span></a>
-                                            <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Photo"><i class="fa fa-camera"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add File"><i class="fa fa-file"></i></a>
+                                    <div class="col-xs-12 col-sm-4 col-md-4 col-lg-4">
+
+                                        <div class="well well-sm">
+                                            <!-- Timeline Content -->
+                                            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 5 })
+                                            <!-- END Timeline Content -->
+
                                         </div>
-                                    </form>
-                                </div>
-                                <div class="col-xs-12 col-sm-4 col-md-4 col-lg-4">
-
-                                    <div class="well well-sm">
-                                        <!-- Timeline Content -->
-                                        <div class="smart-timeline">
-                                            <ul class="smart-timeline-list">
-                                                <li>
-                                                    <div class="smart-timeline-icon">
-                                                        <img src="img/avatars/sunny.png" width="32" height="32" alt="user">
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>just now</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <a href="javascript:void(0);"><strong>Trip to Adalaskar</strong></a>
-                                                        </p>
-                                                        <p>
-                                                            Check out my tour to Adalaskar
-                                                        </p>
-                                                        <p>
-                                                            <a href="javascript:void(0);" class="btn btn-xs btn-primary"><i class="fa fa-file"></i> Read the post</a>
-                                                        </p>
-                                                        <img src="img/superbox/superbox-thumb-4.jpg" alt="img" width="150">
-
-
-
-                                                    </div>
-                                                </li>
-                                                <li>
-                                                    <div class="smart-timeline-icon">
-                                                        <i class="fa fa-file-text"></i>
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>1 min ago</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <strong>Meeting invite for "GENERAL GNU" [<a href="javascript:void(0);"><i>Go to my calendar</i></a>]</strong>
-                                                        </p>
-
-                                                        <div class="well well-sm display-inline">
-                                                            <p>Will you be able to attend the meeting - <strong> 10:00 am</strong> tomorrow?</p>
-                                                            <button class="btn btn-xs btn-default">Confirm Attendance</button>
-                                                        </div>
-
-                                                    </div>
-                                                </li>
-                                                <li>
-                                                    <div class="smart-timeline-icon bg-color-greenDark">
-                                                        <i class="fa fa-bar-chart-o"></i>
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>5 hrs ago</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <strong class="txt-color-greenDark">24hrs User Feed</strong>
-                                                        </p>
-
-                                                        <div class="sparkline" data-sparkline-type="compositeline" data-sparkline-spotradius-top="5" data-sparkline-color-top="#3a6965" data-sparkline-line-width-top="3" data-sparkline-color-bottom="#2b5c59" data-sparkline-spot-color="#2b5c59" data-sparkline-minspot-color-top="#97bfbf" data-sparkline-maxspot-color-top="#c2cccc" data-sparkline-highlightline-color-top="#cce8e4" data-sparkline-highlightspot-color-top="#9dbdb9" data-sparkline-width="170px" data-sparkline-height="40px" data-sparkline-line-val="[6,4,7,8,4,3,2,2,5,6,7,4,1,5,7,9,9,8,7,6]" data-sparkline-bar-val="[4,1,5,7,9,9,8,7,6,6,4,7,8,4,3,2,2,5,6,7]"><canvas width="170" height="40" style="display: inline-block; width: 170px; height: 40px; vertical-align: top;"></canvas></div>
-
-                                                        <br>
-                                                    </div>
-                                                </li>
-                                                <li>
-                                                    <div class="smart-timeline-icon">
-                                                        <i class="fa fa-user"></i>
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>yesterday</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <a href="javascript:void(0);"><strong>Update user information</strong></a>
-                                                        </p>
-                                                        <p>
-                                                            Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus. Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus.
-                                                        </p>
-
-                                                        Tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit
-
-                                                        <ul class="list-inline">
-                                                            <li>
-                                                                <img src="img/superbox/superbox-thumb-6.jpg" alt="img" width="50">
-                                                            </li>
-                                                            <li>
-                                                                <img src="img/superbox/superbox-thumb-5.jpg" alt="img" width="50">
-                                                            </li>
-                                                            <li>
-                                                                <img src="img/superbox/superbox-thumb-7.jpg" alt="img" width="50">
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </li>
-                                                <li>
-                                                    <div class="smart-timeline-icon">
-                                                        <i class="fa fa-pencil"></i>
-                                                    </div>
-                                                    <div class="smart-timeline-time">
-                                                        <small>12 Mar, 2013</small>
-                                                    </div>
-                                                    <div class="smart-timeline-content">
-                                                        <p>
-                                                            <a href="javascript:void(0);"><strong>Nabi Resource Report</strong></a>
-                                                        </p>
-                                                        <p>
-                                                            Ean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra quis.
-                                                        </p>
-                                                        <a href="javascript:void(0);" class="btn btn-xs btn-default">Read more</a>
-                                                    </div>
-                                                </li>
-                                                <li class="text-center">
-                                                    <a href="javascript:void(0)" class="btn btn-sm btn-default"><i class="fa fa-arrow-down text-muted"></i> LOAD MORE</a>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                        <!-- END Timeline Content -->
-
+                                        <form method="post" class="well padding-bottom-10" onsubmit="return false;">
+                                            <div style="height:100px" contenteditable="true" rows="10" class="form-control" placeholder="Write a review"></div>
+                                            <div class="margin-top-10">
+                                                <button type="submit" class="btn btn-sm btn-primary pull-right">
+                                                    Submit Review
+                                                </button>
+                                                <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Location"><i class="fa fa-location-arrow"></i></a>
+                                                @*<a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Voice"><i class="fa fa-microphone"></i></a>*@
+                                                <a id="cke_31" class="cke_button cke_button__webspeechenabled cke_button_off" href="javascript:void('Enable')" title="Enable" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_31_label" aria-describedby="cke_31_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(32,event);" onfocus="return CKEDITOR.tools.callFunction(33,event);" onclick="CKEDITOR.tools.callFunction(34,this);return false;"><span class="cke_button_icon cke_button__webspeechenabled_icon" style="background-image: url(&quot;https://localhost:44302/lib/ckeditor/plugins/ckwebspeech/icons/webspeech.png&quot;); background-position: 0px 0px; background-size: 16px;">&nbsp;</span><span id="cke_31_label" class="cke_button_label cke_button__webspeechenabled_label" aria-hidden="false">Enable</span><span id="cke_31_description" class="cke_button_label" aria-hidden="false"></span></a>
+                                                <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Photo"><i class="fa fa-camera"></i></a>
+                                                <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add File"><i class="fa fa-file"></i></a>
+                                            </div>
+                                        </form>
                                     </div>
-                                    <form method="post" class="well padding-bottom-10" onsubmit="return false;">
-                                        <div style="height:100px" contenteditable="true" rows="10" class="form-control" placeholder="Write a review"></div>
-                                        <div class="margin-top-10">
-                                            <button type="submit" class="btn btn-sm btn-primary pull-right">
-                                                Submit Review
-                                            </button>
-                                            <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Location"><i class="fa fa-location-arrow"></i></a>
-                                            @*<a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Voice"><i class="fa fa-microphone"></i></a>*@
-                                            <a id="cke_31" class="cke_button cke_button__webspeechenabled cke_button_off" href="javascript:void('Enable')" title="Enable" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_31_label" aria-describedby="cke_31_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(32,event);" onfocus="return CKEDITOR.tools.callFunction(33,event);" onclick="CKEDITOR.tools.callFunction(34,this);return false;"><span class="cke_button_icon cke_button__webspeechenabled_icon" style="background-image: url(&quot;https://localhost:44302/lib/ckeditor/plugins/ckwebspeech/icons/webspeech.png&quot;); background-position: 0px 0px; background-size: 16px;">&nbsp;</span><span id="cke_31_label" class="cke_button_label cke_button__webspeechenabled_label" aria-hidden="false">Enable</span><span id="cke_31_description" class="cke_button_label" aria-hidden="false"></span></a>
-                                            <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Photo"><i class="fa fa-camera"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add File"><i class="fa fa-file"></i></a>
-                                        </div>
-                                    </form>
+
+
                                 </div>
+
 
 
                             </div>
 
-
-
                         </div>
+                        <!-- end widget content -->
+
 
                     </div>
-                    <!-- end widget content -->
-
-
-                </div>
-                <!-- end widget div -->
-
+                    <!-- end widget div -->
+                }
             </article>
             <!-- WIDGET END -->
 

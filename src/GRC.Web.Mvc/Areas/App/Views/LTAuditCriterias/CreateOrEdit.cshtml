@@ -71,7 +71,7 @@
 
 
     <!-- widget grid -->
-    <section id="widget-grid" class="">
+    <div id="widget-grid" class="">
 
         <!-- row -->
         <div class="row">
@@ -202,22 +202,25 @@
                                 {
                                     <input type="hidden" name="id" value="@Model.LTAuditCriteria.Id" />
                                 }
-                                <fieldset>
-                                    <section>
+                            <fieldset>
+                                <div class="row">
+                                    <div class="col col-md-6">
                                         <label for="ltAuditTypeId" class="label">@L("LTAuditType")</label>
                                         <label class="select">
-                                           
+
                                             @Html.DropDownList("ltAuditTypeId", new SelectList(Model.LTAuditCriteriaLTAuditTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.LTAuditCriteria.LTAuditTypeId.ToString() : "")), @L("SelectALTAuditType"), new { @class = "form-control", @required = "required" })
                                         </label>
-                                    </section>
+                                    </div>
 
-                                    <section>
+                                    <div class="col col-md-6">
                                         <label class="label" for="LTAuditCriteria_AuditCriteriaName">@L("AuditCriteriaName")</label>
                                         <label class="input">
                                             <input class="form-control" id="LTAuditCriteria_AuditCriteriaName" value="@Model.LTAuditCriteria.AuditCriteriaName" type="text" name="auditCriteriaName" maxlength="@GRC.LookUps.LTAuditCriteriaConsts.MaxAuditCriteriaNameLength" minlength="@GRC.LookUps.LTAuditCriteriaConsts.MinAuditCriteriaNameLength" />
                                         </label>
-                                    </section>
-                                </fieldset>
+                                    </div>
+                                </div>
+
+                            </fieldset>
 
                              
                                 <footer>

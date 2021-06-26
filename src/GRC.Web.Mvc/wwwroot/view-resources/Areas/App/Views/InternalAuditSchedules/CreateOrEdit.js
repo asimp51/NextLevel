@@ -29,7 +29,7 @@
         // });
 
 
-        function save() {
+        function save(successCallback) {
             if (!_$internalAuditScheduleInformationForm.valid()) {
                 return;
             }

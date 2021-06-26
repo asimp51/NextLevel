@@ -450,6 +450,15 @@
                 if ($current >= $total) {
                     $(wizard).find('.btn-next').hide();
                     $(wizard).find('.btn-finish').show();
+                    $("#description").val(CKEDITOR.instances.description.getData())
+                    var objective = _$objectiveInformationForm.serializeFormToObject();
+                    objective.DepartmentName = $("#organizationUnitId option:selected").html(),
+                        objective.ResposibleName = $("#userId option:selected").html(),
+                        objective.TeamName = $("#teamId option:selected").html(),
+
+                    objective.agendaTask = getAllTasks(objective.Repeated);
+
+                    
                 } else {
                     $(wizard).find('.btn-next').show();
                     $(wizard).find('.btn-finish').hide();
@@ -504,7 +513,7 @@
 
                 //};
 
-
+                debugger;
                 console.log(val);
                 Tasks.push(val);
             });
