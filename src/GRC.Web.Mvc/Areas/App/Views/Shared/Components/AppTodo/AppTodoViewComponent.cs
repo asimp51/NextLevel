@@ -30,7 +30,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppTodo
         public async Task<IViewComponentResult> InvokeAsync(int TaskId)
         {
            var todolist = await _todolistsAppService.GetAllTodo(TaskId);
-
+            ViewBag.TaskId = TaskId;
             return View(todolist);
         }
     }

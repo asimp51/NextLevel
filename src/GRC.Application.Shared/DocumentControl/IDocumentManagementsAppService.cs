@@ -4,6 +4,12 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.DocumentControl.Dtos;
 using GRC.Dto;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
 
 
 namespace GRC.DocumentControl
@@ -20,6 +26,18 @@ namespace GRC.DocumentControl
 
 		Task Delete(EntityDto input);
 
+		Task<FileDto> GetDocumentManagementsToExcel(GetAllDocumentManagementsForExcelInput input);
+
+		
+		Task<List<DocumentManagementDisposalMethodLookupTableDto>> GetAllDisposalMethodForTableDropdown();
+		
+		Task<List<DocumentManagementDocumentTypeLookupTableDto>> GetAllDocumentTypeForTableDropdown();
+		
+		Task<List<DocumentManagementDocumentCategoryLookupTableDto>> GetAllDocumentCategoryForTableDropdown();
+		
+		Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+		
+		Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForTableDropdown();
 		
     }
 }

@@ -37,28 +37,8 @@
              <div id="DocumentManagementInformationsTab">        
                     <div class="row">
                                     <div class="col-6 mb-3">
-                <h6>@L("DocumentTypeId") :</h6>
-                @Model.DocumentManagement.DocumentTypeId
-            </div>
-            <div class="col-6 mb-3">
                 <h6>@L("DocumentName") :</h6>
                 @Model.DocumentManagement.DocumentName
-            </div>
-            <div class="col-6 mb-3">
-                <h6>@L("DocumentCategoryId") :</h6>
-                @Model.DocumentManagement.DocumentCategoryId
-            </div>
-            <div class="col-6 mb-3">
-                <h6>@L("DepartmentId") :</h6>
-                @Model.DocumentManagement.DepartmentId
-            </div>
-            <div class="col-6 mb-3">
-                <h6>@L("Author") :</h6>
-                @Model.DocumentManagement.Author
-            </div>
-            <div class="col-6 mb-3">
-                <h6>@L("Approver") :</h6>
-                @Model.DocumentManagement.Approver
             </div>
             <div class="col-6 mb-3">
                 <h6>@L("DocumentFreeStyle") :</h6>
@@ -81,7 +61,31 @@
                 @Model.DocumentManagement.MediaTypeId
             </div>
 
-                        
+                                    <div class="col-6 mb-3">
+                <h6>(@L("DisposalMethod")) @L("DisposalMethodName") :</h6>
+                @Model.DisposalMethodDisposalMethodName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("DocumentType")) @L("DocumentTypeName") :</h6>
+                @Model.DocumentTypeDocumentTypeName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("DocumentCategory")) @L("DocumentCategoryName") :</h6>
+                @Model.DocumentCategoryDocumentCategoryName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("OrganizationUnit")) @L("DisplayName") :</h6>
+                @Model.OrganizationUnitDisplayName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("User")) @L("Name") :</h6>
+                @Model.UserName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("User")) @L("Name") :</h6>
+                @Model.UserName2
+            </div>
+
                     </div>
                 </div>
 			</div>

@@ -8,22 +8,7 @@ namespace GRC.DocumentControl.Dtos
     public class CreateOrEditDocumentManagementDto : EntityDto<int?>
     {
 
-		public int DocumentTypeId { get; set; }
-		
-		
 		public string DocumentName { get; set; }
-		
-		
-		public int DocumentCategoryId { get; set; }
-		
-		
-		public long DepartmentId { get; set; }
-		
-		
-		public long Author { get; set; }
-		
-		
-		public long Approver { get; set; }
 		
 		
 		[StringLength(DocumentManagementConsts.MaxDocumentFreeStyleLength, MinimumLength = DocumentManagementConsts.MinDocumentFreeStyleLength)]
@@ -51,6 +36,18 @@ namespace GRC.DocumentControl.Dtos
 		public string FolderPath { get; set; }
 		
 		
-
+		 public int? DisposalMethodId { get; set; }
+		 
+		 		 public int? DocumentTypeId { get; set; }
+		 
+		 		 public int? DocumentCategoryId { get; set; }
+		 
+		 		 public long? DepartmentId { get; set; }
+		 
+		 		 public long? Author { get; set; }
+		 
+		 		 public long? Approver { get; set; }
+		 
+		 
     }
 }

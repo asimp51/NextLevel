@@ -2047,10 +2047,10 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<long>("Approver")
+                    b.Property<long?>("Approver")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("Author")
+                    b.Property<long?>("Author")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("CreationTime")
@@ -2065,10 +2065,13 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<long>("DepartmentId")
+                    b.Property<long?>("DepartmentId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("DocumentCategoryId")
+                    b.Property<int?>("DisposalMethodId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DocumentCategoryId")
                         .HasColumnType("int");
 
                     b.Property<string>("DocumentFreeStyle")
@@ -2081,7 +2084,7 @@ namespace GRC.Migrations
                     b.Property<string>("DocumentTemplateType")
                         .HasColumnType("longtext CHARACTER SET utf8mb4");
 
-                    b.Property<int>("DocumentTypeId")
+                    b.Property<int?>("DocumentTypeId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("EffectiveDate")
@@ -2115,6 +2118,18 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Approver");
+
+                    b.HasIndex("Author");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("DisposalMethodId");
+
+                    b.HasIndex("DocumentCategoryId");
+
+                    b.HasIndex("DocumentTypeId");
 
                     b.HasIndex("TenantId");
 
@@ -8429,6 +8444,33 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
                         .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.DocumentControl.DocumentManagement", b =>
+                {
+                    b.HasOne("GRC.Authorization.Users.User", "ApproverFk")
+                        .WithMany()
+                        .HasForeignKey("Approver");
+
+                    b.HasOne("GRC.Authorization.Users.User", "AuthorFk")
+                        .WithMany()
+                        .HasForeignKey("Author");
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "DepartmentFk")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId");
+
+                    b.HasOne("GRC.DocumentControl.DisposalMethod", "DisposalMethodFk")
+                        .WithMany()
+                        .HasForeignKey("DisposalMethodId");
+
+                    b.HasOne("GRC.DocumentControl.DocumentCategory", "DocumentCategoryFk")
+                        .WithMany()
+                        .HasForeignKey("DocumentCategoryId");
+
+                    b.HasOne("GRC.DocumentControl.DocumentType", "DocumentTypeFk")
+                        .WithMany()
+                        .HasForeignKey("DocumentTypeId");
                 });
 
             modelBuilder.Entity("GRC.HSE.Master.Operations.TblHSEEmergencyContactList", b =>

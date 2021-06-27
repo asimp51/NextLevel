@@ -26,7 +26,6 @@ using GRC.ObjectiveManagement;
 using GRC.DocumentControl;
 using GRC.InternalAudit;
 using GRC.MRM;
-using GRC.InternalAudit;
 using GRC.LookUps;
 using Abp.IdentityServer4;
 using Abp.Organizations;

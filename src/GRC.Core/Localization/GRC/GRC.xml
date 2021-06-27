@@ -1,6 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="DayId">Day id</text>
+  <texts>    <text name="FolderPath">Folder path</text>
+    <text name="DisposalMethodDisposalMethodName">Disposal method disposal method name</text>
+    <text name="PickDisposalMethod">Pick disposal method</text>
+    <text name="DocumentTypeDocumentTypeName">Document type document type name</text>
+    <text name="PickDocumentType">Pick document type</text>
+    <text name="DocumentCategoryDocumentCategoryName">Document category document category name</text>
+    <text name="PickDocumentCategory">Pick document category</text>
+    <text name="DayId">Day id</text>
     <text name="CurrencyName">Currency name</text>
     <text name="Currency">Currency</text>
     <text name="Weekday">Weekday</text>

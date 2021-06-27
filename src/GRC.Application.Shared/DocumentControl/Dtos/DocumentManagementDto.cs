@@ -6,17 +6,7 @@ namespace GRC.DocumentControl.Dtos
 {
     public class DocumentManagementDto : EntityDto
     {
-		public int DocumentTypeId { get; set; }
-
 		public string DocumentName { get; set; }
-
-		public int DocumentCategoryId { get; set; }
-
-		public long DepartmentId { get; set; }
-
-		public long Author { get; set; }
-
-		public long Approver { get; set; }
 
 		public string DocumentFreeStyle { get; set; }
 
@@ -29,6 +19,18 @@ namespace GRC.DocumentControl.Dtos
 		public int MediaTypeId { get; set; }
 
 
+		 public int? DisposalMethodId { get; set; }
 
+		 		 public int? DocumentTypeId { get; set; }
+
+		 		 public int? DocumentCategoryId { get; set; }
+
+		 		 public long? DepartmentId { get; set; }
+
+		 		 public long? Author { get; set; }
+
+		 		 public long? Approver { get; set; }
+
+		 
     }
 }

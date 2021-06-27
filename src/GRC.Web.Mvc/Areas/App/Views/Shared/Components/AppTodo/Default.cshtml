@@ -4,8 +4,11 @@
 @using Abp.Extensions
 @using GRC.MRM.Dtos
 @model IEnumerable<GetTodolistForViewDto>
-    <h5 class="todo-group-title"><i class="fa fa-exclamation"></i> Tasks (<small class="num-of-tasks">@Model.Where(c=>c.Todolist.IsCompleted==false).Count()</small>)</h5>
-    <ul id="sortable2" class="todo ui-sortable">
+@{
+    int taskid = ViewBag.TaskId;
+}
+    <h5 class="todo-group-title@(taskid)"><i class="fa fa-exclamation"></i> Tasks (<small class="num-of-tasksi_@(taskid)">@Model.Where(c=>c.Todolist.IsCompleted==false).Count()</small>)</h5>
+    <ul id="sortablei_@(taskid)" class="todo ui-sortable">
         @if (Model.Count() > 0)
         {
             @foreach (var itm in Model)
@@ -33,8 +36,8 @@
     </ul>
    
 
-    <h5 class="todo-group-title"><i class="fa fa-check"></i> Completed Tasks (<small class="num-of-tasks">@Model.Where(c => c.Todolist.IsCompleted == true).Count()</small>)</h5>
-    <ul id="sortable3" class="todo">
+    <h5 class="todo-group-title@(taskid)"><i class="fa fa-check"></i> Completed Tasks (<small class="num-of-tasksj_@(taskid)">@Model.Where(c => c.Todolist.IsCompleted == true).Count()</small>)</h5>
+    <ul id="sortablej_@(taskid)" class="todo">
         @if (Model.Count() > 0)
         {
             @foreach (var itm in Model)
@@ -60,3 +63,46 @@
             }
 
             </ul>
+<script>
+    // check and uncheck
+    $('.todo .checkbox > input[type="checkbox"]').click(function () {
+        debugger;
+        var $this = $(this).parent().parent().parent();
+        var parentId = $(this).parent().parent().parent().parent()[0].id;
+        parentId = parentId.split('_').pop();
+        //this code is for get strig from alpha numeric
+      //  parentId = parentId.replace(/[0-9]/g, '');
+
+        if ($(this).prop('checked')) {
+            $this.addClass("complete");
+
+            // remove this if you want to undo a check list once checked
+            //$(this).attr("disabled", true);
+            $(this).parent().hide();
+
+            // once clicked - add class, copy to memory then remove and add to sortable3
+            $this.slideUp(500, function () {
+                $this.clone().prependTo("#sortablej_" + parentId).effect("highlight", {}, 800);
+                $this.remove();
+
+                countTasks(parentId);
+            });
+        } else {
+            // insert undo code here...
+        }
+
+    })
+    // count tasks
+    function countTasks(parentId) {
+
+        $('.todo-group-title' + parentId).each(function () {
+            debugger;
+
+            var $this = $(this);
+            $this.find(".num-of-tasksj_" + parentId).text($this.next().find("li").length);
+            $this.find(".num-of-tasksi_" + parentId).text($this.next().find("li").length);
+
+        });
+
+    }
+</script>

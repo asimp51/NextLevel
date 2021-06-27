@@ -1,28 +1,26 @@
-﻿using System;
+﻿using GRC.DocumentControl;
+using GRC.DocumentControl;
+using GRC.DocumentControl;
+using Abp.Organizations;
+using GRC.Authorization.Users;
+using GRC.Authorization.Users;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using Abp.Auditing;
 
 namespace GRC.DocumentControl
 {
 	[Table("DocumentManagements")]
+    [Audited]
     public class DocumentManagement : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
 			
 
-		public virtual int DocumentTypeId { get; set; }
-		
 		public virtual string DocumentName { get; set; }
-		
-		public virtual int DocumentCategoryId { get; set; }
-		
-		public virtual long DepartmentId { get; set; }
-		
-		public virtual long Author { get; set; }
-		
-		public virtual long Approver { get; set; }
 		
 		[StringLength(DocumentManagementConsts.MaxDocumentFreeStyleLength, MinimumLength = DocumentManagementConsts.MinDocumentFreeStyleLength)]
 		public virtual string DocumentFreeStyle { get; set; }
@@ -42,5 +40,35 @@ namespace GRC.DocumentControl
 		public virtual string FolderPath { get; set; }
 		
 
+		public virtual int? DisposalMethodId { get; set; }
+		
+        [ForeignKey("DisposalMethodId")]
+		public DisposalMethod DisposalMethodFk { get; set; }
+		
+		public virtual int? DocumentTypeId { get; set; }
+		
+        [ForeignKey("DocumentTypeId")]
+		public DocumentType DocumentTypeFk { get; set; }
+		
+		public virtual int? DocumentCategoryId { get; set; }
+		
+        [ForeignKey("DocumentCategoryId")]
+		public DocumentCategory DocumentCategoryFk { get; set; }
+		
+		public virtual long? DepartmentId { get; set; }
+		
+        [ForeignKey("DepartmentId")]
+		public OrganizationUnit DepartmentFk { get; set; }
+		
+		public virtual long? Author { get; set; }
+		
+        [ForeignKey("Author")]
+		public User AuthorFk { get; set; }
+		
+		public virtual long? Approver { get; set; }
+		
+        [ForeignKey("Approver")]
+		public User ApproverFk { get; set; }
+		
     }
 }

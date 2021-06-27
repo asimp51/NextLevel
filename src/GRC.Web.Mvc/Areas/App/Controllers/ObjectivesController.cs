@@ -112,7 +112,11 @@ namespace GRC.Web.Areas.App.Controllers
 			var AgendaTask = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
 																	 where o.MasterRecordId == id && o.ModuleId==2
 																	 select o).ToList();
-			//var data = await _todolistsAppService.GetAllTodo(9);
+			//foreach (var itm in AgendaTask)
+			//{
+			//	var data = await _todolistsAppService.GetAllTodo(itm.Id.Value);
+			//	var abc = data;
+			//}
 			var TodoList = new CreateOrEditTodolistViewModel()
 			{
 				Todolist = new CreateOrEditTodolistDto(),
@@ -155,6 +159,12 @@ namespace GRC.Web.Areas.App.Controllers
 		{
 
 			return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = 2 });
+		}
+		[HttpPost]
+		public async Task<ViewComponentResult> UpdateTodoVC(int? TaskId)
+		{
+
+			return ViewComponent("AppTodo", new { TaskId = TaskId });
 		}
 		//[HttpPost]
 		//public async Task<PartialViewResult> GetKR(int id)

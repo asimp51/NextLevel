@@ -35,40 +35,42 @@ namespace GRC.DocumentControl.Exporting
 
                     AddHeader(
                         sheet,
-                        L("DocumentTypeId"),
                         L("DocumentName"),
-                        L("DocumentCategoryId"),
-                        L("DepartmentId"),
-                        L("Author"),
-                        L("Approver"),
                         L("DocumentFreeStyle"),
                         L("FilePath"),
                         L("RecordLocation"),
                         L("Retention"),
-                        L("MediaTypeId")
+                        L("MediaTypeId"),
+                        (L("DisposalMethod")) + L("DisposalMethodName"),
+                        (L("DocumentType")) + L("DocumentTypeName"),
+                        (L("DocumentCategory")) + L("DocumentCategoryName"),
+                        (L("OrganizationUnit")) + L("DisplayName"),
+                        (L("User")) + L("Name"),
+                        (L("User")) + L("Name")
                         );
 
                     AddObjects(
                         sheet, 2, documentManagements,
-                        _ => _.DocumentManagement.DocumentTypeId,
                         _ => _.DocumentManagement.DocumentName,
-                        _ => _.DocumentManagement.DocumentCategoryId,
-                        _ => _.DocumentManagement.DepartmentId,
-                        _ => _.DocumentManagement.Author,
-                        _ => _.DocumentManagement.Approver,
                         _ => _.DocumentManagement.DocumentFreeStyle,
                         _ => _.DocumentManagement.FilePath,
                         _ => _.DocumentManagement.RecordLocation,
                         _ => _timeZoneConverter.Convert(_.DocumentManagement.Retention, _abpSession.TenantId, _abpSession.GetUserId()),
-                        _ => _.DocumentManagement.MediaTypeId
+                        _ => _.DocumentManagement.MediaTypeId,
+                        _ => _.DisposalMethodDisposalMethodName,
+                        _ => _.DocumentTypeDocumentTypeName,
+                        _ => _.DocumentCategoryDocumentCategoryName,
+                        _ => _.OrganizationUnitDisplayName,
+                        _ => _.UserName,
+                        _ => _.UserName2
                         );
 
 					
 					for (var i = 1; i <= documentManagements.Count; i++)
                     {
-                        SetCellDataFormat(sheet.GetRow(i).Cells[10], "yyyy-mm-dd");
+                        SetCellDataFormat(sheet.GetRow(i).Cells[5], "yyyy-mm-dd");
                     }
-                    sheet.AutoSizeColumn(10);
+                    sheet.AutoSizeColumn(5);
                 });
         }
     }

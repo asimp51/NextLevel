@@ -247,7 +247,7 @@
 
                         $('.edittodo').click(function (e) {
                             e.stopImmediatePropagation();
-
+                            debugger;
                             var id = this.id;
 
                             save(id);
@@ -272,7 +272,7 @@
                             ).done(function (data) {
                                 abp.notify.info(app.localize('SavedSuccessfully'));
                                 debugger;
-                                abp.event.trigger('app.UpdateTodoVC', { TaskId: data });
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
 
                             }).always(function () {
                                 abp.ui.clearBusy();

@@ -3,7 +3,8 @@
 
         var _$documentManagementsTable = $('#DocumentManagementsTable');
         var _documentManagementsService = abp.services.app.documentManagements;
-		
+		var _entityTypeFullName = 'GRC.DocumentControl.DocumentManagement';
+        
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -22,8 +23,13 @@
             modalClass: 'ViewDocumentManagementModal'
         });
 
-		
-		
+		        var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
+		        function entityHistoryIsEnabled() {
+            return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
+                abp.custom.EntityHistory &&
+                abp.custom.EntityHistory.IsEnabled &&
+                _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
+        }
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
@@ -41,24 +47,20 @@
                 inputFilter: function () {
                     return {
 					filter: $('#DocumentManagementsTableFilter').val(),
-					minDocumentTypeIdFilter: $('#MinDocumentTypeIdFilterId').val(),
-					maxDocumentTypeIdFilter: $('#MaxDocumentTypeIdFilterId').val(),
 					documentNameFilter: $('#DocumentNameFilterId').val(),
-					minDocumentCategoryIdFilter: $('#MinDocumentCategoryIdFilterId').val(),
-					maxDocumentCategoryIdFilter: $('#MaxDocumentCategoryIdFilterId').val(),
-					minDepartmentIdFilter: $('#MinDepartmentIdFilterId').val(),
-					maxDepartmentIdFilter: $('#MaxDepartmentIdFilterId').val(),
-					minAuthorFilter: $('#MinAuthorFilterId').val(),
-					maxAuthorFilter: $('#MaxAuthorFilterId').val(),
-					minApproverFilter: $('#MinApproverFilterId').val(),
-					maxApproverFilter: $('#MaxApproverFilterId').val(),
 					documentFreeStyleFilter: $('#DocumentFreeStyleFilterId').val(),
 					filePathFilter: $('#FilePathFilterId').val(),
 					recordLocationFilter: $('#RecordLocationFilterId').val(),
 					minRetentionFilter:  getDateFilter($('#MinRetentionFilterId')),
 					maxRetentionFilter:  getDateFilter($('#MaxRetentionFilterId')),
 					minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
-					maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val()
+					maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
+					disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
+					documentTypeDocumentTypeNameFilter: $('#DocumentTypeDocumentTypeNameFilterId').val(),
+					documentCategoryDocumentCategoryNameFilter: $('#DocumentCategoryDocumentCategoryNameFilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val(),
+					userName2Filter: $('#UserName2FilterId').val()
                     };
                 }
             },
@@ -88,7 +90,19 @@
                             action: function (data) {
                             window.location="/App/DocumentManagements/CreateOrEdit/" + data.record.documentManagement.id;                                
                             }
-                        }, 
+                        },
+                        {
+                            text: app.localize('History'),
+                            visible: function () {
+                                return entityHistoryIsEnabled();
+                            },
+                            action: function (data) {
+                                _entityTypeHistoryModal.open({
+                                    entityTypeFullName: _entityTypeFullName,
+                                    entityId: data.record.documentManagement.id
+                                });
+                            }
+						}, 
 						{
                             text: app.localize('Delete'),
                             visible: function () {
@@ -102,51 +116,26 @@
                 },
 					{
 						targets: 1,
-						 data: "documentManagement.documentTypeId",
-						 name: "documentTypeId"   
-					},
-					{
-						targets: 2,
 						 data: "documentManagement.documentName",
 						 name: "documentName"   
 					},
 					{
-						targets: 3,
-						 data: "documentManagement.documentCategoryId",
-						 name: "documentCategoryId"   
-					},
-					{
-						targets: 4,
-						 data: "documentManagement.departmentId",
-						 name: "departmentId"   
-					},
-					{
-						targets: 5,
-						 data: "documentManagement.author",
-						 name: "author"   
-					},
-					{
-						targets: 6,
-						 data: "documentManagement.approver",
-						 name: "approver"   
-					},
-					{
-						targets: 7,
+						targets: 2,
 						 data: "documentManagement.documentFreeStyle",
 						 name: "documentFreeStyle"   
 					},
 					{
-						targets: 8,
+						targets: 3,
 						 data: "documentManagement.filePath",
 						 name: "filePath"   
 					},
 					{
-						targets: 9,
+						targets: 4,
 						 data: "documentManagement.recordLocation",
 						 name: "recordLocation"   
 					},
 					{
-						targets: 10,
+						targets: 5,
 						 data: "documentManagement.retention",
 						 name: "retention" ,
 					render: function (retention) {
@@ -158,9 +147,39 @@
 			  
 					},
 					{
-						targets: 11,
+						targets: 6,
 						 data: "documentManagement.mediaTypeId",
 						 name: "mediaTypeId"   
+					},
+					{
+						targets: 7,
+						 data: "disposalMethodDisposalMethodName" ,
+						 name: "disposalMethodFk.disposalMethodName" 
+					},
+					{
+						targets: 8,
+						 data: "documentTypeDocumentTypeName" ,
+						 name: "documentTypeFk.documentTypeName" 
+					},
+					{
+						targets: 9,
+						 data: "documentCategoryDocumentCategoryName" ,
+						 name: "documentCategoryFk.documentCategoryName" 
+					},
+					{
+						targets: 10,
+						 data: "organizationUnitDisplayName" ,
+						 name: "departmentFk.displayName" 
+					},
+					{
+						targets: 11,
+						 data: "userName" ,
+						 name: "authorFk.name" 
+					},
+					{
+						targets: 12,
+						 data: "userName2" ,
+						 name: "approverFk.name" 
 					}
             ]
         });
@@ -204,24 +223,20 @@
             _documentManagementsService
                 .getDocumentManagementsToExcel({
 				filter : $('#DocumentManagementsTableFilter').val(),
-					minDocumentTypeIdFilter: $('#MinDocumentTypeIdFilterId').val(),
-					maxDocumentTypeIdFilter: $('#MaxDocumentTypeIdFilterId').val(),
 					documentNameFilter: $('#DocumentNameFilterId').val(),
-					minDocumentCategoryIdFilter: $('#MinDocumentCategoryIdFilterId').val(),
-					maxDocumentCategoryIdFilter: $('#MaxDocumentCategoryIdFilterId').val(),
-					minDepartmentIdFilter: $('#MinDepartmentIdFilterId').val(),
-					maxDepartmentIdFilter: $('#MaxDepartmentIdFilterId').val(),
-					minAuthorFilter: $('#MinAuthorFilterId').val(),
-					maxAuthorFilter: $('#MaxAuthorFilterId').val(),
-					minApproverFilter: $('#MinApproverFilterId').val(),
-					maxApproverFilter: $('#MaxApproverFilterId').val(),
 					documentFreeStyleFilter: $('#DocumentFreeStyleFilterId').val(),
 					filePathFilter: $('#FilePathFilterId').val(),
 					recordLocationFilter: $('#RecordLocationFilterId').val(),
 					minRetentionFilter:  getDateFilter($('#MinRetentionFilterId')),
 					maxRetentionFilter:  getDateFilter($('#MaxRetentionFilterId')),
 					minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
-					maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val()
+					maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
+					disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
+					documentTypeDocumentTypeNameFilter: $('#DocumentTypeDocumentTypeNameFilterId').val(),
+					documentCategoryDocumentCategoryNameFilter: $('#DocumentCategoryDocumentCategoryNameFilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val(),
+					userName2Filter: $('#UserName2FilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

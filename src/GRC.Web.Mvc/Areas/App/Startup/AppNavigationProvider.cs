@@ -16,6 +16,14 @@ namespace GRC.Web.Areas.App.Startup
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard,L("Dashboard"),url: "App/HostDashboard",icon: "flaticon-line-graph",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
 .                AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.DocumentManagements,
+                        L("DocumentManagements"),
+                        url: "App/DocumentManagements",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)
+                    )
+                )
+.                AddItem(new MenuItemDefinition(
                         AppPageNames.Common.Weekdays,
                         L("Weekdays"),
                         url: "App/Weekdays",

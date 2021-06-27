@@ -1,10 +1,12 @@
 ﻿using GRC.DocumentControl.Dtos;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
 
 using Abp.Extensions;
-using System.Collections.Generic;
-using Abp.Organizations;
-using GRC.Authorization.Users;
-using GRC.DocumentControl;
 
 namespace GRC.Web.Areas.App.Models.DocumentManagements
 {
@@ -12,21 +14,30 @@ namespace GRC.Web.Areas.App.Models.DocumentManagements
     {
        public CreateOrEditDocumentManagementDto DocumentManagement { get; set; }
 
-        public List<OrganizationUnit> Department { get; set; }
-        public List<DocumentCategory> DocumentCategory { get; set; }
+	   		public string DisposalMethodDisposalMethodName { get; set;}
 
-        public List<DocumentType> DocumentType { get; set; }
+		public string DocumentTypeDocumentTypeName { get; set;}
 
-        public List<User> User { get; set; }
+		public string DocumentCategoryDocumentCategoryName { get; set;}
+
+		public string OrganizationUnitDisplayName { get; set;}
+
+		public string UserName { get; set;}
+
+		public string UserName2 { get; set;}
 
 
+       public List<DocumentManagementDisposalMethodLookupTableDto> DocumentManagementDisposalMethodList { get; set;}
 
-        public List<long> MemberedReviewer { get; set; }
+public List<DocumentManagementDocumentTypeLookupTableDto> DocumentManagementDocumentTypeList { get; set;}
+
+public List<DocumentManagementDocumentCategoryLookupTableDto> DocumentManagementDocumentCategoryList { get; set;}
+
+public List<DocumentManagementOrganizationUnitLookupTableDto> DocumentManagementOrganizationUnitList { get; set;}
+
+public List<DocumentManagementUserLookupTableDto> DocumentManagementUserList { get; set;}
 
 
-        public List<long> MemberedViewer { get; set; }
-
-        public List<long> MemberedEditor { get; set; }
-        public bool IsEditMode => DocumentManagement.Id.HasValue;
+	   public bool IsEditMode => DocumentManagement.Id.HasValue;
     }
 }

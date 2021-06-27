@@ -1,4 +1,10 @@
-﻿
+﻿using GRC.DocumentControl;
+					using System.Collections.Generic;
+using Abp.Organizations;
+					using System.Collections.Generic;
+using GRC.Authorization.Users;
+					using System.Collections.Generic;
+
 
 using System;
 using System.Linq;
@@ -7,6 +13,7 @@ using Abp.Linq.Extensions;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Domain.Repositories;
+using GRC.DocumentControl.Exporting;
 using GRC.DocumentControl.Dtos;
 using GRC.Dto;
 using Abp.Application.Services.Dto;
@@ -21,59 +28,92 @@ namespace GRC.DocumentControl
     public class DocumentManagementsAppService : GRCAppServiceBase, IDocumentManagementsAppService
     {
 		 private readonly IRepository<DocumentManagement> _documentManagementRepository;
+		 private readonly IDocumentManagementsExcelExporter _documentManagementsExcelExporter;
+		 private readonly IRepository<DisposalMethod,int> _lookup_disposalMethodRepository;
+		 private readonly IRepository<DocumentType,int> _lookup_documentTypeRepository;
+		 private readonly IRepository<DocumentCategory,int> _lookup_documentCategoryRepository;
+		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
+		 private readonly IRepository<User,long> _lookup_userRepository;
 		 
 
-		  public DocumentManagementsAppService(IRepository<DocumentManagement> documentManagementRepository ) 
+		  public DocumentManagementsAppService(IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
 		  {
 			_documentManagementRepository = documentManagementRepository;
-			
+			_documentManagementsExcelExporter = documentManagementsExcelExporter;
+			_lookup_disposalMethodRepository = lookup_disposalMethodRepository;
+		_lookup_documentTypeRepository = lookup_documentTypeRepository;
+		_lookup_documentCategoryRepository = lookup_documentCategoryRepository;
+		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+		_lookup_userRepository = lookup_userRepository;
+		
 		  }
 
 		 public async Task<PagedResultDto<GetDocumentManagementForViewDto>> GetAll(GetAllDocumentManagementsInput input)
          {
 			
 			var filteredDocumentManagements = _documentManagementRepository.GetAll()
+						.Include( e => e.DisposalMethodFk)
+						.Include( e => e.DocumentTypeFk)
+						.Include( e => e.DocumentCategoryFk)
+						.Include( e => e.DepartmentFk)
+						.Include( e => e.AuthorFk)
+						.Include( e => e.ApproverFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter) || e.DocumentTemplateType.Contains(input.Filter) || e.FolderPath.Contains(input.Filter))
-						.WhereIf(input.MinDocumentTypeIdFilter != null, e => e.DocumentTypeId >= input.MinDocumentTypeIdFilter)
-						.WhereIf(input.MaxDocumentTypeIdFilter != null, e => e.DocumentTypeId <= input.MaxDocumentTypeIdFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter),  e => e.DocumentName == input.DocumentNameFilter)
-						.WhereIf(input.MinDocumentCategoryIdFilter != null, e => e.DocumentCategoryId >= input.MinDocumentCategoryIdFilter)
-						.WhereIf(input.MaxDocumentCategoryIdFilter != null, e => e.DocumentCategoryId <= input.MaxDocumentCategoryIdFilter)
-						.WhereIf(input.MinDepartmentIdFilter != null, e => e.DepartmentId >= input.MinDepartmentIdFilter)
-						.WhereIf(input.MaxDepartmentIdFilter != null, e => e.DepartmentId <= input.MaxDepartmentIdFilter)
-						.WhereIf(input.MinAuthorFilter != null, e => e.Author >= input.MinAuthorFilter)
-						.WhereIf(input.MaxAuthorFilter != null, e => e.Author <= input.MaxAuthorFilter)
-						.WhereIf(input.MinApproverFilter != null, e => e.Approver >= input.MinApproverFilter)
-						.WhereIf(input.MaxApproverFilter != null, e => e.Approver <= input.MaxApproverFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentFreeStyleFilter),  e => e.DocumentFreeStyle == input.DocumentFreeStyleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.RecordLocationFilter),  e => e.RecordLocation == input.RecordLocationFilter)
 						.WhereIf(input.MinRetentionFilter != null, e => e.Retention >= input.MinRetentionFilter)
 						.WhereIf(input.MaxRetentionFilter != null, e => e.Retention <= input.MaxRetentionFilter)
 						.WhereIf(input.MinMediaTypeIdFilter != null, e => e.MediaTypeId >= input.MinMediaTypeIdFilter)
-						.WhereIf(input.MaxMediaTypeIdFilter != null, e => e.MediaTypeId <= input.MaxMediaTypeIdFilter);
+						.WhereIf(input.MaxMediaTypeIdFilter != null, e => e.MediaTypeId <= input.MaxMediaTypeIdFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DisposalMethodDisposalMethodNameFilter), e => e.DisposalMethodFk != null && e.DisposalMethodFk.DisposalMethodName == input.DisposalMethodDisposalMethodNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentTypeDocumentTypeNameFilter), e => e.DocumentTypeFk != null && e.DocumentTypeFk.DocumentTypeName == input.DocumentTypeDocumentTypeNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentCategoryDocumentCategoryNameFilter), e => e.DocumentCategoryFk != null && e.DocumentCategoryFk.DocumentCategoryName == input.DocumentCategoryDocumentCategoryNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.DepartmentFk != null && e.DepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AuthorFk != null && e.AuthorFk.Name == input.UserNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ApproverFk != null && e.ApproverFk.Name == input.UserName2Filter);
 
 			var pagedAndFilteredDocumentManagements = filteredDocumentManagements
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
 			var documentManagements = from o in pagedAndFilteredDocumentManagements
+                         join o1 in _lookup_disposalMethodRepository.GetAll() on o.DisposalMethodId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_documentTypeRepository.GetAll() on o.DocumentTypeId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
+                         
+                         join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
+                         from s3 in j3.DefaultIfEmpty()
+                         
+                         join o4 in _lookup_organizationUnitRepository.GetAll() on o.DepartmentId equals o4.Id into j4
+                         from s4 in j4.DefaultIfEmpty()
+                         
+                         join o5 in _lookup_userRepository.GetAll() on o.Author equals o5.Id into j5
+                         from s5 in j5.DefaultIfEmpty()
+                         
+                         join o6 in _lookup_userRepository.GetAll() on o.Approver equals o6.Id into j6
+                         from s6 in j6.DefaultIfEmpty()
+                         
                          select new GetDocumentManagementForViewDto() {
 							DocumentManagement = new DocumentManagementDto
 							{
-                                DocumentTypeId = o.DocumentTypeId,
                                 DocumentName = o.DocumentName,
-                                DocumentCategoryId = o.DocumentCategoryId,
-                                DepartmentId = o.DepartmentId,
-                                Author = o.Author,
-                                Approver = o.Approver,
                                 DocumentFreeStyle = o.DocumentFreeStyle,
                                 FilePath = o.FilePath,
                                 RecordLocation = o.RecordLocation,
                                 Retention = o.Retention,
                                 MediaTypeId = o.MediaTypeId,
                                 Id = o.Id
-							}
+							},
+                         	DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
+                         	DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
+                         	DocumentCategoryDocumentCategoryName = s3 == null || s3.DocumentCategoryName == null ? "" : s3.DocumentCategoryName.ToString(),
+                         	OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
+                         	UserName = s5 == null || s5.Name == null ? "" : s5.Name.ToString(),
+                         	UserName2 = s6 == null || s6.Name == null ? "" : s6.Name.ToString()
 						};
 
             var totalCount = await filteredDocumentManagements.CountAsync();
@@ -89,6 +129,42 @@ namespace GRC.DocumentControl
             var documentManagement = await _documentManagementRepository.GetAsync(id);
 
             var output = new GetDocumentManagementForViewDto { DocumentManagement = ObjectMapper.Map<DocumentManagementDto>(documentManagement) };
+
+		    if (output.DocumentManagement.DisposalMethodId != null)
+            {
+                var _lookupDisposalMethod = await _lookup_disposalMethodRepository.FirstOrDefaultAsync((int)output.DocumentManagement.DisposalMethodId);
+                output.DisposalMethodDisposalMethodName = _lookupDisposalMethod?.DisposalMethodName?.ToString();
+            }
+
+		    if (output.DocumentManagement.DocumentTypeId != null)
+            {
+                var _lookupDocumentType = await _lookup_documentTypeRepository.FirstOrDefaultAsync((int)output.DocumentManagement.DocumentTypeId);
+                output.DocumentTypeDocumentTypeName = _lookupDocumentType?.DocumentTypeName?.ToString();
+            }
+
+		    if (output.DocumentManagement.DocumentCategoryId != null)
+            {
+                var _lookupDocumentCategory = await _lookup_documentCategoryRepository.FirstOrDefaultAsync((int)output.DocumentManagement.DocumentCategoryId);
+                output.DocumentCategoryDocumentCategoryName = _lookupDocumentCategory?.DocumentCategoryName?.ToString();
+            }
+
+		    if (output.DocumentManagement.DepartmentId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.DocumentManagement.DepartmentId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+		    if (output.DocumentManagement.Author != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.DocumentManagement.Author);
+                output.UserName = _lookupUser?.Name?.ToString();
+            }
+
+		    if (output.DocumentManagement.Approver != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.DocumentManagement.Approver);
+                output.UserName2 = _lookupUser?.Name?.ToString();
+            }
 			
             return output;
          }
@@ -99,6 +175,42 @@ namespace GRC.DocumentControl
             var documentManagement = await _documentManagementRepository.FirstOrDefaultAsync(input.Id);
            
 		    var output = new GetDocumentManagementForEditOutput {DocumentManagement = ObjectMapper.Map<CreateOrEditDocumentManagementDto>(documentManagement)};
+
+		    if (output.DocumentManagement.DisposalMethodId != null)
+            {
+                var _lookupDisposalMethod = await _lookup_disposalMethodRepository.FirstOrDefaultAsync((int)output.DocumentManagement.DisposalMethodId);
+                output.DisposalMethodDisposalMethodName = _lookupDisposalMethod?.DisposalMethodName?.ToString();
+            }
+
+		    if (output.DocumentManagement.DocumentTypeId != null)
+            {
+                var _lookupDocumentType = await _lookup_documentTypeRepository.FirstOrDefaultAsync((int)output.DocumentManagement.DocumentTypeId);
+                output.DocumentTypeDocumentTypeName = _lookupDocumentType?.DocumentTypeName?.ToString();
+            }
+
+		    if (output.DocumentManagement.DocumentCategoryId != null)
+            {
+                var _lookupDocumentCategory = await _lookup_documentCategoryRepository.FirstOrDefaultAsync((int)output.DocumentManagement.DocumentCategoryId);
+                output.DocumentCategoryDocumentCategoryName = _lookupDocumentCategory?.DocumentCategoryName?.ToString();
+            }
+
+		    if (output.DocumentManagement.DepartmentId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.DocumentManagement.DepartmentId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+		    if (output.DocumentManagement.Author != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.DocumentManagement.Author);
+                output.UserName = _lookupUser?.Name?.ToString();
+            }
+
+		    if (output.DocumentManagement.Approver != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.DocumentManagement.Approver);
+                output.UserName2 = _lookupUser?.Name?.ToString();
+            }
 			
             return output;
          }
@@ -140,5 +252,132 @@ namespace GRC.DocumentControl
          {
             await _documentManagementRepository.DeleteAsync(input.Id);
          } 
+
+		public async Task<FileDto> GetDocumentManagementsToExcel(GetAllDocumentManagementsForExcelInput input)
+         {
+			
+			var filteredDocumentManagements = _documentManagementRepository.GetAll()
+						.Include( e => e.DisposalMethodFk)
+						.Include( e => e.DocumentTypeFk)
+						.Include( e => e.DocumentCategoryFk)
+						.Include( e => e.DepartmentFk)
+						.Include( e => e.AuthorFk)
+						.Include( e => e.ApproverFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter) || e.DocumentTemplateType.Contains(input.Filter) || e.FolderPath.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter),  e => e.DocumentName == input.DocumentNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentFreeStyleFilter),  e => e.DocumentFreeStyle == input.DocumentFreeStyleFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.RecordLocationFilter),  e => e.RecordLocation == input.RecordLocationFilter)
+						.WhereIf(input.MinRetentionFilter != null, e => e.Retention >= input.MinRetentionFilter)
+						.WhereIf(input.MaxRetentionFilter != null, e => e.Retention <= input.MaxRetentionFilter)
+						.WhereIf(input.MinMediaTypeIdFilter != null, e => e.MediaTypeId >= input.MinMediaTypeIdFilter)
+						.WhereIf(input.MaxMediaTypeIdFilter != null, e => e.MediaTypeId <= input.MaxMediaTypeIdFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DisposalMethodDisposalMethodNameFilter), e => e.DisposalMethodFk != null && e.DisposalMethodFk.DisposalMethodName == input.DisposalMethodDisposalMethodNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentTypeDocumentTypeNameFilter), e => e.DocumentTypeFk != null && e.DocumentTypeFk.DocumentTypeName == input.DocumentTypeDocumentTypeNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentCategoryDocumentCategoryNameFilter), e => e.DocumentCategoryFk != null && e.DocumentCategoryFk.DocumentCategoryName == input.DocumentCategoryDocumentCategoryNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.DepartmentFk != null && e.DepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AuthorFk != null && e.AuthorFk.Name == input.UserNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ApproverFk != null && e.ApproverFk.Name == input.UserName2Filter);
+
+			var query = (from o in filteredDocumentManagements
+                         join o1 in _lookup_disposalMethodRepository.GetAll() on o.DisposalMethodId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_documentTypeRepository.GetAll() on o.DocumentTypeId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
+                         
+                         join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
+                         from s3 in j3.DefaultIfEmpty()
+                         
+                         join o4 in _lookup_organizationUnitRepository.GetAll() on o.DepartmentId equals o4.Id into j4
+                         from s4 in j4.DefaultIfEmpty()
+                         
+                         join o5 in _lookup_userRepository.GetAll() on o.Author equals o5.Id into j5
+                         from s5 in j5.DefaultIfEmpty()
+                         
+                         join o6 in _lookup_userRepository.GetAll() on o.Approver equals o6.Id into j6
+                         from s6 in j6.DefaultIfEmpty()
+                         
+                         select new GetDocumentManagementForViewDto() { 
+							DocumentManagement = new DocumentManagementDto
+							{
+                                DocumentName = o.DocumentName,
+                                DocumentFreeStyle = o.DocumentFreeStyle,
+                                FilePath = o.FilePath,
+                                RecordLocation = o.RecordLocation,
+                                Retention = o.Retention,
+                                MediaTypeId = o.MediaTypeId,
+                                Id = o.Id
+							},
+                         	DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
+                         	DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
+                         	DocumentCategoryDocumentCategoryName = s3 == null || s3.DocumentCategoryName == null ? "" : s3.DocumentCategoryName.ToString(),
+                         	OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
+                         	UserName = s5 == null || s5.Name == null ? "" : s5.Name.ToString(),
+                         	UserName2 = s6 == null || s6.Name == null ? "" : s6.Name.ToString()
+						 });
+
+
+            var documentManagementListDtos = await query.ToListAsync();
+
+            return _documentManagementsExcelExporter.ExportToFile(documentManagementListDtos);
+         }
+
+
+			[AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
+			public async Task<List<DocumentManagementDisposalMethodLookupTableDto>> GetAllDisposalMethodForTableDropdown()
+			{
+				return await _lookup_disposalMethodRepository.GetAll()
+					.Select(disposalMethod => new DocumentManagementDisposalMethodLookupTableDto
+					{
+						Id = disposalMethod.Id,
+						DisplayName = disposalMethod == null || disposalMethod.DisposalMethodName == null ? "" : disposalMethod.DisposalMethodName.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
+			public async Task<List<DocumentManagementDocumentTypeLookupTableDto>> GetAllDocumentTypeForTableDropdown()
+			{
+				return await _lookup_documentTypeRepository.GetAll()
+					.Select(documentType => new DocumentManagementDocumentTypeLookupTableDto
+					{
+						Id = documentType.Id,
+						DisplayName = documentType == null || documentType.DocumentTypeName == null ? "" : documentType.DocumentTypeName.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
+			public async Task<List<DocumentManagementDocumentCategoryLookupTableDto>> GetAllDocumentCategoryForTableDropdown()
+			{
+				return await _lookup_documentCategoryRepository.GetAll()
+					.Select(documentCategory => new DocumentManagementDocumentCategoryLookupTableDto
+					{
+						Id = documentCategory.Id,
+						DisplayName = documentCategory == null || documentCategory.DocumentCategoryName == null ? "" : documentCategory.DocumentCategoryName.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
+			public async Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+			{
+				return await _lookup_organizationUnitRepository.GetAll()
+					.Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
+					{
+						Id = organizationUnit.Id,
+						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
+			public async Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForTableDropdown()
+			{
+				return await _lookup_userRepository.GetAll()
+					.Select(user => new DocumentManagementUserLookupTableDto
+					{
+						Id = user.Id,
+						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+					}).ToListAsync();
+			}
+							
     }
 }

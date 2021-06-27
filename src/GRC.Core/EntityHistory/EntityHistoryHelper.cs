@@ -1,4 +1,5 @@
-﻿using GRC.Improvement;
+﻿using GRC.DocumentControl;
+using GRC.Improvement;
 using GRC.Common;
 using GRC.ObjectiveManagement;
 using GRC.MRM;
@@ -16,6 +17,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(DocumentManagement),
             typeof(ImprovementProject),
             typeof(ApplicationComments),
             typeof(KeyResult),
@@ -26,6 +28,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(DocumentManagement),
             typeof(ImprovementProject),
             typeof(ApplicationComments),
             typeof(KeyResult),
