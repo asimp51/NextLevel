@@ -67,6 +67,7 @@
     // check and uncheck
     $('.todo .checkbox > input[type="checkbox"]').click(function () {
         debugger;
+        var todoId = $(this)[0].id;
         var $this = $(this).parent().parent().parent();
         var parentId = $(this).parent().parent().parent().parent()[0].id;
         parentId = parentId.split('_').pop();
@@ -86,6 +87,8 @@
                 $this.remove();
 
                 countTasks(parentId);
+                UpdateTodo(todoId);
+
             });
         } else {
             // insert undo code here...
@@ -101,7 +104,19 @@
             var $this = $(this);
             $this.find(".num-of-tasksj_" + parentId).text($this.next().find("li").length);
             $this.find(".num-of-tasksi_" + parentId).text($this.next().find("li").length);
+        });
 
+    }
+    function UpdateTodo(todoId) {
+        debugger;
+        abp.ui.setBusy();
+        _todolistsService.update({
+            id:todoId
+        }).done(function (data) {
+            abp.notify.info(app.localize('SavedSuccessfully'));
+
+        }).always(function () {
+            abp.ui.clearBusy();
         });
 
     }

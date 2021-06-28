@@ -6,7 +6,6 @@ using System;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using Abp.Linq.Extensions;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Domain.Repositories;
 using GRC.MRM.Exporting;
@@ -150,14 +149,14 @@ namespace GRC.MRM
             await _todolistRepository.InsertAsync(todolist);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Todolists_Edit)]
-		 protected virtual async Task Update(CreateOrEditTodolistDto input)
+		 public async Task Update(EntityDto input)
          {
             var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
-             ObjectMapper.Map(input, todolist);
-         }
+			todolist.IsCompleted = true;
+			await _todolistRepository.UpdateAsync(todolist);
+		}
 
-		 [AbpAuthorize(AppPermissions.Pages_Todolists_Delete)]
+		[AbpAuthorize(AppPermissions.Pages_Todolists_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _todolistRepository.DeleteAsync(input.Id);
