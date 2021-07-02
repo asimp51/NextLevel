@@ -2,6 +2,8 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
+using System.Collections.Generic;
 
 namespace GRC.DocumentControl.Dtos
 {
@@ -11,10 +13,9 @@ namespace GRC.DocumentControl.Dtos
 		public string DocumentName { get; set; }
 		
 		
-		[StringLength(DocumentManagementConsts.MaxDocumentFreeStyleLength, MinimumLength = DocumentManagementConsts.MinDocumentFreeStyleLength)]
 		public string DocumentFreeStyle { get; set; }
-		
-		
+
+
 		public string FilePath { get; set; }
 		
 		
@@ -47,7 +48,12 @@ namespace GRC.DocumentControl.Dtos
 		 		 public long? Author { get; set; }
 		 
 		 		 public long? Approver { get; set; }
-		 
-		 
-    }
+		public List<long> MemberedReviewer { get; set; }
+
+
+		public List<long> MemberedViewer { get; set; }
+
+		public List<long> MemberedEditor { get; set; }
+
+	}
 }

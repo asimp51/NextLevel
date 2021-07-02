@@ -1,9 +1,6 @@
 ﻿using GRC.DocumentControl;
-					using System.Collections.Generic;
 using Abp.Organizations;
-					using System.Collections.Generic;
 using GRC.Authorization.Users;
-					using System.Collections.Generic;
 
 
 using System;
@@ -21,6 +18,11 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
+using GRC.MultiTenancy;
+using System.IO;
+using Abp.Runtime.Session;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.DocumentControl
 {
@@ -34,9 +36,15 @@ namespace GRC.DocumentControl
 		 private readonly IRepository<DocumentCategory,int> _lookup_documentCategoryRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 private readonly IRepository<User,long> _lookup_userRepository;
-		 
+        private readonly UserManager _userManager;
+        private readonly TenantManager _tenantManager;
+        private readonly IHostEnvironment _env;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IRepository<DocumentViewRight> _documentViewRightRepository;
+        private readonly IRepository<DocumentChangeRight> _documentChangeRightRepository;
+        private readonly IRepository<DocumentManagementReviewer> _documentManagementReviewerRepository;
 
-		  public DocumentManagementsAppService(IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
+        public DocumentManagementsAppService(IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,UserManager userManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
 		  {
 			_documentManagementRepository = documentManagementRepository;
 			_documentManagementsExcelExporter = documentManagementsExcelExporter;
@@ -45,8 +53,17 @@ namespace GRC.DocumentControl
 		_lookup_documentCategoryRepository = lookup_documentCategoryRepository;
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 		_lookup_userRepository = lookup_userRepository;
-		
-		  }
+            _documentChangeRightRepository = documentChangeRightRepository;
+            _documentViewRightRepository = documentViewRightRepository;
+            _documentManagementReviewerRepository = documentManagementReviewerRepository;
+            _env = env;
+            _userManager = userManager;
+            _tenantManager = tenantManager;
+            _httpContextAccessor = httpContextAccessor;
+
+
+
+          }
 
 		 public async Task<PagedResultDto<GetDocumentManagementForViewDto>> GetAll(GetAllDocumentManagementsInput input)
          {
@@ -217,35 +234,142 @@ namespace GRC.DocumentControl
 
 		 public async Task CreateOrEdit(CreateOrEditDocumentManagementDto input)
          {
-            if(input.Id == null){
-				await Create(input);
+            if(input.Id == null)
+            {
+
+                ////////////////////// AjaxBased ///////////////////////////////
+                //var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+
+                //string tenant = "Think ISO";
+
+                //if (AbpSession.TenantId != null)
+                //{
+                //    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+                //}
+
+                //string filePath = string.Empty;
+                //string DirPath = "\\Areas\\App\\Clients\\" + tenant + "\\" + Username + "\\Files";
+                //string DirPathWithFileName = string.Empty;
+                //string fileName = string.Empty;
+                //string fileExt = string.Empty;
+
+                //if (input.File.Length > 0)
+                //{
+                //   // var file = Request.Form.Files.First();
+                //    var uniqueFileName = GetUniqueFileName(input.File.FileName);
+                //    DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+                //    var dir = Path.Combine(_env.ContentRootPath + "\\Areas\\App\\Clients\\" + tenant + "\\" + Username, "\\Files");
+                //    if (!Directory.Exists(dir))
+                //    {
+                //        Directory.CreateDirectory(dir);
+                //    }
+                //    filePath = Path.Combine(dir, uniqueFileName);
+                //    fileName = Path.GetFileName(input.File.FileName);
+                //    fileExt = Path.GetExtension(input.File.FileName);
+                //    await input.File.CopyToAsync(new FileStream(filePath, FileMode.Create));
+                //    //  SaveImagePathToDb(input.Description, filePath);
+                //}
+
+                await Create(input);
 			}
 			else{
 				await Update(input);
 			}
          }
-
-		 [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Create)]
+        private string GetUniqueFileName(string fileName)
+        {
+            fileName = Path.GetFileName(fileName);
+            return Path.GetFileNameWithoutExtension(fileName)
+                   + "_"
+                   + Guid.NewGuid().ToString().Substring(0, 4)
+                   + Path.GetExtension(fileName);
+        }
+        [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Create)]
 		 protected virtual async Task Create(CreateOrEditDocumentManagementDto input)
          {
             var documentManagement = ObjectMapper.Map<DocumentManagement>(input);
-
-			
-			if (AbpSession.TenantId != null)
+          
+            if (AbpSession.TenantId != null)
 			{
 				documentManagement.TenantId = (int?) AbpSession.TenantId;
 			}
 		
 
-            await _documentManagementRepository.InsertAsync(documentManagement);
-         }
+          var id=  await _documentManagementRepository.InsertAndGetIdAsync(documentManagement);
+            foreach(var itm in input.MemberedReviewer)
+            {
+                DocumentManagementReviewer Reviewer = new DocumentManagementReviewer();
+                Reviewer.DocumentManagementId = id;
+                Reviewer.ReviewerId = itm;
+                if (AbpSession.TenantId != null)
+                {
+                    Reviewer.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _documentManagementReviewerRepository.InsertAsync(Reviewer);
+            }
+            foreach (var itm in input.MemberedEditor)
+            {
+                DocumentChangeRight Changer = new DocumentChangeRight();
+                Changer.DocumentManagementId = id;
+                Changer.UserId = itm;
+                if (AbpSession.TenantId != null)
+                {
+                    Changer.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _documentChangeRightRepository.InsertAsync(Changer);
+            }
+            foreach (var itm in input.MemberedViewer)
+            {
+                DocumentViewRight Viewer = new DocumentViewRight();
+                Viewer.DocumentManagementId = id;
+                Viewer.UserId = itm;
+                if (AbpSession.TenantId != null)
+                {
+                    Viewer.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _documentViewRightRepository.InsertAsync(Viewer);
+            }
+        }
 
 		 [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Edit)]
 		 protected virtual async Task Update(CreateOrEditDocumentManagementDto input)
          {
             var documentManagement = await _documentManagementRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, documentManagement);
-         }
+            foreach (var itm in input.MemberedReviewer)
+            {
+                DocumentManagementReviewer Reviewer = new DocumentManagementReviewer();
+                Reviewer.DocumentManagementId = input.Id.Value;
+                Reviewer.ReviewerId = itm;
+                if (AbpSession.TenantId != null)
+                {
+                    Reviewer.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _documentManagementReviewerRepository.InsertAsync(Reviewer);
+            }
+            foreach (var itm in input.MemberedEditor)
+            {
+                DocumentChangeRight Changer = new DocumentChangeRight();
+                Changer.DocumentManagementId = input.Id.Value;
+                Changer.UserId = itm;
+                if (AbpSession.TenantId != null)
+                {
+                    Changer.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _documentChangeRightRepository.InsertAsync(Changer);
+            }
+            foreach (var itm in input.MemberedViewer)
+            {
+                DocumentViewRight Viewer = new DocumentViewRight();
+                Viewer.DocumentManagementId = input.Id.Value;
+                Viewer.UserId = itm;
+                if (AbpSession.TenantId != null)
+                {
+                    Viewer.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _documentViewRightRepository.InsertAsync(Viewer);
+            }
+        }
 
 		 [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Delete)]
          public async Task Delete(EntityDto input)

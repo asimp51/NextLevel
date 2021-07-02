@@ -456,9 +456,29 @@
                         objective.ResposibleName = $("#userId option:selected").html(),
                         objective.TeamName = $("#teamId option:selected").html(),
 
-                    objective.agendaTask = getAllTasks(objective.Repeated);
+                        objective.agendaTask = getAllTasks(objective.Repeated);
+                    debugger;
 
-                    
+                    $.ajax({
+                        type: "POST",
+                        url: abp.appPath + 'App/Objectives/GetReport',
+                        dataType: "html",
+                        //   contentType: "application/json; charset=utf-8",
+                        //     async: false,
+                        data: { obj: objective },
+                        success: function (data) {
+                            debugger;
+                            $("#AllTasks").html("");
+                            $("#AllTasks").html(data);
+                            //  $("#form2")[0].reset();
+                        },
+                        error: function (data) {
+
+
+                        }
+                    });
+
+
                 } else {
                     $(wizard).find('.btn-next').show();
                     $(wizard).find('.btn-finish').hide();
@@ -469,7 +489,6 @@
 
         // switch style change
         $('input[name="isTeam"]').change(function () {
-            debugger;
             $this = $(this);
 
             if ($this.attr('value') === "true") {
@@ -504,6 +523,10 @@
             var Tasks = [];
             debugger;
             $.each(objective, function (i, val) {
+
+                val.AssignedToName = $("select[name='Repeated[" + i + "][assignedTo]'] option:selected").html();
+                val.Score = $("select[name='Repeated[" + i + "][resultType]'] option:selected").html();
+
                 //NewPurchaseItemExist = {
                 //    "ResultType": $("#resultType" + i).val(),//_Data.variantcode,
                 //    "ResultTypeName": $("#resultTypeName" + i).val(),//_Data.variantcode,

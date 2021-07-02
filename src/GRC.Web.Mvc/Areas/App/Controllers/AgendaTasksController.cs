@@ -110,7 +110,7 @@ namespace GRC.Web.Areas.App.Controllers
                     }
                   
                     string filePath=string.Empty;
-                    string DirPath = "\\Areas\\App\\Clients\\" + tenant + "\\" + Username + "\\Files";
+                    string DirPath = "/Clients/" + tenant + "/" + Username + "/Files";
                     string DirPathWithFileName = string.Empty;
                     string fileName =string.Empty;
                     string fileExt= string.Empty;
@@ -120,7 +120,7 @@ namespace GRC.Web.Areas.App.Controllers
                         var file = Request.Form.Files.First();
                         var uniqueFileName = GetUniqueFileName(file.FileName);
                         DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
-                        var dir = Path.Combine(_env.ContentRootPath+ "\\Areas\\App\\Clients\\"+ tenant + "\\" + Username , "Files");
+                        var dir = Path.Combine(_env.ContentRootPath+ "/Clients/"+ tenant + "/" + Username , "Files");
                         if (!Directory.Exists(dir))
                         {
                             Directory.CreateDirectory(dir);

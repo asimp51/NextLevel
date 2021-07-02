@@ -1,10 +1,6 @@
 ﻿using GRC.DocumentControl.Dtos;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
+
 
 using Abp.Extensions;
 
@@ -26,8 +22,13 @@ namespace GRC.Web.Areas.App.Models.DocumentManagements
 
 		public string UserName2 { get; set;}
 
+		public List<long> MemberedReviewer { get; set; }
 
-       public List<DocumentManagementDisposalMethodLookupTableDto> DocumentManagementDisposalMethodList { get; set;}
+
+		public List<long> MemberedViewer { get; set; }
+
+		public List<long> MemberedEditor { get; set; }
+		public List<DocumentManagementDisposalMethodLookupTableDto> DocumentManagementDisposalMethodList { get; set;}
 
 public List<DocumentManagementDocumentTypeLookupTableDto> DocumentManagementDocumentTypeList { get; set;}
 
