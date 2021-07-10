@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_TblTeamMembers)]
     public class TblTeamMembersController : GRCControllerBase
     {
         private readonly ITblTeamMembersAppService _tblTeamMembersAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_TblTeamMembers_Create, AppPermissions.Pages_TblTeamMembers_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetTblTeamMemberForEditOutput getTblTeamMemberForEditOutput;

@@ -5,7 +5,7 @@
     <text name="DisposalMethodDisposalMethodName">Disposal method disposal method name</text>
     <text name="PickDisposalMethod">Pick disposal method</text>
     <text name="DocumentTypeDocumentTypeName">Document type document type name</text>
-    <text name="PickDocumentType">Pick document type</text>
+    <text name="PickDocumentType">Pick Document Type</text>
     <text name="DocumentCategoryDocumentCategoryName">Document category document category name</text>
     <text name="PickDocumentCategory">Pick document category</text>
         <text name="DocumentManagent_Reviewers">Reviewer(s)</text>
@@ -1280,7 +1280,7 @@
     <text name="CreateNewInternalAuditPlan">Create audit plan</text>
     <text name="EditInternalAuditPlan">Edit audit plan</text>
     <text name="DeleteInternalAuditPlan">Delete audit plan</text>
-    <text name="InternalAuditPlans">audit plans</text>
+    <text name="InternalAuditPlans">Audit Plans</text>
     <text name="StartDateRange">Start date range</text>
     <text name="InternalAuditScheduleAuditCriterias">Internal audit schedule audit criterias</text>
     <text name="GRC.InternalAudit.InternalAuditScheduleAuditCriterias">InternalAuditScheduleAuditCriterias</text>

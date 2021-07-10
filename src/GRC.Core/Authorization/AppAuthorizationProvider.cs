@@ -30,17 +30,17 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
-            var weekdays = pages.CreateChildPermission(AppPermissions.Pages_Weekdays, L("Weekdays"));
-            weekdays.CreateChildPermission(AppPermissions.Pages_Weekdays_Create, L("CreateNewWeekday"));
-            weekdays.CreateChildPermission(AppPermissions.Pages_Weekdays_Edit, L("EditWeekday"));
-            weekdays.CreateChildPermission(AppPermissions.Pages_Weekdays_Delete, L("DeleteWeekday"));
+            //var weekdays = pages.CreateChildPermission(AppPermissions.Pages_Weekdays, L("Weekdays"));
+            //weekdays.CreateChildPermission(AppPermissions.Pages_Weekdays_Create, L("CreateNewWeekday"));
+            //weekdays.CreateChildPermission(AppPermissions.Pages_Weekdays_Edit, L("EditWeekday"));
+            //weekdays.CreateChildPermission(AppPermissions.Pages_Weekdays_Delete, L("DeleteWeekday"));
 
 
 
-            var projectBudgets = pages.CreateChildPermission(AppPermissions.Pages_ProjectBudgets, L("ProjectBudgets"));
-            projectBudgets.CreateChildPermission(AppPermissions.Pages_ProjectBudgets_Create, L("CreateNewProjectBudget"));
-            projectBudgets.CreateChildPermission(AppPermissions.Pages_ProjectBudgets_Edit, L("EditProjectBudget"));
-            projectBudgets.CreateChildPermission(AppPermissions.Pages_ProjectBudgets_Delete, L("DeleteProjectBudget"));
+            //var projectBudgets = pages.CreateChildPermission(AppPermissions.Pages_ProjectBudgets, L("ProjectBudgets"));
+            //projectBudgets.CreateChildPermission(AppPermissions.Pages_ProjectBudgets_Create, L("CreateNewProjectBudget"));
+            //projectBudgets.CreateChildPermission(AppPermissions.Pages_ProjectBudgets_Edit, L("EditProjectBudget"));
+            //projectBudgets.CreateChildPermission(AppPermissions.Pages_ProjectBudgets_Delete, L("DeleteProjectBudget"));
 
 
 
@@ -58,17 +58,17 @@ namespace GRC.Authorization
 
 
 
-            var projectResources = pages.CreateChildPermission(AppPermissions.Pages_ProjectResources, L("ProjectResources"));
-            projectResources.CreateChildPermission(AppPermissions.Pages_ProjectResources_Create, L("CreateNewProjectResource"));
-            projectResources.CreateChildPermission(AppPermissions.Pages_ProjectResources_Edit, L("EditProjectResource"));
-            projectResources.CreateChildPermission(AppPermissions.Pages_ProjectResources_Delete, L("DeleteProjectResource"));
+            //var projectResources = pages.CreateChildPermission(AppPermissions.Pages_ProjectResources, L("ProjectResources"));
+            //projectResources.CreateChildPermission(AppPermissions.Pages_ProjectResources_Create, L("CreateNewProjectResource"));
+            //projectResources.CreateChildPermission(AppPermissions.Pages_ProjectResources_Edit, L("EditProjectResource"));
+            //projectResources.CreateChildPermission(AppPermissions.Pages_ProjectResources_Delete, L("DeleteProjectResource"));
 
 
 
-            var projectGoals = pages.CreateChildPermission(AppPermissions.Pages_ProjectGoals, L("ProjectGoals"));
-            projectGoals.CreateChildPermission(AppPermissions.Pages_ProjectGoals_Create, L("CreateNewProjectGoal"));
-            projectGoals.CreateChildPermission(AppPermissions.Pages_ProjectGoals_Edit, L("EditProjectGoal"));
-            projectGoals.CreateChildPermission(AppPermissions.Pages_ProjectGoals_Delete, L("DeleteProjectGoal"));
+            //var projectGoals = pages.CreateChildPermission(AppPermissions.Pages_ProjectGoals, L("ProjectGoals"));
+            //projectGoals.CreateChildPermission(AppPermissions.Pages_ProjectGoals_Create, L("CreateNewProjectGoal"));
+            //projectGoals.CreateChildPermission(AppPermissions.Pages_ProjectGoals_Edit, L("EditProjectGoal"));
+            //projectGoals.CreateChildPermission(AppPermissions.Pages_ProjectGoals_Delete, L("DeleteProjectGoal"));
 
 
 
@@ -93,17 +93,17 @@ namespace GRC.Authorization
 
 
 
-            var applicationCommentses = pages.CreateChildPermission(AppPermissions.Pages_ApplicationCommentses, L("ApplicationCommentses"));
-            applicationCommentses.CreateChildPermission(AppPermissions.Pages_ApplicationCommentses_Create, L("CreateNewApplicationComments"));
-            applicationCommentses.CreateChildPermission(AppPermissions.Pages_ApplicationCommentses_Edit, L("EditApplicationComments"));
-            applicationCommentses.CreateChildPermission(AppPermissions.Pages_ApplicationCommentses_Delete, L("DeleteApplicationComments"));
+            //var applicationCommentses = pages.CreateChildPermission(AppPermissions.Pages_ApplicationCommentses, L("ApplicationCommentses"));
+            //applicationCommentses.CreateChildPermission(AppPermissions.Pages_ApplicationCommentses_Create, L("CreateNewApplicationComments"));
+            //applicationCommentses.CreateChildPermission(AppPermissions.Pages_ApplicationCommentses_Edit, L("EditApplicationComments"));
+            //applicationCommentses.CreateChildPermission(AppPermissions.Pages_ApplicationCommentses_Delete, L("DeleteApplicationComments"));
 
 
 
-            var tblTeamMembers = pages.CreateChildPermission(AppPermissions.Pages_TblTeamMembers, L("TblTeamMembers"));
-            tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Create, L("CreateNewTblTeamMember"));
-            tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Edit, L("EditTblTeamMember"));
-            tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Delete, L("DeleteTblTeamMember"));
+            //var tblTeamMembers = pages.CreateChildPermission(AppPermissions.Pages_TblTeamMembers, L("TblTeamMembers"));
+            //tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Create, L("CreateNewTblTeamMember"));
+            //tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Edit, L("EditTblTeamMember"));
+            //tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Delete, L("DeleteTblTeamMember"));
 
 
 
@@ -114,24 +114,24 @@ namespace GRC.Authorization
 
 
 
-            var keyResults = pages.CreateChildPermission(AppPermissions.Pages_KeyResults, L("KeyResults"));
-            keyResults.CreateChildPermission(AppPermissions.Pages_KeyResults_Create, L("CreateNewKeyResult"));
-            keyResults.CreateChildPermission(AppPermissions.Pages_KeyResults_Edit, L("EditKeyResult"));
-            keyResults.CreateChildPermission(AppPermissions.Pages_KeyResults_Delete, L("DeleteKeyResult"));
+            //var keyResults = pages.CreateChildPermission(AppPermissions.Pages_KeyResults, L("KeyResults"));
+            //keyResults.CreateChildPermission(AppPermissions.Pages_KeyResults_Create, L("CreateNewKeyResult"));
+            //keyResults.CreateChildPermission(AppPermissions.Pages_KeyResults_Edit, L("EditKeyResult"));
+            //keyResults.CreateChildPermission(AppPermissions.Pages_KeyResults_Delete, L("DeleteKeyResult"));
 
 
 
-            var quarters = pages.CreateChildPermission(AppPermissions.Pages_Quarters, L("Quarters"));
-            quarters.CreateChildPermission(AppPermissions.Pages_Quarters_Create, L("CreateNewQuarter"));
-            quarters.CreateChildPermission(AppPermissions.Pages_Quarters_Edit, L("EditQuarter"));
-            quarters.CreateChildPermission(AppPermissions.Pages_Quarters_Delete, L("DeleteQuarter"));
+            //var quarters = pages.CreateChildPermission(AppPermissions.Pages_Quarters, L("Quarters"));
+            //quarters.CreateChildPermission(AppPermissions.Pages_Quarters_Create, L("CreateNewQuarter"));
+            //quarters.CreateChildPermission(AppPermissions.Pages_Quarters_Edit, L("EditQuarter"));
+            //quarters.CreateChildPermission(AppPermissions.Pages_Quarters_Delete, L("DeleteQuarter"));
 
 
 
-            var taskAssignees = pages.CreateChildPermission(AppPermissions.Pages_TaskAssignees, L("TaskAssignees"));
-            taskAssignees.CreateChildPermission(AppPermissions.Pages_TaskAssignees_Create, L("CreateNewTaskAssignee"));
-            taskAssignees.CreateChildPermission(AppPermissions.Pages_TaskAssignees_Edit, L("EditTaskAssignee"));
-            taskAssignees.CreateChildPermission(AppPermissions.Pages_TaskAssignees_Delete, L("DeleteTaskAssignee"));
+            //var taskAssignees = pages.CreateChildPermission(AppPermissions.Pages_TaskAssignees, L("TaskAssignees"));
+            //taskAssignees.CreateChildPermission(AppPermissions.Pages_TaskAssignees_Create, L("CreateNewTaskAssignee"));
+            //taskAssignees.CreateChildPermission(AppPermissions.Pages_TaskAssignees_Edit, L("EditTaskAssignee"));
+            //taskAssignees.CreateChildPermission(AppPermissions.Pages_TaskAssignees_Delete, L("DeleteTaskAssignee"));
 
 
 
@@ -142,38 +142,38 @@ namespace GRC.Authorization
 
 
 
-            var meetingAttendees = pages.CreateChildPermission(AppPermissions.Pages_MeetingAttendees, L("MeetingAttendees"));
-            meetingAttendees.CreateChildPermission(AppPermissions.Pages_MeetingAttendees_Create, L("CreateNewMeetingAttendee"));
-            meetingAttendees.CreateChildPermission(AppPermissions.Pages_MeetingAttendees_Edit, L("EditMeetingAttendee"));
-            meetingAttendees.CreateChildPermission(AppPermissions.Pages_MeetingAttendees_Delete, L("DeleteMeetingAttendee"));
+            //var meetingAttendees = pages.CreateChildPermission(AppPermissions.Pages_MeetingAttendees, L("MeetingAttendees"));
+            //meetingAttendees.CreateChildPermission(AppPermissions.Pages_MeetingAttendees_Create, L("CreateNewMeetingAttendee"));
+            //meetingAttendees.CreateChildPermission(AppPermissions.Pages_MeetingAttendees_Edit, L("EditMeetingAttendee"));
+            //meetingAttendees.CreateChildPermission(AppPermissions.Pages_MeetingAttendees_Delete, L("DeleteMeetingAttendee"));
 
 
 
-            var auditQuestions = pages.CreateChildPermission(AppPermissions.Pages_AuditQuestions, L("AuditQuestions"));
-            auditQuestions.CreateChildPermission(AppPermissions.Pages_AuditQuestions_Create, L("CreateNewAuditQuestion"));
-            auditQuestions.CreateChildPermission(AppPermissions.Pages_AuditQuestions_Edit, L("EditAuditQuestion"));
-            auditQuestions.CreateChildPermission(AppPermissions.Pages_AuditQuestions_Delete, L("DeleteAuditQuestion"));
+            //var auditQuestions = pages.CreateChildPermission(AppPermissions.Pages_AuditQuestions, L("AuditQuestions"));
+            //auditQuestions.CreateChildPermission(AppPermissions.Pages_AuditQuestions_Create, L("CreateNewAuditQuestion"));
+            //auditQuestions.CreateChildPermission(AppPermissions.Pages_AuditQuestions_Edit, L("EditAuditQuestion"));
+            //auditQuestions.CreateChildPermission(AppPermissions.Pages_AuditQuestions_Delete, L("DeleteAuditQuestion"));
 
 
 
-            var objectiveHints = pages.CreateChildPermission(AppPermissions.Pages_ObjectiveHints, L("ObjectiveHints"));
-            objectiveHints.CreateChildPermission(AppPermissions.Pages_ObjectiveHints_Create, L("CreateNewObjectiveHint"));
-            objectiveHints.CreateChildPermission(AppPermissions.Pages_ObjectiveHints_Edit, L("EditObjectiveHint"));
-            objectiveHints.CreateChildPermission(AppPermissions.Pages_ObjectiveHints_Delete, L("DeleteObjectiveHint"));
+            //var objectiveHints = pages.CreateChildPermission(AppPermissions.Pages_ObjectiveHints, L("ObjectiveHints"));
+            //objectiveHints.CreateChildPermission(AppPermissions.Pages_ObjectiveHints_Create, L("CreateNewObjectiveHint"));
+            //objectiveHints.CreateChildPermission(AppPermissions.Pages_ObjectiveHints_Edit, L("EditObjectiveHint"));
+            //objectiveHints.CreateChildPermission(AppPermissions.Pages_ObjectiveHints_Delete, L("DeleteObjectiveHint"));
 
 
 
-            var incidentCollaborations = pages.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations, L("IncidentCollaborations"));
-            incidentCollaborations.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations_Create, L("CreateNewIncidentCollaboration"));
-            incidentCollaborations.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations_Edit, L("EditIncidentCollaboration"));
-            incidentCollaborations.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations_Delete, L("DeleteIncidentCollaboration"));
+            //var incidentCollaborations = pages.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations, L("IncidentCollaborations"));
+            //incidentCollaborations.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations_Create, L("CreateNewIncidentCollaboration"));
+            //incidentCollaborations.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations_Edit, L("EditIncidentCollaboration"));
+            //incidentCollaborations.CreateChildPermission(AppPermissions.Pages_IncidentCollaborations_Delete, L("DeleteIncidentCollaboration"));
 
 
 
-            var incidentComments = pages.CreateChildPermission(AppPermissions.Pages_IncidentComments, L("IncidentComments"));
-            incidentComments.CreateChildPermission(AppPermissions.Pages_IncidentComments_Create, L("CreateNewIncidentComment"));
-            incidentComments.CreateChildPermission(AppPermissions.Pages_IncidentComments_Edit, L("EditIncidentComment"));
-            incidentComments.CreateChildPermission(AppPermissions.Pages_IncidentComments_Delete, L("DeleteIncidentComment"));
+            //var incidentComments = pages.CreateChildPermission(AppPermissions.Pages_IncidentComments, L("IncidentComments"));
+            //incidentComments.CreateChildPermission(AppPermissions.Pages_IncidentComments_Create, L("CreateNewIncidentComment"));
+            //incidentComments.CreateChildPermission(AppPermissions.Pages_IncidentComments_Edit, L("EditIncidentComment"));
+            //incidentComments.CreateChildPermission(AppPermissions.Pages_IncidentComments_Delete, L("DeleteIncidentComment"));
 
 
 
@@ -240,17 +240,17 @@ namespace GRC.Authorization
 
 
 
-            var objectiveResponsibilities = pages.CreateChildPermission(AppPermissions.Pages_ObjectiveResponsibilities, L("ObjectiveResponsibilities"));
-            objectiveResponsibilities.CreateChildPermission(AppPermissions.Pages_ObjectiveResponsibilities_Create, L("CreateNewObjectiveResponsibility"));
-            objectiveResponsibilities.CreateChildPermission(AppPermissions.Pages_ObjectiveResponsibilities_Edit, L("EditObjectiveResponsibility"));
-            objectiveResponsibilities.CreateChildPermission(AppPermissions.Pages_ObjectiveResponsibilities_Delete, L("DeleteObjectiveResponsibility"));
+            //var objectiveResponsibilities = pages.CreateChildPermission(AppPermissions.Pages_ObjectiveResponsibilities, L("ObjectiveResponsibilities"));
+            //objectiveResponsibilities.CreateChildPermission(AppPermissions.Pages_ObjectiveResponsibilities_Create, L("CreateNewObjectiveResponsibility"));
+            //objectiveResponsibilities.CreateChildPermission(AppPermissions.Pages_ObjectiveResponsibilities_Edit, L("EditObjectiveResponsibility"));
+            //objectiveResponsibilities.CreateChildPermission(AppPermissions.Pages_ObjectiveResponsibilities_Delete, L("DeleteObjectiveResponsibility"));
 
 
 
-            var internalAuditPlanChecklists = pages.CreateChildPermission(AppPermissions.Pages_InternalAuditPlanChecklists, L("InternalAuditPlanChecklists"));
-            internalAuditPlanChecklists.CreateChildPermission(AppPermissions.Pages_InternalAuditPlanChecklists_Create, L("CreateNewInternalAuditPlanChecklist"));
-            internalAuditPlanChecklists.CreateChildPermission(AppPermissions.Pages_InternalAuditPlanChecklists_Edit, L("EditInternalAuditPlanChecklist"));
-            internalAuditPlanChecklists.CreateChildPermission(AppPermissions.Pages_InternalAuditPlanChecklists_Delete, L("DeleteInternalAuditPlanChecklist"));
+            //var internalAuditPlanChecklists = pages.CreateChildPermission(AppPermissions.Pages_InternalAuditPlanChecklists, L("InternalAuditPlanChecklists"));
+            //internalAuditPlanChecklists.CreateChildPermission(AppPermissions.Pages_InternalAuditPlanChecklists_Create, L("CreateNewInternalAuditPlanChecklist"));
+            //internalAuditPlanChecklists.CreateChildPermission(AppPermissions.Pages_InternalAuditPlanChecklists_Edit, L("EditInternalAuditPlanChecklist"));
+            //internalAuditPlanChecklists.CreateChildPermission(AppPermissions.Pages_InternalAuditPlanChecklists_Delete, L("DeleteInternalAuditPlanChecklist"));
 
 
 
@@ -261,528 +261,528 @@ namespace GRC.Authorization
 
 
 
-            var tblITAssetRegisters = pages.CreateChildPermission(AppPermissions.Pages_TblITAssetRegisters, L("TblITAssetRegisters"));
-            tblITAssetRegisters.CreateChildPermission(AppPermissions.Pages_TblITAssetRegisters_Create, L("CreateNewTblITAssetRegister"));
-            tblITAssetRegisters.CreateChildPermission(AppPermissions.Pages_TblITAssetRegisters_Edit, L("EditTblITAssetRegister"));
-            tblITAssetRegisters.CreateChildPermission(AppPermissions.Pages_TblITAssetRegisters_Delete, L("DeleteTblITAssetRegister"));
+            //var tblITAssetRegisters = pages.CreateChildPermission(AppPermissions.Pages_TblITAssetRegisters, L("TblITAssetRegisters"));
+            //tblITAssetRegisters.CreateChildPermission(AppPermissions.Pages_TblITAssetRegisters_Create, L("CreateNewTblITAssetRegister"));
+            //tblITAssetRegisters.CreateChildPermission(AppPermissions.Pages_TblITAssetRegisters_Edit, L("EditTblITAssetRegister"));
+            //tblITAssetRegisters.CreateChildPermission(AppPermissions.Pages_TblITAssetRegisters_Delete, L("DeleteTblITAssetRegister"));
 
 
 
-            var tblQMSBreakdownCategories = pages.CreateChildPermission(AppPermissions.Pages_TblQMSBreakdownCategories, L("TblQMSBreakdownCategories"));
-            tblQMSBreakdownCategories.CreateChildPermission(AppPermissions.Pages_TblQMSBreakdownCategories_Create, L("CreateNewTblQMSBreakdownCategory"));
-            tblQMSBreakdownCategories.CreateChildPermission(AppPermissions.Pages_TblQMSBreakdownCategories_Edit, L("EditTblQMSBreakdownCategory"));
-            tblQMSBreakdownCategories.CreateChildPermission(AppPermissions.Pages_TblQMSBreakdownCategories_Delete, L("DeleteTblQMSBreakdownCategory"));
+            //var tblQMSBreakdownCategories = pages.CreateChildPermission(AppPermissions.Pages_TblQMSBreakdownCategories, L("TblQMSBreakdownCategories"));
+            //tblQMSBreakdownCategories.CreateChildPermission(AppPermissions.Pages_TblQMSBreakdownCategories_Create, L("CreateNewTblQMSBreakdownCategory"));
+            //tblQMSBreakdownCategories.CreateChildPermission(AppPermissions.Pages_TblQMSBreakdownCategories_Edit, L("EditTblQMSBreakdownCategory"));
+            //tblQMSBreakdownCategories.CreateChildPermission(AppPermissions.Pages_TblQMSBreakdownCategories_Delete, L("DeleteTblQMSBreakdownCategory"));
 
 
 
-            var tblQMSIncomingMaterialCategories = pages.CreateChildPermission(AppPermissions.Pages_TblQMSIncomingMaterialCategories, L("TblQMSIncomingMaterialCategories"));
-            tblQMSIncomingMaterialCategories.CreateChildPermission(AppPermissions.Pages_TblQMSIncomingMaterialCategories_Create, L("CreateNewTblQMSIncomingMaterialCategory"));
-            tblQMSIncomingMaterialCategories.CreateChildPermission(AppPermissions.Pages_TblQMSIncomingMaterialCategories_Edit, L("EditTblQMSIncomingMaterialCategory"));
-            tblQMSIncomingMaterialCategories.CreateChildPermission(AppPermissions.Pages_TblQMSIncomingMaterialCategories_Delete, L("DeleteTblQMSIncomingMaterialCategory"));
+            //var tblQMSIncomingMaterialCategories = pages.CreateChildPermission(AppPermissions.Pages_TblQMSIncomingMaterialCategories, L("TblQMSIncomingMaterialCategories"));
+            //tblQMSIncomingMaterialCategories.CreateChildPermission(AppPermissions.Pages_TblQMSIncomingMaterialCategories_Create, L("CreateNewTblQMSIncomingMaterialCategory"));
+            //tblQMSIncomingMaterialCategories.CreateChildPermission(AppPermissions.Pages_TblQMSIncomingMaterialCategories_Edit, L("EditTblQMSIncomingMaterialCategory"));
+            //tblQMSIncomingMaterialCategories.CreateChildPermission(AppPermissions.Pages_TblQMSIncomingMaterialCategories_Delete, L("DeleteTblQMSIncomingMaterialCategory"));
 
 
 
-            var tblQMSChangeTypes = pages.CreateChildPermission(AppPermissions.Pages_TblQMSChangeTypes, L("TblQMSChangeTypes"));
-            tblQMSChangeTypes.CreateChildPermission(AppPermissions.Pages_TblQMSChangeTypes_Create, L("CreateNewTblQMSChangeType"));
-            tblQMSChangeTypes.CreateChildPermission(AppPermissions.Pages_TblQMSChangeTypes_Edit, L("EditTblQMSChangeType"));
-            tblQMSChangeTypes.CreateChildPermission(AppPermissions.Pages_TblQMSChangeTypes_Delete, L("DeleteTblQMSChangeType"));
+            //var tblQMSChangeTypes = pages.CreateChildPermission(AppPermissions.Pages_TblQMSChangeTypes, L("TblQMSChangeTypes"));
+            //tblQMSChangeTypes.CreateChildPermission(AppPermissions.Pages_TblQMSChangeTypes_Create, L("CreateNewTblQMSChangeType"));
+            //tblQMSChangeTypes.CreateChildPermission(AppPermissions.Pages_TblQMSChangeTypes_Edit, L("EditTblQMSChangeType"));
+            //tblQMSChangeTypes.CreateChildPermission(AppPermissions.Pages_TblQMSChangeTypes_Delete, L("DeleteTblQMSChangeType"));
 
 
 
-            var tblQMSProductCategories = pages.CreateChildPermission(AppPermissions.Pages_TblQMSProductCategories, L("TblQMSProductCategories"));
-            tblQMSProductCategories.CreateChildPermission(AppPermissions.Pages_TblQMSProductCategories_Create, L("CreateNewTblQMSProductCategory"));
-            tblQMSProductCategories.CreateChildPermission(AppPermissions.Pages_TblQMSProductCategories_Edit, L("EditTblQMSProductCategory"));
-            tblQMSProductCategories.CreateChildPermission(AppPermissions.Pages_TblQMSProductCategories_Delete, L("DeleteTblQMSProductCategory"));
+            //var tblQMSProductCategories = pages.CreateChildPermission(AppPermissions.Pages_TblQMSProductCategories, L("TblQMSProductCategories"));
+            //tblQMSProductCategories.CreateChildPermission(AppPermissions.Pages_TblQMSProductCategories_Create, L("CreateNewTblQMSProductCategory"));
+            //tblQMSProductCategories.CreateChildPermission(AppPermissions.Pages_TblQMSProductCategories_Edit, L("EditTblQMSProductCategory"));
+            //tblQMSProductCategories.CreateChildPermission(AppPermissions.Pages_TblQMSProductCategories_Delete, L("DeleteTblQMSProductCategory"));
 
 
 
-            var tblQMSIssueTypes = pages.CreateChildPermission(AppPermissions.Pages_TblQMSIssueTypes, L("TblQMSIssueTypes"));
-            tblQMSIssueTypes.CreateChildPermission(AppPermissions.Pages_TblQMSIssueTypes_Create, L("CreateNewTblQMSIssueType"));
-            tblQMSIssueTypes.CreateChildPermission(AppPermissions.Pages_TblQMSIssueTypes_Edit, L("EditTblQMSIssueType"));
-            tblQMSIssueTypes.CreateChildPermission(AppPermissions.Pages_TblQMSIssueTypes_Delete, L("DeleteTblQMSIssueType"));
+            //var tblQMSIssueTypes = pages.CreateChildPermission(AppPermissions.Pages_TblQMSIssueTypes, L("TblQMSIssueTypes"));
+            //tblQMSIssueTypes.CreateChildPermission(AppPermissions.Pages_TblQMSIssueTypes_Create, L("CreateNewTblQMSIssueType"));
+            //tblQMSIssueTypes.CreateChildPermission(AppPermissions.Pages_TblQMSIssueTypes_Edit, L("EditTblQMSIssueType"));
+            //tblQMSIssueTypes.CreateChildPermission(AppPermissions.Pages_TblQMSIssueTypes_Delete, L("DeleteTblQMSIssueType"));
 
 
 
-            var tblQMSIssueCategories = pages.CreateChildPermission(AppPermissions.Pages_TblQMSIssueCategories, L("TblQMSIssueCategories"));
-            tblQMSIssueCategories.CreateChildPermission(AppPermissions.Pages_TblQMSIssueCategories_Create, L("CreateNewTblQMSIssueCategory"));
-            tblQMSIssueCategories.CreateChildPermission(AppPermissions.Pages_TblQMSIssueCategories_Edit, L("EditTblQMSIssueCategory"));
-            tblQMSIssueCategories.CreateChildPermission(AppPermissions.Pages_TblQMSIssueCategories_Delete, L("DeleteTblQMSIssueCategory"));
+            //var tblQMSIssueCategories = pages.CreateChildPermission(AppPermissions.Pages_TblQMSIssueCategories, L("TblQMSIssueCategories"));
+            //tblQMSIssueCategories.CreateChildPermission(AppPermissions.Pages_TblQMSIssueCategories_Create, L("CreateNewTblQMSIssueCategory"));
+            //tblQMSIssueCategories.CreateChildPermission(AppPermissions.Pages_TblQMSIssueCategories_Edit, L("EditTblQMSIssueCategory"));
+            //tblQMSIssueCategories.CreateChildPermission(AppPermissions.Pages_TblQMSIssueCategories_Delete, L("DeleteTblQMSIssueCategory"));
 
 
 
-            var tblQMSMediaTypes = pages.CreateChildPermission(AppPermissions.Pages_TblQMSMediaTypes, L("TblQMSMediaTypes"));
-            tblQMSMediaTypes.CreateChildPermission(AppPermissions.Pages_TblQMSMediaTypes_Create, L("CreateNewTblQMSMediaType"));
-            tblQMSMediaTypes.CreateChildPermission(AppPermissions.Pages_TblQMSMediaTypes_Edit, L("EditTblQMSMediaType"));
-            tblQMSMediaTypes.CreateChildPermission(AppPermissions.Pages_TblQMSMediaTypes_Delete, L("DeleteTblQMSMediaType"));
+            //var tblQMSMediaTypes = pages.CreateChildPermission(AppPermissions.Pages_TblQMSMediaTypes, L("TblQMSMediaTypes"));
+            //tblQMSMediaTypes.CreateChildPermission(AppPermissions.Pages_TblQMSMediaTypes_Create, L("CreateNewTblQMSMediaType"));
+            //tblQMSMediaTypes.CreateChildPermission(AppPermissions.Pages_TblQMSMediaTypes_Edit, L("EditTblQMSMediaType"));
+            //tblQMSMediaTypes.CreateChildPermission(AppPermissions.Pages_TblQMSMediaTypes_Delete, L("DeleteTblQMSMediaType"));
 
 
 
-            var tblQMSDocumentTypes = pages.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentTypes, L("TblQMSDocumentTypes"));
-            tblQMSDocumentTypes.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentTypes_Create, L("CreateNewTblQMSDocumentType"));
-            tblQMSDocumentTypes.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentTypes_Edit, L("EditTblQMSDocumentType"));
-            tblQMSDocumentTypes.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentTypes_Delete, L("DeleteTblQMSDocumentType"));
+            //var tblQMSDocumentTypes = pages.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentTypes, L("TblQMSDocumentTypes"));
+            //tblQMSDocumentTypes.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentTypes_Create, L("CreateNewTblQMSDocumentType"));
+            //tblQMSDocumentTypes.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentTypes_Edit, L("EditTblQMSDocumentType"));
+            //tblQMSDocumentTypes.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentTypes_Delete, L("DeleteTblQMSDocumentType"));
 
 
 
-            var tblQMSDocumentCategories = pages.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentCategories, L("TblQMSDocumentCategories"));
-            tblQMSDocumentCategories.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentCategories_Create, L("CreateNewTblQMSDocumentCategory"));
-            tblQMSDocumentCategories.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentCategories_Edit, L("EditTblQMSDocumentCategory"));
-            tblQMSDocumentCategories.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentCategories_Delete, L("DeleteTblQMSDocumentCategory"));
+            //var tblQMSDocumentCategories = pages.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentCategories, L("TblQMSDocumentCategories"));
+            //tblQMSDocumentCategories.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentCategories_Create, L("CreateNewTblQMSDocumentCategory"));
+            //tblQMSDocumentCategories.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentCategories_Edit, L("EditTblQMSDocumentCategory"));
+            //tblQMSDocumentCategories.CreateChildPermission(AppPermissions.Pages_TblQMSDocumentCategories_Delete, L("DeleteTblQMSDocumentCategory"));
 
 
 
-            var tblQMSDisposalMethods = pages.CreateChildPermission(AppPermissions.Pages_TblQMSDisposalMethods, L("TblQMSDisposalMethods"));
-            tblQMSDisposalMethods.CreateChildPermission(AppPermissions.Pages_TblQMSDisposalMethods_Create, L("CreateNewTblQMSDisposalMethod"));
-            tblQMSDisposalMethods.CreateChildPermission(AppPermissions.Pages_TblQMSDisposalMethods_Edit, L("EditTblQMSDisposalMethod"));
-            tblQMSDisposalMethods.CreateChildPermission(AppPermissions.Pages_TblQMSDisposalMethods_Delete, L("DeleteTblQMSDisposalMethod"));
+            //var tblQMSDisposalMethods = pages.CreateChildPermission(AppPermissions.Pages_TblQMSDisposalMethods, L("TblQMSDisposalMethods"));
+            //tblQMSDisposalMethods.CreateChildPermission(AppPermissions.Pages_TblQMSDisposalMethods_Create, L("CreateNewTblQMSDisposalMethod"));
+            //tblQMSDisposalMethods.CreateChildPermission(AppPermissions.Pages_TblQMSDisposalMethods_Edit, L("EditTblQMSDisposalMethod"));
+            //tblQMSDisposalMethods.CreateChildPermission(AppPermissions.Pages_TblQMSDisposalMethods_Delete, L("DeleteTblQMSDisposalMethod"));
 
 
 
-            var tblHSEHazardSituations = pages.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSituations, L("TblHSEHazardSituations"));
-            tblHSEHazardSituations.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSituations_Create, L("CreateNewTblHSEHazardSituation"));
-            tblHSEHazardSituations.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSituations_Edit, L("EditTblHSEHazardSituation"));
-            tblHSEHazardSituations.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSituations_Delete, L("DeleteTblHSEHazardSituation"));
+            //var tblHSEHazardSituations = pages.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSituations, L("TblHSEHazardSituations"));
+            //tblHSEHazardSituations.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSituations_Create, L("CreateNewTblHSEHazardSituation"));
+            //tblHSEHazardSituations.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSituations_Edit, L("EditTblHSEHazardSituation"));
+            //tblHSEHazardSituations.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSituations_Delete, L("DeleteTblHSEHazardSituation"));
 
 
 
-            var tblHSEHazardSources = pages.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSources, L("TblHSEHazardSources"));
-            tblHSEHazardSources.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSources_Create, L("CreateNewTblHSEHazardSource"));
-            tblHSEHazardSources.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSources_Edit, L("EditTblHSEHazardSource"));
-            tblHSEHazardSources.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSources_Delete, L("DeleteTblHSEHazardSource"));
+            //var tblHSEHazardSources = pages.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSources, L("TblHSEHazardSources"));
+            //tblHSEHazardSources.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSources_Create, L("CreateNewTblHSEHazardSource"));
+            //tblHSEHazardSources.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSources_Edit, L("EditTblHSEHazardSource"));
+            //tblHSEHazardSources.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSources_Delete, L("DeleteTblHSEHazardSource"));
 
 
 
-            var tblHSEHazardConditions = pages.CreateChildPermission(AppPermissions.Pages_TblHSEHazardConditions, L("TblHSEHazardConditions"));
-            tblHSEHazardConditions.CreateChildPermission(AppPermissions.Pages_TblHSEHazardConditions_Create, L("CreateNewTblHSEHazardCondition"));
-            tblHSEHazardConditions.CreateChildPermission(AppPermissions.Pages_TblHSEHazardConditions_Edit, L("EditTblHSEHazardCondition"));
-            tblHSEHazardConditions.CreateChildPermission(AppPermissions.Pages_TblHSEHazardConditions_Delete, L("DeleteTblHSEHazardCondition"));
+            //var tblHSEHazardConditions = pages.CreateChildPermission(AppPermissions.Pages_TblHSEHazardConditions, L("TblHSEHazardConditions"));
+            //tblHSEHazardConditions.CreateChildPermission(AppPermissions.Pages_TblHSEHazardConditions_Create, L("CreateNewTblHSEHazardCondition"));
+            //tblHSEHazardConditions.CreateChildPermission(AppPermissions.Pages_TblHSEHazardConditions_Edit, L("EditTblHSEHazardCondition"));
+            //tblHSEHazardConditions.CreateChildPermission(AppPermissions.Pages_TblHSEHazardConditions_Delete, L("DeleteTblHSEHazardCondition"));
 
 
 
-            var tblHSEOperationControlTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEOperationControlTypes, L("TblHSEOperationControlTypes"));
-            tblHSEOperationControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEOperationControlTypes_Create, L("CreateNewTblHSEOperationControlType"));
-            tblHSEOperationControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEOperationControlTypes_Edit, L("EditTblHSEOperationControlType"));
-            tblHSEOperationControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEOperationControlTypes_Delete, L("DeleteTblHSEOperationControlType"));
+            //var tblHSEOperationControlTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEOperationControlTypes, L("TblHSEOperationControlTypes"));
+            //tblHSEOperationControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEOperationControlTypes_Create, L("CreateNewTblHSEOperationControlType"));
+            //tblHSEOperationControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEOperationControlTypes_Edit, L("EditTblHSEOperationControlType"));
+            //tblHSEOperationControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEOperationControlTypes_Delete, L("DeleteTblHSEOperationControlType"));
 
 
 
-            var tblHSEProposedControlTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEProposedControlTypes, L("TblHSEProposedControlTypes"));
-            tblHSEProposedControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEProposedControlTypes_Create, L("CreateNewTblHSEProposedControlType"));
-            tblHSEProposedControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEProposedControlTypes_Edit, L("EditTblHSEProposedControlType"));
-            tblHSEProposedControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEProposedControlTypes_Delete, L("DeleteTblHSEProposedControlType"));
+            //var tblHSEProposedControlTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEProposedControlTypes, L("TblHSEProposedControlTypes"));
+            //tblHSEProposedControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEProposedControlTypes_Create, L("CreateNewTblHSEProposedControlType"));
+            //tblHSEProposedControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEProposedControlTypes_Edit, L("EditTblHSEProposedControlType"));
+            //tblHSEProposedControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEProposedControlTypes_Delete, L("DeleteTblHSEProposedControlType"));
 
 
 
-            var tblHSEHazardSubCategories = pages.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSubCategories, L("TblHSEHazardSubCategories"));
-            tblHSEHazardSubCategories.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSubCategories_Create, L("CreateNewTblHSEHazardSubCategory"));
-            tblHSEHazardSubCategories.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSubCategories_Edit, L("EditTblHSEHazardSubCategory"));
-            tblHSEHazardSubCategories.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSubCategories_Delete, L("DeleteTblHSEHazardSubCategory"));
+            //var tblHSEHazardSubCategories = pages.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSubCategories, L("TblHSEHazardSubCategories"));
+            //tblHSEHazardSubCategories.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSubCategories_Create, L("CreateNewTblHSEHazardSubCategory"));
+            //tblHSEHazardSubCategories.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSubCategories_Edit, L("EditTblHSEHazardSubCategory"));
+            //tblHSEHazardSubCategories.CreateChildPermission(AppPermissions.Pages_TblHSEHazardSubCategories_Delete, L("DeleteTblHSEHazardSubCategory"));
 
 
 
-            var tblHSEHazardCategories = pages.CreateChildPermission(AppPermissions.Pages_TblHSEHazardCategories, L("TblHSEHazardCategories"));
-            tblHSEHazardCategories.CreateChildPermission(AppPermissions.Pages_TblHSEHazardCategories_Create, L("CreateNewTblHSEHazardCategory"));
-            tblHSEHazardCategories.CreateChildPermission(AppPermissions.Pages_TblHSEHazardCategories_Edit, L("EditTblHSEHazardCategory"));
-            tblHSEHazardCategories.CreateChildPermission(AppPermissions.Pages_TblHSEHazardCategories_Delete, L("DeleteTblHSEHazardCategory"));
+            //var tblHSEHazardCategories = pages.CreateChildPermission(AppPermissions.Pages_TblHSEHazardCategories, L("TblHSEHazardCategories"));
+            //tblHSEHazardCategories.CreateChildPermission(AppPermissions.Pages_TblHSEHazardCategories_Create, L("CreateNewTblHSEHazardCategory"));
+            //tblHSEHazardCategories.CreateChildPermission(AppPermissions.Pages_TblHSEHazardCategories_Edit, L("EditTblHSEHazardCategory"));
+            //tblHSEHazardCategories.CreateChildPermission(AppPermissions.Pages_TblHSEHazardCategories_Delete, L("DeleteTblHSEHazardCategory"));
 
 
 
-            var tblHSEAspectSituations = pages.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSituations, L("TblHSEAspectSituations"));
-            tblHSEAspectSituations.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSituations_Create, L("CreateNewTblHSEAspectSituation"));
-            tblHSEAspectSituations.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSituations_Edit, L("EditTblHSEAspectSituation"));
-            tblHSEAspectSituations.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSituations_Delete, L("DeleteTblHSEAspectSituation"));
+            //var tblHSEAspectSituations = pages.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSituations, L("TblHSEAspectSituations"));
+            //tblHSEAspectSituations.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSituations_Create, L("CreateNewTblHSEAspectSituation"));
+            //tblHSEAspectSituations.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSituations_Edit, L("EditTblHSEAspectSituation"));
+            //tblHSEAspectSituations.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSituations_Delete, L("DeleteTblHSEAspectSituation"));
 
 
 
-            var tblHSEAspectSources = pages.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSources, L("TblHSEAspectSources"));
-            tblHSEAspectSources.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSources_Create, L("CreateNewTblHSEAspectSource"));
-            tblHSEAspectSources.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSources_Edit, L("EditTblHSEAspectSource"));
-            tblHSEAspectSources.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSources_Delete, L("DeleteTblHSEAspectSource"));
+            //var tblHSEAspectSources = pages.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSources, L("TblHSEAspectSources"));
+            //tblHSEAspectSources.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSources_Create, L("CreateNewTblHSEAspectSource"));
+            //tblHSEAspectSources.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSources_Edit, L("EditTblHSEAspectSource"));
+            //tblHSEAspectSources.CreateChildPermission(AppPermissions.Pages_TblHSEAspectSources_Delete, L("DeleteTblHSEAspectSource"));
 
 
 
-            var tblHSEAspectConditions = pages.CreateChildPermission(AppPermissions.Pages_TblHSEAspectConditions, L("TblHSEAspectConditions"));
-            tblHSEAspectConditions.CreateChildPermission(AppPermissions.Pages_TblHSEAspectConditions_Create, L("CreateNewTblHSEAspectCondition"));
-            tblHSEAspectConditions.CreateChildPermission(AppPermissions.Pages_TblHSEAspectConditions_Edit, L("EditTblHSEAspectCondition"));
-            tblHSEAspectConditions.CreateChildPermission(AppPermissions.Pages_TblHSEAspectConditions_Delete, L("DeleteTblHSEAspectCondition"));
+            //var tblHSEAspectConditions = pages.CreateChildPermission(AppPermissions.Pages_TblHSEAspectConditions, L("TblHSEAspectConditions"));
+            //tblHSEAspectConditions.CreateChildPermission(AppPermissions.Pages_TblHSEAspectConditions_Create, L("CreateNewTblHSEAspectCondition"));
+            //tblHSEAspectConditions.CreateChildPermission(AppPermissions.Pages_TblHSEAspectConditions_Edit, L("EditTblHSEAspectCondition"));
+            //tblHSEAspectConditions.CreateChildPermission(AppPermissions.Pages_TblHSEAspectConditions_Delete, L("DeleteTblHSEAspectCondition"));
 
 
 
-            var tblHSEEnvironmentalImpacts = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalImpacts, L("TblHSEEnvironmentalImpacts"));
-            tblHSEEnvironmentalImpacts.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalImpacts_Create, L("CreateNewTblHSEEnvironmentalImpact"));
-            tblHSEEnvironmentalImpacts.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalImpacts_Edit, L("EditTblHSEEnvironmentalImpact"));
-            tblHSEEnvironmentalImpacts.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalImpacts_Delete, L("DeleteTblHSEEnvironmentalImpact"));
+            //var tblHSEEnvironmentalImpacts = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalImpacts, L("TblHSEEnvironmentalImpacts"));
+            //tblHSEEnvironmentalImpacts.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalImpacts_Create, L("CreateNewTblHSEEnvironmentalImpact"));
+            //tblHSEEnvironmentalImpacts.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalImpacts_Edit, L("EditTblHSEEnvironmentalImpact"));
+            //tblHSEEnvironmentalImpacts.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalImpacts_Delete, L("DeleteTblHSEEnvironmentalImpact"));
 
 
 
-            var tblHSEEnvironmentalAspects = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalAspects, L("TblHSEEnvironmentalAspects"));
-            tblHSEEnvironmentalAspects.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalAspects_Create, L("CreateNewTblHSEEnvironmentalAspect"));
-            tblHSEEnvironmentalAspects.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalAspects_Edit, L("EditTblHSEEnvironmentalAspect"));
-            tblHSEEnvironmentalAspects.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalAspects_Delete, L("DeleteTblHSEEnvironmentalAspect"));
+            //var tblHSEEnvironmentalAspects = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalAspects, L("TblHSEEnvironmentalAspects"));
+            //tblHSEEnvironmentalAspects.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalAspects_Create, L("CreateNewTblHSEEnvironmentalAspect"));
+            //tblHSEEnvironmentalAspects.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalAspects_Edit, L("EditTblHSEEnvironmentalAspect"));
+            //tblHSEEnvironmentalAspects.CreateChildPermission(AppPermissions.Pages_TblHSEEnvironmentalAspects_Delete, L("DeleteTblHSEEnvironmentalAspect"));
 
 
 
-            var tblHSEHealthRisks = pages.CreateChildPermission(AppPermissions.Pages_TblHSEHealthRisks, L("TblHSEHealthRisks"));
-            tblHSEHealthRisks.CreateChildPermission(AppPermissions.Pages_TblHSEHealthRisks_Create, L("CreateNewTblHSEHealthRisk"));
-            tblHSEHealthRisks.CreateChildPermission(AppPermissions.Pages_TblHSEHealthRisks_Edit, L("EditTblHSEHealthRisk"));
-            tblHSEHealthRisks.CreateChildPermission(AppPermissions.Pages_TblHSEHealthRisks_Delete, L("DeleteTblHSEHealthRisk"));
+            //var tblHSEHealthRisks = pages.CreateChildPermission(AppPermissions.Pages_TblHSEHealthRisks, L("TblHSEHealthRisks"));
+            //tblHSEHealthRisks.CreateChildPermission(AppPermissions.Pages_TblHSEHealthRisks_Create, L("CreateNewTblHSEHealthRisk"));
+            //tblHSEHealthRisks.CreateChildPermission(AppPermissions.Pages_TblHSEHealthRisks_Edit, L("EditTblHSEHealthRisk"));
+            //tblHSEHealthRisks.CreateChildPermission(AppPermissions.Pages_TblHSEHealthRisks_Delete, L("DeleteTblHSEHealthRisk"));
 
 
 
-            var tblHSESolidWasteTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteTypes, L("TblHSESolidWasteTypes"));
-            tblHSESolidWasteTypes.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteTypes_Create, L("CreateNewTblHSESolidWasteType"));
-            tblHSESolidWasteTypes.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteTypes_Edit, L("EditTblHSESolidWasteType"));
-            tblHSESolidWasteTypes.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteTypes_Delete, L("DeleteTblHSESolidWasteType"));
+            //var tblHSESolidWasteTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteTypes, L("TblHSESolidWasteTypes"));
+            //tblHSESolidWasteTypes.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteTypes_Create, L("CreateNewTblHSESolidWasteType"));
+            //tblHSESolidWasteTypes.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteTypes_Edit, L("EditTblHSESolidWasteType"));
+            //tblHSESolidWasteTypes.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteTypes_Delete, L("DeleteTblHSESolidWasteType"));
 
 
 
-            var tblHSESolidWasteUnits = pages.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteUnits, L("TblHSESolidWasteUnits"));
-            tblHSESolidWasteUnits.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteUnits_Create, L("CreateNewTblHSESolidWasteUnit"));
-            tblHSESolidWasteUnits.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteUnits_Edit, L("EditTblHSESolidWasteUnit"));
-            tblHSESolidWasteUnits.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteUnits_Delete, L("DeleteTblHSESolidWasteUnit"));
+            //var tblHSESolidWasteUnits = pages.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteUnits, L("TblHSESolidWasteUnits"));
+            //tblHSESolidWasteUnits.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteUnits_Create, L("CreateNewTblHSESolidWasteUnit"));
+            //tblHSESolidWasteUnits.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteUnits_Edit, L("EditTblHSESolidWasteUnit"));
+            //tblHSESolidWasteUnits.CreateChildPermission(AppPermissions.Pages_TblHSESolidWasteUnits_Delete, L("DeleteTblHSESolidWasteUnit"));
 
 
 
-            var tblHSEWaterWasteUnits = pages.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteUnits, L("TblHSEWaterWasteUnits"));
-            tblHSEWaterWasteUnits.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteUnits_Create, L("CreateNewTblHSEWaterWasteUnit"));
-            tblHSEWaterWasteUnits.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteUnits_Edit, L("EditTblHSEWaterWasteUnit"));
-            tblHSEWaterWasteUnits.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteUnits_Delete, L("DeleteTblHSEWaterWasteUnit"));
+            //var tblHSEWaterWasteUnits = pages.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteUnits, L("TblHSEWaterWasteUnits"));
+            //tblHSEWaterWasteUnits.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteUnits_Create, L("CreateNewTblHSEWaterWasteUnit"));
+            //tblHSEWaterWasteUnits.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteUnits_Edit, L("EditTblHSEWaterWasteUnit"));
+            //tblHSEWaterWasteUnits.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteUnits_Delete, L("DeleteTblHSEWaterWasteUnit"));
 
 
 
-            var tblHSEWaterWasteAdditionalControls = pages.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteAdditionalControls, L("TblHSEWaterWasteAdditionalControls"));
-            tblHSEWaterWasteAdditionalControls.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteAdditionalControls_Create, L("CreateNewTblHSEWaterWasteAdditionalControl"));
-            tblHSEWaterWasteAdditionalControls.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteAdditionalControls_Edit, L("EditTblHSEWaterWasteAdditionalControl"));
-            tblHSEWaterWasteAdditionalControls.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteAdditionalControls_Delete, L("DeleteTblHSEWaterWasteAdditionalControl"));
+            //var tblHSEWaterWasteAdditionalControls = pages.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteAdditionalControls, L("TblHSEWaterWasteAdditionalControls"));
+            //tblHSEWaterWasteAdditionalControls.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteAdditionalControls_Create, L("CreateNewTblHSEWaterWasteAdditionalControl"));
+            //tblHSEWaterWasteAdditionalControls.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteAdditionalControls_Edit, L("EditTblHSEWaterWasteAdditionalControl"));
+            //tblHSEWaterWasteAdditionalControls.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteAdditionalControls_Delete, L("DeleteTblHSEWaterWasteAdditionalControl"));
 
 
 
-            var tblHSEWaterWasteCompositions = pages.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteCompositions, L("TblHSEWaterWasteCompositions"));
-            tblHSEWaterWasteCompositions.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteCompositions_Create, L("CreateNewTblHSEWaterWasteComposition"));
-            tblHSEWaterWasteCompositions.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteCompositions_Edit, L("EditTblHSEWaterWasteComposition"));
-            tblHSEWaterWasteCompositions.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteCompositions_Delete, L("DeleteTblHSEWaterWasteComposition"));
+            //var tblHSEWaterWasteCompositions = pages.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteCompositions, L("TblHSEWaterWasteCompositions"));
+            //tblHSEWaterWasteCompositions.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteCompositions_Create, L("CreateNewTblHSEWaterWasteComposition"));
+            //tblHSEWaterWasteCompositions.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteCompositions_Edit, L("EditTblHSEWaterWasteComposition"));
+            //tblHSEWaterWasteCompositions.CreateChildPermission(AppPermissions.Pages_TblHSEWaterWasteCompositions_Delete, L("DeleteTblHSEWaterWasteComposition"));
 
 
 
-            var tblHSEAirEmissionUnits = pages.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionUnits, L("TblHSEAirEmissionUnits"));
-            tblHSEAirEmissionUnits.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionUnits_Create, L("CreateNewTblHSEAirEmissionUnit"));
-            tblHSEAirEmissionUnits.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionUnits_Edit, L("EditTblHSEAirEmissionUnit"));
-            tblHSEAirEmissionUnits.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionUnits_Delete, L("DeleteTblHSEAirEmissionUnit"));
+            //var tblHSEAirEmissionUnits = pages.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionUnits, L("TblHSEAirEmissionUnits"));
+            //tblHSEAirEmissionUnits.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionUnits_Create, L("CreateNewTblHSEAirEmissionUnit"));
+            //tblHSEAirEmissionUnits.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionUnits_Edit, L("EditTblHSEAirEmissionUnit"));
+            //tblHSEAirEmissionUnits.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionUnits_Delete, L("DeleteTblHSEAirEmissionUnit"));
 
 
 
-            var tblHSEAirEmissionAdditionalControls = pages.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionAdditionalControls, L("TblHSEAirEmissionAdditionalControls"));
-            tblHSEAirEmissionAdditionalControls.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionAdditionalControls_Create, L("CreateNewTblHSEAirEmissionAdditionalControl"));
-            tblHSEAirEmissionAdditionalControls.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionAdditionalControls_Edit, L("EditTblHSEAirEmissionAdditionalControl"));
-            tblHSEAirEmissionAdditionalControls.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionAdditionalControls_Delete, L("DeleteTblHSEAirEmissionAdditionalControl"));
+            //var tblHSEAirEmissionAdditionalControls = pages.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionAdditionalControls, L("TblHSEAirEmissionAdditionalControls"));
+            //tblHSEAirEmissionAdditionalControls.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionAdditionalControls_Create, L("CreateNewTblHSEAirEmissionAdditionalControl"));
+            //tblHSEAirEmissionAdditionalControls.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionAdditionalControls_Edit, L("EditTblHSEAirEmissionAdditionalControl"));
+            //tblHSEAirEmissionAdditionalControls.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionAdditionalControls_Delete, L("DeleteTblHSEAirEmissionAdditionalControl"));
 
 
 
-            var tblHSEAirEmissionCompositions = pages.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionCompositions, L("TblHSEAirEmissionCompositions"));
-            tblHSEAirEmissionCompositions.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionCompositions_Create, L("CreateNewTblHSEAirEmissionComposition"));
-            tblHSEAirEmissionCompositions.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionCompositions_Edit, L("EditTblHSEAirEmissionComposition"));
-            tblHSEAirEmissionCompositions.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionCompositions_Delete, L("DeleteTblHSEAirEmissionComposition"));
+            //var tblHSEAirEmissionCompositions = pages.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionCompositions, L("TblHSEAirEmissionCompositions"));
+            //tblHSEAirEmissionCompositions.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionCompositions_Create, L("CreateNewTblHSEAirEmissionComposition"));
+            //tblHSEAirEmissionCompositions.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionCompositions_Edit, L("EditTblHSEAirEmissionComposition"));
+            //tblHSEAirEmissionCompositions.CreateChildPermission(AppPermissions.Pages_TblHSEAirEmissionCompositions_Delete, L("DeleteTblHSEAirEmissionComposition"));
 
 
 
-            var tblHSEWorkPermitStatuses = pages.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitStatuses, L("TblHSEWorkPermitStatuses"));
-            tblHSEWorkPermitStatuses.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitStatuses_Create, L("CreateNewTblHSEWorkPermitStatus"));
-            tblHSEWorkPermitStatuses.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitStatuses_Edit, L("EditTblHSEWorkPermitStatus"));
-            tblHSEWorkPermitStatuses.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitStatuses_Delete, L("DeleteTblHSEWorkPermitStatus"));
+            //var tblHSEWorkPermitStatuses = pages.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitStatuses, L("TblHSEWorkPermitStatuses"));
+            //tblHSEWorkPermitStatuses.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitStatuses_Create, L("CreateNewTblHSEWorkPermitStatus"));
+            //tblHSEWorkPermitStatuses.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitStatuses_Edit, L("EditTblHSEWorkPermitStatus"));
+            //tblHSEWorkPermitStatuses.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitStatuses_Delete, L("DeleteTblHSEWorkPermitStatus"));
 
 
 
-            var tblHSEEmergencyResponseTeams = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyResponseTeams, L("TblHSEEmergencyResponseTeams"));
-            tblHSEEmergencyResponseTeams.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyResponseTeams_Create, L("CreateNewTblHSEEmergencyResponseTeam"));
-            tblHSEEmergencyResponseTeams.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyResponseTeams_Edit, L("EditTblHSEEmergencyResponseTeam"));
-            tblHSEEmergencyResponseTeams.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyResponseTeams_Delete, L("DeleteTblHSEEmergencyResponseTeam"));
+            //var tblHSEEmergencyResponseTeams = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyResponseTeams, L("TblHSEEmergencyResponseTeams"));
+            //tblHSEEmergencyResponseTeams.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyResponseTeams_Create, L("CreateNewTblHSEEmergencyResponseTeam"));
+            //tblHSEEmergencyResponseTeams.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyResponseTeams_Edit, L("EditTblHSEEmergencyResponseTeam"));
+            //tblHSEEmergencyResponseTeams.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyResponseTeams_Delete, L("DeleteTblHSEEmergencyResponseTeam"));
 
 
 
-            var tblHSEEmergencyContactLists = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactLists, L("TblHSEEmergencyContactLists"));
-            tblHSEEmergencyContactLists.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactLists_Create, L("CreateNewTblHSEEmergencyContactList"));
-            tblHSEEmergencyContactLists.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactLists_Edit, L("EditTblHSEEmergencyContactList"));
-            tblHSEEmergencyContactLists.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactLists_Delete, L("DeleteTblHSEEmergencyContactList"));
+            //var tblHSEEmergencyContactLists = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactLists, L("TblHSEEmergencyContactLists"));
+            //tblHSEEmergencyContactLists.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactLists_Create, L("CreateNewTblHSEEmergencyContactList"));
+            //tblHSEEmergencyContactLists.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactLists_Edit, L("EditTblHSEEmergencyContactList"));
+            //tblHSEEmergencyContactLists.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactLists_Delete, L("DeleteTblHSEEmergencyContactList"));
 
 
 
-            var tblHSEIncidentCategories = pages.CreateChildPermission(AppPermissions.Pages_TblHSEIncidentCategories, L("TblHSEIncidentCategories"));
-            tblHSEIncidentCategories.CreateChildPermission(AppPermissions.Pages_TblHSEIncidentCategories_Create, L("CreateNewTblHSEIncidentCategory"));
-            tblHSEIncidentCategories.CreateChildPermission(AppPermissions.Pages_TblHSEIncidentCategories_Edit, L("EditTblHSEIncidentCategory"));
-            tblHSEIncidentCategories.CreateChildPermission(AppPermissions.Pages_TblHSEIncidentCategories_Delete, L("DeleteTblHSEIncidentCategory"));
+            //var tblHSEIncidentCategories = pages.CreateChildPermission(AppPermissions.Pages_TblHSEIncidentCategories, L("TblHSEIncidentCategories"));
+            //tblHSEIncidentCategories.CreateChildPermission(AppPermissions.Pages_TblHSEIncidentCategories_Create, L("CreateNewTblHSEIncidentCategory"));
+            //tblHSEIncidentCategories.CreateChildPermission(AppPermissions.Pages_TblHSEIncidentCategories_Edit, L("EditTblHSEIncidentCategory"));
+            //tblHSEIncidentCategories.CreateChildPermission(AppPermissions.Pages_TblHSEIncidentCategories_Delete, L("DeleteTblHSEIncidentCategory"));
 
 
 
-            var tblHSEMSDSTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEMSDSTypes, L("TblHSEMSDSTypes"));
-            tblHSEMSDSTypes.CreateChildPermission(AppPermissions.Pages_TblHSEMSDSTypes_Create, L("CreateNewTblHSEMSDSType"));
-            tblHSEMSDSTypes.CreateChildPermission(AppPermissions.Pages_TblHSEMSDSTypes_Edit, L("EditTblHSEMSDSType"));
-            tblHSEMSDSTypes.CreateChildPermission(AppPermissions.Pages_TblHSEMSDSTypes_Delete, L("DeleteTblHSEMSDSType"));
+            //var tblHSEMSDSTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEMSDSTypes, L("TblHSEMSDSTypes"));
+            //tblHSEMSDSTypes.CreateChildPermission(AppPermissions.Pages_TblHSEMSDSTypes_Create, L("CreateNewTblHSEMSDSType"));
+            //tblHSEMSDSTypes.CreateChildPermission(AppPermissions.Pages_TblHSEMSDSTypes_Edit, L("EditTblHSEMSDSType"));
+            //tblHSEMSDSTypes.CreateChildPermission(AppPermissions.Pages_TblHSEMSDSTypes_Delete, L("DeleteTblHSEMSDSType"));
 
 
 
-            var tblHSESpecialInstructions = pages.CreateChildPermission(AppPermissions.Pages_TblHSESpecialInstructions, L("TblHSESpecialInstructions"));
-            tblHSESpecialInstructions.CreateChildPermission(AppPermissions.Pages_TblHSESpecialInstructions_Create, L("CreateNewTblHSESpecialInstruction"));
-            tblHSESpecialInstructions.CreateChildPermission(AppPermissions.Pages_TblHSESpecialInstructions_Edit, L("EditTblHSESpecialInstruction"));
-            tblHSESpecialInstructions.CreateChildPermission(AppPermissions.Pages_TblHSESpecialInstructions_Delete, L("DeleteTblHSESpecialInstruction"));
+            //var tblHSESpecialInstructions = pages.CreateChildPermission(AppPermissions.Pages_TblHSESpecialInstructions, L("TblHSESpecialInstructions"));
+            //tblHSESpecialInstructions.CreateChildPermission(AppPermissions.Pages_TblHSESpecialInstructions_Create, L("CreateNewTblHSESpecialInstruction"));
+            //tblHSESpecialInstructions.CreateChildPermission(AppPermissions.Pages_TblHSESpecialInstructions_Edit, L("EditTblHSESpecialInstruction"));
+            //tblHSESpecialInstructions.CreateChildPermission(AppPermissions.Pages_TblHSESpecialInstructions_Delete, L("DeleteTblHSESpecialInstruction"));
 
 
 
-            var tblHSEWorkPermitTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitTypes, L("TblHSEWorkPermitTypes"));
-            tblHSEWorkPermitTypes.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitTypes_Create, L("CreateNewTblHSEWorkPermitType"));
-            tblHSEWorkPermitTypes.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitTypes_Edit, L("EditTblHSEWorkPermitType"));
-            tblHSEWorkPermitTypes.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitTypes_Delete, L("DeleteTblHSEWorkPermitType"));
+            //var tblHSEWorkPermitTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitTypes, L("TblHSEWorkPermitTypes"));
+            //tblHSEWorkPermitTypes.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitTypes_Create, L("CreateNewTblHSEWorkPermitType"));
+            //tblHSEWorkPermitTypes.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitTypes_Edit, L("EditTblHSEWorkPermitType"));
+            //tblHSEWorkPermitTypes.CreateChildPermission(AppPermissions.Pages_TblHSEWorkPermitTypes_Delete, L("DeleteTblHSEWorkPermitType"));
 
 
 
-            var tblHSEEmployeeCategories = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmployeeCategories, L("TblHSEEmployeeCategories"));
-            tblHSEEmployeeCategories.CreateChildPermission(AppPermissions.Pages_TblHSEEmployeeCategories_Create, L("CreateNewTblHSEEmployeeCategory"));
-            tblHSEEmployeeCategories.CreateChildPermission(AppPermissions.Pages_TblHSEEmployeeCategories_Edit, L("EditTblHSEEmployeeCategory"));
-            tblHSEEmployeeCategories.CreateChildPermission(AppPermissions.Pages_TblHSEEmployeeCategories_Delete, L("DeleteTblHSEEmployeeCategory"));
+            //var tblHSEEmployeeCategories = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmployeeCategories, L("TblHSEEmployeeCategories"));
+            //tblHSEEmployeeCategories.CreateChildPermission(AppPermissions.Pages_TblHSEEmployeeCategories_Create, L("CreateNewTblHSEEmployeeCategory"));
+            //tblHSEEmployeeCategories.CreateChildPermission(AppPermissions.Pages_TblHSEEmployeeCategories_Edit, L("EditTblHSEEmployeeCategory"));
+            //tblHSEEmployeeCategories.CreateChildPermission(AppPermissions.Pages_TblHSEEmployeeCategories_Delete, L("DeleteTblHSEEmployeeCategory"));
 
 
 
-            var tblHSEEmergencyControlTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyControlTypes, L("TblHSEEmergencyControlTypes"));
-            tblHSEEmergencyControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyControlTypes_Create, L("CreateNewTblHSEEmergencyControlType"));
-            tblHSEEmergencyControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyControlTypes_Edit, L("EditTblHSEEmergencyControlType"));
-            tblHSEEmergencyControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyControlTypes_Delete, L("DeleteTblHSEEmergencyControlType"));
+            //var tblHSEEmergencyControlTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyControlTypes, L("TblHSEEmergencyControlTypes"));
+            //tblHSEEmergencyControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyControlTypes_Create, L("CreateNewTblHSEEmergencyControlType"));
+            //tblHSEEmergencyControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyControlTypes_Edit, L("EditTblHSEEmergencyControlType"));
+            //tblHSEEmergencyControlTypes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyControlTypes_Delete, L("DeleteTblHSEEmergencyControlType"));
 
 
 
-            var tblHSEEmergencyTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyTypes, L("TblHSEEmergencyTypes"));
-            tblHSEEmergencyTypes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyTypes_Create, L("CreateNewTblHSEEmergencyType"));
-            tblHSEEmergencyTypes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyTypes_Edit, L("EditTblHSEEmergencyType"));
-            tblHSEEmergencyTypes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyTypes_Delete, L("DeleteTblHSEEmergencyType"));
+            //var tblHSEEmergencyTypes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyTypes, L("TblHSEEmergencyTypes"));
+            //tblHSEEmergencyTypes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyTypes_Create, L("CreateNewTblHSEEmergencyType"));
+            //tblHSEEmergencyTypes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyTypes_Edit, L("EditTblHSEEmergencyType"));
+            //tblHSEEmergencyTypes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyTypes_Delete, L("DeleteTblHSEEmergencyType"));
 
 
 
-            var tblHSEEmergencyImpactMagnitudes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyImpactMagnitudes, L("TblHSEEmergencyImpactMagnitudes"));
-            tblHSEEmergencyImpactMagnitudes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyImpactMagnitudes_Create, L("CreateNewTblHSEEmergencyImpactMagnitude"));
-            tblHSEEmergencyImpactMagnitudes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyImpactMagnitudes_Edit, L("EditTblHSEEmergencyImpactMagnitude"));
-            tblHSEEmergencyImpactMagnitudes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyImpactMagnitudes_Delete, L("DeleteTblHSEEmergencyImpactMagnitude"));
+            //var tblHSEEmergencyImpactMagnitudes = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyImpactMagnitudes, L("TblHSEEmergencyImpactMagnitudes"));
+            //tblHSEEmergencyImpactMagnitudes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyImpactMagnitudes_Create, L("CreateNewTblHSEEmergencyImpactMagnitude"));
+            //tblHSEEmergencyImpactMagnitudes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyImpactMagnitudes_Edit, L("EditTblHSEEmergencyImpactMagnitude"));
+            //tblHSEEmergencyImpactMagnitudes.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyImpactMagnitudes_Delete, L("DeleteTblHSEEmergencyImpactMagnitude"));
 
 
 
-            var tblHSEEmergencyProbableOccurrences = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableOccurrences, L("TblHSEEmergencyProbableOccurrences"));
-            tblHSEEmergencyProbableOccurrences.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableOccurrences_Create, L("CreateNewTblHSEEmergencyProbableOccurrence"));
-            tblHSEEmergencyProbableOccurrences.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableOccurrences_Edit, L("EditTblHSEEmergencyProbableOccurrence"));
-            tblHSEEmergencyProbableOccurrences.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableOccurrences_Delete, L("DeleteTblHSEEmergencyProbableOccurrence"));
+            //var tblHSEEmergencyProbableOccurrences = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableOccurrences, L("TblHSEEmergencyProbableOccurrences"));
+            //tblHSEEmergencyProbableOccurrences.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableOccurrences_Create, L("CreateNewTblHSEEmergencyProbableOccurrence"));
+            //tblHSEEmergencyProbableOccurrences.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableOccurrences_Edit, L("EditTblHSEEmergencyProbableOccurrence"));
+            //tblHSEEmergencyProbableOccurrences.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableOccurrences_Delete, L("DeleteTblHSEEmergencyProbableOccurrence"));
 
 
 
-            var tblHSEEmergencyProbableConsequences = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableConsequences, L("TblHSEEmergencyProbableConsequences"));
-            tblHSEEmergencyProbableConsequences.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableConsequences_Create, L("CreateNewTblHSEEmergencyProbableConsequence"));
-            tblHSEEmergencyProbableConsequences.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableConsequences_Edit, L("EditTblHSEEmergencyProbableConsequence"));
-            tblHSEEmergencyProbableConsequences.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableConsequences_Delete, L("DeleteTblHSEEmergencyProbableConsequence"));
+            //var tblHSEEmergencyProbableConsequences = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableConsequences, L("TblHSEEmergencyProbableConsequences"));
+            //tblHSEEmergencyProbableConsequences.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableConsequences_Create, L("CreateNewTblHSEEmergencyProbableConsequence"));
+            //tblHSEEmergencyProbableConsequences.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableConsequences_Edit, L("EditTblHSEEmergencyProbableConsequence"));
+            //tblHSEEmergencyProbableConsequences.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyProbableConsequences_Delete, L("DeleteTblHSEEmergencyProbableConsequence"));
 
 
 
-            var tblHSEEmergencyContactCategories = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactCategories, L("TblHSEEmergencyContactCategories"));
-            tblHSEEmergencyContactCategories.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactCategories_Create, L("CreateNewTblHSEEmergencyContactCategory"));
-            tblHSEEmergencyContactCategories.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactCategories_Edit, L("EditTblHSEEmergencyContactCategory"));
-            tblHSEEmergencyContactCategories.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactCategories_Delete, L("DeleteTblHSEEmergencyContactCategory"));
+            //var tblHSEEmergencyContactCategories = pages.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactCategories, L("TblHSEEmergencyContactCategories"));
+            //tblHSEEmergencyContactCategories.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactCategories_Create, L("CreateNewTblHSEEmergencyContactCategory"));
+            //tblHSEEmergencyContactCategories.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactCategories_Edit, L("EditTblHSEEmergencyContactCategory"));
+            //tblHSEEmergencyContactCategories.CreateChildPermission(AppPermissions.Pages_TblHSEEmergencyContactCategories_Delete, L("DeleteTblHSEEmergencyContactCategory"));
 
 
 
-            var tblFSCompositionUnits = pages.CreateChildPermission(AppPermissions.Pages_TblFSCompositionUnits, L("TblFSCompositionUnits"));
-            tblFSCompositionUnits.CreateChildPermission(AppPermissions.Pages_TblFSCompositionUnits_Create, L("CreateNewTblFSCompositionUnit"));
-            tblFSCompositionUnits.CreateChildPermission(AppPermissions.Pages_TblFSCompositionUnits_Edit, L("EditTblFSCompositionUnit"));
-            tblFSCompositionUnits.CreateChildPermission(AppPermissions.Pages_TblFSCompositionUnits_Delete, L("DeleteTblFSCompositionUnit"));
+            //var tblFSCompositionUnits = pages.CreateChildPermission(AppPermissions.Pages_TblFSCompositionUnits, L("TblFSCompositionUnits"));
+            //tblFSCompositionUnits.CreateChildPermission(AppPermissions.Pages_TblFSCompositionUnits_Create, L("CreateNewTblFSCompositionUnit"));
+            //tblFSCompositionUnits.CreateChildPermission(AppPermissions.Pages_TblFSCompositionUnits_Edit, L("EditTblFSCompositionUnit"));
+            //tblFSCompositionUnits.CreateChildPermission(AppPermissions.Pages_TblFSCompositionUnits_Delete, L("DeleteTblFSCompositionUnit"));
 
 
 
-            var tblFSConditions = pages.CreateChildPermission(AppPermissions.Pages_TblFSConditions, L("TblFSConditions"));
-            tblFSConditions.CreateChildPermission(AppPermissions.Pages_TblFSConditions_Create, L("CreateNewTblFSCondition"));
-            tblFSConditions.CreateChildPermission(AppPermissions.Pages_TblFSConditions_Edit, L("EditTblFSCondition"));
-            tblFSConditions.CreateChildPermission(AppPermissions.Pages_TblFSConditions_Delete, L("DeleteTblFSCondition"));
+            //var tblFSConditions = pages.CreateChildPermission(AppPermissions.Pages_TblFSConditions, L("TblFSConditions"));
+            //tblFSConditions.CreateChildPermission(AppPermissions.Pages_TblFSConditions_Create, L("CreateNewTblFSCondition"));
+            //tblFSConditions.CreateChildPermission(AppPermissions.Pages_TblFSConditions_Edit, L("EditTblFSCondition"));
+            //tblFSConditions.CreateChildPermission(AppPermissions.Pages_TblFSConditions_Delete, L("DeleteTblFSCondition"));
 
 
 
-            var tblFSItems = pages.CreateChildPermission(AppPermissions.Pages_TblFSItems, L("TblFSItems"));
-            tblFSItems.CreateChildPermission(AppPermissions.Pages_TblFSItems_Create, L("CreateNewTblFSItem"));
-            tblFSItems.CreateChildPermission(AppPermissions.Pages_TblFSItems_Edit, L("EditTblFSItem"));
-            tblFSItems.CreateChildPermission(AppPermissions.Pages_TblFSItems_Delete, L("DeleteTblFSItem"));
+            //var tblFSItems = pages.CreateChildPermission(AppPermissions.Pages_TblFSItems, L("TblFSItems"));
+            //tblFSItems.CreateChildPermission(AppPermissions.Pages_TblFSItems_Create, L("CreateNewTblFSItem"));
+            //tblFSItems.CreateChildPermission(AppPermissions.Pages_TblFSItems_Edit, L("EditTblFSItem"));
+            //tblFSItems.CreateChildPermission(AppPermissions.Pages_TblFSItems_Delete, L("DeleteTblFSItem"));
 
 
 
-            var tblPreRequisitePrograms = pages.CreateChildPermission(AppPermissions.Pages_TblPreRequisitePrograms, L("TblPreRequisitePrograms"));
-            tblPreRequisitePrograms.CreateChildPermission(AppPermissions.Pages_TblPreRequisitePrograms_Create, L("CreateNewTblPreRequisiteProgram"));
-            tblPreRequisitePrograms.CreateChildPermission(AppPermissions.Pages_TblPreRequisitePrograms_Edit, L("EditTblPreRequisiteProgram"));
-            tblPreRequisitePrograms.CreateChildPermission(AppPermissions.Pages_TblPreRequisitePrograms_Delete, L("DeleteTblPreRequisiteProgram"));
+            //var tblPreRequisitePrograms = pages.CreateChildPermission(AppPermissions.Pages_TblPreRequisitePrograms, L("TblPreRequisitePrograms"));
+            //tblPreRequisitePrograms.CreateChildPermission(AppPermissions.Pages_TblPreRequisitePrograms_Create, L("CreateNewTblPreRequisiteProgram"));
+            //tblPreRequisitePrograms.CreateChildPermission(AppPermissions.Pages_TblPreRequisitePrograms_Edit, L("EditTblPreRequisiteProgram"));
+            //tblPreRequisitePrograms.CreateChildPermission(AppPermissions.Pages_TblPreRequisitePrograms_Delete, L("DeleteTblPreRequisiteProgram"));
 
 
 
-            var tblPostOperationalChecks = pages.CreateChildPermission(AppPermissions.Pages_TblPostOperationalChecks, L("TblPostOperationalChecks"));
-            tblPostOperationalChecks.CreateChildPermission(AppPermissions.Pages_TblPostOperationalChecks_Create, L("CreateNewTblPostOperationalCheck"));
-            tblPostOperationalChecks.CreateChildPermission(AppPermissions.Pages_TblPostOperationalChecks_Edit, L("EditTblPostOperationalCheck"));
-            tblPostOperationalChecks.CreateChildPermission(AppPermissions.Pages_TblPostOperationalChecks_Delete, L("DeleteTblPostOperationalCheck"));
+            //var tblPostOperationalChecks = pages.CreateChildPermission(AppPermissions.Pages_TblPostOperationalChecks, L("TblPostOperationalChecks"));
+            //tblPostOperationalChecks.CreateChildPermission(AppPermissions.Pages_TblPostOperationalChecks_Create, L("CreateNewTblPostOperationalCheck"));
+            //tblPostOperationalChecks.CreateChildPermission(AppPermissions.Pages_TblPostOperationalChecks_Edit, L("EditTblPostOperationalCheck"));
+            //tblPostOperationalChecks.CreateChildPermission(AppPermissions.Pages_TblPostOperationalChecks_Delete, L("DeleteTblPostOperationalCheck"));
 
 
 
-            var tblPreOperationalChecks = pages.CreateChildPermission(AppPermissions.Pages_TblPreOperationalChecks, L("TblPreOperationalChecks"));
-            tblPreOperationalChecks.CreateChildPermission(AppPermissions.Pages_TblPreOperationalChecks_Create, L("CreateNewTblPreOperationalCheck"));
-            tblPreOperationalChecks.CreateChildPermission(AppPermissions.Pages_TblPreOperationalChecks_Edit, L("EditTblPreOperationalCheck"));
-            tblPreOperationalChecks.CreateChildPermission(AppPermissions.Pages_TblPreOperationalChecks_Delete, L("DeleteTblPreOperationalCheck"));
+            //var tblPreOperationalChecks = pages.CreateChildPermission(AppPermissions.Pages_TblPreOperationalChecks, L("TblPreOperationalChecks"));
+            //tblPreOperationalChecks.CreateChildPermission(AppPermissions.Pages_TblPreOperationalChecks_Create, L("CreateNewTblPreOperationalCheck"));
+            //tblPreOperationalChecks.CreateChildPermission(AppPermissions.Pages_TblPreOperationalChecks_Edit, L("EditTblPreOperationalCheck"));
+            //tblPreOperationalChecks.CreateChildPermission(AppPermissions.Pages_TblPreOperationalChecks_Delete, L("DeleteTblPreOperationalCheck"));
 
 
 
-            var tblFSPRPCategories = pages.CreateChildPermission(AppPermissions.Pages_TblFSPRPCategories, L("TblFSPRPCategories"));
-            tblFSPRPCategories.CreateChildPermission(AppPermissions.Pages_TblFSPRPCategories_Create, L("CreateNewTblFSPRPCategory"));
-            tblFSPRPCategories.CreateChildPermission(AppPermissions.Pages_TblFSPRPCategories_Edit, L("EditTblFSPRPCategory"));
-            tblFSPRPCategories.CreateChildPermission(AppPermissions.Pages_TblFSPRPCategories_Delete, L("DeleteTblFSPRPCategory"));
+            //var tblFSPRPCategories = pages.CreateChildPermission(AppPermissions.Pages_TblFSPRPCategories, L("TblFSPRPCategories"));
+            //tblFSPRPCategories.CreateChildPermission(AppPermissions.Pages_TblFSPRPCategories_Create, L("CreateNewTblFSPRPCategory"));
+            //tblFSPRPCategories.CreateChildPermission(AppPermissions.Pages_TblFSPRPCategories_Edit, L("EditTblFSPRPCategory"));
+            //tblFSPRPCategories.CreateChildPermission(AppPermissions.Pages_TblFSPRPCategories_Delete, L("DeleteTblFSPRPCategory"));
 
 
 
-            var tblFSUnits = pages.CreateChildPermission(AppPermissions.Pages_TblFSUnits, L("TblFSUnits"));
-            tblFSUnits.CreateChildPermission(AppPermissions.Pages_TblFSUnits_Create, L("CreateNewTblFSUnit"));
-            tblFSUnits.CreateChildPermission(AppPermissions.Pages_TblFSUnits_Edit, L("EditTblFSUnit"));
-            tblFSUnits.CreateChildPermission(AppPermissions.Pages_TblFSUnits_Delete, L("DeleteTblFSUnit"));
+            //var tblFSUnits = pages.CreateChildPermission(AppPermissions.Pages_TblFSUnits, L("TblFSUnits"));
+            //tblFSUnits.CreateChildPermission(AppPermissions.Pages_TblFSUnits_Create, L("CreateNewTblFSUnit"));
+            //tblFSUnits.CreateChildPermission(AppPermissions.Pages_TblFSUnits_Edit, L("EditTblFSUnit"));
+            //tblFSUnits.CreateChildPermission(AppPermissions.Pages_TblFSUnits_Delete, L("DeleteTblFSUnit"));
 
 
 
-            var tblITIncidentSubCategories = pages.CreateChildPermission(AppPermissions.Pages_TblITIncidentSubCategories, L("TblITIncidentSubCategories"));
-            tblITIncidentSubCategories.CreateChildPermission(AppPermissions.Pages_TblITIncidentSubCategories_Create, L("CreateNewTblITIncidentSubCategory"));
-            tblITIncidentSubCategories.CreateChildPermission(AppPermissions.Pages_TblITIncidentSubCategories_Edit, L("EditTblITIncidentSubCategory"));
-            tblITIncidentSubCategories.CreateChildPermission(AppPermissions.Pages_TblITIncidentSubCategories_Delete, L("DeleteTblITIncidentSubCategory"));
+            //var tblITIncidentSubCategories = pages.CreateChildPermission(AppPermissions.Pages_TblITIncidentSubCategories, L("TblITIncidentSubCategories"));
+            //tblITIncidentSubCategories.CreateChildPermission(AppPermissions.Pages_TblITIncidentSubCategories_Create, L("CreateNewTblITIncidentSubCategory"));
+            //tblITIncidentSubCategories.CreateChildPermission(AppPermissions.Pages_TblITIncidentSubCategories_Edit, L("EditTblITIncidentSubCategory"));
+            //tblITIncidentSubCategories.CreateChildPermission(AppPermissions.Pages_TblITIncidentSubCategories_Delete, L("DeleteTblITIncidentSubCategory"));
 
 
 
-            var tblITAssetSubCategories = pages.CreateChildPermission(AppPermissions.Pages_TblITAssetSubCategories, L("TblITAssetSubCategories"));
-            tblITAssetSubCategories.CreateChildPermission(AppPermissions.Pages_TblITAssetSubCategories_Create, L("CreateNewTblITAssetSubCategory"));
-            tblITAssetSubCategories.CreateChildPermission(AppPermissions.Pages_TblITAssetSubCategories_Edit, L("EditTblITAssetSubCategory"));
-            tblITAssetSubCategories.CreateChildPermission(AppPermissions.Pages_TblITAssetSubCategories_Delete, L("DeleteTblITAssetSubCategory"));
+            //var tblITAssetSubCategories = pages.CreateChildPermission(AppPermissions.Pages_TblITAssetSubCategories, L("TblITAssetSubCategories"));
+            //tblITAssetSubCategories.CreateChildPermission(AppPermissions.Pages_TblITAssetSubCategories_Create, L("CreateNewTblITAssetSubCategory"));
+            //tblITAssetSubCategories.CreateChildPermission(AppPermissions.Pages_TblITAssetSubCategories_Edit, L("EditTblITAssetSubCategory"));
+            //tblITAssetSubCategories.CreateChildPermission(AppPermissions.Pages_TblITAssetSubCategories_Delete, L("DeleteTblITAssetSubCategory"));
 
 
 
-            var tblITAssetCategories = pages.CreateChildPermission(AppPermissions.Pages_TblITAssetCategories, L("TblITAssetCategories"));
-            tblITAssetCategories.CreateChildPermission(AppPermissions.Pages_TblITAssetCategories_Create, L("CreateNewTblITAssetCategory"));
-            tblITAssetCategories.CreateChildPermission(AppPermissions.Pages_TblITAssetCategories_Edit, L("EditTblITAssetCategory"));
-            tblITAssetCategories.CreateChildPermission(AppPermissions.Pages_TblITAssetCategories_Delete, L("DeleteTblITAssetCategory"));
+            //var tblITAssetCategories = pages.CreateChildPermission(AppPermissions.Pages_TblITAssetCategories, L("TblITAssetCategories"));
+            //tblITAssetCategories.CreateChildPermission(AppPermissions.Pages_TblITAssetCategories_Create, L("CreateNewTblITAssetCategory"));
+            //tblITAssetCategories.CreateChildPermission(AppPermissions.Pages_TblITAssetCategories_Edit, L("EditTblITAssetCategory"));
+            //tblITAssetCategories.CreateChildPermission(AppPermissions.Pages_TblITAssetCategories_Delete, L("DeleteTblITAssetCategory"));
 
 
 
-            var tblITIncidentCategories = pages.CreateChildPermission(AppPermissions.Pages_TblITIncidentCategories, L("TblITIncidentCategories"));
-            tblITIncidentCategories.CreateChildPermission(AppPermissions.Pages_TblITIncidentCategories_Create, L("CreateNewTblITIncidentCategory"));
-            tblITIncidentCategories.CreateChildPermission(AppPermissions.Pages_TblITIncidentCategories_Edit, L("EditTblITIncidentCategory"));
-            tblITIncidentCategories.CreateChildPermission(AppPermissions.Pages_TblITIncidentCategories_Delete, L("DeleteTblITIncidentCategory"));
+            //var tblITIncidentCategories = pages.CreateChildPermission(AppPermissions.Pages_TblITIncidentCategories, L("TblITIncidentCategories"));
+            //tblITIncidentCategories.CreateChildPermission(AppPermissions.Pages_TblITIncidentCategories_Create, L("CreateNewTblITIncidentCategory"));
+            //tblITIncidentCategories.CreateChildPermission(AppPermissions.Pages_TblITIncidentCategories_Edit, L("EditTblITIncidentCategory"));
+            //tblITIncidentCategories.CreateChildPermission(AppPermissions.Pages_TblITIncidentCategories_Delete, L("DeleteTblITIncidentCategory"));
 
 
 
-            var tblAssetSubCategories = pages.CreateChildPermission(AppPermissions.Pages_TblAssetSubCategories, L("TblAssetSubCategories"));
-            tblAssetSubCategories.CreateChildPermission(AppPermissions.Pages_TblAssetSubCategories_Create, L("CreateNewTblAssetSubCategory"));
-            tblAssetSubCategories.CreateChildPermission(AppPermissions.Pages_TblAssetSubCategories_Edit, L("EditTblAssetSubCategory"));
-            tblAssetSubCategories.CreateChildPermission(AppPermissions.Pages_TblAssetSubCategories_Delete, L("DeleteTblAssetSubCategory"));
+            //var tblAssetSubCategories = pages.CreateChildPermission(AppPermissions.Pages_TblAssetSubCategories, L("TblAssetSubCategories"));
+            //tblAssetSubCategories.CreateChildPermission(AppPermissions.Pages_TblAssetSubCategories_Create, L("CreateNewTblAssetSubCategory"));
+            //tblAssetSubCategories.CreateChildPermission(AppPermissions.Pages_TblAssetSubCategories_Edit, L("EditTblAssetSubCategory"));
+            //tblAssetSubCategories.CreateChildPermission(AppPermissions.Pages_TblAssetSubCategories_Delete, L("DeleteTblAssetSubCategory"));
 
 
 
-            var tblAssetCategories = pages.CreateChildPermission(AppPermissions.Pages_TblAssetCategories, L("TblAssetCategories"));
-            tblAssetCategories.CreateChildPermission(AppPermissions.Pages_TblAssetCategories_Create, L("CreateNewTblAssetCategory"));
-            tblAssetCategories.CreateChildPermission(AppPermissions.Pages_TblAssetCategories_Edit, L("EditTblAssetCategory"));
-            tblAssetCategories.CreateChildPermission(AppPermissions.Pages_TblAssetCategories_Delete, L("DeleteTblAssetCategory"));
+            //var tblAssetCategories = pages.CreateChildPermission(AppPermissions.Pages_TblAssetCategories, L("TblAssetCategories"));
+            //tblAssetCategories.CreateChildPermission(AppPermissions.Pages_TblAssetCategories_Create, L("CreateNewTblAssetCategory"));
+            //tblAssetCategories.CreateChildPermission(AppPermissions.Pages_TblAssetCategories_Edit, L("EditTblAssetCategory"));
+            //tblAssetCategories.CreateChildPermission(AppPermissions.Pages_TblAssetCategories_Delete, L("DeleteTblAssetCategory"));
 
 
 
-            var userDesignations = pages.CreateChildPermission(AppPermissions.Pages_UserDesignations, L("UserDesignations"));
-            userDesignations.CreateChildPermission(AppPermissions.Pages_UserDesignations_Create, L("CreateNewUserDesignation"));
-            userDesignations.CreateChildPermission(AppPermissions.Pages_UserDesignations_Edit, L("EditUserDesignation"));
-            userDesignations.CreateChildPermission(AppPermissions.Pages_UserDesignations_Delete, L("DeleteUserDesignation"));
+            //var userDesignations = pages.CreateChildPermission(AppPermissions.Pages_UserDesignations, L("UserDesignations"));
+            //userDesignations.CreateChildPermission(AppPermissions.Pages_UserDesignations_Create, L("CreateNewUserDesignation"));
+            //userDesignations.CreateChildPermission(AppPermissions.Pages_UserDesignations_Edit, L("EditUserDesignation"));
+            //userDesignations.CreateChildPermission(AppPermissions.Pages_UserDesignations_Delete, L("DeleteUserDesignation"));
 
 
 
-            var internalIssueImpacts = pages.CreateChildPermission(AppPermissions.Pages_InternalIssueImpacts, L("InternalIssueImpacts"));
-            internalIssueImpacts.CreateChildPermission(AppPermissions.Pages_InternalIssueImpacts_Create, L("CreateNewInternalIssueImpact"));
-            internalIssueImpacts.CreateChildPermission(AppPermissions.Pages_InternalIssueImpacts_Edit, L("EditInternalIssueImpact"));
-            internalIssueImpacts.CreateChildPermission(AppPermissions.Pages_InternalIssueImpacts_Delete, L("DeleteInternalIssueImpact"));
+            //var internalIssueImpacts = pages.CreateChildPermission(AppPermissions.Pages_InternalIssueImpacts, L("InternalIssueImpacts"));
+            //internalIssueImpacts.CreateChildPermission(AppPermissions.Pages_InternalIssueImpacts_Create, L("CreateNewInternalIssueImpact"));
+            //internalIssueImpacts.CreateChildPermission(AppPermissions.Pages_InternalIssueImpacts_Edit, L("EditInternalIssueImpact"));
+            //internalIssueImpacts.CreateChildPermission(AppPermissions.Pages_InternalIssueImpacts_Delete, L("DeleteInternalIssueImpact"));
 
 
 
-            var internalIssues = pages.CreateChildPermission(AppPermissions.Pages_InternalIssues, L("InternalIssues"));
-            internalIssues.CreateChildPermission(AppPermissions.Pages_InternalIssues_Create, L("CreateNewInternalIssue"));
-            internalIssues.CreateChildPermission(AppPermissions.Pages_InternalIssues_Edit, L("EditInternalIssue"));
-            internalIssues.CreateChildPermission(AppPermissions.Pages_InternalIssues_Delete, L("DeleteInternalIssue"));
+            //var internalIssues = pages.CreateChildPermission(AppPermissions.Pages_InternalIssues, L("InternalIssues"));
+            //internalIssues.CreateChildPermission(AppPermissions.Pages_InternalIssues_Create, L("CreateNewInternalIssue"));
+            //internalIssues.CreateChildPermission(AppPermissions.Pages_InternalIssues_Edit, L("EditInternalIssue"));
+            //internalIssues.CreateChildPermission(AppPermissions.Pages_InternalIssues_Delete, L("DeleteInternalIssue"));
 
 
 
-            var externalIssueImpacts = pages.CreateChildPermission(AppPermissions.Pages_ExternalIssueImpacts, L("ExternalIssueImpacts"));
-            externalIssueImpacts.CreateChildPermission(AppPermissions.Pages_ExternalIssueImpacts_Create, L("CreateNewExternalIssueImpact"));
-            externalIssueImpacts.CreateChildPermission(AppPermissions.Pages_ExternalIssueImpacts_Edit, L("EditExternalIssueImpact"));
-            externalIssueImpacts.CreateChildPermission(AppPermissions.Pages_ExternalIssueImpacts_Delete, L("DeleteExternalIssueImpact"));
+            //var externalIssueImpacts = pages.CreateChildPermission(AppPermissions.Pages_ExternalIssueImpacts, L("ExternalIssueImpacts"));
+            //externalIssueImpacts.CreateChildPermission(AppPermissions.Pages_ExternalIssueImpacts_Create, L("CreateNewExternalIssueImpact"));
+            //externalIssueImpacts.CreateChildPermission(AppPermissions.Pages_ExternalIssueImpacts_Edit, L("EditExternalIssueImpact"));
+            //externalIssueImpacts.CreateChildPermission(AppPermissions.Pages_ExternalIssueImpacts_Delete, L("DeleteExternalIssueImpact"));
 
 
 
-            var externalIssues = pages.CreateChildPermission(AppPermissions.Pages_ExternalIssues, L("ExternalIssues"));
-            externalIssues.CreateChildPermission(AppPermissions.Pages_ExternalIssues_Create, L("CreateNewExternalIssue"));
-            externalIssues.CreateChildPermission(AppPermissions.Pages_ExternalIssues_Edit, L("EditExternalIssue"));
-            externalIssues.CreateChildPermission(AppPermissions.Pages_ExternalIssues_Delete, L("DeleteExternalIssue"));
+            //var externalIssues = pages.CreateChildPermission(AppPermissions.Pages_ExternalIssues, L("ExternalIssues"));
+            //externalIssues.CreateChildPermission(AppPermissions.Pages_ExternalIssues_Create, L("CreateNewExternalIssue"));
+            //externalIssues.CreateChildPermission(AppPermissions.Pages_ExternalIssues_Edit, L("EditExternalIssue"));
+            //externalIssues.CreateChildPermission(AppPermissions.Pages_ExternalIssues_Delete, L("DeleteExternalIssue"));
 
 
 
-            var contextImpacts = pages.CreateChildPermission(AppPermissions.Pages_ContextImpacts, L("ContextImpacts"));
-            contextImpacts.CreateChildPermission(AppPermissions.Pages_ContextImpacts_Create, L("CreateNewContextImpact"));
-            contextImpacts.CreateChildPermission(AppPermissions.Pages_ContextImpacts_Edit, L("EditContextImpact"));
-            contextImpacts.CreateChildPermission(AppPermissions.Pages_ContextImpacts_Delete, L("DeleteContextImpact"));
+            //var contextImpacts = pages.CreateChildPermission(AppPermissions.Pages_ContextImpacts, L("ContextImpacts"));
+            //contextImpacts.CreateChildPermission(AppPermissions.Pages_ContextImpacts_Create, L("CreateNewContextImpact"));
+            //contextImpacts.CreateChildPermission(AppPermissions.Pages_ContextImpacts_Edit, L("EditContextImpact"));
+            //contextImpacts.CreateChildPermission(AppPermissions.Pages_ContextImpacts_Delete, L("DeleteContextImpact"));
 
 
 
-            var contextIssues = pages.CreateChildPermission(AppPermissions.Pages_ContextIssues, L("ContextIssues"));
-            contextIssues.CreateChildPermission(AppPermissions.Pages_ContextIssues_Create, L("CreateNewContextIssue"));
-            contextIssues.CreateChildPermission(AppPermissions.Pages_ContextIssues_Edit, L("EditContextIssue"));
-            contextIssues.CreateChildPermission(AppPermissions.Pages_ContextIssues_Delete, L("DeleteContextIssue"));
+            //var contextIssues = pages.CreateChildPermission(AppPermissions.Pages_ContextIssues, L("ContextIssues"));
+            //contextIssues.CreateChildPermission(AppPermissions.Pages_ContextIssues_Create, L("CreateNewContextIssue"));
+            //contextIssues.CreateChildPermission(AppPermissions.Pages_ContextIssues_Edit, L("EditContextIssue"));
+            //contextIssues.CreateChildPermission(AppPermissions.Pages_ContextIssues_Delete, L("DeleteContextIssue"));
 
 
 
-            var issueCategories = pages.CreateChildPermission(AppPermissions.Pages_IssueCategories, L("IssueCategories"));
-            issueCategories.CreateChildPermission(AppPermissions.Pages_IssueCategories_Create, L("CreateNewIssueCategory"));
-            issueCategories.CreateChildPermission(AppPermissions.Pages_IssueCategories_Edit, L("EditIssueCategory"));
-            issueCategories.CreateChildPermission(AppPermissions.Pages_IssueCategories_Delete, L("DeleteIssueCategory"));
+            //var issueCategories = pages.CreateChildPermission(AppPermissions.Pages_IssueCategories, L("IssueCategories"));
+            //issueCategories.CreateChildPermission(AppPermissions.Pages_IssueCategories_Create, L("CreateNewIssueCategory"));
+            //issueCategories.CreateChildPermission(AppPermissions.Pages_IssueCategories_Edit, L("EditIssueCategory"));
+            //issueCategories.CreateChildPermission(AppPermissions.Pages_IssueCategories_Delete, L("DeleteIssueCategory"));
 
 
 
-            var issueTypes = pages.CreateChildPermission(AppPermissions.Pages_IssueTypes, L("IssueTypes"));
-            issueTypes.CreateChildPermission(AppPermissions.Pages_IssueTypes_Create, L("CreateNewIssueType"));
-            issueTypes.CreateChildPermission(AppPermissions.Pages_IssueTypes_Edit, L("EditIssueType"));
-            issueTypes.CreateChildPermission(AppPermissions.Pages_IssueTypes_Delete, L("DeleteIssueType"));
+            //var issueTypes = pages.CreateChildPermission(AppPermissions.Pages_IssueTypes, L("IssueTypes"));
+            //issueTypes.CreateChildPermission(AppPermissions.Pages_IssueTypes_Create, L("CreateNewIssueType"));
+            //issueTypes.CreateChildPermission(AppPermissions.Pages_IssueTypes_Edit, L("EditIssueType"));
+            //issueTypes.CreateChildPermission(AppPermissions.Pages_IssueTypes_Delete, L("DeleteIssueType"));
 
 
 
-            var equipments = pages.CreateChildPermission(AppPermissions.Pages_Equipments, L("Equipments"));
-            equipments.CreateChildPermission(AppPermissions.Pages_Equipments_Create, L("CreateNewEquipment"));
-            equipments.CreateChildPermission(AppPermissions.Pages_Equipments_Edit, L("EditEquipment"));
-            equipments.CreateChildPermission(AppPermissions.Pages_Equipments_Delete, L("DeleteEquipment"));
+            //var equipments = pages.CreateChildPermission(AppPermissions.Pages_Equipments, L("Equipments"));
+            //equipments.CreateChildPermission(AppPermissions.Pages_Equipments_Create, L("CreateNewEquipment"));
+            //equipments.CreateChildPermission(AppPermissions.Pages_Equipments_Edit, L("EditEquipment"));
+            //equipments.CreateChildPermission(AppPermissions.Pages_Equipments_Delete, L("DeleteEquipment"));
 
 
 
-            var assetTypes = pages.CreateChildPermission(AppPermissions.Pages_AssetTypes, L("AssetTypes"));
-            assetTypes.CreateChildPermission(AppPermissions.Pages_AssetTypes_Create, L("CreateNewAssetType"));
-            assetTypes.CreateChildPermission(AppPermissions.Pages_AssetTypes_Edit, L("EditAssetType"));
-            assetTypes.CreateChildPermission(AppPermissions.Pages_AssetTypes_Delete, L("DeleteAssetType"));
+            //var assetTypes = pages.CreateChildPermission(AppPermissions.Pages_AssetTypes, L("AssetTypes"));
+            //assetTypes.CreateChildPermission(AppPermissions.Pages_AssetTypes_Create, L("CreateNewAssetType"));
+            //assetTypes.CreateChildPermission(AppPermissions.Pages_AssetTypes_Edit, L("EditAssetType"));
+            //assetTypes.CreateChildPermission(AppPermissions.Pages_AssetTypes_Delete, L("DeleteAssetType"));
 
 
 
-            var calibrations = pages.CreateChildPermission(AppPermissions.Pages_Calibrations, L("Calibrations"));
-            calibrations.CreateChildPermission(AppPermissions.Pages_Calibrations_Create, L("CreateNewCalibration"));
-            calibrations.CreateChildPermission(AppPermissions.Pages_Calibrations_Edit, L("EditCalibration"));
-            calibrations.CreateChildPermission(AppPermissions.Pages_Calibrations_Delete, L("DeleteCalibration"));
+            //var calibrations = pages.CreateChildPermission(AppPermissions.Pages_Calibrations, L("Calibrations"));
+            //calibrations.CreateChildPermission(AppPermissions.Pages_Calibrations_Create, L("CreateNewCalibration"));
+            //calibrations.CreateChildPermission(AppPermissions.Pages_Calibrations_Edit, L("EditCalibration"));
+            //calibrations.CreateChildPermission(AppPermissions.Pages_Calibrations_Delete, L("DeleteCalibration"));
 
 
 
-            var followUps = pages.CreateChildPermission(AppPermissions.Pages_FollowUps, L("FollowUps"));
-            followUps.CreateChildPermission(AppPermissions.Pages_FollowUps_Create, L("CreateNewFollowUp"));
-            followUps.CreateChildPermission(AppPermissions.Pages_FollowUps_Edit, L("EditFollowUp"));
-            followUps.CreateChildPermission(AppPermissions.Pages_FollowUps_Delete, L("DeleteFollowUp"));
+            //var followUps = pages.CreateChildPermission(AppPermissions.Pages_FollowUps, L("FollowUps"));
+            //followUps.CreateChildPermission(AppPermissions.Pages_FollowUps_Create, L("CreateNewFollowUp"));
+            //followUps.CreateChildPermission(AppPermissions.Pages_FollowUps_Edit, L("EditFollowUp"));
+            //followUps.CreateChildPermission(AppPermissions.Pages_FollowUps_Delete, L("DeleteFollowUp"));
 
 
 
-            var actionPlanResposibilities = pages.CreateChildPermission(AppPermissions.Pages_ActionPlanResposibilities, L("ActionPlanResposibilities"));
-            actionPlanResposibilities.CreateChildPermission(AppPermissions.Pages_ActionPlanResposibilities_Create, L("CreateNewActionPlanResposibility"));
-            actionPlanResposibilities.CreateChildPermission(AppPermissions.Pages_ActionPlanResposibilities_Edit, L("EditActionPlanResposibility"));
-            actionPlanResposibilities.CreateChildPermission(AppPermissions.Pages_ActionPlanResposibilities_Delete, L("DeleteActionPlanResposibility"));
+            //var actionPlanResposibilities = pages.CreateChildPermission(AppPermissions.Pages_ActionPlanResposibilities, L("ActionPlanResposibilities"));
+            //actionPlanResposibilities.CreateChildPermission(AppPermissions.Pages_ActionPlanResposibilities_Create, L("CreateNewActionPlanResposibility"));
+            //actionPlanResposibilities.CreateChildPermission(AppPermissions.Pages_ActionPlanResposibilities_Edit, L("EditActionPlanResposibility"));
+            //actionPlanResposibilities.CreateChildPermission(AppPermissions.Pages_ActionPlanResposibilities_Delete, L("DeleteActionPlanResposibility"));
 
 
 
-            var actionPlans = pages.CreateChildPermission(AppPermissions.Pages_ActionPlans, L("ActionPlans"));
-            actionPlans.CreateChildPermission(AppPermissions.Pages_ActionPlans_Create, L("CreateNewActionPlan"));
-            actionPlans.CreateChildPermission(AppPermissions.Pages_ActionPlans_Edit, L("EditActionPlan"));
-            actionPlans.CreateChildPermission(AppPermissions.Pages_ActionPlans_Delete, L("DeleteActionPlan"));
+            //var actionPlans = pages.CreateChildPermission(AppPermissions.Pages_ActionPlans, L("ActionPlans"));
+            //actionPlans.CreateChildPermission(AppPermissions.Pages_ActionPlans_Create, L("CreateNewActionPlan"));
+            //actionPlans.CreateChildPermission(AppPermissions.Pages_ActionPlans_Edit, L("EditActionPlan"));
+            //actionPlans.CreateChildPermission(AppPermissions.Pages_ActionPlans_Delete, L("DeleteActionPlan"));
 
 
 
@@ -1042,17 +1042,17 @@ namespace GRC.Authorization
 
             var administration = pages.CreateChildPermission(AppPermissions.Pages_Administration, L("Administration"));
 
-            var tblQMSAuditTypes = administration.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditTypes, L("TblQMSAuditTypes"));
-            tblQMSAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditTypes_Create, L("CreateNewTblQMSAuditType"));
-            tblQMSAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditTypes_Edit, L("EditTblQMSAuditType"));
-            tblQMSAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditTypes_Delete, L("DeleteTblQMSAuditType"));
+            //var tblQMSAuditTypes = administration.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditTypes, L("TblQMSAuditTypes"));
+            //tblQMSAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditTypes_Create, L("CreateNewTblQMSAuditType"));
+            //tblQMSAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditTypes_Edit, L("EditTblQMSAuditType"));
+            //tblQMSAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditTypes_Delete, L("DeleteTblQMSAuditType"));
 
 
 
-            var tblQMSAuditCriterias = administration.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditCriterias, L("TblQMSAuditCriterias"));
-            tblQMSAuditCriterias.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditCriterias_Create, L("CreateNewTblQMSAuditCriteria"));
-            tblQMSAuditCriterias.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditCriterias_Edit, L("EditTblQMSAuditCriteria"));
-            tblQMSAuditCriterias.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditCriterias_Delete, L("DeleteTblQMSAuditCriteria"));
+            //var tblQMSAuditCriterias = administration.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditCriterias, L("TblQMSAuditCriterias"));
+            //tblQMSAuditCriterias.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditCriterias_Create, L("CreateNewTblQMSAuditCriteria"));
+            //tblQMSAuditCriterias.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditCriterias_Edit, L("EditTblQMSAuditCriteria"));
+            //tblQMSAuditCriterias.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditCriterias_Delete, L("DeleteTblQMSAuditCriteria"));
 
 
 

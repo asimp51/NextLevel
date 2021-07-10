@@ -21,6 +21,8 @@ using Syncfusion.DocIO.DLS;
 using Syncfusion.DocIO;
 using Syncfusion.XlsIO;
 using MariGold.OpenXHTML;
+using DinkToPdf;
+
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -244,17 +246,36 @@ namespace GRC.Web.Areas.App.Controllers
             }
             if (obj.DocumentFreeStyle != null)
             {
-                using (MemoryStream mem = new MemoryStream())
+                var converter = new SynchronizedConverter(new PdfTools());
+                var doc = new HtmlToPdfDocument()
                 {
-                    MariGold.OpenXHTML.WordDocument doc = new MariGold.OpenXHTML.WordDocument(mem);
-                    doc.Process(new HtmlParser(obj.DocumentFreeStyle));
-                    doc.BaseURL = dir;
-                    doc.Save();
+                    GlobalSettings = {
+        ColorMode = ColorMode.Color,
+        Orientation = Orientation.Landscape,
+        PaperSize = PaperKind.A4Plus,
+         Out=dir
+    },
+                    Objects = {
+        new ObjectSettings() {
+            PagesCount = true,
+            HtmlContent =  obj.DocumentFreeStyle,
+            WebSettings = { DefaultEncoding = "utf-8" },
+            HeaderSettings = { FontSize = 9, Right = "Page [page] of [toPage]", Line = true, Spacing = 2.812 }
+        }
+    }
+                };
+                converter.Convert(doc);
+                //using (MemoryStream mem = new MemoryStream())
+                //{
+                //    MariGold.OpenXHTML.WordDocument doc = new MariGold.OpenXHTML.WordDocument(mem);
+                //    doc.Process(new HtmlParser(obj.DocumentFreeStyle));
+                //    doc.BaseURL = dir;
+                //    doc.Save();
 
-                    return File(mem.ToArray(), "application/msword", fileName + ".docx");
-                }
+                //    return File(mem.ToArray(), "application/msword", fileName + ".docx");
+                //}
             }
-          
+
             await _documentManagementsAppService.CreateOrEdit(obj);
             return View();
         }

@@ -21,7 +21,7 @@
         </li>
         <li class="nav-item">
             <a href="#RolesTab" data-toggle="tab" role="tab" class="nav-link">
-                @L("Roles") <span id="assigned-role-count" class="kt-badge kt-badge--success kt-badge--inline">@Model.AssignedRoleCount</span>
+                @L("Roles") (<span id="assigned-role-count" class="kt-badge kt-badge--success kt-badge--inline">@Model.AssignedRoleCount</span>)
             </a>
         </li>
         <li class="nav-item">
@@ -41,7 +41,15 @@
 
                 <div class="row">
                     <div class="col-sm-3 text-center margin-top-15 margin-bottom-15">
-                        <img src="@Url.Action("GetProfilePictureByUser", "Profile", new { area = string.Empty })?userId=@(Model.User.Id)" width="128" height="128" class="img-thumbnail img-rounded user-edit-dialog-profile-image" />
+                        @if (Model.User.Id != null)
+                        {
+                            <img src="@Url.Action("GetProfilePictureByUser", "Profile", new { area = string.Empty })?userId=@(Model.User.Id)" width="128" height="128" class="img-thumbnail img-rounded user-edit-dialog-profile-image" />
+                        }
+                        else
+                        {
+                            <img src="/Common/Images/default-profile-picture.png" width="128" height="128" class="img-thumbnail img-rounded user-edit-dialog-profile-image" />
+
+                        }
                     </div>
                     <div class="col-sm-9">
                         <div class="form-group">

@@ -16,9 +16,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="HSE\Operations\**" />
-    <EmbeddedResource Remove="HSE\Operations\**" />
-    <None Remove="HSE\Operations\**" />
+    <Compile Remove="FSMS\**" />
+    <Compile Remove="HSE\**" />
+    <EmbeddedResource Remove="FSMS\**" />
+    <EmbeddedResource Remove="HSE\**" />
+    <None Remove="FSMS\**" />
+    <None Remove="HSE\**" />
   </ItemGroup>
 
   <ItemGroup>

@@ -114,32 +114,27 @@
                         <!-- widget content -->
                         <div class="widget-body">
 
-                            <form name="ChecklistDetailInformationsForm" role="form" novalidate class="smart-form">
-                                <fieldset>
-                                    <div id="ChecklistDetailInformationsTab">
+                            <form name="ChecklistDetailInformationsForm" role="form" novalidate class="form-validation">
                                         @if (Model.IsEditMode)
                                         {
                             <input type="hidden" name="id" value="@Model.ChecklistDetail.Id" />}
 
                                         <div class="row">
-                                            <section class="col col-6">
-                                                <label class="input">
-                                                    <i class="icon-append fa fa-list"></i>
-                                                    <input class="form-control" id="ChecklistDetail_ChecklistName" placeholder="Checklist name" required value="@Model.ChecklistDetail.ChecklistName" type="text" name="checklistName" />
+                                            <div class="col-md-6">
+                                                <label>@L("Title")</label>
 
-                                                </label>
-                                            </section>
-                                            <section class="col col-6">
-                                                <label class="textarea">
-                                                    <i class="icon-append fa fa-comment"></i>
-                                                    <textarea class="form-control" id="ChecklistDetail_Description" value="" placeholder="Checklist description" type="text" name="description">@Model.ChecklistDetail.Description</textarea>
-                                                </label>
+                                                <input class="form-control" id="ChecklistDetail_ChecklistName" placeholder="Checklist name" required value="@Model.ChecklistDetail.ChecklistName" type="text" name="checklistName" />
+
+                                            </div>
+                                            <section class="col-md-6">
+                                                <label>@L("Description")</label>
+
+                                                <textarea class="form-control" id="ChecklistDetail_Description" value="" placeholder="Checklist description" type="text" name="description">@Model.ChecklistDetail.Description</textarea>
                                             </section>
                                         </div>
 
-                                    </div>
 
-                                    <div class="repeater">
+                                    <div class="repeater panel-group smart-accordion-default" id="accordion-2">
                                         @if (Model.ChecklistDetail.Id != null)
                                         {
 
@@ -154,20 +149,18 @@
                                     <i class="icon-xl far fa-caret-square-down"></i>
                                 </a>
                                                     <div id="demo" data-repeater-item class="collapse show">
-                                                        <fieldset>
                                                             <div class="row">
-                                                                <section class="col col-8">
-                                                                    <label class="input">
-                                                                        <i class="icon-append fa fa-list"></i>
+                                                                <div class="col-md-6">
+                                                                    <label>@L("MainClause")</label>
                                                                         <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle" value="@Model.ChecklistDetail.ChecklistMasterList[i].MainClauseTitle">
 
-                                                                    </label>
-                                                                </section>
-                                                                <section class="col col-2">
+                                                                    
+                                                                </div>
+                                                                <div class="col-md-2">
                                                                     <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
                                                                         <i class="la la-trash-o"></i>
                                                                     </a>
-                                                                </section>
+                                                                </div>
                                                             </div>
 
                                                             <!-- innner repeater -->
@@ -273,35 +266,32 @@
                                         </div>*@
 
                                                             </div>
-                                                        </fieldset>
                                                     </div>
                                                     }
                                             </div> 
                                             }
                                                         else
                                                         {
-                                            <div data-repeater-create="" class="btn btn-primary btn-circle">
+                                            <div data-repeater-create="" class="btn btn-primary btn-circle collapsed" data-toggle="collapse" data-parent="#accordion-2" href="#collapseOne-1" aria-expanded="false" >
                                                 <i class="la la-plus"></i>
                                             </div>
                                                             <div data-repeater-list="Repeated0">
                                                                 <a href="#demo" data-target="" class="btn btn-primary btn-circle" data-toggle="collapse" aria-expanded="true">
                                                                     <i class="icon-xl far fa-caret-square-down"></i>
                                                                 </a>
-                                                                <div id="demo" data-repeater-item class="collapse show">
-                                                                    <fieldset>
+                                                                <div  data-repeater-item  id="collapseOne-1" class="panel-collapse collapse" aria-expanded="false">
                                                                         <div class="row">
-                                                                            <section class="col col-8">
-                                                                                <label class="input">
-                                                                                    <i class="icon-append fa fa-list"></i>
+                                                                            <div class="col-md-6">
+                                                                                <label> @L("MainClause") </label>
                                                                                     <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle">
 
-                                                                                </label>
-                                                                            </section>
-                                                                            <section class="col col-2">
+                                                                               
+                                                                            </div>
+                                                                            <div class="col-md-2">
                                                                                 <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
                                                                                     <i class="la la-trash-o"></i>
                                                                                 </a>
-                                                                            </section>
+                                                                            </div>
                                                                         </div>
                                                                         <!-- innner repeater -->
                                                                         <div class="inner-repeater">
@@ -315,18 +305,17 @@
                                                                             <div data-repeater-list="Repeated1">
                                                                                 <div id="demo1" data-repeater-item class="collapse show">
                                                                                     <div class="row">
-                                                                                        <section class="col col-8">
-                                                                                            <label class="input">
-                                                                                                <i class="icon-append fa fa-list"></i>
+                                                                                        <div class="col-md-6">
+                                                                                            <label>@L("ClauseNo")</label>
                                                                                                 <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause">
 
-                                                                                            </label>
-                                                                                        </section>
-                                                                                        <section class="col col-2">
+                                                                                            
+                                                                                        </div>
+                                                                                        <div class="col-md-2">
                                                                                             <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
                                                                                                 <i class="la la-trash-o"></i>
                                                                                             </a>
-                                                                                        </section>
+                                                                                        </div>
                                                                                     </div>
 
 
@@ -344,14 +333,13 @@
                                                                                         <div data-repeater-list="Repeated2">
                                                                                             <div id="demo2" data-repeater-item class="collapse show">
                                                                                                 <div class="row">
-                                                                                                    <section class="col col-5">
-                                                                                                        <label class="textarea">
-                                                                                                            <i class="icon-append fa fa-comment"></i>
-                                                                                                            <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question"></textarea>
-                                                                                                        </label>
-                                                                                                    </section>
-                                                                                                    <section class="col col-4">
-                                                                                                        <label class="select">
+                                                                                                    <div class="col-md-5">
+                                                                                                        <label>@L("Question")</label>
+                                                                                                           <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question"></textarea>
+                                                                                                        
+                                                                                                    </div>
+                                                                                                    <div class="col-md-4">
+                                                                                                        <label>@L("OrganizationProcess") </label>
                                                                                                             <select class="form-control selectpicker" name="OrganizationProcess" id="OrganizationProcess" multiple data-live-search="true">
                                                                                                                 @foreach (var flag in Model.OrganizationProcess)
                                                                                                                 {
@@ -369,13 +357,13 @@
                                                                                                             </select>
 
 
-                                                                                                        </label>
-                                                                                                    </section>
-                                                                                                    <section class="col col-2">
+                                                                                                       
+                                                                                                    </div>
+                                                                                                    <div class="col-md-2">
                                                                                                         <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
                                                                                                             <i class="la la-trash-o"></i>
                                                                                                         </a>
-                                                                                                    </section>
+                                                                                                    </div>
                                                                                                 </div>
 
 
@@ -399,7 +387,6 @@
                                                     </div>*@
 
                                                                         </div>
-                                                                    </fieldset>
                                                                 </div>
                                                             </div>}
                                         <!--hide the main clause here for time being-->
@@ -413,7 +400,6 @@
                 </div>*@
                                     </div>
 
-                                </fieldset>
                                 <footer>
                                     <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
                                     @*@if (!Model.IsEditMode)

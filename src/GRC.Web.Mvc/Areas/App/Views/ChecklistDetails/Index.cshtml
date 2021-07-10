@@ -122,7 +122,7 @@
 
                     <div class="form-group">
                         @*<label class="col-2 col-form-label" for="UploadExcel">@L("UploadExcel")</label>*@
-                        <div class="col-6">
+                        <div class="col-md-6">
                             @*<div class="custom-file">
                                 <input type="file" class="custom-file-input" id="fileupload">
                                 <label class="custom-file-label selected" for="customFile"></label>
@@ -131,9 +131,10 @@
                                 <div class="input input-file">
                                     <span class="button state-success"><input id="fileupload" type="file" name="file2" onchange="this.parentNode.nextSibling.value = this.value" aria-invalid="false" class="valid">Browse</span><input type="text" placeholder="@L("UploadExcel")" readonly="">
                                 </div>
+                                <input type="button" name="Upload" value="Upload" id="btnupload" class="btn btn-primary btn-sm" />
+
                             </section>
                         </div>
-                        <input type="button" name="Upload" value="Upload" id="btnupload" class="btn btn-primary btn-sm pull-left header-btn" />
 
                     </div>
                 </form>
