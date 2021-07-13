@@ -120,7 +120,7 @@ namespace GRC.Web.Areas.App.Controllers
                         var file = Request.Form.Files.First();
                         var uniqueFileName = GetUniqueFileName(file.FileName);
                         DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
-                        var dir = Path.Combine(_env.ContentRootPath+ "/Clients/"+ tenant + "/" + Username , "Files");
+                        var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + Username, "Files");
                         if (!Directory.Exists(dir))
                         {
                             Directory.CreateDirectory(dir);

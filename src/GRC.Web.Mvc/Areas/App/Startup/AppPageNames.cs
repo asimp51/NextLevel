@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string Consequences = "Risk.Consequences";
+            public const string Likelihoods = "Risk.Likelihoods";
             public const string Weekdays = "LookUps.Weekdays";
             public const string ProjectBudgets = "Improvement.ProjectBudgets";
             public const string RequiredResouses = "LookUps.RequiredResouses";

@@ -272,123 +272,124 @@
                                             }
                                                         else
                                                         {
-                                            <div data-repeater-create="" class="btn btn-primary btn-circle collapsed" data-toggle="collapse" data-parent="#accordion-2" href="#collapseOne-1" aria-expanded="false" >
-                                                <i class="la la-plus"></i>
+                                          
+                                    <div data-repeater-list="Repeated0">
+                                        <div data-repeater-create="" class="btn btn-primary btn-circle">
+                                            <i class="la la-plus"></i>
+                                        </div>
+                                        <a data-target="" class="btn btn-primary btn-circle" href="#collapseOne-1" data-parent="#accordion-2" data-toggle="collapse" aria-expanded="true">
+                                            <i class="icon-xl far fa-caret-square-down"></i>
+                                        </a>
+                                        <div data-repeater-item id="collapseOne-1" class="panel-collapse collapse in" aria-expanded="true">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <label> @L("MainClause") </label>
+                                                    <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle">
+
+
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
+                                                        <i class="la la-trash-o"></i>
+                                                    </a>
+                                                </div>
                                             </div>
-                                                            <div data-repeater-list="Repeated0">
-                                                                <a href="#demo" data-target="" class="btn btn-primary btn-circle" data-toggle="collapse" aria-expanded="true">
-                                                                    <i class="icon-xl far fa-caret-square-down"></i>
+                                            <!-- innner repeater -->
+                                            <div class="inner-repeater">
+                                                <a class="btn btn-primary btn-circle" data-toggle="collapse" aria-expanded="true">
+                                                    <i class="icon-xl far fa-caret-square-down"></i>
+                                                </a>
+                                                <div data-repeater-create="" class="btn btn-primary btn-circle">
+                                                    <i class="la la-plus"></i>
+                                                </div>
+                                                @*<label class="col-2 col-form-label">Sub Clause:</label>*@
+                                                <div data-repeater-list="Repeated1">
+                                                    <div data-repeater-item class="collapse show">
+                                                        <div class="row">
+                                                            <div class="col-md-6">
+                                                                <label>@L("ClauseNo")</label>
+                                                                <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause">
+
+
+                                                            </div>
+                                                            <div class="col-md-2">
+                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
+                                                                    <i class="la la-trash-o"></i>
                                                                 </a>
-                                                                <div  data-repeater-item  id="collapseOne-1" class="panel-collapse collapse" aria-expanded="false">
-                                                                        <div class="row">
-                                                                            <div class="col-md-6">
-                                                                                <label> @L("MainClause") </label>
-                                                                                    <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle">
-
-                                                                               
-                                                                            </div>
-                                                                            <div class="col-md-2">
-                                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
-                                                                                    <i class="la la-trash-o"></i>
-                                                                                </a>
-                                                                            </div>
-                                                                        </div>
-                                                                        <!-- innner repeater -->
-                                                                        <div class="inner-repeater">
-                                                                            <a href="#demo1" class="btn btn-primary btn-circle" data-toggle="collapse" aria-expanded="true">
-                                                                                <i class="icon-xl far fa-caret-square-down"></i>
-                                                                            </a>
-                                                                            <div data-repeater-create="" class="btn btn-primary btn-circle">
-                                                                                <i class="la la-plus"></i>
-                                                                            </div>
-                                                                            @*<label class="col-2 col-form-label">Sub Clause:</label>*@
-                                                                            <div data-repeater-list="Repeated1">
-                                                                                <div id="demo1" data-repeater-item class="collapse show">
-                                                                                    <div class="row">
-                                                                                        <div class="col-md-6">
-                                                                                            <label>@L("ClauseNo")</label>
-                                                                                                <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause">
-
-                                                                                            
-                                                                                        </div>
-                                                                                        <div class="col-md-2">
-                                                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
-                                                                                                <i class="la la-trash-o"></i>
-                                                                                            </a>
-                                                                                        </div>
-                                                                                    </div>
-
-
-
-
-                                                                                    <!-- innner repeater1 -->
-                                                                                    <div class="inner-repeater1">
-                                                                                        <a href="#demo2" class="btn btn-primary btn-circle" data-toggle="collapse" aria-expanded="true">
-                                                                                            <i class="icon-xl far fa-caret-square-down"></i>
-                                                                                        </a>
-                                                                                        <div data-repeater-create="" class="btn btn-primary btn-circle">
-                                                                                            <i class="la la-plus"></i>
-                                                                                        </div>
-                                                                                        @*<label class="col-2 col-form-label">Question:</label>*@
-                                                                                        <div data-repeater-list="Repeated2">
-                                                                                            <div id="demo2" data-repeater-item class="collapse show">
-                                                                                                <div class="row">
-                                                                                                    <div class="col-md-5">
-                                                                                                        <label>@L("Question")</label>
-                                                                                                           <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question"></textarea>
-                                                                                                        
-                                                                                                    </div>
-                                                                                                    <div class="col-md-4">
-                                                                                                        <label>@L("OrganizationProcess") </label>
-                                                                                                            <select class="form-control selectpicker" name="OrganizationProcess" id="OrganizationProcess" multiple data-live-search="true">
-                                                                                                                @foreach (var flag in Model.OrganizationProcess)
-                                                                                                                {
-
-                                                                                                                    if (Model.SelectedOrganizationProcess != null && Model.SelectedOrganizationProcess.Contains(flag.Id))
-                                                                                                                    {
-                                                                                                        <option value="@flag.Id" selected="selected">@flag.OrganizationProcessName</option>
- }
-                                                                                                    else
-                                                                                                    {
-                                                                                                        <option value="@flag.Id">@flag.OrganizationProcessName</option>
-}
-
-                                                                                                }
-                                                                                                            </select>
-
-
-                                                                                                       
-                                                                                                    </div>
-                                                                                                    <div class="col-md-2">
-                                                                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
-                                                                                                            <i class="la la-trash-o"></i>
-                                                                                                        </a>
-                                                                                                    </div>
-                                                                                                </div>
-
-
-                                                                                            </div>
-
-                                                                                        </div>
-
-                                                                                    </div>
-
-                                                                                </div>
-
-                                                                            </div>
-                                                                            <!--hide the Sub clause here for time being-->
-                                                                            @*<div class="form-group row">
-                                                        <div class="col-lg-2"></div>
-                                                        <div class="col">
-                                                            <div data-repeater-create="" class="btn font-weight-bold btn btn-primary">
-                                                                <i class="la la-plus"></i>Add Sub Clause
                                                             </div>
                                                         </div>
-                                                    </div>*@
+
+
+
+
+                                                        <!-- innner repeater1 -->
+                                                        <div class="inner-repeater1">
+                                                            <a href="#demo2" class="btn btn-primary btn-circle" data-toggle="collapse" aria-expanded="true">
+                                                                <i class="icon-xl far fa-caret-square-down"></i>
+                                                            </a>
+                                                            <div data-repeater-create="" class="btn btn-primary btn-circle">
+                                                                <i class="la la-plus"></i>
+                                                            </div>
+                                                            @*<label class="col-2 col-form-label">Question:</label>*@
+                                                            <div data-repeater-list="Repeated2">
+                                                                <div id="demo2" data-repeater-item class="collapse show">
+                                                                    <div class="row">
+                                                                        <div class="col-md-5">
+                                                                            <label>@L("Question")</label>
+                                                                            <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question"></textarea>
 
                                                                         </div>
+                                                                        <div class="col-md-4">
+                                                                            <label>@L("OrganizationProcess") </label>
+                                                                            <select class="form-control selectpicker" name="OrganizationProcess" id="OrganizationProcess" multiple data-live-search="true">
+                                                                                @foreach (var flag in Model.OrganizationProcess)
+                                                                                {
+
+                                                                                    if (Model.SelectedOrganizationProcess != null && Model.SelectedOrganizationProcess.Contains(flag.Id))
+                                                                                    {
+                                                                                        <option value="@flag.Id" selected="selected">@flag.OrganizationProcessName</option>
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <option value="@flag.Id">@flag.OrganizationProcessName</option>
+                                                                                    }
+
+                                                                                }
+                                                                            </select>
+
+
+
+                                                                        </div>
+                                                                        <div class="col-md-2">
+                                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
+                                                                                <i class="la la-trash-o"></i>
+                                                                            </a>
+                                                                        </div>
+                                                                    </div>
+
+
                                                                 </div>
-                                                            </div>}
+
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+                                                <!--hide the Sub clause here for time being-->
+                                                @*<div class="form-group row">
+                    <div class="col-lg-2"></div>
+                    <div class="col">
+                        <div data-repeater-create="" class="btn font-weight-bold btn btn-primary">
+                            <i class="la la-plus"></i>Add Sub Clause
+                        </div>
+                    </div>
+                </div>*@
+
+                                            </div>
+                                        </div>
+                                    </div>}
                                         <!--hide the main clause here for time being-->
                                         @*<div class="form-group row">
                     <div class="col-lg-2"></div>

@@ -1,4 +1,6 @@
-﻿using GRC.Improvement.Dtos;
+﻿using GRC.Risk.Dtos;
+using GRC.Risk;
+using GRC.Improvement.Dtos;
 using GRC.Improvement;
 using GRC.Common.Dtos;
 using GRC.Common;
@@ -104,6 +106,10 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditConsequenceDto, Consequence>().ReverseMap();
+            configuration.CreateMap<ConsequenceDto, Consequence>().ReverseMap();
+            configuration.CreateMap<CreateOrEditLikelihoodDto, Likelihood>().ReverseMap();
+            configuration.CreateMap<LikelihoodDto, Likelihood>().ReverseMap();
             configuration.CreateMap<CreateOrEditWeekdayDto, Weekday>().ReverseMap();
             configuration.CreateMap<WeekdayDto, Weekday>().ReverseMap();
             configuration.CreateMap<CreateOrEditProjectBudgetDto, ProjectBudget>().ReverseMap();

@@ -270,7 +270,7 @@ namespace GRC.Web.Startup
                 app.UseHsts();
             }
             app.UseSession();
-            app.UseHttpsRedirection();
+          //  app.UseHttpsRedirection();
            // app.UseWordPress();
             app.UseStaticFiles();
             app.UseCookiePolicy();

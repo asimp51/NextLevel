@@ -1,6 +1,21 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
   <texts>
+    <text name="Consequence">Consequence</text>
+    <text name="GRC.Risk.Consequence">Consequence</text>
+    <text name="ConsequencesHeaderInfo">Consequences header info</text>
+    <text name="CreateNewConsequence">Create new consequence</text>
+    <text name="EditConsequence">Edit consequence</text>
+    <text name="DeleteConsequence">Delete consequence</text>
+    <text name="Consequences">Consequences</text>
+    <text name="Likelihood">Likelihood</text>
+    <text name="GRC.Risk.Likelihood">Likelihood</text>
+    <text name="LikelihoodsHeaderInfo">Likelihoods header info</text>
+    <text name="CreateNewLikelihood">Create new likelihood</text>
+    <text name="EditLikelihood">Edit likelihood</text>
+    <text name="DeleteLikelihood">Delete likelihood</text>
+    <text name="Likelihoods">Likelihoods</text>
+
     <text name="FolderPath">Folder path</text>
     <text name="DisposalMethodDisposalMethodName">Disposal method disposal method name</text>
     <text name="PickDisposalMethod">Pick disposal method</text>

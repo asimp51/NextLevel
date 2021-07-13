@@ -21,7 +21,7 @@
                     //    window.location = "/App/ManagementReviews/CreateOrEdit?id=" + data;
                 });
             });
-            $('#templateMRM').text($("div.templateMRM").html());
+         
 
         };
 
@@ -35,7 +35,7 @@
             });
         });
 
-        $('.sigPad').signaturePad({
+        var instance = $('.sigPad').signaturePad({
 
             // executed before the form is validated
             onBeforeValidate: function (context, settings) {
@@ -148,6 +148,12 @@
             }
             $('#meetingTypeId,#organizationUnitId').removeAttr('disabled');
             debugger;
+            var sig = instance.getSignatureString();
+            $('.sigPad').signaturePad({
+                displayOnly: true
+            }).regenerate(sig);
+            $('#templateMRM').text($("div.templateMRM").html());
+
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
             var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
             managementReview.TemplateMRM = $('#templateMRM').html();

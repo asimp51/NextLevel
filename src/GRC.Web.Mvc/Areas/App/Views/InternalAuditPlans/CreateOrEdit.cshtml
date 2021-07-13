@@ -286,16 +286,16 @@
                                 @if (Model.InterAuditPlanActivity.Count() > 0)
                                 {
                                     int i = 1;
-                                    <div class="row" data-repeater-list="Repeated">
+                                    <div  data-repeater-list="Repeated">
                                         @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
 
                                         @foreach (var itm in Model.InterAuditPlanActivity)
                                         {
-                                            <div data-repeater-item="" >
+                                            <div data-repeater-item="" class="row" >
                                                     <div class="col-md-2">
                                                     </div>
                                                     <div class="col-md-1">
-                                                        <div class="input-group">
+                                                        <div class="form-group">
 
                                                             <label class="form-control" for="dayName" name="dayName" id="dayName">Day @i</label>
                                                         </div>
@@ -309,19 +309,27 @@
                                                         <div id="digits-error" style="display:none" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>
 
                                                     </div>
-                                                    <div class="col-md-2">
-                                                        <a href="javascript:;" data-repeater-Add="" class="btn btn-primary add" id="addplan" name="addplan" @*data-id="@itm.Id"*@>
-                                                            <i class="la la-plus"></i>Edit Day @i Audit Activity
-                                                        </a>
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <ul class="demo-btns">
+                                                                <li>
+                                                                    <a href="javascript:;" data-repeater-Add="" class="btn btn-primary add" id="addplan" name="addplan" @*data-id="@itm.Id"*@>
+                                                                        <i class="la la-plus"></i>Edit Day @i Audit Activity
+                                                                    </a>                                                                </li>
+                                                                <li>
+                                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white" @*data-id="@itm.Id"*@>
+                                                                        <i class="la la-trash-o"></i>Delete
+                                                                    </a>
+                                                                </li>
+                                                               
+                                                            </ul>
+                                                            
+                                                        </div>
                                                     </div>
-                                                    <div class="col-md-1">
-                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white" @*data-id="@itm.Id"*@>
-                                                            <i class="la la-trash-o"></i>Delete
-                                                        </a>
+                                                      
+                                                        <div class="col-md-2">
+                                                        </div>
                                                     </div>
-                                                    <div class="col-md-2">
-                                                    </div>
-                                                </div>
                                                 
                                             i++;
                                         }
@@ -333,11 +341,11 @@
                                     <div class="row">
                                         @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
                                         <div data-repeater-list="Repeated" >
-                                            <div data-repeater-item="">
+                                            <div data-repeater-item="" class="row">
                                                 <div class="col-md-2">
                                                 </div>
                                                 <div class="col-md-1">
-                                                    <div class="input-group">
+                                                    <div class="form-group">
 
                                                         <label class="form-control" for="dayName" name="dayName" id="dayName">Day 1</label>
                                                     </div>
@@ -350,19 +358,35 @@
                                                     <div id="digits-error" style="display:none" name="invalid-feedback" class="error invalid-feedback">This field is required.</div>
 
                                                 </div>
-                                                <div class="col-md-2">
-                                                    <a href="javascript:;" data-repeater-Add="" class="btn btn-primary add" id="addplan" name="addplan">
-                                                        <i class="la la-plus"></i>Add Day 1 Audit Activity
-                                                    </a>
+                                                <div class="col-md-3">
+                                                    <div class="form-group">
+                                                        <ul class="demo-btns">
+                                                            <li>
+                                                                <a href="javascript:;" data-repeater-Add="" class="btn btn-primary add" id="addplan" name="addplan">
+                                                                    <i class="la la-plus"></i>Add Day 1 Audit Activity
+                                                                </a>
+                                                            </li>
+                                                            <li>
+                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white" @*data-id="@itm.Id"*@>
+                                                                    <i class="la la-trash-o"></i>Delete
+                                                                </a>
+                                                            </li>
+
+                                                        </ul>
+                                                        
+                                                    </div>
+                                                    </div>
+                                                @*<div class="col-md-2">
+                                                    <div class="form-group">
+
+                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
+                                                            <i class="la la-trash-o"></i>
+                                                        </a>
+                                                    </div>
+                                                    </div>*@
+                                                    <div class="col-md-2">
+                                                    </div>
                                                 </div>
-                                                <div class="col-md-2">
-                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
-                                                        <i class="la la-trash-o"></i>
-                                                    </a>
-                                                </div>
-                                                <div class="col-md-2">
-                                                </div>
-                                            </div>
                                             </div>
                                     </div>
 

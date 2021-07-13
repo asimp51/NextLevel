@@ -28,7 +28,7 @@
             debugger;
             var id = $(this)[0].id;
             if (id == "") {
-                abp.notify.info(app.localize('AuditplanNotExist'));
+                abp.notify.info(app.localize('AuditplanOrChecklistNotExist'));
 
                 //abp.ui.setBusy();
                 //abp.ajax({

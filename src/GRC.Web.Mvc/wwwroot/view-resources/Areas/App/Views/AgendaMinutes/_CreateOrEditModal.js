@@ -1,4 +1,5 @@
-﻿(function ($) {
+﻿
+(function ($) {
     app.modals.CreateOrEditAgendaMinuteModal = function () {
         
         var _agendaMinutesService = abp.services.app.agendaMinutes;
@@ -315,14 +316,14 @@
                     targets: 3,
                     data: "agendaTask.fileName",
                     name: "fileName",
-                    //render: function (Progress) {
-                    //    if (Progress) {
-                    //        return "<div class='progress progress-xs' data-progressbar-value='" + Progress + "' %><div class='progress-bar'></div></div>";
-                    //        //   return Status + " %";
-                    //    }
+                    render: function (Progress) {
+                        if (Progress) {
+                            return "<div class='progress progress-xs' data-progressbar-value='" + Progress + "' %><div class='progress-bar'></div></div>";
+                            //   return Status + " %";
+                        }
 
-                    //    return "<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
-                   // }
+                        return "";
+                    }
                 },
                 {
                     targets: 4,
@@ -689,6 +690,7 @@
             ).done(function (data) {
                 debugger;
                 abp.notify.info(app.localize('SavedSuccessfully'));
+                debugger;
              //   _modalManager.close();
               //  $("#assignTask").show();
                 $("#minuteId").val(data.id);

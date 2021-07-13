@@ -87,9 +87,9 @@ namespace GRC.MRM
                                 TaskStatus = o.TaskStatus,
                                 TaskPriority = o.TaskPriority,
 								TaskDetail=o.TaskDetail,
-                                FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
-								FileName= Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
-								FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                FilePath = o.FilePath == null ? "" :  Path.Combine(_env.ContentRootPath + o.FilePath),
+								FileName=o.FilePath==null ?"" : Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
+								FileExt = o.FilePath == null ? "" : Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
 								TaskTitle = o.TaskTitle,
                                 ModuleId = o.ModuleId,
                                 Progress = o.Progress,
@@ -177,24 +177,33 @@ namespace GRC.MRM
         public async Task<object> Update(CreateOrEditAgendaTaskDto input)
         {
 			AgendaTask agendaTask = new AgendaTask();
-			using (var unitOfWork = _unitOfWorkManager.Begin())
-			{
-				 agendaTask = await _agendaTaskRepository.FirstOrDefaultAsync((int)input.Id);
-				var result = ((input.Progress - Convert.ToInt32(agendaTask.StartValue)) * 100) / (Convert.ToInt32(agendaTask.TargetValue) - Convert.ToInt32(agendaTask.StartValue));
-				agendaTask.Progress = result;
-				await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
-				await _unitOfWorkManager.Current.SaveChangesAsync();
-
-				unitOfWork.Complete();
+			if(input.ModuleId==1)
+            {
+				agendaTask = await _agendaTaskRepository.FirstOrDefaultAsync((int)input.Id);
+				ObjectMapper.Map(input, agendaTask);
+				return agendaTask;
 			}
-		
-			var totalRecord =(from a in _objectiveRepository.GetAll()
-							join ag in _agendaTaskRepository.GetAll() on a.Id equals ag.MasterRecordId
-			 where a.Id == agendaTask.MasterRecordId && ag.ModuleId==2
-			 select ag.Progress).ToList();
-		var totalProgress= Math.Round(totalRecord.Average());
+            else
+            {
+				using (var unitOfWork = _unitOfWorkManager.Begin())
+				{
+					var result = ((input.Progress - Convert.ToInt32(agendaTask.StartValue)) * 100) / (Convert.ToInt32(agendaTask.TargetValue) - Convert.ToInt32(agendaTask.StartValue));
+					agendaTask.Progress = result;
+					await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
+					await _unitOfWorkManager.Current.SaveChangesAsync();
 
-			return totalProgress;
+					unitOfWork.Complete();
+				}
+
+				var totalRecord = (from a in _objectiveRepository.GetAll()
+								   join ag in _agendaTaskRepository.GetAll() on a.Id equals ag.MasterRecordId
+								   where a.Id == agendaTask.MasterRecordId && ag.ModuleId == 2
+								   select ag.Progress).ToList();
+				var totalProgress = Math.Round(totalRecord.Average());
+
+				return totalProgress;
+			}
+			
 
         }
 

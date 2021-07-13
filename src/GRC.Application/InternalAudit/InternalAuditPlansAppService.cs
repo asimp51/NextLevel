@@ -15,6 +15,7 @@ using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using Abp.UI;
 
 namespace GRC.InternalAudit
 {
@@ -95,8 +96,15 @@ namespace GRC.InternalAudit
 			//else{
 			//	await Update(input);
 			//}
-			
-				var internalAuditPlan = ObjectMapper.Map<InternalAuditPlan>(input);
+			var IsPlanExist = (from a in _internalAuditPlanRepository.GetAll()
+							   where a.InternalAuditScheduleId == input.InternalAuditScheduleId
+							   select a).FirstOrDefault();
+			if(IsPlanExist!=null)
+            {
+				throw new UserFriendlyException(L("InternalPlanAlreadyExist"));
+
+			}
+			var internalAuditPlan = ObjectMapper.Map<InternalAuditPlan>(input);
 				var id = await _internalAuditPlanRepository.InsertOrUpdateAndGetIdAsync(internalAuditPlan);
 			if (input.Id == null)
 			{

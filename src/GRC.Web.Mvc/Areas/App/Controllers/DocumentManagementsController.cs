@@ -171,12 +171,13 @@ namespace GRC.Web.Areas.App.Controllers
             string DirPathWithFileName = string.Empty;
             string fileName = string.Empty;
             string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "/Clients/" + tenant + "/" + Username, "Files");
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + Username, "Files");
 
             if (Request.Form.Files.Count > 0)
             {
                 var file = Request.Form.Files.First();
                 var uniqueFileName = GetUniqueFileName(file.FileName);
+                obj.FilePath = DirPath;
                 DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
                 if (!Directory.Exists(dir))
                 {

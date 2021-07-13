@@ -1,4 +1,5 @@
-﻿using GRC.Improvement;
+﻿using GRC.Risk;
+using GRC.Improvement;
 using GRC.Common;
 using GRC.Lookups;
 using GRC.QMS.InternalAudit.Question;
@@ -50,6 +51,10 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<Consequence> Consequences { get; set; }
+
+        public virtual DbSet<Likelihood> Likelihoods { get; set; }
+
         public virtual DbSet<Weekday> Weekdays { get; set; }
 
         public virtual DbSet<ProjectBudget> ProjectBudgets { get; set; }
@@ -618,7 +623,17 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<Weekday>(w =>
+           
+           
+            modelBuilder.Entity<Consequence>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Likelihood>(l =>
+            {
+                l.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Weekday>(w =>
             {
                 w.HasIndex(e => new { e.TenantId });
             });

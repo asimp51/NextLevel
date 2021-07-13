@@ -23,7 +23,8 @@ namespace GRC.Lookups
 
 		Task<FileDto> GetTblTeamMembersToExcel(GetAllTblTeamMembersForExcelInput input);
 
-		
+		Task<object> GetAllTeam(int? TeamId);
+
 		Task<List<TblTeamMemberTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown();
 		
     }

@@ -7,14 +7,14 @@ namespace GRC.EntityFrameworkCore
     {
         public static void Configure(DbContextOptionsBuilder<GRCDbContext> builder, string connectionString)
         {
-          //  builder.UseSqlServer(connectionString);
-            builder.UseMySql(connectionString);
+           builder.UseSqlServer(connectionString);
+          //  builder.UseMySql(connectionString);
         }
 
         public static void Configure(DbContextOptionsBuilder<GRCDbContext> builder, DbConnection connection)
         {
-         //   builder.UseSqlServer(connection);
-            builder.UseMySql(connection);
+            builder.UseSqlServer(connection);
+         //   builder.UseMySql(connection);
 
         }
     }
