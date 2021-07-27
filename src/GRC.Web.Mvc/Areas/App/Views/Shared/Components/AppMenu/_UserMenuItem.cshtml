@@ -6,63 +6,96 @@
     var orderedChildMenuItems = Model.MenuItem.Items.OrderByCustom().ToList();
 }
 
-<li class="@(Model.MenuItem.IsMenuActive(Model.CurrentPageName) ? "active" : "") @(Model.MenuItem.IsMenuActive(Model.CurrentPageName) && Model.MenuItem.Items.Count > 0 ? "open" : "")"
-    aria-haspopup="true"
-    @(Model.RootLevel ? "" : " role=none")
-    data-ktmenu-submenu-toggle="hover">
+
+@*<li class="active">
+    <a href="#" title="Application Intel" data-filter-tags="application intel" aria-expanded="false" class=" waves-effect waves-themed">
+        <i class="fal fa-info-circle"></i>
+        <span class="nav-link-text" data-i18n="nav.application_intel">Application Intel</span>
+        <b class="collapse-sign"><em class="fal fa-angle-down"></em></b>
+    </a>
+    <ul style="display: none;">
+        <li class="active">
+            <a href="intel_analytics_dashboard.html" title="Analytics Dashboard" data-filter-tags="application intel analytics dashboard" class=" waves-effect waves-themed">
+                <span class="nav-link-text" data-i18n="nav.application_intel_analytics_dashboard">Analytics Dashboard</span>
+            </a>
+        </li>
+        <li>
+            <a href="intel_marketing_dashboard.html" title="Marketing Dashboard" data-filter-tags="application intel marketing dashboard" class=" waves-effect waves-themed">
+                <span class="nav-link-text" data-i18n="nav.application_intel_marketing_dashboard">Marketing Dashboard</span>
+            </a>
+        </li>
+        <li>
+            <a href="intel_introduction.html" title="Introduction" data-filter-tags="application intel introduction" class=" waves-effect waves-themed">
+                <span class="nav-link-text" data-i18n="nav.application_intel_introduction">Introduction</span>
+            </a>
+        </li>
+        <li>
+            <a href="intel_privacy.html" title="Privacy" data-filter-tags="application intel privacy" class=" waves-effect waves-themed">
+                <span class="nav-link-text" data-i18n="nav.application_intel_privacy">Privacy</span>
+            </a>
+        </li>
+    </ul>
+</li>*@
+
+
+<li class="@(Model.MenuItem.IsMenuActive(Model.CurrentPageName) ? "active" : string.Empty) @(Model.MenuItem.IsMenuActive(Model.CurrentPageName) && Model.MenuItem.Items.Count > 0 ? "open" : string.Empty)">
     @if (Model.MenuItem.Items.IsNullOrEmpty())
     {
-        if (string.IsNullOrEmpty(Model.MenuItem.Target))
-        {
-            Model.MenuItem.Target = "_self";
-        }
-    <a href="@Model.MenuItem.CalculateUrl(ApplicationPath)" target="@Model.MenuItem.Target"
-       role="menuitem"
-       aria-haspopup="true"
-       aria-expanded="false"
-       tabindex="@(Model.MenuItemIndex == 0 ? "0" : "-1")">
+        //if (string.IsNullOrEmpty(Model.MenuItem.Target))
+        //{
+        //    Model.MenuItem.Target = "_self";
+        //}
+        <a href="@Model.MenuItem.CalculateUrl(ApplicationPath)" target="@Model.MenuItem.Target"
+           class="waves-effect waves-themed"
+           data-filter-tags="@Model.MenuItem.DisplayName"
+           title="@Model.MenuItem.DisplayName"
+           aria-expanded="false"
+           tabindex="@(Model.MenuItemIndex == 0 ? "0" : "-1") ">
 
-        <i class="@Model.MenuItem.Icon"></i>
-        <span class="menu-item-parent">
-        @Model.MenuItem.DisplayName
-        </span>
+            <i class="@Model.MenuItem.Icon"></i>
+            <span class="nav-link-text" data-i18n="nav.@Model.MenuItem.DisplayName">
+                @Model.MenuItem.DisplayName
+            </span>
 
-    </a>
+        </a>
     }
     else
     {
-<a href="#"
-   role="menuitem"
-   aria-haspopup="true"
-   aria-expanded="false"
-   tabindex="@(Model.MenuItemIndex == 0 ? "0" : "-1")">
+        <a href="#"
+          
+         
+           aria-expanded="false"
+              class="waves-effect waves-themed"
+           data-filter-tags="@Model.MenuItem.DisplayName"
+           title="@Model.MenuItem.DisplayName"
+           tabindex="@(Model.MenuItemIndex == 0 ? "0" : "-1")">
 
-    <i class="@Model.MenuItem.Icon"></i>
-    <span class="menu-item-parent">
-        @Model.MenuItem.DisplayName
-    </span>
-    @*<b class="collapse-sign"></b>*@
-</a>
-      
-            <ul style="display:none"
-                role="menu"
-                aria-label="@Model.MenuItem.DisplayName">
-                @for (var i = 0; i < Model.MenuItem.Items.Count; i++)
+            <i class="@Model.MenuItem.Icon"></i>
+            <span class="nav-link-text" data-i18n="nav.@Model.MenuItem.DisplayName">
+                @Model.MenuItem.DisplayName
+            </span>
+        <b class="collapse-sign"><em class="fal fa-angle-down"></em></b>
+        </a>
+
+        <ul style="display:none"
+          
+            aria-label="@Model.MenuItem.DisplayName">
+            @for (var i = 0; i < Model.MenuItem.Items.Count; i++)
+            {
+                var childMenuItem = orderedChildMenuItems[i];
+                if (!childMenuItem.IsVisible)
                 {
-                    var childMenuItem = orderedChildMenuItems[i];
-                    if (!childMenuItem.IsVisible)
-                    {
-                        continue;
-                    }
-                    @await Html.PartialAsync("Components/AppMenu/_UserMenuItem", new UserMenuItemViewModel
-                       {
-                           MenuItem = childMenuItem,
-                           MenuItemIndex = i,
-                           CurrentPageName = Model.CurrentPageName,
-                           RootLevel = false
-                       })
+                    continue;
                 }
-            </ul>
-        
+                @await Html.PartialAsync("Components/AppMenu/_UserMenuItem", new UserMenuItemViewModel
+                   {
+                       MenuItem = childMenuItem,
+                       MenuItemIndex = i,
+                       CurrentPageName = Model.CurrentPageName,
+                       RootLevel = false
+                   })
+            }
+        </ul>
+
     }
 </li>

@@ -13,7 +13,8 @@ namespace GRC.MRM
     public class ManagementReview : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+
+		public virtual string Objective { get; set; }
 
 		public virtual DateTime StartTime { get; set; }
 		

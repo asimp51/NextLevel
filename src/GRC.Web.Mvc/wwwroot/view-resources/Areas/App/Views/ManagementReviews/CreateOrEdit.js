@@ -7,6 +7,47 @@
         var _$managementReviewInformationForm = $('form[name=ManagementReviewInformationsForm]');
         _$managementReviewInformationForm.validate();
 
+        //$(".date-picker").flatpickr({
+        //    enableTime: true,
+        //    dateFormat: "m/d/Y H:i",
+        //});
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'DD/MM/YYYY hh:mm'
+        });
+        function formatState(state) {
+            debugger;
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+            );
+            return $state;
+
+        }
+        function formatState1(state) {
+            debugger;
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+            var $state = $(
+                '<span><img class="profile-image-sm rounded-circle" /> <span></span></span>'
+            );
+
+            // Use .text() instead of HTML string concatenation to avoid script injection issues
+            $state.find("span").text(state.text);
+            $state.find("img").attr("src", profilePicture);
+
+            return $state;
+        }
+
 
 
         $('.date-picker').datetimepicker({
@@ -14,22 +55,27 @@
             format: 'DD/MM/YYYY hh:mm'
         });
 
-        $(".selectpicker").selectpicker();
-        $('.easyPieChart').easyPieChart({
-            barColor: '#5b835b',
-            trackColor: '#f9f9f9',
-            scaleColor: '#dfe0e0',
-            scaleLength: 5,
-            lineCap: 'round',
-            lineWidth: 3,
-            trackWidth: undefined,
-            size: 50,
-            rotate: 0, // in degrees
-            animate: {
-                duration: 1000,
-                enabled: true
-            },
+        $(".select2").select2({
+            templateResult: formatState,
+            templateSelection: formatState1
+
         });
+
+        //$('.easyPieChart').easyPieChart({
+        //    barColor: '#5b835b',
+        //    trackColor: '#f9f9f9',
+        //    scaleColor: '#dfe0e0',
+        //    scaleLength: 5,
+        //    lineCap: 'round',
+        //    lineWidth: 3,
+        //    trackWidth: undefined,
+        //    size: 50,
+        //    rotate: 0, // in degrees
+        //    animate: {
+        //        duration: 1000,
+        //        enabled: true
+        //    },
+        //});
 
         //$('input, textarea, select').focusout(function () {
         //    debugger;

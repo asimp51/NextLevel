@@ -44,7 +44,7 @@
 
     <link rel="shortcut icon" href="~/favicon.ico" />
     <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/vendors.bundle.css" asp-append-version="true" />
-        <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/app-layout-libs.css" asp-append-version="true" />
+    <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/app-layout-libs.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SmartAdmin/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SmartAdmin/css/font-awesome.min.css" asp-append-version="true" />
 
@@ -82,8 +82,10 @@
     <link rel="apple-touch-icon" sizes="76x76" href="img/splash/touch-icon-ipad.png">
     <link rel="apple-touch-icon" sizes="120x120" href="img/splash/touch-icon-iphone-retina.png">
     <link rel="apple-touch-icon" sizes="152x152" href="img/splash/touch-icon-ipad-retina.png">-->
-  
+    @if (CultureHelper.IsRtl)
+    {
         <link rel="stylesheet" href="@(ApplicationPath)SmartAdmin/css/smartadmin-rtl.min.css" asp-append-version="true" />
+    }
 
     <style type="text/css">
         .jqstooltip {

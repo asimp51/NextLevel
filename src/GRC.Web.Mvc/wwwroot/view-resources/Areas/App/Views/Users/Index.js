@@ -51,107 +51,228 @@
             paging: true,
             serverSide: true,
             processing: true,
-            listAction: {
-                ajaxFunction: _userService.getUsers,
-                inputFilter: function () {
-                    return {
-                        filter: $('#UsersTableFilter').val(),
-                        permissions: _selectedPermissionNames,
-                        role: $("#RoleSelectionCombo").val(),
-                        onlyLockedUsers: $("#UsersTable_OnlyLockedUsers").is(':checked')
-                    };
-                }
+            ajax: function (data, callback, settings) {
+                debugger
+
+                var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
+                filter.maxResultCount = data.length;
+                filter.skipCount = data.start;
+                abp.ui.setBusy(_$usersTable);
+                _userService.getUsers(filter).done(function (result) {
+                    callback({
+                        recordsTotal: result.totalCount,
+                        recordsFiltered: result.totalCount,
+                        data: result.items
+                    });
+                }).always(function () {
+                    abp.ui.clearBusy(_$usersTable);
+                });
+
             },
-            columnDefs: [
+
+            //listAction: {
+            //    ajaxFunction: _userService.getUsers,
+            //    inputFilter: function () {
+            //        return {
+            //            filter: $('#UsersTableFilter').val(),
+            //            permissions: _selectedPermissionNames,
+            //            role: $("#RoleSelectionCombo").val(),
+            //            onlyLockedUsers: $("#UsersTable_OnlyLockedUsers").is(':checked')
+            //        };
+            //    }
+            //},
+            responsive: true,
+            fixedHeader: true,
+            dom:
+                /*	--- Layout Structure 
+                    --- Options
+                    l	-	length changing input control
+                    f	-	filtering input
+                    t	-	The table!
+                    i	-	Table information summary
+                    p	-	pagination control
+                    r	-	processing display element
+                    B	-	buttons
+                    R	-	ColReorder
+                    S	-	Select
+
+                    --- Markup
+                    < and >				- div element
+                    <"class" and >		- div with a class
+                    <"#id" and >		- div with an ID
+                    <"#id.class" and >	- div with an ID and a class
+
+                    --- Further reading
+                    https://datatables.net/reference/option/dom
+                    --------------------------------------
+                 */
+                "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            buttons: [
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
+                    extend: 'colvis',
+                    text: 'Column Visibility',
+                    titleAttr: 'Col visibility',
+                    className: 'btn-outline-default'
                 },
                 {
-                    targets: 1,
-                    data: null,
+                    extend: 'pdfHtml5',
+                    text: 'PDF',
+                    titleAttr: 'Generate PDF',
+                    className: 'btn-outline-danger btn-sm mr-1'
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: 'Excel',
+                    titleAttr: 'Generate Excel',
+                    className: 'btn-outline-success btn-sm mr-1'
+                },
+                {
+                    extend: 'csvHtml5',
+                    text: 'CSV',
+                    titleAttr: 'Generate CSV',
+                    className: 'btn-outline-primary btn-sm mr-1'
+                },
+                {
+                    extend: 'copyHtml5',
+                    text: 'Copy',
+                    titleAttr: 'Copy to clipboard',
+                    className: 'btn-outline-primary btn-sm mr-1'
+                },
+                {
+                    extend: 'print',
+                    text: 'Print',
+                    titleAttr: 'Print Table',
+                    className: 'btn-outline-primary btn-sm'
+                }
+
+            ],
+            columnDefs: [
+                //{
+                //    className: 'control responsive',
+                //    orderable: false,
+                //    render: function () {
+                //        return '';
+                //    },
+                //    targets: 0
+                //},
+                {
+                    targets: 8,
+                    title: 'Actions',
                     orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [{
-                            text: app.localize('LoginAsThisUser'),
-                            visible: function (data) {
-                                return _permissions.impersonation && data.record.id !== abp.session.userId;
-                            },
-                            action: function (data) {
-                                abp.ajax({
-                                    url: abp.appPath + 'Account/Impersonate',
-                                    data: JSON.stringify({
-                                        tenantId: abp.session.tenantId,
-                                        userId: data.record.id
-                                    })
-                                });
-                            }
-                        }, {
-                            text: app.localize('Edit'),
-                            visible: function () {
-                                return _permissions.edit;
-                            },
-                                action: function (data) {
-                                    debugger;
-                                _createOrEditModal.open({id: data.record.id});
-                            }
-                        }, {
-                            text: app.localize('Permissions'),
-                            visible: function () {
-                                return _permissions.changePermissions;
-                            },
-                            action: function (data) {
-                                _userPermissionsModal.open({id: data.record.id});
-                            }
-                        }, {
-                            text: app.localize('Unlock'),
-                            visible: function () {
-                                return _permissions.unlock;
-                            },
-                            action: function (data) {
-                                _userService.unlockUser({
-                                    id: data.record.id
-                                }).done(function () {
-                                    abp.notify.success(app.localize('UnlockedTheUser', data.record.userName));
-                                });
-                            }
-                        }, {
-                            text: app.localize('DynamicParameters'),
-                            visible: function () {
-                                return _permissions.dynamicParameterEdit;
-                            },
-                            action: function (data) {
-                                _dynamicParametersModal.open({
-                                    entityFullName: 'GRC.Authorization.Users.User',
-                                    rowId: data.record.id
-                                });
-                            }
-                        }, {
-                            text: app.localize('Delete'),
-                            visible: function () {
-                                return _permissions.delete;
-                            },
-                            action: function (data) {
-                                deleteUser(data.record);
-                            }
-                        }]
+                    render: function (data, type, full, meta) {
+
+                        /*
+                        -- ES6
+                        -- convert using https://babeljs.io online transpiler
+                        return `
+                        <div class='d-flex mt-2'>
+                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger mr-2' title='Delete Record'>
+                                <i class="fal fa-times"></i> Delete Record
+                            </a>
+                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-primary mr-2' title='Edit'>
+                                <i class="fal fa-edit"></i> Edit
+                            </a>
+                            <div class='dropdown d-inline-block'>
+                                <a href='#'' class='btn btn-sm btn-outline-primary mr-2' data-toggle='dropdown' aria-expanded='true' title='More options'>
+                                    <i class="fal fa-plus"></i>
+                                </a>
+                                <div class='dropdown-menu'>
+                                    <a class='dropdown-item' href='javascript:void(0);'>Change Status</a>
+                                    <a class='dropdown-item' href='javascript:void(0);'>Generate Report</a>
+                                </div>
+                            </div>
+                        </div>`;
+                        	
+                        ES5 example below:	
+    
+                        */
+                        return "\n\t\t\t\t\t\t<div class='d-flex demo'>\n\t\t\t\t\t\t\t<a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1' title='Delete Record'><i class=\"fal fa-times\"></i></a>\n\t\t\t\t\t\t\t<a href='javascript:void(0);' class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1' title='Edit'><i class=\"fal fa-edit\"></i></a>\n\t\t\t\t\t\t\t<div class='dropdown d-inline-block'>\n\t\t\t\t\t\t\t\t<a href='#' class='btn btn-sm btn-outline-primary btn-icon' data-toggle='dropdown' aria-expanded='true' title='More options'><i class=\"fal fa-plus\"></i></a>\n\t\t\t\t\t\t\t\t<div class='dropdown-menu'>\n\t\t\t\t\t\t\t\t\t<a class='dropdown-item' href='javascript:void(0);'>Change Status</a>\n\t\t\t\t\t\t\t\t\t<a class='dropdown-item' href='javascript:void(0);'>Generate Report</a>\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>";
                     }
                 },
+
+                //{
+                //    targets: 1,
+                //    data: null,
+                //    orderable: false,
+                //    autoWidth: false,
+                //    defaultContent: '',
+                //    rowAction: {
+                //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                //        items: [{
+                //            text: app.localize('LoginAsThisUser'),
+                //            visible: function (data) {
+                //                return _permissions.impersonation && data.record.id !== abp.session.userId;
+                //            },
+                //            action: function (data) {
+                //                abp.ajax({
+                //                    url: abp.appPath + 'Account/Impersonate',
+                //                    data: JSON.stringify({
+                //                        tenantId: abp.session.tenantId,
+                //                        userId: data.record.id
+                //                    })
+                //                });
+                //            }
+                //        }, {
+                //            text: app.localize('Edit'),
+                //            visible: function () {
+                //                return _permissions.edit;
+                //            },
+                //                action: function (data) {
+                //                    debugger;
+                //                _createOrEditModal.open({id: data.record.id});
+                //            }
+                //        }, {
+                //            text: app.localize('Permissions'),
+                //            visible: function () {
+                //                return _permissions.changePermissions;
+                //            },
+                //            action: function (data) {
+                //                _userPermissionsModal.open({id: data.record.id});
+                //            }
+                //        }, {
+                //            text: app.localize('Unlock'),
+                //            visible: function () {
+                //                return _permissions.unlock;
+                //            },
+                //            action: function (data) {
+                //                _userService.unlockUser({
+                //                    id: data.record.id
+                //                }).done(function () {
+                //                    abp.notify.success(app.localize('UnlockedTheUser', data.record.userName));
+                //                });
+                //            }
+                //        }, {
+                //            text: app.localize('DynamicParameters'),
+                //            visible: function () {
+                //                return _permissions.dynamicParameterEdit;
+                //            },
+                //            action: function (data) {
+                //                _dynamicParametersModal.open({
+                //                    entityFullName: 'GRC.Authorization.Users.User',
+                //                    rowId: data.record.id
+                //                });
+                //            }
+                //        }, {
+                //            text: app.localize('Delete'),
+                //            visible: function () {
+                //                return _permissions.delete;
+                //            },
+                //            action: function (data) {
+                //                deleteUser(data.record);
+                //            }
+                //        }]
+                //    }
+                //},
                 {
-                    targets: 2,
+                    targets: 0,
                     data: "userName",
                     render: function (userName, type, row, meta) {
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.id + "&profilePictureId=" + row.profilePictureId;
-                        
-                        if(profilePicture){
+
+                        if (profilePicture) {
                             var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
                             var $img = $("<img/>")
                                 .addClass("img-circle")
@@ -166,15 +287,15 @@
                     }
                 },
                 {
-                    targets: 3,
+                    targets: 1,
                     data: "name"
                 },
                 {
-                    targets: 4,
+                    targets: 2,
                     data: "surname"
                 },
                 {
-                    targets: 5,
+                    targets: 3,
                     data: "roles",
                     orderable: false,
                     render: function (roles) {
@@ -191,11 +312,11 @@
                     }
                 },
                 {
-                    targets: 6,
+                    targets: 4,
                     data: "emailAddress"
                 },
                 {
-                    targets: 7,
+                    targets: 5,
                     data: "isEmailConfirmed",
                     render: function (isEmailConfirmed) {
                         var $span = $("<span/>").addClass("label");
@@ -208,7 +329,7 @@
                     }
                 },
                 {
-                    targets: 8,
+                    targets: 6,
                     data: "isActive",
                     render: function (isActive) {
                         var $span = $("<span/>").addClass("label");
@@ -221,7 +342,7 @@
                     }
                 },
                 {
-                    targets: 9,
+                    targets: 7,
                     data: "creationTime",
                     render: function (creationTime) {
                         return moment(creationTime).format('L');
@@ -337,7 +458,7 @@
             .parent().addClass($.support.fileInput ? undefined : 'disabled');
 
         $("#FilterByPermissionsButton").click(function () {
-            _$permissionFilterModal.open({grantedPermissionNames: _selectedPermissionNames});
+            _$permissionFilterModal.open({ grantedPermissionNames: _selectedPermissionNames });
         });
     });
 })();

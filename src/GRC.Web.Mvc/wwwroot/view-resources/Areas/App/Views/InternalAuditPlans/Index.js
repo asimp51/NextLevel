@@ -59,8 +59,8 @@
                     },
                     success: function (data) {
                         debugger;
-                        abp.ui.clearBusy();
-                        if (data) {
+                        abp.ui.clearBusy()
+                        if (data.result != null) {
                             window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId;
 
                         }

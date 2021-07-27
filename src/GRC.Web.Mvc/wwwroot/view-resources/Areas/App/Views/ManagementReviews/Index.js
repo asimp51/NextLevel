@@ -9,6 +9,22 @@
             format: 'L'
         });
 
+        $('#ManagementReviewsTable thead tr').clone(true).appendTo('#dt-basic-example thead');
+        $('#ManagementReviewsTable thead tr:eq(1) th').each(function (i) {
+            var title = $(this).text();
+            $(this).html('<input type="text" class="form-control form-control-sm" placeholder="Search ' + title + '" />');
+
+            $('input', this).on('keyup change', function () {
+                if (table.column(i).search() !== this.value) {
+                    table
+                        .column(i)
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+
         var _permissions = {
             create: abp.auth.hasPermission('Pages.ManagementReviews.Create'),
             edit: abp.auth.hasPermission('Pages.ManagementReviews.Edit'),
@@ -36,77 +52,198 @@
             paging: true,
             serverSide: true,
             processing: true,
-            listAction: {
-                ajaxFunction: _managementReviewsService.getAll,
-                inputFilter: function () {
-                    return {
-                        filter: $('#ManagementReviewsTableFilter').val(),
-                        minStartTimeFilter: getDateFilter($('#MinStartTimeFilterId')),
-                        maxStartTimeFilter: getDateFilter($('#MaxStartTimeFilterId')),
-                        meetingLocationFilter: $('#MeetingLocationFilterId').val(),
-                        minEndTimeFilter: getDateFilter($('#MinEndTimeFilterId')),
-                        maxEndTimeFilter: getDateFilter($('#MaxEndTimeFilterId')),
-                        isNotifyFilter: $('#IsNotifyFilterId').val(),
-                        isCompletedFilter: $('#IsCompletedFilterId').val(),
-                        ltMeetingTypeMeetingTypeNameFilter: $('#LTMeetingTypeMeetingTypeNameFilterId').val(),
-                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-                        ltMonitoringFrequencyFrequencyNameFilter: $('#LTMonitoringFrequencyFrequencyNameFilterId').val()
-                    };
-                }
+            ajax: function (data, callback, settings) {
+                debugger
+
+                var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
+                filter.maxResultCount = data.length;
+                filter.skipCount = data.start;
+                abp.ui.setBusy(_$managementReviewsTable);
+                _managementReviewsService.getAll(filter).done(function (result) {
+                    callback({
+                        recordsTotal: result.totalCount,
+                        recordsFiltered: result.totalCount,
+                        data: result.items
+                    });
+                }).always(function () {
+                    abp.ui.clearBusy(_$managementReviewsTable);
+                });
+
             },
+
+            //listAction: {
+            //    ajaxFunction: _managementReviewsService.getAll,
+            //    inputFilter: function () {
+            //        return {
+            //            filter: $('#ManagementReviewsTableFilter').val(),
+            //            minStartTimeFilter: getDateFilter($('#MinStartTimeFilterId')),
+            //            maxStartTimeFilter: getDateFilter($('#MaxStartTimeFilterId')),
+            //            meetingLocationFilter: $('#MeetingLocationFilterId').val(),
+            //            minEndTimeFilter: getDateFilter($('#MinEndTimeFilterId')),
+            //            maxEndTimeFilter: getDateFilter($('#MaxEndTimeFilterId')),
+            //            isNotifyFilter: $('#IsNotifyFilterId').val(),
+            //            isCompletedFilter: $('#IsCompletedFilterId').val(),
+            //            ltMeetingTypeMeetingTypeNameFilter: $('#LTMeetingTypeMeetingTypeNameFilterId').val(),
+            //            organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+            //            ltMonitoringFrequencyFrequencyNameFilter: $('#LTMonitoringFrequencyFrequencyNameFilterId').val()
+            //        };
+            //    }
+            //},
+            responsive: true,
+            fixedHeader: true,
+            dom:
+                /*	--- Layout Structure 
+                    --- Options
+                    l	-	length changing input control
+                    f	-	filtering input
+                    t	-	The table!
+                    i	-	Table information summary
+                    p	-	pagination control
+                    r	-	processing display element
+                    B	-	buttons
+                    R	-	ColReorder
+                    S	-	Select
+
+                    --- Markup
+                    < and >				- div element
+                    <"class" and >		- div with a class
+                    <"#id" and >		- div with an ID
+                    <"#id.class" and >	- div with an ID and a class
+
+                    --- Further reading
+                    https://datatables.net/reference/option/dom
+                    --------------------------------------
+                 */
+                "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            buttons: [
+                {
+                    extend: 'colvis',
+                    text: 'Column Visibility',
+                    titleAttr: 'Col visibility',
+                    className: 'btn-outline-default'
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: 'PDF',
+                    titleAttr: 'Generate PDF',
+                    className: 'btn-outline-danger btn-sm mr-1'
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: 'Excel',
+                    titleAttr: 'Generate Excel',
+                    className: 'btn-outline-success btn-sm mr-1'
+                },
+                {
+                    extend: 'csvHtml5',
+                    text: 'CSV',
+                    titleAttr: 'Generate CSV',
+                    className: 'btn-outline-primary btn-sm mr-1'
+                },
+                {
+                    extend: 'copyHtml5',
+                    text: 'Copy',
+                    titleAttr: 'Copy to clipboard',
+                    className: 'btn-outline-primary btn-sm mr-1'
+                },
+                {
+                    extend: 'print',
+                    text: 'Print',
+                    titleAttr: 'Print Table',
+                    className: 'btn-outline-primary btn-sm'
+                }
+
+            ],
+
             columnDefs: [
                 {
-                    width: 120,
                     targets: 6,
-                    data: null,
+                    title: 'Actions',
                     orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            //{
-                            //                          text: app.localize('View'),
-                            //                          action: function (data) {
-                            //                              window.location="/App/ManagementReviews/ViewManagementReview/" + data.record.managementReview.id;
-                            //                          }
-                            //                  },
-                            {
-                                text: app.localize('Gotomeeting'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    window.location = "/App/ManagementReviews/CreateOrEdit/" + data.record.managementReview.id;
-                                }
-                            },
-                            {
-                                text: app.localize('ViewMinutes'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                }
-                            },
-                            {
-                                text: app.localize('Renotify'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                }
+                    render: function (data, type, full, meta) {
 
-                            },
-                            {
-                                text: app.localize('Cancel'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteManagementReview(data.record.managementReview);
-                                }
-                            }
-
-                        ]
+                        /*
+                        -- ES6
+                        -- convert using https://babeljs.io online transpiler
+                        return `
+                        <div class='d-flex mt-2'>
+                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger mr-2' title='Delete Record'>
+                                <i class="fal fa-times"></i> Delete Record
+                            </a>
+                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-primary mr-2' title='Edit'>
+                                <i class="fal fa-edit"></i> Edit
+                            </a>
+                            <div class='dropdown d-inline-block'>
+                                <a href='#'' class='btn btn-sm btn-outline-primary mr-2' data-toggle='dropdown' aria-expanded='true' title='More options'>
+                                    <i class="fal fa-plus"></i>
+                                </a>
+                                <div class='dropdown-menu'>
+                                    <a class='dropdown-item' href='javascript:void(0);'>Change Status</a>
+                                    <a class='dropdown-item' href='javascript:void(0);'>Generate Report</a>
+                                </div>
+                            </div>
+                        </div>`;
+                        	
+                        ES5 example below:	
+    
+                        */
+                        return "\n\t\t\t\t\t\t<div class='d-flex demo'>\n\t\t\t\t\t\t\t<a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1' title='Delete Record'><i class=\"fal fa-times\"></i></a>\n\t\t\t\t\t\t\t<a href='javascript:void(0);' class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1' title='Edit'><i class=\"fal fa-edit\"></i></a>\n\t\t\t\t\t\t\t<div class='dropdown d-inline-block'>\n\t\t\t\t\t\t\t\t<a href='#' class='btn btn-sm btn-outline-primary btn-icon' data-toggle='dropdown' aria-expanded='true' title='More options'><i class=\"fal fa-plus\"></i></a>\n\t\t\t\t\t\t\t\t<div class='dropdown-menu'>\n\t\t\t\t\t\t\t\t\t<a class='dropdown-item' href='javascript:void(0);'>Change Status</a>\n\t\t\t\t\t\t\t\t\t<a class='dropdown-item' href='javascript:void(0);'>Generate Report</a>\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>";
                     }
                 },
+                //{
+                //    width: 120,
+                //    targets: 6,
+                //    data: null,
+                //    orderable: false,
+                //    autoWidth: false,
+                //    defaultContent: '',
+                //    rowAction: {
+                //        cssClass: 'btn btn-brand dropdown-toggle',
+                //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                //        items: [
+                //            //{
+                //            //                          text: app.localize('View'),
+                //            //                          action: function (data) {
+                //            //                              window.location="/App/ManagementReviews/ViewManagementReview/" + data.record.managementReview.id;
+                //            //                          }
+                //            //                  },
+                //            {
+                //                text: app.localize('Gotomeeting'),
+                //                visible: function () {
+                //                    return _permissions.edit;
+                //                },
+                //                action: function (data) {
+                //                    window.location = "/App/ManagementReviews/CreateOrEdit/" + data.record.managementReview.id;
+                //                }
+                //            },
+                //            {
+                //                text: app.localize('ViewMinutes'),
+                //                visible: function () {
+                //                    return _permissions.delete;
+                //                }
+                //            },
+                //            {
+                //                text: app.localize('Renotify'),
+                //                visible: function () {
+                //                    return _permissions.delete;
+                //                }
+
+                //            },
+                //            {
+                //                text: app.localize('Cancel'),
+                //                visible: function () {
+                //                    return _permissions.delete;
+                //                },
+                //                action: function (data) {
+                //                    deleteManagementReview(data.record.managementReview);
+                //                }
+                //            }
+
+                //        ]
+                //    }
+                //},
                 {
                     targets: 0,
                     data: "organizationUnitDisplayName",
@@ -181,144 +318,144 @@
             ]
         });
 
-        var chartdata = _managementReviewsService.getChartDataWithStatus({
-            id: 0
-        }).done(function (data) {
-            debugger;
+        //var chartdata = _managementReviewsService.getChartDataWithStatus({
+        //    id: 0
+        //}).done(function (data) {
+        //    debugger;
 
-            // var randomScalingFacto = one;
-            var randomScalingFactor = function () { 22 };
-            //var randomScalingFactor1 = function () { return two };
-            //var randomScalingFactor2 = function () { return three };
-            // var barChartData = chartdata;
-            var randomScalingFactor = function () {
-                return (Math.random() > 0.5 ? 1.0 : -1.0) * Math.round(Math.random() * 100);
-            };
-            var randomColorFactor = function () {
-                return Math.round(Math.random() * 255);
-            };
-            var randomColor = function () {
-                return 'rgba(' +
-                    randomColorFactor() +
-                    ',' +
-                    randomColorFactor() +
-                    ',' +
-                    randomColorFactor() +
-                    ',.7)';
-            };
+        //    // var randomScalingFacto = one;
+        //    var randomScalingFactor = function () { 22 };
+        //    //var randomScalingFactor1 = function () { return two };
+        //    //var randomScalingFactor2 = function () { return three };
+        //    // var barChartData = chartdata;
+        //    var randomScalingFactor = function () {
+        //        return (Math.random() > 0.5 ? 1.0 : -1.0) * Math.round(Math.random() * 100);
+        //    };
+        //    var randomColorFactor = function () {
+        //        return Math.round(Math.random() * 255);
+        //    };
+        //    var randomColor = function () {
+        //        return 'rgba(' +
+        //            randomColorFactor() +
+        //            ',' +
+        //            randomColorFactor() +
+        //            ',' +
+        //            randomColorFactor() +
+        //            ',.7)';
+        //    };
 
-            var barChartData = chartdata;
-
-
-
-            var ctx = document.getElementById("lineChart").getContext("2d");
-
-            Chart.Bar(ctx,
-                {
-                    data: barChartData,
-                    options: {
-                        responsive: true,
-                        hoverMode: 'label',
-                        hoverAnimationDuration: 400,
-                        stacked: false,
-                        tooltips: {
-                            mode: "label",
-                            callbacks: {
-                                title: function (tooltipItem, data) {
-
-                                    return tooltipItem[0].xLabel;
-                                },
-                                label: function (tooltipItem, data) {
-
-                                    if (tooltipItem.datasetIndex === 0) {
-                                        return "Completed: " + tooltipItem.yLabel;
-                                    } else if (tooltipItem.datasetIndex === 1) {
-                                        return "Not Completed: " + tooltipItem.yLabel;
-                                    }
-                                },
-                                beforeTitle: function () {
-                                    return "";
-                                },
-                                afterTitle: function () {
-                                    return "";
-                                },
-                                beforeBody: function () {
-                                    return "";
-                                },
-                                afterBody: function () {
-                                    return "";
-                                },
-                                beforeFooter: function () {
-                                    return "";
-                                },
-                                footer: function () {
-                                    return "";
-                                },
-                                afterFooter: function () {
-                                    return "";
-                                },
-                            }
-                        },
-                        scales: {
-                            yAxes: [
-                                {
-                                    scaleLabel: {
-                                        display: false,
-                                        labelString: '# of Failures Reported'
-                                    },
-                                    type: "linear",
-                                    // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
-                                    display: true,
-                                    position: "left",
-                                    id: "y-axis-1",
-                                    ticks: {
-                                        suggestedMin: 0 // minimum will be 0, unless there is a lower value.
-                                        // OR //
-                                        //beginAtZero: true   // minimum value will be 0.,
-
-                                    }
-                                }, {
-                                    scaleLabel: {
-                                        display: false,
-                                        labelString: 'Open'
-                                    },
-                                    type: "linear",
-                                    // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
-                                    display: true,
-                                    position: "left",
-                                    id: "y-axis-1",
-                                    ticks: {
-                                        userCallback: function (value, index, values) {
-                                            // Convert the number to a string and splite the string every 3 charaters from the end
-                                            //value = value.toString();
-                                            //value = value.split(/(?=(?:...)*$)/);
-
-                                            //// Convert the array to a string and format the output
-                                            //value = value.join('.');
-                                            return value;
-                                        }
-                                    },
-                                    gridLines: {
-                                        drawOnChartArea: false
-                                    }
-                                }
-                            ],
-                            xAxes: [
-                                {
-                                    ticks: {
-                                        minRotation: 90,
-                                        maxRotation: 90,
-                                        autoSkip: false
-                                    }
-                                }
-                            ]
-                        }
-
-                    }
-                });
+        //    var barChartData = chartdata;
 
 
-        })
+
+        //    var ctx = document.getElementById("lineChart").getContext("2d");
+
+        //    Chart.Bar(ctx,
+        //        {
+        //            data: barChartData,
+        //            options: {
+        //                responsive: true,
+        //                hoverMode: 'label',
+        //                hoverAnimationDuration: 400,
+        //                stacked: false,
+        //                tooltips: {
+        //                    mode: "label",
+        //                    callbacks: {
+        //                        title: function (tooltipItem, data) {
+
+        //                            return tooltipItem[0].xLabel;
+        //                        },
+        //                        label: function (tooltipItem, data) {
+
+        //                            if (tooltipItem.datasetIndex === 0) {
+        //                                return "Completed: " + tooltipItem.yLabel;
+        //                            } else if (tooltipItem.datasetIndex === 1) {
+        //                                return "Not Completed: " + tooltipItem.yLabel;
+        //                            }
+        //                        },
+        //                        beforeTitle: function () {
+        //                            return "";
+        //                        },
+        //                        afterTitle: function () {
+        //                            return "";
+        //                        },
+        //                        beforeBody: function () {
+        //                            return "";
+        //                        },
+        //                        afterBody: function () {
+        //                            return "";
+        //                        },
+        //                        beforeFooter: function () {
+        //                            return "";
+        //                        },
+        //                        footer: function () {
+        //                            return "";
+        //                        },
+        //                        afterFooter: function () {
+        //                            return "";
+        //                        },
+        //                    }
+        //                },
+        //                scales: {
+        //                    yAxes: [
+        //                        {
+        //                            scaleLabel: {
+        //                                display: false,
+        //                                labelString: '# of Failures Reported'
+        //                            },
+        //                            type: "linear",
+        //                            // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
+        //                            display: true,
+        //                            position: "left",
+        //                            id: "y-axis-1",
+        //                            ticks: {
+        //                                suggestedMin: 0 // minimum will be 0, unless there is a lower value.
+        //                                // OR //
+        //                                //beginAtZero: true   // minimum value will be 0.,
+
+        //                            }
+        //                        }, {
+        //                            scaleLabel: {
+        //                                display: false,
+        //                                labelString: 'Open'
+        //                            },
+        //                            type: "linear",
+        //                            // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
+        //                            display: true,
+        //                            position: "left",
+        //                            id: "y-axis-1",
+        //                            ticks: {
+        //                                userCallback: function (value, index, values) {
+        //                                    // Convert the number to a string and splite the string every 3 charaters from the end
+        //                                    //value = value.toString();
+        //                                    //value = value.split(/(?=(?:...)*$)/);
+
+        //                                    //// Convert the array to a string and format the output
+        //                                    //value = value.join('.');
+        //                                    return value;
+        //                                }
+        //                            },
+        //                            gridLines: {
+        //                                drawOnChartArea: false
+        //                            }
+        //                        }
+        //                    ],
+        //                    xAxes: [
+        //                        {
+        //                            ticks: {
+        //                                minRotation: 90,
+        //                                maxRotation: 90,
+        //                                autoSkip: false
+        //                            }
+        //                        }
+        //                    ]
+        //                }
+
+        //            }
+        //        });
+
+
+        //})
 
 
         function getManagementReviews() {

@@ -6211,6 +6211,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("NotificationDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Objective")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 

@@ -13,11 +13,24 @@
             </div>
         </div>
     </div>*@
+<footer class="page-footer" role="contentinfo">
+    <div class="d-flex align-items-center flex-1 text-muted">
+        <span class="hidden-md-down fw-700">@AppVersionHelper.ReleaseDate.ToString("yyyy") © @Model.GetProductNameWithEdition() by&nbsp;<a href="https://www.thinkprox.com" class="text-primary fw-500" title="ThinkProx.com" target="_blank">Think ISO</a></span>
+    </div>
+    <div>
+        <ul class="list-table m-0">
+            <li><a href="intel_introduction.html" class="text-secondary fw-700">About</a></li>
+            <li class="pl-3"><a href="info_app_licensing.html" class="text-secondary fw-700">License</a></li>
+            <li class="pl-3"><a href="info_app_docs.html" class="text-secondary fw-700">Documentation</a></li>
+            <li class="pl-3 fs-xl"><a href="https://wrapbootstrap.com/user/MyOrange" class="text-secondary" target="_blank"><i class="fal fa-question-circle" aria-hidden="true"></i></a></li>
+        </ul>
+    </div>
+</footer>
 
-<div class="page-footer">
+@*<div class="page-footer">
     <div class="row">
         <div class="col-xs-12 col-sm-6">
-            <span class="txt-color-white">  © @AppVersionHelper.ReleaseDate.ToString("yyyy")<span class="hidden-xs"> </span>@Model.GetProductNameWithEdition() </span>
+            <span class="txt-color-white">  © <span class="hidden-xs"> </span>@Model.GetProductNameWithEdition() </span>
         </div>
 
         <div class="col-xs-6 col-sm-6 text-right hidden-xs">
@@ -65,4 +78,4 @@
             </div>
         </div>
     </div>
-</div>
+</div>*@
