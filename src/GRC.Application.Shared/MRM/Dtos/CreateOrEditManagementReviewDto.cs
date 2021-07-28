@@ -56,9 +56,10 @@ namespace GRC.MRM.Dtos
 		public int MonitoringFrequencyId { get; set; }
 
 		public List<ManagementReviewAgendaDto> Agenda { get; set; }
+		public List<Partcipants> Participants { get; set; }
+
 		public List<int> Participant { get; set; }
-		public List<string> ParticipantName { get; set; }
-		public string ParticipantsName { get; set; }
+		
 
 		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
@@ -81,6 +82,15 @@ namespace GRC.MRM.Dtos
 		public string EndTimeS { get; set; }
 
 
+
+	}
+
+
+	public class Partcipants
+    {
+		public int Id { get; set; }
+		public int? ProfileId { get; set; }
+		public string Name { get; set; }
 
 	}
 }

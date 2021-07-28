@@ -150,7 +150,8 @@ namespace GRC.Web.Areas.App.Controllers
         {
             obj.StartTime = DateTime.ParseExact(obj.StartTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
             obj.EndTime = DateTime.ParseExact(obj.EndTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
-            obj.ParticipantsName = string.Join(", ", obj.ParticipantName);
+          
+
             return PartialView("_Report", obj);
         }
 

@@ -64,13 +64,13 @@
                 @if (Model.IsEditMode)
                 {
                     <div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
-                        <div class="progress-bar" role="progressbar" style="width: @(Model.ManagementReview.Progress)%;" aria-valuenow="@Model.ManagementReview.Progress" aria-valuemin="0" aria-valuemax="100">@Model.ManagementReview.Progress%</div>
+                        <div class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: @(Model.ManagementReview.Progress)%;" aria-valuenow="@Model.ManagementReview.Progress" aria-valuemin="0" aria-valuemax="100">@Model.ManagementReview.Progress%</div>
                     </div>
                 }
-                    <div class="panel-toolbar">
+                <div class="panel-toolbar">
 
-                    </div>
                 </div>
+            </div>
             <div class="panel-container show">
                 <div class="panel-content p-0">
                     <form name="ManagementReviewInformationsForm" class="needs-validation" novalidate="">
@@ -85,7 +85,7 @@
 
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label" for="validationCustom01">@L("Objective") <span class="text-danger">*</span> </label>
-                                    <input type="text" class="form-control" id="objective" value="@Model.ManagementReview.Objective" placeholder="Objective" required="">
+                                    <input type="text" class="form-control" name="objective" id="objective" value="@Model.ManagementReview.Objective" placeholder="Objective" required="">
                                     <div class="valid-feedback">
                                         Looks good!
                                     </div>
@@ -95,16 +95,16 @@
 
                                 <div class="col-md-3 mb-3">
                                     <label class="form-label" for="ManagementReview_MeetingType">@L("MeetingType")<span class="text-danger">*</span></label>
-                                        @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control", @required = "required" })
-                                       
+                                    @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control", @required = "required" })
+
                                     <div class="invalid-feedback">
                                         Please provide a Meeting Type.
                                     </div>
                                 </div>
                                 <div class="col-md-3 mb-3">
                                     <label class="form-label" for="ManagementReview_Department">@L("Department")<span class="text-danger">*</span></label>
-                                        @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementReviewOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
-                                       
+                                    @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementReviewOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
+
                                     @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
                                     <div class="invalid-feedback">
                                         Please provide a Department.
@@ -160,7 +160,7 @@
                                     {
                                         <label class="form-label" for="ManagementReview_MeetingLocation">@L("Invitees")</label>
 
-                                        <select id="Participant" placeholder="Select Invitees" class="select2" multiple >
+                                        <select id="Participant" placeholder="Select Invitees" class="select2" multiple>
                                             @foreach (var flag in Model.Participant)
                                             {
 
@@ -242,43 +242,57 @@
 
                                             <div data-repeater-list="Repeated">
 
-                                                    <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
+                                                <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
 
                                                 @if (Model.Agenda.Count > 0)
 
                                                 {
+                                                    int i = 1;
                                                     @foreach (var itm in Model.Agenda)
                                                     {
                                                         <div data-repeater-item="">
                                                             <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
-                                                            <div class="row">
-
-                                                                <div class="col-md-5">
-
+                                                            <div class="form-row">
+                                                                <div class="col-md-8 mb-3">
                                                                     <div class="form-group">
-                                                                        <input class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
+                                                                        <div class="input-group">
+                                                                            <div class="input-group-prepend">
+                                                                                <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                                                    <span class="icon-stack fs-xxl">
+                                                                                        <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                                                                        <span id="increment" class="icon-stack-1x text-white">@i</span>
+                                                                                    </span>
+                                                                                </span>
+                                                                                @*<button class="btn btn-outline-default waves-effect waves-themed" type="button"></button>*@
+                                                                            </div>
+                                                                            <input class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
+                                                                            <div class="input-group-append">
+                                                                                <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                                                    <strong><i class="fal fa-trash-alt"></i></strong>
+                                                                                </a>
+                                                                                <a class="btn btn-primary waves-effect waves-themed addNote" href="#" id="@itm.Id">
+                                                                                    <i class="fal fa-sticky-note"></i> Add Notes
+                                                                                </a>
+
+                                                                             
+                                                                            </div>
+
+                                                                        </div>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-md-3">
-                                                                    <a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
-                                                                        <strong><i class="fa fa-trash-o fa-lg"></i></strong>
-                                                                    </a>
-                                                                    <a href="#" id="@itm.Id" class="deletebutton btn btn-primary addNote">
-                                                                        <i class="la la-edit"></i>Edit Notes
-                                                                    </a>
-                                                                    <div class="easy-pie-chart txt-color-orange easyPieChart" id="P@(itm.Id)" data-percent="@itm.Progress" data-pie-size="60">
-                                                                        <span class="percent percent-sign txt-color-orange" id="S@(itm.Id)">@itm.Progress</span>
+                                                                <div class="col-md-4 mb-3">
+                                                                    <div class="form-group">
+                                                                       
+                                                                                <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" id="P@(itm.Id)" data-percent="@itm.Progress" data-piesize="50" data-linewidth="5" data-linecap="round" data-scalelength="3">
+                                                                                    <span id="S@(itm.Id)" class="js-percent d-flex align-items-center justify-content-center position-absolute pos-left pos-right pos-top pos-bottom fw-300 fs-xs">@itm.Progress</span>
+                                                                                </div>
+                                                                            </div>
+
+                                                                        </div>
                                                                     </div>
-                                                                    @*<a href="#" id="@itm.Id" class="btn btn-info btn-circle txt-color-white addNote">
-                                                                            <i class="la la-plus"></i>
-                                                                        </a>*@
-                                                                </div>
-                                                                <div class="col-md-2">
-                                                                    @*<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>*@
                                                                 </div>
 
-                                                            </div>
-                                                        </div>
+                                                        i = i + 1;
                                                     }
                                                 }
                                                 else
@@ -328,14 +342,14 @@
                         <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row align-items-center">
                             @if (!Model.IsEditMode)
                             {
-                                     <button  type="button" id="reportBtn" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("View")</button>
-                               }
-                                                        else
-                                                        {
+                                <button type="button" id="reportBtn" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("View")</button>
+                            }
+                            else
+                            {
 
-                                            <button type="button" id="Notification" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-bell"></i> @L("SaveAndEnd")</button>
-                                             <button type="button" id="ViewMinutes" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-save"></i> @L("Save")</button>
-                                                            }
+                                <button type="button" id="Notification" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-bell"></i> @L("SaveAndEnd")</button>
+                                <button type="button" id="ViewMinutes" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-save"></i> @L("Save")</button>
+                            }
                             @*<button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Submit form</button>*@
                         </div>
                     </form>
@@ -349,24 +363,24 @@
 
 
 @*<div class="modal fade" id="default-example-modal-lg-center" tabindex="-1" role="dialog" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Modal title</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true"><i class="fal fa-times"></i></span>
-                </button>
-            </div>
-            <div class="modal-body">
-                ...
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary waves-effect waves-themed" data-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary waves-effect waves-themed">Save changes</button>
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Modal title</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true"><i class="fal fa-times"></i></span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    ...
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary waves-effect waves-themed" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary waves-effect waves-themed">Save changes</button>
+                </div>
             </div>
         </div>
-    </div>
-</div>*@
+    </div>*@
 
 
 

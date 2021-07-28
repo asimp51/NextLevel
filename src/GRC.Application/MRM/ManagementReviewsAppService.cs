@@ -68,30 +68,30 @@ namespace GRC.MRM
 		public async Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input)
 		{
 
-			var filteredManagementReviews = _managementReviewRepository.GetAll()
-						.Include(e => e.MeetingTypeFk)
-						.Include(e => e.OrganizationUnitFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.MeetingLocation.Contains(input.Filter))
-						.WhereIf(input.MinStartTimeFilter != null, e => e.StartTime >= input.MinStartTimeFilter)
-						.WhereIf(input.MaxStartTimeFilter != null, e => e.StartTime <= input.MaxStartTimeFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.MeetingLocationFilter), e => e.MeetingLocation == input.MeetingLocationFilter)
-						.WhereIf(input.MinEndTimeFilter != null, e => e.EndTime >= input.MinEndTimeFilter)
-						.WhereIf(input.MaxEndTimeFilter != null, e => e.EndTime <= input.MaxEndTimeFilter)
-						.WhereIf(input.IsNotifyFilter > -1, e => (input.IsNotifyFilter == 1 && e.IsNotify) || (input.IsNotifyFilter == 0 && !e.IsNotify))
-						.WhereIf(input.IsCompletedFilter > -1, e => (input.IsCompletedFilter == 1 && e.IsCompleted) || (input.IsCompletedFilter == 0 && !e.IsCompleted))
-						.WhereIf(input.MinNotificationDateFilter != null, e => e.NotificationDate >= input.MinNotificationDateFilter)
-						.WhereIf(input.MaxNotificationDateFilter != null, e => e.NotificationDate <= input.MaxNotificationDateFilter)
-						.WhereIf(input.MinCompletedDateFilter != null, e => e.CompletedDate >= input.MinCompletedDateFilter)
-						.WhereIf(input.MaxCompletedDateFilter != null, e => e.CompletedDate <= input.MaxCompletedDateFilter)
-						.WhereIf(input.IsCommunicatedFilter > -1, e => (input.IsCommunicatedFilter == 1 && e.IsCommunicated) || (input.IsCommunicatedFilter == 0 && !e.IsCommunicated))
-						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
-						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
-						.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
-						.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
-						.WhereIf(input.MinReminderTimeFilter != null, e => e.ReminderTime >= input.MinReminderTimeFilter)
-						.WhereIf(input.MaxReminderTimeFilter != null, e => e.ReminderTime <= input.MaxReminderTimeFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.LTMeetingTypeMeetingTypeNameFilter), e => e.MeetingTypeFk != null && e.MeetingTypeFk.MeetingTypeName == input.LTMeetingTypeMeetingTypeNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+			var filteredManagementReviews = _managementReviewRepository.GetAll();
+						//.Include(e => e.MeetingTypeFk)
+						//.Include(e => e.OrganizationUnitFk)
+						//.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.MeetingLocation.Contains(input.Filter))
+						//.WhereIf(input.MinStartTimeFilter != null, e => e.StartTime >= input.MinStartTimeFilter)
+						//.WhereIf(input.MaxStartTimeFilter != null, e => e.StartTime <= input.MaxStartTimeFilter)
+						//.WhereIf(!string.IsNullOrWhiteSpace(input.MeetingLocationFilter), e => e.MeetingLocation == input.MeetingLocationFilter)
+						//.WhereIf(input.MinEndTimeFilter != null, e => e.EndTime >= input.MinEndTimeFilter)
+						//.WhereIf(input.MaxEndTimeFilter != null, e => e.EndTime <= input.MaxEndTimeFilter)
+						//.WhereIf(input.IsNotifyFilter > -1, e => (input.IsNotifyFilter == 1 && e.IsNotify) || (input.IsNotifyFilter == 0 && !e.IsNotify))
+						//.WhereIf(input.IsCompletedFilter > -1, e => (input.IsCompletedFilter == 1 && e.IsCompleted) || (input.IsCompletedFilter == 0 && !e.IsCompleted))
+						//.WhereIf(input.MinNotificationDateFilter != null, e => e.NotificationDate >= input.MinNotificationDateFilter)
+						//.WhereIf(input.MaxNotificationDateFilter != null, e => e.NotificationDate <= input.MaxNotificationDateFilter)
+						//.WhereIf(input.MinCompletedDateFilter != null, e => e.CompletedDate >= input.MinCompletedDateFilter)
+						//.WhereIf(input.MaxCompletedDateFilter != null, e => e.CompletedDate <= input.MaxCompletedDateFilter)
+						//.WhereIf(input.IsCommunicatedFilter > -1, e => (input.IsCommunicatedFilter == 1 && e.IsCommunicated) || (input.IsCommunicatedFilter == 0 && !e.IsCommunicated))
+						//.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+						//.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+						//.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
+						//.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
+						//.WhereIf(input.MinReminderTimeFilter != null, e => e.ReminderTime >= input.MinReminderTimeFilter)
+						//.WhereIf(input.MaxReminderTimeFilter != null, e => e.ReminderTime <= input.MaxReminderTimeFilter)
+						//.WhereIf(!string.IsNullOrWhiteSpace(input.LTMeetingTypeMeetingTypeNameFilter), e => e.MeetingTypeFk != null && e.MeetingTypeFk.MeetingTypeName == input.LTMeetingTypeMeetingTypeNameFilter)
+						//.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
 			var pagedAndFilteredManagementReviews = filteredManagementReviews
 				.OrderBy(input.Sorting ?? "id asc")
@@ -111,6 +111,7 @@ namespace GRC.MRM
 									{
 										ManagementReview = new ManagementReviewDto
 										{
+											Objective=o.Objective,
 											StartTime = o.StartTime,
 											MeetingLocation = o.MeetingLocation,
 											EndTime = o.EndTime,

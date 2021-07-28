@@ -248,7 +248,7 @@
 
         var _normalizeOptions = function (options) {
             if (!options.modalId) {
-                options.modalId = 'left_modal' ;
+                options.modalId = 'Modal_' + (Math.floor((Math.random() * 1000000))) + new Date().getTime();
             }
 
             if (options.modalSize === null) {
@@ -485,7 +485,7 @@
     // Right Modal
 
     app.RightModalManager = (function () {
-
+        debugger;
         var _normalizeOptions = function (options) {
             if (!options.modalId) {
                 options.modalId = 'Modal_' + (Math.floor((Math.random() * 1000000))) + new Date().getTime();
@@ -529,12 +529,12 @@
             _removeContainer(modalId);
 
             var _containerId = modalId + 'Container';
-            return $('<div id="' + _containerId + '"></div>')
+            return $('<div class="modal fade" id="' + _containerId + '" tabindex="-1" role="dialog" aria-hidden="true" style="z-index:' + getModalZIndex() + '"></div>')
                 .append(
-                    '<div id="' + modalId + '" class="modal fade" tabindex="-1" role="modal" aria-hidden="true" style="z-index:' + getModalZIndex() + '">' +
-                    '  <div class="modal-dialog ' + modalSize + '">' +
+                    '<div id="' + modalId + '" class="modal-dialog modal-dialog-right ' + modalSize + '">' +
+                  //  '  <div class="modal-dialog ' + modalSize + '">' +
                     '    <div class="modal-content"></div>' +
-                    '  </div>' +
+                  //  '  </div>' +
                     '</div>'
                 ).appendTo('body');
         }

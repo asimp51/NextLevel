@@ -75,21 +75,21 @@
 
         });
 
-        //$('.easyPieChart').easyPieChart({
-        //    barColor: '#5b835b',
-        //    trackColor: '#f9f9f9',
-        //    scaleColor: '#dfe0e0',
-        //    scaleLength: 5,
-        //    lineCap: 'round',
-        //    lineWidth: 3,
-        //    trackWidth: undefined,
-        //    size: 50,
-        //    rotate: 0, // in degrees
-        //    animate: {
-        //        duration: 1000,
-        //        enabled: true
-        //    },
-        //});
+        $('.js-easy-pie-chart').easyPieChart({
+            barColor: '#5b835b',
+            trackColor: '#f9f9f9',
+            scaleColor: '#dfe0e0',
+            scaleLength: 5,
+            lineCap: 'round',
+            lineWidth: 3,
+            trackWidth: undefined,
+            size: 50,
+            rotate: 0, // in degrees
+            animate: {
+                duration: 1000,
+                enabled: true
+            },
+        });
 
         //$('input, textarea, select').focusout(function () {
         //    debugger;
@@ -109,8 +109,8 @@
 
             show: function () {
                 debugger;
-                var repeaterItems = $('span[class="icon-stack-1x text-white"]').length;
-                $(this).find('span').text(repeaterItems);
+                var repeaterItems = $('span[id="increment"]').length;
+                $(this).find("span[id='increment'").text(repeaterItems);
                 $(this).slideDown();
             },
 
@@ -177,23 +177,23 @@
                         }
                     });
                     $(".addNote").hide();
-                    //$(".easyPieChart").hide();
+                    $(".js-easy-pie-chart").hide();
 
-                    //    $('.easyPieChart').easyPieChart({
-                    //        barColor: '#ef1e25',
-                    //        trackColor: '#f9f9f9',
-                    //        scaleColor: '#dfe0e0',
-                    //        scaleLength: 5,
-                    //        lineCap: 'round',
-                    //        lineWidth: 3,
-                    //        trackWidth: undefined,
-                    //        size: 50,
-                    //        rotate: 0, // in degrees
-                    //        animate: {
-                    //            duration: 1000,
-                    //            enabled: true
-                    //        },
-                    //    });
+                    $('.js-easy-pie-chart').easyPieChart({
+                        barColor: '#ef1e25',
+                        trackColor: '#f9f9f9',
+                        scaleColor: '#dfe0e0',
+                        scaleLength: 5,
+                        lineCap: 'round',
+                        lineWidth: 3,
+                        trackWidth: undefined,
+                        size: 50,
+                        rotate: 0, // in degrees
+                        animate: {
+                            duration: 1000,
+                            enabled: true
+                        },
+                    });
                 }
 
             });
@@ -201,15 +201,16 @@
         });
 
 
-        var _createOrEditModal = new app.ModalManager({
+        var _createOrEditModal = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/AgendaMinutes/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaMinutes/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditAgendaMinuteModal'
         });
 
-        var _reportModal = new app.ModalManager({
+        var _reportModal = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/ManagementReviews/GetReport',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/ReportView.js',
+            styleUrl: abp.appPath + 'SmartAdmin1/css/page-invoice.css',
             modalClass: 'CreateOrEditReportModal'
         });
 
@@ -442,14 +443,23 @@
             if (!_$managementReviewInformationForm.valid()) {
                 return;
             }
+            debugger;
+
             var MR = _$managementReviewInformationForm.serializeFormToObject();
             var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 
+
             $("#Participant :selected").each(function () {
-                Participant.push(this.text);
+                var json = {};
+                json["Id"] = this.value;
+                json["ProfileId"] = this.title || null;
+                json["Name"] = this.text || '';
+
+                Participant.push(json);
             });
 
-            MR.ParticipantName = Participant,
+
+            MR.Participants = Participant,
                 MR.MeetingTypeName = $("#meetingTypeId option:selected").html(),
                 MR.DepartmentName = $("#organizationUnitId option:selected").html(),
                 MR.Agenda = getAllTasks(MR.Repeated)

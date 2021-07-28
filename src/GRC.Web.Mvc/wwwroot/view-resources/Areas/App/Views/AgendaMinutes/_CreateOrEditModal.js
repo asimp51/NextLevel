@@ -208,74 +208,126 @@
             paging: true,
             serverSide: true,
             processing: true,
-            listAction: {
-                ajaxFunction: _agendaTasksService.getAll,
-                inputFilter: function () {
-                    return {
-                        filter: $('#AgendaTasksTableFilter').val(),
-                        minTaskStatusFilter: $('#MinTaskStatusFilterId').val(),
-                        maxTaskStatusFilter: $('#MaxTaskStatusFilterId').val(),
-                        minTaskPriorityFilter: $('#MinTaskPriorityFilterId').val(),
-                        maxTaskPriorityFilter: $('#MaxTaskPriorityFilterId').val(),
-                        filePathFilter: $('#minuteId').val(),
-                        taskTitleFilter: $('#TaskTitleFilterId').val(),
-                        minModuleIdFilter: $('#MinModuleIdFilterId').val(),
-                        maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
-                        minProgressFilter: $('#MinProgressFilterId').val(),
-                        maxProgressFilter: $('#MaxProgressFilterId').val()
-                    };
-                }
+            ajax: function (data, callback, settings) {
+                debugger
+
+                var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
+                filter.maxResultCount = data.length;
+                filter.skipCount = data.start;
+                abp.ui.setBusy(_$agendaTasksTable);
+                _agendaTasksService.getAll(filter).done(function (result) {
+                    callback({
+                        recordsTotal: result.totalCount,
+                        recordsFiltered: result.totalCount,
+                        data: result.items
+                    });
+                }).always(function () {
+                    abp.ui.clearBusy(_$agendaTasksTable);
+                });
+
             },
+            //listAction: {
+            //    ajaxFunction: _agendaTasksService.getAll,
+            //    inputFilter: function () {
+            //        return {
+            //            filter: $('#AgendaTasksTableFilter').val(),
+            //            minTaskStatusFilter: $('#MinTaskStatusFilterId').val(),
+            //            maxTaskStatusFilter: $('#MaxTaskStatusFilterId').val(),
+            //            minTaskPriorityFilter: $('#MinTaskPriorityFilterId').val(),
+            //            maxTaskPriorityFilter: $('#MaxTaskPriorityFilterId').val(),
+            //            filePathFilter: $('#minuteId').val(),
+            //            taskTitleFilter: $('#TaskTitleFilterId').val(),
+            //            minModuleIdFilter: $('#MinModuleIdFilterId').val(),
+            //            maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
+            //            minProgressFilter: $('#MinProgressFilterId').val(),
+            //            maxProgressFilter: $('#MaxProgressFilterId').val()
+            //        };
+            //    }
+            //},
             columnDefs: [
                 {
-                    width: 120,
                     targets: 0,
-                    data: null,
+                    title: 'Actions',
                     orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewAgendaTaskModal.open({ id: data.record.agendaTask.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.agendaTask.id,ModuleId:1 });
-                                }
-                            },
-                            {
-                                text: app.localize('History'),
-                                visible: function () {
-                                    return entityHistoryIsEnabled();
-                                },
-                                action: function (data) {
-                                    _entityTypeHistoryModal.open({
-                                        entityTypeFullName: _entityTypeFullName,
-                                        entityId: data.record.agendaTask.id
-                                    });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteAgendaTask(data.record.agendaTask);
-                                }
-                            }]
+                    render: function (data, type, full, meta) {
+
+                        /*
+                        -- ES6
+                        -- convert using https://babeljs.io online transpiler
+                        return `
+                        <div class='d-flex mt-2'>
+                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger mr-2' title='Delete Record'>
+                                <i class="fal fa-times"></i> Delete Record
+                            </a>
+                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-primary mr-2' title='Edit'>
+                                <i class="fal fa-edit"></i> Edit
+                            </a>
+                            <div class='dropdown d-inline-block'>
+                                <a href='#'' class='btn btn-sm btn-outline-primary mr-2' data-toggle='dropdown' aria-expanded='true' title='More options'>
+                                    <i class="fal fa-plus"></i>
+                                </a>
+                                <div class='dropdown-menu'>
+                                    <a class='dropdown-item' href='javascript:void(0);'>Change Status</a>
+                                    <a class='dropdown-item' href='javascript:void(0);'>Generate Report</a>
+                                </div>
+                            </div>
+                        </div>`;
+                        	
+                        ES5 example below:	
+    
+                        */
+                        return "\n\t\t\t\t\t\t<div class='d-flex demo'>\n\t\t\t\t\t\t\t<a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1' title='Delete Record'><i class=\"fal fa-times\"></i></a>\n\t\t\t\t\t\t\t<a href='javascript:void(0);' class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1' title='Edit'><i class=\"fal fa-edit\"></i></a>\n\t\t\t\t\t\t\t<div class='dropdown d-inline-block'>\n\t\t\t\t\t\t\t\t<a href='#' class='btn btn-sm btn-outline-primary btn-icon' data-toggle='dropdown' aria-expanded='true' title='More options'><i class=\"fal fa-plus\"></i></a>\n\t\t\t\t\t\t\t\t<div class='dropdown-menu'>\n\t\t\t\t\t\t\t\t\t<a class='dropdown-item' href='javascript:void(0);'>Change Status</a>\n\t\t\t\t\t\t\t\t\t<a class='dropdown-item' href='javascript:void(0);'>Generate Report</a>\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>";
                     }
                 },
+                //{
+                //    width: 120,
+                //    targets: 0,
+                //    data: null,
+                //    orderable: false,
+                //    autoWidth: false,
+                //    defaultContent: '',
+                //    rowAction: {
+                //        cssClass: 'btn btn-brand dropdown-toggle',
+                //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                //        items: [
+                //            {
+                //                text: app.localize('View'),
+                //                action: function (data) {
+                //                    _viewAgendaTaskModal.open({ id: data.record.agendaTask.id });
+                //                }
+                //            },
+                //            {
+                //                text: app.localize('Edit'),
+                //                visible: function () {
+                //                    return _permissions.edit;
+                //                },
+                //                action: function (data) {
+                //                    _createOrEditModal.open({ id: data.record.agendaTask.id,ModuleId:1 });
+                //                }
+                //            },
+                //            {
+                //                text: app.localize('History'),
+                //                visible: function () {
+                //                    return entityHistoryIsEnabled();
+                //                },
+                //                action: function (data) {
+                //                    _entityTypeHistoryModal.open({
+                //                        entityTypeFullName: _entityTypeFullName,
+                //                        entityId: data.record.agendaTask.id
+                //                    });
+                //                }
+                //            },
+                //            {
+                //                text: app.localize('Delete'),
+                //                visible: function () {
+                //                    return _permissions.delete;
+                //                },
+                //                action: function (data) {
+                //                    deleteAgendaTask(data.record.agendaTask);
+                //                }
+                //            }]
+                //    }
+                //},
                 {
                     targets: 1,
                     data: "agendaTask.taskStatus",

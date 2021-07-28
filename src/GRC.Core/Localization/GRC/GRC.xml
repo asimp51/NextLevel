@@ -1143,6 +1143,14 @@
     <text name="MeetingDate/Time">MeetingDate / Time</text>
     <text name="NotificationSent">Notification Sent</text>
     <text name="MeetingCompleted">Meeting Completed</text>
+    <text name="MeetingNotification">Meeting Notification</text>
+    <text name="Starttime">Start time</text>
+    <text name="Endtime">End time</text>
+    <text name="MeetinglocationOrMeetinglink">Meeting location Or Meeting link</text>
+    <text name="Thismeetingwillcoverthefollowingkeytopics">This meeting will cover the following key topics</text>
+    <text name="SignAndNotify">Sign and Notify</text>
+
+    
 
     <text name="MeetingDate">Meeting date</text>
     <text name="MeetingLocation">Meeting location</text>

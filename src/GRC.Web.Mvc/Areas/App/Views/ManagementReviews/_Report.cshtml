@@ -2,196 +2,207 @@
 @using GRC.Web.Areas.App.Models.Common.Modals
 
 @model CreateOrEditManagementReviewDto
+@section Styles
+{
+    <link rel="stylesheet" href="~/SmartAdmin1/css/page-invoice.css" asp-append-version="true" />
+
+}
 <div>
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("MeetingNotification")))
     <div class="modal-body">
-        <div class="padding-10 templateMRM">
-            <br>
-            <div class="pull-left">
-                <img src="@Model.GetLogoUrl(ApplicationPath,"")" width="150" height="55" alt="ThinkISO">
-                @*<img src="img/logo-blacknwhite.png"  alt="invoice icon">*@
 
-                @*<address>
-                <br>
-                <strong>SmartAdmin, Inc.</strong>
-                <br>
-                231 Ajax Rd,
-                <br>
-                Detroit MI - 48212, USA
-                <br>
-                <abbr title="Phone">P:</abbr> (123) 456-7890
-            </address>*@
-            </div>
-            <div class="pull-right">
-                <h1 class="font-400">@L("MeetingNotification")</h1>
-            </div>
-            <div class="clearfix"></div>
-            <br>
-            <br>
-            @*<div class="row">
-            <div class="col-sm-9">
-                <h4 class="semi-bold">Rogers, Inc.</h4>
-                <address>
-                    <strong>Mr. Simon Hedger</strong>
-                    <br>
-                    342 Mirlington Road,
-                    <br>
-                    Calfornia, CA 431464
-                    <br>
-                    <abbr title="Phone">P:</abbr> (467) 143-4317
-                </address>
-            </div>
-            <div class="col-sm-3">
-                <div>
-                    <div>
-                        <strong>INVOICE NO :</strong>
-                        <span class="pull-right"> #AA-454-4113-00 </span>
-                    </div>
-
-                </div>
-                <div>
-                    <div class="font-md">
-                        <strong>INVOICE DATE :</strong>
-                        <span class="pull-right"> <i class="fa fa-calendar"></i> 15/02/13 </span>
-                    </div>
-
-                </div>
-                <br>
-                <div class="well well-sm  bg-color-darken txt-color-white no-border">
-                    <div class="fa-lg">
-                        Total Due :
-                        <span class="pull-right"> 4,972 USD** </span>
-                    </div>
-
-                </div>
-                <br>
-                <br>
-            </div>
-        </div>*@
-        <div class="row">
-            <div class="col-md-4">
-                <label for="ManagementReview_StartTime">@L("MeetingType"):</label>
-
-            </div>
-            <div class="col-md-8">
-                <div class="form-group">
-                    @Model.MeetingTypeName
-                </div>
-            </div>
-
-        </div>
-        <div class="row">
-            <div class="col-md-4">
-                <label for="ManagementReview_StartTime">@L("Department"):</label>
-
-            </div>
-            <div class="col-md-8">
-                <div class="form-group">
-                    @Model.DepartmentName
-                </div>
-            </div>
-
-        </div>
-        <div class="row">
-            <div class="col-md-4">
-                <label for="ManagementReview_StartTime">@L("MeetingDate"):</label>
-            </div>
-            <div class="col-md-8">
-                <div class="form-group">
-                    @Model.StartTime.ToString("dd/MM/yyyy")
-                </div>
-            </div>
-
-        </div>
-        <div class="row">
-            <div class="col-md-4">
-                <label for="ManagementReview_StartTime">@L("Starttime"):</label>
-
-            </div>
-            <div class="col-md-8">
-                <div class="form-group">
-                    @Model.StartTime.ToString("HH:mm")
-                </div>
-            </div>
-
-        </div>
-        <div class="row">
-            <div class="col-md-4">
-                <label for="ManagementReview_StartTime">@L("Endtime"):</label>
-            </div>
-            <div class="col-md-8">
-                <div class="form-group">
-                    @Model.EndTime.ToString("HH:mm")
-                </div>
-            </div>
-
-        </div>
+        <div data-size="A4" class="templateMRM">
             <div class="row">
-                <div class="col-md-4">
-                    <label for="ManagementReview_StartTime">@L("Duration"):</label>
-                </div>
-                <div class="col-md-8">
-                    <div class="form-group">
-                        @Model.EndTime.Subtract(Model.StartTime)  
+                <div class="col-sm-12">
+                    <div class="d-flex align-items-center mb-5">
+                        <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
+                            <img src="@Model.GetLogoUrl(ApplicationPath,"")" width="150" height="55" alt="ThinkISO">
+                            <small class="text-muted mb-0 fs-xs">
+                                @Model.Objective
+                                </small>
+                            <!-- barcode demo only -->
+                        </h2>
                     </div>
-                </div>
+                    <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0">
+                        @L("MeetingNotification")
 
+                    </h3>
+                    @*<div class="text-dark fw-700 h1 mb-g keep-print-font">
+                            # 1
+                        </div>*@
+                </div>
             </div>
             <div class="row">
-                <div class="col-md-4">
-                    <label for="ManagementReview_StartTime">@L("MeetinglocationOrMeetinglink"):</label>
-                </div>
-                <div class="col-md-8">
-                    <div class="form-group">
-                        @Model.MeetingLocation
+                <div class="col-sm-12 d-flex">
+                    <div class="table-responsive">
+                        <table class="table table-clean table-sm align-self-end">
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <strong>  @L("MeetingType"):</strong>
+                                    </td>
+                                    <td>
+                                        @Model.MeetingTypeName
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>@L("Department"):</strong>
+                                    </td>
+                                    <td>
+                                        @Model.DepartmentName
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>   @L("MeetingDate"):</strong>
+                                    </td>
+                                    <td>
+                                        @Model.StartTime.ToString("dd/MM/yyyy")
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>   @L("Starttime"):</strong>
+                                    </td>
+                                    <td>
+                                        @Model.StartTime.ToString("HH:mm")
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>   @L("Endtime"):</strong>
+                                    </td>
+                                    <td>
+                                        @Model.EndTime.ToString("HH:mm")
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>   @L("Duration"):</strong>
+                                    </td>
+                                    <td>
+                                        @Model.EndTime.Subtract(Model.StartTime)
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>   @L("MeetinglocationOrMeetinglink"):</strong>
+                                    </td>
+                                    <td>
+                                        @Model.MeetingLocation
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-
+                @*<div class="col-sm-4 ml-sm-auto">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-clean text-right">
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <strong>@L("MeetinglocationOrMeetinglink"):</strong>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <strong>
+                                                @Model.MeetingLocation
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            222 Rocky Way
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            30000 Bedrock, Cobblestone County
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            +555 7 123-5555
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            fred@slaterockgravel.bed
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Attn: Fred Flintstone
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>*@
             </div>
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th class=""> @L("Thismeetingwillcoverthefollowingkeytopics") : @L("MeetingAgenda")</th>
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="table-responsive">
+                        <table class="table mt-5">
+                            <thead>
+                                <tr>
+                                    <th class=""> @L("Thismeetingwillcoverthefollowingkeytopics") : @L("MeetingAgenda")</th>
 
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var itm in Model.Agenda)
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var itm in Model.Agenda)
+                                {
+                                    <tr>
+                                        <td class=""><strong>@itm.MeetingAgenda</strong></td>
+
+                                    </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-2">
+                    <label for="ManagementReview_StartTime"><strong> @L("Invitees"):</strong></label>
+                </div>
+                <div class="col-md-10">
+                    @foreach (var itm in Model.Participants)
                     {
-                        <tr>
-                            <td class=""><strong>@itm.MeetingAgenda</strong></td>
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfileId;
 
-                        </tr>
+                    <a href="#" class="btn-m-s">
+
+                        <img src="@profilePicture" class="profile-image-sm rounded-circle" alt="aa" />@itm.Name
+                    </a>
                     }
-
-                </tbody>
-            </table>
-
-            <div class="row">
-                <div class="col-md-4">
-                    <label for="ManagementReview_StartTime">@L("Invitees"):</label>
-                </div>
-                <div class="col-md-8">
-                    <div class="form-group">
-                        @Model.ParticipantsName
-                    </div>
+                       
                 </div>
 
             </div>
-
-            <div class="invoice-footer">
-
-                <div data-role="popup" id="popupBasic">
-                    <p class="note">This notification will automatically be added to your calender.</p>
+            <div class="row">
+                <div class="col-sm-12">
+                    <p class="py-3 text-primary">
+                        Thank you for your time.Your presence is essencial,however if you are unable to attend,please inform me.
+                        <br>
+                        Please make sure to be on time and prepared for the discussions as you always do.
+                    </p>
+                    <p class="mt-2 text-muted mb-0">
+                        This notification will automatically be added to your calender.
+                    </p>
                 </div>
-                <div class="row">
-                    <div class="col-sm-12">
-                        <p >Thank you for your time.Your presence is essencial,however if you are unable to attend,please inform me.</p>
-                        <p>Please make sure to be on time and prepared for the discussions as you always do.</p>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
 
-                    </div>
-                </div>
-                <div class="row">
                     <div class="sigPad" id="smoothed" style="width:404px;">
                         <ul class="sigNav" style="display: block;">
                             <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
@@ -203,31 +214,31 @@
                             <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
                         </div>
                     </div>
-                    @*<pre class="brush:xml;"><form method="post" action="" class="sigPad">
-                                <label for="name">Type your name</label>
-                                <input type="text" name="name" id="name" class="name">
-                                <p class="typeItDesc">Review your signature</p>
-                                <p class="drawItDesc">Draw your signature</p>
-                                <ul class="sigNav">
-                                <li class="typeIt"><a href="#type-it" class="current">Type It</a></li>
-                                <li class="drawIt"><a href="#draw-it">Draw It</a></li>
-                                <li class="clearButton"><a href="#clear">Clear</a></li>
-              </ul>
-                                <div class="sig sigWrapper">
-                                <div class="typed"></div>
-                                <canvas class="pad" width="198" height="55"></canvas>
-                                <input type="hidden" name="output" class="output">
-              </div>
-                                <button type="submit">I accept the terms of this agreement.</button>
-            </form></pre>*@
-
-
                 </div>
+                @*<pre class="brush:xml;"><form method="post" action="" class="sigPad">
+                                        <label for="name">Type your name</label>
+                                        <input type="text" name="name" id="name" class="name">
+                                        <p class="typeItDesc">Review your signature</p>
+                                        <p class="drawItDesc">Draw your signature</p>
+                                        <ul class="sigNav">
+                                        <li class="typeIt"><a href="#type-it" class="current">Type It</a></li>
+                                        <li class="drawIt"><a href="#draw-it">Draw It</a></li>
+                                        <li class="clearButton"><a href="#clear">Clear</a></li>
+                      </ul>
+                                        <div class="sig sigWrapper">
+                                        <div class="typed"></div>
+                                        <canvas class="pad" width="198" height="55"></canvas>
+                                        <input type="hidden" name="output" class="output">
+                      </div>
+                                        <button type="submit">I accept the terms of this agreement.</button>
+                    </form></pre>*@
+
+
             </div>
 
+        </div>
     </div>
-    </div>
-   
+
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndEdit.cshtml")
 </div>
 

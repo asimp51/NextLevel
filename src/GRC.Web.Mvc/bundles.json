@@ -169,7 +169,6 @@
         "wwwroot/lib/easyResponsiveTabs/src/jquery.easyResponsiveTabs.js",
         "wwwroot/lib/Filterable-Accordion-List/js/list-els-acc.js",
         "wwwroot/lib/Filterable-Accordion-List/js/tag-filter.js",
-        "wwwroot/lib/datatables/datatables.bundle.js",
         "wwwroot/lib/uppy/uppy.bundle.js",
         "wwwroot/lib/kanban/kanban.bundle.js",
         "node_modules/tiny-slider/dist/tiny-slider.js",

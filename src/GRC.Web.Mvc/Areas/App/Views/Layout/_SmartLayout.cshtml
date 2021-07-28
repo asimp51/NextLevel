@@ -167,7 +167,7 @@
          *	Note: the script is written in pure javascript and does not depend on thirdparty library
          **/
         'use strict';
-
+        debugger;
         var classHolder = document.getElementsByTagName("BODY")[0],
             /**
              * Load from localstorage
@@ -798,16 +798,16 @@
                                     <a href="#" id="myapp-1" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-1.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Tapestry"></a>
                                 </li>
                                 <li>
-                                    <a href="#" id="myapp-2" data-action="theme-update" data-themesave="" data-theme="~/SmartAdmin1/css/themes/cust-theme-2.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Atlantis"></a>
+                                    <a href="#" id="myapp-2" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-2.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Atlantis"></a>
                                 </li>
                                 <li>
-                                    <a href="#" id="myapp-3" data-action="theme-update" data-themesave="" data-theme="~/SmartAdmin1/css/themes/cust-theme-3.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Indigo"></a>
+                                    <a href="#" id="myapp-3" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-3.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Indigo"></a>
                                 </li>
                                 <li>
-                                    <a href="#" id="myapp-4" data-action="theme-update" data-themesave="" data-theme="~/SmartAdmin1/css/themes/cust-theme-4.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Dodger Blue"></a>
+                                    <a href="#" id="myapp-4" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-4.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Dodger Blue"></a>
                                 </li>
                                 <li>
-                                    <a href="#" id="myapp-5" data-action="theme-update" data-themesave="" data-theme="~/SmartAdmin1/css/themes/cust-theme-5.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Tradewind"></a>
+                                    <a href="#" id="myapp-5" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-5.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Tradewind"></a>
                                 </li>
                                 <li>
                                     <a href="#" id="myapp-6" data-action="theme-update" data-themesave="" data-theme="~/SmartAdmin1/css/themes/cust-theme-6.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Cranberry"></a>
@@ -950,6 +950,8 @@
 
     <script type="text/javascript">
         /* Activate smart panels */
+        $.noConflict();
+
         $('#js-page-content').smartPanel();
 
     </script>
@@ -1002,7 +1004,7 @@
     <script src="~/lib/ckeditor/ckeditor.js" asp-append-version="true"></script>
     @*<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>*@
     <script src="~/SmartAdmin1/js/formplugins/select2/select2.bundle.js"></script>
-    @*<script src="~/SmartAdmin1/js/formplugins/bootstrap-datepicker/bootstrap-datepicker.js"></script>*@
+    <script src="~/SmartAdmin1/js/statistics/easypiechart/easypiechart.bundle.js"></script>
 
     <!--end::ckEditor4-->
     <!--begin::Page Snippets -->
