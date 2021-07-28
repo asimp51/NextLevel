@@ -18,10 +18,7 @@
         "wwwroot/Common/Scripts/Chat/chat.js",
         "wwwroot/Common/Scripts/consts.js",
         "wwwroot/Common/Scripts/cookieConsent.js",
-        "wwwroot/Common/Scripts/Datatables/datatables.ajax.js",
-        "wwwroot/Common/Scripts/Datatables/datatables.defaults.js",
-        "wwwroot/Common/Scripts/Datatables/datatables.record-actions.js",
-        "wwwroot/Common/Scripts/helpers.js",
+          "wwwroot/Common/Scripts/helpers.js",
         "wwwroot/Common/Scripts/jquery-custom.js",
         "wwwroot/Common/Scripts/jquery-validation-custom.js",
         "wwwroot/Common/Scripts/librarySettings.js",
@@ -102,8 +99,6 @@
       "output": "view-resources/Areas/App/Views/_Bundles/app-layout-libs.min.js",
       "input": [
         "node_modules/json2/lib/JSON2/static/json2.js",
-        "node_modules/jquery/dist/jquery.js",
-        "wwwroot/assets/jquery-ui-1.12.1/jquery-ui.min.js",
         "node_modules/jquery-validation/dist/jquery.validate.js",
         "node_modules/popper.js/dist/umd/popper.js",
         "node_modules/bootstrap-hover-dropdown/bootstrap-hover-dropdown.js",
@@ -463,7 +458,6 @@
         "wwwroot/lib/easyResponsiveTabs/src/easy-responsive-tabs.css",
         "wwwroot/lib/Filterable-Accordion-List/style.css",
         "node_modules/swiper/swiper-bundle.css",
-        "wwwroot/lib/datatables/datatables.bundle.css",
         "wwwroot/lib/uppy/uppy.bundle.css",
         "node_modules/tiny-slider/dist/tiny-slider.css"
 

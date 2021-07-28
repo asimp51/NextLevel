@@ -49,20 +49,17 @@
             </div>
             <div class="panel-container show">
                 <div class="panel-content">
-                    <div class="panel-tag">
+                    @*<div class="panel-tag">
                         <p>
                             The Buttons extension provides a powerful set of selector options so you can select which buttons to perform actions upon. This is very similar to the core DataTables <code>rows()</code>, <code>columns()</code> and <code>cells()</code> which provide the ability to select elements from the table, and more generally like jQuery selectors, so you will be immediately familiar with this interface.
                         </p>
                         <p>
                             Learn more about the buttons api at <a href="https://datatables.net/reference/api/buttons()" target="_blank">https://datatables.net/reference/api/buttons()</a>
                         </p>
-                    </div>
+                    </div>*@
                     <!-- datatable start -->
-                    <div class="dataTables_wrapper dt-bootstrap4">
-
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <table id="ManagementReviewsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                
+                                <table id="ManagementReviewsTable" class="table table-bordered table-hover table-striped w-100 dataTable dtr-inline" role="grid" aria-describedby="dt-basic-example_info">
                                     <thead>
                                         <tr>
                                             <th>@L("Department")</th>
@@ -79,9 +76,7 @@
                                         </tr>
                                     </thead>
                                 </table>
-                            </div>
-                        </div>
-                    </div>
+                           
                     <!-- datatable end -->
                 </div>
             </div>

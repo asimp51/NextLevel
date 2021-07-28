@@ -136,18 +136,18 @@
                     titleAttr: 'Generate Excel',
                     className: 'btn-outline-success btn-sm mr-1'
                 },
-                {
-                    extend: 'csvHtml5',
-                    text: 'CSV',
-                    titleAttr: 'Generate CSV',
-                    className: 'btn-outline-primary btn-sm mr-1'
-                },
-                {
-                    extend: 'copyHtml5',
-                    text: 'Copy',
-                    titleAttr: 'Copy to clipboard',
-                    className: 'btn-outline-primary btn-sm mr-1'
-                },
+                //{
+                //    extend: 'csvHtml5',
+                //    text: 'CSV',
+                //    titleAttr: 'Generate CSV',
+                //    className: 'btn-outline-primary btn-sm mr-1'
+                //},
+                //{
+                //    extend: 'copyHtml5',
+                //    text: 'Copy',
+                //    titleAttr: 'Copy to clipboard',
+                //    className: 'btn-outline-primary btn-sm mr-1'
+                //},
                 {
                     extend: 'print',
                     text: 'Print',

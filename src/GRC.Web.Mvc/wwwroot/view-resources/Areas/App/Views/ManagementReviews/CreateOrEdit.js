@@ -55,7 +55,21 @@
             format: 'DD/MM/YYYY hh:mm'
         });
 
-        $(".select2").select2({
+        $("#meetingTypeId").select2().on('select2:open', () => {
+
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+        })
+
+        $("#organizationUnitId").select2().on('select2:open', () => {
+
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+        })
+
+        $("#Participant").select2({
             templateResult: formatState,
             templateSelection: formatState1
 
@@ -94,6 +108,9 @@
             },
 
             show: function () {
+                debugger;
+                var repeaterItems = $('span[class="icon-stack-1x text-white"]').length;
+                $(this).find('span').text(repeaterItems);
                 $(this).slideDown();
             },
 
@@ -141,6 +158,9 @@
                         },
 
                         show: function () {
+                            debugger;
+                            var repeaterItems = $('span[id="increment"]').length;
+                            $(this).find("span[id='increment'").text(repeaterItems);
                             $(this).slideDown();
                         },
 
@@ -148,26 +168,32 @@
                             if (confirm('Are you sure you want to delete this element?')) {
                                 $(this).slideUp(deleteElement);
                             }
+                            debugger;
+
+                            //var repeaterItems = $('span[id="increment"]').length;
+                            //for (let i = 1; i < repeaterItems; i++) {
+                            //    $(".input-group-prepend").find("span[id='increment'").text(i);
+                            //}
                         }
                     });
                     $(".addNote").hide();
-                    $(".easyPieChart").hide();
+                    //$(".easyPieChart").hide();
 
-                    $('.easyPieChart').easyPieChart({
-                        barColor: '#ef1e25',
-                        trackColor: '#f9f9f9',
-                        scaleColor: '#dfe0e0',
-                        scaleLength: 5,
-                        lineCap: 'round',
-                        lineWidth: 3,
-                        trackWidth: undefined,
-                        size: 50,
-                        rotate: 0, // in degrees
-                        animate: {
-                            duration: 1000,
-                            enabled: true
-                        },
-                    });
+                    //    $('.easyPieChart').easyPieChart({
+                    //        barColor: '#ef1e25',
+                    //        trackColor: '#f9f9f9',
+                    //        scaleColor: '#dfe0e0',
+                    //        scaleLength: 5,
+                    //        lineCap: 'round',
+                    //        lineWidth: 3,
+                    //        trackWidth: undefined,
+                    //        size: 50,
+                    //        rotate: 0, // in degrees
+                    //        animate: {
+                    //            duration: 1000,
+                    //            enabled: true
+                    //        },
+                    //    });
                 }
 
             });
@@ -413,6 +439,9 @@
         }
 
         $("#reportBtn").on("click", function () {
+            if (!_$managementReviewInformationForm.valid()) {
+                return;
+            }
             var MR = _$managementReviewInformationForm.serializeFormToObject();
             var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 

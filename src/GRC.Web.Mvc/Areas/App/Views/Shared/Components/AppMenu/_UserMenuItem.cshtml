@@ -50,7 +50,7 @@
            data-filter-tags="@Model.MenuItem.DisplayName"
            title="@Model.MenuItem.DisplayName"
            aria-expanded="false"
-           tabindex="@(Model.MenuItemIndex == 0 ? "0" : "-1") ">
+           @*tabindex="@(Model.MenuItemIndex == 0 ? "0" : "-1") "*@>
 
             <i class="@Model.MenuItem.Icon"></i>
             <span class="nav-link-text" data-i18n="nav.@Model.MenuItem.DisplayName">
