@@ -59,78 +59,90 @@
                                     </button>*@
                                 </div>
                             </div>
-                            <div class="panel-container show">
-                                <div class="panel-content">
-                                    <div class="panel-tag">
-                                        <div class="accordion accordion-clean" id="js_demo_accordion-@(itm.Id)">
-                                            <div class="card">
-                                                <div class="card-header">
-                                                    <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-@(itm.Id)a" aria-expanded="false">
-                                                        <span class="mr-2">
-                                                            <span class="collapsed-reveal">
-                                                                <i class="fal fa-minus fs-xl"></i>
-                                                            </span>
-                                                            <span class="collapsed-hidden">
-                                                                <i class="fal fa-plus fs-xl"></i>
-                                                            </span>
-                                                        </span>
-                                                        Todo list
-                                                    </a>
-                                                </div>
-                                                <div id="js_demo_accordion-@(itm.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.Id)" style="">
-                                                    <div class="card-body">
-                                                        <form name="TodolistInformationsForm@(itm.Id)" role="form" novalidate class="form">
-                                                            <div class="panel-body">
-                                                                <div class="row">
-                                                                    <input value="@itm.Id" type="hidden" name="taskId" />
+                        <div class="panel-container show">
+                            <div class="panel-content">
+                                <div class="accordion accordion-clean" id="js_demo_accordion-@(itm.Id)">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-@(itm.Id)a" aria-expanded="false">
+                                                <span class="mr-2">
+                                                    <span class="collapsed-reveal">
+                                                        <i class="fal fa-minus fs-xl"></i>
+                                                    </span>
+                                                    <span class="collapsed-hidden">
+                                                        <i class="fal fa-plus fs-xl"></i>
+                                                    </span>
+                                                </span>
+                                                Todo list
+                                            </a>
+                                        </div>
+                                        <div id="js_demo_accordion-@(itm.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.Id)" style="">
+                                            <div class="card-body">
+                                                <form name="TodolistInformationsForm@(itm.Id)" role="form" novalidate class="form">
+                                                    <div class="panel-body">
+                                                        <div class="row">
+                                                            <input value="@itm.Id" type="hidden" name="taskId" />
 
-                                                                    <div class="col-sm-6">
-                                                                        <div class="form-group">
-                                                                            <label for="Todolist_Title">@L("Title")</label>
-                                                                            <input class="form-control" id="Todolist_Title" value="@Model.Todo.Todolist.Title" type="text" name="title" required />
-                                                                        </div>
-                                                                        @*<div class="input-group">
-                                                        <input class="form-control" type="text" placeholder="Enter the Todo task">
-                                                        <div class="input-group-btn">
-                                                            <button class="btn btn-default todosave" type="button" id="@itm.Id">
-                                                                <i class="fa fa-floppy-o"></i> Save
-                                                            </button>
-                                                        </div>
-                                                    </div>*@
-                                                                    </div>
-                                                                    <div class="col-sm-4">
-                                                                        <div class="form-group">
-                                                                            <label for="assignedTo">@L("User")</label>
-                                                                            @Html.DropDownList("assignedTo", new SelectList(Model.Todo.TodolistUserList, "Id", "DisplayName", ""), @L("SelectAUser"), new { @class = "form-control" })
-                                                                        </div>
-
-                                                                    </div>
-                                                                    <div class="col-sm-2">
-                                                                        <div class="form-group" style="padding-top:22px">
-                                                                            <button type="button" id="@itm.Id" class="btn btn-success float-right edittodo"><i class="fa fa-save"></i> </button>
-
-                                                                        </div>
-
-                                                                    </div>
+                                                            <div class="col-sm-6">
+                                                                <div class="form-group">
+                                                                    <label for="Todolist_Title">@L("Title")</label>
+                                                                    <input class="form-control" id="Todolist_Title" value="@Model.Todo.Todolist.Title" type="text" name="title" required />
                                                                 </div>
-                                                                <div class="widget-body smart-form">
-                                                                    @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.Id })
+                                                                @*<div class="input-group">
+                                            <input class="form-control" type="text" placeholder="Enter the Todo task">
+                                            <div class="input-group-btn">
+                                                <button class="btn btn-default todosave" type="button" id="@itm.Id">
+                                                    <i class="fa fa-floppy-o"></i> Save
+                                                </button>
+                                            </div>
+                                        </div>*@
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <div class="form-group">
+                                                                    <label for="assignedTo">@L("User")</label>
+                                                                    @Html.DropDownList("assignedTo", new SelectList(Model.Todo.TodolistUserList, "Id", "DisplayName", ""), @L("SelectAUser"), new { @class = "form-control" })
+                                                                </div>
 
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <div class="form-group" style="padding-top:22px">
+                                                                    <button type="button" id="@itm.Id" class="btn btn-success float-right edittodo"><i class="fa fa-save"></i> </button>
 
                                                                 </div>
 
                                                             </div>
-                                                        </form>
+                                                        </div>
+                                                        <div class="widget-body smart-form">
+                                                            @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.Id })
+
+
+                                                        </div>
+
                                                     </div>
-                                                </div>
+                                                </form>
                                             </div>
-
                                         </div>
-
                                     </div>
+
                                 </div>
-                                <!-- panel footer with utility classes -->
+                                <div class="d-flex flex-wrap js-update-hdr-color">
+                                    <a href="javascript:void(0);" class="btn d-inline-block bg-primary-700 bg-success-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-700 bg-success-gradient" style="margin:1px;"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block bg-primary-500 bg-info-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-500 bg-info-gradient" style="margin:1px;"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block bg-info-600 bg-primray-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-info-600 bg-primray-gradient" style="margin:1px;"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block bg-info-600 bg-info-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-info-600 bg-info-gradient" style="margin:1px;"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block bg-info-700 bg-success-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-info-700 bg-success-gradient" style="margin:1px;"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block bg-success-900 bg-info-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-success-900 bg-info-gradient" style="margin:1px;"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block bg-success-700 bg-primary-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-success-700 bg-primary-gradient" style="margin:1px;"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block bg-success-600 bg-success-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-success-600 bg-success-gradient" style="margin:1px;"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block bg-danger-900 bg-info-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-danger-900 bg-info-gradient" style="margin:1px;"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block bg-faded width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-faded" style="margin:1px;"></a>
+                                </div>
+
                             </div>
+                            <!-- panel footer with utility classes -->
+                        </div>
                         </div>
                     <script>
                     var _agendaTasksService = abp.services.app.agendaTasks;
@@ -153,7 +165,7 @@
                         skin: "big",
                         from: @actualval,
                      //   grid: true,
-                        prefix: '@resultval -',
+                        prefix: '@resultval  ',
                         onFinish: function (data) {
                             // Called every time handle position is changed
                             debugger;

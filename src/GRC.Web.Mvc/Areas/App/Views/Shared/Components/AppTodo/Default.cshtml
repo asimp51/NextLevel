@@ -7,6 +7,9 @@
 @{
     int taskid = ViewBag.TaskId;
 }
+<style>
+
+</style>
     <h5 class="todo-group-title@(taskid)"><i class="fa fa-exclamation"></i> Tasks (<small class="num-of-tasksi_@(taskid)">@Model.Where(c=>c.Todolist.IsCompleted==false).Count()</small>)</h5>
     <ul id="sortablei_@(taskid)" class="todo ui-sortable">
         @if (Model.Count() > 0)
@@ -18,7 +21,7 @@
                 <li>
                     <span class="handle ui-sortable-handle">
                         <label class="checkbox">
-                            <input type="checkbox" id="@itm.Todolist.Id" name="checkbox-inline">
+                            <input  type="checkbox" id="@itm.Todolist.Id" name="checkbox-inline">
                             <i></i>
                         </label>
                     </span>
@@ -45,8 +48,8 @@
                 if (itm.Todolist.IsCompleted)
                 {
                 <li class="complete">
-                    <span class="handle" style="display:none">
-                        <label class="checkbox state-disabled">
+                    <span class="handle ui-sortable-handle" >
+                        <label class="checkbox state-disabled" style="display:none">
                             <input type="checkbox" name="checkbox-inline" checked="checked" disabled="disabled">
                             <i></i>
                         </label>

@@ -420,7 +420,12 @@
         function getObjectives() {
             dataTable.ajax.reload();
         }
+        
+        $(document).on('click', '.jsdelete', function () {
+            var userId = $(this).attr("id");
 
+            deleteObjective(userId);
+        });
         function deleteObjective(objective) {
             abp.message.confirm(
                 '',
@@ -428,7 +433,7 @@
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _objectivesService.delete({
-                            id: objective.id
+                            id: objective
                         }).done(function () {
                             getObjectives(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
@@ -481,7 +486,11 @@
         abp.event.on('app.createOrEditObjectiveModalSaved', function () {
             getObjectives();
         });
-
+        var userSelectColor = $('.js-update-hdr-color > [data-class]');
+        $('.js-update-hdr-color > [data-class]').on('click', function () {
+            var hdrColor = $(this).attr('data-class')
+            $(this).parents('.panel').find('.panel-hdr').removeClass().addClass("panel-hdr " + hdrColor);
+        })
         $('#GetObjectivesButton').click(function (e) {
             e.preventDefault();
             getObjectives();
@@ -494,3 +503,33 @@
         });
     });
 })();
+
+
+$(document).ready(function () {
+
+    $('input[type=radio][name=contactview]').change(function () {
+        if (this.value == 'grid') {
+            $('#js-contacts .card').removeClassPrefix('mb-').addClass('mb-g');
+            $('#js-contacts .col-xl-12').removeClassPrefix('col-xl-').addClass('col-xl-4');
+            $('#js-contacts .js-expand-btn').addClass('d-none');
+            $('#js-contacts .card-body + .card-body').addClass('show');
+
+        }
+        else if (this.value == 'table') {
+            $('#js-contacts .card').removeClassPrefix('mb-').addClass('mb-1');
+            $('#js-contacts .col-xl-4').removeClassPrefix('col-xl-').addClass('col-xl-12');
+            $('#js-contacts .js-expand-btn').removeClass('d-none');
+            $('#js-contacts .card-body + .card-body').removeClass('show');
+        }
+
+    });
+
+    //initialize filter
+    initApp.listFilter($('#js-contacts'), $('#js-filter-contacts'));
+
+
+
+
+
+});
+

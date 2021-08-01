@@ -430,11 +430,11 @@
                                                                     <div class="btn-group btn-group-toggle" data-toggle="buttons">
 
                                                                         <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==1) ? "active" : "" )">
-                                                                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1> <i>By Department</i>
+                                                                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1> By Department
                                                                         </label>
 
                                                                         <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==2) ? "active" : "" )">
-                                                                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2> <i>Create custom team</i>
+                                                                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2> Create custom team
                                                                         </label>
 
                                                                     </div>
@@ -460,11 +460,11 @@
 
                                                                         <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==1) ? "active" : "" )">
 
-                                                                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1> <i>Quarterly</i>
+                                                                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1> Quarterly
                                                                         </label>
 
                                                                         <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==2) ? "active" : "" )">
-                                                                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 2) ? "checked=\"checked\"" : "") value=2> <i>Custom timeline</i>
+                                                                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 2) ? "checked=\"checked\"" : "") value=2> Custom timeline
                                                                         </label>
 
                                                                     </div>

@@ -119,6 +119,11 @@
                 "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
             buttons: [
                 {
+                    text: 'Create New Meeting',
+                    titleAttr: 'Create New Meeting',
+                    className: 'btn btn-success btn-sm mr-1 create'
+                },
+                {
                     extend: 'colvis',
                     text: 'Column Visibility',
                     titleAttr: 'Col visibility',
@@ -167,23 +172,27 @@
                         return `
                             <div class='d-flex demo'>
                             <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.managementReview.id}">
-                                 <i class=\"fal fa-times\"></i>
+                                 <i class=\"fal fa-trash\"></i>
                              </a>
                             <a  class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1 editdata' href='/App/ManagementReviews/CreateOrEdit/${full.managementReview.id}' title='Go to Meeting'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
-
-                         <div class='dropdown d-inline-block' >
-                         <a href = '#' class='btn btn-sm btn-outline-primary btn-icon' data-toggle='dropdown' aria - expanded='true' title = 'More options' >
-                      <i class=\"fal fa-plus\"></i></a><div class='dropdown-menu'>
-                       <a class='dropdown-item renotify' href='javascript:void(0);'data-id="${full.managementReview.id}">Re Notify</a>
-                        <a class='dropdown-item viewMinutes' href='javascript:void(0);' data-id="${full.managementReview.id}">View Minutes</a>
-                       </div>
-                      </div>
+                        <a class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1  renotify' href='javascript:void(0);' data-id="${full.managementReview.id}" title='Re Notify'>
+                       <i class=\"fal fa-bell\"></i>
+                          </a>
+                        <a class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.managementReview.id}" title='View Minutes '><i class=\"fal fa-eye\"></i></a>
+                       
                         </div>`;
 
                     }
                 },
+                //<div class='dropdown d-inline-block' >
+                //    <a href='#' class='btn btn-sm btn-outline-primary btn-icon' data-toggle='dropdown' aria - expanded='true' title = 'More options' >
+                //      <i class=\"fal fa-plus\"></i></a > <div class='dropdown-menu'>
+                //    <a class='dropdown-item renotify' href='javascript:void(0);' data-id="${full.managementReview.id}">Re Notify</a>
+                //    <a class='dropdown-item viewMinutes' href='javascript:void(0);' data-id="${full.managementReview.id}">View Minutes</a>
+                //</div>
+                //      </div >
                 //{
                 //    width: 120,
                 //    targets: 6,
@@ -309,151 +318,162 @@
                 },
             ]
         });
+        
+        $(document).on('click', '.create', function (e) {
+            e.preventDefault()
 
-        //var chartdata = _managementReviewsService.getChartDataWithStatus({
-        //    id: 0
-        //}).done(function (data) {
-        //    debugger;
+            window.location = "/App/ManagementReviews/CreateOrEdit/"
+        });
 
-        //    // var randomScalingFacto = one;
-        //    var randomScalingFactor = function () { 22 };
-        //    //var randomScalingFactor1 = function () { return two };
-        //    //var randomScalingFactor2 = function () { return three };
-        //    // var barChartData = chartdata;
-        //    var randomScalingFactor = function () {
-        //        return (Math.random() > 0.5 ? 1.0 : -1.0) * Math.round(Math.random() * 100);
-        //    };
-        //    var randomColorFactor = function () {
-        //        return Math.round(Math.random() * 255);
-        //    };
-        //    var randomColor = function () {
-        //        return 'rgba(' +
-        //            randomColorFactor() +
-        //            ',' +
-        //            randomColorFactor() +
-        //            ',' +
-        //            randomColorFactor() +
-        //            ',.7)';
-        //    };
+        var chartdata = _managementReviewsService.getChartDataWithStatus({
+            id: 0
+        }).done(function (data) {
+            debugger;
 
-        //    var barChartData = chartdata;
+            // var randomScalingFacto = one;
+            var randomScalingFactor = function () { 22 };
+            //var randomScalingFactor1 = function () { return two };
+            //var randomScalingFactor2 = function () { return three };
+            // var barChartData = chartdata;
+            var randomScalingFactor = function () {
+                return (Math.random() > 0.5 ? 1.0 : -1.0) * Math.round(Math.random() * 100);
+            };
+            var randomColorFactor = function () {
+                return Math.round(Math.random() * 255);
+            };
+            var randomColor = function () {
+                return 'rgba(' +
+                    randomColorFactor() +
+                    ',' +
+                    randomColorFactor() +
+                    ',' +
+                    randomColorFactor() +
+                    ',.7)';
+            };
 
-
-
-        //    var ctx = document.getElementById("lineChart").getContext("2d");
-
-        //    Chart.Bar(ctx,
-        //        {
-        //            data: barChartData,
-        //            options: {
-        //                responsive: true,
-        //                hoverMode: 'label',
-        //                hoverAnimationDuration: 400,
-        //                stacked: false,
-        //                tooltips: {
-        //                    mode: "label",
-        //                    callbacks: {
-        //                        title: function (tooltipItem, data) {
-
-        //                            return tooltipItem[0].xLabel;
-        //                        },
-        //                        label: function (tooltipItem, data) {
-
-        //                            if (tooltipItem.datasetIndex === 0) {
-        //                                return "Completed: " + tooltipItem.yLabel;
-        //                            } else if (tooltipItem.datasetIndex === 1) {
-        //                                return "Not Completed: " + tooltipItem.yLabel;
-        //                            }
-        //                        },
-        //                        beforeTitle: function () {
-        //                            return "";
-        //                        },
-        //                        afterTitle: function () {
-        //                            return "";
-        //                        },
-        //                        beforeBody: function () {
-        //                            return "";
-        //                        },
-        //                        afterBody: function () {
-        //                            return "";
-        //                        },
-        //                        beforeFooter: function () {
-        //                            return "";
-        //                        },
-        //                        footer: function () {
-        //                            return "";
-        //                        },
-        //                        afterFooter: function () {
-        //                            return "";
-        //                        },
-        //                    }
-        //                },
-        //                scales: {
-        //                    yAxes: [
-        //                        {
-        //                            scaleLabel: {
-        //                                display: false,
-        //                                labelString: '# of Failures Reported'
-        //                            },
-        //                            type: "linear",
-        //                            // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
-        //                            display: true,
-        //                            position: "left",
-        //                            id: "y-axis-1",
-        //                            ticks: {
-        //                                suggestedMin: 0 // minimum will be 0, unless there is a lower value.
-        //                                // OR //
-        //                                //beginAtZero: true   // minimum value will be 0.,
-
-        //                            }
-        //                        }, {
-        //                            scaleLabel: {
-        //                                display: false,
-        //                                labelString: 'Open'
-        //                            },
-        //                            type: "linear",
-        //                            // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
-        //                            display: true,
-        //                            position: "left",
-        //                            id: "y-axis-1",
-        //                            ticks: {
-        //                                userCallback: function (value, index, values) {
-        //                                    // Convert the number to a string and splite the string every 3 charaters from the end
-        //                                    //value = value.toString();
-        //                                    //value = value.split(/(?=(?:...)*$)/);
-
-        //                                    //// Convert the array to a string and format the output
-        //                                    //value = value.join('.');
-        //                                    return value;
-        //                                }
-        //                            },
-        //                            gridLines: {
-        //                                drawOnChartArea: false
-        //                            }
-        //                        }
-        //                    ],
-        //                    xAxes: [
-        //                        {
-        //                            ticks: {
-        //                                minRotation: 90,
-        //                                maxRotation: 90,
-        //                                autoSkip: false
-        //                            }
-        //                        }
-        //                    ]
-        //                }
-
-        //            }
-        //        });
+            var barChartData = chartdata;
 
 
-        //})
+
+            var ctx = document.getElementById("lineChart").getContext("2d");
+
+            Chart.Bar(ctx,
+                {
+                    data: barChartData,
+                    options: {
+                        responsive: true,
+                        hoverMode: 'label',
+                        hoverAnimationDuration: 400,
+                        stacked: false,
+                        tooltips: {
+                            mode: "label",
+                            callbacks: {
+                                title: function (tooltipItem, data) {
+
+                                    return tooltipItem[0].xLabel;
+                                },
+                                label: function (tooltipItem, data) {
+
+                                    if (tooltipItem.datasetIndex === 0) {
+                                        return "Completed: " + tooltipItem.yLabel;
+                                    } else if (tooltipItem.datasetIndex === 1) {
+                                        return "Not Completed: " + tooltipItem.yLabel;
+                                    }
+                                },
+                                beforeTitle: function () {
+                                    return "";
+                                },
+                                afterTitle: function () {
+                                    return "";
+                                },
+                                beforeBody: function () {
+                                    return "";
+                                },
+                                afterBody: function () {
+                                    return "";
+                                },
+                                beforeFooter: function () {
+                                    return "";
+                                },
+                                footer: function () {
+                                    return "";
+                                },
+                                afterFooter: function () {
+                                    return "";
+                                },
+                            }
+                        },
+                        scales: {
+                            yAxes: [
+                                {
+                                    scaleLabel: {
+                                        display: false,
+                                        labelString: '# of Failures Reported'
+                                    },
+                                    type: "linear",
+                                    // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
+                                    display: true,
+                                    position: "left",
+                                    id: "y-axis-1",
+                                    ticks: {
+                                        suggestedMin: 0 // minimum will be 0, unless there is a lower value.
+                                        // OR //
+                                        //beginAtZero: true   // minimum value will be 0.,
+
+                                    }
+                                }, {
+                                    scaleLabel: {
+                                        display: false,
+                                        labelString: 'Open'
+                                    },
+                                    type: "linear",
+                                    // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
+                                    display: true,
+                                    position: "left",
+                                    id: "y-axis-1",
+                                    ticks: {
+                                        userCallback: function (value, index, values) {
+                                            // Convert the number to a string and splite the string every 3 charaters from the end
+                                            //value = value.toString();
+                                            //value = value.split(/(?=(?:...)*$)/);
+
+                                            //// Convert the array to a string and format the output
+                                            //value = value.join('.');
+                                            return value;
+                                        }
+                                    },
+                                    gridLines: {
+                                        drawOnChartArea: false
+                                    }
+                                }
+                            ],
+                            xAxes: [
+                                {
+                                    ticks: {
+                                        minRotation: 90,
+                                        maxRotation: 90,
+                                        autoSkip: false
+                                    }
+                                }
+                            ]
+                        }
+
+                    }
+                });
+
+
+        })
 
 
         function getManagementReviews() {
             dataTable.ajax.reload();
         }
+        
+        $(document).on('click', '.deletedata', function () {
+            var userId = $(this).attr("data-id");
 
+            deleteManagementReview(userId);
+        });
         function deleteManagementReview(managementReview) {
             abp.message.confirm(
                 '',
@@ -461,7 +481,7 @@
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _managementReviewsService.delete({
-                            id: managementReview.id
+                            id: managementReview
                         }).done(function () {
                             getManagementReviews(true);
                             abp.notify.success(app.localize('Meetingiscancelled'));
@@ -510,7 +530,7 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
             modalClass: 'CreateOrEditReportModal'
         });
-        
+
         $(document).on('click', '.viewMinutes', function (e) {
             e.preventDefault()
 

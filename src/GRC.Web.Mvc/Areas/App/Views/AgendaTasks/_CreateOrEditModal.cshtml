@@ -283,7 +283,7 @@ else if (Model.ModuleId == 2)
             <div id="panel-1" class="panel">
                 <div class="panel-hdr">
                     <h2>
-                        @(Model.IsEditMode ? (L("EditTask")) : L("CreateTask")) <span class="fw-300"></span>
+                        @(Model.IsEditMode ? (L("EditKeyResult")) : L("CreateKeyResult")) <span class="fw-300"></span>
                     </h2>
 
                     <div class="panel-toolbar">
@@ -306,7 +306,7 @@ else if (Model.ModuleId == 2)
 
                                 <div class="form-row">
                                     <div class="col-md-3 mb-3">
-                                            <label class="form-label" for="AgendaTask_TaskTitle">@L("TaskTitle")</label>
+                                            <label class="form-label" for="AgendaTask_TaskTitle">@L("Title")</label>
                                             <input class="form-control" id="AgendaTask_TaskTitle" value="@Model.AgendaTask.TaskTitle" type="text" name="TaskTitle" />
                                     </div>
                                     <div class="col-md-3 mb-3">
@@ -332,7 +332,7 @@ else if (Model.ModuleId == 2)
                                 </div>
                                 <div class="form-row">
                                     <div class="col-md-4 mb-3">
-                                            <label class="form-label" for="AgendaTask_TaskStatus">@L("TaskStatus")</label>
+                                            <label class="form-label" for="AgendaTask_TaskStatus">@L("Status")</label>
                                             <select class="form-control m-input" id="AgendaTask_TaskStatus" name="TaskStatus">
                                                 @if (@Model.AgendaTask.TaskStatus == 1)
                                                 {
@@ -364,7 +364,7 @@ else if (Model.ModuleId == 2)
                                     </div>
 
                                     <div class="col-md-4 mb-3">
-                                            <label class="form-label" for="AgendaTask_TaskPriority">@L("TaskPriority")</label>
+                                            <label class="form-label" for="AgendaTask_TaskPriority">@L("Priority")</label>
                                             <select class="form-control m-input" id="AgendaTask_TaskPriority" name="TaskPriority">
                                                 @*<option value="0" style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">None</option>*@
 

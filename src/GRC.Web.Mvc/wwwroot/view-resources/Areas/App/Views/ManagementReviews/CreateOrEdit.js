@@ -109,6 +109,8 @@
 
             show: function () {
                 debugger;
+                $(this).find("div[id='ion'").hide();
+
                 var repeaterItems = $('span[id="increment"]').length;
                 $(this).find("span[id='increment'").text(repeaterItems);
                 $(this).slideDown();
@@ -217,7 +219,7 @@
         $(".addNote").on("click", function () {
             var id = this.id;
             $("#agendaNoteId").val(id)
-            $("#agendatitle").val($("#MeetingAgenda"+id).val())
+            $("#agendatitle").val($("#MeetingAgenda" + id).val())
 
             _createOrEditModal.open({ id: id });
 

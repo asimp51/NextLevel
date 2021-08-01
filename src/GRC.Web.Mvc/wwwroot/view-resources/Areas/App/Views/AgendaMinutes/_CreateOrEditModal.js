@@ -746,7 +746,7 @@
                 debugger;
                 //  abp.notify.info(app.localize('SavedSuccessfully'));
                 //$("#P" + data.id).attr("data-percent", data.progress.toString());
-                $("#MRMProgress").html(data.progress)
+                $("#MRMProgress").css("width", data.progress+"%").text(data.progress)
                // $("#P" + data.id).data('easyPieChart').update(data.progress);
 
 

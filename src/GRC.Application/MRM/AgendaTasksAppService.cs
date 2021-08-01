@@ -176,10 +176,9 @@ namespace GRC.MRM
 
         public async Task<object> Update(CreateOrEditAgendaTaskDto input)
         {
-			AgendaTask agendaTask = new AgendaTask();
+			AgendaTask agendaTask = await _agendaTaskRepository.FirstOrDefaultAsync((int)input.Id);
 			if(input.ModuleId==1)
             {
-				agendaTask = await _agendaTaskRepository.FirstOrDefaultAsync((int)input.Id);
 				ObjectMapper.Map(input, agendaTask);
 				return agendaTask;
 			}
