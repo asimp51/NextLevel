@@ -47,7 +47,7 @@ namespace GRC.Web.Areas.App.Controllers
        
 
 			 [AbpMvcAuthorize(AppPermissions.Pages_AgendaTasks_Create, AppPermissions.Pages_AgendaTasks_Edit)]
-			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? ModuleId)
+			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? MasterRecordId ,int? ModuleId)
 			{
 				GetAgendaTaskForEditOutput getAgendaTaskForEditOutput;
 
@@ -61,10 +61,10 @@ namespace GRC.Web.Areas.App.Controllers
 				//getAgendaTaskForEditOutput.AgendaTask.TargetDate = DateTime.Now;
 				}
 
-				var viewModel = new CreateOrEditAgendaTaskModalViewModel()
-				{
-                    ModuleId= ModuleId,
-
+            var viewModel = new CreateOrEditAgendaTaskModalViewModel()
+            {
+                ModuleId = ModuleId,
+                MasterRecordId = MasterRecordId,
                     AgendaTask = getAgendaTaskForEditOutput.AgendaTask,
 					UserName = getAgendaTaskForEditOutput.UserName,
 					AgendaTaskUserList = await _agendaTasksAppService.GetAllUserForTableDropdown(),                

@@ -36,6 +36,14 @@
         });
 
         var instance = $('.sigPad').signaturePad({
+            drawOnly: true,
+            validateFields: true,
+             // The class applied to the new error Html element
+            errorClass : 'error',
+             // The error message displayed on invalid submission
+            errorMessage : 'Please enter your name',
+             // The error message displayed when drawOnly and no signature is drawn
+            errorMessageDraw : 'Please sign the document',
 
             // executed before the form is validated
             onBeforeValidate: function (context, settings) {

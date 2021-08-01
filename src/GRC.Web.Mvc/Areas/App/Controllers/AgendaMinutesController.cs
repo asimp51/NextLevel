@@ -88,7 +88,31 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", viewModel);
         }
 
+        //[HttpPost]
+        //public async Task<PartialViewResult> GetKR(int? id)
+        //{
+        //    var AgendaTask = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
+        //                                                                       where o.MasterRecordId == id && o.ModuleId == 2
+        //                                                                       select o).ToList();
+        //    //foreach (var itm in AgendaTask)
+        //    //{
+        //    //	var data = await _todolistsAppService.GetAllTodo(itm.Id.Value);
+        //    //	var abc = data;
+        //    //}
+          
+        //    //var viewModel = new CreateOrEditObjectiveViewModel()
+        //    //{
+        //    //    Objective = new CreateOrEditObjectiveDto { Id = id },
 
+        //    //    AgendaTask = AgendaTask,
+        //    //    Todo = TodoList
+        //    //};
+
+
+
+
+        //    return PartialView("_GetKR", viewModel);
+        //}
         public async Task<PartialViewResult> ViewAgendaMinuteModal(int id)
         {
             var getAgendaMinuteForViewDto = await _agendaMinutesAppService.GetAgendaMinuteForView(id);

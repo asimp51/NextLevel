@@ -49,7 +49,7 @@ namespace GRC.MRM
          {
 
 			var filteredAgendaTasks = (from a in _agendaTaskRepository.GetAll()
-									   where a.MasterRecordId ==Convert.ToInt16(input.FilePathFilter)
+									   where a.MasterRecordId ==input.Id
 									   select a).AsQueryable();
 						//.Include(e => e.AssignedToFk)
 						//.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.TaskDetail.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.TaskTitle.Contains(input.Filter) || e.Score.Contains(input.Filter) || e.ResultTypeName.Contains(input.Filter) || e.StartValue.Contains(input.Filter) || e.TargetValue.Contains(input.Filter))
@@ -134,7 +134,7 @@ namespace GRC.MRM
            
 		    var output = new GetAgendaTaskForEditOutput {AgendaTask = ObjectMapper.Map<CreateOrEditAgendaTaskDto>(agendaTask)};
 
-		    if (output.AgendaTask.AssignedTo != null)
+		    if (output.AgendaTask!= null && output.AgendaTask.AssignedTo != null)
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.AgendaTask.AssignedTo);
                 output.UserName = _lookupUser?.Name?.ToString();

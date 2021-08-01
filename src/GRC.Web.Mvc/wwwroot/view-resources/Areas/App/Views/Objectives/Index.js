@@ -297,7 +297,7 @@
 
         }
 
-        var _createOrEditKR = new app.ModalManager({
+        var _createOrEditKR = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/Objectives/GetKR',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/index.js',
             modalClass: 'EditKeyResult'

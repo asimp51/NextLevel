@@ -3,8 +3,9 @@
 
 @model PagedResultDto<GetObjectiveForViewDto>
 <div class="row projects">
-
-    @foreach (var itm in Model.Items)
+    @if (Model.Items.Count > 0)
+    {
+    foreach(var itm in Model.Items)
     {
         <div class="col-lg-6">
             <div class="hpanel hblue">
@@ -16,17 +17,17 @@
                                 @itm.Objective.Description
                             </p>
                             <div class="row">
-                                @if (!itm.Objective.IsTeam)
+                                @if (itm.Objective.IsTeam==1)
                                 {
                                     <div class="col-sm-3">
                                         <div class="project-label">Responsibility</div>
                                         <small>@itm.UserName</small>
                                     </div>
                                 }
-                                @if (itm.Objective.IsQuarterly)
+                                @if (itm.Objective.IsQuarterly==1)
                                 {
                                     <div class="col-sm-3">
-                                        <div class="project-label">@(itm.Objective.ObjectivePeriod==1 ? ("Quarter 1 "+ @DateTime.Now.Year) :(itm.Objective.ObjectivePeriod == 2) ? ("Quarter 2" + @DateTime.Now.Year) : (itm.Objective.ObjectivePeriod == 3) ? ("Quarter 3" + @DateTime.Now.Year) : ("Quarter 4" + @DateTime.Now.Year)) </div>
+                                        <div class="project-label">@(itm.Objective.ObjectivePeriod == 1 ? ("Quarter 1 " + @DateTime.Now.Year) : (itm.Objective.ObjectivePeriod == 2) ? ("Quarter 2" + @DateTime.Now.Year) : (itm.Objective.ObjectivePeriod == 3) ? ("Quarter 3" + @DateTime.Now.Year) : ("Quarter 4" + @DateTime.Now.Year)) </div>
                                         @*<small>2.5.2</small>*@
                                     </div>
                                 }
@@ -56,19 +57,19 @@
                         </div>
                         <div class="col-sm-4 project-info">
                             <div class="project-action m-t-md">
-                                <div class="btn-group">
-                                    <a class="btn btn-xs btn-default edit" href="#" id="@itm.Objective.Id"> View</a>
-                                    <a class="btn btn-xs btn-default edit" href="#" id="@itm.Objective.Id"> Edit</a>
-                                    <a class="btn btn-xs btn-default"> Delete</a>
+                                <div class="btn-group btn-group-xs">
+                                    <a class="btn btn-secondary waves-effect waves-themed edit" href="#" id="@itm.Objective.Id"> View</a>
+                                    <a class="btn btn-secondary waves-effect waves-themed edit" href="#" id="@itm.Objective.Id"> Edit</a>
+                                    <a class="btn btn-secondary waves-effect waves-themed jsdelete"> Delete</a>
                                 </div>
                             </div>
                             <div class="project-value">
                                 <h2 class="text-info">
-                                    <span>@(itm.Objective.IsTeam ? (itm.TblTeamTeamName) : (itm.OrganizationUnitDisplayName))</span>
+                                    <span>@(itm.Objective.IsTeam==1 ? (itm.TblTeamTeamName) : (itm.OrganizationUnitDisplayName))</span>
                                 </h2>
                             </div>
                             <div class="project-people">
-                                @if (itm.Objective.IsTeam)
+                                @if (itm.Objective.IsTeam==1)
                                 {
                                     foreach (var ids in itm.TblTeamId)
                                     {
@@ -90,4 +91,9 @@
             </div>
         </div>
     }
+    }
+            else
+            {
+                <div>No record found</div>
+            }
 </div>

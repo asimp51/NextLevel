@@ -7,7 +7,7 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAgendaMinute")) : L("CreateNewAgendaMinute")))
 
 <div class="modal-body">
-    <form name="AgendaMinuteInformationsForm" role="form" novalidate enctype="multipart/form-data">
+    <form id="AgendaMinuteInformationsForm" name="AgendaMinuteInformationsForm" role="form" novalidate enctype="multipart/form-data">
 
         @if (Model.IsEditMode)
         {
@@ -15,7 +15,7 @@
         }
         else
         {
-            <input type="hidden" name="id" id="minuteId" />
+            <input type="hidden" name="id" id="minuteId" value="0" />
 
         }
         <input type="hidden" name="agendaId" value="@Model.AgendaMinute.AgendaId" />
@@ -30,7 +30,7 @@
         <div style="padding-top:10px" class="form-row" id="assignTask">
             <div class="col-md-3">
                 <div class="custom-control custom-switch">
-                    <input id="AgendaMinute_AssignTask" class="custom-control-input" type="checkbox" name="assignTask" @Html.Raw(Model.AgendaMinute.AssignTask ? "checked=\"checked\"" : "")>
+                    <input id="AgendaMinute_AssignTask" class="custom-control-input" value="false" type="checkbox" name="assignTask" @Html.Raw(Model.AgendaMinute.AssignTask ? "checked=\"checked\"" : "")>
 
                     <label class="custom-control-label" for="AgendaMinute_AssignTask">@L("AssignTask")</label>
                 </div>
@@ -46,9 +46,7 @@
         </div>
 
     </form>
-    <div id="AllTasks" style="padding-top:30px;padding-bottom:30px"></div>
-
-    <div class="agenda"></div>
+    <div @Html.Raw(Model.AgendaMinute.AssignTask == false ? ("style=display:none;padding-top:30px;padding-bottom:30px") : ("style=display:block;padding-top:30px;padding-bottom:30px")) id="AllTasks">
 
 
 
@@ -56,22 +54,25 @@
 
 
 
-                                <table id="AgendaTasksTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
-                                    <thead>
-                                        <tr>
-                                            <th>@L("Actions")</th>
-                                            <th>@L("TaskStatus")</th>
-                                            <th>@L("TaskPriority")</th>
-                                            <th>@L("FilePath")</th>
-                                            <th>@L("TaskTitle")</th>
-                                            <th>@L("TaskDetail")</th>
-                                            <th>@L("AssignedTo")</th>
-                                            @*<th>@L("Progress")</th>*@
-                                        </tr>
-                                    </thead>
-                                </table>
 
-                          
+        <table id="AgendaTasksTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+            <thead>
+                <tr>
+
+                    @*<th>@L("FilePath")</th>*@
+                    <th>@L("TaskTitle")</th>
+                    <th>@L("TaskDetail")</th>
+                    <th>@L("TaskStatus")</th>
+                    <th>@L("TaskPriority")</th>
+                    <th>@L("AssignedTo")</th>
+                    <th>@L("Actions")</th>
+
+                    @*<th>@L("Progress")</th>*@
+                </tr>
+            </thead>
+        </table>
+
+    </div>
       
 </div>
 

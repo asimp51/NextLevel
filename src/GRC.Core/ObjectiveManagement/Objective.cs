@@ -28,11 +28,11 @@ namespace GRC.ObjectiveManagement
 		
 		public virtual DateTime? ToDate { get; set; }
 		
-		public virtual bool IsQuarterly { get; set; }
+		public virtual int? IsQuarterly { get; set; }
 		
 		public virtual int? Progress { get; set; }
 		
-		public virtual bool IsTeam { get; set; }
+		public virtual int? IsTeam { get; set; }
 		
 
 		public virtual int? ObjectiveLevelId { get; set; }

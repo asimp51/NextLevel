@@ -1,11 +1,14 @@
-﻿namespace GRC.Common.Dtos
+﻿using GRC.Authorization.Users.Dto;
+
+namespace GRC.Common.Dtos
 {
     public class GetApplicationCommentsForViewDto
     {
-		public ApplicationCommentsDto ApplicationComments { get; set; }
+        public ApplicationCommentsDto ApplicationComments { get; set; }
 
-		public string UserName { get; set;}
+        public string UserName { get; set; }
 
+        public UserListDto Users { get; set; }
 
 
     }

@@ -4,7 +4,9 @@
 
         var _$objectiveInformationForm = $('form[name=ObjectiveInformationsForm]');
         _$objectiveInformationForm.validate();
-
+        $(document).on("click", '#addTeam', function () {
+            _createOrEditModal.open();
+        });
         var _ObjectiveobjectiveLevelLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Objectives/ObjectiveLevelLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_ObjectiveObjectiveLevelLookupTableModal.js',
@@ -356,68 +358,29 @@
             });
         });
 
+        $("#organizationUnitId").select2().on('select2:open', () => {
+
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+        })
+        $("#userId").select2().on('select2:open', () => {
+
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+        })
+        $("#teamId").select2().on('select2:open', () => {
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a id="addTeam" style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add Team</a>');
+        })
+
         $('#ClearTblTeamTeamNameButton').click(function () {
             _$objectiveInformationForm.find('input[name=tblTeamTeamName]').val('');
             _$objectiveInformationForm.find('input[name=teamId]').val('');
         });
-        var $validator = $("#wizard-1").validate({
 
-            rules: {
-                email: {
-                    required: true,
-                    email: "Your email address must be in the format of name@domain.com"
-                },
-                fname: {
-                    required: true
-                },
-                lname: {
-                    required: true
-                },
-                country: {
-                    required: true
-                },
-                city: {
-                    required: true
-                },
-                postal: {
-                    required: true,
-                    minlength: 4
-                },
-                wphone: {
-                    required: true,
-                    minlength: 10
-                },
-                hphone: {
-                    required: true,
-                    minlength: 10
-                }
-            },
-
-            messages: {
-                fname: "Please specify your First name",
-                lname: "Please specify your Last name",
-                email: {
-                    required: "We need your email address to contact you",
-                    email: "Your email address must be in the format of name@domain.com"
-                }
-            },
-
-            highlight: function (element) {
-                $(element).closest('.form-group').removeClass('has-success').addClass('has-error');
-            },
-            unhighlight: function (element) {
-                $(element).closest('.form-group').removeClass('has-error').addClass('has-success');
-            },
-            errorElement: 'span',
-            errorClass: 'help-block',
-            errorPlacement: function (error, element) {
-                if (element.parent('.input-group').length) {
-                    error.insertAfter(element.parent());
-                } else {
-                    error.insertAfter(element);
-                }
-            }
-        });
 
         $('#bootstrap-wizard-1').bootstrapWizard({
             'tabClass': 'form-wizard',
@@ -425,13 +388,13 @@
                 var $valid = $("#wizard-1").valid();
                 debugger;
                 if (!$valid) {
-                    $validator.focusInvalid();
+                    //$validator.focusInvalid();
                     return false;
                 } else {
                     $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).addClass(
                         'complete');
                     $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).find('.step')
-                        .html('<i class="fa fa-check"></i>');
+                        .html('<i class="fal fa-check"></i>');
                 }
             },
             'onTabClick': function (tab, navigation, index) {
@@ -491,11 +454,11 @@
         $('input[name="isTeam"]').change(function () {
             $this = $(this);
 
-            if ($this.attr('value') === "true") {
+            if ($this.attr('value') === "1") {
                 $("#Department").show();
                 $("#User").show();
                 $("#Team").hide();
-            } else if ($this.attr('value') === "false") {
+            } else if ($this.attr('value') === "2") {
                 $("#Department").hide();
                 $("#User").hide();
                 $("#Team").show();
@@ -507,11 +470,11 @@
             //alert($(this).val())
             $this = $(this);
 
-            if ($this.attr('value') === "false") {
+            if ($this.attr('value') === "2") {
                 $("#From").show();
                 $("#To").show();
                 $("#Period").hide();
-            } else if ($this.attr('value') === "true") {
+            } else if ($this.attr('value') === "1") {
                 $("#From").hide();
                 $("#To").hide();
                 $("#Period").show();
@@ -606,9 +569,7 @@
             });
         });
 
-        $('#addTeam').click(function () {
-            _createOrEditModal.open();
-        });
+
 
         var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/TblTeams/CreateOrEditModal',
@@ -618,3 +579,45 @@
 
     });
 })();
+$(document).ready(function () {
+    $('.nav-tabs > li a[title]').tooltip();
+
+    //Wizard
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+        var target = $(e.target);
+
+        if (target.parent().hasClass('disabled')) {
+            return false;
+        }
+    });
+
+    $(".next-step").click(function (e) {
+
+        var active = $('.wizard .nav-tabs li.active');
+        active.next().removeClass('disabled');
+        nextTab(active);
+
+    });
+    $(".prev-step").click(function (e) {
+
+        var active = $('.wizard .nav-tabs li.active');
+        prevTab(active);
+
+    });
+});
+
+function nextTab(elem) {
+    $(elem).next().find('a[data-toggle="tab"]').click();
+}
+function prevTab(elem) {
+    $(elem).prev().find('a[data-toggle="tab"]').click();
+}
+
+
+$('.nav-tabs').on('click', 'li', function () {
+    $('.nav-tabs li.active').removeClass('active');
+    $(this).addClass('active');
+});
+
+

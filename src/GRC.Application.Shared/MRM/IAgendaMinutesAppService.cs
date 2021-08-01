@@ -19,8 +19,10 @@ namespace GRC.MRM
 		Task<object> CreateOrEdit(CreateOrEditAgendaMinuteDto input);
 
 		Task Delete(EntityDto input);
+        Task<object> UpdateTask(CreateOrEditAgendaMinuteDto input);
 
-		Task<FileDto> GetAgendaMinutesToExcel(GetAllAgendaMinutesForExcelInput input);
+        
+        Task<FileDto> GetAgendaMinutesToExcel(GetAllAgendaMinutesForExcelInput input);
 
 		
     }

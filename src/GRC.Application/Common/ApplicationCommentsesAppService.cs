@@ -19,6 +19,7 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System.IO;
 using Microsoft.Extensions.Hosting;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.Common
 {
@@ -265,7 +266,8 @@ namespace GRC.Common
                                        MasterRecordId = o.MasterRecordId,
 
                                    },
-                                   UserName = o1 == null || o1.FullName == null ? "" : o1.FullName.ToString()
+                                   UserName = o1 == null || o1.FullName == null ? "" : o1.FullName.ToString(),
+                                   Users= ObjectMapper.Map<UserListDto>(o1)
                                });
             return UserComment;
 

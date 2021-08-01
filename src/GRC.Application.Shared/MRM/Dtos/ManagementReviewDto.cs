@@ -33,8 +33,11 @@ namespace GRC.MRM.Dtos
 		 public int MeetingTypeId { get; set; }
 
 		 		 public long? OrganizationUnitId { get; set; }
+		public string MeetingType { get; set; }
 
-		 		 public int? LTMonitoringFrequencyId { get; set; }
+		public string OrganizationUnit { get; set; }
+
+		public int? LTMonitoringFrequencyId { get; set; }
 
 		 
     }

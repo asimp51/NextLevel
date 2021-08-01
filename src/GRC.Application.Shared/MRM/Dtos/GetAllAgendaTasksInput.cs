@@ -39,7 +39,8 @@ namespace GRC.MRM.Dtos
 
 
 		 public string UserNameFilter { get; set; }
+		public int Id { get; set; }
 
-		 
-    }
+
+	}
 }

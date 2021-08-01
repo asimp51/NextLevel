@@ -433,7 +433,31 @@ namespace GRC.MRM
 			ObjectMapper.Map(input, managementReview);
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_ManagementReviews_Delete)]
+
+        public async Task<object> Update(EntityDto input)
+        {
+           var managementReviewAgenda = await _managementReviewRepository.FirstOrDefaultAsync(input.Id);
+            var agenda = (from a in _managementReviewRepository.GetAll()
+								join a1 in _managementReviewAgendaRepository.GetAll() on a.Id equals a1.ManagementReviewId
+                                where a.Id == input.Id
+                                select a1).ToList();
+			int i = 0;
+			foreach(var itm in agenda)
+            {
+				var j = (from m in _agendaMinuteRepository.GetAll()
+					 where m.AgendaId == itm.Id
+					 select m).Count();
+				i = i + j;
+            }
+
+            managementReviewAgenda.Progress = (i/agenda.Count)* 100;
+            await _managementReviewRepository.UpdateAsync(managementReviewAgenda);
+
+            return managementReviewAgenda;
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementReviews_Delete)]
 		public async Task Delete(EntityDto input)
 		{
 			await _managementReviewRepository.DeleteAsync(input.Id);

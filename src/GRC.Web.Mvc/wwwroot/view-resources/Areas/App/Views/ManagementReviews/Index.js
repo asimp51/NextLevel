@@ -164,32 +164,24 @@
                     orderable: false,
                     render: function (data, type, full, meta) {
 
-                        /*
-                        -- ES6
-                        -- convert using https://babeljs.io online transpiler
                         return `
-                        <div class='d-flex mt-2'>
-                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger mr-2' title='Delete Record'>
-                                <i class="fal fa-times"></i> Delete Record
+                            <div class='d-flex demo'>
+                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.managementReview.id}">
+                                 <i class=\"fal fa-times\"></i>
+                             </a>
+                            <a  class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1 editdata' href='/App/ManagementReviews/CreateOrEdit/${full.managementReview.id}' title='Go to Meeting'>
+                                 <i class=\"fal fa-edit\"></i>
                             </a>
-                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-primary mr-2' title='Edit'>
-                                <i class="fal fa-edit"></i> Edit
-                            </a>
-                            <div class='dropdown d-inline-block'>
-                                <a href='#'' class='btn btn-sm btn-outline-primary mr-2' data-toggle='dropdown' aria-expanded='true' title='More options'>
-                                    <i class="fal fa-plus"></i>
-                                </a>
-                                <div class='dropdown-menu'>
-                                    <a class='dropdown-item' href='javascript:void(0);'>Change Status</a>
-                                    <a class='dropdown-item' href='javascript:void(0);'>Generate Report</a>
-                                </div>
-                            </div>
+
+                         <div class='dropdown d-inline-block' >
+                         <a href = '#' class='btn btn-sm btn-outline-primary btn-icon' data-toggle='dropdown' aria - expanded='true' title = 'More options' >
+                      <i class=\"fal fa-plus\"></i></a><div class='dropdown-menu'>
+                       <a class='dropdown-item renotify' href='javascript:void(0);'data-id="${full.managementReview.id}">Re Notify</a>
+                        <a class='dropdown-item viewMinutes' href='javascript:void(0);' data-id="${full.managementReview.id}">View Minutes</a>
+                       </div>
+                      </div>
                         </div>`;
-                        	
-                        ES5 example below:	
-    
-                        */
-                        return "\n\t\t\t\t\t\t<div class='d-flex demo'>\n\t\t\t\t\t\t\t<a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1' title='Delete Record'><i class=\"fal fa-times\"></i></a>\n\t\t\t\t\t\t\t<a href='javascript:void(0);' class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1' title='Edit'><i class=\"fal fa-edit\"></i></a>\n\t\t\t\t\t\t\t<div class='dropdown d-inline-block'>\n\t\t\t\t\t\t\t\t<a href='#' class='btn btn-sm btn-outline-primary btn-icon' data-toggle='dropdown' aria-expanded='true' title='More options'><i class=\"fal fa-plus\"></i></a>\n\t\t\t\t\t\t\t\t<div class='dropdown-menu'>\n\t\t\t\t\t\t\t\t\t<a class='dropdown-item' href='javascript:void(0);'>Change Status</a>\n\t\t\t\t\t\t\t\t\t<a class='dropdown-item' href='javascript:void(0);'>Generate Report</a>\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>";
+
                     }
                 },
                 //{
@@ -513,6 +505,19 @@
                 });
         });
 
+        var _reportModal = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/ManagementReviews/GetMinutes',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
+            modalClass: 'CreateOrEditReportModal'
+        });
+        
+        $(document).on('click', '.viewMinutes', function (e) {
+            e.preventDefault()
+
+            var Id = $(this).attr("data-id");
+
+            _reportModal.open({ id: Id });
+        });
         abp.event.on('app.createOrEditManagementReviewModalSaved', function () {
             getManagementReviews();
         });

@@ -22,6 +22,7 @@
 {
     <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="/lib/signature-pad-master/assets/jquery.signaturepad.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/SmartAdmin1/css/page-invoice.css" asp-append-version="true" />
 
 }
 <div class="subheader">
@@ -63,8 +64,15 @@
                 </h2>
                 @if (Model.IsEditMode)
                 {
+                    <div class="row fs-b fw-300">
+                        <div class="col text-left">
+                            Progress
+                        </div>
+                        <div class="col text-right">
+                        </div>
+                    </div>
                     <div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
-                        <div class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: @(Model.ManagementReview.Progress)%;" aria-valuenow="@Model.ManagementReview.Progress" aria-valuemin="0" aria-valuemax="100">@Model.ManagementReview.Progress%</div>
+                        <div id="MRMProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: @(Model.ManagementReview.Progress)%;" aria-valuenow="@Model.ManagementReview.Progress" aria-valuemin="0" aria-valuemax="100">@Model.ManagementReview.Progress%</div>
                     </div>
                 }
                 <div class="panel-toolbar">
@@ -80,6 +88,9 @@
                             <input type="hidden" id="id" name="id" value="@Model.ManagementReview.Id" />
                             <input type="hidden" id="IsEdit" value="true" />
                         }
+                        <input type="hidden" id="agendatitle" />
+                        <input type="hidden" id="agendaNoteId" />
+
                         <div class="panel-content">
                             <div class="form-row">
 
@@ -265,16 +276,16 @@
                                                                                 </span>
                                                                                 @*<button class="btn btn-outline-default waves-effect waves-themed" type="button"></button>*@
                                                                             </div>
-                                                                            <input class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
+                                                                            <input class="form-control" id="MeetingAgenda@(itm.Id)" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
                                                                             <div class="input-group-append">
                                                                                 <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
                                                                                     <strong><i class="fal fa-trash-alt"></i></strong>
                                                                                 </a>
                                                                                 <a class="btn btn-primary waves-effect waves-themed addNote" href="#" id="@itm.Id">
-                                                                                    <i class="fal fa-sticky-note"></i> Add Notes
+                                                                                    <i class="fal fa-sticky-note"></i> @(Model.Minutes.Contains(@itm.Id) ? "Edit Notes" : "Add Notes")
                                                                                 </a>
 
-                                                                             
+
                                                                             </div>
 
                                                                         </div>
@@ -282,15 +293,15 @@
                                                                 </div>
                                                                 <div class="col-md-4 mb-3">
                                                                     <div class="form-group">
-                                                                       
-                                                                                <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" id="P@(itm.Id)" data-percent="@itm.Progress" data-piesize="50" data-linewidth="5" data-linecap="round" data-scalelength="3">
-                                                                                    <span id="S@(itm.Id)" class="js-percent d-flex align-items-center justify-content-center position-absolute pos-left pos-right pos-top pos-bottom fw-300 fs-xs">@itm.Progress</span>
-                                                                                </div>
-                                                                            </div>
 
+                                                                        <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" id="P@(itm.Id)" data-percent="@itm.Progress" data-piesize="50" data-linewidth="5" data-linecap="round" data-scalelength="3">
+                                                                            <span id="S@(itm.Id)" class="js-percent d-flex align-items-center justify-content-center position-absolute pos-left pos-right pos-top pos-bottom fw-300 fs-xs">@itm.Progress</span>
                                                                         </div>
                                                                     </div>
+
                                                                 </div>
+                                                            </div>
+                                                        </div>
 
                                                         i = i + 1;
                                                     }
@@ -320,7 +331,6 @@
                                             </div>
 
                                             <div class="row">
-                                                <div class="col-lg-2"></div>
                                                 <div class="col-lg-4">
                                                     <div data-repeater-create="" class="deletebutton btn btn-primary">
                                                         <i class="la la-plus"></i>Add Agenda Item
@@ -339,16 +349,21 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row align-items-center">
+                        <div class="panel-content float-right">
                             @if (!Model.IsEditMode)
                             {
                                 <button type="button" id="reportBtn" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("View")</button>
                             }
-                            else
+                            else if (!Model.ManagementReview.IsCompleted)
                             {
+                                <input type="hidden"  name="isCompleted" id="IsCompleted"/>
 
                                 <button type="button" id="Notification" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-bell"></i> @L("SaveAndEnd")</button>
                                 <button type="button" id="ViewMinutes" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-save"></i> @L("Save")</button>
+                            }
+                            else
+                            {
+
                             }
                             @*<button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Submit form</button>*@
                         </div>

@@ -11,7 +11,7 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_AgendaTaskUserLookupTableModal.js',
             modalClass: 'UserLookupTableModal'
         });
-
+        debugger;
         this.init = function (modalManager) {
             _modalManager = modalManager;
 

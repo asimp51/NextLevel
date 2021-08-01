@@ -33,13 +33,13 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string ToDateS { get; set; }
 
-		public bool IsQuarterly { get; set; }
+		public int? IsQuarterly { get; set; }
 		
 		
 		public int? Progress { get; set; }
 		
 		
-		public bool IsTeam { get; set; }
+		public int? IsTeam { get; set; }
 		
 		
 		 public int? ObjectiveLevelId { get; set; }

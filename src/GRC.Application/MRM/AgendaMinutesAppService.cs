@@ -102,20 +102,20 @@ namespace GRC.MRM
 			}
 			var id = await _agendaMinuteRepository.InsertOrUpdateAndGetIdAsync(agendaMinute);
 
-            foreach (var item in input.agendaTask)
-            {
-				var agendaTask = ObjectMapper.Map<AgendaTask>(item);
+    //        foreach (var item in input.agendaTask)
+    //        {
+				//var agendaTask = ObjectMapper.Map<AgendaTask>(item);
 
 
-				if (AbpSession.TenantId != null)
-				{
-					agendaTask.TenantId = (int?)AbpSession.TenantId;
-				}
-				agendaTask.MasterRecordId = id;
-				agendaTask.ModuleId= 1;
+				//if (AbpSession.TenantId != null)
+				//{
+				//	agendaTask.TenantId = (int?)AbpSession.TenantId;
+				//}
+				//agendaTask.MasterRecordId = id;
+				//agendaTask.ModuleId= 1;
 
-				await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
-            }
+				//await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
+    //        }
             return agendaMinute;
 			
 		
@@ -142,8 +142,14 @@ namespace GRC.MRM
             var agendaMinute = await _agendaMinuteRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, agendaMinute);
          }
+		public async Task<object> UpdateTask(CreateOrEditAgendaMinuteDto input)
+        {
+			var agendaMinute = await _agendaMinuteRepository.FirstOrDefaultAsync((int)input.Id);
+			agendaMinute.AssignTask = input.AssignTask;
+			return await _agendaMinuteRepository.InsertOrUpdateAsync(agendaMinute);
+		}
 
-		 [AbpAuthorize(AppPermissions.Pages_AgendaMinutes_Delete)]
+		[AbpAuthorize(AppPermissions.Pages_AgendaMinutes_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _agendaMinuteRepository.DeleteAsync(input.Id);

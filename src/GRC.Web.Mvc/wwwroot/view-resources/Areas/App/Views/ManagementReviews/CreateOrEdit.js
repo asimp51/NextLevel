@@ -210,13 +210,15 @@
         var _reportModal = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/ManagementReviews/GetReport',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/ReportView.js',
-            styleUrl: abp.appPath + 'SmartAdmin1/css/page-invoice.css',
             modalClass: 'CreateOrEditReportModal'
         });
 
 
         $(".addNote").on("click", function () {
             var id = this.id;
+            $("#agendaNoteId").val(id)
+            $("#agendatitle").val($("#MeetingAgenda"+id).val())
+
             _createOrEditModal.open({ id: id });
 
         });
@@ -412,6 +414,14 @@
         //abp.event.trigger('app.ViewMinutes');
 
         $('#saveBtn').click(function () {
+            save(function (data) {
+                window.location = "/App/ManagementReviews";
+
+                //    window.location = "/App/ManagementReviews/CreateOrEdit?id=" + data;
+            });
+        });
+        $('#Notification').click(function () {
+            $("#IsCompleted").val(true);
             save(function (data) {
                 window.location = "/App/ManagementReviews";
 

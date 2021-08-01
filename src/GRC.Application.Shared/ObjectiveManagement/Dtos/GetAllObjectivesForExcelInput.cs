@@ -22,12 +22,12 @@ namespace GRC.ObjectiveManagement.Dtos
 		public DateTime? MaxToDateFilter { get; set; }
 		public DateTime? MinToDateFilter { get; set; }
 
-		public int IsQuarterlyFilter { get; set; }
+		public int? IsQuarterlyFilter { get; set; }
 
 		public int? MaxProgressFilter { get; set; }
 		public int? MinProgressFilter { get; set; }
 
-		public int IsTeamFilter { get; set; }
+		public int? IsTeamFilter { get; set; }
 
 
 		 public string ObjectiveLevelLevelNameFilter { get; set; }

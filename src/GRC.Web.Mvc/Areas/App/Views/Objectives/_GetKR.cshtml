@@ -15,130 +15,123 @@
 
 <div class="modal-body">
     <input type="hidden" id="RecordId">
-
-    <ul id="myTab2" class="nav nav-tabs bordered">
-        <li class="active">
-            <a href="#s4" id="KR" data-toggle="tab" aria-expanded="true">
-                <i class="fa fa-th-list"></i>Key Results
-                <span class="badge bg-color-blue txt-color-white">@count</span>
-            </a>
-
+    <ul class="nav nav-pills" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>Key Results<span class="badge badge-pill badge-danger fw-400 l-h-n">@count</span></a> 
         </li>
-
-        <li class="">
-            <a href="#s6" id="comments" data-toggle="tab" aria-expanded="false">
-                <i class="fa fa-indent"></i> Comments
-                <span class="badge bg-color-blue txt-color-white" id="commnetscounts"></span>
-            </a>
+        <li class="nav-item">
+            <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>Comments<span class="badge badge-pill badge-danger fw-400 l-h-n" id="commnetscounts"></span></a>
         </li>
-        <li class="">
-            <a href="#s5" id="history" data-toggle="tab" aria-expanded="false"><i class="fa fa-sitemap"></i>History @*<span class="badge bg-color-blue txt-color-white">12</span>*@</a>
-        </li>
-        @*<li class="pull-right">
-                <a href="javascript:void(0);">
-                    <div class="sparkline txt-color-pinkDark text-align-right" data-sparkline-height="18px" data-sparkline-width="90px" data-sparkline-barwidth="7"><canvas width="52" height="18" style="display: inline-block; width: 52px; height: 18px; vertical-align: top;"></canvas></div>
-                </a>
-            </li>*@
+        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa fa-sitemap mr-1"></i>History</a></li>
     </ul>
-    <div id="myTabContent2" class="tab-content padding-10">
-        <div class="tab-pane fade active in" id="s4">
+    <div class="tab-content py-3">
+        <div class="tab-pane fade active show" id="js_pill_border_icon-4" role="tabpanel">
             @if (Model.AgendaTask.Count > 0)
             {
                 @foreach (var itm in Model.AgendaTask)
                 {
-
-                    <table class="table table-striped table-hover table-condensed" style="border: 1px solid #ddd;">
-
-                        <tr>
-                            <td width="60%">
-                                <a href="javascript:void(0);">@itm.TaskTitle</a>
-                            </td>
-                            <td width="35%">
+                    <div id="panel-11" class="panel">
+                        <div class="panel-hdr">
+                            <h2>
+                                <span class="fw-300">@itm.TaskTitle</span>
+                            </h2>
+                            <div class="mr-3 width-sm rounded">
                                 <input class="form-control m-input P@(itm.Id)" id="@itm.Id" value="@itm.Progress" type="number" name="progress" />
-                            </td>
-                            @{
-                                var actualval = ((Convert.ToInt64(itm.TargetValue) - Convert.ToInt64(itm.StartValue)) / 100) * itm.Progress;
-                                var resultval = itm.ResultTypeList.Where(c => c.Value == itm.ResultType.ToString()).FirstOrDefault().Text;
+                            </div>
+                                @*<div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
 
-                            }
-                            <td width="5%" class="text-align-center">
-                                @*<div class="sparkline display-inline" data-sparkline-type="pie" data-sparkline-piecolor="[&quot;#E979BB&quot;, &quot;#57889C&quot;]" data-sparkline-offset="90" data-sparkline-piesize="23px"><canvas width="23" height="23" style="display: inline-block; width: 23px; height: 23px; vertical-align: top;"></canvas></div>*@
-                                <div class="btn-group display-inline pull-right text-align-left hidden-tablet">
-                                    <button class="btn btn-xs btn-default dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
-                                        <i class="fa fa-cog fa-lg"></i>
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-xs pull-right">
-                                        <li>
-                                            <a href="javascript:void(0);" data-template-id="@itm.Id" class="editdetailplan"><i class="fa fa-edit fa-lg fa-fw txt-color-greenLight"></i> <u>E</u>dit</a>
-                                        </li>
-                                        <li>
-                                            <a href="javascript:void(0);" data-template-id="@itm.Id" class="js-delete"><i class="fa fa-times fa-lg fa-fw txt-color-red"></i> <u>D</u>elete</a>
-                                        </li>
-                                        @*<li class="divider"></li>
-                                    <li class="text-align-center">
-                                        <a href="javascript:void(0);">Cancel</a>
-                                    </li>*@
-                                    </ul>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="3">
-                                <div class="panel-group smart-accordion-default" id="accordion-2@(itm.Id)">
-                                    <div class="panel panel-default">
-                                        <div class="panel-heading">
-                                            <h4 class="panel-title"><a data-toggle="collapse" data-parent="#accordion-2@(itm.Id)" href="#collapseOne-1@(itm.Id)" aria-expanded="false" class="collapsed"> <i class="fa fa-fw fa-plus-circle txt-color-blue"></i> <i class="fa fa-fw fa-minus-circle txt-color-red"></i> Todo List</a></h4>
-                                        </div>
-                                        <div id="collapseOne-1@(itm.Id)" class="panel-collapse collapse" aria-expanded="false" style="height: 0px;">
-                                            <form name="TodolistInformationsForm@(itm.Id)" role="form" novalidate class="form">
-                                                <div class="panel-body">
-                                                    <div class="row">
-                                                        <input  value="@itm.Id" type="hidden" name="taskId"  />
-
-                                                        <div class="col-sm-6">
-                                                            <div class="form-group">
-                                                                <label for="Todolist_Title">@L("Title")</label>
-                                                                <input class="form-control" id="Todolist_Title" value="@Model.Todo.Todolist.Title" type="text" name="title" required />
-                                                            </div>
-                                                            @*<div class="input-group">
-                <input class="form-control" type="text" placeholder="Enter the Todo task">
-                <div class="input-group-btn">
-                    <button class="btn btn-default todosave" type="button" id="@itm.Id">
-                        <i class="fa fa-floppy-o"></i> Save
-                    </button>
-                </div>
+                <div class="progress-bar P@(itm.Id)" role="progressbar" id="@itm.Id" value="@itm.Progress" type="number" name="progress" style="width: @itm.Progress%;" aria-valuenow="@itm.Progress" aria-valuemin="0" aria-valuemax="100">@itm.Progress%</div>
             </div>*@
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <div class="form-group">
-                                                                <label for="assignedTo">@L("User")</label>
-                                                                @Html.DropDownList("assignedTo", new SelectList(Model.Todo.TodolistUserList, "Id", "DisplayName", ""), @L("SelectAUser"), new { @class = "form-control" })
-                                                            </div>
+                                @{
+                                    var actualval = ((Convert.ToInt64(itm.TargetValue) - Convert.ToInt64(itm.StartValue)) / 100) * itm.Progress;
+                                    var resultval = itm.ResultTypeList.Where(c => c.Value == itm.ResultType.ToString()).FirstOrDefault().Text;
 
-                                                        </div>
-                                                        <div class="col-sm-2">
-                                                            <div class="form-group" style="padding-top:22px">
-                                                                <button type="button" id="@itm.Id" class="btn btn-success float-right edittodo"><i class="fa fa-save"></i> </button>
-
-                                                            </div>
-
-                                                        </div>
-                                                    </div>
-                                                    <div class="widget-body smart-form">
-                                                        @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.Id })
-
-
-                                                    </div>
-
+                                }
+                                <div class="panel-toolbar">
+                                    <button data-template-id="@itm.Id" class="btn btn-icon btn-sm btn-secondary mr-1 shadow-0 waves-effect waves-themed editdetailplan">
+                                        <i class="fal fa-edit"></i>
+                                    </button>
+                                    <button data-template-id="@itm.Id" class="btn btn-icon btn-sm btn-secondary mr-1 shadow-0 waves-effect waves-themed js-delete">
+                                        <i class="fal fa-trash"></i>
+                                    </button>
+                                    @*<button class="btn btn-icon btn-sm btn-success shadow-0 rounded-circle waves-effect waves-themed">
+                                        <i class="fal fa-cog"></i>
+                                    </button>*@
+                                </div>
+                            </div>
+                            <div class="panel-container show">
+                                <div class="panel-content">
+                                    <div class="panel-tag">
+                                        <div class="accordion accordion-clean" id="js_demo_accordion-@(itm.Id)">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-@(itm.Id)a" aria-expanded="false">
+                                                        <span class="mr-2">
+                                                            <span class="collapsed-reveal">
+                                                                <i class="fal fa-minus fs-xl"></i>
+                                                            </span>
+                                                            <span class="collapsed-hidden">
+                                                                <i class="fal fa-plus fs-xl"></i>
+                                                            </span>
+                                                        </span>
+                                                        Todo list
+                                                    </a>
                                                 </div>
-                                            </form>
+                                                <div id="js_demo_accordion-@(itm.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.Id)" style="">
+                                                    <div class="card-body">
+                                                        <form name="TodolistInformationsForm@(itm.Id)" role="form" novalidate class="form">
+                                                            <div class="panel-body">
+                                                                <div class="row">
+                                                                    <input value="@itm.Id" type="hidden" name="taskId" />
+
+                                                                    <div class="col-sm-6">
+                                                                        <div class="form-group">
+                                                                            <label for="Todolist_Title">@L("Title")</label>
+                                                                            <input class="form-control" id="Todolist_Title" value="@Model.Todo.Todolist.Title" type="text" name="title" required />
+                                                                        </div>
+                                                                        @*<div class="input-group">
+                                                        <input class="form-control" type="text" placeholder="Enter the Todo task">
+                                                        <div class="input-group-btn">
+                                                            <button class="btn btn-default todosave" type="button" id="@itm.Id">
+                                                                <i class="fa fa-floppy-o"></i> Save
+                                                            </button>
+                                                        </div>
+                                                    </div>*@
+                                                                    </div>
+                                                                    <div class="col-sm-4">
+                                                                        <div class="form-group">
+                                                                            <label for="assignedTo">@L("User")</label>
+                                                                            @Html.DropDownList("assignedTo", new SelectList(Model.Todo.TodolistUserList, "Id", "DisplayName", ""), @L("SelectAUser"), new { @class = "form-control" })
+                                                                        </div>
+
+                                                                    </div>
+                                                                    <div class="col-sm-2">
+                                                                        <div class="form-group" style="padding-top:22px">
+                                                                            <button type="button" id="@itm.Id" class="btn btn-success float-right edittodo"><i class="fa fa-save"></i> </button>
+
+                                                                        </div>
+
+                                                                    </div>
+                                                                </div>
+                                                                <div class="widget-body smart-form">
+                                                                    @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.Id })
+
+
+                                                                </div>
+
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+
                                         </div>
+
                                     </div>
                                 </div>
-                            </td>
-                        </tr>
-
-                    </table>
+                                <!-- panel footer with utility classes -->
+                            </div>
+                        </div>
                     <script>
                     var _agendaTasksService = abp.services.app.agendaTasks;
                         $('.editdetailplan,.addKR').click(function (e) {
@@ -292,115 +285,105 @@
                 </p>
             }
             <button class="btn btn-info addKR">Add Key Result</button>
-
         </div>
-        <div class="tab-pane fade" id="s6">
-            <div id="chat-body" class="chat-body custom-scroll">
-                @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = 2 })
+        <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
+           <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+                @*<div class="panel-hdr" role="heading">
+                    <h2 class="ui-sortable-handle">
+                        Smart Chat
+                    </h2>
+                    <div class="panel-saving mr-2" style="display:none"><i class="fal fa-spinner-third fa-spin-4x fs-xl"></i></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-panel hover-effect-dot js-panel-collapse waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></a>  <a href="#" class="btn btn-panel hover-effect-dot js-panel-close waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></a></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown"><i class="fal fa-ellipsis-v"></i></a><div class="dropdown-menu dropdown-menu-animated dropdown-menu-right p-0"><a href="#" class="dropdown-item js-panel-refresh"><span data-i18n="drpdwn.refreshpanel">Refresh Content</span></a> <a href="#" class="dropdown-item js-panel-locked"><span data-i18n="drpdwn.lockpanel">Lock Position</span></a>  <div class="dropdown-multilevel dropdown-multilevel-left">											<div class="dropdown-item">												<span data-i18n="drpdwn.panelcolor">Panel Style</span>											</div>											<div class="dropdown-menu d-flex flex-wrap" style="min-width: 9.5rem; width: 9.5rem; padding: 0.5rem"><a href="#" class="btn d-inline-block bg-primary-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-500 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-500 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-primray-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-primray-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-700 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-700 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-600 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-600 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-danger-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-danger-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-faded width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-faded" style="margin:1px;"></a></div>										</div>  <div class="dropdown-divider m-0"></div><a href="#" class="dropdown-item js-panel-reset"><span data-i18n="drpdwn.resetpanel">Reset Panel</span></a></div></div>
+                </div>*@
+                <div class="panel-container show" role="content">
+                    <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+                    <div class="panel-content p-0">
+                        <div class="d-flex flex-column">
+                            <div class="bg-subtlelight-fade custom-scroll" style="height: 244px">
+                                <div class="slimScrollDiv" style="position: relative; overflow: hidden; width: auto; height: 100%;">
+                                    <div class="h-100" style="overflow: hidden; width: auto; height: 100%;">
+                                        @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = 2 })
 
-            </div>
-            <div class="chat-footer">
-
-                <!-- CHAT TEXTAREA -->
-                <div class="textarea-div">
-
-                    <div class="typearea">
-                        <textarea placeholder="Write a reply..." id="comment" name="comment" class="custom-scroll"></textarea>
+                                    </div><div class="slimScrollBar" style="background: rgba(0, 0, 0, 0.6) none repeat scroll 0% 0%; width: 4px; position: absolute; top: 0px; opacity: 0.4; display: none; border-radius: 7px; z-index: 99; right: 4px; height: 244px;"></div><div class="slimScrollRail" style="width: 4px; height: 100%; position: absolute; top: 0px; display: none; border-radius: 7px; background: rgb(250, 250, 250) none repeat scroll 0% 0%; opacity: 0.2; z-index: 90; right: 4px;"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-
-                </div>
-
-                <!-- CHAT REPLY/SEND -->
-                <span class="textarea-controls">
-                    <button class="btn btn-sm btn-primary pull-right" onclick="Myreply(); return false" id="submitreply">
-                        Reply
-                    </button>
-                    @*<span class="pull-right smart-form" style="margin-top: 3px; margin-right: 10px;">
-                                <label class="checkbox pull-right">
-                                    <input type="checkbox" name="comment" id="comment">
-                                    <i></i>Press <strong> ENTER </strong> to send
-                                </label>
-                            </span>
-                        <a href="javascript:void(0);" class="pull-left"><i class="fa fa-camera fa-fw fa-lg"></i></a>*@
-                </span>
-
-            </div>
-            @*<div class="chat-body no-padding profile-message">
-                    <ul>
-                        <li class="message">
-                            <img src="img/avatars/1.png" class="online">
-                            <span class="message-text">
-                                <a href="javascript:void(0);" class="username">
-                                    Alisha Molly
-                                    <span class="badge">Purchase Verified</span>
-                                    <span class="pull-right">
-                                        <i class="fa fa-star fa-2x text-primary"></i>
-                                        <i class="fa fa-star fa-2x text-primary"></i>
-                                        <i class="fa fa-star fa-2x text-primary"></i>
-                                        <i class="fa fa-star fa-2x text-primary"></i>
-                                        <i class="fa fa-star fa-2x text-muted"></i>
-                                    </span>
-                                </a>
-
-
-                                Can't divide were divide fish forth fish to. Was can't form the, living life grass darkness very image let unto fowl isn't in blessed fill life yielding above all moved
-                            </span>
-                            <ul class="list-inline font-xs">
-                                <li>
-                                    <a href="javascript:void(0);" class="text-info"><i class="fa fa-thumbs-up"></i> This was helpful (22)</a>
-                                </li>
-                                <li class="pull-right">
-                                    <small class="text-muted pull-right ultra-light"> Posted 1 year ago </small>
-                                </li>
-                            </ul>
-                        </li>
-                        <li class="message">
-                            <img src="img/avatars/2.png" class="online">
-                            <span class="message-text">
-                                <a href="javascript:void(0);" class="username">
-                                    Aragon Zarko
-                                    <span class="badge">Purchase Verified</span>
-                                    <span class="pull-right">
-                                        <i class="fa fa-star fa-2x text-primary"></i>
-                                        <i class="fa fa-star fa-2x text-primary"></i>
-                                        <i class="fa fa-star fa-2x text-primary"></i>
-                                        <i class="fa fa-star fa-2x text-primary"></i>
-                                        <i class="fa fa-star fa-2x text-primary"></i>
-                                    </span>
-                                </a>
-
-
-                                Excellent product, love it!
-                            </span>
-                            <ul class="list-inline font-xs">
-                                <li>
-                                    <a href="javascript:void(0);" class="text-info"><i class="fa fa-thumbs-up"></i> This was helpful (22)</a>
-                                </li>
-                                <li class="pull-right">
-                                    <small class="text-muted pull-right ultra-light"> Posted 1 year ago </small>
-                                </li>
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
-                <form method="post" class="well padding-bottom-10" onsubmit="return false;">
-                    <textarea rows="2" class="form-control" placeholder="Write a review"></textarea>
-                    <div class="margin-top-10">
-                        <button type="submit" class="btn btn-sm btn-primary pull-right">
-                            Submit Review
-                        </button>
-                        <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Location"><i class="fa fa-location-arrow"></i></a>
-                        <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Voice"><i class="fa fa-microphone"></i></a>
-                        <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Photo"><i class="fa fa-camera"></i></a>
-                        <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add File"><i class="fa fa-file"></i></a>
+                    <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 bg-faded">
+                        <textarea id="comment" name="comment" rows="3" class="form-control rounded-top border-bottom-left-radius-0 border-bottom-right-radius-0 border" placeholder="write a reply..."></textarea>
+                        <div class="d-flex align-items-center py-2 px-2 bg-white border border-top-0 rounded-bottom">
+                            @*<div class="btn-group dropup">
+                                <button type="button" class="btn btn-icon fs-lg dropdown-toggle no-arrow waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fal fa-smile"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-animated text-center rounded-pill overflow-hidden" style="width: 280px">
+                                    <div class="px-1 py-0">
+                                        <a href="javascript:void(0);" class="emoji emoji--like" data-toggle="tooltip" data-placement="top" title="" data-original-title="Like">
+                                            <div class="emoji__hand">
+                                                <div class="emoji__thumb"></div>
+                                            </div>
+                                        </a>
+                                        <a href="javascript:void(0);" class="emoji emoji--love" data-toggle="tooltip" data-placement="top" title="" data-original-title="Love">
+                                            <div class="emoji__heart"></div>
+                                        </a>
+                                        <a href="javascript:void(0);" class="emoji emoji--haha" data-toggle="tooltip" data-placement="top" title="" data-original-title="Haha">
+                                            <div class="emoji__face">
+                                                <div class="emoji__eyes"></div>
+                                                <div class="emoji__mouth">
+                                                    <div class="emoji__tongue"></div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                        <a href="javascript:void(0);" class="emoji emoji--yay" data-toggle="tooltip" data-placement="top" title="" data-original-title="Yay">
+                                            <div class="emoji__face">
+                                                <div class="emoji__eyebrows"></div>
+                                                <div class="emoji__mouth"></div>
+                                            </div>
+                                        </a>
+                                        <a href="javascript:void(0);" class="emoji emoji--wow" data-toggle="tooltip" data-placement="top" title="" data-original-title="Wow">
+                                            <div class="emoji__face">
+                                                <div class="emoji__eyebrows"></div>
+                                                <div class="emoji__eyes"></div>
+                                                <div class="emoji__mouth"></div>
+                                            </div>
+                                        </a>
+                                        <a href="javascript:void(0);" class="emoji emoji--sad" data-toggle="tooltip" data-placement="top" title="" data-original-title="Sad">
+                                            <div class="emoji__face">
+                                                <div class="emoji__eyebrows"></div>
+                                                <div class="emoji__eyes"></div>
+                                                <div class="emoji__mouth"></div>
+                                            </div>
+                                        </a>
+                                        <a href="javascript:void(0);" class="emoji emoji--angry" data-toggle="tooltip" data-placement="top" title="" data-original-title="Angry">
+                                            <div class="emoji__face">
+                                                <div class="emoji__eyebrows"></div>
+                                                <div class="emoji__eyes"></div>
+                                                <div class="emoji__mouth"></div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-icon fs-lg waves-effect waves-themed">
+                                <i class="fal fa-paperclip"></i>
+                            </button>*@
+                            <div class="custom-control custom-checkbox custom-control-inline ml-auto hidden-sm-down">
+                                @*<input type="checkbox" class="custom-control-input" id="defaultInline1">
+        <label  class="custom-control-label" for="defaultInline1">Press <strong>Reply</strong></label>*@
+                            </div>
+                            <button onclick="Myreply(); return false" id="submitreply" class="btn btn-primary btn-sm ml-auto ml-sm-0 waves-effect waves-themed">
+                                Reply
+                            </button>
+                        </div>
                     </div>
-                </form>*@
+                </div>
+            </div>
         </div>
-
-        <div class="tab-pane fade" id="s5">
+        <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
+           
         </div>
-
     </div>
+
+    
 
     <script>
     var _applicationCommentsesService = abp.services.app.applicationCommentses;
@@ -436,7 +419,7 @@
             success: function (data) {
                 debugger;
                 $(".custom-scroll").html("");
-                
+
                 $(".custom-scroll").html(data);
                 $("#comment").val("");
 
