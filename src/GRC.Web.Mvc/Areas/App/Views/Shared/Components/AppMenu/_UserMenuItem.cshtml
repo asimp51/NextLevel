@@ -46,7 +46,7 @@
         </a>
 
         @*<ul @(Model.MenuItem.IsMenuActive(Model.CurrentPageName) ? "style='display:block'" : "style='display:none'")*@
-        <ul style='display:none'
+        <ul 
             aria-label="@Model.MenuItem.DisplayName">
             @for (var i = 0; i < Model.MenuItem.Items.Count; i++)
             {
