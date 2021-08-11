@@ -38,7 +38,7 @@
 }
 
 @section Scripts {
-    <script abp-src="/assets/jquery-ui-1.12.1/jquery-ui.js" asp-append-version="true"></script>
+    @*<script abp-src="/assets/jquery-ui-1.12.1/jquery-ui.js" asp-append-version="true"></script>*@
     <script abp-src="/view-resources/Areas/App/Views/_Bundles/customizable-dashboard-libs.js" asp-append-version="true"></script>
     @WebResourceManager.RenderScripts()
 
@@ -704,7 +704,7 @@
     </div>
 }
 
-<script>
+@*<script>
     $(".js-status-update a").click(function () {
         var selText = $(this).text();
         var $this = $(this);
@@ -1244,4 +1244,4 @@
     })
 
     $.chat_body.animate
-</script>
+</script>*@

@@ -13,8 +13,37 @@
             edit: abp.auth.hasPermission('Pages.InternalAuditActivities.Edit'),
             'delete': abp.auth.hasPermission('Pages.InternalAuditActivities.Delete')
         };
+
        
         this.init = function (modalManager) {
+            debugger;
+
+            $(document).on("click", ".optiontime", function (e) {
+                debugger;
+                var id = this.id
+                if (id == "1") {//if it is create page
+                    $('textarea[name=description]').val("Lunch Break")
+                }
+                if (id == "2") {//if it is create page
+                    $('textarea[name=description]').val("Opening Meeting")
+                }
+                if (id == "3") {//if it is create page
+                    $('textarea[name=description]').val("Coffee Break")
+                }
+                if (id == "4") {//if it is create page
+                    $('textarea[name=description]').val("Closing Meeting")
+                }
+                if (id == "5") {//if it is create page
+                    $('textarea[name=description]').val("Auditor Meeting")
+                }
+                if (id == "6") {//if it is create page
+                    $('textarea[name=description]').val("Auditor Private Time")
+                }
+                if (id == "7") {//if it is create page
+                    $('textarea[name=description]').val("Facility Visit")
+                }
+
+            });
             _modalManager = modalManager;
             var modal = _modalManager.getModal();
 
@@ -24,7 +53,42 @@
             //    locale: abp.localization.currentLanguage.name,
             //    format: 'L'
             //});
+            function formatState(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var profileId = (state.element.title == "" ? null : state.element.title)
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
 
+                var $state = $(
+                    '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+                );
+                return $state;
+
+            }
+            function formatState1(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var profileId = (state.element.title == "" ? null : state.element.title)
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+                var $state = $(
+                    '<span><img class="profile-image-sm rounded-circle" /> <span></span></span>'
+                );
+
+                // Use .text() instead of HTML string concatenation to avoid script injection issues
+                $state.find("span").text(state.text);
+                $state.find("img").attr("src", profilePicture);
+
+                return $state;
+            }
+
+
+            modal.find("#MemberedActivityAuditTeam").select2({
+                templateResult: formatState,
+                templateSelection: formatState1
+
+            });
           
             modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').timepicker({
                 locale: abp.localization.currentLanguage.name,
@@ -273,9 +337,13 @@
             //    //copy_info.style.display = 'none';
             //    //email_info.style.display = 'none';
             //}
+         
+            modal.find("#MemberedAuditor,#MemberedAuditTeam").select2({
+                templateResult: formatState,
+                templateSelection: formatState1
 
-
-            modal.find("#MemberedActivityAuditor,#MemberedActivityAuditTeam").selectpicker()
+            });
+         //   modal.find("#MemberedActivityAuditor,#MemberedActivityAuditTeam").selectpicker()
 
             modal.find(".modal-title").append(" - " + $("#hfInternalAuditPlanActivity_DayDate").val())
 
@@ -297,8 +365,8 @@
                 });
                 debugger;
                 var internalAuditActivity = _$internalAuditActivityInformationForm.serializeFormToObject();
-                internalAuditActivity.InternalAuditPlanId = $("#InternalAuditPlan_Id").val();
-                $("#InternalAuditActivity_Description").val(CKEDITOR.instances.InternalAuditActivity_Description.getData());
+                internalAuditActivity.InternalAuditPlanId = $("#internalAuditPlanIdFilter").val();
+            //    $("#InternalAuditActivity_Description").val(CKEDITOR.instances.InternalAuditActivity_Description.getData());
                 internalAuditActivity.Description = $("#InternalAuditActivity_Description").val();
 
                 internalAuditActivity.StartT = $("#InternalAuditActivity_StartTime").val();
@@ -330,7 +398,9 @@
                  //   window.location = "/App/InternalAuditActivities";
                 });
             });
+            
 
+           
             $('#saveAndNewBtnA').click(function () {
                 save(function () {
                     getInternalAuditActivities()
@@ -354,23 +424,41 @@
                     paging: true,
                     serverSide: true,
                     processing: true,
-                    listAction: {
-                        ajaxFunction: _internalAuditActivitiesService.getAll,
-                        inputFilter: function () {
-                            return {
+                    ajax: function (data, callback, settings) {
+                        debugger
+                        var filter = $('#InternalAuditActivitiesSearchForm').serializeFormToObject(true);
+                        filter.maxResultCount = data.length;
+                        filter.skipCount = data.start;
+                      
+                        abp.ui.setBusy(_$internalAuditActivitiesTable);
+                        _internalAuditActivitiesService.getAll(filter).done(function (result) {
+                            callback({
+                                recordsTotal: result.totalCount,
+                                recordsFiltered: result.totalCount,
+                                data: result.items
+                            });
+                        }).always(function () {
+                            abp.ui.clearBusy(_$internalAuditActivitiesTable);
+                        });
 
-                                internalAuditPlanIdFilter: $('#ActivityInternalAuditPlanId').val()
-                                //        filter: $('#InternalAuditActivitiesTableFilter').val(),
-                                //        minStartTimeFilter: getDateFilter($('#MinStartTimeFilterId')),
-                                //        maxStartTimeFilter: getDateFilter($('#MaxStartTimeFilterId')),
-                                //        minEndTimeFilter: getDateFilter($('#MinEndTimeFilterId')),
-                                //        maxEndTimeFilter: getDateFilter($('#MaxEndTimeFilterId')),
-                                //        descriptionFilter: $('#DescriptionFilterId').val(),
-                                //        minInternalAuditPlanIdFilter: $('#MinInternalAuditPlanIdFilterId').val(),
-                                //        maxInternalAuditPlanIdFilter: $('#MaxInternalAuditPlanIdFilterId').val()
-                            };
-                        }
                     },
+                    //listAction: {
+                    //    ajaxFunction: _internalAuditActivitiesService.getAll,
+                    //    inputFilter: function () {
+                    //        return {
+
+                    //            internalAuditPlanIdFilter: $('#ActivityInternalAuditPlanId').val()
+                    //            //        filter: $('#InternalAuditActivitiesTableFilter').val(),
+                    //            //        minStartTimeFilter: getDateFilter($('#MinStartTimeFilterId')),
+                    //            //        maxStartTimeFilter: getDateFilter($('#MaxStartTimeFilterId')),
+                    //            //        minEndTimeFilter: getDateFilter($('#MinEndTimeFilterId')),
+                    //            //        maxEndTimeFilter: getDateFilter($('#MaxEndTimeFilterId')),
+                    //            //        descriptionFilter: $('#DescriptionFilterId').val(),
+                    //            //        minInternalAuditPlanIdFilter: $('#MinInternalAuditPlanIdFilterId').val(),
+                    //            //        maxInternalAuditPlanIdFilter: $('#MaxInternalAuditPlanIdFilterId').val()
+                    //        };
+                    //    }
+                    //},
                     responsive: true,
                     pageLength: 25,
                     order: [[2, 'asc']],
@@ -531,23 +619,23 @@
             }
 
 
-            CKEDITOR.replace('InternalAuditActivity_Description', {
-                /**
-       Configure CKWebSpeech default settings, if this line is not added 
-       by default starts with English-United States (en-us)
-       **/
-                //ckwebspeech = {
-                //    'culture': 'en-us',
-                //    'commandvoice': 'okay', // trigger command listener
-                //    'commands': [            // action list
-                //        // {'[action]': '['text to trigger action']'}
-                //        { 'newline': 'new line' },
-                //        { 'newparagraph': 'new paragraph' },
-                //        { 'undo': 'undo' },
-                //        { 'redo': 'redo' }
-                //    ]
-                //}
-            });
+       //     CKEDITOR.replace('InternalAuditActivity_Description', {
+       //         /**
+       //Configure CKWebSpeech default settings, if this line is not added 
+       //by default starts with English-United States (en-us)
+       //**/
+       //         //ckwebspeech = {
+       //         //    'culture': 'en-us',
+       //         //    'commandvoice': 'okay', // trigger command listener
+       //         //    'commands': [            // action list
+       //         //        // {'[action]': '['text to trigger action']'}
+       //         //        { 'newline': 'new line' },
+       //         //        { 'newparagraph': 'new paragraph' },
+       //         //        { 'undo': 'undo' },
+       //         //        { 'redo': 'redo' }
+       //         //    ]
+       //         //}
+       //     });
 
             $("#InternalAuditActivitiesTable").on("click", ".js-edit", function () {
                 var button = $(this);
@@ -556,7 +644,8 @@
                 _editModal.open({ id:id });
             });
 
-          
+
+           
 
 
         };
@@ -571,4 +660,3 @@ var _editModal = new app.ModalManager({
     scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InternalAuditPlans/_GetAuditPlanActivityModel.js",
     modalClass: "CreateOrEditAuditActivityModal"
 });
-

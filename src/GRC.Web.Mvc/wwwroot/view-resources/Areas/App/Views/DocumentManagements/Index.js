@@ -3,8 +3,8 @@
 
         var _$documentManagementsTable = $('#DocumentManagementsTable');
         var _documentManagementsService = abp.services.app.documentManagements;
-		var _entityTypeFullName = 'GRC.DocumentControl.DocumentManagement';
-        
+        var _entityTypeFullName = 'GRC.DocumentControl.DocumentManagement';
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -16,15 +16,15 @@
             'delete': abp.auth.hasPermission('Pages.DocumentManagements.Delete')
         };
 
-               
 
-		 var _viewDocumentManagementModal = new app.ModalManager({
+
+        var _viewDocumentManagementModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/DocumentManagements/ViewdocumentManagementModal',
             modalClass: 'ViewDocumentManagementModal'
         });
 
-		        var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
-		        function entityHistoryIsEnabled() {
+        var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
+        function entityHistoryIsEnabled() {
             return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
                 abp.custom.EntityHistory &&
                 abp.custom.EntityHistory.IsEnabled &&
@@ -35,152 +35,230 @@
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
         var dataTable = _$documentManagementsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
-            listAction: {
-                ajaxFunction: _documentManagementsService.getAll,
-                inputFilter: function () {
-                    return {
-					filter: $('#DocumentManagementsTableFilter').val(),
-					documentNameFilter: $('#DocumentNameFilterId').val(),
-					documentFreeStyleFilter: $('#DocumentFreeStyleFilterId').val(),
-					filePathFilter: $('#FilePathFilterId').val(),
-					recordLocationFilter: $('#RecordLocationFilterId').val(),
-					minRetentionFilter:  getDateFilter($('#MinRetentionFilterId')),
-					maxRetentionFilter:  getDateFilter($('#MaxRetentionFilterId')),
-					minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
-					maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
-					disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
-					documentTypeDocumentTypeNameFilter: $('#DocumentTypeDocumentTypeNameFilterId').val(),
-					documentCategoryDocumentCategoryNameFilter: $('#DocumentCategoryDocumentCategoryNameFilterId').val(),
-					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-					userNameFilter: $('#UserNameFilterId').val(),
-					userName2Filter: $('#UserName2FilterId').val()
-                    };
-                }
+            ajax: function (data, callback, settings) {
+                debugger
+
+                var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
+                filter.maxResultCount = data.length;
+                filter.skipCount = data.start;
+                abp.ui.setBusy(_$documentManagementsTable);
+                _documentManagementsService.getAll(filter).done(function (result) {
+                    callback({
+                        recordsTotal: result.totalCount,
+                        recordsFiltered: result.totalCount,
+                        data: result.items
+                    });
+                }).always(function () {
+                    abp.ui.clearBusy(_$documentManagementsTable);
+                });
+
             },
+            responsive: true,
+            fixedHeader: true,
+            dom:
+                /*	--- Layout Structure 
+                    --- Options
+                    l	-	length changing input control
+                    f	-	filtering input
+                    t	-	The table!
+                    i	-	Table information summary
+                    p	-	pagination control
+                    r	-	processing display element
+                    B	-	buttons
+                    R	-	ColReorder
+                    S	-	Select
+
+                    --- Markup
+                    < and >				- div element
+                    <"class" and >		- div with a class
+                    <"#id" and >		- div with an ID
+                    <"#id.class" and >	- div with an ID and a class
+
+                    --- Further reading
+                    https://datatables.net/reference/option/dom
+                    --------------------------------------
+                 */
+                "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            buttons: [
+                {
+                    text: app.localize('CreateNewDocument'),
+                    titleAttr: app.localize('CreateNewDocument'),
+                    className: 'btn btn-success btn-sm mr-1 create'
+                },
+                {
+                    extend: 'colvis',
+                    text: 'Column Visibility',
+                    titleAttr: 'Col visibility',
+                    className: 'btn-outline-default'
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: 'PDF',
+                    titleAttr: 'Generate PDF',
+                    className: 'btn-outline-danger btn-sm mr-1'
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: 'Excel',
+                    titleAttr: 'Generate Excel',
+                    className: 'btn-outline-success btn-sm mr-1'
+                },
+                //{
+                //    extend: 'csvHtml5',
+                //    text: 'CSV',
+                //    titleAttr: 'Generate CSV',
+                //    className: 'btn-outline-primary btn-sm mr-1'
+                //},
+                //{
+                //    extend: 'copyHtml5',
+                //    text: 'Copy',
+                //    titleAttr: 'Copy to clipboard',
+                //    className: 'btn-outline-primary btn-sm mr-1'
+                //},
+                {
+                    extend: 'print',
+                    text: 'Print',
+                    titleAttr: 'Print Table',
+                    className: 'btn-outline-primary btn-sm'
+                }
+
+            ],
+            //       listAction: {
+            //           ajaxFunction: _documentManagementsService.getAll,
+            //           inputFilter: function () {
+            //               return {
+            //filter: $('#DocumentManagementsTableFilter').val(),
+            //documentNameFilter: $('#DocumentNameFilterId').val(),
+            //documentFreeStyleFilter: $('#DocumentFreeStyleFilterId').val(),
+            //filePathFilter: $('#FilePathFilterId').val(),
+            //recordLocationFilter: $('#RecordLocationFilterId').val(),
+            //minRetentionFilter:  getDateFilter($('#MinRetentionFilterId')),
+            //maxRetentionFilter:  getDateFilter($('#MaxRetentionFilterId')),
+            //minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
+            //maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
+            //disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
+            //documentTypeDocumentTypeNameFilter: $('#DocumentTypeDocumentTypeNameFilterId').val(),
+            //documentCategoryDocumentCategoryNameFilter: $('#DocumentCategoryDocumentCategoryNameFilterId').val(),
+            //organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+            //userNameFilter: $('#UserNameFilterId').val(),
+            //userName2Filter: $('#UserName2FilterId').val()
+            //               };
+            //           }
+            //       },
             columnDefs: [
                 {
-                    width: 120,
-                    targets: 0,
-                    data: null,
+                    targets: 6,
+                    title: 'Actions',
                     orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-						{
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    window.location="/App/DocumentManagements/ViewDocumentManagement/" + data.record.documentManagement.id;
-                                }
-                        },
-						{
-                            text: app.localize('Edit'),
-                            visible: function () {
-                                return _permissions.edit;
-                            },
-                            action: function (data) {
-                            window.location="/App/DocumentManagements/CreateOrEdit/" + data.record.documentManagement.id;                                
-                            }
-                        },
-                        {
-                            text: app.localize('History'),
-                            visible: function () {
-                                return entityHistoryIsEnabled();
-                            },
-                            action: function (data) {
-                                _entityTypeHistoryModal.open({
-                                    entityTypeFullName: _entityTypeFullName,
-                                    entityId: data.record.documentManagement.id
-                                });
-                            }
-						}, 
-						{
-                            text: app.localize('Delete'),
-                            visible: function () {
-                                return _permissions.delete;
-                            },
-                            action: function (data) {
-                                deleteDocumentManagement(data.record.documentManagement);
-                            }
-                        }]
+                    render: function (data, type, full, meta) {
+
+                        return `
+                            <div class='d-flex demo'>
+                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.documentManagement.id}">
+                                 <i class=\"fal fa-trash\"></i>
+                             </a>
+                            <a  class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/${full.documentManagement.id}' title='Go to Document'>
+                                 <i class=\"fal fa-edit\"></i>
+                            </a>
+                        <a class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1  renotify' href='javascript:void(0);' data-id="${full.documentManagement.id}" title='Re Notify'>
+                       <i class=\"fal fa-bell\"></i>
+                          </a>
+                        <a class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.documentManagement.id}" title='View Document '><i class=\"fal fa-eye\"></i></a>
+                       
+                        </div>`;
+
                     }
                 },
-					{
-						targets: 1,
-						 data: "documentManagement.documentName",
-						 name: "documentName"   
-					},
-					{
-						targets: 2,
-						 data: "documentManagement.documentFreeStyle",
-						 name: "documentFreeStyle"   
-					},
-					{
-						targets: 3,
-						 data: "documentManagement.filePath",
-						 name: "filePath"   
-					},
-					{
-						targets: 4,
-						 data: "documentManagement.recordLocation",
-						 name: "recordLocation"   
-					},
-					{
-						targets: 5,
-						 data: "documentManagement.retention",
-						 name: "retention" ,
-					render: function (retention) {
-						if (retention) {
-							return moment(retention).format('L');
-						}
-						return "";
-					}
-			  
-					},
-					{
-						targets: 6,
-						 data: "documentManagement.mediaTypeId",
-						 name: "mediaTypeId"   
-					},
-					{
-						targets: 7,
-						 data: "disposalMethodDisposalMethodName" ,
-						 name: "disposalMethodFk.disposalMethodName" 
-					},
-					{
-						targets: 8,
-						 data: "documentTypeDocumentTypeName" ,
-						 name: "documentTypeFk.documentTypeName" 
-					},
-					{
-						targets: 9,
-						 data: "documentCategoryDocumentCategoryName" ,
-						 name: "documentCategoryFk.documentCategoryName" 
-					},
-					{
-						targets: 10,
-						 data: "organizationUnitDisplayName" ,
-						 name: "departmentFk.displayName" 
-					},
-					{
-						targets: 11,
-						 data: "userName" ,
-						 name: "authorFk.name" 
-					},
-					{
-						targets: 12,
-						 data: "userName2" ,
-						 name: "approverFk.name" 
-					}
+                //          {
+                //              width: 120,
+                //              targets: 6,
+                //              data: null,
+                //              orderable: false,
+                //              autoWidth: false,
+                //              defaultContent: '',
+                //              rowAction: {
+                //                  cssClass: 'btn btn-brand dropdown-toggle',
+                //                  text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                //                  items: [
+                //{
+                //                          text: app.localize('View'),
+                //                          action: function (data) {
+                //                              window.location="/App/DocumentManagements/ViewDocumentManagement/" + data.record.documentManagement.id;
+                //                          }
+                //                  },
+                //{
+                //                      text: app.localize('Edit'),
+                //                      visible: function () {
+                //                          return _permissions.edit;
+                //                      },
+                //                      action: function (data) {
+                //                      window.location="/App/DocumentManagements/CreateOrEdit/" + data.record.documentManagement.id;                                
+                //                      }
+                //                  },
+                //                  {
+                //                      text: app.localize('History'),
+                //                      visible: function () {
+                //                          return entityHistoryIsEnabled();
+                //                      },
+                //                      action: function (data) {
+                //                          _entityTypeHistoryModal.open({
+                //                              entityTypeFullName: _entityTypeFullName,
+                //                              entityId: data.record.documentManagement.id
+                //                          });
+                //                      }
+                //}, 
+                //{
+                //                      text: app.localize('Delete'),
+                //                      visible: function () {
+                //                          return _permissions.delete;
+                //                      },
+                //                      action: function (data) {
+                //                          deleteDocumentManagement(data.record.documentManagement);
+                //                      }
+                //                  }]
+                //              }
+                //          },
+                {
+                    targets: 0,
+                    data: "documentTypeDocumentTypeName",
+                    name: "documentTypeFk.documentTypeName"
+                },
+                {
+                    targets: 1,
+                    data: "documentManagement.documentName",
+                    name: "documentName"
+                },
+
+
+                {
+                    targets: 2,
+                    data: "documentCategoryDocumentCategoryName",
+                    name: "documentCategoryFk.documentCategoryName"
+                },
+                {
+                    targets: 3,
+                    data: "organizationUnitDisplayName",
+                    name: "departmentFk.displayName"
+                },
+                {
+                    targets: 4,
+                    data: "userName",
+                    name: "authorFk.name"
+                },
+                {
+                    targets: 5,
+                    data: "userName2",
+                    name: "approverFk.name"
+                }
             ]
         });
 
@@ -205,7 +283,7 @@
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
+        $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -217,45 +295,51 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
 
-		$('#ExportToExcelButton').click(function () {
+
+        $('#ExportToExcelButton').click(function () {
             _documentManagementsService
                 .getDocumentManagementsToExcel({
-				filter : $('#DocumentManagementsTableFilter').val(),
-					documentNameFilter: $('#DocumentNameFilterId').val(),
-					documentFreeStyleFilter: $('#DocumentFreeStyleFilterId').val(),
-					filePathFilter: $('#FilePathFilterId').val(),
-					recordLocationFilter: $('#RecordLocationFilterId').val(),
-					minRetentionFilter:  getDateFilter($('#MinRetentionFilterId')),
-					maxRetentionFilter:  getDateFilter($('#MaxRetentionFilterId')),
-					minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
-					maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
-					disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
-					documentTypeDocumentTypeNameFilter: $('#DocumentTypeDocumentTypeNameFilterId').val(),
-					documentCategoryDocumentCategoryNameFilter: $('#DocumentCategoryDocumentCategoryNameFilterId').val(),
-					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-					userNameFilter: $('#UserNameFilterId').val(),
-					userName2Filter: $('#UserName2FilterId').val()
-				})
+                    filter: $('#DocumentManagementsTableFilter').val(),
+                    documentNameFilter: $('#DocumentNameFilterId').val(),
+                    documentFreeStyleFilter: $('#DocumentFreeStyleFilterId').val(),
+                    filePathFilter: $('#FilePathFilterId').val(),
+                    recordLocationFilter: $('#RecordLocationFilterId').val(),
+                    minRetentionFilter: getDateFilter($('#MinRetentionFilterId')),
+                    maxRetentionFilter: getDateFilter($('#MaxRetentionFilterId')),
+                    minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
+                    maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
+                    disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
+                    documentTypeDocumentTypeNameFilter: $('#DocumentTypeDocumentTypeNameFilterId').val(),
+                    documentCategoryDocumentCategoryNameFilter: $('#DocumentCategoryDocumentCategoryNameFilterId').val(),
+                    organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+                    userNameFilter: $('#UserNameFilterId').val(),
+                    userName2Filter: $('#UserName2FilterId').val()
+                })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
         });
+        $(document).on('click', '.create', function (e) {
+            e.preventDefault()
+
+            window.location = "/App/DocumentManagements/CreateOrEdit/"
+        });
+
 
         abp.event.on('app.createOrEditDocumentManagementModalSaved', function () {
             getDocumentManagements();
         });
 
-		$('#GetDocumentManagementsButton').click(function (e) {
+        $('#GetDocumentManagementsButton').click(function (e) {
             e.preventDefault();
             getDocumentManagements();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getDocumentManagements();
-		  }
-		});
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getDocumentManagements();
+            }
+        });
     });
 })();

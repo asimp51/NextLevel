@@ -21,10 +21,11 @@
     <div class="row js-list-filter" id="js-contacts">
         @if (Model.Items.Count > 0)
         {
+            int i = 1;
             foreach (var itm in Model.Items)
             {
                 <div class="col-xl-4">
-                    <div id="c_1" class="card border shadow-0 shadow-sm-hover mb-g" data-filter-tags="@itm.ObjectiveLevelLevelName">
+                    <div id="c_@(i)" class="card border shadow-0 shadow-sm-hover mb-g" data-filter-tags="@itm.ObjectiveLevelLevelName">
                         <div class="card-body border-faded border-top-0 border-left-0 border-right-0 rounded-top">
                             <div class="d-flex flex-row align-items-center">
                                 @*<span class="status status-success mr-3">
@@ -33,7 +34,7 @@
                                 <div class="info-card-text flex-1">
                                     <a href="javascript:void(0);" class="fs-xl text-truncate text-truncate-lg text-info" data-toggle="dropdown" aria-expanded="false">
                                         @itm.ObjectiveLevelLevelName
-                                        <i class="fal fa-angle-down d-inline-block ml-1 fs-md"></i>
+                                        <i class="d-inline-block ml-1 fs-md"></i>
                                     </a>
                                     @*<div class="dropdown-menu">
                                         <a class="dropdown-item" href="#">Send Email</a>
@@ -42,7 +43,7 @@
                                     </div>*@
                                     <span class="text-truncate text-truncate-xl">@Html.Raw(@itm.Objective.Description)</span>
                                 </div>
-                                <button class="js-expand-btn btn btn-sm btn-default waves-effect waves-themed d-none" data-toggle="collapse" data-target="#c_1 > .card-body + .card-body" aria-expanded="false">
+                                <button class="js-expand-btn btn btn-sm btn-default waves-effect waves-themed d-none" data-toggle="collapse" data-target="#c_@(i) > .card-body + .card-body" aria-expanded="false">
                                     <span class="collapsed-hidden">+</span>
                                     <span class="collapsed-reveal">-</span>
                                 </button>
@@ -116,6 +117,8 @@
                         </div>
                     </div>
                 </div>
+                i++;
+
             }
         }
         else

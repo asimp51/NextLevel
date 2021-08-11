@@ -61,15 +61,17 @@ namespace GRC.Web.Areas.App.Controllers
 			_internalAuditScheduleAuditCriteriasRepository = internalAuditScheduleAuditCriteriaRepository;
 
 		}
-		public ActionResult Index()
+		public async Task<ActionResult> Index(GetAllInternalAuditSchedulesInput input)
         {
-            var model = new InternalAuditSchedulesViewModel
-			{
-				FilterText = ""
-			};
 
-            return View(model);
-        } 
+
+			var filteredInternalAuditSchedules = await _internalAuditSchedulesAppService.GetAll(input);
+
+
+
+				return View(filteredInternalAuditSchedules);
+			
+		} 
        
 [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)

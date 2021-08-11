@@ -81,7 +81,7 @@ namespace GRC.InternalAudit
 		 [AbpAuthorize(AppPermissions.Pages_InternalAuditPlans_Edit)]
 		 public async Task<GetInternalAuditPlanForEditOutput> GetInternalAuditPlanForEdit(EntityDto input)
          {
-            var internalAuditPlan = await _internalAuditPlanRepository.FirstOrDefaultAsync(input.Id);
+				var internalAuditPlan = await _internalAuditPlanRepository.FirstOrDefaultAsync(input.Id);
            
 		    var output = new GetInternalAuditPlanForEditOutput {InternalAuditPlan = ObjectMapper.Map<CreateOrEditInternalAuditPlanDto>(internalAuditPlan)};
 			
@@ -96,74 +96,82 @@ namespace GRC.InternalAudit
 			//else{
 			//	await Update(input);
 			//}
-			var IsPlanExist = (from a in _internalAuditPlanRepository.GetAll()
-							   where a.InternalAuditScheduleId == input.InternalAuditScheduleId
-							   select a).FirstOrDefault();
-			if(IsPlanExist!=null)
-            {
-				throw new UserFriendlyException(L("InternalPlanAlreadyExist"));
+			//var IsPlanExist = (from a in _internalAuditPlanRepository.GetAll()
+			//				   where a.InternalAuditScheduleId == input.InternalAuditScheduleId
+			//				   select a).FirstOrDefault();
+			//if(IsPlanExist!=null)
+   //         {
+			//	throw new UserFriendlyException(L("InternalPlanAlreadyExist"));
 
-			}
+			//}
 			var internalAuditPlan = ObjectMapper.Map<InternalAuditPlan>(input);
 				var id = await _internalAuditPlanRepository.InsertOrUpdateAndGetIdAsync(internalAuditPlan);
-			if (input.Id == null)
-			{
-				foreach (var item in input.MemberedAuditor)
+            if (input.Id == null)
+            {
+                foreach (var item in input.MemberedAuditor)
 				{
-					var InternalAuditPlanAuditor = new InternalAuditPlanAuditor();
-					InternalAuditPlanAuditor.InternalAuditPlanId = id;
-					InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
+				//	var Auditor= await _internalAuditPlanAuditorRepository.FirstOrDefaultAsync((int)item);
+					//if (Auditor == null)
+					//{
+						var InternalAuditPlanAuditor = new InternalAuditPlanAuditor();
+						InternalAuditPlanAuditor.InternalAuditPlanId = id;
+						InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
 
-					await _internalAuditPlanAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
+						await _internalAuditPlanAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
+				//	}
 				}
 				foreach (var item in input.MemberedAuditTeam)
 				{
-					var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
-					InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
-					InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
+					//var AuditTeam = await _internalAuditPlanAuditTeamRepository.FirstOrDefaultAsync((int)item);
+					//if (AuditTeam == null)
+					//{
+						var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
+						InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
+						InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
 
-					await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
+						await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
+				//	}
 				}
-			}
+            }
             else
             {
-				
-					var InternalAuditPlanAuditors = (from a in _internalAuditPlanAuditorRepository.GetAll()
-													join i in _internalAuditPlanRepository.GetAll() on a.InternalAuditPlanId equals i.Id
-													where a.InternalAuditPlanId == input.Id
-													select a).ToList();
-				foreach (var item in InternalAuditPlanAuditors)
-				{
-					 _internalAuditPlanAuditorRepository.Delete(item);
 
-				}
-				var InternalAuditPlanAuditTeams = (from a in _internalAuditPlanAuditTeamRepository.GetAll()
-												join i in _internalAuditPlanRepository.GetAll() on a.InternalAuditPlanId equals i.Id
-												where a.InternalAuditPlanId == input.Id
-												   select a).ToList();
-				foreach (var item in InternalAuditPlanAuditTeams)
-				{
-					 _internalAuditPlanAuditTeamRepository.Delete(item);
-				}
-				foreach (var item in input.MemberedAuditor)
-				{
-					var InternalAuditPlanAuditor = new InternalAuditPlanAuditor();
-					InternalAuditPlanAuditor.InternalAuditPlanId = id;
-					InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
+                var InternalAuditPlanAuditors = (from a in _internalAuditPlanAuditorRepository.GetAll()
+                                                 join i in _internalAuditPlanRepository.GetAll() on a.InternalAuditPlanId equals i.Id
+                                                 where a.InternalAuditPlanId == input.Id
+                                                 select a).ToList();
+                foreach (var item in InternalAuditPlanAuditors)
+                {
+                    _internalAuditPlanAuditorRepository.Delete(item);
 
-					await _internalAuditPlanAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
-				}
-				foreach (var item in input.MemberedAuditTeam)
-				{
-					var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
-					InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
-					InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
+                }
+                var InternalAuditPlanAuditTeams = (from a in _internalAuditPlanAuditTeamRepository.GetAll()
+                                                   join i in _internalAuditPlanRepository.GetAll() on a.InternalAuditPlanId equals i.Id
+                                                   where a.InternalAuditPlanId == input.Id
+                                                   select a).ToList();
+                foreach (var item in InternalAuditPlanAuditTeams)
+                {
+                    _internalAuditPlanAuditTeamRepository.Delete(item);
+                }
+                foreach (var item in input.MemberedAuditor)
+                {
+                    var InternalAuditPlanAuditor = new InternalAuditPlanAuditor();
+                    InternalAuditPlanAuditor.InternalAuditPlanId = id;
+                    InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
 
-					await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
-				}
-			}
+                    await _internalAuditPlanAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
+                }
+                foreach (var item in input.MemberedAuditTeam)
+                {
+                    var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
+                    InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
+                    InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
 
-			return id;
+                    await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
+                }
+            }
+
+            return id;
 		}
 
 		 [AbpAuthorize(AppPermissions.Pages_InternalAuditPlans_Create)]

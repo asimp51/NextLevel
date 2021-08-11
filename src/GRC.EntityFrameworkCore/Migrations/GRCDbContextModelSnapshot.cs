@@ -5232,11 +5232,17 @@ namespace GRC.Migrations
                     b.Property<int>("InternalAuditPlanId")
                         .HasColumnType("int");
 
+                    b.Property<bool?>("IsFinished")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("Progress")
+                        .HasColumnType("int");
 
                     b.Property<TimeSpan>("StartTime")
                         .HasColumnType("time");
@@ -5300,8 +5306,17 @@ namespace GRC.Migrations
                     b.Property<int>("InternalAuditScheduleId")
                         .HasColumnType("int");
 
+                    b.Property<int>("ManDays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Progress")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("TotalActivities")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -5358,8 +5373,14 @@ namespace GRC.Migrations
                     b.Property<string>("AuditPurpose")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("AuditSummery")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("AuditTypeId")
                         .HasColumnType("int");
+
+                    b.Property<bool?>("CancelReason")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -5378,6 +5399,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool?>("IsCancel")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");

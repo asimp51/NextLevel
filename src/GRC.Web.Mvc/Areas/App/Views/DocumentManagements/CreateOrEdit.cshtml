@@ -56,578 +56,604 @@
     }
 </style>
 
-<div id="ribbon">
-
-    <span class="ribbon-button-alignment">
-        <span id="refresh" class="btn btn-ribbon" data-action="resetWidgets" data-title="refresh" rel="tooltip" data-placement="bottom" data-original-title="<i class='text-warning fa fa-warning'></i> Warning! This will reset all your widget settings." data-html="true">
-            <i class="fa fa-refresh"></i>
-        </span>
-    </span>
-
-    <!-- breadcrumb -->
-    <ol class="breadcrumb">
-        <li>@L("Home")</li>
-        <li>@L("DocumentManagement")</li>
-        <li>@(Model.IsEditMode ? (L("EditDocumentManagement")) : L("CreateNewDocumentManagement"))</li>
-    </ol>
-    <!-- end breadcrumb -->
-    <!-- You can also add more buttons to the
-    ribbon for further usability
-
-    Example below: -->
-
-    <span class="ribbon-button-alignment pull-right">
-        @*<span id="search" class="btn btn-ribbon hidden-xs" data-title="search"><i class="fa-grid"></i> Change Grid</span>*@
-        @*@if (IsGranted(AppPermissions.Pages_Tenants_Create))
-            {
-                <span id="CreateNewTenantButton" class="btn btn-ribbon"><i class="fa fa-plus"></i>  @L("CreateNewTenant")</span>
-            }*@
-        @*<span id="search" class="btn btn-ribbon" data-title="search"><i class="fa-search"></i> <span class="hidden-mobile">Search</span></span>*@
-    </span>
-
-</div>
 
 
-<div id="content">
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-users-class"></i>@L("DocumentManagement")
+        <small>
+            @(Model.IsEditMode ? (L("EditDocumentManagement")) : L("CreateNewDocumentManagement"))
+        </small>
+    </h1>
+    @if (!Model.IsEditMode)
+    {
 
-    <div class="row">
-        <div class="col-xs-12 col-sm-9 col-md-9 col-lg-9">
-            <h1 class="page-title txt-color-blueDark">
-                <i class="flaticon-pie-chart-1"></i>
-                <a href="#">&thinsp;@L("DocumentManagements")</a>
-                <span>
-                    &gt;
-                    <a href="javascript:;">
-                        @(Model.IsEditMode ? (L("Edit")) : L("Create"))
-                    </a>
+        <div class="subheader-block d-lg-flex align-items-center">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>Document Name</small>
                 </span>
-            </h1>
+                <span class="fw-500 fs-xl d-block color-primary-500">
+                    $47,000
+                </span>
+            </div>
+            @*<span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>*@
         </div>
-        @*<div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
-                @if (IsGranted(AppPermissions.Pages_Tenants_Create))
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>Document Code</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>Document Code</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>Document Code</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>Document Code</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>Document Code</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+        </div>
+    }
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    @L("DocumentManagement") <span class="fw-300">@*<i>Table</i>*@</span>
+                </h2>
+                <div class="panel-toolbar">
+
+                </div>
+            </div>
+            <div class="panel-container show">
+                @if (Model.IsEditMode)
                 {
-                    <button id="CreateNewTenantButton" class="btn btn-primary btn-sm pull-right header-btn"><i class="fa fa-plus"></i> @L("CreateNewTenant")</button>
-                }
-            </div>*@
-    </div>
+                    <form id="DocumentManagementInformationsForm" name="DocumentManagementInformationsForm" method="post" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/DocumentManagements/AddFile">
 
+                        <div class="panel-content">
 
-    <!-- widget grid -->
-    <section id="widget-grid" class="">
-
-        <!-- row -->
-        <div class="row">
-
-            <!-- NEW WIDGET START -->
-            <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12 sortable-grid ui-sortable">
-
-                <!-- Widget ID (each widget will need unique ID)-->
-                <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-0" data-widget-editbutton="false" role="widget">
-                    <!-- widget options:
-                    usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
-
-                    data-widget-colorbutton="false"
-                    data-widget-editbutton="false"
-                    data-widget-togglebutton="false"
-                    data-widget-deletebutton="false"
-                    data-widget-fullscreenbutton="false"
-                    data-widget-custombutton="false"
-                    data-widget-collapsed="true"
-                    data-widget-sortable="false"
-
-                    -->
-                    <header role="heading" class="ui-sortable-handle">
-                        <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
-                        <span class="widget-icon"> <i class="fa fa-table"></i> </span>
-                        <h2>
-                            @L("DocumentManagements")
-                        </h2>
-
-                        <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
-                    </header>
-
-
-                    <!-- widget div-->
-                    <div role="content">
-
-                        <!-- widget edit box -->
-                        <div class="jarviswidget-editbox">
-                            <!-- This area used as dropdown edit box -->
-
-                        </div>
-                        <!-- end widget edit box -->
-                        <!-- widget content -->
-                        <div class="widget-body">
-
-                            <form id="DocumentManagementInformationsForm" name="DocumentManagementInformationsForm" method="post" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/DocumentManagements/AddFile">
-                                <div class="kt-portlet__body">
-                                    <div class="kt-form">
-                                        <div id="DocumentManagementInformationsTab">
+                            <div class="row pt-3">
+                                <div class="col-xl-1">
+                                </div>
+                                <div class="col-xl-6">
+                                    <div class="card border mb-g">
+                                        <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                        <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                            <!-- we wrap header title inside a span tag with utility padding -->
+                                            <div class="card-title">
+                                                <i class="fal fa-file-alt"></i>
+                                                DOCUMENT INFORMATION
+                                            </div>
+                                            @*<button class="btn btn-icon btn-xs btn-danger ml-auto fs-xl waves-effect waves-themed" data-toggle="dropdown">
+                                        <i class="fal fa-ellipsis-v"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
+                                        <button class="dropdown-item">
+                                            Option 1
+                                        </button>
+                                        <button class="dropdown-item">
+                                            Option 2
+                                        </button>
+                                        <div class="dropdown-divider m-0"></div>
+                                        <button class="dropdown-item">
+                                            Refresh
+                                        </button>
+                                    </div>*@
+                                        </div>
+                                        <div class="card-body">
                                             @if (Model.IsEditMode)
                                             {
-                                                <input type="hidden" name="id" value="@Model.DocumentManagement.Id" />}
+                                                <input type="hidden" name="id" value="@Model.DocumentManagement.Id" />
+                                            }
 
 
 
                                             <div class="row">
-                                                <div class="col-md-5">
-                                                    <legend style="background-color:LIGHTGRAY">DOCUMENT INFORMATION</legend>
-
+                                                <div class="col-md-12">
                                                     <div class="form-group">
-                                                        <label>@L("Department")</label>
+
+                                                        <label class="form-label">@L("Department")</label>
                                                         @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DepartmentId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
-
                                                     </div>
                                                     <div class="form-group">
-                                                        <label>@L("DocumentType")</label>
+
+                                                        <label class="form-label">@L("DocumentType")</label>
                                                         @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DocumentTypeId.ToString() : "")), @L("SelectADocumentType"), new { @class = "form-control" })
-
                                                     </div>
-
                                                     <div class="form-group">
-                                                        <label>@L("DocumentName")</label>
+
+                                                        <label class="form-label">@L("DocumentName")</label>
                                                         <input class="form-control" id="DocumentManagement_DocumentName" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
                                                     </div>
-                                                    <div class="col-md-6">
-                                                        <div class="form-group">
-                                                            <label>@L("DocumentCode")</label>
-                                                            <input class="form-control" id="DocumentManagement_DocumentName" placeholder="@L("DocumentCode")" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-md-6">
-                                                        <div class="form-group">
-                                                            <label>@L("DocumentVersion")</label>
-                                                            <input class="form-control" id="DocumentManagement_DocumentName" placeholder="@L("DocumentVersion")" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
-                                                        </div>
-                                                    </div>
-
                                                     <div class="form-group">
-                                                        <label>@L("DocumentCategory")</label>
+
+                                                        <label class="form-label">@L("DocumentCode")</label>
+                                                        <input class="form-control" id="DocumentManagement_DocumentName" placeholder="@L("DocumentCode")" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-6 mt-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label">@L("DocumentCurrentVersion")</label>
+                                                        <input class="form-control" id="DocumentManagement_DocumentName" placeholder="@L("DocumentVersion")" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 mt-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label">@L("DocumentCategory")</label>
                                                         @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DocumentCategoryId.ToString() : "")), @L("SelectADocumentCategory"), new { @class = "form-control" })
 
                                                     </div>
+                                                </div>
+                                            </div>
+
+
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-1">
+                                </div>
+                                <div class="col-xl-3">
+                                    <div class="card border mb-g">
+                                        <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                        <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                            <!-- we wrap header title inside a div tag with utility padding -->
+                                            <div class="card-title">
+                                                <i class="fal fa-pen"></i>
+                                                REVIEW & APPROVAL WORKFLOW
+                                            </div>
+                                            @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
+                                        Add new
+                                    </button>
+                                    <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
+                                        <i class="fal fa-arrow-down"></i>
+                                    </button>*@
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="form-group">
+                                                <label>@L("Author")</label>
+
+                                                @Html.DropDownList("author", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Author.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                            </div>
+                                            <div class="form-group">
+
+                                                <label class="">@L("DocumentManagent_Reviewers")</label>
+                                                <select id="ReviewRights" name="ReviewRights" class="form-control select2" multiple>
+                                                    <option value="" disabled>Please Select</option>
+                                                    @foreach (var flag in Model.DocumentManagementUserList)
+                                                    {
+
+                                                        if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(flag.Id))
+                                                        {
+                                                            <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@flag.Id">@flag.DisplayName</option>
+                                                        }
+
+                                                    }
+
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group">
+
+                                                <label class="">@L("DocumentManagement_Approver")</label>
+                                                @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card border mb-0">
+                                        <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                        <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                            <!-- we wrap header title inside a span tag with utility padding -->
+                                            <div class="card-title">
+                                                <i class="fal fa-user-lock"></i>
+                                                RIGHTS ADMINISTRATION
+                                            </div>
+                                            @*<div class="custom-control d-flex custom-switch ml-auto">
+                                        <input id="demo-switch" type="checkbox" class="custom-control-input" checked="checked">
+                                        <label class="custom-control-label fw-500" for="demo-switch"></label>
+                                    </div>*@
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="form-group">
+                                                <label>@L("ViewRights")</label>
+
+                                                <select id="ViewRights" name="viewRights" class="form-control select2" multiple>
+                                                    <option value="" disabled>Please Select</option>
+
+                                                    @foreach (var flag in Model.DocumentManagementUserList)
+                                                    {
+
+                                                        if (Model.MemberedViewer != null && Model.MemberedViewer.Contains(flag.Id))
+                                                        {
+                                                            <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@flag.Id">@flag.DisplayName</option>
+                                                        }
+
+                                                    }
+                                                </select>
+                                            </div>
+
+
+                                            <div class="form-group">
+
+                                                <label class="">@L("ViewAndChangeRights")</label>
+                                                <select id="ViewAndChangeRights" name="viewAndChangeRights" class="form-control select2" multiple>
+                                                    <option value="" disabled>Please Select</option>
+                                                    @foreach (var flag in Model.DocumentManagementUserList)
+                                                    {
+
+                                                        if (Model.MemberedEditor != null && Model.MemberedEditor.Contains(flag.Id))
+                                                        {
+                                                            <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@flag.Id">@flag.DisplayName</option>
+                                                        }
+
+                                                    }
+
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-1">
+                                </div>
+                            </div>
+                            <div class="row pt-3">
+                                <div class="col-xl-1">
+                                </div>
+                                <div class="col-xl-10">
+                                    <div class="card border mb-g">
+                                        <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                        <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                            <!-- we wrap header title inside a span tag with utility padding -->
+                                            <div class="card-title">
+                                                Select your option
+                                            </div>
+                                        </div>
+                                        <div class="card-body">
+
+
+
+                                            <div class="row">
+                                                <div class="col-md-12">
                                                     <div class="form-group">
-                                                        <label class="">Select your option</label>
 
-                                                        <div class="form-group has-feedback">
-                                                            <div class="btn-group" data-toggle="buttons">
-                                                                <label class="btn btn-default @(Model.DocumentManagement.DocumentTemplateType == "1"  ? ("active") : (""))">
-                                                                    <input type="radio" name="documentTemplateType" value="1" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "1" ? "checked=\"checked\"" : "")>
-                                                                    Free Style
-                                                                </label>
-                                                                <label class="btn bg-color-blueLight txt-color-white @(Model.DocumentManagement.DocumentTemplateType== "2"  ? ("active") : (""))">
-                                                                    <input type="radio" name="documentTemplateType" value="2" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "2" ? "checked=\"checked\"" : "")>
-                                                                    Draft Document
-                                                                </label>
-                                                                <label class="btn bg-color-blueDark txt-color-white@(Model.DocumentManagement.DocumentTemplateType == "3"  ? ("active") : (""))">
-                                                                    <input type="radio" name="documentTemplateType" value="3" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "3" ? "checked=\"checked\"" : "")>
-                                                                    Upload Draft Document
-                                                                </label>
+                                                        <div class="btn-group" data-toggle="buttons">
+                                                            <label class="btn btn-default @(Model.DocumentManagement.DocumentTemplateType == "1"  ? ("active") : (""))">
+                                                                <input type="radio" name="documentTemplateType" value="1" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "1" ? "checked=\"checked\"" : "")>
+                                                                Free Style
+                                                            </label>
+                                                            <label class="btn bg-color-blueLight txt-color-white @(Model.DocumentManagement.DocumentTemplateType== "2"  ? ("active") : (""))">
+                                                                <input type="radio" name="documentTemplateType" value="2" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "2" ? "checked=\"checked\"" : "")>
+                                                                Draft Document
+                                                            </label>
+                                                            <label class="btn bg-color-blueDark txt-color-white@(Model.DocumentManagement.DocumentTemplateType == "3"  ? ("active") : (""))">
+                                                                <input type="radio" name="documentTemplateType" value="3" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "3" ? "checked=\"checked\"" : "")>
+                                                                Upload Draft Document
+                                                            </label>
 
+                                                        </div>
+
+                                                    </div>
+                                                    <div class="form-group">
+
+                                                        <input type="hidden" id="DocumentFreeStyle" name="documentFreeStyle" />
+
+                                                        <div class="form-group row" id="freestyle" style="display:none">
+
+                                                            <div class="document-editor">
+                                                                <div class="document-editor__toolbar"></div>
+                                                                <div class="document-editor__editable-container">
+                                                                    <div class="document-editor__editable">
+
+
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
+                                                        <div class="form-group row" id="template" style="display:none">
 
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-2">
+                                                            <div class="document-editor">
+                                                                <div class="document-editor__toolbar"></div>
+                                                                <div class="document-editor__editable-container">
+                                                                    <div class="document-editor__editable1">
+                                                                        <p>Purpose<p>
+                                                                        <p>Responsibility<p>
+                                                                        <p>Document Details<p>
+                                                                        <p>Flowchart(If applicable)<p>
+                                                                        <p>Link other document or record<p>
 
-                                                </div>
-                                                <div class="col-md-5">
-                                                    <legend style="background-color:LIGHTGRAY">REVIEW & APPROVAL AUTHORITY</legend>
-                                                    <div class="form-group">
-                                                        <label>@L("Author")</label>
-
-                                                        @Html.DropDownList("author", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Author.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
-                                                    </div>
-                                                    <div class="form-group">
-
-                                                        <label class="">@L("DocumentManagement_Approver")</label>
-                                                        @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
-                                                    </div>
-                                                    <div class="form-group">
-
-                                                        <label class="">@L("DocumentManagent_Reviewers")</label>
-                                                        <select id="ReviewRights" name="ReviewRights" class="form-control selectpicker" data-live-search="true" multiple>
-                                                            <option value="" disabled>Please Select</option>
-                                                            @foreach (var flag in Model.DocumentManagementUserList)
-                                                            {
-
-                                                                if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(flag.Id))
-                                                                {
-                                                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <option value="@flag.Id">@flag.DisplayName</option>
-                                                                }
-
-                                                            }
-
-                                                        </select>
-                                                    </div>
-                                                    <legend style="background-color:LIGHTGRAY">RIGHTS ADMINISTRATION</legend>
-
-                                                    <div class="form-group">
-                                                        <label>@L("ViewRights")</label>
-
-                                                        <select id="ViewRights" name="viewRights" class="form-control selectpicker" data-live-search="true" multiple>
-                                                            <option value="" disabled>Please Select</option>
-
-                                                            @foreach (var flag in Model.DocumentManagementUserList)
-                                                            {
-
-                                                                if (Model.MemberedViewer != null && Model.MemberedViewer.Contains(flag.Id))
-                                                                {
-                                                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <option value="@flag.Id">@flag.DisplayName</option>
-                                                                }
-
-                                                            }
-                                                        </select>
-                                                    </div>
-
-
-                                                    <div class="form-group">
-
-                                                        <label class="">@L("ViewAndChangeRights")</label>
-                                                        <select id="ViewAndChangeRights" name="viewAndChangeRights" class="form-control selectpicker" data-live-search="true" multiple>
-                                                            <option value="" disabled>Please Select</option>
-                                                            @foreach (var flag in Model.DocumentManagementUserList)
-                                                            {
-
-                                                                if (Model.MemberedEditor != null && Model.MemberedEditor.Contains(flag.Id))
-                                                                {
-                                                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <option value="@flag.Id">@flag.DisplayName</option>
-                                                                }
-
-                                                            }
-
-                                                        </select>
-                                                    </div>
-
-                                                </div>
-
-
-                                            </div>
-
-
-                                          
-
-
-                                            @*<div class="form-group row">
-            <div class="col-lg-3">
-                <div class="form-group">
-                    <label for="documentTypeId">@L("DocumentType")</label>
-                    @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DocumentTypeId.ToString() : "")), @L("SelectADocumentType"), new { @class = "form-control" })
-                </div>
-            </div>
-
-            <div class="col-lg-3">
-                <div class="form-group">
-                    <label for="DocumentManagement_DocumentName">@L("DocumentName")</label>
-
-                    <input class="form-control" id="DocumentManagement_DocumentName" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
-
-                </div>
-            </div>
-            <div class="col-lg-3">
-                <div class="form-group">
-                    <label for="documentCategoryId">@L("DocumentCategory")</label>
-                    @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DocumentCategoryId.ToString() : "")), @L("SelectADocumentCategory"), new { @class = "form-control" })
-                </div>
-            </div>
-            <div class="col-lg-3">
-                <div class="form-group">
-                    <label for="DocumentManagement_DepartmentId">@L("Department")</label>
-                    @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DepartmentId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
-
-                </div>
-            </div>
-        </div>
-        <div class="form-group row">
-            <div class="col-lg-4">
-                <div class="form-group">
-                    <label for="DocumentManagement_DocumentTypeId">@L("Author")</label>
-                    @Html.DropDownList("author", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Author.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
-                </div>
-            </div>
-
-            <div class="col-lg-4">
-                <div class="form-group">
-                    <label for="DocumentManagement_DocumentName">@L("DocumentManagement_Approver")</label>
-
-                    @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
-                </div>
-            </div>
-            <div class="col-lg-4">
-                <div class="form-group position-relative">
-                    <label for="DocumentManagement_DocumentCategoryId">@L("DocumentManagent_Reviewers")</label>
-                    <select id="ReviewRights" name="ReviewRights" class="form-control selectpicker" data-live-search="true" multiple>
-                        <option value="" disabled>Please Select</option>
-                        @foreach (var flag in Model.DocumentManagementUserList)
-                        {
-
-                            if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(flag.Id))
-                            {
-                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                            }
-                            else
-                            {
-                                <option value="@flag.Id">@flag.DisplayName</option>
-                            }
-
-                        }
-
-                    </select>
-                </div>
-            </div>
-        </div>
-        <div class="form-group row">
-
-            <div class="col-lg-6">
-                <div class="form-group position-relative">
-                    <label for="DocumentManagement_DocumentCategoryId">@L("ViewRights")</label>
-                    <select id="ViewRights" name="viewRights" class="form-control selectpicker" data-live-search="true" multiple>
-                        <option value="" disabled>Please Select</option>
-
-                        @foreach (var flag in Model.DocumentManagementUserList)
-                        {
-
-                            if (Model.MemberedViewer != null && Model.MemberedViewer.Contains(flag.Id))
-                            {
-                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                            }
-                            else
-                            {
-                                <option value="@flag.Id">@flag.DisplayName</option>
-                            }
-
-                        }
-                    </select>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="form-group">
-                    <label for="DocumentManagement_DepartmentId">@L("ViewAndChangeRights")</label>
-                    <select id="ViewAndChangeRights" name="viewAndChangeRights" class="form-control selectpicker" data-live-search="true" multiple>
-                        <option value="" disabled>Please Select</option>
-                        @foreach (var flag in Model.DocumentManagementUserList)
-                        {
-
-                            if (Model.MemberedEditor != null && Model.MemberedEditor.Contains(flag.Id))
-                            {
-                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                            }
-                            else
-                            {
-                                <option value="@flag.Id">@flag.DisplayName</option>
-                            }
-
-                        }
-
-                    </select>
-                </div>
-            </div>
-        </div>
-        <div class="form-group row">
-            <div class="form-group has-feedback has-success">
-                <label class="col-lg-3 control-label">Select your option</label>
-                <div class="col-lg-9">
-                    <div class="btn-group" data-toggle="buttons">
-                        <label class="btn btn-default @(Model.DocumentManagement.DocumentTemplateType == "1"  ? ("active") : (""))">
-                            <input type="radio" name="documentTemplateType" value="1" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "1" ? "checked=\"checked\"" : "")>
-                            Free Style
-                        </label>
-                        <label class="btn btn-default @(Model.DocumentManagement.DocumentTemplateType== "2"  ? ("active") : (""))">
-                            <input type="radio" name="documentTemplateType" value="2" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "2" ? "checked=\"checked\"" : "")>
-                            Draft Document
-                        </label>
-                        <label class="btn btn-default @(Model.DocumentManagement.DocumentTemplateType == "3"  ? ("active") : (""))">
-                            <input type="radio" name="documentTemplateType" value="3" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "3" ? "checked=\"checked\"" : "")>
-                            Upload Draft Document
-                        </label>
-
-                    </div>
-                </div>
-            </div>
-
-        </div>*@
-
-                                            <input type="hidden" id="DocumentFreeStyle" name="documentFreeStyle" />
-
-                                            <div class="form-group row" id="freestyle" style="display:none">
-
-                                                <div class="document-editor">
-                                                    <div class="document-editor__toolbar"></div>
-                                                    <div class="document-editor__editable-container">
-                                                        <div class="document-editor__editable">
-
-
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div id="explorer" style="display:none">
+                                                            @*<div id="elfinder"></div>*@
+                                                            <section class="smart-form">
+                                                                <div class="input input-file">
+                                                                    <span class="button"><input id="DocumentManagement_FilePath" type="file" name="File" onchange="this.parentNode.nextSibling.value = this.value">Browse</span><input type="text" placeholder="Include some file" readonly="">
+                                                                </div>
+                                                                @*<input class="form-control" id="DocumentManagement_DocumentName" value="@Model.DocumentManagement.FilePath" type="file" name="documentName" />*@
+                                                            </section>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            </div>
-                                            <div class="form-group row" id="template" style="display:none">
 
-                                                <div class="document-editor">
-                                                    <div class="document-editor__toolbar"></div>
-                                                    <div class="document-editor__editable-container">
-                                                        <div class="document-editor__editable1">
-                                                            <p>Purpose<p>
-                                                            <p>Responsibility<p>
-                                                            <p>Document Details<p>
-                                                            <p>Flowchart(If applicable)<p>
-                                                            <p>Link other document or record<p>
 
-                                                        </div>
-                                                    </div>
                                                 </div>
+
+
                                             </div>
-                                            <div id="explorer" style="display:none">
-                                                @*<div id="elfinder"></div>*@
-                                                <section class="smart-form">
-                                                    <div class="input input-file">
-                                                        <span class="button"><input id="DocumentManagement_FilePath" type="file" name="File" onchange="this.parentNode.nextSibling.value = this.value">Browse</span><input type="text" placeholder="Include some file" readonly="">
-                                                    </div>
-                                                    @*<input class="form-control" id="DocumentManagement_DocumentName" value="@Model.DocumentManagement.FilePath" type="file" name="documentName" />*@
-                                                </section>
-                                            </div>
+
+
+
                                         </div>
                                     </div>
                                 </div>
-                                <div class="form-actions">
-                                    <div class="row">
-                                        <div class="col-md-12">
-
-                                            <button type="submit" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                                            @if (!Model.IsEditMode)
-                                            {
-                                                <button type="submit" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>}
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </form>
-
-
-
-                        </div>
-
-                    </div>
-                    <!-- end widget content -->
-
-
-                </div>
-                @if (Model.IsEditMode)
-                {<!-- end widget div --> <!-- end widget --> <!-- Widget ID (each widget will need unique ID)-->
-                    <div class="jarviswidget jarviswidget-color-darken jarviswidget-sortable" id="wid-id-0" data-widget-editbutton="false" role="widget">
-                        <!-- widget options:
-                        usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
-
-                        data-widget-colorbutton="false"
-                        data-widget-editbutton="false"
-                        data-widget-togglebutton="false"
-                        data-widget-deletebutton="false"
-                        data-widget-fullscreenbutton="false"
-                        data-widget-custombutton="false"
-                        data-widget-collapsed="true"
-                        data-widget-sortable="false"
-
-                        -->
-                        <header role="heading" class="ui-sortable-handle">
-                            <div class="jarviswidget-ctrls" role="menu">   <a href="javascript:void(0);" class="button-icon jarviswidget-toggle-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Collapse"><i class="fa fa-minus "></i></a> <a href="javascript:void(0);" class="button-icon jarviswidget-fullscreen-btn" rel="tooltip" title="" data-placement="bottom" data-original-title="Fullscreen"><i class="fa fa-expand "></i></a> </div><div class="widget-toolbar" role="menu"><a data-toggle="dropdown" class="dropdown-toggle color-box selector" href="javascript:void(0);"></a><ul class="dropdown-menu arrow-box-up-right color-select pull-right"><li><span class="bg-color-green" data-widget-setstyle="jarviswidget-color-green" rel="tooltip" data-placement="left" data-original-title="Green Grass"></span></li><li><span class="bg-color-greenDark" data-widget-setstyle="jarviswidget-color-greenDark" rel="tooltip" data-placement="top" data-original-title="Dark Green"></span></li><li><span class="bg-color-greenLight" data-widget-setstyle="jarviswidget-color-greenLight" rel="tooltip" data-placement="top" data-original-title="Light Green"></span></li><li><span class="bg-color-purple" data-widget-setstyle="jarviswidget-color-purple" rel="tooltip" data-placement="top" data-original-title="Purple"></span></li><li><span class="bg-color-magenta" data-widget-setstyle="jarviswidget-color-magenta" rel="tooltip" data-placement="top" data-original-title="Magenta"></span></li><li><span class="bg-color-pink" data-widget-setstyle="jarviswidget-color-pink" rel="tooltip" data-placement="right" data-original-title="Pink"></span></li><li><span class="bg-color-pinkDark" data-widget-setstyle="jarviswidget-color-pinkDark" rel="tooltip" data-placement="left" data-original-title="Fade Pink"></span></li><li><span class="bg-color-blueLight" data-widget-setstyle="jarviswidget-color-blueLight" rel="tooltip" data-placement="top" data-original-title="Light Blue"></span></li><li><span class="bg-color-teal" data-widget-setstyle="jarviswidget-color-teal" rel="tooltip" data-placement="top" data-original-title="Teal"></span></li><li><span class="bg-color-blue" data-widget-setstyle="jarviswidget-color-blue" rel="tooltip" data-placement="top" data-original-title="Ocean Blue"></span></li><li><span class="bg-color-blueDark" data-widget-setstyle="jarviswidget-color-blueDark" rel="tooltip" data-placement="top" data-original-title="Night Sky"></span></li><li><span class="bg-color-darken" data-widget-setstyle="jarviswidget-color-darken" rel="tooltip" data-placement="right" data-original-title="Night"></span></li><li><span class="bg-color-yellow" data-widget-setstyle="jarviswidget-color-yellow" rel="tooltip" data-placement="left" data-original-title="Day Light"></span></li><li><span class="bg-color-orange" data-widget-setstyle="jarviswidget-color-orange" rel="tooltip" data-placement="bottom" data-original-title="Orange"></span></li><li><span class="bg-color-orangeDark" data-widget-setstyle="jarviswidget-color-orangeDark" rel="tooltip" data-placement="bottom" data-original-title="Dark Orange"></span></li><li><span class="bg-color-red" data-widget-setstyle="jarviswidget-color-red" rel="tooltip" data-placement="bottom" data-original-title="Red Rose"></span></li><li><span class="bg-color-redLight" data-widget-setstyle="jarviswidget-color-redLight" rel="tooltip" data-placement="bottom" data-original-title="Light Red"></span></li><li><span class="bg-color-white" data-widget-setstyle="jarviswidget-color-white" rel="tooltip" data-placement="right" data-original-title="Purity"></span></li><li><a href="javascript:void(0);" class="jarviswidget-remove-colors" data-widget-setstyle="" rel="tooltip" data-placement="bottom" data-original-title="Reset widget color to default">Remove</a></li></ul></div>
-                            <span class="widget-icon"> <i class="fa fa-table"></i> </span>
-                            <h2>
-                                @L("DocumentManagements")
-                            </h2>
-
-                            <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
-                        </header>
-
-
-                        <!-- widget div-->
-                        <div role="content">
-
-                            <!-- widget edit box -->
-                            <div class="jarviswidget-editbox">
-                                <!-- This area used as dropdown edit box -->
 
                             </div>
-                            <!-- end widget edit box -->
-                            <!-- widget content -->
-                            <div class="widget-body">
 
-                                <div class="row">
+                        </div>
+                    </form>
 
-                                    <div class="col-xs-12 col-sm-7 col-md-7 col-lg-7">
+                    <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
+                        <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Submit form</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="panel-content">
 
-                                        <div class="well well-sm viewdoc">
-                                            <iframe src="/lib/ViewerJS/index.html#@Model.DocumentManagement.FilePath" width='880' height='880' allowfullscreen webkitallowfullscreen></iframe>
-
-
+                        <div class="row pt-3">
+                          
+                            
+                            <div class="col-xl-8">
+                                <div class="card border mb-g">
+                                    <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                    <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                        <!-- we wrap header title inside a div tag with utility padding -->
+                                        <div class="card-title">
+                                            <i class="fal fa-pen"></i>
+                                           Document Viewer
                                         </div>
+                                        @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
+                    Add new
+                </button>
+                <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
+                    <i class="fal fa-arrow-down"></i>
+                </button>*@
                                     </div>
-                                    <div class="col-xs-12 col-sm-1 col-md-1 col-lg-1">
+                                    <div class="card-body">
+                                        <div class="form-group">
+                                            <div class="well well-sm viewdoc">
+                                                <iframe src="/lib/ViewerJS/index.html#@Model.DocumentManagement.FilePath" width='1130' height='880' allowfullscreen webkitallowfullscreen></iframe>
 
-                                        <div class="well well-sm">
 
+                                            </div>
                                         </div>
+                                     
                                     </div>
-                                    <div class="col-xs-12 col-sm-4 col-md-4 col-lg-4">
+                                </div>
 
-                                        <div class="well well-sm">
-                                            <!-- Timeline Content -->
-                                            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 5 })
-                                            <!-- END Timeline Content -->
-
+                            </div>
+                            <div class="col-xl-4">
+                                <div class="card border mb-0">
+                                    <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                    <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                        <!-- we wrap header title inside a span tag with utility padding -->
+                                        <div class="card-title">
+                                            <i class="fal fa-user-lock"></i>
+                                           Collaboration
                                         </div>
-                                        <form method="post" class="well padding-bottom-10" onsubmit="return false;">
-                                            <div style="height:100px" contenteditable="true" rows="10" class="form-control" placeholder="Write a review"></div>
-                                            <div class="margin-top-10">
-                                                <button type="submit" class="btn btn-sm btn-primary pull-right">
-                                                    Submit Review
+                                        @*<div class="custom-control d-flex custom-switch ml-auto">
+                                    <input id="demo-switch" type="checkbox" class="custom-control-input" checked="checked">
+                                    <label class="custom-control-label fw-500" for="demo-switch"></label>
+                                </div>*@
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex flex-column">
+                                            <div class="bg-subtlelight-fade custom-scroll" style="height: 244px">
+                                                <div class="slimScrollDiv" style="position: relative; overflow: hidden; width: auto; height: 100%;">
+                                                    <div class="h-100" style="overflow: hidden; width: auto; height: 100%;">
+                                                        <!-- message -->
+                                                        <div class="d-flex flex-row px-3 pt-3 pb-2">
+                                                            <!-- profile photo : lazy loaded -->
+                                                            <span class="status status-danger">
+                                                                <span class="profile-image rounded-circle d-inline-block" style="background-image:url('img/demo/avatars/avatar-j.png')"></span>
+                                                            </span>
+                                                            <!-- profile photo end -->
+                                                            <div class="ml-3">
+                                                                <a href="javascript:void(0);" title="Lisa Hatchensen" class="d-block fw-700 text-dark">Lisa Hatchensen</a>
+                                                                Hey did you meet the new board of director? He's a bit of a geek if you ask me...anyway here is the report you requested. I am off to launch with Lisa and Andrew, you wanna join?
+                                                                <!-- file download -->
+                                                                <div class="d-flex mt-3 flex-wrap">
+                                                                    <div class="btn-group mr-1 mt-1" role="group" aria-label="Button group with nested dropdown ">
+                                                                        <button type="button" class="btn btn-default btn-xs btn-block px-1 py-1 fw-500 waves-effect waves-themed" data-action="toggle">
+                                                                            <span class="d-block text-truncate text-truncate-sm">
+                                                                                <i class="fal fa-file-pdf mr-1 color-danger-700"></i> Report-2013-demographic-repo
+                                                                            </span>
+                                                                        </button>
+                                                                        <div class="btn-group" role="group">
+                                                                            <button id="btnGroupDrop1" type="button" class="btn btn-default btn-xs dropdown-toggle px-2 js-waves-off" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+                                                                            <div class="dropdown-menu p-0 fs-xs" aria-labelledby="btnGroupDrop1">
+                                                                                <a class="dropdown-item px-3 py-2" href="#">Forward</a>
+                                                                                <a class="dropdown-item px-3 py-2" href="#">Open</a>
+                                                                                <a class="dropdown-item px-3 py-2" href="#">Delete</a>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="btn-group mr-1 mt-1" role="group" aria-label="Button group with nested dropdown ">
+                                                                        <button type="button" class="btn btn-default btn-xs btn-block px-1 py-1 fw-500 waves-effect waves-themed" data-action="toggle">
+                                                                            <span class="d-block text-truncate text-truncate-sm">
+                                                                                <i class="fal fa-file-pdf mr-1 color-danger-700"></i> Bloodworks Patient 34124BA
+                                                                            </span>
+                                                                        </button>
+                                                                        <div class="btn-group" role="group">
+                                                                            <button id="btnGroupDrop2" type="button" class="btn btn-default btn-xs dropdown-toggle px-2 js-waves-off" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+                                                                            <div class="dropdown-menu p-0 fs-xs" aria-labelledby="btnGroupDrop2">
+                                                                                <a class="dropdown-item px-3 py-2" href="#">Forward</a>
+                                                                                <a class="dropdown-item px-3 py-2" href="#">Open</a>
+                                                                                <a class="dropdown-item px-3 py-2" href="#">Delete</a>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <!-- file download end -->
+                                                            </div>
+                                                        </div>
+                                                        <!-- message end -->
+                                                        <!-- message reply -->
+                                                        <div class="d-flex flex-row px-3 pt-3 pb-2">
+                                                            <!-- profile photo : lazy loaded -->
+                                                            <span class="status status-danger">
+                                                                <span class="profile-image rounded-circle d-inline-block" style="background-image:url('img/demo/avatars/avatar-admin.png')"></span>
+                                                            </span>
+                                                            <!-- profile photo end -->
+                                                            <div class="ml-3">
+                                                                <a href="javascript:void(0);" title="Lisa Hatchensen" class="d-block fw-700 text-dark">Dr. Codex Lantern</a>
+                                                                Thanks for the file! You guys go ahead, I have to call some of my patients.
+                                                            </div>
+                                                        </div>
+                                                        <!-- message reply end -->
+                                                    </div><div class="slimScrollBar" style="background: rgba(0, 0, 0, 0.6) none repeat scroll 0% 0%; width: 4px; position: absolute; top: 0px; opacity: 0.4; display: none; border-radius: 7px; z-index: 99; right: 4px; height: 244px;"></div><div class="slimScrollRail" style="width: 4px; height: 100%; position: absolute; top: 0px; display: none; border-radius: 7px; background: rgb(250, 250, 250) none repeat scroll 0% 0%; opacity: 0.2; z-index: 90; right: 4px;"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 bg-faded">
+                                            <textarea rows="3" class="form-control rounded-top border-bottom-left-radius-0 border-bottom-right-radius-0 border" placeholder="write a reply..."></textarea>
+                                            <div class="d-flex align-items-center py-2 px-2 bg-white border border-top-0 rounded-bottom">
+                                                <div class="btn-group dropup">
+                                                    <button type="button" class="btn btn-icon fs-lg dropdown-toggle no-arrow waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <i class="fal fa-smile"></i>
+                                                    </button>
+                                                    <div class="dropdown-menu dropdown-menu-animated text-center rounded-pill overflow-hidden" style="width: 280px;">
+                                                        <div class="px-1 py-0">
+                                                            <a href="javascript:void(0);" class="emoji emoji--like" data-toggle="tooltip" data-placement="top" title="" data-original-title="Like">
+                                                                <div class="emoji__hand">
+                                                                    <div class="emoji__thumb"></div>
+                                                                </div>
+                                                            </a>
+                                                            <a href="javascript:void(0);" class="emoji emoji--love" data-toggle="tooltip" data-placement="top" title="" data-original-title="Love">
+                                                                <div class="emoji__heart"></div>
+                                                            </a>
+                                                            <a href="javascript:void(0);" class="emoji emoji--haha" data-toggle="tooltip" data-placement="top" title="" data-original-title="Haha">
+                                                                <div class="emoji__face">
+                                                                    <div class="emoji__eyes"></div>
+                                                                    <div class="emoji__mouth">
+                                                                        <div class="emoji__tongue"></div>
+                                                                    </div>
+                                                                </div>
+                                                            </a>
+                                                            <a href="javascript:void(0);" class="emoji emoji--yay" data-toggle="tooltip" data-placement="top" title="" data-original-title="Yay">
+                                                                <div class="emoji__face">
+                                                                    <div class="emoji__eyebrows"></div>
+                                                                    <div class="emoji__mouth"></div>
+                                                                </div>
+                                                            </a>
+                                                            <a href="javascript:void(0);" class="emoji emoji--wow" data-toggle="tooltip" data-placement="top" title="" data-original-title="Wow">
+                                                                <div class="emoji__face">
+                                                                    <div class="emoji__eyebrows"></div>
+                                                                    <div class="emoji__eyes"></div>
+                                                                    <div class="emoji__mouth"></div>
+                                                                </div>
+                                                            </a>
+                                                            <a href="javascript:void(0);" class="emoji emoji--sad" data-toggle="tooltip" data-placement="top" title="" data-original-title="Sad">
+                                                                <div class="emoji__face">
+                                                                    <div class="emoji__eyebrows"></div>
+                                                                    <div class="emoji__eyes"></div>
+                                                                    <div class="emoji__mouth"></div>
+                                                                </div>
+                                                            </a>
+                                                            <a href="javascript:void(0);" class="emoji emoji--angry" data-toggle="tooltip" data-placement="top" title="" data-original-title="Angry">
+                                                                <div class="emoji__face">
+                                                                    <div class="emoji__eyebrows"></div>
+                                                                    <div class="emoji__eyes"></div>
+                                                                    <div class="emoji__mouth"></div>
+                                                                </div>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <button type="button" class="btn btn-icon fs-lg waves-effect waves-themed">
+                                                    <i class="fal fa-paperclip"></i>
                                                 </button>
-                                                <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Location"><i class="fa fa-location-arrow"></i></a>
-                                                @*<a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Voice"><i class="fa fa-microphone"></i></a>*@
-                                                <a id="cke_31" class="cke_button cke_button__webspeechenabled cke_button_off" href="javascript:void('Enable')" title="Enable" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_31_label" aria-describedby="cke_31_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(32,event);" onfocus="return CKEDITOR.tools.callFunction(33,event);" onclick="CKEDITOR.tools.callFunction(34,this);return false;"><span class="cke_button_icon cke_button__webspeechenabled_icon" style="background-image: url(&quot;https://localhost:44302/lib/ckeditor/plugins/ckwebspeech/icons/webspeech.png&quot;); background-position: 0px 0px; background-size: 16px;">&nbsp;</span><span id="cke_31_label" class="cke_button_label cke_button__webspeechenabled_label" aria-hidden="false">Enable</span><span id="cke_31_description" class="cke_button_label" aria-hidden="false"></span></a>
-                                                <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add Photo"><i class="fa fa-camera"></i></a>
-                                                <a href="javascript:void(0);" class="btn btn-link profile-link-btn" rel="tooltip" data-placement="bottom" title="" data-original-title="Add File"><i class="fa fa-file"></i></a>
+                                                <div class="custom-control custom-checkbox custom-control-inline ml-auto hidden-sm-down">
+                                                    <input type="checkbox" class="custom-control-input" id="defaultInline1">
+                                                    <label class="custom-control-label" for="defaultInline1">Press <strong>ENTER</strong> to send</label>
+                                                </div>
+                                                <button class="btn btn-primary btn-sm ml-auto ml-sm-0 waves-effect waves-themed">
+                                                    Reply
+                                                </button>
                                             </div>
-                                        </form>
+                                        </div>
                                     </div>
-
-
                                 </div>
-
-
-
                             </div>
-
+                           
                         </div>
-                        <!-- end widget content -->
 
+                    </div>
 
-                    </div> <!-- end widget div -->}
-            </article>
-            <!-- WIDGET END -->
-
+                }
+            </div>
         </div>
+                        
+                    </div>
+                </div>
 
-        <!-- end row -->
-        <!-- end row -->
 
-    </section>
-    <!-- end widget grid -->
 
-</div>
+
+
+
+
 
 
 @*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">

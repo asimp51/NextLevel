@@ -13,8 +13,11 @@ namespace GRC.InternalAudit.Dtos
 		
 		
 		public DateTime? StartDate { get; set; }
-		
-		
+		public int ManDays { get; set; }
+
+		public int TotalActivities { get; set; }
+
+
 		public DateTime? EndDate { get; set; }
 
 		public List<long> MemberedAuditor { get; set; }

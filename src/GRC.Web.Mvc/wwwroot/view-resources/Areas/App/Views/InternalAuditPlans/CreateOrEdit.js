@@ -3,62 +3,142 @@
         var _internalAuditPlansService = abp.services.app.internalAuditPlans;
 
         var _$internalAuditPlanInformationForm = $('form[name=InternalAuditPlanInformationsForm]');
-        _$internalAuditPlanInformationForm.validate();
+        var _internalAuditActivitiesService = abp.services.app.internalAuditActivities;
 
-        var _createModal = new app.ModalManager({
+        _$internalAuditPlanInformationForm.validate();
+        $.validator.setDefaults({
+            ignore: ":hidden:not('textarea,select')" // validate all hidden select elements
+        });
+
+
+        _$internalAuditPlanInformationForm.validate({
+            errorPlacement: function (error, element) {
+                console.log("placement");
+                if (element.is("select.form-control")) {
+                    debugger
+                    console.log("placement for chosen");
+                    // placement for chosen
+                    debugger;
+                    element.next("span.select2-container").append(error);
+                } else {
+                    // standard placement
+                    error.insertAfter(element);
+                }
+            }
+        });
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L',
+        });
+        $('.add').click(function (e) {
+            if (!_$internalAuditPlanInformationForm.valid()) {
+                return;
+            }
+            debugger;
+            var id = this.id;
+
+            if ($("input[name='" + id + "InternalAuditPlanActivity_DayDate']").val() == "") {
+                ($("div[name='" + id + "invalid-feedback']")).show()
+                return false;
+            }
+            else {
+                ($("div[name='" + id + "invalid-feedback']")).hide()
+                _createModal.open({ id: null, auditPlanid: $("#id").val() });
+                $("#hfInternalAuditPlanActivity_DayDate").val("")
+                $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "InternalAuditPlanActivity_DayDate']").val())
+            }
+            //     _createModal.open({ id: null, auditPlanid: $("#id").val() });
+
+
+        });
+        var _createModal = new app.LeftModalManager({
             viewUrl: abp.appPath + "App/InternalAuditActivities/GetAuditPlanActivityModel",
             scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InternalAuditPlans/_GetAuditPlanActivityModel.js",
             modalClass: "CreateOrEditAuditActivityModal"
         });
 
-        $('.add').click(function (e) {
-            debugger;
-            var name = $(this)[0].name;
-            var id = name.substring(0, (name.length - 9));
-
-            if ($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val() == "") {
-                ($("div[name='" + id + "[invalid-feedback]']")).show()
-                return false;
+        function formatState(state) {
+            if (!state.id) {
+                return state.text;
             }
-            else {
-                abp.ui.setBusy();
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
 
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+            );
+            return $state;
 
-
-                ($("div[name='" + id + "[invalid-feedback]']")).hide()
-                _createModal.open({ id: $("a[name='" + id + "[addplan]']").attr("data-id"), auditPlanid: $("#InternalAuditPlan_Id").val() });
-                $("#hfInternalAuditPlanActivity_DayDate").val("")
-
-                $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val())
-                abp.ui.clearBusy();
+        }
+        function formatState1(state) {
+            if (!state.id) {
+                return state.text;
             }
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+            var $state = $(
+                '<span><img class="profile-image-sm rounded-circle" /> <span></span></span>'
+            );
+
+            // Use .text() instead of HTML string concatenation to avoid script injection issues
+            $state.find("span").text(state.text);
+            $state.find("img").attr("src", profilePicture);
+
+            return $state;
+        }
+
+
+        $("#MemberedAuditor,#MemberedAuditTeam").select2({
+            templateResult: formatState,
+            templateSelection: formatState1
 
         });
 
+        //$('.add').click(function (e) {
+        //    debugger;
+        //    var name = $(this)[0].name;
+        //    var id = name.substring(0, (name.length - 9));
+
+        //    if ($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val() == "") {
+        //        ($("div[name='" + id + "[invalid-feedback]']")).show()
+        //        return false;
+        //    }
+        //    else {
+        //        abp.ui.setBusy();
 
 
-        // inline picker
-        //$('#kt_datepicker_6').datepicker({
-        //    rtl: KTUtil.isRTL(),
-        //    // weekStart: "MM / YYYY",
-        //    todayHighlight: true,
-        //    templates: arrows
+
+        //        ($("div[name='" + id + "[invalid-feedback]']")).hide()
+        //        _createModal.open({ id: $("a[name='" + id + "[addplan]']").attr("data-id"), auditPlanid: $("#InternalAuditPlan_Id").val() });
+        //        $("#hfInternalAuditPlanActivity_DayDate").val("")
+
+        //        $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val())
+        //        abp.ui.clearBusy();
+        //    }
+
         //});
 
-        //$('#InternalAuditPlan_StartDate,#InternalAuditPlan_EndDate,#InternalAuditPlanActivity_DayDate').datepicker({
-        //    rtl: KTUtil.isRTL(),
-        //    //todayBtn: "linked",
-        //    //clearBtn: true,
-        //    //     todayHighlight: true,
-        //    templates: arrows
-        //});
 
-        $('.date-picker').datetimepicker({
+
+
+
+        $('#InternalAuditPlan_StartDate').datetimepicker({
             locale: abp.localization.currentLanguage.name,
-            format: 'L'
+            format: 'L',
+            useCurrent: true
+        });
+        $('#InternalAuditPlan_EndDate').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L',
+            useCurrent: false //Important! See issue #1075
+        });
+        $('#InternalAuditPlan_StartDate').on("dp.change", function (e) {
+            $('#InternalAuditPlan_EndDate').data("DateTimePicker").minDate(e.date);
         });
 
-
+        $('#InternalAuditPlan_EndDate').on("dp.change", function (e) {
+            $('#InternalAuditPlan_StartDate').data("DateTimePicker").maxDate(e.date);
+        });
         $('#kt_repeater_1').repeater({
             initEmpty: false,
 
@@ -123,69 +203,9 @@
         });
 
 
-        $("#MemberedAuditCriteria,#MemberedOrganizationUnits,#MemberedAuditTeam,#MemberedAuditor").selectpicker()
+        //$("#MemberedAuditCriteria,#MemberedOrganizationUnits,#MemberedAuditTeam,#MemberedAuditor").selectpicker()
 
-        //$("#MemberedAuditCriteria,#MemberedOrganizationUnits").easySelect({
-        //    buttons: true,
-        //    search: true,
-        //    placeholder: 'Select Please',
-        //    //   placeholderColor: '#524781',
-        //    //   selectColor: '#524781',
-        //    //    itemTitle: 'Countrys selected',
-        //    showEachItem: true,
-        //    //  width: '80%',
-        //})
 
-        // Dual Listbox
-        //var listBoxes = $(".dual-listbox");
-
-        //listBoxes.each(function () {
-        //    var $this = $(this);
-        //    // get titles
-        //    var availableTitle = ($this.attr("data-available-title") != null) ? $this.attr("data-available-title") : "Available options";
-        //    var selectedTitle = ($this.attr("data-selected-title") != null) ? $this.attr("data-selected-title") : "Selected options";
-
-        //    // get button labels
-        //    var addLabel = ($this.attr("data-add") != null) ? $this.attr("data-add") : "Add";
-        //    var removeLabel = ($this.attr("data-remove") != null) ? $this.attr("data-remove") : "Remove";
-        //    var addAllLabel = ($this.attr("data-add-all") != null) ? $this.attr("data-add-all") : "Add All";
-        //    var removeAllLabel = ($this.attr("data-remove-all") != null) ? $this.attr("data-remove-all") : "Remove All";
-
-        //    // get options
-        //    //var options = [];
-        //    //$this.children("option").each(function () {
-        //    //    var value = $(this).val();
-        //    //    var label = $(this).text();
-        //    //    options.push({
-        //    //        text: label,
-        //    //        value: value
-        //    //    });
-        //    //});
-
-        //    // get search option
-        //    var search = "false"; //($this.attr("data-search") != null) ? $this.attr("data-search") : "";
-
-        //    // init dual listbox
-        //    var dualListBox = new DualListbox($this.get(0), {
-        //        addEvent: function (value) {
-        //            console.log(value);
-        //        },
-        //        removeEvent: function (value) {
-        //            console.log(value);
-        //        },
-        //        availableTitle: availableTitle,
-        //        selectedTitle: selectedTitle,
-        //        addButtonText: addLabel,
-        //        removeButtonText: removeLabel,
-        //        addAllButtonText: addAllLabel,
-        //        removeAllButtonText: removeAllLabel,
-        //        //  options: options,
-        //    });
-
-        //    if (search == "false") {
-        //        dualListBox.search.classList.add("dual-listbox__search--hidden");
-        //    }
-        //});
 
         function save(successCallback) {
             if (!_$internalAuditPlanInformationForm.valid()) {
@@ -205,6 +225,8 @@
             var internalAuditPlan = _$internalAuditPlanInformationForm.serializeFormToObject();
             internalAuditPlan.InternalAuditPlan_StartDate = $("#InternalAuditPlan_StartDate").val(),
                 internalAuditPlan.InternalAuditPlan_EndDate = $("#InternalAuditPlan_EndDate").val(),
+                internalAuditPlan.ManDays = $("#InternalAuditPlan_ManDays").val(),
+
                 internalAuditPlan.MemberedAuditor = MemberedAuditor,
                 internalAuditPlan.MemberedAuditTeam = MemberedAuditTeam,
 
@@ -215,10 +237,10 @@
                 debugger;
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditInternalAuditPlanModalSaved');
-                $("#InternalAuditPlan_Id").val(data);
-                $("#kt_repeater_1").show();
-                $("#activityHead").show();
-                $("#notificationBtn").show();
+                $("#id").val(data);
+                //  $("#kt_repeater_1").show();
+                //   $("#activityHead").show();
+                //   $("#notificationBtn").show();
                 if (typeof (successCallback) === 'function') {
                     successCallback();
                 }
@@ -231,11 +253,118 @@
             _$internalAuditPlanInformationForm[0].reset();
         }
 
-        $('#saveBtn').click(function () {
+        $('#InternalAuditPlan_StartDate,#InternalAuditPlan_EndDate,#InternalAuditPlan_ManDays').focusout(function () {
+            debugger
+            var startdate = $('#InternalAuditPlan_StartDate').val()
+            var enddate = $('#InternalAuditPlan_EndDate').val()
+            var days;
+            if (startdate != "" && enddate != "") {
+
+
+                if (startdate != enddate) {
+                    // end - start returns difference in milliseconds 
+                    var diff = Date.parse(enddate) - Date.parse(startdate);
+
+                    // get days
+                    days = diff / (1000 * 3600 * 24);
+                    days = days + 1;
+
+                }
+                else {
+                    days = 1;
+                }
+                $("#TotalActivities").val(days);
+                var data = "";
+                for (let i = 1; i <= days; i++) {
+                    data += `                               <div class="form-row" id="R${i}">
+                                                                <div class="col-md-8 mb-3">
+                                                                    <div class="form-group">
+                                                                        <div class="input-group">
+                                                                            <div class="input-group-prepend">
+                                                                                <span  for="dayName" name="dayName" id="dayName" class="input-group-text color-primary-700 border-right-0 py-1 px-3">
+                                                                                   Day ${i}
+                                                                                </span>
+                                                                               
+                                                                            </div>
+                                                                              <input type="text" class="form-control date-picker"  placeholder="Date" name="${i}InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate" value="">
+            <div id="digits-error" style="display:none" name="${i}invalid-feedback" class="error invalid-feedback">This field is required.</div>
+
+                                                                            <div class="input-group-append">
+                                                                                <a class="btn btn-outline-default waves-effect waves-themed del" href="javascript:void(0);" id="${i}" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                                                    <strong><i class="fal fa-trash-alt"></i></strong>
+                                                                                </a>
+                                                                                <a class="btn btn-primary waves-effect waves-themed add" href="#" id="${i}">
+                                                                                    <i class="fal fa-sticky-note"></i> Add Day ${i} Activity
+                                                                                </a>
+
+
+                                                                            </div>
+                                                                         <div class="progress progress-lg ml-3 mt-2 width-sm rounded bg-warning-200">
+                                                                        <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                                                                    </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                         
+                                                            </div>
+`
+
+                }
+                $("#planActivities").html("")
+
+                $("#planActivities").append(data)
+                $('.date-picker').datetimepicker({
+                    locale: abp.localization.currentLanguage.name,
+                    format: 'L',
+                });
+                $('.del').click(function (e) {
+                    var id = this.id;
+                    debugger;
+                    if (confirm('Are you sure you want to delete this element?')) {
+                        $("#R" + id).hide();
+                        //   $(this).slideUp(deleteElement);
+                    }
+                });
+                $('.add').click(function (e) {
+                    if (!_$internalAuditPlanInformationForm.valid()) {
+                        return;
+                    }
+                    var id = this.id;
+                    debugger;
+                    $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val())
+
+                    _createModal.open({ id: null, auditPlanid: $("#id").val() });
+
+
+                });
+            }
+            if (!_$internalAuditPlanInformationForm.valid()) {
+                return;
+            }
             save(function () {
                 //  window.location = "/App/InternalAuditPlans";
             });
         });
+        $('#MemberedAuditor').change(function () {
+            debugger
+
+            if (!_$internalAuditPlanInformationForm.valid()) {
+                return;
+            }
+            save(function () {
+                //  window.location = "/App/InternalAuditPlans";
+            });
+        });
+        $('#MemberedAuditTeam').change(function () {
+
+            if (!_$internalAuditPlanInformationForm.valid()) {
+                return;
+            }
+            save(function () {
+                //  window.location = "/App/InternalAuditPlans";
+            });
+        });
+
 
         $('#saveAndNewBtn').click(function () {
             save(function () {
@@ -245,6 +374,27 @@
             });
         });
 
+        $('.del').click(function (e) {
+            e.preventDefault();
+            var id = this.id
+            deleteInternalAuditActivity(id)
+        });
+        function deleteInternalAuditActivity(internalAuditActivity) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _internalAuditActivitiesService.delete({
+                            id: internalAuditActivity
+                        }).done(function () {
+                            getInternalAuditActivities(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
 
     });
 })();

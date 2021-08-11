@@ -6,7 +6,7 @@
         _$internalAuditScheduleInformationForm.validate();
 
 
-        GetAuditType(0, 0)
+        GetAuditType(0, 1)
 
 
         // inline picker
@@ -18,7 +18,8 @@
         //});
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
-            format: 'L'
+            format: 'L',
+            inline: true,
         });
         // $('.date-picker').datepicker({
         //     rtl: KTUtil.isRTL(),
@@ -49,6 +50,8 @@
             //    //this will log the value for each item inside the boxview2 list
             //    console.log(elem.val);
             //});
+            $("#InternalAuditSchedule_Date").val($("#InternalAuditSchedule_Date").data("DateTimePicker").date());
+
             var internalAuditSchedule = _$internalAuditScheduleInformationForm.serializeFormToObject();
             internalAuditSchedule.Date = $("#InternalAuditSchedule_Date").val(),
                 internalAuditSchedule.Id = $("#InternalAuditSchedule_Id").val(),
@@ -91,8 +94,12 @@
                     $("#InternalAuditScheduleInformationsForm").html(data);
                     $('.date-picker').datetimepicker({
                         locale: abp.localization.currentLanguage.name,
-                        format: 'L'
+                        format: 'L',
+                        inline: true,
+                        sideBySide: true
                     });
+                    $("#InternalAuditSchedule_Date").data("DateTimePicker").date($("#ISDate").val());
+
                     // Dual Listbox
                     var listBoxes = $(".dual-listbox");
 

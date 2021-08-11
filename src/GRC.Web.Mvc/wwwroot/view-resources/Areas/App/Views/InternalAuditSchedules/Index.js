@@ -3,7 +3,9 @@
 
         var _$internalAuditSchedulesTable = $('#InternalAuditSchedulesTable');
         var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
-		
+        var _internalAuditPlansService = abp.services.app.internalAuditPlans;
+
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,21 +17,108 @@
             'delete': abp.auth.hasPermission('Pages.InternalAuditSchedules.Delete')
         };
 
-               
 
-		 var _viewInternalAuditScheduleModal = new app.ModalManager({
+
+        var _viewInternalAuditScheduleModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/InternalAuditSchedules/ViewinternalAuditScheduleModal',
             modalClass: 'ViewInternalAuditScheduleModal'
         });
 
-		
-		
+
+        var _createModal = new app.ModalManager({
+            viewUrl: abp.appPath + "App/ChecklistDetails/GetAuditPlanChecklistModel",
+            scriptUrl: abp.appPath + "view-resources/Areas/App/Views/ChecklistDetails/_GetAuditPlanChecklistModel.js",
+            modalClass: "SelectAuditPlanChecklist"
+        });
+
+        $('.checklist').click(function () {
+            debugger;
+            var id = $(this)[0].id;
+            if (id == "") {
+                abp.notify.info(app.localize('AuditplanOrChecklistNotExist'));
+
+                //abp.ui.setBusy();
+                //abp.ajax({
+                //    dataType: "json",
+                //    url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking?AuditTypeId=" + id,
+
+                //}).done(function (data) {
+                //    abp.ui.clearBusy();
+                //    debugger
+                ////    if (data) {
+                //        window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.internalAuditPlanId + "&checklistId=" + data.checklistId;
+
+                //  //  }
+
+                //});
+            }
+            else {
+                // _createModal.open({ auditPlanid: id });
+
+                //   }
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking",
+                    dataType: "json",
+                    async: false,
+                    //contentType: "application/json; charset=utf-8",
+                    data: {
+                        "auditTypeId": id
+                    },
+                    success: function (data) {
+                        debugger;
+                        abp.ui.clearBusy()
+                        if (data.result != null) {
+                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId;
+
+                        }
+                        else {
+                            _createModal.open({ auditPlanid: id });
+
+                        }
+                        // Dual Listbox
+
+                    }
+                    //});
+
+
+
+                });
+
+            }
+
+        });
+        $('.jsdelete').click(function (e) {
+            e.preventDefault();
+            var id = this.id
+            deleteInternalAuditPlan(id)
+        });
+
+        function deleteInternalAuditPlan(internalAuditPlan) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _internalAuditPlansService.delete({
+                            id: internalAuditPlan
+                        }).done(function () {
+                            //  getInternalAuditPlans(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            window.location = "/App/InternalAuditSchedules";
+
+                        });
+                    }
+                }
+            );
+        }
+
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
         var dataTable = _$internalAuditSchedulesTable.DataTable({
@@ -284,7 +373,7 @@
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
+        $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -296,24 +385,24 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
 
-		$('#ExportToExcelButton').click(function () {
+
+        $('#ExportToExcelButton').click(function () {
             _internalAuditSchedulesService
                 .getInternalAuditSchedulesToExcel({
-				filter : $('#InternalAuditSchedulesTableFilter').val(),
-					minAuditTypeIdFilter: $('#MinAuditTypeIdFilterId').val(),
-					maxAuditTypeIdFilter: $('#MaxAuditTypeIdFilterId').val(),
-					auditLocationFilter: $('#AuditLocationFilterId').val(),
-					auditPurposeFilter: $('#AuditPurposeFilterId').val(),
-					minCustomerIdFilter: $('#MinCustomerIdFilterId').val(),
-					maxCustomerIdFilter: $('#MaxCustomerIdFilterId').val(),
-					minDateFilter:  getDateFilter($('#MinDateFilterId')),
-					maxDateFilter:  getDateFilter($('#MaxDateFilterId')),
-					organizationNameFilter: $('#OrganizationNameFilterId').val(),
-					minSupplierIdFilter: $('#MinSupplierIdFilterId').val(),
-					maxSupplierIdFilter: $('#MaxSupplierIdFilterId').val()
-				})
+                    filter: $('#InternalAuditSchedulesTableFilter').val(),
+                    minAuditTypeIdFilter: $('#MinAuditTypeIdFilterId').val(),
+                    maxAuditTypeIdFilter: $('#MaxAuditTypeIdFilterId').val(),
+                    auditLocationFilter: $('#AuditLocationFilterId').val(),
+                    auditPurposeFilter: $('#AuditPurposeFilterId').val(),
+                    minCustomerIdFilter: $('#MinCustomerIdFilterId').val(),
+                    maxCustomerIdFilter: $('#MaxCustomerIdFilterId').val(),
+                    minDateFilter: getDateFilter($('#MinDateFilterId')),
+                    maxDateFilter: getDateFilter($('#MaxDateFilterId')),
+                    organizationNameFilter: $('#OrganizationNameFilterId').val(),
+                    minSupplierIdFilter: $('#MinSupplierIdFilterId').val(),
+                    maxSupplierIdFilter: $('#MaxSupplierIdFilterId').val()
+                })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
@@ -323,15 +412,42 @@
             getInternalAuditSchedules();
         });
 
-		$('#GetInternalAuditSchedulesButton').click(function (e) {
+        $('#GetInternalAuditSchedulesButton').click(function (e) {
             e.preventDefault();
             getInternalAuditSchedules();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getInternalAuditSchedules();
-		  }
-		});
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getInternalAuditSchedules();
+            }
+        });
     });
 })();
+$(document).ready(function () {
+
+    $('input[type=radio][name=contactview]').change(function () {
+        if (this.value == 'grid') {
+            $('#js-contacts .card').removeClassPrefix('mb-').addClass('mb-g');
+            $('#js-contacts .col-xl-12').removeClassPrefix('col-xl-').addClass('col-xl-4');
+            $('#js-contacts .js-expand-btn').addClass('d-none');
+            $('#js-contacts .card-body + .card-body').addClass('show');
+
+        }
+        else if (this.value == 'table') {
+            $('#js-contacts .card').removeClassPrefix('mb-').addClass('mb-1');
+            $('#js-contacts .col-xl-4').removeClassPrefix('col-xl-').addClass('col-xl-12');
+            $('#js-contacts .js-expand-btn').removeClass('d-none');
+            $('#js-contacts .card-body + .card-body').removeClass('show');
+        }
+
+    });
+
+    //initialize filter
+    initApp.listFilter($('#js-contacts'), $('#js-filter-contacts'));
+
+
+
+
+
+});

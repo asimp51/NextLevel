@@ -28,7 +28,13 @@ namespace GRC.InternalAudit
 		public virtual string OrganizationName { get; set; }
 		
 		public virtual int? SupplierId { get; set; }
-		
 
-    }
+		public virtual bool? IsCancel { get; set; }
+		public virtual bool? CancelReason { get; set; }
+
+		public virtual string AuditSummery { get; set; }
+
+
+
+	}
 }

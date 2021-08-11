@@ -84,7 +84,7 @@
 
     @*<link rel="stylesheet" abp-href="/Common/Scripts/Datatables/datatables@(CultureHelper.IsRtl ? "-rtl":"").css" asp-append-version="true" />*@
     <link rel="stylesheet" href="~/lib/elfinder/css/elfinder.full.css" />
-    @*<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">*@
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
     <link rel="stylesheet" href="~/SmartAdmin1/css/formplugins/select2/select2.bundle.css">
     @*<link rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/formplugins/bootstrap-datepicker/bootstrap-datepicker.css">*@
@@ -167,7 +167,6 @@
          *	Note: the script is written in pure javascript and does not depend on thirdparty library
          **/
         'use strict';
-        debugger;
         var classHolder = document.getElementsByTagName("BODY")[0],
             /**
              * Load from localstorage
@@ -810,25 +809,25 @@
                                     <a href="#" id="myapp-5" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-5.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Tradewind"></a>
                                 </li>
                                 <li>
-                                    <a href="#" id="myapp-6" data-action="theme-update" data-themesave="" data-theme="~/SmartAdmin1/css/themes/cust-theme-6.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Cranberry"></a>
+                                    <a href="#" id="myapp-6" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-6.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Cranberry"></a>
                                 </li>
                                 <li>
-                                    <a href="#" id="myapp-7" data-action="theme-update" data-themesave="" data-theme="~/SmartAdmin1/css/themes/cust-theme-7.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Oslo Gray"></a>
+                                    <a href="#" id="myapp-7" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-7.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Oslo Gray"></a>
                                 </li>
                                 <li>
-                                    <a href="#" id="myapp-8" data-action="theme-update" data-themesave="" data-theme="~/SmartAdmin1/css/themes/cust-theme-8.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Chetwode Blue"></a>
+                                    <a href="#" id="myapp-8" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-8.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Chetwode Blue"></a>
                                 </li>
                                 <li>
-                                    <a href="#" id="myapp-9" data-action="theme-update" data-themesave="" data-theme="~/SmartAdmin1/css/themes/cust-theme-9.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Apricot"></a>
+                                    <a href="#" id="myapp-9" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-9.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Apricot"></a>
                                 </li>
                                 <li>
-                                    <a href="#" id="myapp-10" data-action="theme-update" data-themesave="" data-theme="~/SmartAdmin1/css/themes/cust-theme-10.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Blue Smoke"></a>
+                                    <a href="#" id="myapp-10" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-10.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Blue Smoke"></a>
                                 </li>
                                 <li>
-                                    <a href="#" id="myapp-11" data-action="theme-update" data-themesave="" data-theme="~/SmartAdmin1/css/themes/cust-theme-11.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Green Smoke"></a>
+                                    <a href="#" id="myapp-11" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-11.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Green Smoke"></a>
                                 </li>
                                 <li>
-                                    <a href="#" id="myapp-12" data-action="theme-update" data-themesave="" data-theme="~/SmartAdmin1/css/themes/cust-theme-12.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Wild Blue Yonder"></a>
+                                    <a href="#" id="myapp-12" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-12.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Wild Blue Yonder"></a>
                                 </li>
                                 <li>
                                     <a href="#" id="myapp-13" data-action="theme-update" data-themesave="" data-theme="/SmartAdmin1/css/themes/cust-theme-13.css" data-toggle="tooltip" data-placement="top" title="" data-original-title="Emerald"></a>
@@ -944,8 +943,6 @@
     <!--begin::Base Scripts -->
 
     <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
-    @*<script src="~/SmartAdmin1/js/throttle.js" asp-append-version="true"></script>*@
-
     <script src="~/SmartAdmin1/js/app.bundle.js" asp-append-version="true"></script>
 
     <script type="text/javascript">
@@ -1002,7 +999,7 @@
     <!--end::ckEditor5-->
     <!--begin::ckEditor4-->
     <script src="~/lib/ckeditor/ckeditor.js" asp-append-version="true"></script>
-    @*<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>*@
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="~/SmartAdmin1/js/formplugins/select2/select2.bundle.js"></script>
     <script src="~/SmartAdmin1/js/statistics/easypiechart/easypiechart.bundle.js"></script>
 

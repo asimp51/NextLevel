@@ -9,106 +9,96 @@
 
 
     <div class="kt-portlet__body">
-        <fieldset>
-                @if (Model.IsEditMode)
-                {
-                    <input type="hidden" id="InternalAuditSchedule_Id" name="InternalAuditSchedule_Id" value="@Model.InternalAuditSchedule.Id" />
-                }
+        @if (Model.IsEditMode)
+        {
+            <input type="hidden" id="InternalAuditSchedule_Id" name="InternalAuditSchedule_Id" value="@Model.InternalAuditSchedule.Id" />
+        }
 
-                <input type="hidden" Id="InternalAuditSchedule_AuditTypeId" name="InternalAuditSchedule_AuditTypeId" value="@Model.AuditType" />
-                <div class="row">
-                    <div class="col-md-4"></div>
-                    <div class="col-md-4">
-                        <label class="input">
-                            <i class="icon-append fa fa-calendar"></i>
-                            @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
-                            <input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />
+        <input type="hidden" Id="InternalAuditSchedule_AuditTypeId" name="InternalAuditSchedule_AuditTypeId" value="@Model.AuditType" />
+        <div class="form-row">
+            <div class="col-md-2" style="padding-top:85px">
+                <label style="font-size:120%;font-weight:700" class="form-label" for="ManagementReview_StartTime">@L("TentativeAuditDate")<span class="text-danger">*</span></label>
+                <div id="InternalAuditSchedule_Date" class="date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" class="date-picker"></div>
 
-                        </label>
-                    </div>
-                    <div class="col-md-4"></div>
-                </div>
-                  
-                <div class="row">
-                    <div class="col-md-2"></div>
+                @*<input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />*@
 
-                    <section class="col-md-5">
-                        <label class="input">
-                            <select id="MemberedOrganizationUnits" class="dual-listbox" multiple
-                                    data-available-title="Department"
-                                    data-selected-title="Selected Department"
-                                    data-add="<i class='flaticon2-next'></i>"
-                                    data-remove="<i class='flaticon2-back'></i>"
-                                    data-add-all="<i class='flaticon2-fast-next'></i>"
-                                    data-remove-all="<i class='flaticon2-fast-back'></i>">
-                                @foreach (var flag in Model.AllOrganizationUnits)
-                                {
-                                    long selected = 0;
-                                    @if (Model.IsEditMode)
-                                    {
-                                        if (Model.MemberedOrganizationUnits.Contains(flag.Id))
-                                        {
-                                            <option value="@flag.Id" selected="@selected.ToString().ToLower()">@flag.DisplayName</option>
-                                        }
-                                        else
-                                        {
-                                            <option value="@flag.Id">@flag.DisplayName</option>
+            </div>
+            <div class="col-md-1"></div>
+            <div class="col-md-4">
+                <label class="form-label" for="ManagementReview_StartTime"></label>
+                <select id="MemberedOrganizationUnits" class="dual-listbox" multiple
+                        data-available-title="Department"
+                        data-selected-title="Selected Department"
+                        data-add="<i class='flaticon2-next'></i>"
+                        data-remove="<i class='flaticon2-back'></i>"
+                        data-add-all="<i class='flaticon2-fast-next'></i>"
+                        data-remove-all="<i class='flaticon2-fast-back'></i>">
+                    @foreach (var flag in Model.AllOrganizationUnits)
+                    {
+                        long selected = 0;
+                        @if (Model.IsEditMode)
+                        {
+                            if (Model.MemberedOrganizationUnits.Contains(flag.Id))
+                            {
+                                <option value="@flag.Id" selected="@selected.ToString().ToLower()">@flag.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option value="@flag.Id">@flag.DisplayName</option>
 
-                                        }
+                            }
 
-                                    }
-                                    else
-                                    {
-                                        <option value="@flag.Id">@flag.DisplayName</option>
+                        }
+                        else
+                        {
+                            <option value="@flag.Id">@flag.DisplayName</option>
 
-                                    }
-                                }
-                            </select>
+                        }
+                    }
+                </select>
 
 
-                        </label>
-                    </section>
-                    <section class="col-md-5">
-                        <label class="input">
-                            <select id="MemberedAuditCriteria" class="dual-listbox" multiple
-                                    data-available-title="Audit Criteria"
-                                    data-selected-title="Selected Audit Criteria"
-                                    data-add="<i class='flaticon2-next'></i>"
-                                    data-remove="<i class='flaticon2-back'></i>"
-                                    data-add-all="<i class='flaticon2-fast-next'></i>"
-                                    data-remove-all="<i class='flaticon2-fast-back'></i>">
-                                @foreach (var flag in Model.AuditCriteria)
-                                {
-                                    @if (Model.IsEditMode)
-                                    {
-                                        if (Model.MemberedAuditCriteria.Contains(flag.Id))
-                                        {
-                                            <option value="@flag.Id" selected="@flag.Id.ToString().ToLower()">@flag.DisplayName</option>
-                                        }
-                                        else
-                                        {
-                                            <option value="@flag.Id">@flag.DisplayName</option>
+            </div>
 
-                                        }
+            <div class="col-md-4">
+                <label class="form-label" for="ManagementReview_StartTime"></label>
+                <select id="MemberedAuditCriteria" class="dual-listbox" multiple
+                        data-available-title="Audit Criteria"
+                        data-selected-title="Selected Audit Criteria"
+                        data-add="<i class='flaticon2-next'></i>"
+                        data-remove="<i class='flaticon2-back'></i>"
+                        data-add-all="<i class='flaticon2-fast-next'></i>"
+                        data-remove-all="<i class='flaticon2-fast-back'></i>">
+                    @foreach (var flag in Model.AuditCriteria)
+                    {
+                        @if (Model.IsEditMode)
+                        {
+                            if (Model.MemberedAuditCriteria.Contains(flag.Id))
+                            {
+                                <option value="@flag.Id" selected="@flag.Id.ToString().ToLower()">@flag.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option value="@flag.Id">@flag.DisplayName</option>
 
-                                    }
-                                    else
-                                    {
-                                        <option value="@flag.Id">@flag.DisplayName</option>
-                                    }
-                                }
-                            </select>
+                            }
+
+                        }
+                        else
+                        {
+                            <option value="@flag.Id">@flag.DisplayName</option>
+                        }
+                    }
+                </select>
 
 
-                        </label>
-                    </section>
-                    <div class="col-md-1"></div>
+            </div>
+        </div>
 
-                </div>
-</fieldset>
 
 
     </div>
+
     <footer>
         <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
         @if (!Model.IsEditMode)
@@ -126,142 +116,190 @@ else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5 || ViewBag.AuditType =
 
 
     <div class="kt-portlet__body">
-        <fieldset>
-            @if (Model.IsEditMode)
-            {
-                <input type="hidden" id="InternalAuditSchedule_Id" name="InternalAuditSchedule_Id" value="@Model.InternalAuditSchedule.Id" />
-            }
-            <input type="hidden" Id="InternalAuditSchedule_AuditTypeId" name="InternalAuditSchedule_AuditTypeId" value="@Model.AuditType" />
-            <div class="row">
-                <div class="col col-md-2">
-                    <label class="input">
-                        <i class="icon-append fa fa-calendar"></i>
-                        @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
-                        <input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />
+        @if (Model.IsEditMode)
+        {
+            <input type="hidden" id="InternalAuditSchedule_Id" name="InternalAuditSchedule_Id" value="@Model.InternalAuditSchedule.Id" />
+        }
+        <input type="hidden" Id="InternalAuditSchedule_AuditTypeId" name="InternalAuditSchedule_AuditTypeId" value="@Model.AuditType" />
 
-                    </label>
-                </div>
 
-                @if (ViewBag.AuditType == 4)
-                {
-                    <div class="col col-md-4">
-                        <label class="input">
-                            <i class="icon-append fa fa-building"></i>
-                            @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
-                            <input type="text" id="InternalAuditSchedule_OrganizationName" class="form-control" placeholder="Organization Name" name="InternalAuditSchedule_organizationName" value="@Model.InternalAuditSchedule.OrganizationName" />
 
-                        </label>
+
+        @if (ViewBag.AuditType == 4)
+        {
+            <div class="form-row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label"> @L("OrganizationName") </label>
+                    <div class="input-group">
+                        <input type="text" id="InternalAuditSchedule_OrganizationName" class="form-control" placeholder="Organization Name" name="InternalAuditSchedule_organizationName" value="@Model.InternalAuditSchedule.OrganizationName" />
+                        <div class="input-group-append">
+                            <span class="input-group-text fs-xl">
+                                <i class="fal fa-building"></i>
+                            </span>
+                        </div>
                     </div>
-                }
-               else @if (ViewBag.AuditType == 6)
-                {
-                    <div class="col col-md-4">
-                        <label class="input">
-                            <i class="icon-append fa fa-building"></i>
-                            @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
-                            <input type="text" id="InternalAuditSchedule_SupplierName" class="form-control" placeholder="Supplier Name" name="InternalAuditSchedule_supplierName" value="@Model.InternalAuditSchedule.SupplierId" />
-
-                        </label>
-                    </div>
-                }
-                else
-                {
-                    <div class="col col-md-4">
-                        <label class="input">
-                            <i class="icon-append fa fa-user"></i>
-                            @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
-                            <input type="text" id="InternalAuditSchedule_CustomerName" class="form-control" placeholder="Customer Name" name="InternalAuditSchedule_customerName" value="@Model.InternalAuditSchedule.CustomerId" />
-
-                        </label>
-
-                    </div>
-
-                }
-
-                <div class="col col-md-6">
-                    <label class="textarea">
-                        <i class="icon-append fa fa-comment"></i>
-                        <textarea id="InternalAuditSchedule_AuditPurpose" placeholder="Audit Purpose" name="InternalAuditSchedule_auditPurpose" class="form-control" rows="7">@Model.InternalAuditSchedule.AuditPurpose</textarea>
-
-                    </label>
                 </div>
             </div>
-            <div class="row">
-                <div class="col-md-2"></div>
-                <div class="col-md-5">
-                    <label class="input">
-                        <select id="MemberedOrganizationUnits" class="dual-listbox" multiple
-                                data-available-title="Department"
-                                data-selected-title="Selected Department"
-                                data-add="<i class='flaticon2-next'></i>"
-                                data-remove="<i class='flaticon2-back'></i>"
-                                data-add-all="<i class='flaticon2-fast-next'></i>"
-                                data-remove-all="<i class='flaticon2-fast-back'></i>">
-                            @foreach (var flag in Model.AllOrganizationUnits)
-                            {
-                                long selected = 0;
-                                @if (Model.IsEditMode)
-                                {
-                                    if (Model.MemberedOrganizationUnits.Contains(flag.Id))
-                                    {
-                                        <option value="@flag.Id" selected="@selected.ToString().ToLower()">@flag.DisplayName</option>
-                                    }
-                                    else
-                                    {
-                                        <option value="@flag.Id">@flag.DisplayName</option>
-
-                                    }
-
-                                }
-                                else
-                                {
-                                    <option value="@flag.Id">@flag.DisplayName</option>
-
-                                }
-                            }
-                        </select>
-
-
-                    </label>
+        }
+        else @if (ViewBag.AuditType == 6)
+   {
+    <div class="form-row">
+        <div class="col-md-4 mb-3">
+            <label class="form-label"> @L("SupplyChainName") </label>
+            <div class="input-group">
+                <input type="text" id="InternalAuditSchedule_SupplierName" class="form-control" placeholder="Supplier Name" name="InternalAuditSchedule_supplierName" value="@Model.InternalAuditSchedule.SupplierId" />
+                <div class="input-group-append">
+                    <span class="input-group-text fs-xl">
+                        <i class="fal fa-user"></i>
+                    </span>
                 </div>
-                <div class="col-md-5">
-                    <label class="input">
-                        <select id="MemberedAuditCriteria" class="dual-listbox" multiple
-                                data-available-title="Audit Criteria"
-                                data-selected-title="Selected Audit Criteria"
-                                data-add="<i class='flaticon2-next'></i>"
-                                data-remove="<i class='flaticon2-back'></i>"
-                                data-add-all="<i class='flaticon2-fast-next'></i>"
-                                data-remove-all="<i class='flaticon2-fast-back'></i>">
-                            @foreach (var flag in Model.AuditCriteria)
-                            {
-                                @if (Model.IsEditMode)
-                                {
-                                    if (Model.MemberedAuditCriteria.Contains(flag.Id))
-                                    {
-                                        <option value="@flag.Id" selected="@flag.Id.ToString().ToLower()">@flag.DisplayName</option>
-                                    }
-                                    else
-                                    {
-                                        <option value="@flag.Id">@flag.DisplayName</option>
+            </div>
+        </div>
 
-                                    }
+    </div>
 
-                                }
-                                else
-                                {
-                                    <option value="@flag.Id">@flag.DisplayName</option>
-                                }
-                            }
-                        </select>
-
-
-                    </label>
+}
+else
+{
+    <div class="form-row">
+        <div class="col-md-4 mb-3">
+            <label class="form-label"> @L("CustomerName") </label>
+            <div class="input-group">
+                <input type="text" id="InternalAuditSchedule_CustomerName" class="form-control" placeholder="Customer Name" name="InternalAuditSchedule_customerName" value="@Model.InternalAuditSchedule.CustomerId" />
+                <div class="input-group-append">
+                    <span class="input-group-text fs-xl">
+                        <i class="fal fa-user"></i>
+                    </span>
                 </div>
-                <div class="col-md-1"></div>
+            </div>
+        </div>
+    </div>
+
+}
+        <div class="form-row">
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label"> @L("AuditPurpose") </label>
+
+                <div class="input-group">
+                    <textarea id="InternalAuditSchedule_AuditPurpose" rows="1" placeholder="Audit Purpose" name="InternalAuditSchedule_auditPurpose" class="form-control">@Model.InternalAuditSchedule.AuditPurpose</textarea>
+
+                    <div class="input-group-append">
+                        <span class="input-group-text fs-xl">
+                            <i class="fal fa-comment"></i>
+                        </span>
+                    </div>
+                </div>
 
             </div>
-</fieldset>
+        </div>
+
+        @if (ViewBag.AuditType == 6)
+        {
+            <div class="form-row">
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label"> @L("Location") </label>
+
+                    <div class="input-group">
+                        <input id="InternalAuditSchedule_auditLocation" placeholder="Audit Location" value="@Model.InternalAuditSchedule.AuditLocation" name="InternalAuditSchedule_auditLocation" class="form-control">
+
+                        <div class="input-group-append">
+                            <span class="input-group-text">
+                                <i class="fal fa-map-marker" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+
+
+
+
+
+    <div class="form-row">
+        <div class="col-md-2" style="padding-top:85px">
+            <label style="font-size:120%;font-weight:700" class="form-label" for="ManagementReview_StartTime">@L("TentativeAuditDate")<span class="text-danger">*</span></label>
+
+            <input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />
+
+        </div>
+        <div class="col-md-1"></div>
+        @if (ViewBag.AuditType != 6)
+        {
+            <div class="col-md-4">
+                <label class="form-label" for="ManagementReview_StartTime"></label>
+                <select id="MemberedOrganizationUnits" class="dual-listbox" multiple
+                        data-available-title="Department"
+                        data-selected-title="Selected Department"
+                        data-add="<i class='flaticon2-next'></i>"
+                        data-remove="<i class='flaticon2-back'></i>"
+                        data-add-all="<i class='flaticon2-fast-next'></i>"
+                        data-remove-all="<i class='flaticon2-fast-back'></i>">
+                    @foreach (var flag in Model.AllOrganizationUnits)
+                    {
+                        long selected = 0;
+                        @if (Model.IsEditMode)
+                        {
+                            if (Model.MemberedOrganizationUnits.Contains(flag.Id))
+                            {
+                                <option value="@flag.Id" selected="@selected.ToString().ToLower()">@flag.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option value="@flag.Id">@flag.DisplayName</option>
+
+                            }
+
+                        }
+                        else
+                        {
+                            <option value="@flag.Id">@flag.DisplayName</option>
+
+                        }
+                    }
+                </select>
+
+
+            </div>
+        }
+
+            <div class="col-md-4">
+                <label class="form-label" for="ManagementReview_StartTime"></label>
+                <select id="MemberedAuditCriteria" class="dual-listbox" multiple
+                        data-available-title="Audit Criteria"
+                        data-selected-title="Selected Audit Criteria"
+                        data-add="<i class='flaticon2-next'></i>"
+                        data-remove="<i class='flaticon2-back'></i>"
+                        data-add-all="<i class='flaticon2-fast-next'></i>"
+                        data-remove-all="<i class='flaticon2-fast-back'></i>">
+                    @foreach (var flag in Model.AuditCriteria)
+                    {
+                        @if (Model.IsEditMode)
+                        {
+                            if (Model.MemberedAuditCriteria.Contains(flag.Id))
+                            {
+                                <option value="@flag.Id" selected="@flag.Id.ToString().ToLower()">@flag.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option value="@flag.Id">@flag.DisplayName</option>
+
+                            }
+
+                        }
+                        else
+                        {
+                            <option value="@flag.Id">@flag.DisplayName</option>
+                        }
+                    }
+                </select>
+
+
+            </div>
+        </div>
     </div>
     <footer>
         <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
@@ -273,7 +311,9 @@ else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5 || ViewBag.AuditType =
 
     </footer>
 </div>
+
 }
+
 <!--else
 {
 

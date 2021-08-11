@@ -60,49 +60,43 @@
                 <div class="panel-content">
                     <div class="border px-3 pt-3 pb-0 rounded">
                         <ul class="nav nav-pills" role="tablist" id="myTab">
-                            <li class="nav-item  auditType" id="1" data-toggle="tab" href="#internalAudit">
-                                <a class="nav-link @(((Model.IsEditMode && Model.AuditType==1)||(Model.AuditType==1)) ? "active" : "")">
-                                    <i class="flaticon2-chat-1"></i>
-                                    Internal Audit
+                            <li class="nav-item  auditType" id="1" data-toggle="tab" >
+                                <a class="nav-link @(((Model.IsEditMode && Model.AuditType==1)||(Model.AuditType==1)) ? "active" : "")" data-toggle="tab" href="#internalAudit">
+                                    @L("InternalAudit")
                                 </a>
                             </li>
-                            <li class="nav-item  auditType" id="2" data-toggle="tab" href="#operationalAudit" aria-controls="operationalAudit">
-                                <a class="nav-link @(((Model.IsEditMode && Model.AuditType==2)||(Model.AuditType==2)) ? "active" : "")">
-                                    <i class="flaticon2-layers-1"></i>
-                                    Operational Audit
+                            <li class="nav-item  auditType" id="2" >
+                                <a class="nav-link @(((Model.IsEditMode && Model.AuditType==2)||(Model.AuditType==2)) ? "active" : "")" data-toggle="tab" href="#operationalAudit">
+                                    @L("OperationalAudit")
                                 </a>
                             </li>
-                            <li class="nav-item auditType" id="3" data-toggle="tab" href="#financialAudit" aria-controls="financialAudit">
-                                <a class="nav-link @(((Model.IsEditMode && Model.AuditType==3)||(Model.AuditType==3)) ? "active" : "")">
-                                    <i class="flaticon2-rocket-1"></i>
-                                    Financial Audit
+                            <li class="nav-item auditType" id="3">
+                                <a class="nav-link @(((Model.IsEditMode && Model.AuditType==3)||(Model.AuditType==3)) ? "active" : "")" data-toggle="tab" href="#financialAudit">
+                                    @L("FinancialAudit")
                                 </a>
                             </li>
 
-                            <li class="nav-item auditType" id="4" data-toggle="tab" href="#externalAudit" aria-controls="externalAudit">
-                                <a class="nav-link @(((Model.IsEditMode && Model.AuditType==4)||(Model.AuditType==4)) ? "active" : "")">
-                                    <i class="flaticon2-rocket-1"></i>
-                                    External Audit
+                            <li class="nav-item auditType" id="4">
+                                <a class="nav-link @(((Model.IsEditMode && Model.AuditType==4)||(Model.AuditType==4)) ? "active" : "")" data-toggle="tab" href="#externalAudit">
+                                    @L("ExternalAudit")
                                 </a>
                             </li>
 
-                            <li class="nav-item auditType" id="5" data-toggle="tab" href="#customerAudit" aria-controls="customerAudit">
-                                <a class="nav-link @(((Model.IsEditMode && Model.AuditType==5)||(Model.AuditType==5)) ? "active" : "")">
-                                    <i class="flaticon2-rocket-1"></i>
-                                    Customer Audit
+                            <li class="nav-item auditType" id="5"  >
+                                <a class="nav-link @(((Model.IsEditMode && Model.AuditType==5)||(Model.AuditType==5)) ? "active" : "")" data-toggle="tab" href="#customerAudit">
+                                    @L("CustomerAudit")
                                 </a>
                             </li>
 
-                            <li class="nav-item auditType" id="6" data-toggle="tab" href="#supplierAudit" aria-controls="supplierAudit">
-                                <a class="nav-link @(((Model.IsEditMode && Model.AuditType==6)||(Model.AuditType==6)) ? "active" : "")">
-                                    <i class="flaticon2-rocket-1"></i>
-                                    Supplier Audit
+                            <li class="nav-item auditType" id="6" >
+                                <a class="nav-link @(((Model.IsEditMode && Model.AuditType==6)||(Model.AuditType==6)) ? "active" : "")" data-toggle="tab" href="#supplierAudit">
+                                    @L("SupplyChainAudit")
                                 </a>
                             </li>
 
 
                         </ul>
-
+                        <input type="hidden" id="ISDate" value="@Model.InternalAuditSchedule.Date" />
                         <div class="tab-content py-3" id="myTabContent">
                             <form id="InternalAuditScheduleInformationsForm" name="InternalAuditScheduleInformationsForm" role="form" novalidate class="smart-form">
                                 <input type="hidden" name="id" id="id" value="@Model.InternalAuditSchedule.Id" />

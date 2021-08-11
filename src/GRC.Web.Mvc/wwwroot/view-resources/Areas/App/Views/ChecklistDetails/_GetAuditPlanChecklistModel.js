@@ -36,16 +36,35 @@
             paging: true,
             serverSide: true,
             processing: true,
-            listAction: {
-                ajaxFunction: _checklistDetailsService.getAll,
-                inputFilter: function () {
-                    return {
-                        filter: $('#ChecklistDetailsTableFilter').val(),
-                        checklistNameFilter: $('#ChecklistNameFilterId').val(),
-                        descriptionFilter: $('#DescriptionFilterId').val()
-                    };
-                }
+            ajax: function (data, callback, settings) {
+                debugger
+
+                var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
+                filter.maxResultCount = data.length;
+                filter.skipCount = data.start;
+                abp.ui.setBusy(_$checklistDetailsTable);
+                _checklistDetailsService.getAll(filter).done(function (result) {
+                    callback({
+                        recordsTotal: result.totalCount,
+                        recordsFiltered: result.totalCount,
+                        data: result.items
+                    });
+                }).always(function () {
+                    abp.ui.clearBusy(_$checklistDetailsTable);
+                });
+
             },
+
+            //listAction: {
+            //    ajaxFunction: _checklistDetailsService.getAll,
+            //    inputFilter: function () {
+            //        return {
+            //            filter: $('#ChecklistDetailsTableFilter').val(),
+            //            checklistNameFilter: $('#ChecklistNameFilterId').val(),
+            //            descriptionFilter: $('#DescriptionFilterId').val()
+            //        };
+            //    }
+            //},
             headerCallback: function (t, a, l, s, e) {
                 t.getElementsByTagName("th")[0].innerHTML = '\n                    <label class="checkbox checkbox-single">\n                        <input type="checkbox" value="" class="group-checkable"/>\n                        <span></span>\n                    </label>'
             },

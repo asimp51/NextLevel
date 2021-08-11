@@ -30,8 +30,9 @@ namespace GRC.InternalAudit
 		private readonly IRepository<LTAuditType> _ltAuditTypeRepository;
 		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 		private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
+		private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
 
-		public InternalAuditSchedulesAppService(IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository)
+		public InternalAuditSchedulesAppService(IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository)
 		{
 			_internalAuditScheduleRepository = internalAuditScheduleRepository;
 			_internalAuditSchedulesExcelExporter = internalAuditSchedulesExcelExporter;
@@ -40,7 +41,7 @@ namespace GRC.InternalAudit
 			_ltAuditTypeRepository = ltAuditTypeRepository;
 			_organizationUnitRepository = organizationUnitRepository;
 			_ltAuditCriteriaRepository = ltAuditCriteriaRepository;
-
+			_internalAuditPlanRepository = internalAuditPlanRepository;
 
 		}
 
@@ -76,6 +77,7 @@ namespace GRC.InternalAudit
 														select o2.AuditCriteriaName
 														// join o1 in _internalAuditScheduleDepartmentRepository.GetAll() on o.Id equals o1.InternalAuditScheduleId
 														//join o2 in _internalAuditScheduleAuditCriteriaRepository.GetAll() on o.Id equals o2.InternalAuditScheduleId
+										 let InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(_internalAuditPlanRepository.GetAll().Where(c => c.InternalAuditScheduleId == o.Id).Select(c => c).FirstOrDefault())
 
 										 select new GetInternalAuditScheduleForViewDto()
 										 {
@@ -88,10 +90,12 @@ namespace GRC.InternalAudit
 												 Date = o.Date,
 												 OrganizationName = o.OrganizationName,
 												 SupplierId = o.SupplierId,
-												 Id = o.Id
+												 Id = o.Id,
+												 AuditTypeId=o.AuditTypeId
 											 },
 											 AuditCriteria = string.Join(", ", Criteria),
 											 OrganizationUnit = string.Join(", ", Department),
+											 InternalAuditPlan = InternalAuditPlans,
 
 											 //LTAuditCriteria = new LTAuditCriteriaDto
 											 //{

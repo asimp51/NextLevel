@@ -22,7 +22,9 @@ namespace GRC.InternalAudit
 		public virtual int InternalAuditPlanId { get; set; }
 		
 		public virtual DateTime DayDate { get; set; }
-		
+		public virtual int? Progress { get; set; }
 
-    }
+		public virtual bool? IsFinished { get; set; }
+
+	}
 }

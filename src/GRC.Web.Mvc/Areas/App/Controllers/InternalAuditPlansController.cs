@@ -115,7 +115,7 @@ namespace GRC.Web.Areas.App.Controllers
                                              },
                                              // 	 LTAuditCriteria = string.Join(", ", Criteria),
                                              OrganizationUnit = string.Join(", ", Department),
-                                            InternalAuditPlan = string.Join(", ", InternalAuditPlans),
+                                        //    InternalAuditPlan = string.Join(", ", InternalAuditPlans),
                                              
                                              //		 //LTAuditCriteria = new LTAuditCriteriaDto
                                              //		 //{
@@ -138,7 +138,7 @@ namespace GRC.Web.Areas.App.Controllers
         {
             GetInternalAuditPlanForEditOutput getInternalAuditPlanForEditOutput;
             GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput = null;
-            List<InternalAuditActivityDtoNew> getInternalAuditActivityForEditOutput = new List<InternalAuditActivityDtoNew>();
+            List<InternalAuditActivityDto> getInternalAuditActivityForEditOutput =null;
             List<OrganizationUnit> OrganizationUnits = null;
             List<LTAuditCriteriaLTAuditTypeLookupTableDto> AuditCriterias = null;
             List<long> MemberedOrganizationUnits = null;
@@ -151,30 +151,30 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 getInternalAuditPlanForEditOutput = await _internalAuditPlansAppService.GetInternalAuditPlanForEdit(new EntityDto { Id = (int)id });
                 getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)getInternalAuditPlanForEditOutput.InternalAuditPlan.InternalAuditScheduleId });
-                var getInternalAuditActivityForEditOutput1 = (from p in _internalAuditPlanRepository.GetAll()
-                                                              join a in _internalAuditActivityRepository.GetAll() on p.Id equals a.InternalAuditPlanId
+
+                getInternalAuditActivityForEditOutput = ObjectMapper.Map<List<InternalAuditActivityDto>>((from a in _internalAuditActivityRepository.GetAll()
                                                               where a.InternalAuditPlanId == id
-                                                              select a).ToList().GroupBy(pet => pet.DayDate);
+                                                              select a).ToList());
                 //IEnumerable<IGrouping<DateTime, int>> query = (from p in _internalAuditPlanRepository.GetAll()
                 //                                       join a in _internalAuditActivityRepository.GetAll() on p.Id equals a.InternalAuditPlanId
                 //                                         where a.InternalAuditPlanId == id
                 //                                         select a).ToList().GroupBy(pet => pet.DayDate, pet => pet.Id);
-                foreach (var itm in getInternalAuditActivityForEditOutput1)
-                {
-                    InternalAuditActivityDtoNew activity = new InternalAuditActivityDtoNew();
-                    activity.InternalAuditActivityDto = new List<InternalAuditActivityDto>();
-                    activity.DayDate = itm.Key;
-                    //foreach (var itm1 in itm)
-                    //{
-                    //    InternalAuditActivityDto activity1 = new InternalAuditActivityDto();
-                    //    activity1.Id = itm1.Id;
-                    //    activity1.StartTime = itm1.StartTime;
-                    //    activity1.EndTime = itm1.EndTime;
-                    //    activity1.Description = itm1.Description;
-                    //    activity.InternalAuditActivityDto.Add(activity1);
-                    //}
-                    getInternalAuditActivityForEditOutput.Add(activity);
-                 }
+                ////foreach (var itm in getInternalAuditActivityForEditOutput1)
+                ////{
+                ////    InternalAuditActivityDtoNew activity = new InternalAuditActivityDtoNew();
+                ////    activity.InternalAuditActivityDto = new List<InternalAuditActivityDto>();
+                ////    activity.DayDate = itm.Key;
+                ////    //foreach (var itm1 in itm)
+                ////    //{
+                ////    //    InternalAuditActivityDto activity1 = new InternalAuditActivityDto();
+                ////    //    activity1.Id = itm1.Id;
+                ////    //    activity1.StartTime = itm1.StartTime;
+                ////    //    activity1.EndTime = itm1.EndTime;
+                ////    //    activity1.Description = itm1.Description;
+                ////    //    activity.InternalAuditActivityDto.Add(activity1);
+                ////    //}
+                ////    getInternalAuditActivityForEditOutput.Add(activity);
+                //// }
                 OrganizationUnits = _organizationUnitRepository.GetAllList();
                 AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
                                   join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
@@ -236,8 +236,8 @@ namespace GRC.Web.Areas.App.Controllers
                     InternalAuditPlan = new CreateOrEditInternalAuditPlanDto()
                 };
                 //	getInternalAuditPlanForEditOutput.InternalAuditPlan.EndTime = DateTime.Now;
-                	getInternalAuditPlanForEditOutput.InternalAuditPlan.StartDate = DateTime.Now;
-                	getInternalAuditPlanForEditOutput.InternalAuditPlan.EndDate = DateTime.Now;
+                //	getInternalAuditPlanForEditOutput.InternalAuditPlan.StartDate = DateTime.Now;
+                //	getInternalAuditPlanForEditOutput.InternalAuditPlan.EndDate = DateTime.Now;
             }
             //var viewModel = new CreateOrEditInternalAuditScheduleViewModel()
             //{

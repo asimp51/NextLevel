@@ -121,6 +121,91 @@
             _$documentManagementInformationForm.find('input[name=userName2]').val('');
             _$documentManagementInformationForm.find('input[name=approver]').val('');
         });
+
+        function formatState(state) {
+            debugger;
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+            );
+            return $state;
+
+        }
+        function formatState1(state) {
+            debugger;
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+            var $state = $(
+                '<span><img class="profile-image-sm rounded-circle" /> <span></span></span>'
+            );
+
+            // Use .text() instead of HTML string concatenation to avoid script injection issues
+            $state.find("span").text(state.text);
+            $state.find("img").attr("src", profilePicture);
+
+            return $state;
+        }
+
+
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+        $("#documentCategoryId").select2().on('select2:open', () => {
+
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+        })
+        $("#documentTypeId").select2().on('select2:open', () => {
+
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+        })
+        $("#departmentId").select2().on('select2:open', () => {
+
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+        })
+
+
+
+        $("#author").select2({
+            templateResult: formatState,
+            templateSelection: formatState1
+
+        });
+        $("#approver").select2({
+            templateResult: formatState,
+            templateSelection: formatState1
+
+        });
+        $("#ReviewRights").select2({
+            templateResult: formatState,
+            templateSelection: formatState1
+
+        });
+        $("#ViewRights").select2({
+            templateResult: formatState,
+            templateSelection: formatState1
+
+        });
+        $("#ViewAndChangeRights").select2({
+            templateResult: formatState,
+            templateSelection: formatState1
+
+        });
         var myEditor;
         var myEditor1;
 

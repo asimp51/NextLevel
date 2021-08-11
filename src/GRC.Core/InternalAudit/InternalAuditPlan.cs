@@ -14,9 +14,12 @@ namespace GRC.InternalAudit
 		public virtual int InternalAuditScheduleId { get; set; }
 		
 		public virtual DateTime StartDate { get; set; }
-		
-		public virtual DateTime EndDate { get; set; }
-		
+		public int ManDays { get; set; }
 
-    }
+		public virtual DateTime EndDate { get; set; }
+		public int? TotalActivities { get; set; }
+
+		public int? Progress { get; set; }
+
+	}
 }

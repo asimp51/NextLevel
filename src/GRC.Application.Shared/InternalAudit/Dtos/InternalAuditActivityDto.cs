@@ -19,12 +19,4 @@ namespace GRC.InternalAudit.Dtos
 
 
 	}
-	public class InternalAuditActivityDtoNew 
-	{
-		public List<InternalAuditActivityDto> InternalAuditActivityDto { get; set; }
-
-		public DateTime DayDate { get; set; }
-
-
-	}
 }
