@@ -1,0 +1,57 @@
+﻿using GRC.RiskManagement;
+using GRC.RiskManagement;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Domain.Entities.Auditing;
+using Abp.Domain.Entities;
+
+namespace GRC.RiskManagement
+{
+	[Table("RiskHazards")]
+    public class RiskHazard : FullAuditedEntity , IMayHaveTenant
+    {
+			public int? TenantId { get; set; }
+			
+
+		public virtual string Description { get; set; }
+		
+		public virtual int? IsLegelConcern { get; set; }
+		
+		public virtual string ExistingControls { get; set; }
+		
+		public virtual string BaseRiskRatingName { get; set; }
+		
+		public virtual string BaseRiskRatingColor { get; set; }
+		
+		public virtual int? BaseRiskMatrixToolId { get; set; }
+		
+		public virtual int? IsBaseRiskAcceptable { get; set; }
+		
+		public virtual int? IsContigencyPlan { get; set; }
+		
+		public virtual string FilePath { get; set; }
+		
+		public virtual string ContigencyPlan { get; set; }
+		
+		public virtual string ResidualRiskRatingName { get; set; }
+		
+		public virtual string ResidualRiskRatingColor { get; set; }
+		
+		public virtual int? ResidualRiskMatrixToolId { get; set; }
+		
+		public virtual int? IsResidualRiskAcceptable { get; set; }
+		
+
+		public virtual int? RiskImpactId { get; set; }
+		
+        [ForeignKey("RiskImpactId")]
+		public RiskImpact RiskImpactFk { get; set; }
+		
+		public virtual int? RiskTypeId { get; set; }
+		
+        [ForeignKey("RiskTypeId")]
+		public RiskType RiskTypeFk { get; set; }
+		
+    }
+}

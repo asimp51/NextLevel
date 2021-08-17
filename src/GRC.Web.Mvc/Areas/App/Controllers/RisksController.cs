@@ -1,0 +1,93 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using GRC.Web.Areas.App.Models.Risks;
+using GRC.Web.Controllers;
+using GRC.Authorization;
+using GRC.RiskManagement;
+using GRC.RiskManagement.Dtos;
+using Abp.Application.Services.Dto;
+using Abp.Extensions;
+
+namespace GRC.Web.Areas.App.Controllers
+{
+    [Area("App")]
+    [AbpMvcAuthorize(AppPermissions.Pages_Risks)]
+    public class RisksController : GRCControllerBase
+    {
+        private readonly IRisksAppService _risksAppService;
+
+        public RisksController(IRisksAppService risksAppService)
+        {
+            _risksAppService = risksAppService;
+        }
+
+        public ActionResult Index()
+        {
+            var model = new RisksViewModel
+			{
+				FilterText = ""
+			};
+
+            return View(model);
+        } 
+       
+[AbpMvcAuthorize(AppPermissions.Pages_Risks_Create, AppPermissions.Pages_Risks_Edit)]
+			public async Task<ActionResult> CreateOrEdit(int? id)
+			{
+				GetRiskForEditOutput getRiskForEditOutput;
+
+				if (id.HasValue){
+					getRiskForEditOutput = await _risksAppService.GetRiskForEdit(new EntityDto { Id = (int) id });
+				}
+				else {
+					getRiskForEditOutput = new GetRiskForEditOutput{
+						Risk = new CreateOrEditRiskDto()
+					};
+				getRiskForEditOutput.Risk.DueDate = DateTime.Now;
+				}
+
+				var viewModel = new CreateOrEditRiskViewModel()
+				{
+					Risk = getRiskForEditOutput.Risk,
+					OrganizationUnitDisplayName = getRiskForEditOutput.OrganizationUnitDisplayName,
+					RiskOrganizationUnitList = await _risksAppService.GetAllOrganizationUnitForTableDropdown(),                
+				};
+
+				return View(viewModel);
+			}
+			
+
+        public async Task<ActionResult> ViewRisk(int id)
+        {
+			var getRiskForViewDto = await _risksAppService.GetRiskForView(id);
+
+            var model = new RiskViewModel()
+            {
+                Risk = getRiskForViewDto.Risk
+                , OrganizationUnitDisplayName = getRiskForViewDto.OrganizationUnitDisplayName 
+
+            };
+
+            return View(model);
+        }
+
+        public async Task<ActionResult> RiskMatrix()
+        {
+
+            return View();
+        }
+
+        public async Task<ViewComponentResult> UpdateLegendKeysVC()
+        {
+
+            return ViewComponent("LegendKeys");
+        }
+        public async Task<ViewComponentResult> UpdateRiskMatrixToolVC()
+        {
+
+            return ViewComponent("RiskMatrixTool");
+        }
+    }
+}

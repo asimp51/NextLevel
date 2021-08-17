@@ -1,0 +1,205 @@
+﻿using Abp.Organizations;
+					using System.Collections.Generic;
+
+
+using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.RiskManagement.Exporting;
+using GRC.RiskManagement.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+
+namespace GRC.RiskManagement
+{
+	[AbpAuthorize(AppPermissions.Pages_Risks)]
+    public class RisksAppService : GRCAppServiceBase, IRisksAppService
+    {
+		 private readonly IRepository<Risk> _riskRepository;
+		 private readonly IRisksExcelExporter _risksExcelExporter;
+		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
+		 
+
+		  public RisksAppService(IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+		  {
+			_riskRepository = riskRepository;
+			_risksExcelExporter = risksExcelExporter;
+			_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+		
+		  }
+
+		 public async Task<PagedResultDto<GetRiskForViewDto>> GetAll(GetAllRisksInput input)
+         {
+			
+			var filteredRisks = _riskRepository.GetAll()
+						.Include( e => e.OrganizationUnitFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
+						.WhereIf(input.MinRiskTypeFilter != null, e => e.RiskType >= input.MinRiskTypeFilter)
+						.WhereIf(input.MaxRiskTypeFilter != null, e => e.RiskType <= input.MaxRiskTypeFilter)
+						.WhereIf(input.MinRiskScopeFilter != null, e => e.RiskScope >= input.MinRiskScopeFilter)
+						.WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
+						.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
+						.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+			var pagedAndFilteredRisks = filteredRisks
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+			var risks = from o in pagedAndFilteredRisks
+                         join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         select new GetRiskForViewDto() {
+							Risk = new RiskDto
+							{
+                                Title = o.Title,
+                                Description = o.Description,
+                                RiskType = o.RiskType,
+                                RiskScope = o.RiskScope,
+                                DueDate = o.DueDate,
+                                Id = o.Id
+							},
+                         	OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
+						};
+
+            var totalCount = await filteredRisks.CountAsync();
+
+            return new PagedResultDto<GetRiskForViewDto>(
+                totalCount,
+                await risks.ToListAsync()
+            );
+         }
+		 
+		 public async Task<GetRiskForViewDto> GetRiskForView(int id)
+         {
+            var risk = await _riskRepository.GetAsync(id);
+
+            var output = new GetRiskForViewDto { Risk = ObjectMapper.Map<RiskDto>(risk) };
+
+		    if (output.Risk.OrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Risk.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+			
+            return output;
+         }
+		 
+		 [AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
+		 public async Task<GetRiskForEditOutput> GetRiskForEdit(EntityDto input)
+         {
+            var risk = await _riskRepository.FirstOrDefaultAsync(input.Id);
+           
+		    var output = new GetRiskForEditOutput {Risk = ObjectMapper.Map<CreateOrEditRiskDto>(risk)};
+
+		    if (output.Risk.OrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Risk.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+			
+            return output;
+         }
+
+		 public async Task CreateOrEdit(CreateOrEditRiskDto input)
+         {
+            if(input.Id == null){
+				await Create(input);
+			}
+			else{
+				await Update(input);
+			}
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_Risks_Create)]
+		 protected virtual async Task Create(CreateOrEditRiskDto input)
+         {
+            var risk = ObjectMapper.Map<Risk>(input);
+
+			
+			if (AbpSession.TenantId != null)
+			{
+				risk.TenantId = (int?) AbpSession.TenantId;
+			}
+		
+
+            await _riskRepository.InsertAsync(risk);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
+		 protected virtual async Task Update(CreateOrEditRiskDto input)
+         {
+            var risk = await _riskRepository.FirstOrDefaultAsync((int)input.Id);
+             ObjectMapper.Map(input, risk);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_Risks_Delete)]
+         public async Task Delete(EntityDto input)
+         {
+            await _riskRepository.DeleteAsync(input.Id);
+         } 
+
+		public async Task<FileDto> GetRisksToExcel(GetAllRisksForExcelInput input)
+         {
+			
+			var filteredRisks = _riskRepository.GetAll()
+						.Include( e => e.OrganizationUnitFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
+						.WhereIf(input.MinRiskTypeFilter != null, e => e.RiskType >= input.MinRiskTypeFilter)
+						.WhereIf(input.MaxRiskTypeFilter != null, e => e.RiskType <= input.MaxRiskTypeFilter)
+						.WhereIf(input.MinRiskScopeFilter != null, e => e.RiskScope >= input.MinRiskScopeFilter)
+						.WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
+						.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
+						.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+			var query = (from o in filteredRisks
+                         join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
+                         select new GetRiskForViewDto() { 
+							Risk = new RiskDto
+							{
+                                Title = o.Title,
+                                Description = o.Description,
+                                RiskType = o.RiskType,
+                                RiskScope = o.RiskScope,
+                                DueDate = o.DueDate,
+                                Id = o.Id
+							},
+                         	OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
+						 });
+
+
+            var riskListDtos = await query.ToListAsync();
+
+            return _risksExcelExporter.ExportToFile(riskListDtos);
+         }
+
+
+			[AbpAuthorize(AppPermissions.Pages_Risks)]
+			public async Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+			{
+				return await _lookup_organizationUnitRepository.GetAll()
+					.Select(organizationUnit => new RiskOrganizationUnitLookupTableDto
+					{
+						Id = organizationUnit.Id,
+						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+					}).ToListAsync();
+			}
+							
+    }
+}

@@ -1,0 +1,24 @@
+﻿@using GRC.Web.Areas.App.Models.ApplicationCommentses
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using GRC.Common.Dtos
+@using GRC.Web.Areas.App.Models.Risks
+@using GRC.Web.Areas.App.Startup
+@model RiskMatrixViewModel
+
+<table id="LK" class="table m-0 table-striped">
+    @foreach (var it in Model.LegendKeyList)
+    {
+        <input type="hidden" id="Min@(@it.Id)" value="@it.Min" />
+        <input type="hidden" id="Max@(@it.Id)" value="@it.Max" />
+        <input type="hidden" id="Name@(@it.Id)" value="@it.Name" />
+
+        <tr id="@it.Id">
+            <td id="@it.Id" class="lknclass"><button class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@it.Name</button></td>
+            <td id="@it.Id" class="lkrclass"><button style="background:@it.Color" class="btn  btn-md btn-block waves-effect waves-themed" href="#">@it.Min - @it.Max</button></td>
+            <td id="@it.Id" class="lkaclass"><div class="custom-control custom-switch"> <input type="checkbox" value="@it.Id" id="IsActive@(it.Id)" class="custom-control-input" @Html.Raw(it.IsActive ? "checked=\"checked\"" : "")>    <label class="custom-control-label fw-500" for="IsActive@(it.Id)"></label></div></td>
+
+        </tr>
+    }
+</table>

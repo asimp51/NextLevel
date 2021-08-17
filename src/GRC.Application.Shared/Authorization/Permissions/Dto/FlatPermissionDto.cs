@@ -1,4 +1,7 @@
-﻿namespace GRC.Authorization.Permissions.Dto
+﻿using GRC.RiskManagement.Dtos;
+using System.Collections.Generic;
+
+namespace GRC.Authorization.Permissions.Dto
 {
     public class FlatPermissionDto
     {
@@ -12,4 +15,7 @@
         
         public bool IsGrantedByDefault { get; set; }
     }
+
+
+   
 }

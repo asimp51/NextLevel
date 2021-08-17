@@ -4,6 +4,14 @@
     {
         public static class Common
         {
+            public const string HazardResponsibilities = "RiskManagement.HazardResponsibilities";
+            public const string RiskMitigations = "RiskManagement.RiskMitigations";
+            public const string RiskHazards = "RiskManagement.RiskHazards";
+            public const string RiskTypes = "RiskManagement.RiskTypes";
+            public const string RiskImpacts = "RiskManagement.RiskImpacts";
+            public const string RiskActivities = "RiskManagement.RiskActivities";
+            public const string Risks = "RiskManagement.Risks";
+            public const string LegendKeys = "Risk.LegendKeys";
             public const string Consequences = "Risk.Consequences";
             public const string Likelihoods = "Risk.Likelihoods";
             public const string Weekdays = "LookUps.Weekdays";

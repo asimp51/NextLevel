@@ -1,0 +1,20 @@
+﻿
+using System;
+using Abp.Application.Services.Dto;
+
+namespace GRC.RiskManagement.Dtos
+{
+    public class RiskActivityDto : EntityDto
+    {
+		public string Activity { get; set; }
+
+		public int? ActiviyType { get; set; }
+
+		public string Impact { get; set; }
+
+
+		 public int? RiskId { get; set; }
+
+		 
+    }
+}

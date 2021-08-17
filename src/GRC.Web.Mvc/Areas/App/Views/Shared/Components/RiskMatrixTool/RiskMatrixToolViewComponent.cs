@@ -1,0 +1,56 @@
+﻿using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.Runtime.Session;
+using GRC.Web.Areas.App.Models.Risks;
+using GRC.Authorization.Users;
+using GRC.Common;
+using GRC.Common.Dtos;
+using GRC.MRM;
+using GRC.RiskManagement;
+using GRC.RiskManagement.Dtos;
+using GRC.Web.Areas.App.Models.ApplicationCommentses;
+using GRC.Web.Session;
+using GRC.Web.Views;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Hosting;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+
+
+namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
+{
+    public class RiskMatrixToolViewComponent : GRCViewComponent
+    {
+        private readonly IRepository<Likelihood> _likelihoodRepository;
+        private readonly IRepository<Consequence> _consequenceRepository;
+        private readonly IRepository<LegendKey> _legendKeyRepository;
+
+
+        public RiskMatrixToolViewComponent(IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository, IRepository<Likelihood> likelihoodRepository)
+        {
+            _likelihoodRepository = likelihoodRepository;
+            _consequenceRepository = consequenceRepository;
+            _legendKeyRepository = legendKeyRepository;
+
+        }
+        public async Task<IViewComponentResult> InvokeAsync()
+        {
+            List<LegendKeyDto> LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(await _legendKeyRepository.GetAllListAsync());
+
+            List<LikelihoodDto> LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(await _likelihoodRepository.GetAllListAsync());
+            List<ConsequenceDto> ConsequencesList =  ObjectMapper.Map<List<ConsequenceDto>>(await _consequenceRepository.GetAllListAsync());
+
+            var model = new RiskMatrixViewModel()
+            {
+                LegendKeyList = LegendKeyList,
+                LikelihoodList = LikelihoodList,
+                ConsequencesList = ConsequencesList
+
+            };
+
+            return View(model);
+        }
+    }
+}

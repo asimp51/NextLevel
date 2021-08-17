@@ -1,0 +1,157 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Risks
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
+@using GRC.Web.Areas.App.Views.Shared.Components.LegendKeys
+
+@model RiskMatrixViewModel
+
+@{ ViewBag.CurrentPageName = AppPageNames.Common.ChecklistDetails; }
+@section Scripts
+{
+    <script abp-src="/lib/ion.rangeSlider/js/ion.rangeSlider.min.js" asp-append-version="true"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/Common/Common.js" asp-append-version="true"></script>
+}
+
+
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.min.css" asp-append-version="true" />
+
+
+}
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-users-class"></i>@L("RiskMatrixTool")
+
+    </h1>
+    @*<div class="subheader-block d-lg-flex align-items-center">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>EXPENSES</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-primary-500">
+                    $47,000
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>MY PROFITS</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>*@
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    @L("LegendKey") <span class="fw-300">@*<i>Table</i>*@</span>
+                </h2>
+                <div class="panel-toolbar">
+                    <input type="hidden" id="hCount" value="" />
+
+                </div>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content p-0 LegendKeys">
+                    @await Component.InvokeAsync(typeof(LegendKeysViewComponent))
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="col-lg-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    @L("MatrixGrid") <span class="fw-300">@*<i>Table</i>*@</span>
+                </h2>
+                <div class="panel-toolbar">
+
+                </div>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content p-0 RiskMatrixTool">
+
+                    @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent))
+                </div>
+                <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row align-items-center">
+                    @*<div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="invalidCheck" required="">
+                            <label class="custom-control-label" for="invalidCheck">Agree to terms and conditions <span class="text-danger">*</span></label>
+                            <div class="invalid-feedback">
+                                You must agree before submitting.
+                            </div>
+                        </div>*@
+                    <button class="btn btn-primary ml-auto waves-effect waves-themed Reset" type="button">Reset</button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+@*<tr id="tr@(@it.Id)">
+    <td id="@it.Id" class="lknclass"><button class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@it.Name</button></td>
+    <td>
+        <table id="LK" class="table m-0 table-striped">
+
+
+                <tr id="tr@(@itm.Id)">
+                    @for (int? i = itm.Min; i <= itm.Max; i++)
+                    {
+                        <td id="@itm.Id" class="lknclass"><button class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@itm.Name</button></td>
+                    }
+                </tr>
+            }*@
+
+
+
+@*@for (int i = 0; i <= 4; i++)
+    {
+        if (j == 1)
+        {
+            @foreach (var itm in Model.LegendKeyList)
+            {
+                int cv = itm.Min.Value;
+                <td id="@it.Id" class="lknclass"><button @(cv == FIR[i] ? "style=backgroud-color:") class="btn btn-md btn-block waves-effect waves-themed" href="#">@FIR[i]</button></td>
+            }
+        }
+        if (j == 2)
+        {
+            <td id="@it.Id" class="lknclass"><button class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@SR[i]</button></td>
+        }
+        if (j == 3)
+        {
+            <td id="@it.Id" class="lknclass"><button class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@TR[i]</button></td>
+        }
+        if (j == 4)
+        {
+            <td id="@it.Id" class="lknclass"><button class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@FOR[i]</button></td>
+        }
+        if (j == 5)
+        {
+            <td id="@it.Id" class="lknclass"><button class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@FFR[i]</button></td>
+        }
+    }
+    @{j = j + 1;}*@

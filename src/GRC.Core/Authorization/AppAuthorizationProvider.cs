@@ -30,6 +30,62 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var hazardResponsibilities = pages.CreateChildPermission(AppPermissions.Pages_HazardResponsibilities, L("HazardResponsibilities"));
+            hazardResponsibilities.CreateChildPermission(AppPermissions.Pages_HazardResponsibilities_Create, L("CreateNewHazardResponsibility"));
+            hazardResponsibilities.CreateChildPermission(AppPermissions.Pages_HazardResponsibilities_Edit, L("EditHazardResponsibility"));
+            hazardResponsibilities.CreateChildPermission(AppPermissions.Pages_HazardResponsibilities_Delete, L("DeleteHazardResponsibility"));
+
+
+
+            var riskMitigations = pages.CreateChildPermission(AppPermissions.Pages_RiskMitigations, L("RiskMitigations"));
+            riskMitigations.CreateChildPermission(AppPermissions.Pages_RiskMitigations_Create, L("CreateNewRiskMitigation"));
+            riskMitigations.CreateChildPermission(AppPermissions.Pages_RiskMitigations_Edit, L("EditRiskMitigation"));
+            riskMitigations.CreateChildPermission(AppPermissions.Pages_RiskMitigations_Delete, L("DeleteRiskMitigation"));
+
+
+
+            var riskHazards = pages.CreateChildPermission(AppPermissions.Pages_RiskHazards, L("RiskHazards"));
+            riskHazards.CreateChildPermission(AppPermissions.Pages_RiskHazards_Create, L("CreateNewRiskHazard"));
+            riskHazards.CreateChildPermission(AppPermissions.Pages_RiskHazards_Edit, L("EditRiskHazard"));
+            riskHazards.CreateChildPermission(AppPermissions.Pages_RiskHazards_Delete, L("DeleteRiskHazard"));
+
+
+
+            var riskTypes = pages.CreateChildPermission(AppPermissions.Pages_RiskTypes, L("RiskTypes"));
+            riskTypes.CreateChildPermission(AppPermissions.Pages_RiskTypes_Create, L("CreateNewRiskType"));
+            riskTypes.CreateChildPermission(AppPermissions.Pages_RiskTypes_Edit, L("EditRiskType"));
+            riskTypes.CreateChildPermission(AppPermissions.Pages_RiskTypes_Delete, L("DeleteRiskType"));
+
+
+
+            var riskImpacts = pages.CreateChildPermission(AppPermissions.Pages_RiskImpacts, L("RiskImpacts"));
+            riskImpacts.CreateChildPermission(AppPermissions.Pages_RiskImpacts_Create, L("CreateNewRiskImpact"));
+            riskImpacts.CreateChildPermission(AppPermissions.Pages_RiskImpacts_Edit, L("EditRiskImpact"));
+            riskImpacts.CreateChildPermission(AppPermissions.Pages_RiskImpacts_Delete, L("DeleteRiskImpact"));
+
+
+
+            var riskActivities = pages.CreateChildPermission(AppPermissions.Pages_RiskActivities, L("RiskActivities"));
+            riskActivities.CreateChildPermission(AppPermissions.Pages_RiskActivities_Create, L("CreateNewRiskActivity"));
+            riskActivities.CreateChildPermission(AppPermissions.Pages_RiskActivities_Edit, L("EditRiskActivity"));
+            riskActivities.CreateChildPermission(AppPermissions.Pages_RiskActivities_Delete, L("DeleteRiskActivity"));
+
+
+
+            var risks = pages.CreateChildPermission(AppPermissions.Pages_Risks, L("Risks"));
+            risks.CreateChildPermission(AppPermissions.Pages_Risks_Create, L("CreateNewRisk"));
+            risks.CreateChildPermission(AppPermissions.Pages_Risks_Edit, L("EditRisk"));
+            risks.CreateChildPermission(AppPermissions.Pages_Risks_Delete, L("DeleteRisk"));
+
+
+
+            var legendKeys = pages.CreateChildPermission(AppPermissions.Pages_LegendKeys, L("LegendKeys"));
+            legendKeys.CreateChildPermission(AppPermissions.Pages_LegendKeys_Create, L("CreateNewLegendKey"));
+            legendKeys.CreateChildPermission(AppPermissions.Pages_LegendKeys_Edit, L("EditLegendKey"));
+            legendKeys.CreateChildPermission(AppPermissions.Pages_LegendKeys_Delete, L("DeleteLegendKey"));
+
+
+
             var consequences = pages.CreateChildPermission(AppPermissions.Pages_Consequences, L("Consequences"));
             consequences.CreateChildPermission(AppPermissions.Pages_Consequences_Create, L("CreateNewConsequence"));
             consequences.CreateChildPermission(AppPermissions.Pages_Consequences_Edit, L("EditConsequence"));

@@ -1,4 +1,4 @@
-﻿using GRC.Risk.Dtos;
+﻿using GRC.RiskManagement.Dtos;
 
 namespace GRC.Web.Areas.App.Models.Consequences
 {

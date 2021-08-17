@@ -1,5 +1,6 @@
-﻿using GRC.Risk.Dtos;
-using GRC.Risk;
+﻿using GRC.RiskManagement.Dtos;
+using GRC.RiskManagement;
+
 using GRC.Improvement.Dtos;
 using GRC.Improvement;
 using GRC.Common.Dtos;
@@ -106,6 +107,22 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditHazardResponsibilityDto, HazardResponsibility>().ReverseMap();
+            configuration.CreateMap<HazardResponsibilityDto, HazardResponsibility>().ReverseMap();
+            configuration.CreateMap<CreateOrEditRiskMitigationDto, RiskMitigation>().ReverseMap();
+            configuration.CreateMap<RiskMitigationDto, RiskMitigation>().ReverseMap();
+            configuration.CreateMap<CreateOrEditRiskHazardDto, RiskHazard>().ReverseMap();
+            configuration.CreateMap<RiskHazardDto, RiskHazard>().ReverseMap();
+            configuration.CreateMap<CreateOrEditRiskTypeDto, RiskType>().ReverseMap();
+            configuration.CreateMap<RiskTypeDto, RiskType>().ReverseMap();
+            configuration.CreateMap<CreateOrEditRiskImpactDto, RiskImpact>().ReverseMap();
+            configuration.CreateMap<RiskImpactDto, RiskImpact>().ReverseMap();
+            configuration.CreateMap<CreateOrEditRiskActivityDto, RiskActivity>().ReverseMap();
+            configuration.CreateMap<RiskActivityDto, RiskActivity>().ReverseMap();
+            configuration.CreateMap<CreateOrEditRiskDto, Risk>().ReverseMap();
+            configuration.CreateMap<RiskDto, Risk>().ReverseMap();
+            configuration.CreateMap<CreateOrEditLegendKeyDto, LegendKey>().ReverseMap();
+            configuration.CreateMap<LegendKeyDto, LegendKey>().ReverseMap();
             configuration.CreateMap<CreateOrEditConsequenceDto, Consequence>().ReverseMap();
             configuration.CreateMap<ConsequenceDto, Consequence>().ReverseMap();
             configuration.CreateMap<CreateOrEditLikelihoodDto, Likelihood>().ReverseMap();

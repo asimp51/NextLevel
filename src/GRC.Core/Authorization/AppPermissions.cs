@@ -6,6 +6,46 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_HazardResponsibilities = "Pages.HazardResponsibilities";
+        public const string Pages_HazardResponsibilities_Create = "Pages.HazardResponsibilities.Create";
+        public const string Pages_HazardResponsibilities_Edit = "Pages.HazardResponsibilities.Edit";
+        public const string Pages_HazardResponsibilities_Delete = "Pages.HazardResponsibilities.Delete";
+
+        public const string Pages_RiskMitigations = "Pages.RiskMitigations";
+        public const string Pages_RiskMitigations_Create = "Pages.RiskMitigations.Create";
+        public const string Pages_RiskMitigations_Edit = "Pages.RiskMitigations.Edit";
+        public const string Pages_RiskMitigations_Delete = "Pages.RiskMitigations.Delete";
+
+        public const string Pages_RiskHazards = "Pages.RiskHazards";
+        public const string Pages_RiskHazards_Create = "Pages.RiskHazards.Create";
+        public const string Pages_RiskHazards_Edit = "Pages.RiskHazards.Edit";
+        public const string Pages_RiskHazards_Delete = "Pages.RiskHazards.Delete";
+
+        public const string Pages_RiskTypes = "Pages.RiskTypes";
+        public const string Pages_RiskTypes_Create = "Pages.RiskTypes.Create";
+        public const string Pages_RiskTypes_Edit = "Pages.RiskTypes.Edit";
+        public const string Pages_RiskTypes_Delete = "Pages.RiskTypes.Delete";
+
+        public const string Pages_RiskImpacts = "Pages.RiskImpacts";
+        public const string Pages_RiskImpacts_Create = "Pages.RiskImpacts.Create";
+        public const string Pages_RiskImpacts_Edit = "Pages.RiskImpacts.Edit";
+        public const string Pages_RiskImpacts_Delete = "Pages.RiskImpacts.Delete";
+
+        public const string Pages_RiskActivities = "Pages.RiskActivities";
+        public const string Pages_RiskActivities_Create = "Pages.RiskActivities.Create";
+        public const string Pages_RiskActivities_Edit = "Pages.RiskActivities.Edit";
+        public const string Pages_RiskActivities_Delete = "Pages.RiskActivities.Delete";
+
+        public const string Pages_Risks = "Pages.Risks";
+        public const string Pages_Risks_Create = "Pages.Risks.Create";
+        public const string Pages_Risks_Edit = "Pages.Risks.Edit";
+        public const string Pages_Risks_Delete = "Pages.Risks.Delete";
+
+        public const string Pages_LegendKeys = "Pages.LegendKeys";
+        public const string Pages_LegendKeys_Create = "Pages.LegendKeys.Create";
+        public const string Pages_LegendKeys_Edit = "Pages.LegendKeys.Edit";
+        public const string Pages_LegendKeys_Delete = "Pages.LegendKeys.Delete";
+
         public const string Pages_Consequences = "Pages.Consequences";
         public const string Pages_Consequences_Create = "Pages.Consequences.Create";
         public const string Pages_Consequences_Edit = "Pages.Consequences.Edit";

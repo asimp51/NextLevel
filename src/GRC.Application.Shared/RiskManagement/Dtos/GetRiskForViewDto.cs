@@ -1,0 +1,11 @@
+﻿namespace GRC.RiskManagement.Dtos
+{
+    public class GetRiskForViewDto
+    {
+		public RiskDto Risk { get; set; }
+
+		public string OrganizationUnitDisplayName { get; set;}
+
+
+    }
+}

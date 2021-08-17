@@ -1,0 +1,67 @@
+﻿@using GRC.Web.Areas.App.Models.ApplicationCommentses
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using GRC.Common.Dtos
+@using GRC.Web.Areas.App.Models.Risks
+@using GRC.Web.Areas.App.Startup
+@model RiskMatrixViewModel
+
+
+<table id="MG" class="table m-0 table-striped">
+    <tr>
+        <td rowspan="2" style="vertical-align:middle" align="center">Likelihood</td>
+        <td colspan="5">Consequences</td>
+    </tr>
+    <tr class="CNL">
+        @foreach (var it in Model.ConsequencesList)
+        {
+            <td class="Conclass"><button id="C@(it.Id)" value="@it.Id" class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@it.Name</button></td>
+
+        }
+    </tr>
+    @{
+        int i = 0;
+    }
+    @foreach (var it in Model.LikelihoodList)
+    {
+        int[] FIR = { 10, 16, 20, 23, 25 };
+        int[] SR = { 7, 12, 17, 21, 24 };
+        int[] TR = { 5, 6, 13, 18, 22 };
+        int[] FOR = { 2, 4, 9, 14, 19 };
+        int[] FFR = { 1, 3, 8, 11, 15 };
+        int[] R = { 10, 16, 20, 23, 25, 7, 12, 17, 21, 24, 5, 6, 13, 18, 22, 2, 4, 9, 14, 19, 1, 3, 8, 11, 15 };
+
+        <tr class="LHL">
+            <td class="lknclass"><button id="L@(it.Id)" value="@it.Id" class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@it.Name</button></td>
+            <td colspan="5">
+                <table id="LK1" class="table m-0 table-striped">
+
+
+                    <tr class="LKL">
+                        @foreach (var itm in Model.LegendKeyList)
+                        {
+                            int k = itm.Min.Value;
+                            for (; k <= itm.Max; k++)
+                            {
+                                if (k == R[i] && itm.IsActive == true)
+                                {
+                                    <td class="lknclass"><button id="LK@(itm.Id)" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" style="background-color:@itm.Color" class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@R[i]</button></td>
+                                    if (i < 24)
+                                    {
+                                        i++;
+
+                                    }
+                                }
+
+                            }
+                        }
+                    </tr>
+
+                </table>
+            </td>
+
+        </tr>
+    }
+</table>
+

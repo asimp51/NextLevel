@@ -6,6 +6,10 @@ using GRC.Authorization.Permissions;
 using GRC.Authorization.Permissions.Dto;
 using GRC.Web.Areas.App.Models.Common.Modals;
 using GRC.Web.Controllers;
+using GRC.RiskManagement;
+using System.Threading.Tasks;
+using GRC.RiskManagement.Dtos;
+using Abp.Domain.Repositories;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -14,10 +18,12 @@ namespace GRC.Web.Areas.App.Controllers
     public class CommonController : GRCControllerBase
     {
         private readonly IPermissionAppService _permissionAppService;
+      
 
-        public CommonController(IPermissionAppService permissionAppService)
+        public CommonController(IRepository<LegendKey> legendKeyRepository,IPermissionAppService permissionAppService)
         {
             _permissionAppService = permissionAppService;
+          
         }
 
         public PartialViewResult LookupModal(LookupModalViewModel model)
@@ -47,5 +53,8 @@ namespace GRC.Web.Areas.App.Controllers
         {
             return PartialView("Modals/_InactivityControllerNotifyModal");
         }
+
+
+       
     }
 }

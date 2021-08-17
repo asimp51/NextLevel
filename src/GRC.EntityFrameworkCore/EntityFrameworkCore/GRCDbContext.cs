@@ -1,4 +1,4 @@
-﻿using GRC.Risk;
+﻿using GRC.RiskManagement;
 using GRC.Improvement;
 using GRC.Common;
 using GRC.Lookups;
@@ -51,6 +51,22 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<HazardResponsibility> HazardResponsibilities { get; set; }
+
+        public virtual DbSet<RiskMitigation> RiskMitigations { get; set; }
+
+        public virtual DbSet<RiskHazard> RiskHazards { get; set; }
+
+        public virtual DbSet<RiskType> RiskTypes { get; set; }
+
+        public virtual DbSet<RiskImpact> RiskImpacts { get; set; }
+
+        public virtual DbSet<RiskActivity> RiskActivities { get; set; }
+
+        public virtual DbSet<Risk> Risks { get; set; }
+
+        public virtual DbSet<LegendKey> LegendKeys { get; set; }
+
         public virtual DbSet<Consequence> Consequences { get; set; }
 
         public virtual DbSet<Likelihood> Likelihoods { get; set; }
@@ -625,7 +641,47 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<Consequence>(c =>
+           
+           
+           
+           
+           
+           
+           
+           
+            modelBuilder.Entity<HazardResponsibility>(h =>
+            {
+                h.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<RiskMitigation>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<RiskHazard>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<RiskType>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<RiskImpact>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<RiskActivity>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Risk>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<LegendKey>(l =>
+            {
+                l.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Consequence>(c =>
             {
                 c.HasIndex(e => new { e.TenantId });
             });

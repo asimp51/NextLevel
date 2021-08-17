@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using GRC.Web.Areas.App.Models.Consequences;
 using GRC.Web.Controllers;
 using GRC.Authorization;
-using GRC.Risk;
-using GRC.Risk.Dtos;
+using GRC.RiskManagement;
+using GRC.RiskManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 
