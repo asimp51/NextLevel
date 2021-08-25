@@ -30,6 +30,27 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var ncSources = pages.CreateChildPermission(AppPermissions.Pages_NCSources, L("NCSources"));
+            ncSources.CreateChildPermission(AppPermissions.Pages_NCSources_Create, L("CreateNewNCSource"));
+            ncSources.CreateChildPermission(AppPermissions.Pages_NCSources_Edit, L("EditNCSource"));
+            ncSources.CreateChildPermission(AppPermissions.Pages_NCSources_Delete, L("DeleteNCSource"));
+
+
+
+            var testers = pages.CreateChildPermission(AppPermissions.Pages_Testers, L("Testers"));
+            testers.CreateChildPermission(AppPermissions.Pages_Testers_Create, L("CreateNewTester"));
+            testers.CreateChildPermission(AppPermissions.Pages_Testers_Edit, L("EditTester"));
+            testers.CreateChildPermission(AppPermissions.Pages_Testers_Delete, L("DeleteTester"));
+
+
+
+            var riskHazardResponsibilties = pages.CreateChildPermission(AppPermissions.Pages_RiskHazardResponsibilties, L("RiskHazardResponsibilties"));
+            riskHazardResponsibilties.CreateChildPermission(AppPermissions.Pages_RiskHazardResponsibilties_Create, L("CreateNewRiskHazardResponsibilty"));
+            riskHazardResponsibilties.CreateChildPermission(AppPermissions.Pages_RiskHazardResponsibilties_Edit, L("EditRiskHazardResponsibilty"));
+            riskHazardResponsibilties.CreateChildPermission(AppPermissions.Pages_RiskHazardResponsibilties_Delete, L("DeleteRiskHazardResponsibilty"));
+
+
+
             var hazardResponsibilities = pages.CreateChildPermission(AppPermissions.Pages_HazardResponsibilities, L("HazardResponsibilities"));
             hazardResponsibilities.CreateChildPermission(AppPermissions.Pages_HazardResponsibilities_Create, L("CreateNewHazardResponsibility"));
             hazardResponsibilities.CreateChildPermission(AppPermissions.Pages_HazardResponsibilities_Edit, L("EditHazardResponsibility"));

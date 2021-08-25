@@ -24,16 +24,18 @@ namespace GRC.RiskManagement
     public class RisksAppService : GRCAppServiceBase, IRisksAppService
     {
 		 private readonly IRepository<Risk> _riskRepository;
-		 private readonly IRisksExcelExporter _risksExcelExporter;
+		private readonly IRepository<RiskActivity> _riskActivityRepository;
+
+		private readonly IRisksExcelExporter _risksExcelExporter;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 
 
-		  public RisksAppService(IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+		  public RisksAppService(IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
 		  {
 			_riskRepository = riskRepository;
 			_risksExcelExporter = risksExcelExporter;
 			_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
-		
+			_riskActivityRepository = riskActivityRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetRiskForViewDto>> GetAll(GetAllRisksInput input)
@@ -112,17 +114,44 @@ namespace GRC.RiskManagement
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditRiskDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditRiskDto input)
          {
-            if(input.Id == null){
-				await Create(input);
-			}
-			else{
-				await Update(input);
-			}
-         }
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
 
-		 [AbpAuthorize(AppPermissions.Pages_Risks_Create)]
+			var risk = ObjectMapper.Map<Risk>(input);
+
+
+			if (AbpSession.TenantId != null)
+			{
+				risk.TenantId = (int?)AbpSession.TenantId;
+			}
+
+
+			var id= await _riskRepository.InsertOrUpdateAndGetIdAsync(risk);
+
+			foreach (var itm in input.Activity)
+			{
+				var RiskActivity = new RiskActivity();
+				if (AbpSession.TenantId != null)
+				{
+					RiskActivity.TenantId = (int?)AbpSession.TenantId;
+				}
+				RiskActivity.RiskId = id;
+				RiskActivity.Activity = itm.Activity;
+				RiskActivity.ActiviyType = itm.ActiviyType;
+
+				await _riskActivityRepository.InsertOrUpdateAsync(RiskActivity);
+			}
+			return id;
+
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_Risks_Create)]
 		 protected virtual async Task Create(CreateOrEditRiskDto input)
          {
             var risk = ObjectMapper.Map<Risk>(input);

@@ -1,6 +1,9 @@
 ﻿@using GRC.Authorization
 @using GRC.Web.Areas.App.Models.Risks
 @using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.RiskManagement.Dtos
+@using GRC.Web.Areas.App.Views.Shared.Components.RiskListing
 @model RisksViewModel
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.Risks;
@@ -9,123 +12,700 @@
 {
     <script abp-src="/view-resources/Areas/App/Views/Risks/Index.js" asp-append-version="true"></script>
 }
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
+<style>
 
-                <div class="kt-subheader kt-grid__item">
-                  <div class="@(await GetContainerClass())">
-                    <div class="kt-subheader__main">
-                        <h3 class="kt-subheader__title">
-                            <span>@L("Risks")</span>
-                        </h3>
-                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                        <span class="kt-subheader__desc">
-                            @L("RisksHeaderInfo")
-                        </span>
-                    </div>
-                    <div class="kt-subheader__toolbar">
-                        <div class="kt-subheader__wrapper">
-                            <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
-            @if (IsGranted(AppPermissions.Pages_Risks_Create))
-                            {
-                                <a href="\App\Risks\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewRisk")</a>                
-                            }
-                        </div>
-                    </div>
-                  </div>
+    .hpanel > .panel-heading {
+        color: inherit;
+        font-weight: 600;
+        padding: 10px 4px;
+        transition: all .3s;
+        border: 1px solid transparent
+    }
+
+    .hpanel .hbuilt.panel-heading {
+        border-bottom: 0
+    }
+
+    .hpanel > .panel-footer,
+    .hpanel > .panel-section {
+        color: inherit;
+        border: 1px solid #eaeaea;
+        border-top: 0;
+        font-size: 90%;
+        background: #f7f9fa;
+        padding: 10px 15px
+    }
+
+    .hpanel.panel-collapse > .panel-heading,
+    .hpanel .hbuilt {
+        background: #fff;
+        border-color: #eaeaea;
+        border: 1px solid #eaeaea;
+        padding: 10px 10px;
+        border-radius: 2px
+    }
+
+    .hpanel .panel-body {
+        background: #fff;
+        border: 1px solid #eaeaea;
+        border-radius: 2px;
+        padding: 20px;
+        position: relative
+    }
+
+    .hpanel.panel-group .panel-body:first-child {
+        border-top: 1px solid #eaeaea
+    }
+
+    .hpanel.panel-group .panel-body {
+        border-top: 0
+    }
+
+    .panel-collapse .panel-body {
+        border: 0
+    }
+
+    .hpanel {
+        background-color: none;
+        border: 0;
+        box-shadow: none;
+        margin-bottom: 25px
+    }
+
+    .panel-tools {
+        display: inline-block;
+        float: right;
+        margin-top: 0;
+        padding: 0;
+        position: relative
+    }
+
+    .hpanel .alert {
+        margin-bottom: 0;
+        border-radius: 0;
+        border: 1px solid #eaeaea;
+        border-bottom: 0
+    }
+
+    .panel-tools a {
+        margin-left: 5px;
+        color: #9d9fa2;
+        cursor: pointer
+    }
+
+    .hpanel.hgreen .panel-body {
+        border-top: 2px solid #62cb31
+    }
+
+    .hpanel.hblue .panel-body {
+        border-top: 2px solid #3498db;
+    }
+
+    .hpanel.hyellow .panel-body {
+        border-top: 2px solid #ffb606
+    }
+
+    .hpanel.hviolet .panel-body {
+        border-top: 2px solid #9b59b6
+    }
+
+    .hpanel.horange .panel-body {
+        border-top: 2px solid #e67e22
+    }
+
+    .hpanel.hred .panel-body {
+        border-top: 2px solid #e74c3c
+    }
+
+    .hpanel.hreddeep .panel-body {
+        border-top: 2px solid #c0392b
+    }
+
+    .hpanel.hnavyblue .panel-body {
+        border-top: 2px solid #34495e
+    }
+
+    .hpanel.hbggreen .panel-body {
+        background: #62cb31;
+        color: #fff;
+        border: 0
+    }
+
+    .hpanel.hbgblue .panel-body {
+        background: #3498db;
+        color: #fff;
+        border: 0
+    }
+
+    .hpanel.hbgyellow .panel-body {
+        background: #ffb606;
+        color: #fff;
+        border: 0
+    }
+
+    .hpanel.hbgviolet .panel-body {
+        background: #9b59b6;
+        color: #fff;
+        border: 0
+    }
+
+    .hpanel.hbgorange .panel-body {
+        background: #e67e22;
+        color: #fff;
+        border: 0
+    }
+
+    .hpanel.hbgred .panel-body {
+        background: #e74c3c;
+        color: #fff;
+        border: 0
+    }
+
+    .hpanel.hbgreddeep .panel-body {
+        background: #c0392b;
+        color: #fff;
+        border: 0
+    }
+
+    .hpanel.hbgnavyblue .panel-body {
+        background: #34495e;
+        color: #fff;
+        border: 0
+    }
+
+    .smart-form .checkbox,
+    .smart-form .radio {
+        margin-bottom: 0;
+        /*        padding-left: 25px;
+    */ line-height: 27px;
+        color: #404040;
+        cursor: pointer;
+        font-size: 13px
+    }
+
+    .smart-form *, .smart-form ::after, .smart-form ::before {
+        margin: 0;
+        padding: 0;
+        box-sizing: content-box;
+        -moz-box-sizing: content-box;
+    }
+
+    .todo-group-title {
+        margin: 0;
+        line-height: 31px;
+        padding: 0 0 0 10px;
+        background: #fafafa;
+        border-bottom: 1px solid #e7e7e7;
+        border-top: 1px solid #f4f4f4;
+        color: #999
+    }
+
+    .todo {
+        margin: 0;
+        padding: 0;
+        min-height: 5px;
+        list-style: none;
+    }
+
+        .todo > li {
+            display: block;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid #e7e7e7;
+            margin: 0 5px;
+            background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAQCAYAAADagWXwAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDE0IDc5LjE1MTQ4MSwgMjAxMy8wMy8xMy0xMjowOToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDo0RkQ1OEY4NTM4NUIxMUUzQjdCMUMxQzJCQUE3MTMxOCIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDo0RkQ1OEY4NjM4NUIxMUUzQjdCMUMxQzJCQUE3MTMxOCI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjRGRDU4RjgzMzg1QjExRTNCN0IxQzFDMkJBQTcxMzE4IiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjRGRDU4Rjg0Mzg1QjExRTNCN0IxQzFDMkJBQTcxMzE4Ii8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+pTD+wgAAACtJREFUeNpimDBhwn8gYABhdDYjiIELMDHgAUwTJ06Ea0VnjxpLO2MBAgwAGYZLegQbQ3UAAAAASUVORK5CYII=) 1px 11px no-repeat
+        }
+
+            .todo > li:last-child,
+            .todo > li:only-child {
+                border-bottom: none
+            }
+
+            .todo > li > :first-child {
+                display: block;
+                border-right: 1px solid #FFE1EB;
+                height: 100%;
+                padding: 6px 11px 6px 18px;
+                width: 20px;
+                vertical-align: top;
+                position: absolute;
+            }
+
+                .todo > li > :first-child:hover {
+                    cursor: move
+                }
+
+            .todo > li.complete > :first-child:hover {
+                cursor: default
+            }
+
+            .todo > li.complete {
+                background: 0 0
+            }
+
+            .todo > li > p {
+                height: 100%;
+                margin-left: 52px;
+                border-left: 1px solid #FFE1EB;
+                display: inline-block;
+                padding: 8px 0 6px 7px;
+                margin-bottom: 0;
+                min-height: 37px;
+                line-height: normal;
+                font-size: 14px;
+                font-weight: 500;
+                color: #333
+            }
+
+                .todo > li > p > span {
+                    display: block;
+                    line-height: 12px;
+                    font-size: 10px;
+                    font-weight: 400
+                }
+
+                .todo > li > p > :first-child {
+                    margin-top: -5px;
+                    color: #999;
+                    margin-bottom: 4px
+                }
+
+                .todo > li > p > .date {
+                    color: #bfbfbf
+                }
+
+            .todo > li.complete > * {
+                text-decoration: line-through;
+                font-style: italic
+            }
+
+            .todo > li.ui-sortable-helper {
+                border-top: 1px solid #eee;
+                background: rgba(113, 132, 63, .1)
+            }
+</style>
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-chart-area"></i> @L("Risks")
+    </h1>
+    @*<div class="subheader-block d-lg-flex align-items-center">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>EXPENSES</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-primary-500">
+                    $47,000
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>MY PROFITS</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>*@
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    Example <span class="fw-300"><i>Table</i></span>
+                </h2>
+                <div class="panel-toolbar">
+
                 </div>
-            
-<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
-    <div class="kt-portlet kt-portlet--mobile">
-        <div class="kt-portlet__body">
-            <div class="kt-form">
-                <div class="row align-items-center mb-4">
-                    <div class="col-xl-12">
-                        <div class="form-group align-items-center">
-                            <div class="input-group">
-                                <input type="text" id="RisksTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
-                                <span class="input-group-btn">
-                                    <button id="GetRisksButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
-                                </span>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    @*<div class="panel-tag">
+                            <p>
+                                The Buttons extension provides a powerful set of selector options so you can select which buttons to perform actions upon. This is very similar to the core DataTables <code>rows()</code>, <code>columns()</code> and <code>cells()</code> which provide the ability to select elements from the table, and more generally like jQuery selectors, so you will be immediately familiar with this interface.
+                            </p>
+                            <p>
+                                Learn more about the buttons api at <a href="https://datatables.net/reference/api/buttons()" target="_blank">https://datatables.net/reference/api/buttons()</a>
+                            </p>
+                        </div>*@
+                    <div class="border px-3 pt-3 pb-0 rounded">
+                        <ul class="nav nav-pills" role="tablist">
+                            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-th-list mr-1"></i>List</a></li>
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa fa-sitemap mr-1"></i>Hierarchy</a></li>
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa fa-indent mr-1"></i>Tree</a></li>
+                        </ul>
+                        <div class="tab-content py-3">
+                            <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
+                                @await Component.InvokeAsync(typeof(RiskListingViewComponent), new { count = 10 })
                             </div>
-                        </div>
-                    </div>
-                </div>
-			</div>
-                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
-                    <div class="col-md-12">
-						<div class="kt-separator kt-separator--border-dashed"></div>
-					</div>
+                            <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+                                <div id="tree">
 
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="TitleFilterId">@L("Title")</label>
-									<input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="DescriptionFilterId">@L("Description")</label>
-									<input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
-								</div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinRiskTypeFilterId">@L("MinMax") @L("RiskType")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minRiskTypeFilter" id="MinRiskTypeFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxRiskTypeFilter"  id="MaxRiskTypeFilterId"/>
-									</div>
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinRiskScopeFilterId">@L("MinMax") @L("RiskScope")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minRiskScopeFilter" id="MinRiskScopeFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxRiskScopeFilter"  id="MaxRiskScopeFilterId"/>
-									</div>
+                            <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+                                <div id="nestable-menu">
+                                    <button type="button" class="btn btn-default" data-action="expand-all">
+                                        Expand All
+                                    </button>
+                                    <button type="button" class="btn btn-default" data-action="collapse-all">
+                                        Collapse All
+                                    </button>
+                                </div>
+                                <div class="row">
+
+
+                                    <div class="col-sm-6 col-lg-4">
+
+
+
+                                    </div>
+
+                                    <div class="col-sm-6 col-lg-4">
+
+                                        <h6>Nestable List #1</h6>
+
+                                        <div class="dd" id="nestable">
+                                            <ol class="dd-list">
+                                                <li class="dd-item" data-id="1">
+                                                    <div class="dd-handle">
+                                                        Item 1 <span>- Description Field</span>
+                                                    </div>
+                                                </li>
+                                                <li class="dd-item" data-id="2">
+                                                    @*<button data-action="collapse" type="button" style="display: none;">Collapse</button><button data-action="expand" type="button" style="">Expand</button>*@
+                                                    <div class="dd-handle">
+                                                        <h4><span class="semi-bold">Item 2 </span> - Big Header</h4>
+                                                        <span>Description with piechart</span>
+                                                        <div class="air air-top-right padding-7">
+                                                            <div class="easy-pie-chart text-danger easyPieChart" data-percent="33" data-pie-size="40" data-pie-track-color="rgba(169, 3, 41,0.07)">
+                                                                <span class="percent percent-sign txt-color-red font-xs">33</span>
+                                                                <canvas height="40" width="40"></canvas>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                    <ol class="dd-list">
+                                                        <li class="dd-item" data-id="3">
+                                                            <div class="dd-handle">
+                                                                Item 3
+                                                            </div>
+                                                        </li>
+                                                        <li class="dd-item" data-id="4">
+                                                            <div class="dd-handle">
+                                                                Item 4
+                                                                <em class="label pull-right label-primary">
+                                                                    Label ID
+                                                                </em>
+                                                            </div>
+                                                        </li>
+                                                        <li class="dd-item" data-id="5">
+                                                            @*<button data-action="collapse" type="button" style="display: none;">Collapse</button><button data-action="expand" type="button" style="">Expand</button>*@
+                                                            <div class="dd-handle">
+                                                                Item 5
+
+                                                            </div>
+                                                            <ol class="dd-list">
+                                                                <li class="dd-item" data-id="6">
+                                                                    <div class="dd-handle bg-color-blue txt-color-white">
+                                                                        <i>Item 6 (italic)</i>
+                                                                    </div>
+                                                                </li>
+                                                                <li class="dd-item" data-id="7">
+                                                                    <div class="dd-handle bg-color-pink txt-color-white">
+                                                                        <strong>Item 7 (bold)</strong>
+                                                                    </div>
+                                                                </li>
+                                                                <li class="dd-item" data-id="8">
+                                                                    <div class="dd-handle bg-color-greenLight txt-color-white">
+                                                                        <strong><i>Item 8 (Bold + Italic)</i></strong>
+                                                                    </div>
+                                                                </li>
+                                                            </ol>
+                                                        </li>
+                                                        <li class="dd-item" data-id="9">
+                                                            <div class="dd-handle">
+                                                                Item 9
+
+                                                                <em class="badge pull-right bg-color-purple">
+                                                                    99
+                                                                </em>
+                                                            </div>
+                                                        </li>
+                                                        <li class="dd-item" data-id="10">
+                                                            <div class="dd-handle">
+                                                                Item 10
+                                                            </div>
+                                                        </li>
+                                                    </ol>
+                                                </li>
+                                                <li class="dd-item" data-id="11">
+                                                    <div class="dd-handle">
+
+                                                        <div class="row">
+                                                            <div class="col-xs-8">
+                                                                Item 11
+                                                                <span class="font-xs text-muted">
+                                                                    - with progress bar
+                                                                </span>
+                                                            </div>
+                                                            <div class="col-xs-4">
+                                                                <div class="progress progress-striped active no-margin">
+                                                                    <div class="progress-bar progress-bar-primary" role="progressbar" style="width: 37%">37%</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </li>
+                                                <li class="dd-item" data-id="12">
+                                                    <div class="dd-handle">
+
+                                                        <div class="row">
+                                                            <div class="col-xs-8 text-success">
+                                                                <strong>Item 12 </strong>
+                                                                <span class="font-xs text-muted">
+                                                                    - success text
+                                                                </span>
+                                                            </div>
+                                                            <div class="col-xs-4">
+                                                                <div class="progress progress-striped active no-margin">
+                                                                    <div class="progress-bar progress-bar-success" role="progressbar" style="width: 85%">85%</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </li>
+                                            </ol>
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="col-sm-6 col-lg-4">
+
+
+
+                                    </div>
+
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                    <div class="form-group">
-										<label for="MinDueDateFilterId">@L("DueDateRange")</label>
-										<div class="input-group">
-											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinDueDateFilterId">
-											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
-											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxDueDateFilterId">
-										</div>
-									</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="OrganizationUnitDisplayNameFilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
-									<input type="text" class="form-control" name="organizationUnitDisplayNameFilter" id="OrganizationUnitDisplayNameFilterId">
-								</div>
-                            </div>
-                </div>
-                <div class="row mb-4">
-                    <div class="col-xl-12">
-                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                        </div>
                     </div>
+
+                    <!-- datatable end -->
                 </div>
-            <div class="row align-items-center">
-                <table id="RisksTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
-                    <thead>
-                        <tr>
-                            <th>@L("Actions")</th>
-								<th>@L("Title")</th>
-								<th>@L("Description")</th>
-								<th>@L("RiskType")</th>
-								<th>@L("RiskScope")</th>
-								<th>@L("DueDate")</th>
-								<th>@L("OrganizationUnitDisplayName")</th>
-                        </tr>
-                    </thead>
-                </table>
             </div>
         </div>
     </div>
-  </div>
+    <div class="col-lg-6 sortable-grid ui-sortable">
+        <div id="panel-6" class="panel panel-sortable" role="widget">
+            <div class="panel-hdr" role="heading">
+                <h2 class="ui-sortable-handle">Secession Scale </h2>
+                <div class="panel-saving mr-2" style="display:none"><i class="fal fa-spinner-third fa-spin-4x fs-xl"></i></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-panel hover-effect-dot js-panel-collapse waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></a> <a href="#" class="btn btn-panel hover-effect-dot js-panel-fullscreen waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Fullscreen"></a> <a href="#" class="btn btn-panel hover-effect-dot js-panel-close waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></a></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown"><i class="fal fa-ellipsis-v"></i></a><div class="dropdown-menu dropdown-menu-animated dropdown-menu-right p-0"><a href="#" class="dropdown-item js-panel-refresh"><span data-i18n="drpdwn.refreshpanel">Refresh Content</span></a> <a href="#" class="dropdown-item js-panel-locked"><span data-i18n="drpdwn.lockpanel">Lock Position</span></a>  <div class="dropdown-multilevel dropdown-multilevel-left">											<div class="dropdown-item">												<span data-i18n="drpdwn.panelcolor">Panel Style</span>											</div>											<div class="dropdown-menu d-flex flex-wrap" style="min-width: 9.5rem; width: 9.5rem; padding: 0.5rem"><a href="#" class="btn d-inline-block bg-primary-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-500 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-500 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-primray-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-primray-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-700 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-700 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-600 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-600 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-danger-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-danger-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-faded width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-faded" style="margin:1px;"></a></div>										</div>  <div class="dropdown-divider m-0"></div><a href="#" class="dropdown-item js-panel-reset"><span data-i18n="drpdwn.resetpanel">Reset Panel</span></a></div></div>
+            </div>
+            <div class="panel-container show" role="content">
+                <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+                <div class="panel-content p-0 mb-g">
+                    <div class="alert alert-success alert-dismissible fade show border-faded border-left-0 border-right-0 border-top-0 rounded-0 m-0" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true"><i class="fal fa-times"></i></span>
+                        </button>
+                        <strong>Last update was on <span class="js-get-date">Wednesday, July 14, 2021</span></strong> - Your logs are all up to date.
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="row  mb-g">
+                        <div class="col-md-6 d-flex align-items-center">
+                            <div id="flotPie" class="w-100" style="height: 250px; padding: 0px; position: relative;"><canvas class="flot-base" style="direction: ltr; position: absolute; left: 0px; top: 0px; width: 359.5px; height: 250px;" width="359" height="250"></canvas><canvas class="flot-overlay" width="359" height="250" style="direction: ltr; position: absolute; left: 0px; top: 0px; width: 359.5px; height: 250px;"></canvas><span class="pieLabel" id="pieLabel0" style="position: absolute; top: 134px; left: 246.586px;"><div style="font-size:x-small;text-align:center;padding:2px;color:#886ab5;">Asia<br>60%</div></span><span class="pieLabel" id="pieLabel2" style="position: absolute; top: 105px; left: 81.6641px;"><div style="font-size:x-small;text-align:center;padding:2px;color:#ffc241;">Africa<br>15%</div></span><span class="pieLabel" id="pieLabel4" style="position: absolute; top: 42px; left: 111.32px;"><div style="font-size:x-small;text-align:center;padding:2px;color:#1dc9b7;">Europe<br>11%</div></span></div>
+                        </div>
+                        <div class="col-md-6 col-lg-5 mr-lg-auto">
+                            <div class="d-flex mt-2 mb-1 fs-xs text-primary">
+                                Current Usage
+                            </div>
+                            <div class="progress progress-xs mb-3">
+                                <div class="progress-bar" role="progressbar" style="width: 70%;" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex mt-2 mb-1 fs-xs text-info">
+                                Net Usage
+                            </div>
+                            <div class="progress progress-xs mb-3">
+                                <div class="progress-bar bg-info-500" role="progressbar" style="width: 30%;" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex mt-2 mb-1 fs-xs text-warning">
+                                Users blocked
+                            </div>
+                            <div class="progress progress-xs mb-3">
+                                <div class="progress-bar bg-warning-500" role="progressbar" style="width: 40%;" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex mt-2 mb-1 fs-xs text-danger">
+                                Custom cases
+                            </div>
+                            <div class="progress progress-xs mb-3">
+                                <div class="progress-bar bg-danger-500" role="progressbar" style="width: 15%;" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex mt-2 mb-1 fs-xs text-success">
+                                Test logs
+                            </div>
+                            <div class="progress progress-xs mb-3">
+                                <div class="progress-bar bg-success-500" role="progressbar" style="width: 25%;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex mt-2 mb-1 fs-xs text-dark">
+                                Uptime records
+                            </div>
+                            <div class="progress progress-xs mb-3">
+                                <div class="progress-bar bg-fusion-500" role="progressbar" style="width: 10%;" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6 sortable-grid ui-sortable">
+        <div id="panel-5" class="panel panel-sortable" role="widget">
+            <div class="panel-hdr" role="heading">
+                <h2 class="ui-sortable-handle">Subscriptions Hourly</h2>
+                <div class="panel-saving mr-2" style="display:none"><i class="fal fa-spinner-third fa-spin-4x fs-xl"></i></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-panel hover-effect-dot js-panel-collapse waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></a> <a href="#" class="btn btn-panel hover-effect-dot js-panel-fullscreen waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Fullscreen"></a> <a href="#" class="btn btn-panel hover-effect-dot js-panel-close waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></a></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown"><i class="fal fa-ellipsis-v"></i></a><div class="dropdown-menu dropdown-menu-animated dropdown-menu-right p-0"><a href="#" class="dropdown-item js-panel-refresh"><span data-i18n="drpdwn.refreshpanel">Refresh Content</span></a> <a href="#" class="dropdown-item js-panel-locked"><span data-i18n="drpdwn.lockpanel">Lock Position</span></a>  <div class="dropdown-multilevel dropdown-multilevel-left">											<div class="dropdown-item">												<span data-i18n="drpdwn.panelcolor">Panel Style</span>											</div>											<div class="dropdown-menu d-flex flex-wrap" style="min-width: 9.5rem; width: 9.5rem; padding: 0.5rem"><a href="#" class="btn d-inline-block bg-primary-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-500 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-500 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-primray-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-primray-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-700 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-700 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-600 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-600 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-danger-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-danger-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-faded width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-faded" style="margin:1px;"></a></div>										</div>  <div class="dropdown-divider m-0"></div><a href="#" class="dropdown-item js-panel-reset"><span data-i18n="drpdwn.resetpanel">Reset Panel</span></a></div></div>
+            </div>
+            <div class="panel-container show" role="content">
+                <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+                <div class="panel-content">
+                    <h5>Subscription Views / hour</h5>
+                    <div id="barChart" style="width: 100%; height: 160px; padding: 0px; position: relative;">
+                        <canvas class="flot-base" style="direction: ltr; position: absolute; left: 0px; top: 0px; width: 743px; height: 160px;" width="743" height="160"></canvas><canvas class="flot-overlay" width="743" height="160" style="direction: ltr; position: absolute; left: 0px; top: 0px; width: 743px; height: 160px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                    <div class="kt-subheader kt-grid__item">
+                      <div class="@(await GetContainerClass())">
+                        <div class="kt-subheader__main">
+                            <h3 class="kt-subheader__title">
+                                <span>@L("Risks")</span>
+                            </h3>
+                            <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                            <span class="kt-subheader__desc">
+                                @L("RisksHeaderInfo")
+                            </span>
+                        </div>
+                        <div class="kt-subheader__toolbar">
+                            <div class="kt-subheader__wrapper">
+                                <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+                @if (IsGranted(AppPermissions.Pages_Risks_Create))
+                                {
+                                    <a href="\App\Risks\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewRisk")</a>
+                                }
+                            </div>
+                        </div>
+                      </div>
+                    </div>
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <div class="kt-portlet kt-portlet--mobile">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                    <div class="row align-items-center mb-4">
+                        <div class="col-xl-12">
+                            <div class="form-group align-items-center">
+                                <div class="input-group">
+                                    <input type="text" id="RisksTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                    <span class="input-group-btn">
+                                        <button id="GetRisksButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="kt-separator kt-separator--border-dashed"></div>
+                        </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="TitleFilterId">@L("Title")</label>
+                                        <input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="DescriptionFilterId">@L("Description")</label>
+                                        <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                     <div class="form-group">
+                                        <label  for="MinRiskTypeFilterId">@L("MinMax") @L("RiskType")</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minRiskTypeFilter" id="MinRiskTypeFilterId"/>
+                                            <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxRiskTypeFilter"  id="MaxRiskTypeFilterId"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                     <div class="form-group">
+                                        <label  for="MinRiskScopeFilterId">@L("MinMax") @L("RiskScope")</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minRiskScopeFilter" id="MinRiskScopeFilterId"/>
+                                            <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxRiskScopeFilter"  id="MaxRiskScopeFilterId"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="MinDueDateFilterId">@L("DueDateRange")</label>
+                                            <div class="input-group">
+                                                <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinDueDateFilterId">
+                                                <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                                <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxDueDateFilterId">
+                                            </div>
+                                        </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="OrganizationUnitDisplayNameFilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+                                        <input type="text" class="form-control" name="organizationUnitDisplayNameFilter" id="OrganizationUnitDisplayNameFilterId">
+                                    </div>
+                                </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-xl-12">
+                            <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                            <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                        </div>
+                    </div>
+                <div class="row align-items-center">
+                    <table id="RisksTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>@L("Actions")</th>
+                                    <th>@L("Title")</th>
+                                    <th>@L("Description")</th>
+                                    <th>@L("RiskType")</th>
+                                    <th>@L("RiskScope")</th>
+                                    <th>@L("DueDate")</th>
+                                    <th>@L("OrganizationUnitDisplayName")</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+        </div>
+      </div>
+    </div>*@

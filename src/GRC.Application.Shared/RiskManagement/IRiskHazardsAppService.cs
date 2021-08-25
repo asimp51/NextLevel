@@ -6,6 +6,7 @@ using GRC.RiskManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using System.Collections.Generic;
+using System.Collections.Generic;
 
 
 namespace GRC.RiskManagement
@@ -17,7 +18,9 @@ namespace GRC.RiskManagement
         Task<GetRiskHazardForViewDto> GetRiskHazardForView(int id);
 
 		Task<GetRiskHazardForEditOutput> GetRiskHazardForEdit(EntityDto input);
+		Task<GetRiskHazardForEditOutput> GetAllRiskHazard(EntityDto input);
 
+		
 		Task CreateOrEdit(CreateOrEditRiskHazardDto input);
 
 		Task Delete(EntityDto input);
@@ -28,6 +31,8 @@ namespace GRC.RiskManagement
 		Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllRiskImpactForTableDropdown();
 		
 		Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllRiskTypeForTableDropdown();
+		
+		//Task<List<RiskHazardRiskActivityLookupTableDto>> GetAllRiskActivityForTableDropdown();
 		
     }
 }

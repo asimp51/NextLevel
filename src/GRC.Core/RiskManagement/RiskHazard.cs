@@ -1,5 +1,6 @@
 ﻿using GRC.RiskManagement;
 using GRC.RiskManagement;
+using GRC.RiskManagement;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -29,7 +30,8 @@ namespace GRC.RiskManagement
 		public virtual int? IsBaseRiskAcceptable { get; set; }
 		
 		public virtual int? IsContigencyPlan { get; set; }
-		
+		public virtual DateTime? NextRiskDate { get; set; }
+
 		public virtual string FilePath { get; set; }
 		
 		public virtual string ContigencyPlan { get; set; }
@@ -52,6 +54,11 @@ namespace GRC.RiskManagement
 		
         [ForeignKey("RiskTypeId")]
 		public RiskType RiskTypeFk { get; set; }
+		
+		public virtual int? RiskActivityId { get; set; }
+		
+        [ForeignKey("RiskActivityId")]
+		public RiskActivity RiskActivityFk { get; set; }
 		
     }
 }

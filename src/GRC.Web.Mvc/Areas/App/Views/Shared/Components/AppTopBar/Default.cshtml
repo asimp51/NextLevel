@@ -621,16 +621,81 @@
             <div class="dropdown-menu dropdown-menu-animated dropdown-lg">
                 <div class="dropdown-header bg-trans-gradient d-flex flex-row py-4 rounded-top">
                     <div class="d-flex flex-row align-items-center mt-1 mb-1 color-white">
+                        @if (Model.IsImpersonatedLogin)
+                        {
+                            <i class="fa fa-reply kt--font-danger"></i>
+                        }
                         <span class="mr-2">
                             <img src="@Url.Action("GetProfilePicture", "Profile", new {area = string.Empty})?t=@Clock.Now.Ticks.ToString()" class="rounded-circle profile-image" alt="@Model.">
                         </span>
                         <div class="info-card-text">
-                            <div class="fs-lg text-truncate text-truncate-lg">Dr. Codex Lantern</div>
-                            <span class="text-truncate text-truncate-md opacity-80">drlantern@gotbootstrap.com</span>
+                            <div class="fs-lg text-truncate text-truncate-lg">@Html.Raw(Model.GetShownLoginName())</div>
+                            @*<span class="text-truncate text-truncate-md opacity-80">drlantern@gotbootstrap.com</span>*@
                         </div>
                     </div>
                 </div>
                 <div class="dropdown-divider m-0"></div>
+                @if (Model.IsImpersonatedLogin)
+                {
+                    <a href="#" class="dropdown-item" data-action="app-userprofileback" id="UserProfileBackToMyAccountButton">
+                        <span class="fa fa-reply kt-font-danger">
+                            @L("BackToMyAccount")
+                        </span>
+                    </a>
+                }
+                @*<a href="#" class="dropdown-item" data-action="app-managelinkedaccount" id="ManageLinkedAccountsLink">
+            <span  class="flaticon-user-settings">
+                @L("ManageLinkedAccounts")
+            </span>
+        </a>*@
+                @*<div class="kt-notification__custom py-0 linked-accounts">
+            <ul id="RecentlyUsedLinkedUsers" class="kt-nav linked-accounts"
+                aria-label="@L("LinkedAccounts")"
+                role="menu"></ul>
+        </div>*@
+                @*@if (UserDelegationConfiguration.IsEnabled && !Model.IsImpersonatedLogin)
+        {
+            <a href="#" class="kt-notification__item" id="ManageUserDelegations">
+                <div class="kt-notification__item-icon">
+                    <i class="flaticon-users"></i>
+                </div>
+                <div class="kt-notification__item-details">
+                    <div class="kt-notification__item-title kt-font-bold">
+                        <span>
+                            @L("ManageUserDelegations")
+                        </span>
+                    </div>
+                </div>
+            </a>
+        }*@
+
+                <a href="#" class="dropdown-item" data-action="app-changepassword" id="UserProfileChangePasswordLink">
+                    <span class="flaticon-lock">
+                        @L("ChangePassword")
+                    </span>
+                </a>
+                <a href="#" class="dropdown-item" data-action="app-loginattempt" id="ShowLoginAttemptsLink">
+                    <span class="flaticon-list">
+                        @L("LoginAttempts")
+                    </span>
+                </a>
+                <a href="#" class="dropdown-item" data-action="app-changeprofile" id="UserProfileChangePictureLink">
+                    <span class="flaticon-profile-1">
+                        @L("ChangeProfilePicture")
+                    </span>
+                </a>
+                <a href="#" class="dropdown-item" data-action="app-setting" id="UserProfileMySettingsLink">
+                    <span class="flaticon-cogwheel">
+                        @L("MySettings")
+                    </span>
+                </a>
+                <a href="#" class="dropdown-item" data-action="app-download" id="UserDownloadCollectedDataLink">
+                    <span class="flaticon-download">
+                        @L("DownloadCollectedData")
+                    </span>
+                </a>
+                <div class="dropdown-divider m-0"></div>
+
                 <a href="#" class="dropdown-item" data-action="app-reset">
                     <span data-i18n="drpdwn.reset_layout">Reset Layout</span>
                 </a>
@@ -648,22 +713,74 @@
                 </a>
                 <div class="dropdown-multilevel dropdown-multilevel-left">
                     <div class="dropdown-item">
+                        <i class="@Model.CurrentLanguage.Icon" aria-label="@Model.CurrentLanguage.Icon"></i>
                         Language
                     </div>
                     <div class="dropdown-menu">
-                        <a href="#?lang=fr" class="dropdown-item" data-action="lang" data-lang="fr">Français</a>
-                        <a href="#?lang=en" class="dropdown-item active" data-action="lang" data-lang="en">English (US)</a>
-                        <a href="#?lang=es" class="dropdown-item" data-action="lang" data-lang="es">Español</a>
-                        <a href="#?lang=ru" class="dropdown-item" data-action="lang" data-lang="ru">Русский язык</a>
-                        <a href="#?lang=jp" class="dropdown-item" data-action="lang" data-lang="jp">日本語</a>
-                        <a href="#?lang=ch" class="dropdown-item" data-action="lang" data-lang="ch">中文</a>
+                        @if (Model.Languages.Count > 1)
+                        {
+                            <div class="kt-header__topbar-item kt-header__topbar-item--langs dropdown-language" aria-haspopup="true">
+                                <div class="kt-header__topbar-wrapper" data-toggle="dropdown" data-offset="10px,0px" aria-expanded="false">
+                                    <span class="kt-header__topbar-icon kt-header__topbar-icon--brand">
+                                    </span>
+                                </div>
+                                <div class="dropdown-menu dropdown-menu-fit dropdown-menu-right dropdown-menu-anim dropdown-menu-top-unround" aria-label="@L("Languages")">
+                                    <ul class="kt-nav kt-margin-t-10 kt-margin-b-10">
+                                        @foreach (var languageInfo in Model.Languages.Where(language => language.Name != Model.CurrentLanguage.Name))
+                                        {
+                                            <li class="kt-nav__item">
+                                                <a href="@Url.Action("ChangeCulture", "AbpLocalization", new {
+                                        area = "",
+                                        cultureName = languageInfo.Name,
+                                        returnUrl = Context.Request.Path + Context.Request.QueryString
+                                    })" class="kt-nav__link">
+                                                    <span class="kt-nav__link-icon">
+                                                        <i class="@languageInfo.Icon"></i>
+                                                    </span>
+                                                    <span class="kt-nav__link-text">
+                                                        @languageInfo.DisplayName
+                                                    </span>
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                        }
+                        @foreach (var languageInfo in Model.Languages.Where(language => language.Name != Model.CurrentLanguage.Name))
+                        {
+                            <a href="@Url.Action("ChangeCulture", "AbpLocalization", new {
+                                        area = "",
+                                        cultureName = languageInfo.Name,
+                                        returnUrl = Context.Request.Path + Context.Request.QueryString
+                                    })" class="dropdown-item" data-action="lang" data-lang="@languageInfo.Name">
+                                <span class="kt-nav__link-icon">
+                                    <i class="@languageInfo.Icon"></i>
+                                </span>
+                                <span class="kt-nav__link-text">
+                                    @languageInfo.DisplayName
+                                </span>
+                            </a>
+                        }
+                        @*<a href="#?lang=en" class="dropdown-item active" data-action="lang" data-lang="@Model.CurrentLanguage.">@Model.CurrentLanguage.Name</a>*@
+
+                        @*<a href="#?lang=fr" class="dropdown-item" data-action="lang" data-lang="fr">Français</a>
+                <a href="#?lang=en" class="dropdown-item active" data-action="lang" data-lang="en">English (US)</a>
+                <a href="#?lang=es" class="dropdown-item" data-action="lang" data-lang="es">Español</a>
+                <a href="#?lang=ru" class="dropdown-item" data-action="lang" data-lang="ru">Русский язык</a>
+                <a href="#?lang=jp" class="dropdown-item" data-action="lang" data-lang="jp">日本語</a>
+                <a href="#?lang=ch" class="dropdown-item" data-action="lang" data-lang="ch">中文</a>*@
                     </div>
                 </div>
                 <div class="dropdown-divider m-0"></div>
-                <a class="dropdown-item fw-500 pt-3 pb-3" href="page_login.html">
-                    <span data-i18n="drpdwn.page-logout">Logout</span>
+                <a href="@Url.Action("Logout", "Account", new {area = string.Empty})" class="dropdown-item fw-500 pt-3 pb-3">
+                    <span data-i18n="drpdwn.page-logout">
+                        @L("Logout")
+                                    </span>
                     <span class="float-right fw-n"></span>
-                </a>
+                    </a>
+
+               
             </div>
         </div>
     </div>

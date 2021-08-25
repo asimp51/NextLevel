@@ -327,7 +327,7 @@
                 Agenda.push(json);
             }
 
-            managementReview.Agenda = Agenda,
+            managementReview.Agenda = Agenda;
                 //managementReview.Department = $("#Department").val(),
                 //managementReview.MeetingType = $("#MeetingType").val(),
 

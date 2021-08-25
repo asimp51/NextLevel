@@ -13,6 +13,10 @@
             viewUrl: abp.appPath + 'App/RiskHazards/RiskTypeLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_RiskHazardRiskTypeLookupTableModal.js',
             modalClass: 'RiskTypeLookupTableModal'
+        });        var _RiskHazardriskActivityLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/RiskHazards/RiskActivityLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_RiskHazardRiskActivityLookupTableModal.js',
+            modalClass: 'RiskActivityLookupTableModal'
         });
    
         $('.date-picker').datetimepicker({
@@ -50,6 +54,21 @@
                 _$riskHazardInformationForm.find('input[name=riskTypeId]').val(''); 
         });
 		
+        $('#OpenRiskActivityLookupTableButton').click(function () {
+
+            var riskHazard = _$riskHazardInformationForm.serializeFormToObject();
+
+            _RiskHazardriskActivityLookupTableModal.open({ id: riskHazard.riskActivityId, displayName: riskHazard.riskActivityActivity }, function (data) {
+                _$riskHazardInformationForm.find('input[name=riskActivityActivity]').val(data.displayName); 
+                _$riskHazardInformationForm.find('input[name=riskActivityId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearRiskActivityActivityButton').click(function () {
+                _$riskHazardInformationForm.find('input[name=riskActivityActivity]').val(''); 
+                _$riskHazardInformationForm.find('input[name=riskActivityId]').val(''); 
+        });
+		
 
 
         function save(successCallback) {
@@ -62,6 +81,10 @@
             }
             if ($('#RiskHazard_RiskTypeId').prop('required') && $('#RiskHazard_RiskTypeId').val() == '') {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('RiskType')));
+                return;
+            }
+            if ($('#RiskHazard_RiskActivityId').prop('required') && $('#RiskHazard_RiskActivityId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('RiskActivity')));
                 return;
             }
 

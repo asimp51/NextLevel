@@ -78,7 +78,17 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View();
         }
+        public async Task<ViewComponentResult> UpdateRiskActivityVC(int id)
+        {
 
+            return ViewComponent("RiskActivity",new{ RiskId= id });
+        }
+
+        public async Task<ViewComponentResult> RiskMatrixTool()
+        {
+
+            return ViewComponent("RiskMatrixTool");
+        }
         public async Task<ViewComponentResult> UpdateLegendKeysVC()
         {
 

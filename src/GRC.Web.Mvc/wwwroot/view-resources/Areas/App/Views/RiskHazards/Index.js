@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.RiskHazards.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/RiskHazards/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditRiskHazardModal'
+        });       
 
 		 var _viewRiskHazardModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/RiskHazards/ViewriskHazardModal',
@@ -62,7 +66,8 @@
 					minIsResidualRiskAcceptableFilter: $('#MinIsResidualRiskAcceptableFilterId').val(),
 					maxIsResidualRiskAcceptableFilter: $('#MaxIsResidualRiskAcceptableFilterId').val(),
 					riskImpactTitleFilter: $('#RiskImpactTitleFilterId').val(),
-					riskTypeTitleFilter: $('#RiskTypeTitleFilterId').val()
+					riskTypeTitleFilter: $('#RiskTypeTitleFilterId').val(),
+					riskActivityActivityFilter: $('#RiskActivityActivityFilterId').val()
                     };
                 }
             },
@@ -81,7 +86,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/RiskHazards/ViewRiskHazard/" + data.record.riskHazard.id;
+                                    _viewRiskHazardModal.open({ id: data.record.riskHazard.id });
                                 }
                         },
 						{
@@ -90,7 +95,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/RiskHazards/CreateOrEdit/" + data.record.riskHazard.id;                                
+                            _createOrEditModal.open({ id: data.record.riskHazard.id });                                
                             }
                         }, 
 						{
@@ -183,6 +188,11 @@
 						targets: 16,
 						 data: "riskTypeTitle" ,
 						 name: "riskTypeFk.title" 
+					},
+					{
+						targets: 17,
+						 data: "riskActivityActivity" ,
+						 name: "riskActivityFk.activity" 
 					}
             ]
         });
@@ -220,7 +230,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewRiskHazardButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _riskHazardsService
@@ -247,7 +259,8 @@
 					minIsResidualRiskAcceptableFilter: $('#MinIsResidualRiskAcceptableFilterId').val(),
 					maxIsResidualRiskAcceptableFilter: $('#MaxIsResidualRiskAcceptableFilterId').val(),
 					riskImpactTitleFilter: $('#RiskImpactTitleFilterId').val(),
-					riskTypeTitleFilter: $('#RiskTypeTitleFilterId').val()
+					riskTypeTitleFilter: $('#RiskTypeTitleFilterId').val(),
+					riskActivityActivityFilter: $('#RiskActivityActivityFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

@@ -28,7 +28,7 @@
                             <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
             @if (IsGranted(AppPermissions.Pages_RiskHazards_Create))
                             {
-                                <a href="\App\RiskHazards\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewRiskHazard")</a>                
+                                <button id="CreateNewRiskHazardButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewRiskHazard")</button>                
                             }
                         </div>
                     </div>
@@ -171,6 +171,12 @@
 									<input type="text" class="form-control" name="riskTypeTitleFilter" id="RiskTypeTitleFilterId">
 								</div>
                             </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="RiskActivityActivityFilterId">(@L("RiskActivity")) @L("Activity")</label>
+									<input type="text" class="form-control" name="riskActivityActivityFilter" id="RiskActivityActivityFilterId">
+								</div>
+                            </div>
                 </div>
                 <div class="row mb-4">
                     <div class="col-xl-12">
@@ -199,6 +205,7 @@
 								<th>@L("IsResidualRiskAcceptable")</th>
 								<th>@L("RiskImpactTitle")</th>
 								<th>@L("RiskTypeTitle")</th>
+								<th>@L("RiskActivityActivity")</th>
                         </tr>
                     </thead>
                 </table>

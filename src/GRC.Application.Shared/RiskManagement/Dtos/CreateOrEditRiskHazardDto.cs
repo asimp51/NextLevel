@@ -2,15 +2,20 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace GRC.RiskManagement.Dtos
 {
     public class CreateOrEditRiskHazardDto : EntityDto<int?>
     {
+		public List<CreateOrEditRiskHazardDto> Hazards { get; set; }
+		public List<CreateOrEditRiskMitigationDto> Mitigation { get; set; }
+		public List<long> MemberedParticipant { get; set; }
 
 		public string Description { get; set; }
-		
-		
+		public virtual DateTime? NextRiskDate { get; set; }
+
+
 		public int? IsLegelConcern { get; set; }
 		
 		
@@ -48,11 +53,15 @@ namespace GRC.RiskManagement.Dtos
 		
 		
 		public int? IsResidualRiskAcceptable { get; set; }
+		public bool CheckIsRisk { get; set; }
+
 		
-		
+
 		 public int? RiskImpactId { get; set; }
 		 
 		 		 public int? RiskTypeId { get; set; }
+		 
+		 		 public int? RiskActivityId { get; set; }
 		 
 		 
     }

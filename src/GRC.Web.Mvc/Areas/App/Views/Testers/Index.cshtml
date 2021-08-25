@@ -1,0 +1,788 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Testers
+@using GRC.Web.Areas.App.Startup
+@model TestersViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Testers;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Testers/Index.js" asp-append-version="true"></script>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.17/d3.min.js'></script>
+
+}
+
+<style>
+    .full-container {
+        background-color: red;
+        width: 100%;
+        height: 100%;
+        font-family: 'Roboto', sans-serif;
+    }
+
+
+    /* ########################   DEPARTMENT INFO  ############################*/
+
+    .department-information {
+        font-family: 'Roboto', sans-serif;
+        display: none;
+        box-shadow: 0 0 5px #999999;
+        position: absolute;
+        max-width: 200px;
+        top: 60px;
+        left: 20px;
+        padding: 10px;
+        background-color: white;
+    }
+
+        .department-information .dept-name {
+            color: #26a69a;
+            font-weight: bold;
+        }
+
+        .department-information .dept-description {
+            margin-top: 10px;
+            color: #959b9a;
+            font-size: 13px;
+        }
+
+        .department-information .dept-emp-count {
+            margin-top: 10px;
+            color: #959b9a;
+            font-size: 13px;
+        }
+
+    /* ############################## SEARCHBOX ######################################### */
+
+    .user-search-box {
+        overflow: hidden;
+        position: absolute;
+        right: 0;
+        height: 100%;
+        top: 0;
+        width: 0;
+        background-color: white;
+        border: 1px solid #c7dddb;
+        font-family: 'Roboto', sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    ::-webkit-input-placeholder {
+        /* WebKit, Blink, Edge */
+        color: #bcbcc4;
+        opacity: 0.5;
+    }
+
+    :-moz-placeholder {
+        /* Mozilla Firefox 4 to 18 */
+        color: #bcbcc4;
+        opacity: 0.5;
+    }
+
+    ::-moz-placeholder {
+        /* Mozilla Firefox 19+ */
+        color: #bcbcc4;
+        opacity: 0.5;
+    }
+
+    :-ms-input-placeholder {
+        /* Internet Explorer 10-11 */
+        color: #bcbcc4;
+        opacity: 0.5;
+    }
+
+    .user-search-box .input-box {
+        width: 100%;
+        height: 200px;
+        top: 0;
+        background-color: #e8efee;
+    }
+
+    .user-search-box .close-button-wrapper i {
+        margin: 10px;
+        margin-left: 9%;
+        font-size: 60px;
+        font-weight: 400;
+        color: #aa1414;
+    }
+
+    .user-search-box input {
+        color: gray !important;
+        background-color: transparent;
+        border: none;
+        border-bottom: 1px solid #9e9e9e;
+        border-radius: 0;
+        outline: none;
+        height: 3rem;
+        width: 100%;
+        font-size: 1rem;
+        margin: 0 0 20px 0;
+        padding: 0;
+        box-shadow: none;
+        box-sizing: content-box;
+        transition: all 0.3s;
+    }
+
+        .user-search-box input:focus {
+            border-bottom: 1px solid #26a69a;
+            box-shadow: 0 1px 0 0 #26a69a;
+        }
+
+    .user-search-box .result-header {
+        background-color: white;
+        font-weight: 700;
+        padding: 12px;
+        color: gray;
+        border-top: 2px solid #d3e8e5;
+        border-bottom: 1px solid #d3e8e5;
+    }
+
+    .user-search-box .result-list {
+        position: absolute;
+        max-height: 100%;
+        min-width: 100%;
+        overflow: auto;
+    }
+
+    .user-search-box .buffer {
+        width: 100%;
+        height: 400px;
+    }
+
+    .user-search-box .list-item {
+        clear: both;
+        background-color: white;
+        position: relative;
+        background-color: white;
+        width: 100%;
+        height: 100px;
+        border-top: 1px solid #d3e8e5;
+    }
+
+        .user-search-box .list-item a {
+            display: inline;
+            margin: 0;
+        }
+
+        .user-search-box .list-item .image-wrapper {
+            float: left;
+            width: 100px;
+            height: 100px;
+        }
+
+        .user-search-box .list-item .image {
+            width: 70px;
+            height: 70px;
+            margin-left: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+
+        .user-search-box .list-item .description {
+            padding: 15px;
+            padding-left: 0px;
+            float: left;
+            width: 180px;
+        }
+
+        .user-search-box .list-item .buttons {
+            padding: 15px;
+            padding-left: 0px;
+            float: left;
+            width: auto;
+        }
+
+        .user-search-box .list-item .description .name {
+            font-size: 15px;
+            color: #aa1414;
+            font-weight: 900;
+            margin: 0;
+            padding: 0;
+            letter-spacing: 1px;
+        }
+
+        .user-search-box .list-item .description .position-name {
+            color: #59525b;
+            letter-spacing: 1px;
+            font-size: 12px;
+            font-weight: 900;
+            margin: 0;
+            margin-top: 3px;
+            padding: 0;
+        }
+
+        .user-search-box .list-item .description .area {
+            color: #91a4a5;
+            letter-spacing: 1px;
+            font-size: 12px;
+            font-weight: 400;
+            margin: 0;
+            margin-top: 3px;
+            padding: 0;
+        }
+
+        .user-search-box .list-item .btn-locate {
+            margin-top: 30px;
+        }
+
+        .user-search-box .list-item .btn-search-box {
+            font-size: 10px;
+        }
+
+    .user-search-box .close-button-wrapper i:hover {
+        color: black;
+        cursor: pointer;
+    }
+
+    .user-search-box .input-wrapper {
+        width: 80%;
+        margin: 0 auto;
+    }
+
+    .user-search-box .input-bottom-placeholder {
+        margin-top: -16px;
+        color: #bcbcc4;
+        letter-spacing: 1px;
+    }
+
+
+    /* ############################### Tooltip css ########################### */
+
+    .profile-image-wrapper {
+        background-size: 210px;
+        margin: 30px;
+        border-radius: 50%;
+        width: 210px;
+        height: 210px;
+    }
+
+    .customTooltip-wrapper {
+        font-family: 'Roboto', sans-serif;
+        opacity: 0;
+        /* NEW */
+        display: none;
+        position: absolute;
+    }
+
+    .customTooltip {
+        background: white;
+        box-shadow: 0 0 5px #999999;
+        color: #333;
+        position: absolute;
+        font-size: 12px;
+        left: 130px;
+        text-align: center;
+        top: 95px;
+        z-index: 10;
+        text-align: left;
+    }
+
+    .tooltip-hr {
+        width: 70px;
+        background-color: #91a4a5;
+        height: 1px;
+        margin-left: auto;
+        margin-right: auto;
+        margin-top: -17px;
+        margin-bottom: 25px;
+    }
+
+    .tooltip-desc {
+        padding-left: 10px;
+        margin-top: -20px;
+        margin-left: 20px;
+        overflow: auto;
+    }
+
+        .tooltip-desc .name {
+            color: #962828;
+            font-weight: 900;
+            letter-spacing: 1px;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 2px;
+            text-decoration: none;
+        }
+
+            .tooltip-desc .name:hover {
+                text-decoration: underline;
+            }
+
+        .tooltip-desc .position {
+            color: #59525b;
+            letter-spacing: 1px;
+            font-size: 17px;
+            font-weight: 500;
+            margin-bottom: 2px;
+            margin-top: 0px;
+        }
+
+        .tooltip-desc .area {
+            color: #91a4a5;
+            letter-spacing: 1px;
+            font-size: 16px;
+            font-weight: 400;
+            margin-bottom: 2px;
+            margin-top: 7px;
+        }
+
+        .tooltip-desc .office {
+            color: #91a4a5;
+            line-height: 160%;
+            font-size: 14px;
+            font-weight: 400;
+            margin-bottom: -10px;
+            margin-top: -5px;
+        }
+
+        .tooltip-desc .tags-wrapper .title {
+            display: inline-block;
+            float: left;
+        }
+
+        .tooltip-desc .tags-wrapper .tags {
+            display: inline-block;
+            float: left;
+        }
+
+    .bottom-tooltip-hr {
+        width: 100%;
+        background-color: #58993e;
+        height: 3px;
+        margin-left: auto;
+        margin-right: auto;
+        margin-top: -17px;
+    }
+
+    .btn-tooltip-department {
+        margin-top: 20px;
+    }
+
+    .btn.disabled {
+        background-color: #DFDFDF !important;
+        box-shadow: none;
+        color: #9F9F9F !important;
+        cursor: default;
+    }
+
+    .btn {
+        border: none;
+        border-radius: 2px;
+        height: 36px;
+        line-height: 36px;
+        outline: 0;
+        text-transform: uppercase;
+        vertical-align: middle;
+        -webkit-tap-highlight-color: transparent;
+        text-decoration: none;
+        color: #fff;
+        background-color: #26a69a;
+        text-align: center;
+        letter-spacing: .5px;
+        transition: .2s ease-out;
+        cursor: pointer;
+        box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.16), 0 2px 10px 0 rgba(0, 0, 0, 0.12);
+    }
+
+        .btn:hover {
+            box-shadow: 0 5px 11px 0 rgba(0, 0, 0, 0.18), 0 4px 15px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        .btn.disabled:hover {
+            box-shadow: none;
+        }
+
+
+    /* ####################################### TAGS ###################################### */
+
+    .tags {
+        list-style: none;
+        margin-top: -9px;
+        margin-left: 5px;
+        overflow: hidden;
+        padding: 0;
+    }
+
+    .tags-wrapper {
+        font-size: 2.28rem;
+        line-height: 110%;
+        margin: 1.14rem 0 0.912rem 0;
+    }
+
+        .tags-wrapper .title {
+            color: #91a4a5;
+            font-size: 24px;
+        }
+
+    .tags li {
+        float: left;
+    }
+
+    .tag {
+        font-size: 11px;
+        background: #E1ECF4;
+        border-radius: 2px;
+        color: ##39739d;
+        display: inline-block;
+        height: 20px;
+        line-height: 20px;
+        padding: 0 5px 0 5px;
+        position: relative;
+        margin: 0 5px 5px 0;
+        text-decoration: none;
+        -webkit-transition: color 0.2s;
+    }
+
+
+    /* #############################   Buttons  ############################################*/
+
+    .btn-search {
+        top: 80px;
+    }
+
+    .btn-fullscreen {
+        top: 20px;
+    }
+
+    .btn-back {
+        top: 20px;
+        left: 20px;
+        display: none;
+    }
+
+    .btn-show-my-self {
+        top: 50px;
+    }
+
+    .btn-action {
+        position: absolute;
+        right: 25px;
+        height: 26px;
+        color: white;
+        background-color: #aa1414;
+        border: 1px solid black;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 15px;
+        font-family: 'Roboto', sans-serif;
+    }
+
+        .btn-action:focus {
+            outline: 0;
+            background-color: #aa1414;
+        }
+
+        .btn-action:hover {
+            background-color: #490b0b;
+        }
+
+        .btn-action i {
+            font-size: 14px;
+        }
+
+        .btn-action .icon {
+            background-color: #c19e45;
+            padding: 5px 6px 5px 6px;
+            border-radius: 11px;
+            margin-right: -7px;
+        }
+
+
+    /* ############################################## SVG ################################# */
+
+    .nodeHasChildren {
+        fill: white;
+    }
+
+    .nodeDoesNotHaveChildren {
+        fill: white;
+    }
+
+    .nodeRepresentsCurrentUser {
+        stroke: Chartreuse;
+        stroke-width: 3;
+    }
+
+    text {
+        fill: dimgray;
+    }
+
+    .link {
+        fill: none;
+        stroke: #ccc;
+        stroke-width: 1.5px;
+    }
+
+    .node {
+        cursor: pointer;
+    }
+
+    .node-collapse {
+        stroke: grey;
+    }
+
+    .node-collapse-right-rect {
+        fill: #70c645;
+        stroke: #70c645;
+    }
+
+    .node text {
+        fill: white;
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 10px;
+    }
+
+    .node circle {
+        stroke-width: 1px;
+        stroke: #70c645;
+        fill: #70c645;
+    }
+
+    .node-group .emp-name {
+        fill: #962828;
+        font-size: 12px;
+        font-weight: 600
+    }
+
+    .node-group .emp-position-name {
+        fill: #59525b;
+        font-size: 11px;
+    }
+
+    .node-group .emp-area {
+        fill: #91a4a5;
+        font-size: 10px;
+    }
+
+    .node-group .emp-count,
+    .node-group .emp-count-icon {
+        fill: #91a4a5;
+        font-size: 12px;
+    }
+</style>
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        @*<i class="subheader-icon fal fa-chart-area"></i>@L("Meetings") <span class="fw-300">@L("ItStartsWithUs")</span>*@
+    </h1>
+    @*<div class="subheader-block d-lg-flex align-items-center">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>EXPENSES</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-primary-500">
+                    $47,000
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>MY PROFITS</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>*@
+</div>
+
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="panel-content">
+            <div class="border px-3 pt-3 pb-0 rounded">
+                <ul class="nav nav-pills" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("Meetings")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("MeetingsStats")</a></li>
+                    @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>Time</a></li>*@
+                </ul>
+                <div class="tab-content py-3">
+                    <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
+                        <div id="panel-1" class="panel">
+                            @*<div class="panel-hdr">
+                                    <h2>
+                                        @L("InternalAuditSchedules")
+                                    </h2>
+                                    <div class="panel-toolbar">
+
+                                    </div>
+                                </div>*@
+                            <div class="panel-container show">
+                                <div class="panel-content">
+                                    <div class="row">
+                                        <div class="col-lg-12">
+                                            <div id="panel-1" class="panel">
+                                                <div class="panel-hdr">
+                                                    <h2>
+                                                        Example <span class="fw-300"><i>Table</i></span>
+                                                    </h2>
+                                                    <div class="panel-toolbar">
+
+                                                    </div>
+                                                </div>
+                                                <div class="panel-container show">
+                                                    <div class="panel-content">
+                                                        @*<div class="panel-tag">
+                                                                <p>
+                                                                    The Buttons extension provides a powerful set of selector options so you can select which buttons to perform actions upon. This is very similar to the core DataTables <code>rows()</code>, <code>columns()</code> and <code>cells()</code> which provide the ability to select elements from the table, and more generally like jQuery selectors, so you will be immediately familiar with this interface.
+                                                                </p>
+                                                                <p>
+                                                                    Learn more about the buttons api at <a href="https://datatables.net/reference/api/buttons()" target="_blank">https://datatables.net/reference/api/buttons()</a>
+                                                                </p>
+                                                            </div>*@
+                                                        <!-- datatable start -->
+
+                                                        <div id="full-container">
+                                                            <button class="btn-action btn-fullscreen" onclick="params.funcs.toggleFullScreen()">Fullscreen <span class='icon' /> <i class="fa fa-arrows-alt" aria-hidden="true"></i></span></button>
+                                                            <button class="btn-action btn-show-my-self" onclick="params.funcs.showMySelf()"> Show myself <span class='icon' /> <i class="fa fa-user" aria-hidden="true"></i></span></button>
+
+                                                            <button class=" btn-action btn-search" onclick="params.funcs.search()"> Search <span class='icon' /> <i class="fa fa-search" aria-hidden="true"></i></span></button>
+
+                                                            <button class=" btn-action btn-back" onclick="params.funcs.back()"> Back <span class='icon' /> <i class="fa fa-arrow-left" aria-hidden="true"></i></span></button>
+
+                                                            <div class="department-information">
+                                                                <div class="dept-name">
+                                                                    dept name
+                                                                </div>
+                                                                <div class="dept-emp-count">
+                                                                    dept description test, this is department description
+                                                                </div>
+                                                                <div class="dept-description">
+                                                                    dept description test, this is department description
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="user-search-box">
+                                                                <div class="input-box">
+                                                                    <div class="close-button-wrapper"><i onclick="params.funcs.closeSearchBox()" class="fa fa-times" aria-hidden="true"></i></div>
+                                                                    <div class="input-wrapper">
+                                                                        <input type="text" class="search-input" placeholder="Search" />
+                                                                        <div class="input-bottom-placeholder">By Firstname, Lastname, Tags</div>
+                                                                    </div>
+                                                                    <div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="result-box">
+                                                                    <div class="result-header"> RESULTS </div>
+                                                                    <div class="result-list">
+
+
+                                                                        <div class="buffer"></div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div id="svgChart"></div>
+                                                            <!--
+                                                               <button class="btn btn-expand" onclick="params.funcs.expandAll()">Expand All</button>
+                                                            -->
+                                                        </div>
+                                                        <!-- datatable end -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+                        <div class="row">
+                            <div class="col-lg-6 sortable-grid ui-sortable">
+                                <div id="panel-6" class="panel panel-sortable" role="widget">
+                                    <div class="panel-hdr" role="heading">
+                                        <h2 class="ui-sortable-handle">Secession Scale </h2>
+                                        <div class="panel-saving mr-2" style="display:none"><i class="fal fa-spinner-third fa-spin-4x fs-xl"></i></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-panel hover-effect-dot js-panel-collapse waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></a><a href="#" class="btn btn-panel hover-effect-dot js-panel-fullscreen waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Fullscreen"></a><a href="#" class="btn btn-panel hover-effect-dot js-panel-close waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></a></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown"><i class="fal fa-ellipsis-v"></i></a><div class="dropdown-menu dropdown-menu-animated dropdown-menu-right p-0"><a href="#" class="dropdown-item js-panel-refresh"><span data-i18n="drpdwn.refreshpanel">Refresh Content</span></a> <a href="#" class="dropdown-item js-panel-locked"><span data-i18n="drpdwn.lockpanel">Lock Position</span></a>  <div class="dropdown-multilevel dropdown-multilevel-left">											<div class="dropdown-item">												<span data-i18n="drpdwn.panelcolor">Panel Style</span>											</div>											<div class="dropdown-menu d-flex flex-wrap" style="min-width: 9.5rem; width: 9.5rem; padding: 0.5rem"><a href="#" class="btn d-inline-block bg-primary-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-700 bg-success-gradient" style="margin:1px;"></a><a href="#" class="btn d-inline-block bg-primary-500 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-500 bg-info-gradient" style="margin:1px;"></a><a href="#" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-primray-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-primray-gradient" style="margin:1px;"></a><a href="#" class="btn d-inline-block bg-info-600 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-700 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-700 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-600 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-600 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-danger-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-danger-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-faded width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-faded" style="margin:1px;"></a></div>										</div><div class="dropdown-divider m-0"></div><a href="#" class="dropdown-item js-panel-reset"><span data-i18n="drpdwn.resetpanel">Reset Panel</span></a></div></div>
+                                    </div>
+                                    <div class="panel-container show" role="content">
+                                        <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+                                        <div class="panel-content p-0 mb-g">
+                                            <div class="alert alert-success alert-dismissible fade show border-faded border-left-0 border-right-0 border-top-0 rounded-0 m-0" role="alert">
+                                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                    <span aria-hidden="true"><i class="fal fa-times"></i></span>
+                                                </button>
+                                                <strong>Last update was on <span class="js-get-date">Wednesday, July 14, 2021</span></strong> - Your logs are all up to date.
+                                            </div>
+                                        </div>
+                                        <div class="panel-content">
+                                            <div class="row  mb-g">
+                                                <div class="col-md-6 d-flex align-items-center">
+                                                    <div id="flotPie" class="w-100" style="height: 250px; padding: 0px; position: relative;"><canvas class="flot-base" style="direction: ltr; position: absolute; left: 0px; top: 0px; width: 359.5px; height: 250px;" width="359" height="250"></canvas><canvas class="flot-overlay" width="359" height="250" style="direction: ltr; position: absolute; left: 0px; top: 0px; width: 359.5px; height: 250px;"></canvas><span class="pieLabel" id="pieLabel0" style="position: absolute; top: 134px; left: 246.586px;"><div style="font-size:x-small;text-align:center;padding:2px;color:#886ab5;">Asia<br>60%</div></span><span class="pieLabel" id="pieLabel2" style="position: absolute; top: 105px; left: 81.6641px;"><div style="font-size:x-small;text-align:center;padding:2px;color:#ffc241;">ica<br></div></span><span class="pieLabel" id="pieLabel4" style="position: absolute; top: 42px; left: 111.32px;"><div style="font-size:x-small;text-align:center;padding:2px;color:#1dc9b7;">Europe<br>11%</div></span></div>
+                                                </div>
+                                                <div class="col-md-6 col-lg-5 mr-lg-auto">
+                                                    <div class="d-flex mt-2 mb-1 fs-xs text-primary">
+                                                        Current Usage
+                                                    </div>
+                                                    <div class="progress progress-xs mb-3">
+                                                        <div class="progress-bar" role="progressbar" style="width: 70%;" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
+                                                    </div>
+                                                    <div class="d-flex mt-2 mb-1 fs-xs text-info">
+                                                        Net Usage
+                                                    </div>
+                                                    <div class="progress progress-xs mb-3">
+                                                        <div class="progress-bar bg-info-500" role="progressbar" style="width: 30%;" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"></div>
+                                                    </div>
+                                                    <div class="d-flex mt-2 mb-1 fs-xs text-warning">
+                                                        Users blocked
+                                                    </div>
+
+                                                    <div class="progress progress-xs mb-3">
+                                                        <div class="progress-bar bg-warning-500" role="progressbar" style="width: 40%;" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"></div>
+                                                    </div>
+                                                    <div class="d-flex mt-2 mb-1 fs-xs text-danger">
+                                                        Custom cases
+                                                    </div>
+                                                    <div class="progress progress-xs mb-3">
+                                                        <div class="progress-bar bg-danger-500" role="progressbar" style="width: 15%;" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"></div>
+                                                    </div>
+                                                    <div class="d-flex mt-2 mb-1 fs-xs text-success">
+                                                        Test logs
+                                                    </div>
+                                                    <div class="progress progress-xs mb-3">
+                                                        <div class="progress-bar bg-success-500" role="progressbar" style="width: 25%;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                                                    </div>
+                                                    <div class="d-flex mt-2 mb-1 fs-xs text-dark">
+                                                        Uptime records
+                                                    </div>
+                                                    <div class="progress progress-xs mb-3">
+                                                        <div class="progress-bar bg-fusion-500" role="progressbar" style="width: 10%;" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 sortable-grid ui-sortable">
+                                <div id="panel-5" class="panel panel-sortable" role="widget">
+                                    <div class="panel-hdr" role="heading">
+                                        <h2 class="ui-sortable-handle">Subscriptions Hourly</h2>
+                                        <div class="panel-saving mr-2" style="display:none"><i class="fal fa-spinner-third fa-spin-4x fs-xl"></i></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-panel hover-effect-dot js-panel-collapse waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></a> <a href="#" class="btn btn-panel hover-effect-dot js-panel-fullscreen waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Fullscreen"></a> <a href="#" class="btn btn-panel hover-effect-dot js-panel-close waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></a></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown"><i class="fal fa-ellipsis-v"></i></a><div class="dropdown-menu dropdown-menu-animated dropdown-menu-right p-0"><a href="#" class="dropdown-item js-panel-refresh"><span data-i18n="drpdwn.refreshpanel">Refresh Content</span></a> <a href="#" class="dropdown-item js-panel-locked"><span data-i18n="drpdwn.lockpanel">Lock Position</span></a>  <div class="dropdown-multilevel dropdown-multilevel-left">											<div class="dropdown-item">												<span data-i18n="drpdwn.panelcolor">Panel Style</span>											</div>											<div class="dropdown-menu d-flex flex-wrap" style="min-width: 9.5rem; width: 9.5rem; padding: 0.5rem"><a href="#" class="btn d-inline-block bg-primary-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-500 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-500 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-primray-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-primray-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-700 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-700 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-600 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-600 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-danger-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-danger-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-faded width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-faded" style="margin:1px;"></a></div>										</div>  <div class="dropdown-divider m-0"></div><a href="#" class="dropdown-item js-panel-reset"><span data-i18n="drpdwn.resetpanel">Reset Panel</span></a></div></div>
+                                    </div>
+                                    <div class="panel-container show" role="content">
+                                        <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+                                        <div class="panel-content">
+                                            <h5>Subscription Views / hour</h5>
+                                            <div id="barChart" style="width: 100%; height: 160px; padding: 0px; position: relative;">
+                                                <canvas class="flot-base" style="direction: ltr; position: absolute; left: 0px; top: 0px; width: 743px; height: 160px;" width="743" height="160"></canvas><canvas class="flot-overlay" width="743" height="160" style="direction: ltr; position: absolute; left: 0px; top: 0px; width: 743px; height: 160px;"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @*<div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+                            Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
+                        </div>*@
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

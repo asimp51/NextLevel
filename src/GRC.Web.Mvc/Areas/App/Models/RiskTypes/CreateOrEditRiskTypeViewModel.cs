@@ -4,7 +4,7 @@ using Abp.Extensions;
 
 namespace GRC.Web.Areas.App.Models.RiskTypes
 {
-    public class CreateOrEditRiskTypeViewModel
+    public class CreateOrEditRiskTypeModalViewModel
     {
        public CreateOrEditRiskTypeDto RiskType { get; set; }
 

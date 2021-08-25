@@ -2,6 +2,7 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace GRC.RiskManagement.Dtos
 {
@@ -9,8 +10,9 @@ namespace GRC.RiskManagement.Dtos
     {
 
 		public string Title { get; set; }
-		
-		
+
+		public virtual DateTime? NextRiskDate { get; set; }
+
 		public string Description { get; set; }
 		
 		
@@ -24,7 +26,8 @@ namespace GRC.RiskManagement.Dtos
 		
 		
 		 public long? OrganizationUnitId { get; set; }
-		 
-		 
-    }
+
+		public List<RiskActivityDto> Activity { get; set; }
+
+	}
 }

@@ -35,7 +35,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             _legendKeyRepository = legendKeyRepository;
 
         }
-        public async Task<IViewComponentResult> InvokeAsync()
+        public async Task<IViewComponentResult> InvokeAsync(bool IsTool)
         {
             List<LegendKeyDto> LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(await _legendKeyRepository.GetAllListAsync());
 
@@ -46,8 +46,8 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             {
                 LegendKeyList = LegendKeyList,
                 LikelihoodList = LikelihoodList,
-                ConsequencesList = ConsequencesList
-
+                ConsequencesList = ConsequencesList,
+                IsTool = IsTool
             };
 
             return View(model);

@@ -60,16 +60,16 @@
                 ajaxFunction: _editionService.getEditions
             },
             columnDefs: [
+                //{
+                //    className: 'control responsive',
+                //    orderable: false,
+                //    render: function () {
+                //        return '';
+                //    },
+                //    targets: 0
+                //},
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
-                },
-                {
-                    targets: 1,
+                    targets: 0,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -106,11 +106,11 @@
                     }
                 },
                 {
-                    targets: 2,
+                    targets: 1,
                     data: "displayName"
                 },
                 {
-                    targets: 3,
+                    targets: 2,
                     data: "price",
                     render: function (displayName, type, row, meta) {
                         if (row.dailyPrice || row.weeklyPrice || row.monthlyPrice || row.annualPrice) {
@@ -124,7 +124,7 @@
                     }
                 },
                 {
-                    targets: 4,
+                    targets: 3,
                     data: "trialDayCount",
                     render: function (trialDayCount) {
                         if (trialDayCount > 0) {
@@ -135,11 +135,11 @@
                     }
                 },
                 {
-                    targets: 5,
+                    targets: 4,
                     data: "waitingDayAfterExpire"
                 },
                 {
-                    targets: 6,
+                    targets: 5,
                     data: "expiringEditionDisplayName"
                 }
             ]

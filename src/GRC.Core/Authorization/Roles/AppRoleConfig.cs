@@ -30,6 +30,36 @@ namespace GRC.Authorization.Roles
                     StaticRoleNames.Tenants.User,
                     MultiTenancySides.Tenant)
                 );
+
+            roleManagementConfig.StaticRoles.Add(
+               new StaticRoleDefinition(
+                   StaticRoleNames.Tenants.Auditor,
+                   MultiTenancySides.Tenant)
+               );
+
+            roleManagementConfig.StaticRoles.Add(
+              new StaticRoleDefinition(
+                  StaticRoleNames.Tenants.Inspector,
+                  MultiTenancySides.Tenant)
+              );
+
+            roleManagementConfig.StaticRoles.Add(
+              new StaticRoleDefinition(
+                  StaticRoleNames.Tenants.Investigator,
+                  MultiTenancySides.Tenant)
+              );
+
+            roleManagementConfig.StaticRoles.Add(
+              new StaticRoleDefinition(
+                  StaticRoleNames.Tenants.ManagementRepresentative,
+                  MultiTenancySides.Tenant)
+              );
+
+            roleManagementConfig.StaticRoles.Add(
+              new StaticRoleDefinition(
+                  StaticRoleNames.Tenants.Trainer,
+                  MultiTenancySides.Tenant)
+              );
         }
     }
 }

@@ -458,8 +458,9 @@
 
             init: function () {
                 this.dataTable = members.$table.find(".organization-members-table").DataTable({
-                    paging: true,
+                    paging: false,
                     serverSide: true,
+                    searching: false,
                     processing: true,
                     deferLoading: 0, //prevents table for ajax request on initialize
                     responsive: false,
@@ -608,7 +609,8 @@
 
             init: function () {
                 this.dataTable = roles.$table.find(".organization-roles-table").DataTable({
-                    paging: true,
+                    paging: false,
+                    searching: false,
                     serverSide: true,
                     processing: true,
                     deferLoading: 0, //prevents table for ajax request on initialize

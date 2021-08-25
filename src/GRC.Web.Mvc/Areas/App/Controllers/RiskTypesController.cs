@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_RiskTypes_Create, AppPermissions.Pages_RiskTypes_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_RiskTypes_Create, AppPermissions.Pages_RiskTypes_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetRiskTypeForEditOutput getRiskTypeForEditOutput;
 
@@ -47,16 +48,16 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditRiskTypeViewModel()
+				var viewModel = new CreateOrEditRiskTypeModalViewModel()
 				{
 					RiskType = getRiskTypeForEditOutput.RiskType,                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewRiskType(int id)
+        public async Task<PartialViewResult> ViewRiskTypeModal(int id)
         {
 			var getRiskTypeForViewDto = await _riskTypesAppService.GetRiskTypeForView(id);
 
@@ -65,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
                 RiskType = getRiskTypeForViewDto.RiskType
             };
 
-            return View(model);
+            return PartialView("_ViewRiskTypeModal", model);
         }
 
 

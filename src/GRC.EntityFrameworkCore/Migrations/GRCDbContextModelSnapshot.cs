@@ -1642,6 +1642,50 @@ namespace GRC.Migrations
                     b.ToTable("AbpUsers");
                 });
 
+            modelBuilder.Entity("GRC.CAR.NCSource", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("NCSources");
+                });
+
             modelBuilder.Entity("GRC.CalibrationManagement.AssetType", b =>
                 {
                     b.Property<int>("Id")
@@ -8600,6 +8644,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTime?>("NextRiskDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
@@ -8737,6 +8784,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTime?>("NextRiskDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("ResidualRiskMatrixToolId")
                         .HasColumnType("int");
 
@@ -8745,6 +8795,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("ResidualRiskRatingName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("RiskActivityId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("RiskImpactId")
                         .HasColumnType("int");
@@ -8757,6 +8810,8 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("RiskActivityId");
+
                     b.HasIndex("RiskImpactId");
 
                     b.HasIndex("RiskTypeId");
@@ -8764,6 +8819,54 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("RiskHazards");
+                });
+
+            modelBuilder.Entity("GRC.RiskManagement.RiskHazardResponsibilty", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("RiskHazardId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RiskHazardId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RiskHazardResponsibilties");
                 });
 
             modelBuilder.Entity("GRC.RiskManagement.RiskImpact", b =>
@@ -8921,6 +9024,35 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("AppBinaryObjects");
+                });
+
+            modelBuilder.Entity("GRC.Test.Tester", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Color")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("Testers");
                 });
 
             modelBuilder.Entity("GRC.Editions.SubscribableEdition", b =>
@@ -9642,6 +9774,10 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.RiskManagement.RiskHazard", b =>
                 {
+                    b.HasOne("GRC.RiskManagement.RiskActivity", "RiskActivityFk")
+                        .WithMany()
+                        .HasForeignKey("RiskActivityId");
+
                     b.HasOne("GRC.RiskManagement.RiskImpact", "RiskImpactFk")
                         .WithMany()
                         .HasForeignKey("RiskImpactId");
@@ -9649,6 +9785,17 @@ namespace GRC.Migrations
                     b.HasOne("GRC.RiskManagement.RiskType", "RiskTypeFk")
                         .WithMany()
                         .HasForeignKey("RiskTypeId");
+                });
+
+            modelBuilder.Entity("GRC.RiskManagement.RiskHazardResponsibilty", b =>
+                {
+                    b.HasOne("GRC.RiskManagement.RiskHazard", "RiskHazardFk")
+                        .WithMany()
+                        .HasForeignKey("RiskHazardId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
                 });
 
             modelBuilder.Entity("GRC.RiskManagement.RiskMitigation", b =>

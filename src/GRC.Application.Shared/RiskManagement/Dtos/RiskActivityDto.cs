@@ -1,5 +1,7 @@
 ﻿
 using System;
+using System.Collections.Generic;
+using System.Web.Mvc;
 using Abp.Application.Services.Dto;
 
 namespace GRC.RiskManagement.Dtos
@@ -14,7 +16,8 @@ namespace GRC.RiskManagement.Dtos
 
 
 		 public int? RiskId { get; set; }
+	
 
-		 
-    }
+
+	}
 }

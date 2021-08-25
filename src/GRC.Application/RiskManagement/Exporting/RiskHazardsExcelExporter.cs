@@ -50,7 +50,8 @@ namespace GRC.RiskManagement.Exporting
                         L("ResidualRiskMatrixToolId"),
                         L("IsResidualRiskAcceptable"),
                         (L("RiskImpact")) + L("Title"),
-                        (L("RiskType")) + L("Title")
+                        (L("RiskType")) + L("Title"),
+                        (L("RiskActivity")) + L("Activity")
                         );
 
                     AddObjects(
@@ -70,7 +71,8 @@ namespace GRC.RiskManagement.Exporting
                         _ => _.RiskHazard.ResidualRiskMatrixToolId,
                         _ => _.RiskHazard.IsResidualRiskAcceptable,
                         _ => _.RiskImpactTitle,
-                        _ => _.RiskTypeTitle
+                        _ => _.RiskTypeTitle,
+                        _ => _.RiskActivityActivity
                         );
 
 					

@@ -46,8 +46,10 @@
 
         var auditLogDataTable = _$auditLogsTable.DataTable({
             paging: true,
+            searching:false,
             serverSide: true,
             processing: true,
+            responsive:true,
             listAction: {
                 ajaxFunction: _auditLogService.getAuditLogs,
                 inputFilter: function () {
@@ -55,16 +57,16 @@
                 }
             },
             columnDefs: [
+                //{
+                //    className: 'control responsive',
+                //    orderable: false,
+                //    render: function () {
+                //        return '';
+                //    },
+                //    targets: 0
+                //},
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
-                },
-                {
-                    targets: 1,
+                    targets: 0,
                     data: null,
                     orderable: false,
                     defaultContent: '',
@@ -81,7 +83,7 @@
                     }
                 },
                 {
-                    targets: 2,
+                    targets: 1,
                     data: "exception",
                     orderable: false,
                     render: function (exception) {
@@ -89,42 +91,42 @@
                         if (exception) {
                             $div.append($("<i/>").addClass("fa fa-exclamation-triangle kt-font-warning").attr("title", app.localize("HasError")));
                         } else {
-                            $div.append($("<i/>").addClass("fa fa-check-circle kt-font-success").attr("title", app.localize("Success")));
+                            $div.append($("<i/>").addClass("fa fa-check-circle d-inline-block rounded-circle mr-2 bg-success-500 bg-success-gradient").attr("title", app.localize("Success")));
                         }
 
                         return $div[0].outerHTML;
                     }
                 },
                 {
-                    targets: 3,
+                    targets: 2,
                     data: "userName"
                 },
                 {
-                    targets: 4,
+                    targets: 3,
                     data: "serviceName"
                 },
                 {
-                    targets: 5,
+                    targets: 4,
                     data: "methodName"
                 },
                 {
-                    targets: 6,
+                    targets: 5,
                     data: "executionDuration",
                     render: function (executionDuration) {
                         return app.localize('Xms', executionDuration);
                     }
                 },
                 {
-                    targets: 7,
+                    targets: 6,
                     data: "clientIpAddress",
                     orderable: false
                 },
                 {
-                    targets: 8,
+                    targets: 7,
                     data: "clientName"
                 },
                 {
-                    targets: 9,
+                    targets: 8,
                     data: "browserInfo",
                     render: function (browserInfo) {
                         return $("<span/>").text(abp.utils.truncateStringWithPostfix(browserInfo, 32))
@@ -132,7 +134,7 @@
                     }
                 },
                 {
-                    targets: 10,
+                    targets: 9,
                     data: "executionTime",
                     render: function (executionTime) {
                         return moment(executionTime).format('YYYY-MM-DD HH:mm:ss');

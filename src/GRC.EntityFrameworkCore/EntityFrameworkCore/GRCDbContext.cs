@@ -1,4 +1,6 @@
-﻿using GRC.RiskManagement;
+﻿using GRC.CAR;
+using GRC.Test;
+using GRC.RiskManagement;
 using GRC.Improvement;
 using GRC.Common;
 using GRC.Lookups;
@@ -51,6 +53,12 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<NCSource> NCSources { get; set; }
+
+        public virtual DbSet<Tester> Testers { get; set; }
+
+        public virtual DbSet<RiskHazardResponsibilty> RiskHazardResponsibilties { get; set; }
+
         public virtual DbSet<HazardResponsibility> HazardResponsibilities { get; set; }
 
         public virtual DbSet<RiskMitigation> RiskMitigations { get; set; }
@@ -649,7 +657,22 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<HazardResponsibility>(h =>
+           
+           
+           
+            modelBuilder.Entity<NCSource>(n =>
+            {
+                n.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Tester>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<RiskHazardResponsibilty>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<HazardResponsibility>(h =>
             {
                 h.HasIndex(e => new { e.TenantId });
             });

@@ -13,7 +13,7 @@
   "CreateUserInterface": true,
   "CreateViewOnly": true,
   "CreateExcelExport": true,
-  "IsNonModalCRUDPage": true,
+  "IsNonModalCRUDPage": false,
   "PagePermission": {
     "Host": true,
     "Tenant": true
@@ -269,8 +269,8 @@
     {
       "Name": "IsResidualRiskAcceptable",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -305,6 +305,17 @@
       "IsNullable": true,
       "PropertyName": "RiskTypeId",
       "DisplayPropertyName": "Title",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.RiskManagement",
+      "ForeignEntityName": "RiskActivity",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "RiskActivityId",
+      "DisplayPropertyName": "Activity",
       "DuplicationNumber": 0,
       "RelationType": "single",
       "ViewType": "Dropdown"

@@ -9,6 +9,10 @@ using GRC.RiskManagement;
 using GRC.RiskManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using System.Collections.Generic;
+using Abp.Domain.Repositories;
+using System.Linq;
+using GRC.Authorization.Users;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -17,11 +21,13 @@ namespace GRC.Web.Areas.App.Controllers
     public class RiskHazardsController : GRCControllerBase
     {
         private readonly IRiskHazardsAppService _riskHazardsAppService;
+		private readonly IRepository<User, long> _userRepository;
 
-        public RiskHazardsController(IRiskHazardsAppService riskHazardsAppService)
+		public RiskHazardsController(IRepository<User, long> userRepository,IRiskHazardsAppService riskHazardsAppService)
         {
             _riskHazardsAppService = riskHazardsAppService;
-        }
+			_userRepository = userRepository;
+		}
 
         public ActionResult Index()
         {
@@ -33,13 +39,16 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_RiskHazards_Create, AppPermissions.Pages_RiskHazards_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_RiskHazards_Create, AppPermissions.Pages_RiskHazards_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetRiskHazardForEditOutput getRiskHazardForEditOutput;
+			List<User> Participants = null;
+			Participants = _userRepository.GetAllList();
 
-				if (id.HasValue){
-					getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskHazardForEdit(new EntityDto { Id = (int) id });
+			if (id.HasValue){
+					getRiskHazardForEditOutput = await _riskHazardsAppService.GetAllRiskHazard(new EntityDto { Id = (int) id });
 				}
 				else {
 					getRiskHazardForEditOutput = new GetRiskHazardForEditOutput{
@@ -47,20 +56,65 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditRiskHazardViewModel()
+				var viewModel = new CreateOrEditRiskHazardModalViewModel()
 				{
 					RiskHazard = getRiskHazardForEditOutput.RiskHazard,
+					RiskHazards = getRiskHazardForEditOutput.RiskHazards,
 					RiskImpactTitle = getRiskHazardForEditOutput.RiskImpactTitle,
 					RiskTypeTitle = getRiskHazardForEditOutput.RiskTypeTitle,
+					RiskActivityActivity = getRiskHazardForEditOutput.RiskActivityActivity,
 					RiskHazardRiskImpactList = await _riskHazardsAppService.GetAllRiskImpactForTableDropdown(),
-					RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(),                
+					RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(),
+					Participant = Participants,
+
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
+
+
+		[AbpMvcAuthorize(AppPermissions.Pages_RiskHazards_Create, AppPermissions.Pages_RiskHazards_Edit)]
+		public async Task<PartialViewResult> AddOrEdit(int? id)
+		{
+			GetRiskHazardForEditOutput getRiskHazardForEditOutput;
+
+			//if (id.HasValue)
+			//{
+				getRiskHazardForEditOutput = await _riskHazardsAppService.GetAllRiskHazard(new EntityDto { Id = (int)id });
+			//}
+			//else
+			//{
+			//	getRiskHazardForEditOutput = new GetRiskHazardForEditOutput
+			//	{
+			//		RiskHazard = new CreateOrEditRiskHazardDto()
+			//	};
+		//	}
+
+			var viewModel = new CreateOrEditRiskHazardModalViewModel()
+			{
+				RiskHazards = getRiskHazardForEditOutput.RiskHazards,
+				RiskActivityId = id
+			};
+
+			return PartialView("AddOrEdit", viewModel);
+		}
+
+		public async Task<PartialViewResult> RiskMatrixTool(bool IsTool = true)
+		{
 			
 
-        public async Task<ActionResult> ViewRiskHazard(int id)
+			return PartialView("RiskMatrixTool");
+		}
+
+
+		public async Task<ViewComponentResult> GetTool(bool IsTool=true)
+		{
+
+			return ViewComponent("RiskMatrixTool",new { IsTool=IsTool });
+		}
+
+
+		public async Task<PartialViewResult> ViewRiskHazardModal(int id)
         {
 			var getRiskHazardForViewDto = await _riskHazardsAppService.GetRiskHazardForView(id);
 
@@ -71,9 +125,11 @@ namespace GRC.Web.Areas.App.Controllers
 
                 , RiskTypeTitle = getRiskHazardForViewDto.RiskTypeTitle 
 
+                , RiskActivityActivity = getRiskHazardForViewDto.RiskActivityActivity 
+
             };
 
-            return View(model);
+            return PartialView("_ViewRiskHazardModal", model);
         }
 
 

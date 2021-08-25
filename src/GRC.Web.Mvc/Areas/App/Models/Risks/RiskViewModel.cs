@@ -14,6 +14,7 @@ namespace GRC.Web.Areas.App.Models.Risks
 
         public List<LikelihoodDto> LikelihoodList { get; set; }
         public List<ConsequenceDto> ConsequencesList { get; set; }
+        public bool IsTool { get; set; }
 
     }
 }

@@ -8,6 +8,8 @@
 
 		public string RiskTypeTitle { get; set;}
 
+		public string RiskActivityActivity { get; set;}
+
 
     }
 }

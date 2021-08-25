@@ -4,10 +4,15 @@
     {
         public static class Common
         {
+            public const string NCSources = "CAR.NCSources";
+            public const string Testers = "Test.Testers";
+            public const string RiskHazardResponsibilties = "RiskManagement.RiskHazardResponsibilties";
             public const string HazardResponsibilities = "RiskManagement.HazardResponsibilities";
             public const string RiskMitigations = "RiskManagement.RiskMitigations";
             public const string RiskHazards = "RiskManagement.RiskHazards";
             public const string RiskTypes = "RiskManagement.RiskTypes";
+            public const string RiskMatrix = "RiskManagement.RiskMatrix";
+
             public const string RiskImpacts = "RiskManagement.RiskImpacts";
             public const string RiskActivities = "RiskManagement.RiskActivities";
             public const string Risks = "RiskManagement.Risks";
@@ -187,6 +192,7 @@
             public const string HSE = "HSE";
             public const string FSMS = "FSMS";
             public const string ISMS = "ISMS";
+            public const string TaskManagement = "TaskManagement";
 
             public const string AuditType = "Master.AuditType";
             public const string AuditCriteria = "Master.AuditCriteria";
@@ -265,6 +271,8 @@
 
             public const string PolicyAndObjective = "PolicyAndObjective";
             public const string Policy = "PolicyAndObjective.Policy";
+            public const string ObjectiveAndKeyResult = "ObjectiveAndKeyResult";
+            public const string KeyResult = "ObjectiveAndKeyResult.KeyResult";
             public const string Objective = "PolicyAndObjective.Objective";
 
 

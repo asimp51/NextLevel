@@ -1,37 +1,65 @@
 ﻿(function () {
     $(function () {
         var _risksService = abp.services.app.risks;
+        var _consequencesService = abp.services.app.consequences;
+        var _legendKeysService = abp.services.app.legendKeys;
+        var _likelihoodsService = abp.services.app.likelihoods;
+        var _riskActivitiesService = abp.services.app.riskActivities;
 
         var _$riskInformationForm = $('form[name=RiskInformationsForm]');
         _$riskInformationForm.validate();
 
-		        var _RiskorganizationUnitLookupTableModal = new app.ModalManager({
+        var _RiskorganizationUnitLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Risks/OrganizationUnitLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/_RiskOrganizationUnitLookupTableModal.js',
             modalClass: 'OrganizationUnitLookupTableModal'
         });
-   
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
         });
-      
-	            $('#OpenOrganizationUnitLookupTableButton').click(function () {
+
+        $('#OpenOrganizationUnitLookupTableButton').click(function () {
 
             var risk = _$riskInformationForm.serializeFormToObject();
 
             _RiskorganizationUnitLookupTableModal.open({ id: risk.organizationUnitId, displayName: risk.organizationUnitDisplayName }, function (data) {
-                _$riskInformationForm.find('input[name=organizationUnitDisplayName]').val(data.displayName); 
-                _$riskInformationForm.find('input[name=organizationUnitId]').val(data.id); 
+                _$riskInformationForm.find('input[name=organizationUnitDisplayName]').val(data.displayName);
+                _$riskInformationForm.find('input[name=organizationUnitId]').val(data.id);
             });
         });
-		
-		$('#ClearOrganizationUnitDisplayNameButton').click(function () {
-                _$riskInformationForm.find('input[name=organizationUnitDisplayName]').val(''); 
-                _$riskInformationForm.find('input[name=organizationUnitId]').val(''); 
-        });
-		
 
+        $('#ClearOrganizationUnitDisplayNameButton').click(function () {
+            _$riskInformationForm.find('input[name=organizationUnitDisplayName]').val('');
+            _$riskInformationForm.find('input[name=organizationUnitId]').val('');
+        });
+
+        var _createOrEditHModal = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/RiskHazards/AddOrEdit',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditRiskHazardModal'
+        });
+
+        var _createOrEditRModal = new app.FullScreenModalManager({
+            viewUrl: abp.appPath + 'App/RiskHazards/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditRiskHazardModal'
+        });
+
+        $(".addhazard").on("click", function () {
+            var id = this.id;
+
+            _createOrEditHModal.open({ id: id });
+
+        });
+
+        $(".addrisk").on("click", function () {
+            var id = this.id;
+
+            _createOrEditRModal.open({ id: id });
+
+        });
 
         function save(successCallback) {
             if (!_$riskInformationForm.valid()) {
@@ -43,38 +71,281 @@
             }
 
             var risk = _$riskInformationForm.serializeFormToObject();
-			
-			 abp.ui.setBusy();
-			 _risksService.createOrEdit(
-				risk
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
-               abp.event.trigger('app.createOrEditRiskModalSaved');
-               
-               if(typeof(successCallback)==='function'){
-                    successCallback();
-               }
-			 }).always(function () {
-			    abp.ui.clearBusy();
-			});
+            Activity = [];
+            for (i in risk.Repeated) {
+                var json = {};
+                json["Id"] = risk.Repeated[i].ActivityId || '0';
+                json["ActiviyType"] = risk.Repeated[i].activiyType || '';
+                json["Activity"] = risk.Repeated[i].activity || '0';
+
+                Activity.push(json);
+            }
+
+            risk.Activity = Activity,
+                abp.ui.setBusy();
+            _risksService.createOrEdit(
+                risk
+            ).done(function (data) {
+                debugger;
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.createOrEditRiskModalSaved');
+                abp.event.trigger('app.UpdateActivity', { id: data });
+                //if (typeof (successCallback) === 'function') {
+                //    successCallback();
+                //}
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
         };
-        
-        function clearForm(){
+        abp.event.on('app.UpdateActivity', function (id) {
+
+            abp.ui.setBusy();
+            //   e.preventDefault()
+
+            $.get(abp.appPath + "App/Risk/UpdateRiskActivityVC", { id: id }, function (data) { $(".RiskActivity").html(data); });
+
+        });
+        function clearForm() {
             _$riskInformationForm[0].reset();
         }
-        
-        $('#saveBtn').click(function(){
-            save(function(){
-                window.location="/App/Risks";
+
+        $('#saveBtn').click(function () {
+            save(function () {
+                window.location = "/App/Risks";
             });
         });
-        
-        $('#saveAndNewBtn').click(function(){
-            save(function(){
+
+        $('#saveAndNewBtn').click(function () {
+            save(function () {
                 if (!$('input[name=id]').val()) {//if it is create page
-                   clearForm();
+                    clearForm();
                 }
             });
         });
+
+        $(".Reset").on("click", function () {
+
+            //$('#LK1 tr.LKL').each(function (index, tr) {
+            //    $(this).find('td').each(function (cellIndex) {
+            //        debugger;
+            //        alert($(this).find("button").attr("data-color"));
+            //        alert($(this).find("button").attr("data-name"));
+
+            //    });
+            //    console.log(index);
+            //    console.log(tr);
+            //    RiskMatrix = [];
+            //    for (i in managementReview.Repeated) {
+            //        var json = {};
+            //        json["Id"] = managementReview.Repeated[i].AgendaId || '0';
+            //        json["MeetingAgenda"] = managementReview.Repeated[i].MeetingAgenda || '';
+            //        json["Progress"] = managementReview.Repeated[i].Progress || '0';
+
+            //        RiskMatrix.push(json);
+            //    });
+
+            abp.ui.setBusy();
+
+            _legendKeysService.update({
+                isReset: true,
+
+            }).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+
+                abp.event.trigger('app.UpdateLegendKey');
+                abp.event.trigger('app.UpdateRiskMatrixTool');
+
+
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+            ////abp.event.trigger('app.UpdateLegendKey', {
+            ////    IsReset: true,
+            ////});
+
+            ////abp.event.trigger('app.UpdateRiskMatrixTool', {
+            ////    IsReset: true,
+            ////});
+        });
+        $(document).on("click", 'tr td:last-child input[type="checkbox"]', function () {
+            // alert($(this).is(':checked'))
+            var countchecked = $("#LK input[type=checkbox]:checked").length;
+            if (countchecked >= 3) {
+                //enable/disable all except checkboxes, based on the row is checked or not
+                $(this).closest('tr').find(":input:not(:last)").prop('disabled', !this.checked);
+                // var cnt = $(this).closest('tr').find(":input:not(:last)").attr('disabled').length;
+                // alert(cnt);
+                abp.ui.setBusy();
+
+                _legendKeysService.update({
+                    id: $(this).closest('tr').prop('id'),
+                    isActive: $(this).is(':checked')
+
+                }).done(function () {
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+
+                    abp.event.trigger('app.UpdateLegendKey');
+                    abp.event.trigger('app.UpdateRiskMatrixTool');
+
+
+                }).always(function () {
+                    abp.ui.clearBusy();
+                });
+            }
+            else {
+                $(this).prop('checked', true);
+                bootbox.alert("This is the default alert!");
+            }
+        });
+        abp.event.on('app.UpdateLegendKey', function () {
+
+            abp.ui.setBusy();
+            //   e.preventDefault()
+
+            $.get(abp.appPath + "App/Common/UpdateLegendKeysVC", function (data) { $(".LegendKeys").html(data); });
+
+        });
+
+        abp.event.on('app.UpdateRiskMatrixTool', function () {
+
+            abp.ui.setBusy();
+            //     e.preventDefault()
+
+            $.get(abp.appPath + "App/Common/UpdateRiskMatrixToolVC", { IsTool: false }, function (data) { $(".RiskMatrixTool").html(data); });
+
+        });
+        $("input:radio[name=likelihood]").click(function () {
+
+            $('#lh').val($(this).val());
+            var lh = $('#lh').val();
+            var cn = $('#cn').val();
+            if (lh != "" && cn != "") {
+                alert($('#LK2 tbody tr:eq(' + lh + ') td:eq(' + cn + ')').attr("data-name"));
+                alert($('#LK2 tbody tr:eq(' + lh + ') td:eq(' + cn + ')').attr("data-color"));
+                alert($('#LK2 tbody tr:eq(' + lh + ') td:eq(' + cn + ')').attr("data-value"));
+
+            }
+        })
+        $("input:radio[name=consequences]").click(function () {
+
+            $('#cn').val($(this).val());
+            var lh = $('#lh').val();
+            var cn = $('#cn').val();
+            if (lh != "" && cn != "") {
+                alert($('#LK2 tbody tr:eq(' + lh + ') td:eq(' + cn + ')').attr("data-name"));
+                alert($('#LK2 tbody tr:eq(' + lh + ') td:eq(' + cn + ')').attr("data-color"));
+                alert($('#LK2 tbody tr:eq(' + lh + ') td:eq(' + cn + ')').attr("data-value"));
+            }
+        })
+
+        $(".lknclass").on("click", function () {
+            var id = this.id;
+            var Name = $("#Name" + id).val();
+            bootbox.dialog({
+                title: "",
+                message: '<div class="row">  ' +
+                    '<div class="col-md-12"> ' +
+                    '<form class="form-horizontal"> ' +
+                    '<div class="form-group"> ' +
+                    '<label class="form-label" for="name">Name</label> ' +
+                    '<input id="name" name="name" type="search" placeholder="Your name" value="' + Name + '" class="form-control input-md"> ' +
+
+                    '</div> ' +
+                    '</div>' +
+                    '</form> </div>  </div>',
+                buttons: {
+                    success: {
+                        label: "Save",
+                        className: "btn-success",
+                        callback: function () {
+                            var name = $('#name').val();
+                            var answer = $("input[name='awesomeness']:checked").val()
+                            console.log("Hello " + name + ". You've chosen " + answer + "")
+                        }
+                    }
+                }
+            });
+        });
+
+
+
+        $(".lkrclass").on("click", function () {
+            var id = this.id;
+            var min = $("#Min" + id).val();
+            var max = $("#Max" + id).val();
+
+            bootbox.dialog({
+                title: "",
+                centerVertical: true,
+                message: `<div class="row">
+<div class="col-md-12">
+    <!-- The real input, it will be hidden, but updated properly with Javascript -->
+    <!-- For a production usage, you may want to add a label, and also put it inside a form -->
+    <input type="text" class="js-range-slider" name="my_range" value="" />
+
+ </div>  
+</div>`,
+                buttons: {
+                    success: {
+                        label: "Save",
+                        className: "btn-success",
+                        callback: function () {
+                            var name = $('#name').val();
+                            var answer = $("input[name='awesomeness']:checked").val()
+                            console.log("Hello " + name + ". You've chosen " + answer + "")
+                        }
+                    }
+                }
+            });
+
+            $(".js-range-slider").ionRangeSlider({
+                type: "double",
+                skin: "big",
+                min: 1,
+                max: 25,
+                from: min,
+                to: max,
+                grid: true
+            });
+        });
+        $('#kt_repeater_1').repeater({
+            initEmpty: false,
+
+            defaultValues: {
+                'text-input': 'foo'
+            },
+
+            show: function () {
+                debugger;
+                $(this).find("div[id='ion'").hide();
+
+                var repeaterItems = $('span[id="increment"]').length;
+                $(this).find("span[id='increment'").text(repeaterItems);
+                $(this).slideDown();
+            },
+
+            hide: function (deleteElement) {
+                var params = [this];
+                var id = $(this).find("a")[1].id;
+
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            _riskActivitiesService.delete({
+                                id: id
+                            }).done(function () {
+                                $(this).slideUp(deleteElement);
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            });
+                        }
+                    }
+                );
+
+            }
+        });
+
+
     });
 })();

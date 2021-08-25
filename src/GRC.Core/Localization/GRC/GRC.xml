@@ -1,6 +1,39 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="IsBaseRiskAcceptable">Is base risk acceptable</text>
+  <texts>
+    <text name="CAR">C a r</text>
+    <text name="NCSource">N c source</text>
+    <text name="GRC.CAR.NCSource">NCSource</text>
+    <text name="NCSourcesHeaderInfo">N c sources header info</text>
+    <text name="CreateNewNCSource">Create new n c source</text>
+    <text name="EditNCSource">Edit n c source</text>
+    <text name="DeleteNCSource">Delete n c source</text>
+    <text name="NCSources">N c sources</text>
+    <text name="Tester">Tester</text>
+    <text name="TaskManagement">Task Management</text>
+    <text name="ObjectiveAndKeyResults">Objective And KeyResults</text>
+    <text name="MeetingTypes">Meeting Types</text>
+    <text name="MyMeetings">My Meetings</text>
+    <text name="RiskMatrix">Risk Matrix</text>
+    <text name="RiskMatrixTool">Risk Matrix Tool</text>
+
+
+    <text name="GRC.Test.Tester">Tester</text>
+    <text name="TestersHeaderInfo">Testers header info</text>
+    <text name="CreateNewTester">Create new tester</text>
+    <text name="EditTester">Edit tester</text>
+    <text name="DeleteTester">Delete tester</text>
+    <text name="Testers">Testers</text>
+    <text name="RiskHazardResponsibilty">Risk hazard responsibilty</text>
+    <text name="GRC.RiskManagement.RiskHazardResponsibilty">RiskHazardResponsibilty</text>
+    <text name="RiskHazardResponsibiltiesHeaderInfo">Risk hazard responsibilties header info</text>
+    <text name="CreateNewRiskHazardResponsibilty">Create new risk hazard responsibilty</text>
+    <text name="EditRiskHazardResponsibilty">Edit risk hazard responsibilty</text>
+    <text name="DeleteRiskHazardResponsibilty">Delete risk hazard responsibilty</text>
+    <text name="RiskHazardResponsibilties">Risk hazard responsibilties</text>
+    <text name="RiskActivityActivity">Risk activity activity</text>
+    <text name="PickRiskActivity">Pick risk activity</text>
+    <text name="IsBaseRiskAcceptable">Is base risk acceptable</text>
     <text name="IsResidualRiskAcceptable">Is residual risk acceptable</text>
     <text name="HazardResponsibility">Hazard responsibility</text>
     <text name="GRC.RiskManagement.HazardResponsibility">HazardResponsibility</text>

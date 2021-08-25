@@ -10,8 +10,13 @@
         public static class Tenants
         {
             public const string Admin = "Admin";
-
             public const string User = "User";
+            public const string Inspector = "Inspector";
+            public const string ManagementRepresentative= "Management Representative / Document Controller";
+            public const string Auditor = "Auditor";
+            public const string Trainer = "Trainer";
+            public const string Investigator = "Investigator";
+
         }
     }
 }

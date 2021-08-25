@@ -27,18 +27,22 @@ namespace GRC.RiskManagement
 		 private readonly IRiskHazardsExcelExporter _riskHazardsExcelExporter;
 		 private readonly IRepository<RiskImpact,int> _lookup_riskImpactRepository;
 		 private readonly IRepository<RiskType,int> _lookup_riskTypeRepository;
-		 
+		private readonly IRepository<RiskMitigation> _riskMitigationRepository;
 
-		  public RiskHazardsAppService(IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
+		private readonly IRepository<RiskHazardResponsibilty> _riskHazardResponsibiltyRepository;
+
+		public RiskHazardsAppService(IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
 		  {
 			_riskHazardRepository = riskHazardRepository;
 			_riskHazardsExcelExporter = riskHazardsExcelExporter;
 			_lookup_riskImpactRepository = lookup_riskImpactRepository;
 		_lookup_riskTypeRepository = lookup_riskTypeRepository;
-		
-		  }
+			_riskMitigationRepository = riskMitigationRepository;
+			_riskHazardResponsibiltyRepository = riskHazardResponsibiltyRepository;
 
-		 public async Task<PagedResultDto<GetRiskHazardForViewDto>> GetAll(GetAllRiskHazardsInput input)
+		}
+
+		public async Task<PagedResultDto<GetRiskHazardForViewDto>> GetAll(GetAllRiskHazardsInput input)
          {
 			
 			var filteredRiskHazards = _riskHazardRepository.GetAll()
@@ -153,30 +157,111 @@ namespace GRC.RiskManagement
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditRiskHazardDto input)
-         {
-            if(input.Id == null){
-				await Create(input);
-			}
-			else{
-				await Update(input);
-			}
-         }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskHazards_Create)]
-		 protected virtual async Task Create(CreateOrEditRiskHazardDto input)
-         {
-            var riskHazard = ObjectMapper.Map<RiskHazard>(input);
-
+		public async Task<GetRiskHazardForEditOutput> GetAllRiskHazard(EntityDto input)
+		{
+			var riskHazard = (from rh in _riskHazardRepository.GetAll()
+							  where rh.RiskActivityId == input.Id
+							  select new CreateOrEditRiskHazardDto { 
+							  Id=rh.Id,
+							 Description =rh.Description,
+							 IsLegelConcern = rh.IsLegelConcern,
+								  ExistingControls = rh.ExistingControls,
+								  BaseRiskRatingName = rh.BaseRiskRatingName,
+								  BaseRiskRatingColor = rh.BaseRiskRatingColor,
+								  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
+								  IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
+								  IsContigencyPlan = rh.IsContigencyPlan,
+								  FilePath = rh.FilePath,
+								  NextRiskDate=rh.NextRiskDate ?? DateTime.Now,
+								  ContigencyPlan = rh.ContigencyPlan,
+								  ResidualRiskRatingName = rh.ResidualRiskRatingName,
+								  ResidualRiskRatingColor =rh.ResidualRiskRatingColor,
+								  ResidualRiskMatrixToolId = rh.ResidualRiskMatrixToolId,
+								  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
+								  RiskImpactId = rh.RiskImpactId,
+								  RiskTypeId = rh.RiskTypeId,
+								  RiskActivityId = rh.RiskActivityId,
+								  Mitigation= ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>((from rm in _riskMitigationRepository.GetAll() where rm.RiskHazardId == rh.Id select rm).ToList()),
+								  MemberedParticipant = (from o in _riskHazardResponsibiltyRepository.GetAll() where o.RiskHazardId == rh.Id select Convert.ToInt64(o.UserId)).ToList()
+		}).ToList();
 			
-			if (AbpSession.TenantId != null)
-			{
-				riskHazard.TenantId = (int?) AbpSession.TenantId;
-			}
-		
+			
+			var output = new GetRiskHazardForEditOutput { RiskHazards = ObjectMapper.Map<List<CreateOrEditRiskHazardDto>>(riskHazard) };
+			
 
-            await _riskHazardRepository.InsertAsync(riskHazard);
-         }
+			return output;
+		}
+
+
+
+		public async Task CreateOrEdit(CreateOrEditRiskHazardDto input)
+         {
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+			if (!input.CheckIsRisk)
+			{
+				foreach (var itm in input.Hazards)
+				{
+					var riskHazard1 = ObjectMapper.Map<RiskHazard>(itm);
+					riskHazard1.RiskActivityId = itm.RiskActivityId;
+					if (AbpSession.TenantId != null)
+					{
+						riskHazard1.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _riskHazardRepository.InsertOrUpdateAsync(riskHazard1);
+
+				}
+			}
+			else
+			{
+				var riskHazard = ObjectMapper.Map<RiskHazard>(input);
+
+
+				if (AbpSession.TenantId != null)
+				{
+					riskHazard.TenantId = (int?)AbpSession.TenantId;
+				}
+
+
+				await _riskHazardRepository.InsertAsync(riskHazard);
+			}
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_RiskHazards_Create)]
+		protected virtual async Task Create(CreateOrEditRiskHazardDto input)
+		{
+			if (!input.CheckIsRisk)
+			{
+				foreach (var itm in input.Hazards)
+				{
+					var riskHazard1 = ObjectMapper.Map<RiskHazard>(itm);
+					if (AbpSession.TenantId != null)
+					{
+						riskHazard1.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _riskHazardRepository.InsertAsync(riskHazard1);
+
+				}
+			}
+			else
+			{
+				var riskHazard = ObjectMapper.Map<RiskHazard>(input);
+
+
+				if (AbpSession.TenantId != null)
+				{
+					riskHazard.TenantId = (int?)AbpSession.TenantId;
+				}
+
+
+				await _riskHazardRepository.InsertAsync(riskHazard);
+			}
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_RiskHazards_Edit)]
 		 protected virtual async Task Update(CreateOrEditRiskHazardDto input)

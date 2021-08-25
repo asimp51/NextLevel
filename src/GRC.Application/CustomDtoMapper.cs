@@ -1,4 +1,8 @@
-﻿using GRC.RiskManagement.Dtos;
+﻿using GRC.CAR.Dtos;
+using GRC.CAR;
+using GRC.Test.Dtos;
+using GRC.Test;
+using GRC.RiskManagement.Dtos;
 using GRC.RiskManagement;
 
 using GRC.Improvement.Dtos;
@@ -107,6 +111,12 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditNCSourceDto, NCSource>().ReverseMap();
+            configuration.CreateMap<NCSourceDto, NCSource>().ReverseMap();
+            configuration.CreateMap<CreateOrEditTesterDto, Tester>().ReverseMap();
+            configuration.CreateMap<TesterDto, Tester>().ReverseMap();
+            configuration.CreateMap<CreateOrEditRiskHazardResponsibiltyDto, RiskHazardResponsibilty>().ReverseMap();
+            configuration.CreateMap<RiskHazardResponsibiltyDto, RiskHazardResponsibilty>().ReverseMap();
             configuration.CreateMap<CreateOrEditHazardResponsibilityDto, HazardResponsibility>().ReverseMap();
             configuration.CreateMap<HazardResponsibilityDto, HazardResponsibility>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskMitigationDto, RiskMitigation>().ReverseMap();

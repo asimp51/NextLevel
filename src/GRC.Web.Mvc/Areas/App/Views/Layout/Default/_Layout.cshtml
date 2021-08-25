@@ -16,7 +16,7 @@
 }
 
 @section Styles{
-    <link rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/datagrid/datatables/datatables.bundle.css">
+    @*<link rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/datagrid/datatables/datatables.bundle.css">*@
 
     @*<link rel="stylesheet" abp-href="/Common/Styles/Themes/default/datatables@(CultureHelper.IsRtl ? "-rtl":"").css" asp-append-version="true" />*@
     @await RenderSectionAsync("Styles", false)
@@ -24,6 +24,10 @@
 
 @section Scripts{
     <script src="~/SmartAdmin1/js/datagrid/datatables/datatables.bundle.js" asp-append-version="true"></script>
+    <script src="~/SmartAdmin1/js/datagrid/datatables/datatables.ajax.js" asp-append-version="true"></script>
+    @*<script src="~/SmartAdmin1/js/datagrid/datatables/datatables.defaults.js" asp-append-version="true"></script>*@
+    <script src="~/SmartAdmin1/js/datagrid/datatables/datatables.record-actions.js" asp-append-version="true"></script>
+
     <script src="~/SmartAdmin1/js/datagrid/datatables/datatables.export.js" asp-append-version="true"></script>
 
     @*<script abp-src="/metronic/themes/default/js/layout.js" asp-append-version="true"></script>*@

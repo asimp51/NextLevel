@@ -1,0 +1,135 @@
+﻿@using GRC.Web.Areas.App.Models.RiskActivities
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using System.Globalization
+
+@using GRC.Common.Dtos
+@model RiskActivityViewModel
+<div id="kt_repeater_1">
+
+    <div data-repeater-list="Repeated">
+
+        <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Activities")</label>
+
+        @if (Model.RiskActivities.Count() > 0)
+
+        {
+            int i = 1;
+            @foreach (var itm in Model.RiskActivities)
+            {
+    <div data-repeater-item="">
+        <input type="hidden" id="ActivityId" name="ActivityId" value="@itm.Id" />
+        <div class="form-row">
+            <div class="col-md-6 mb-3">
+                <div class="form-group">
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                <span class="icon-stack fs-xxl">
+                                    <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                    <span id="increment" class="icon-stack-1x text-white">@i</span>
+                                </span>
+                            </span>
+                        </div>
+                        <textarea class="form-control" placeholder="Enter the activity" id="activity" type="text" name="activity">@itm.Activity</textarea>
+
+                        @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
+                        <i class="fal fa-sticky-note"></i> Add Notes
+                    </a>*@
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="form-group">
+                    @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                    @Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text", itm.ActiviyType.ToString()), @L("SelectAType"), new { @class = "form-control" })
+
+                </div>
+            </div>
+            <div class="col-md-1 mb-3">
+                <div class="form-group">
+
+                    <a class="btn btn-outline-default waves-effect waves-themed addhazard" href="javascript:void(0);" id="@itm.Id" rel="tooltip" title="" data-placement="bottom" data-original-title="Add Hazard">
+                        <i class="fal fa-sticky-note"></i>Add Hazard @*@(Model.RiskActivities.Contains(itm.Id) ? "Edit Hazard" : "Add Hazard")*@
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-1 mb-3">
+                <div class="form-group">
+
+                    <a class="btn btn-outline-default waves-effect waves-themed addrisk" href="javascript:void(0);" id="@itm.Id" rel="tooltip" title="" data-placement="bottom" data-original-title="Add Hazard">
+                        <i class="fal fa-sticky-note"></i>Add Risk @*@(Model.RiskActivities.Contains(itm.Id) ? "Edit Hazard" : "Add Hazard")*@
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-1 mb-3">
+                <div class="form-group">
+                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                        <strong><i class="fal fa-trash-alt"></i></strong>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+                i = i + 1;
+            }
+        }
+        else
+        {
+            <div data-repeater-item="">
+                <input type="hidden" id="AgendaId" name="AgendaId" />
+                <div class="form-row">
+                    <div class="col-md-6 mb-3">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                        <span class="icon-stack fs-xxl">
+                                            <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                            <span id="increment" class="icon-stack-1x text-white">1</span>
+                                        </span>
+                                    </span>
+                                </div>
+                                <textarea class="form-control" placeholder="Enter the activity" id="activity" type="text" name="activity"></textarea>
+
+                                @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
+                        <i class="fal fa-sticky-note"></i> Add Notes
+                    </a>*@
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="form-group">
+                            @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                            @Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text"), @L("SelectAType"), new { @class = "form-control" })
+
+                        </div>
+                    </div>
+                    <div class="col-md-1 mb-3">
+                        <div class="form-group">
+                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                <strong><i class="fal fa-trash-alt"></i></strong>
+                            </a>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div data-repeater-create="" class="deletebutton btn btn-primary">
+                <i class="la la-plus"></i>Add another activity
+            </div>
+        </div>
+    </div>
+
+</div>
+

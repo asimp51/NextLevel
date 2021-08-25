@@ -89,8 +89,18 @@ namespace GRC.RiskManagement
 			
             return output;
          }
-		 
-		 [AbpAuthorize(AppPermissions.Pages_RiskActivities_Edit)]
+
+		public async Task<GetRiskActivityForViewDto> GetRiskActivity(int id)
+		{
+
+			var output = new GetRiskActivityForViewDto { RiskActivities = ObjectMapper.Map<List<RiskActivityDto>>((from ra in _riskActivityRepository.GetAll()
+																												   where ra.RiskId == id
+																												   select ra).ToList())
+		                                               };
+			return output;
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_RiskActivities_Edit)]
 		 public async Task<GetRiskActivityForEditOutput> GetRiskActivityForEdit(EntityDto input)
          {
             var riskActivity = await _riskActivityRepository.FirstOrDefaultAsync(input.Id);

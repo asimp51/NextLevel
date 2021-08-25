@@ -46,6 +46,8 @@ namespace GRC.RiskManagement.Dtos
 
 		 		 public string RiskTypeTitleFilter { get; set; }
 
+		 		 public string RiskActivityActivityFilter { get; set; }
+
 		 
     }
 }

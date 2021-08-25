@@ -1,0 +1,843 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskHazards
+@model CreateOrEditRiskHazardModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditRiskHazard")) : L("CreateNewRiskHazard")))
+
+<div class="modal-body">
+    <div id="RiskHazardInformationsTab">
+
+        <div class="panel-container show">
+            <div class="panel-content">
+                <div class="row">
+                    <div class="col-auto">
+                        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                            @{
+                                int i = 1;
+                            }
+                            @foreach (var itm in Model.RiskHazards)
+                            {
+                                if (i == 1)
+                                {
+                                    <a class="nav-link active" id="v-pills-@(i)" data-toggle="pill" href="#v-pills-H@(i)" role="tab" aria-controls="v-pills-@(i)" aria-selected="true">
+                                        <i class="fal fa-exclamation-triangle"></i>
+                                        <span class="hidden-sm-down ml-1"> Hazard @i</span>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a class="nav-link" id="v-pills-@(i)" data-toggle="pill" href="#v-pills-H@(i)" role="tab" aria-controls="v-pills-@(i)" aria-selected="false">
+                                        <i class="fal fa-exclamation-triangle"></i>
+                                        <span class="hidden-sm-down ml-1">  Hazard @i</span>
+                                    </a>
+                                }
+                                @*<a class="nav-link" id="v-pills-profile-tab" data-toggle="pill" href="#v-pills-profile" role="tab" aria-controls="v-pills-profile" aria-selected="false">
+                                    <i class="fal fa-user"></i>
+                                    <span class="hidden-sm-down ml-1"> Profile</span>
+                                </a>
+                                <a class="nav-link" id="v-pills-messages-tab" data-toggle="pill" href="#v-pills-messages" role="tab" aria-controls="v-pills-messages" aria-selected="false">
+                                    <i class="fal fa-envelope"></i>
+                                    <span class="hidden-sm-down ml-1"> Messages</span>
+                                </a>
+                                <a class="nav-link" id="v-pills-settings-tab" data-toggle="pill" href="#v-pills-settings" role="tab" aria-controls="v-pills-settings" aria-selected="false">
+                                    <i class="fal fa-cog"></i>
+                                    <span class="hidden-sm-down ml-1"> Settings</span>
+                                </a>*@
+                                i = i + 1;
+                            }
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="tab-content" id="v-pills-tabContent">
+                            @{
+                                int j = 1;
+                            }
+                            @foreach (var itm in Model.RiskHazards)
+                            {
+                                if (j == 1)
+                                {
+                                    <input type="hidden" id="tagText@(j)" value="@itm.Description" />
+                                    <div class="tab-pane fade active show" id="v-pills-H@(j)" role="tabpanel" aria-labelledby="v-pills-@(i)">
+                                        <div class="panel-content">
+                                            <div class="panel-tag@(i)">
+                                                @*@itm.Description*@
+                                            </div>
+                                            <div class="border px-3 pt-3 pb-0 rounded">
+                                                <ul class="nav nav-pills" role="tablist">
+                                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1@(j)">General</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2@(j)">Inherent Risk Assessment</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3@(j)">Risk Mitigation and Risidual Risk</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-4@(j)">Contingency Planning</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-5@(j)">Task Management</a></li>
+
+                                                </ul>
+                                                <form name="RiskHazardInformationsForm@(j)" role="form" novalidate class="form-validation">
+                                                    <input type="hidden" name="id" value="@itm.Id" />
+                                                    <input type="hidden" name="riskActivityId" value="@itm.RiskActivityId" />
+                                                    <input id="RiskHazard_Description" value="@itm.Description" type="hidden" name="description" />
+
+
+                                                    <div class="tab-content py-3">
+                                                        <div class="tab-pane fade active show" id="js_pill_border_icon-1@(j)" role="tabpanel">
+                                                            <div class="form-group">
+                                                                <label for="riskImpactId">@L("RiskImpact")</label>
+                                                                @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (Model.IsEditMode ? itm.RiskImpactId.ToString() : "")), @L("SelectARiskImpact"), new { @class = "form-control" })
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label for="riskTypeId">@L("RiskType")</label>
+                                                                @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (Model.IsEditMode ? itm.RiskTypeId.ToString() : "")), @L("SelectARiskType"), new { @class = "form-control" })
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")</label>
+                                                                @*<input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@itm.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern" />*@
+                                                                <div class="frame-wrap">
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern1@(j)" value="1" name="isLegelConcern">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern1@(j)">Yes</label>
+                                                                    </div>
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern2@(j)" value="2" name="isLegelConcern">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern2@(j)">No</label>
+                                                                    </div>
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-2@(j)" role="tabpanel">
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
+                                                                <textarea class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" type="text" name="existingControls">@itm.ExistingControls</textarea>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_BaseRiskRatingName">@L("BaseRiskRatingName")</label>
+                                                                <input id="RiskHazard_BaseRiskRatingName@(j)" value="" type="hidden" name="baseRiskRatingName" />
+                                                                <input id="RiskHazard_BaseRiskRatingColor@(j)" value="" type="hidden" name="baseRiskRatingColor" />
+                                                                <table>
+                                                                    <tr>
+                                                                        <td><a href="#" id="BaseRisk@(j)" class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed BaseRisk"></a></td>
+                                                                    </tr>
+                                                                </table>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_IsBaseRiskAcceptable">@L("IsBaseRiskAcceptable")</label>
+                                                                @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
+                                                                <div class="frame-wrap">
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsBaseRiskAcceptable1@(j)" value="1" name="isBaseRiskAcceptable">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsBaseRiskAcceptable1@(j)">Yes</label>
+                                                                    </div>
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsBaseRiskAcceptable2@(j)" value="2" name="isBaseRiskAcceptable">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsBaseRiskAcceptable2@(j)">No</label>
+                                                                    </div>
+
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-3@(j)" role="tabpanel">
+                                                            <div id="kt_repeater_3">
+
+                                                                <div data-repeater-list="Repeated">
+
+                                                                    <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Controls")</label>
+
+                                                                    @if (itm.Mitigation.Count() > 0)
+
+                                                                    {
+                                                                        int k = 1;
+                                                                        @foreach (var it in itm.Mitigation)
+                                                                        {
+                                                                            <div data-repeater-item="">
+                                                                                <input type="hidden" id="MitigationId" name="MitigationId" value="@it.Id" />
+                                                                                <div class="form-row">
+                                                                                    <div class="col-md-3 mb-3">
+                                                                                        <div class="form-group">
+
+                                                                                            @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", it.ControlId.ToString()), @L("SelectAType"), new { @class = "form-control" })
+
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="col-md-6 mb-3">
+                                                                                        <div class="form-group">
+                                                                                            @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                                                                                            <textarea class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+
+                                                                                        </div>
+                                                                                    </div>
+
+                                                                                    <div class="col-md-1 mb-3">
+                                                                                        <div class="form-group">
+                                                                                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                                                                <strong><i class="fal fa-trash-alt"></i></strong>
+                                                                                            </a>
+                                                                                        </div>
+                                                                                    </div>
+
+                                                                                </div>
+                                                                            </div>
+
+                                                                            k = k + 1;
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <div data-repeater-item="">
+                                                                            <input type="hidden" id="MitigationId" name="MitigationId" value="" />
+                                                                            <div class="form-row">
+                                                                                <div class="col-md-3 mb-3">
+                                                                                    <div class="form-group">
+
+                                                                                        @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", ""), @L("SelectAType"), new { @class = "form-control" })
+
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="col-md-6 mb-3">
+                                                                                    <div class="form-group">
+                                                                                        @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                                                                                        <textarea class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
+
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                <div class="col-md-1 mb-3">
+                                                                                    <div class="form-group">
+                                                                                        <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                                                            <strong><i class="fal fa-trash-alt"></i></strong>
+                                                                                        </a>
+                                                                                    </div>
+                                                                                </div>
+
+                                                                            </div>
+                                                                        </div>
+                                                                    }
+                                                                </div>
+
+                                                                <div class="row">
+                                                                    <div class="col-lg-4">
+                                                                        <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                            <i class="la la-plus"></i>Add another control
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                            </div>
+                                                            <div class="form-group mt-3">
+                                                                <label for="RiskHazard_ResidualRiskRatingName">@L("ResidualRiskRatingName")</label>
+                                                                <input id="RiskHazard_ResidualRiskRatingName@(j)" value="" type="hidden" name="residualRiskRatingName" />
+                                                                <input id="RiskHazard_ResidualRiskRatingColor@(j)" value="" type="hidden" name="residualRiskRatingColor" />
+                                                                <table>
+                                                                    <tr>
+                                                                        <td id="ResidualRisk@(j)"><a href="#" class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed ResidualRisk"></a></td>
+                                                                    </tr>
+                                                                </table>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_IsBaseRiskAcceptable">@L("IsResidualRiskAcceptable")</label>
+                                                                @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
+                                                                <div class="frame-wrap">
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsResidualRiskAcceptable1@(j)" value="1" name="isResidualRiskAcceptable">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsResidualRiskAcceptable1@(j)">Yes</label>
+                                                                    </div>
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsResidualRiskAcceptable2@(j)" value="2" name="isResidualRiskAcceptable">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsResidualRiskAcceptable2@(j)">No</label>
+                                                                    </div>
+
+                                                                </div>
+
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_IsBaseRiskAcceptable">@L("IsContigencyPlan")</label>
+                                                                @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
+                                                                <div class="frame-wrap">
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsContigencyPlan1@(j)" value="1" name="isContigencyPlan">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsContigencyPlan1@(j)">Yes</label>
+                                                                    </div>
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsContigencyPlan2@(j)" value="2" name="isContigencyPlan">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsContigencyPlan2@(j)">No</label>
+                                                                    </div>
+
+                                                                </div>
+
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
+                                                                <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>
+                                                            </div>
+                                                        </div>
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-4@(j)" role="tabpanel">
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_ContigencyPlan">@L("ContigencyPlan")</label>
+                                                                <textarea class="form-control" id="RiskHazard_ContigencyPlan" value="" type="text" name="contigencyPlan">@itm.ContigencyPlan</textarea>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_FilePath">@L("FilePath")</label>
+                                                                @*<input class="form-control" id="RiskHazard_FilePath" value="@Model.RiskHazard.FilePath" type="text" name="filePath" />*@
+                                                                <div class="custom-file">
+                                                                    <input type="file" class="custom-file-input" id="RiskHazard_FilePath">
+                                                                    <label class="custom-file-label" for="RiskHazard_FilePath">Choose file</label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_FilePath">@L("Responsibility")</label>
+                                                                <select id="Participant" placeholder="Select Attendees" class="select2" multiple">
+                                                                    @foreach (var flag in Model.Participant)
+                                                                    {
+
+                                                                        if (itm.MemberedParticipant.Count >0 && itm.MemberedParticipant.Contains(flag.Id))
+                                                                        {
+                                                                            <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
+
+                                                                                @flag.FullName
+                                                                            </option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                           
+                                                                                <option value="@flag.Id" title="@flag.ProfilePictureId">
+
+                                                                                    @flag.FullName
+                                                                                </option>
+                                                                            
+                                                                        }
+
+
+
+                                                                    }
+                                                                </select>
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-5@(j)" role="tabpanel">
+                                                            Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
+                                                        </div>
+                                                    </div>
+                                                </form>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <input type="hidden" id="tagText@(j)" value="@itm.Description" />
+
+                                    <div class="tab-pane fade" id="v-pills-H@(j)" role="tabpanel" aria-labelledby="v-pills-@(i)">
+                                        <div class="panel-content">
+                                            <div class="panel-tag@(i)">
+                                                @*@itm.Description*@
+                                            </div>
+                                            <div class="border px-3 pt-3 pb-0 rounded">
+                                                <ul class="nav nav-pills" role="tablist">
+                                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1@(j)">General</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2@(j)">Inherent Risk Assessment</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3@(j)">Risk Mitigation and Risidual Risk</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-4@(j)">Contingency Planning</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-5@(j)">Task Management</a></li>
+
+                                                </ul>
+                                                <form name="RiskHazardInformationsForm@(j)" role="form" novalidate class="form-validation">
+                                                    <input type="hidden" name="id" value="@itm.Id" />
+                                                    <input type="hidden" name="riskActivityId" value="@itm.RiskActivityId" />
+                                                    <input id="RiskHazard_Description" value="@itm.Description" type="hidden" name="description" />
+
+
+                                                    <div class="tab-content py-3">
+                                                        <div class="tab-pane fade active show" id="js_pill_border_icon-1@(j)" role="tabpanel">
+                                                            <div class="form-group">
+                                                                <label for="riskImpactId">@L("RiskImpact")</label>
+                                                                @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (Model.IsEditMode ? itm.RiskImpactId.ToString() : "")), @L("SelectARiskImpact"), new { @class = "form-control" })
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label for="riskTypeId">@L("RiskType")</label>
+                                                                @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (Model.IsEditMode ? itm.RiskTypeId.ToString() : "")), @L("SelectARiskType"), new { @class = "form-control" })
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")</label>
+                                                                @*<input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@itm.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern" />*@
+                                                                <div class="frame-wrap">
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern1@(j)" value="1" name="isLegelConcern">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern1@(j)">Yes</label>
+                                                                    </div>
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern2@(j)" value="2" name="isLegelConcern">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern2@(j)">No</label>
+                                                                    </div>
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-2@(j)" role="tabpanel">
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
+                                                                <textarea class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" type="text" name="existingControls">@itm.ExistingControls</textarea>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_BaseRiskRatingName">@L("BaseRiskRatingName")</label>
+                                                                <input id="RiskHazard_BaseRiskRatingName@(j)" value="" type="hidden" name="baseRiskRatingName" />
+                                                                <input id="RiskHazard_BaseRiskRatingColor@(j)" value="" type="hidden" name="baseRiskRatingColor" />
+                                                                <table>
+                                                                    <tr>
+                                                                        <td id="BaseRisk@(j)"><a href="#" class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed BaseRisk"></a></td>
+                                                                    </tr>
+                                                                </table>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_IsBaseRiskAcceptable">@L("IsBaseRiskAcceptable")</label>
+                                                                @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
+                                                                <div class="frame-wrap">
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsBaseRiskAcceptable1@(j)" value="1" name="isBaseRiskAcceptable">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsBaseRiskAcceptable1@(j)">Yes</label>
+                                                                    </div>
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsBaseRiskAcceptable2@(j)" value="2" name="isBaseRiskAcceptable">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsBaseRiskAcceptable2@(j)">No</label>
+                                                                    </div>
+
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-3@(j)" role="tabpanel">
+                                                            <div id="kt_repeater_3">
+
+                                                                <div data-repeater-list="Repeated">
+
+                                                                    <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Controls")</label>
+
+                                                                    @if (itm.Mitigation.Count() > 0)
+
+                                                                    {
+                                                                        int k = 1;
+                                                                        @foreach (var it in itm.Mitigation)
+                                                                        {
+                                                                            <div data-repeater-item="">
+                                                                                <input type="hidden" id="MitigationId" name="MitigationId" value="@it.Id" />
+                                                                                <div class="form-row">
+                                                                                    <div class="col-md-3 mb-3">
+                                                                                        <div class="form-group">
+
+                                                                                            @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", it.ControlId.ToString()), @L("SelectAType"), new { @class = "form-control" })
+
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="col-md-6 mb-3">
+                                                                                        <div class="form-group">
+                                                                                            @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                                                                                            <textarea class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+
+                                                                                        </div>
+                                                                                    </div>
+
+                                                                                    <div class="col-md-1 mb-3">
+                                                                                        <div class="form-group">
+                                                                                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                                                                <strong><i class="fal fa-trash-alt"></i></strong>
+                                                                                            </a>
+                                                                                        </div>
+                                                                                    </div>
+
+                                                                                </div>
+                                                                            </div>
+
+                                                                            k = k + 1;
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <div data-repeater-item="">
+                                                                            <input type="hidden" id="MitigationId" name="MitigationId" value="" />
+                                                                            <div class="form-row">
+                                                                                <div class="col-md-3 mb-3">
+                                                                                    <div class="form-group">
+
+                                                                                        @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", ""), @L("SelectAType"), new { @class = "form-control" })
+
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="col-md-6 mb-3">
+                                                                                    <div class="form-group">
+                                                                                        @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                                                                                        <textarea class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
+
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                <div class="col-md-1 mb-3">
+                                                                                    <div class="form-group">
+                                                                                        <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                                                            <strong><i class="fal fa-trash-alt"></i></strong>
+                                                                                        </a>
+                                                                                    </div>
+                                                                                </div>
+
+                                                                            </div>
+                                                                        </div>
+                                                                    }
+                                                                </div>
+
+                                                                <div class="row">
+                                                                    <div class="col-lg-4">
+                                                                        <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                            <i class="la la-plus"></i>Add another control
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                            </div>
+                                                            <div class="form-group mt-3">
+                                                                <label for="RiskHazard_ResidualRiskRatingName">@L("ResidualRiskRatingName")</label>
+                                                                <input id="RiskHazard_ResidualRiskRatingName@(j)" value="" type="hidden" name="residualRiskRatingName" />
+                                                                <input id="RiskHazard_ResidualRiskRatingColor@(j)" value="" type="hidden" name="residualRiskRatingColor" />
+                                                                <table>
+                                                                    <tr>
+                                                                        <td id="ResidualRisk@(j)"><a href="#" class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed ResidualRisk"></a></td>
+                                                                    </tr>
+                                                                </table>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_IsResidualRiskAcceptable">@L("IsResidualRiskAcceptable")</label>
+                                                                @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
+                                                                <div class="frame-wrap">
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsResidualRiskAcceptable1@(j)" value="1" name="isResidualRiskAcceptable">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsResidualRiskAcceptable1@(j)">Yes</label>
+                                                                    </div>
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsResidualRiskAcceptable2@(j)" value="2" name="isResidualRiskAcceptable">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsResidualRiskAcceptable2@(j)">No</label>
+                                                                    </div>
+
+                                                                </div>
+
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_IsBaseRiskAcceptable">@L("IsContigencyPlan")</label>
+                                                                @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
+                                                                <div class="frame-wrap">
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsContigencyPlan1@(j)" value="1" name="isContigencyPlan">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsContigencyPlan1@(j)">Yes</label>
+                                                                    </div>
+                                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsContigencyPlan2@(j)" value="2" name="isContigencyPlan">
+                                                                        <label class="custom-control-label" for="RiskHazard_IsContigencyPlan2@(j)">No</label>
+                                                                    </div>
+
+                                                                </div>
+
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
+                                                                <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>
+                                                            </div>
+                                                        </div>
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-4@(j)" role="tabpanel">
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_ContigencyPlan">@L("ContigencyPlan")</label>
+                                                                <textarea class="form-control" id="RiskHazard_ContigencyPlan" value="" type="text" name="contigencyPlan">@itm.ContigencyPlan</textarea>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_FilePath">@L("FilePath")</label>
+                                                                @*<input class="form-control" id="RiskHazard_FilePath" value="@Model.RiskHazard.FilePath" type="text" name="filePath" />*@
+                                                                <div class="custom-file">
+                                                                    <input type="file" class="custom-file-input" id="RiskHazard_FilePath">
+                                                                    <label class="custom-file-label" for="RiskHazard_FilePath">Choose file</label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="RiskHazard_FilePath">@L("Responsibility")</label>
+                                                                <select id="Participant" placeholder="Select Attendees" class="select2" multiple">
+                                                                    @foreach (var flag in Model.Participant)
+                                                                    {
+
+                                                                        if (itm.MemberedParticipant.Count > 0 && itm.MemberedParticipant.Contains(flag.Id))
+                                                                        {
+                                                                            <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
+
+                                                                                @flag.FullName
+                                                                            </option>
+                                                                        }
+                                                                        else
+                                                                        {
+
+                                                                            <option value="@flag.Id" title="@flag.ProfilePictureId">
+
+                                                                                @flag.FullName
+                                                                            </option>
+
+                                                                        }
+
+
+
+                                                                    }
+                                                                </select>
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-5@(j)" role="tabpanel">
+                                                            Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                }
+                                j = j + 1;
+
+                                <script>
+                                    var _riskHazardsService = abp.services.app.riskHazards;
+                        $('.editdetailplan,.addKR').click(function (e) {
+                            e.preventDefault();
+                        var button = $(this);
+                        //_createOrEditModalAg.open({ id: button.attr("data-template-id"), ModuleId: 2 });
+
+
+                    });
+
+                    var _createOrEditModalRT= new app.ModalManager({
+                        viewUrl: abp.appPath + 'App/RiskHazards/GetTool',
+                      //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risk/CreateOrEditModal.js',
+                        modalClass: 'RiskMatrixTool'
+                    });
+
+                        //            abp.event.on('app.UpdateRiskMatrixTool', function () {
+
+                        //                abp.ui.setBusy();
+                        //                //     e.preventDefault()
+
+                        //                $.get(abp.appPath + "App/Common/UpdateRiskMatrixToolVC", { IsTool: true }, function (data) { $(".RiskMatrixTool").html(data); });
+
+                        //            });
+                        //            abp.event.trigger('app.UpdateRiskMatrixTool');
+
+                        //abp.event.on('app.UpdateTodoVC', function (data) {
+                        //    UpdateTodoVC(data);
+                        //});
+
+                        //function UpdateTodoVC(data) {
+                        //    debugger;
+                        //    abp.ui.setBusy();
+
+                        //    $.ajax({
+                        //        type: "POST",
+                        //        url: abp.appPath + 'App/Objectives/UpdateTodoVC',
+                        //        dataType: "html",
+                        //        // contentType: "application/json; charset=utf-8",
+                        //        data: { TaskId: data.TaskId },
+                        //        success: function (data) {
+                        //            debugger;
+                        //            $(".smart-form").html("");
+                        //            $(".smart-form").html(data);
+                        //            abp.ui.clearBusy();
+
+                        //        },
+                        //        error: function (data) {
+                        //            abp.ui.clearBusy();
+
+                        //        },
+                        //    });
+
+                        //}
+
+
+
+
+                        $('.edithazard').click(function (e) {
+                            e.stopImmediatePropagation();
+                            debugger;
+                            var id = this.id;
+
+                            save(id);
+                        });
+
+                        function save(id) {
+                            _$riskHazardInformationForm = _modalManager.getModal().find('form[name=RiskHazardInformationsForm' + id +'"]');
+                            _$riskHazardInformationForm.validate();
+                            if (!_$riskHazardInformationForm.valid()) {
+                                return;
+                            }
+                            var riskHazard = _$riskHazardInformationForm.serializeFormToObject();
+
+                          
+                            _modalManager.setBusy(true);
+                            _riskHazardsService.createOrEdit(
+                                riskHazard
+                            ).done(function (data) {
+                                abp.notify.info(app.localize('SavedSuccessfully'));
+                                //debugger;
+                                //abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
+
+                            }).always(function () {
+                                _modalManager.setBusy(false);
+                            });
+                                    };
+                                    $(".select2").select2({
+                                        templateResult: formatState,
+                                        templateSelection: formatState1
+
+                                    });
+                                    $(".BaseRisk").on("click", function (e) {
+                                        e.stopImmediatePropagation();
+
+                                    //    var id = this.id;
+                                        debugger;
+                                        _createOrEditModalRT.open();
+
+                                    });
+                                    function formatState(state) {
+                                        if (!state.id) {
+                                            return state.text;
+                                        }
+                                        var profileId = (state.element.title == "" ? null : state.element.title)
+                                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+                                        var $state = $(
+                                            '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+                                        );
+                                        return $state;
+
+                                    }
+                                    function formatState1(state) {
+                                        
+                                        if (!state.id) {
+                                            return state.text;
+                                        }
+                                        var profileId = (state.element.title == "" ? null : state.element.title)
+                                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+                                        var $state = $(
+                                            '<span><img class="profile-image-sm rounded-circle" /> <span></span></span>'
+                                        );
+
+                                        // Use .text() instead of HTML string concatenation to avoid script injection issues
+                                        $state.find("span").text(state.text);
+                                        $state.find("img").attr("src", profilePicture);
+
+                                        return $state;
+                                    }
+
+                                </script>
+
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @*<form name="RiskHazardInformationsForm" role="form" novalidate class="form-validation">
+
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" name="id" value="@Model.RiskHazard.Id" />
+            }
+
+
+                    <div class="form-group">
+                        <label for="riskImpactId">@L("RiskImpact")</label>
+                        @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList,"Id","DisplayName", (Model.IsEditMode ? Model.RiskHazard.RiskImpactId.ToString() : "")),@L("SelectARiskImpact"), new { @class = "form-control"   })
+                    </div>
+
+                    <div class="form-group">
+                        <label for="riskTypeId">@L("RiskType")</label>
+                        @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.RiskHazard.RiskTypeId.ToString() : "")),@L("SelectARiskType"), new { @class = "form-control"   })
+                    </div>
+
+                    <div class="form-group">
+                        <label for="riskActivityId">@L("RiskActivity")</label>
+                        @Html.DropDownList("riskActivityId", new SelectList(Model.RiskHazardRiskActivityList,"Id","DisplayName", (Model.IsEditMode ? Model.RiskHazard.RiskActivityId.ToString() : "")),@L("SelectARiskActivity"), new { @class = "form-control"   })
+                    </div>
+
+
+
+                            <div class="form-group">
+                                <label for="RiskHazard_Description">@L("Description")</label>
+                                <input class="form-control" id="RiskHazard_Description" value="@Model.RiskHazard.Description" type="text" name="description"     />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")</label>
+                                <input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@Model.RiskHazard.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern"  />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
+                                <input class="form-control" id="RiskHazard_ExistingControls" value="@Model.RiskHazard.ExistingControls" type="text" name="existingControls"     />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_BaseRiskRatingName">@L("BaseRiskRatingName")</label>
+                                <input class="form-control" id="RiskHazard_BaseRiskRatingName" value="@Model.RiskHazard.BaseRiskRatingName" type="text" name="baseRiskRatingName"     />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_BaseRiskRatingColor">@L("BaseRiskRatingColor")</label>
+                                <input class="form-control" id="RiskHazard_BaseRiskRatingColor" value="@Model.RiskHazard.BaseRiskRatingColor" type="text" name="baseRiskRatingColor"     />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_BaseRiskMatrixToolId">@L("BaseRiskMatrixToolId")</label>
+                                <input class="form-control m-input" id="RiskHazard_BaseRiskMatrixToolId" value="@Model.RiskHazard.BaseRiskMatrixToolId?.ToString(CultureInfo.InvariantCulture)" type="number" name="baseRiskMatrixToolId"  />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_IsBaseRiskAcceptable">@L("IsBaseRiskAcceptable")</label>
+                                <input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable"  />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_IsContigencyPlan">@L("IsContigencyPlan")</label>
+                                <input class="form-control m-input" id="RiskHazard_IsContigencyPlan" value="@Model.RiskHazard.IsContigencyPlan?.ToString(CultureInfo.InvariantCulture)" type="number" name="isContigencyPlan"  />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_FilePath">@L("FilePath")</label>
+                                <input class="form-control" id="RiskHazard_FilePath" value="@Model.RiskHazard.FilePath" type="text" name="filePath"     />
+                          <div class="custom-file">
+                                                        <input type="file" class="custom-file-input" id="customFile">
+                                                        <label class="custom-file-label" for="customFile">Choose file</label>
+                                                    </div>
+            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_ContigencyPlan">@L("ContigencyPlan")</label>
+                                <input class="form-control" id="RiskHazard_ContigencyPlan" value="@Model.RiskHazard.ContigencyPlan" type="text" name="contigencyPlan"     />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_ResidualRiskRatingName">@L("ResidualRiskRatingName")</label>
+                                <input class="form-control" id="RiskHazard_ResidualRiskRatingName" value="@Model.RiskHazard.ResidualRiskRatingName" type="text" name="residualRiskRatingName"     />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_ResidualRiskRatingColor">@L("ResidualRiskRatingColor")</label>
+                                <input class="form-control" id="RiskHazard_ResidualRiskRatingColor" value="@Model.RiskHazard.ResidualRiskRatingColor" type="text" name="residualRiskRatingColor"     />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_ResidualRiskMatrixToolId">@L("ResidualRiskMatrixToolId")</label>
+                                <input class="form-control m-input" id="RiskHazard_ResidualRiskMatrixToolId" value="@Model.RiskHazard.ResidualRiskMatrixToolId?.ToString(CultureInfo.InvariantCulture)" type="number" name="residualRiskMatrixToolId"  />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="RiskHazard_IsResidualRiskAcceptable">@L("IsResidualRiskAcceptable")</label>
+                                <input class="form-control m-input" id="RiskHazard_IsResidualRiskAcceptable" value="@Model.RiskHazard.IsResidualRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isResidualRiskAcceptable"  />
+                            </div>
+
+
+        </form>*@
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
