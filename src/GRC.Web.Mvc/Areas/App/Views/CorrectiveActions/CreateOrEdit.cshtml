@@ -1,0 +1,2206 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.CorrectiveActions
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditCorrectiveActionViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.CorrectiveActions;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/CorrectiveActions/CreateOrEdit.js" asp-append-version="true"></script>
+    <script src="/lib/signature-pad-master/jquery.signaturepad.js" asp-append-version="true"></script>
+    <script src="/lib/signature-pad-master/assets/flashcanvas.js" asp-append-version="true"></script>
+    <script src="/lib/signature-pad-master/assets/json2.min.js" asp-append-version="true"></script>
+}
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/signature-pad-master/assets/jquery.signaturepad.css" asp-append-version="true" />
+
+}
+
+@*<style>
+    .infinteTabs {
+        border-radius: 2px 2px 0 0;
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        box-sizing: content-box;
+    }
+
+        .infinteTabs .nav-tabs {
+            border-radius: 2px 2px 0 0;
+            display: table;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+            .infinteTabs .nav-tabs > li {
+                display: table-cell;
+                float: none;
+            }
+
+        .infinteTabs .infinteTabs-nav {
+            position: absolute;
+            height: 100%;
+            margin: 0;
+            width: 50px;
+            z-index: 1000;
+            display: none;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            box-shadow: 0 0 15px #fff;
+        }
+
+            .infinteTabs .infinteTabs-nav.active {
+                display: block;
+            }
+
+            .infinteTabs .infinteTabs-nav.prev {
+                border-radius: 4px 0 0 0;
+                left: 0;
+            }
+
+            .infinteTabs .infinteTabs-nav.next {
+                border-radius: 0 4px 0 0;
+                right: 0;
+            }
+</style>*@
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-bug"></i>@L("CorrectiveActions")
+        <small>
+            @(Model.IsEditMode ? (L("EditCorrectiveAction")) : L("CreateNewCorrectiveAction"))
+        </small>
+    </h1>
+    @*<div class="subheader-block d-lg-flex align-items-center">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>EXPENSES</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-primary-500">
+                    $47,000
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>MY PROFITS</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>*@
+</div>
+
+
+<div class="row">
+    <div class="col-xl-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    @L("CorrectiveActions") @*<span class="fw-300"><i>Table</i></span>*@
+                </h2>
+
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    @*<div class="panel-tag">
+                            <p>
+                                Datatable accepts the following callback functions as arguments: <code>onAddRow(datatable, rowdata, success, error)</code>, <code>onEditRow(datatable, rowdata, success, error)</code>, <code>onDeleteRow(datatable, rowdata, success, error)</code>
+                            </p>
+                            <p>
+                                In the most common case, these function should call <code>$.ajax </code>as expected by the webservice. The two functions success and error should be passed as arguments to <code>$.ajax</code>. Webservice must return the modified row in JSON format, because the success() function expects this. Otherwise you have to write your own success() callback (e.g. refreshing the whole table).
+                            </p>
+                        </div>*@
+                    <div class="border px-3 pt-3 pb-0 rounded">
+
+                        <!-- tabs -->
+                        <ul class="nav nav-tabs" role="tablist">
+                            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-home mr-1"></i>Non Conformity / Problem Description</a></li>
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-user mr-1"></i>Workflow And Assignement</a></li>
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>Containment / Correction</a></li>
+
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-4"><i class="fal fa-clock mr-1"></i>Cause Investigation / Root Cause Analysis </a></li>
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa-clock mr-1"></i>Proposed Corrective Actions</a></li>
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-clock mr-1"></i>Review and Verfication</a></li>
+
+                        </ul>
+
+                        <!-- end tabs -->
+                        <!-- tab content -->
+                        <form id="CorrectiveActionInformationsForm" name="CorrectiveActionInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data">
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.CorrectiveAction.Id" />
+                            }
+                            <div class="tab-content py-3 mt-4">
+                                <div class="tab-pane fade show active" id="js_pill_border_icon-1" role="tabpanel">
+                                    <div class="form-row mb-3">
+                                        <label class="col-md-1 col-form-label"> @L("NCSource") </label>
+                                        <div class="col-md-3">
+                                            @Html.DropDownList("ncSourceId", new SelectList(Model.CorrectiveActionNCSourceList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.NCSourceId.ToString() : "")), @L("SelectANCSource"), new { @class = "form-control" })
+                                        </div>
+
+
+                                    </div>
+                                    <div class="form-row mb-3">
+
+                                        <label class="col-md-1 col-form-label"> @L("Department") </label>
+                                        <div class="col-md-3">
+                                            @Html.DropDownList("ncOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.NCOrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                                        </div>
+
+
+                                    </div>
+                                    <div class="form-row mb-3">
+
+                                        <label class="col-md-1 col-form-label"> @L("NCCategoryId") </label>
+                                        <div class="col-md-3">
+                                            @Html.DropDownList("ncCategoryId", new SelectList(Model.CategoryType, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.NCCategoryId.ToString() : "")), @L("SelectACategory"), new { @class = "form-control" })
+                                        </div>
+
+                                    </div>
+
+                                    <div class="form-row cat1 ca" style="display:none">
+                                        <div class="col-md-3 mb-3">
+                                            <label class="form-label"> @L("InternalAuditSchedule") </label>
+                                            <div class="form-group">
+                                                @Html.DropDownList("internalAuditScheduleId", new SelectList(Model.CorrectiveActionInternalAuditScheduleList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.InternalAuditScheduleId.ToString() : "")), @L("SelectAInternalAuditSchedule"), new { @class = "form-control" })
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-3 mb-3">
+                                            <h6>@L("AuditDate") :</h6>
+                                            <div id="auditdate"></div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <h6>@L("AuditedDepartment") :</h6>
+                                            <div id="auditdepartment"></div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <h6>@L("AuditCriteria") :</h6>
+                                            <div id="auditstandard"></div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <h6>@L("Clause") :</h6>
+                                            <div id="clause"></div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <h6>@L("Finding") :</h6>
+                                            <div id="finding"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row cat2 ca" style="display:none">
+                                        <div class="col-md-3 mb-3">
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_CustomerName">@L("CustomerName")</label>
+                                                <input class="form-control" id="CorrectiveAction_CustomerName" value="@Model.CorrectiveAction.CustomerName" type="text" name="customerName" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_CustomerRepresentative">@L("CustomerRepresentative")</label>
+                                                <input class="form-control" id="CorrectiveAction_CustomerRepresentative" value="@Model.CorrectiveAction.CustomerRepresentative" type="text" name="customerRepresentative" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_CustomerContact">@L("CustomerContact")</label>
+                                                <input class="form-control" id="CorrectiveAction_CustomerContact" value="@Model.CorrectiveAction.CustomerContact" type="text" name="customerContact" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_CustomerEmail">@L("CustomerEmail")</label>
+                                                <input class="form-control" id="CorrectiveAction_CustomerEmail" value="@Model.CorrectiveAction.CustomerEmail" type="text" name="customerEmail" />
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+
+                                    <div class="form-row cat3 ca" style="display:none">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("ProcessDescription") </label>
+                                            <div class="form-group">
+                                                <input class="form-control" id="CorrectiveAction_ProcessDescription" value="@Model.CorrectiveAction.ProcessDescription" type="text" name="processDescription" />
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("ProcessLocation") </label>
+                                            <div class="form-group">
+                                                <input class="form-control" id="CorrectiveAction_ProcessLocation" value="@Model.CorrectiveAction.ProcessLocation" type="text" name="processLocation" />
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="form-row cat4 ca" style="display:none">
+                                        <div class="col-md-3 mb-3">
+                                            <label class="form-label"> @L("OrganizationUnit") </label>
+                                            <div class="form-group">
+                                                @Html.DropDownList("productionOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ProductionOrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_ProductDescription">@L("ProductDescription")</label>
+                                                <input class="form-control" id="CorrectiveAction_ProductDescription" value="@Model.CorrectiveAction.ProductDescription" type="text" name="productDescription" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_BatchNo">@L("BatchNo")</label>
+                                                <input class="form-control" id="CorrectiveAction_BatchNo" value="@Model.CorrectiveAction.BatchNo" type="text" name="batchNo" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+
+                                            <div class="form-group position-relative">
+                                                <label class="form-label" for="CorrectiveAction_ProductionDate">@L("ProductionDate")</label>
+                                                <input class="form-control m-input date-picker" id="CorrectiveAction_ProductionDate" type="text" name="productionDate" value="@Model.CorrectiveAction.ProductionDate" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="form-row cat5 ca" style="display:none">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("DesignDescription") </label>
+                                            <div class="form-group">
+                                                <input class="form-control" id="CorrectiveAction_DesignDescription" value="@Model.CorrectiveAction.DesignDescription" type="text" name="designDescription" />
+                                            </div>
+
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_DesignFileNo">@L("DesignFileNo")</label>
+                                                <input class="form-control" id="CorrectiveAction_DesignFileNo" value="@Model.CorrectiveAction.DesignFileNo" type="text" name="designFileNo" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_CurrentVersion">@L("CurrentVersion")</label>
+                                                <input class="form-control" id="CorrectiveAction_CurrentVersion" value="@Model.CorrectiveAction.CurrentVersion" type="text" name="currentVersion" />
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+
+                                    <div class="form-row cat6 ca" style="display:none">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("ServiceDescription") </label>
+                                            <div class="form-group">
+                                                <input class="form-control" id="CorrectiveAction_ServiceDescription" value="@Model.CorrectiveAction.ServiceDescription" type="text" name="serviceDescription" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_ServiceLocation">@L("ServiceLocation")</label>
+                                                <input class="form-control" id="CorrectiveAction_ServiceLocation" value="@Model.CorrectiveAction.ServiceLocation" type="text" name="serviceLocation" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_ServiceCustomer">@L("ServiceCustomer")</label>
+                                                <input class="form-control" id="CorrectiveAction_ServiceCustomer" value="@Model.CorrectiveAction.ServiceCustomer" type="text" name="serviceCustomer" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group position-relative">
+                                                <label class="form-label" for="CorrectiveAction_DateOfService">@L("DateOfService")</label>
+                                                <input class="form-control m-input date-picker" id="CorrectiveAction_DateOfService" type="text" name="dateOfService" value="@Model.CorrectiveAction.DateOfService" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_FieldStaff">@L("FieldStaff")</label>
+                                                <input class="form-control" id="CorrectiveAction_FieldStaff" value="@Model.CorrectiveAction.FieldStaff" type="text" name="fieldStaff" />
+                                            </div>
+
+                                        </div>
+
+
+                                    </div>
+
+                                    <div class="form-row cat7 ca" style="display:none">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("LegalIssue") </label>
+                                            <div class="form-group">
+                                                <input class="form-control" id="CorrectiveAction_LegalIssue" value="@Model.CorrectiveAction.LegalIssue" type="text" name="legalIssue" />
+                                            </div>
+
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_ExternalAuthority">@L("ExternalAuthority")</label>
+                                                <input class="form-control" id="CorrectiveAction_ExternalAuthority" value="@Model.CorrectiveAction.ExternalAuthority" type="text" name="externalAuthority" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_Jurisdiction">@L("Jurisdiction")</label>
+                                                <input class="form-control" id="CorrectiveAction_Jurisdiction" value="@Model.CorrectiveAction.Jurisdiction" type="text" name="jurisdiction" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_CaseId">@L("CaseId")</label>
+                                                <input class="form-control" id="CorrectiveAction_CaseId" value="@Model.CorrectiveAction.CaseId" type="text" name="caseId" />
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+
+                                    <div class="form-row cat8 ca" style="display:none">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("SupplierName") </label>
+                                            <div class="form-group">
+                                                <input class="form-control" id="CorrectiveAction_SupplierName" value="@Model.CorrectiveAction.SupplierName" type="text" name="supplierName" />
+                                            </div>
+
+
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_SupplierId">@L("SupplierId")</label>
+                                                <input class="form-control m-input" id="CorrectiveAction_SupplierId" value="@Model.CorrectiveAction.SupplierId?.ToString(CultureInfo.InvariantCulture)" type="number" name="supplierId" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_SupplierContact">@L("SupplierContact")</label>
+                                                <input class="form-control" id="CorrectiveAction_SupplierContact" value="@Model.CorrectiveAction.SupplierContact" type="text" name="supplierContact" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group">
+                                                <label for="CorrectiveAction_SupplierLocation">@L("SupplierLocation")</label>
+                                                <input class="form-control" id="CorrectiveAction_SupplierLocation" value="@Model.CorrectiveAction.SupplierLocation" type="text" name="supplierLocation" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_POId">@L("POId")</label>
+                                                <input class="form-control" id="CorrectiveAction_POId" value="@Model.CorrectiveAction.POId" type="text" name="poId" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group position-relative">
+                                                <label class="form-label" for="CorrectiveAction_DateofProduct">@L("DateofProduct")</label>
+                                                <input class="form-control m-input date-picker" id="CorrectiveAction_DateofProduct" type="text" name="dateofProduct" value="@Model.CorrectiveAction.DateofProduct" />
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="form-row cat9 ca" style="display:none">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("DocumentManagement") </label>
+                                            <div class="form-group">
+                                                @Html.DropDownList("documentManagementId", new SelectList(Model.CorrectiveActionDocumentManagementList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.DocumentManagementId.ToString() : "")), @L("SelectADocumentManagement"), new { @class = "form-control" })
+                                            </div>
+
+                                        </div>
+
+
+                                    </div>
+
+                                    <div class="form-row cat10 ca" style="display:none">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("NCSource") </label>
+                                            <div class="form-group">
+                                                @Html.DropDownList("ncSourceId", new SelectList(Model.CorrectiveActionNCSourceList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.NCSourceId.ToString() : "")), @L("SelectANCSource"), new { @class = "form-control" })
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("OrganizationUnit") </label>
+                                            <div class="form-group">
+                                                @Html.DropDownList("ncOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.NCOrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("NCCategoryId") </label>
+                                            <div class="form-group">
+                                                <input class="form-control m-input" id="CorrectiveAction_NCCategoryId" value="@Model.CorrectiveAction.NCCategoryId?.ToString(CultureInfo.InvariantCulture)" type="number" name="ncCategoryId" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row cat11 ca" style="display:none">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("NCSource") </label>
+                                            <div class="form-group">
+                                                @Html.DropDownList("ncSourceId", new SelectList(Model.CorrectiveActionNCSourceList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.NCSourceId.ToString() : "")), @L("SelectANCSource"), new { @class = "form-control" })
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("OrganizationUnit") </label>
+                                            <div class="form-group">
+                                                @Html.DropDownList("ncOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.NCOrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("NCCategoryId") </label>
+                                            <div class="form-group">
+                                                <input class="form-control m-input" id="CorrectiveAction_NCCategoryId" value="@Model.CorrectiveAction.NCCategoryId?.ToString(CultureInfo.InvariantCulture)" type="number" name="ncCategoryId" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row cat12 ca" style="display:none">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("NCSource") </label>
+                                            <div class="form-group">
+                                                @Html.DropDownList("ncSourceId", new SelectList(Model.CorrectiveActionNCSourceList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.NCSourceId.ToString() : "")), @L("SelectANCSource"), new { @class = "form-control" })
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label"> @L("OrganizationUnit") </label>
+                                            <div class="form-group">
+                                                @Html.DropDownList("ncOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.NCOrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-6">
+                                            <label class="form-label"> @L("NCCategoryId") </label>
+                                            <div class="form-group">
+                                                <input class="form-control m-input" id="CorrectiveAction_NCCategoryId" value="@Model.CorrectiveAction.NCCategoryId?.ToString(CultureInfo.InvariantCulture)" type="number" name="ncCategoryId" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="form-row">
+                                        <div class="col-md-6">
+                                            <div class="card border mb-g">
+                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                                    <!-- we wrap header title inside a span tag with utility padding -->
+                                                    <div class="card-title">
+                                                        <i class="fal fa-file-alt"></i>
+                                                        Problem Identification -
+                                                    </div>
+                                                    Please thoroughly describe the problem and include all relevant objective evidence(s)
+
+                                                </div>
+                                                <div class="card-body">
+
+                                                    @*<div class="panel-tag">
+                            Please thoroughly describe the problem and include all relevant objective evidence(s)
+                        </div>*@
+
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <label for="CorrectiveAction_NCSubject">@L("NCSubject")</label>
+                                                                <input class="form-control form-control-sm" id="CorrectiveAction_NCSubject" value="@Model.CorrectiveAction.NCSubject" type="text" name="ncSubject" />
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-12">
+
+                                                            <div class="form-group">
+                                                                <label for="CorrectiveAction_NCDescription">@L("NCDescription")</label>
+                                                                <textarea rows="5" class="form-control" id="CorrectiveAction_NCDescription" value="@Model.CorrectiveAction.NCDescription" type="text" name="ncDescription">@Model.CorrectiveAction.NCDescription</textarea>
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+
+
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="col-md-6">
+
+                                            <div class="card border mb-g">
+                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                <!--<div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">-->
+                                                <!-- we wrap header title inside a span tag with utility padding -->
+                                                <!--<div class="card-title">
+                        <i class="fal fa-file-alt"></i>
+                        Attach Evidence
+                    </div>
+
+                </div>-->
+                                                <div class="card-body">
+
+                                                    @*<div class="panel-tag">
+                            Please Describe
+                        </div>*@
+                                                    <label class="form-label"> @L("UploadEvidence") </label>
+
+                                                    <div class="row">
+                                                        <div class="col-md-12 dropzone">
+                                                            <div class="dz-message needsclick">
+                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                <br>
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+
+
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                       
+
+                                    </div>
+                                    <div class="form-row mb-6">
+                                        <div class="col-md-2">
+
+
+                                        
+                                        </div>
+                                        <div class="col-md-1">
+                                        </div>
+                                        <div class="col-md-4">
+
+
+                                            <div class="sigPad" id="smoothed" style="width:354px;">
+                                                <ul class="sigNav" style="display: block;">
+                                                    <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
+                                                    <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
+                                                </ul>
+                                                <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                                    <div class="typed" style="display: none;"></div>
+                                                    <canvas class="pad" width="350" height="150"></canvas>
+                                                    <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @if (!Model.IsEditMode)
+                                    {
+                                        <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
+                                            <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Save and Notify</button>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+                                    <table align="center" class="radio-btn mt-4">
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <div class="form-check-inline ml-auto">
+                                                        <div class="custom-control custom-radio">
+                                                            <input type="radio" id="customRadio1" value="1" name="isAccepted" class="custom-control-input">
+                                                            <label class="custom-control-label" for="customRadio1">Accepted For Further Analysis and Action</label>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="form-check-inline">
+                                                        <div class="custom-control custom-radio">
+                                                            <input type="radio" id="customRadio2" value="2" name="isAccepted" class="custom-control-input">
+                                                            <label class="custom-control-label" for="customRadio2">Rejected No Further Action Required</label>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <div class="wr1 wf mt-4" style="display:none">
+                                        <div class="col-md-12 mb-3">
+                                            <div class="card border mb-g">
+                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                                    <!-- we wrap header title inside a span tag with utility padding -->
+                                                    <div class="card-title">
+                                                        <i class="fal fa-file-alt"></i>
+                                                        Review And Assignment
+                                                    </div>
+
+                                                </div>
+                                                <div class="card-body">
+
+                                                    @*<div class="panel-tag">
+            Please Describe
+        </div>*@
+
+                                                    <div class="card-group">
+                                                        <div class="card">
+                                                            @*<div class="w-100 bg-fusion-50 rounded-top border-top-right-radius-0" style="padding:10px 0 40px;">
+                                                                <h5>Containment/ Correction </h5>
+                                                            </div>*@
+                                                            <div class="card-body">
+                                                                <h5 class="card-title">Containment/ Correction</h5>
+                                                                <div class="form-row">
+                                                                    <div class="col-md-12">
+                                                                        <label class="form-label"> @L("AssignedTo") </label>
+                                                                        <div class="form-group">
+                                                                            @Html.DropDownList("correctionAssignedTo", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionAssignedTo.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                                        </div>
+
+
+                                                                        <label class="form-label"> @L("CorrectionDueDate") </label>
+                                                                        <div class="form-group position-relative">
+                                                                            <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionDueDate" type="text" name="correctionDueDate" value="@Model.CorrectiveAction.CorrectionDueDate" />
+                                                                        </div>
+                                                                        <label class="form-label"> @L("CorrectionStatus") </label>
+                                                                        <div class="form-group">
+                                                                            <input class="form-control m-input" id="CorrectiveAction_CorrectionStatus" value="@Model.CorrectiveAction.CorrectionStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="correctionStatus" />
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="card">
+                                                            @*<div class="w-100 bg-fusion-50" style="padding:10px 0 40px;">
+                                                              
+
+                                                            </div>*@
+                                                            <div class="card-body">
+                                                                <h5 class="card-title"> Review and Verification of Containment/ Correction</h5>
+                                                                <div class="form-row">
+                                                                    <div class="col-md-12">
+                                                                        <label class="form-label"> @L("AssignedTo") </label>
+                                                                        <div class="form-group">
+                                                                            @Html.DropDownList("correctionAssignedTo", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionAssignedTo.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                                        </div>
+
+
+                                                                        <label class="form-label"> @L("CorrectionDueDate") </label>
+                                                                        <div class="form-group position-relative">
+                                                                            <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionDueDate" type="text" name="correctionDueDate" value="@Model.CorrectiveAction.CorrectionDueDate" />
+                                                                        </div>
+                                                                        <label class="form-label"> @L("CorrectionStatus") </label>
+                                                                        <div class="form-group">
+                                                                            <input class="form-control m-input" id="CorrectiveAction_CorrectionStatus" value="@Model.CorrectiveAction.CorrectionStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="correctionStatus" />
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="card">
+                                                            <div class="w-100 bg-fusion-50 rounded-top border-top-left-radius-0 " style="padding:40px 0 40px;"></div>
+                                                            <div class="card-body">
+                                                                <h5 class="card-title">Card title</h5>
+                                                                <p class="card-text">This card has supporting text below as a natural lead-in to additional content.</p>
+                                                                <small class="text-muted">Last updated 3 mins ago</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="card">
+                                                            <div class="w-100 bg-fusion-50 rounded-top border-top-right-radius-0" style="padding:40px 0 40px;"></div>
+                                                            <div class="card-body">
+                                                                <h5 class="card-title">Card title</h5>
+                                                                <p class="card-text">This card has supporting text below as a natural lead-in to additional content.</p>
+                                                                <small class="text-muted">Last updated 3 mins ago</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="card">
+                                                            <div class="w-100 bg-fusion-50" style="padding:40px 0 40px;"></div>
+                                                            <div class="card-body">
+                                                                <h5 class="card-title">Card title</h5>
+                                                                <p class="card-text">This card has supporting text below as a natural lead-in to additional content.</p>
+                                                                <small class="text-muted">Last updated 3 mins ago</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="card">
+                                                            <div class="w-100 bg-fusion-50 rounded-top border-top-left-radius-0 " style="padding:40px 0 40px;"></div>
+                                                            <div class="card-body">
+                                                                <h5 class="card-title">Card title</h5>
+                                                                <p class="card-text">This card has supporting text below as a natural lead-in to additional content.</p>
+                                                                <small class="text-muted">Last updated 3 mins ago</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+
+
+                                                    <div class="form-row">
+                                                        <div class="col-md-3 mb-3">
+                                                            <label class="form-label"> </label>
+                                                            <div class="form-group">
+                                                                <h4>Containment/ Correction </h4>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("AssignedTo") </label>
+                                                            <div class="form-group">
+                                                                @Html.DropDownList("correctionAssignedTo", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionAssignedTo.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                            </div>
+
+                                                        </div>
+
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("CorrectionDueDate") </label>
+                                                            <div class="form-group position-relative">
+                                                                <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionDueDate" type="text" name="correctionDueDate" value="@Model.CorrectiveAction.CorrectionDueDate" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("CorrectionStatus") </label>
+                                                            <div class="form-group">
+                                                                <input class="form-control m-input" id="CorrectiveAction_CorrectionStatus" value="@Model.CorrectiveAction.CorrectionStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="correctionStatus" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-row">
+                                                        <div class="col-md-3 mb-3">
+                                                            <label class="form-label"> </label>
+                                                            <div class="form-group">
+                                                                <h3>Review and Verification of Containment/ Correction</h3>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("AssignedTo") </label>
+                                                            <div class="form-group">
+                                                                @Html.DropDownList("correctionVerificationUserID", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionVerificationUserID.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                            </div>
+
+                                                        </div>
+
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("CorrectionVerificationDueDate") </label>
+                                                            <div class="form-group position-relative">
+                                                                <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionVerificationDueDate" type="text" name="correctionVerificationDueDate" value="@Model.CorrectiveAction.CorrectionVerificationDueDate" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("CorrectionVerificationStatus") </label>
+                                                            <div class="form-group">
+                                                                <input class="form-control m-input" id="CorrectiveAction_CorrectionVerificationStatus" value="@Model.CorrectiveAction.CorrectionVerificationStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="correctionVerificationStatus" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-row">
+
+
+                                                        <div class="col-md-3 mb-3">
+                                                            <label class="form-label"> </label>
+                                                            <div class="form-group">
+                                                                <h3>Investigation/ Cause Analysis and Proposed Corrective Action</h3>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("AssignedTo") </label>
+                                                            <div class="form-group">
+                                                                @Html.DropDownList("investigationUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.InvestigationUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                            </div>
+
+                                                        </div>
+
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("InvestigationDueDate") </label>
+                                                            <div class="form-group position-relative">
+                                                                <input class="form-control m-input date-picker" id="CorrectiveAction_InvestigationDueDate" type="text" name="investigationDueDate" value="@Model.CorrectiveAction.InvestigationDueDate" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("InvestigationStatus") </label>
+                                                            <div class="form-group">
+                                                                <input class="form-control m-input" id="CorrectiveAction_InvestigationStatus" value="@Model.CorrectiveAction.InvestigationStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="investigationStatus" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+
+
+                                                    <div class="form-row">
+                                                        <div class="col-md-3 mb-3">
+                                                            <label class="form-label">  </label>
+                                                            <div class="form-group">
+                                                                <h3>Review and Approval of Proposed Actions</h3>
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("AssignedTo") </label>
+                                                            <div class="form-group">
+                                                                @Html.DropDownList("reviewAndApproveUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApproveUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                            </div>
+
+                                                        </div>
+
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("ReviewAndApproveDate") </label>
+                                                            <div class="form-group position-relative">
+                                                                <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndApproveDate" type="text" name="reviewAndApproveDate" value="@Model.CorrectiveAction.ReviewAndApproveDate" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("ReviewAndApproveStatus") </label>
+                                                            <div class="form-group">
+                                                                <input class="form-control m-input" id="CorrectiveAction_ReviewAndApproveStatus" value="@Model.CorrectiveAction.ReviewAndApproveStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="reviewAndApproveStatus" />
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+
+                                                    <div class="form-row">
+                                                        <div class="col-md-3 mb-3">
+                                                            <label class="form-label">  </label>
+                                                            <div class="form-group">
+                                                                <h3>Corrective Action(s) Implementation</h3>
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("AssignedTo") </label>
+                                                            <div class="form-group">
+                                                                @Html.DropDownList("correctiveUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                            </div>
+
+                                                        </div>
+
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("CorrectiveDate") </label>
+
+                                                            <div class="form-group position-relative">
+                                                                <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectiveDate" type="text" name="correctiveDate" value="@Model.CorrectiveAction.CorrectiveDate" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("CorrectiveStatus") </label>
+                                                            <div class="form-group">
+                                                                <input class="form-control m-input" id="CorrectiveAction_CorrectiveStatus" value="@Model.CorrectiveAction.CorrectiveStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="correctiveStatus" />
+                                                            </div>>
+                                                        </div>
+
+
+
+
+                                                    </div>
+
+                                                    <div class="form-row">
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label">  </label>
+                                                            <div class="form-group">
+                                                                <h3>Review and Verification of Corrective Action(s) Effectiveness</h3>
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("AssignedTo") </label>
+                                                            <div class="form-group">
+                                                                @Html.DropDownList("reviewAndVerificationUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerificationUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                            </div>
+
+                                                        </div>
+
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("ReviewAndVerificationDate") </label>
+                                                            <div class="form-group position-relative">
+                                                                <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndVerificationDate" type="text" name="reviewAndVerificationDate" value="@Model.CorrectiveAction.ReviewAndVerificationDate" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label class="form-label"> @L("ReviewAndVerificationStatus") </label>
+                                                            <div class="form-group">
+                                                                <input class="form-control m-input" id="CorrectiveAction_ReviewAndVerificationStatus" value="@Model.CorrectiveAction.ReviewAndVerificationStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="reviewAndVerificationStatus" />
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+
+
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+                                    <div class="wr2 wf mt-4" style="display:none">
+
+                                        <div class="form-row">
+                                            <div class="col-md-5 mb-3">
+                                                <label class="form-label"> @L("IsAcceptedReason") </label>
+                                                <div class="form-group">
+                                                    <textarea rows="6" class="form-control" id="CorrectiveAction_IsAcceptedReason" value="@Model.CorrectiveAction.IsAcceptedReason" type="text" name="isAcceptedReason">@Model.CorrectiveAction.IsAcceptedReason</textarea>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+                                    </div>
+                                    <div class="form-row wa" style="display:none">
+                                        <div class="col-md-4">
+                                            <div class="custom-control custom-checkbox">
+                                                <label class="form-label" for="reassignUserId"></label>
+
+                                                <input type="checkbox" class="custom-control-input" id="CorrectiveAction_IsReassign" name="isReassign" value="true" @Html.Raw(Model.CorrectiveAction.IsReassign ? "checked=\"checked\"" : "")>
+                                                <label class="custom-control-label" for="CorrectiveAction_IsReassign">Check to re-assign the workflow master control of this CAR to</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label" for="reassignUserId">@L("User")</label>
+                                                @Html.DropDownList("reassignUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReassignUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                            </div>
+
+
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label" for="reassignUserId">@L("ReviewAndApproveBy")</label>
+                                                @Html.DropDownList("reviewAndApproveUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApproveUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                    <div class="form-row mb-3 ws" style="display:none">
+                                        <div class="col-md-6">
+
+
+                                            <div class="sigPad" id="smoothed" style="width:404px;">
+                                                <ul class="sigNav" style="display: block;">
+                                                    <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
+                                                    <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
+                                                </ul>
+                                                <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                                    <div class="typed" style="display: none;"></div>
+                                                    <canvas class="pad" width="400" height="150"></canvas>
+                                                    <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @if (!Model.IsEditMode)
+                                    {
+                                        <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
+                                            <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Save and Notify</button>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+                                    <div class="form-row">
+                                        <div class="col-md-6">
+                                            <div class="card border mb-g">
+                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                                    <!-- we wrap header title inside a span tag with utility padding -->
+                                                    <div class="card-title">
+                                                        <i class="fal fa-file-alt"></i>
+                                                        Containment - Describe the immediate action to contain the problem
+                                                    </div>
+
+                                                </div>
+                                                <div class="card-body">
+
+                                                    @*<div class="panel-tag">
+                            Describe the
+                        </div>*@
+
+
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="CorrectiveAction_NCSubject">@L("CorrectionDescription")</label>
+                                                                <textarea rows="6" class="form-control" id="CorrectiveAction_CorrectionDescription" value="@Model.CorrectiveAction.CorrectionDescription" type="text" name="correctionDescription">@Model.CorrectiveAction.CorrectionDescription</textarea>
+                                                            </div>
+                                                        </div>
+
+
+
+
+                                                    </div>
+
+
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+
+
+
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="col-md-6">
+
+                                            <div class="card border mb-g">
+                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                <!--<div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">-->
+                                                <!-- we wrap header title inside a span tag with utility padding -->
+                                                <!--<div class="card-title">
+                    <i class="fal fa-file-alt"></i>
+                    Attach Evidence
+                </div>
+
+            </div>-->
+                                                <div class="card-body">
+
+                                                    @*<div class="panel-tag">
+                        Please Describe
+                    </div>*@
+                                                    <label class="form-label"> @L("UploadEvidence") </label>
+
+                                                    <div class="row">
+                                                        <div class="col-md-12 dropzone">
+                                                            <div class="dz-message needsclick">
+                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                <br>
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+
+
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                      
+                                    </div>
+
+                                    <div class="form-row mb-6">
+                                        <div class="col-md-2">
+
+
+                                            <div class="form-group mb-6">
+                                                <label class="form-label" for="correctionActionTakekById">@L("ActionTakekBy")</label>
+                                                @Html.DropDownList("correctionActionTakekById", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionActionTakekById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                            </div>
+                                            <div class="form-group position-relative">
+                                                <label class="form-label" for="CorrectiveAction_CorrectionImplementationDate">@L("CorrectionImplementationDate")</label>
+                                                <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionImplementationDate" type="text" name="correctionImplementationDate" value="@Model.CorrectiveAction.CorrectionImplementationDate" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-1">
+                                          </div>
+                                            <div class="col-md-4">
+
+
+                                                <div class="sigPad" id="smoothed" style="width:354px;">
+                                                    <ul class="sigNav" style="display: block;">
+                                                        <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
+                                                        <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
+                                                    </ul>
+                                                    <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                                        <div class="typed" style="display: none;"></div>
+                                                        <canvas class="pad" width="350" height="150"></canvas>
+                                                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-row mb-3">
+                                            <div class="col-md-6 mb-3">
+                                                <div class="card border mb-g">
+                                                    <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                    <div class="card-header bg-fusion-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                                        <!-- we wrap header title inside a span tag with utility padding -->
+                                                        <div class="card-title">
+                                                            <i class="fal fa-file-alt"></i>
+                                                            Review And Verification of Containment / Correction<br/>
+                                                            Note : Any additional actions needed must be noted in the comments in communication tab
+                                                        </div>
+
+                                                    </div>
+                                                    <div class="card-body">
+
+                                                        @*<div class="panel-tag">
+                                                            Note:  Describe the
+                                                        </div>*@
+
+                                                        <div class="row">
+                                                            <div class="col-md-4">
+
+
+                                                                <div class="form-group">
+                                                                    <label for="correctionActionTakekById">@L("ActionTakekBy")</label>
+                                                                    @Html.DropDownList("correctionActionTakekById", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionActionTakekById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                                </div>
+                                                                <div class="form-group position-relative">
+                                                                    <label for="CorrectiveAction_CorrectionImplementationDate">@L("CorrectionImplementationDate")</label>
+                                                                    <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionImplementationDate" type="text" name="correctionImplementationDate" value="@Model.CorrectiveAction.CorrectionImplementationDate" />
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-4">
+
+
+                                                                <div class="sigPad" id="smoothed" style="width:404px;">
+                                                                    <ul class="sigNav" style="display: block;">
+                                                                        <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
+                                                                        <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
+                                                                    </ul>
+                                                                    <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                                                        <div class="typed" style="display: none;"></div>
+                                                                        <canvas class="pad" width="400" height="150"></canvas>
+                                                                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+
+
+
+                                        @if (!Model.IsEditMode)
+                                        {
+                                            <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
+                                                <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Save and Notify</button>
+                                            </div>
+                                        }
+                                    </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
+                                    <div class="form-row mb-3">
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label class="form-label" for="CorrectiveAction_RCAMethod">@L("RCAMethod")</label>
+                                                <input class="form-control m-input" id="CorrectiveAction_RCAMethod" value="@Model.CorrectiveAction.RCAMethod?.ToString(CultureInfo.InvariantCulture)" type="number" name="rcaMethod" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card border mb-g">
+                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                                    <!-- we wrap header title inside a span tag with utility padding -->
+                                                    <div class="card-title">
+                                                        <i class="fal fa-file-alt"></i>
+                                                        Investigation / Primary reason(s) that the non-conformance occured
+                                                    </div>
+
+                                                </div>
+                                                <div class="card-body">
+
+                                                    <div class="panel-tag">
+                                                        Describe the
+                                                    </div>
+
+
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="CorrectiveAction_NCSubject">@L("InvestigationDescription")</label>
+                                                                <textarea class="form-control" id="CorrectiveAction_InvestigationDescription" value="@Model.CorrectiveAction.InvestigationDescription" type="text" name="investigationDescription">@Model.CorrectiveAction.InvestigationDescription</textarea>
+                                                            </div>
+                                                        </div>
+
+
+
+
+                                                    </div>
+
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6 mb-3">
+
+                                            <div class="card border mb-g">
+                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                                    <!-- we wrap header title inside a span tag with utility padding -->
+                                                    <div class="card-title">
+                                                        <i class="fal fa-file-alt"></i>
+                                                        Attach Evidence
+                                                    </div>
+
+                                                </div>
+                                                <div class="card-body">
+
+                                                    @*<div class="panel-tag">
+                            Please Describe
+                        </div>*@
+
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+
+                                                        </div>
+
+
+                                                    </div>
+
+
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+
+                                    </div>
+                                    <div class="form-row mb-3">
+                                        <div class="col-md-6">
+
+
+                                            <div class="kt-checkbox-list">
+                                                <label for="CorrectiveAction_IsConclusion" class="kt-checkbox">
+                                                    <input id="CorrectiveAction_IsConclusion" type="checkbox" name="isConclusion" value="true" @Html.Raw(Model.CorrectiveAction.IsConclusion ? "checked=\"checked\"" : "") />
+                                                    @L("IsConclusion")
+                                                    <span></span>
+                                                </label>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="CorrectiveAction_ConclusionReason">@L("ConclusionReason")</label>
+                                                <textarea class="form-control" id="CorrectiveAction_ConclusionReason" value="@Model.CorrectiveAction.ConclusionReason" type="text" name="conclusionReason">@Model.CorrectiveAction.ConclusionReason</textarea>
+                                            </div>
+
+
+                                        </div>
+                                        @*<div class="col-md-4">
+
+
+                <div class="sigPad" id="smoothed" style="width:404px;">
+                    <ul class="sigNav" style="display: block;">
+                        <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
+                        <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
+                    </ul>
+                    <div class="sig sigWrapper current" style="height: auto; display: block;">
+                        <div class="typed" style="display: none;"></div>
+                        <canvas class="pad" width="400" height="150"></canvas>
+                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                    </div>
+                </div>
+            </div>*@
+                                    </div>
+                                    @if (!Model.IsEditMode)
+                                    {
+                                        <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
+                                            <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Save and Notify</button>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
+
+                                    <div class="form-row">
+                                        <div class="col-md-12 mb-3">
+                                            <div class="card border mb-g">
+                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                                    <!-- we wrap header title inside a span tag with utility padding -->
+                                                    <div class="card-title">
+                                                        <i class="fal fa-file-alt"></i>
+                                                        Corrective Action Taken To Address The Non Conformity
+                                                    </div>
+
+                                                </div>
+                                                <div class="card-body">
+
+                                                    <div class="panel-tag">
+                                                        Describe the
+                                                    </div>
+
+
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="CorrectiveAction_CorrectiveDescription">@L("CorrectiveDescription")</label>
+                                                                <textarea class="form-control" id="CorrectiveAction_CorrectiveDescription" value="@Model.CorrectiveAction.CorrectiveDescription" type="text" name="correctiveDescription">@Model.CorrectiveAction.CorrectiveDescription</textarea>
+                                                            </div>
+                                                        </div>
+
+
+
+
+                                                    </div>
+                                                   
+
+                                                  
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+
+                                    </div>
+                                    <div class="form-row mb-3">
+                                        <div class="col-md-6">
+
+
+                                            <div class="kt-checkbox-list">
+                                                <label for="CorrectiveAction_IsProposedRequired" class="kt-checkbox">
+                                                    <input id="CorrectiveAction_IsProposedRequired" type="checkbox" name="isProposedRequired" value="true" @Html.Raw(Model.CorrectiveAction.IsProposedRequired ? "checked=\"checked\"" : "") />
+                                                    @L("IsProposedRequired")
+                                                    <span></span>
+                                                </label>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="CorrectiveAction_StaffSelection">@L("StaffSelection")</label>
+                                                <input class="form-control m-input" id="CorrectiveAction_StaffSelection" value="@Model.CorrectiveAction.StaffSelection?.ToString(CultureInfo.InvariantCulture)" type="number" name="staffSelection" />
+                                            </div>
+
+                                            <div class="form-group position-relative">
+                                                <label for="CorrectiveAction_RCADate">@L("RCADate")</label>
+                                                <input class="form-control m-input date-picker" id="CorrectiveAction_RCADate" type="text" name="rcaDate" value="@Model.CorrectiveAction.RCADate" />
+                                            </div>
+
+
+                                        </div>
+                                        @*<div class="col-md-4">
+
+
+                <div class="sigPad" id="smoothed" style="width:404px;">
+                    <ul class="sigNav" style="display: block;">
+                        <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
+                        <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
+                    </ul>
+                    <div class="sig sigWrapper current" style="height: auto; display: block;">
+                        <div class="typed" style="display: none;"></div>
+                        <canvas class="pad" width="400" height="150"></canvas>
+                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                    </div>
+                </div>
+            </div>*@
+                                    </div>
+                                    @if (!Model.IsEditMode)
+                                    {
+                                        <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
+                                            <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Save and Notify</button>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
+                                    <div class="form-row">
+                                        <div class="col-md-12 mb-3">
+                                            <div class="card border mb-g">
+                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                                    <!-- we wrap header title inside a span tag with utility padding -->
+                                                    <div class="card-title">
+                                                        <i class="fal fa-file-alt"></i>
+                                                        Review And Approval Of Proposed Corrective Action
+                                                    </div>
+
+                                                </div>
+                                                <div class="card-body">
+
+                                                    <div class="panel-tag">
+                                                        Describe the
+                                                    </div>
+
+                                                    <div class="card-group">
+                                                        <div class="card">
+                                                            <div class="card-body">
+                                                                <h5 class="card-title">Card title</h5>
+                                                                <p class="card-text">This card has supporting text below as a natural lead-in to additional content.</p>
+                                                                <small class="text-muted">Last updated 3 mins ago</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="card">
+                                                            <div class="card-body">
+                                                                <h5 class="card-title">Card title</h5>
+                                                                <p class="card-text">This card has supporting text below as a natural lead-in to additional content.</p>
+                                                                <small class="text-muted">Last updated 3 mins ago</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="card">
+                                                            <div class="card-body">
+                                                                <h5 class="card-title">Card title</h5>
+                                                                <p class="card-text">This card has supporting text below as a natural lead-in to additional content.</p>
+                                                                <small class="text-muted">Last updated 3 mins ago</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="CorrectiveAction_CorrectiveDescription">@L("CorrectiveDescription")</label>
+                                                                <textarea class="form-control" id="CorrectiveAction_CorrectiveDescription" value="@Model.CorrectiveAction.CorrectiveDescription" type="text" name="correctiveDescription">@Model.CorrectiveAction.CorrectiveDescription</textarea>
+                                                            </div>
+                                                        </div>
+
+
+
+
+                                                    </div>
+
+
+
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+
+                                    </div>
+                                    <div class="form-row mb-3">
+                                        <div class="col-md-6">
+
+
+                                            <div class="kt-checkbox-list">
+                                                <label for="CorrectiveAction_IsProposedRequired" class="kt-checkbox">
+                                                    <input id="CorrectiveAction_IsProposedRequired" type="checkbox" name="isProposedRequired" value="true" @Html.Raw(Model.CorrectiveAction.IsProposedRequired ? "checked=\"checked\"" : "") />
+                                                    @L("IsProposedRequired")
+                                                    <span></span>
+                                                </label>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="CorrectiveAction_StaffSelection">@L("StaffSelection")</label>
+                                                <input class="form-control m-input" id="CorrectiveAction_StaffSelection" value="@Model.CorrectiveAction.StaffSelection?.ToString(CultureInfo.InvariantCulture)" type="number" name="staffSelection" />
+                                            </div>
+
+                                            <div class="form-group position-relative">
+                                                <label for="CorrectiveAction_RCADate">@L("RCADate")</label>
+                                                <input class="form-control m-input date-picker" id="CorrectiveAction_RCADate" type="text" name="rcaDate" value="@Model.CorrectiveAction.RCADate" />
+                                            </div>
+
+
+                                        </div>
+                                        @*<div class="col-md-4">
+
+
+                <div class="sigPad" id="smoothed" style="width:404px;">
+                    <ul class="sigNav" style="display: block;">
+                        <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
+                        <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
+                    </ul>
+                    <div class="sig sigWrapper current" style="height: auto; display: block;">
+                        <div class="typed" style="display: none;"></div>
+                        <canvas class="pad" width="400" height="150"></canvas>
+                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                    </div>
+                </div>
+            </div>*@
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsReviewAndApproved" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsReviewAndApproved" type="checkbox" name="isReviewAndApproved" value="true" @Html.Raw(Model.CorrectiveAction.IsReviewAndApproved ? "checked=\"checked\"" : "") />
+                                            @L("IsReviewAndApproved")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ReviewAndApprovedSignature">@L("ReviewAndApprovedSignature")</label>
+                                        <input class="form-control" id="CorrectiveAction_ReviewAndApprovedSignature" value="@Model.CorrectiveAction.ReviewAndApprovedSignature" type="text" name="reviewAndApprovedSignature" />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CorrectiveActionId">@L("CorrectiveActionId")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_CorrectiveActionId" value="@Model.CorrectiveAction.CorrectiveActionId?.ToString(CultureInfo.InvariantCulture)" type="number" name="correctiveActionId" />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CorrectiveActionComments">@L("CorrectiveActionComments")</label>
+                                        <input class="form-control" id="CorrectiveAction_CorrectiveActionComments" value="@Model.CorrectiveAction.CorrectiveActionComments" type="text" name="correctiveActionComments" />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CorrectiveActionSignature">@L("CorrectiveActionSignature")</label>
+                                        <input class="form-control" id="CorrectiveAction_CorrectiveActionSignature" value="@Model.CorrectiveAction.CorrectiveActionSignature" type="text" name="correctiveActionSignature" />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_CorrectiveActionDate">@L("CorrectiveActionDate")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectiveActionDate" type="text" name="correctiveActionDate" value="@Model.CorrectiveAction.CorrectiveActionDate" />
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsRequired" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsRequired" type="checkbox" name="isRequired" value="true" @Html.Raw(Model.CorrectiveAction.IsRequired ? "checked=\"checked\"" : "") />
+                                            @L("IsRequired")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsConcerned" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsConcerned" type="checkbox" name="isConcerned" value="true" @Html.Raw(Model.CorrectiveAction.IsConcerned ? "checked=\"checked\"" : "") />
+                                            @L("IsConcerned")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsNotified" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsNotified" type="checkbox" name="isNotified" value="true" @Html.Raw(Model.CorrectiveAction.IsNotified ? "checked=\"checked\"" : "") />
+                                            @L("IsNotified")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsEffective" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsEffective" type="checkbox" name="isEffective" value="true" @Html.Raw(Model.CorrectiveAction.IsEffective ? "checked=\"checked\"" : "") />
+                                            @L("IsEffective")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ActionSignature">@L("ActionSignature")</label>
+                                        <input class="form-control" id="CorrectiveAction_ActionSignature" value="@Model.CorrectiveAction.ActionSignature" type="text" name="actionSignature" />
+                                    </div>
+
+                                    @if (!Model.IsEditMode)
+                                    {
+                                        <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
+                                            <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Save and Notify</button>
+                                        </div>
+                                    }
+                                </div>
+                                    </div>
+
+                                    <!-- end tab content -->
+</form>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                    <div class="kt-subheader kt-grid__item">
+                      <div class="@(await GetContainerClass())">
+                        <div class="kt-subheader__main">
+                            <h3 class="kt-subheader__title">
+                                <span>@(Model.IsEditMode ? (L("EditCorrectiveAction")) : L("CreateNewCorrectiveAction"))</span>
+                            </h3>
+                            <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                            <div class="kt-subheader__breadcrumbs">
+                                <a href="/App/CorrectiveActions" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("CorrectiveActions")</a>
+                                <span class="kt-subheader__breadcrumbs-separator"></span>
+                                <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                                   @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                                </a>
+                            </div>
+                        </div>
+                      </div>
+                    </div>
+
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <div class="kt-portlet kt-portlet--mobile">
+            <form name="CorrectiveActionInformationsForm" role="form" novalidate class="form-validation">
+                <div class="kt-portlet__body">
+                    <div class="kt-form">
+                         <div id="CorrectiveActionInformationsTab">
+                                @if (Model.IsEditMode)
+                                {
+                                    <input type="hidden" name="id" value="@Model.CorrectiveAction.Id" />
+                                }
+
+
+                            <div class="form-group">
+                                <label for="ncSourceId">@L("NCSource")</label>
+                                @Html.DropDownList("ncSourceId", new SelectList(Model.CorrectiveActionNCSourceList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.NCSourceId.ToString() : "")),@L("SelectANCSource"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="internalAuditScheduleId">@L("InternalAuditSchedule")</label>
+                                @Html.DropDownList("internalAuditScheduleId", new SelectList(Model.CorrectiveActionInternalAuditScheduleList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.InternalAuditScheduleId.ToString() : "")),@L("SelectAInternalAuditSchedule"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="productionOrganizationUnitId">@L("OrganizationUnit")</label>
+                                @Html.DropDownList("productionOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ProductionOrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="documentManagementId">@L("DocumentManagement")</label>
+                                @Html.DropDownList("documentManagementId", new SelectList(Model.CorrectiveActionDocumentManagementList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.DocumentManagementId.ToString() : "")),@L("SelectADocumentManagement"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="equipmentOrganizationUnitId">@L("OrganizationUnit")</label>
+                                @Html.DropDownList("equipmentOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.EquipmentOrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="hrUserId">@L("User")</label>
+                                @Html.DropDownList("hrUserId", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.HRUserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ncOrganizationUnitId">@L("OrganizationUnit")</label>
+                                @Html.DropDownList("ncOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.NCOrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reassignUserId">@L("User")</label>
+                                @Html.DropDownList("reassignUserId", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReassignUserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="correctionAssignedTo">@L("User")</label>
+                                @Html.DropDownList("correctionAssignedTo", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionAssignedTo.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="correctionVerificationUserID">@L("User")</label>
+                                @Html.DropDownList("correctionVerificationUserID", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionVerificationUserID.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="investigationUserId">@L("User")</label>
+                                @Html.DropDownList("investigationUserId", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.InvestigationUserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reviewAndApproveUserId">@L("User")</label>
+                                @Html.DropDownList("reviewAndApproveUserId", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApproveUserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="correctiveUserId">@L("User")</label>
+                                @Html.DropDownList("correctiveUserId", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveUserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reviewAndVerificationUserId">@L("User")</label>
+                                @Html.DropDownList("reviewAndVerificationUserId", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerificationUserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="correctionActionTakekById">@L("User")</label>
+                                @Html.DropDownList("correctionActionTakekById", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionActionTakekById.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reviewAndVerficationUserId">@L("User")</label>
+                                @Html.DropDownList("reviewAndVerficationUserId", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerficationUserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reviewAndApprovedById">@L("User")</label>
+                                @Html.DropDownList("reviewAndApprovedById", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApprovedById.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="correctiveActionById">@L("User")</label>
+                                @Html.DropDownList("correctiveActionById", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveActionById.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="sentbackUserId">@L("User")</label>
+                                @Html.DropDownList("sentbackUserId", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.SentbackUserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="actionVerfiedUserId">@L("User")</label>
+                                @Html.DropDownList("actionVerfiedUserId", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ActionVerfiedUserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="organizationUnitId">@L("OrganizationUnit")</label>
+                                @Html.DropDownList("organizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+                            </div>
+
+
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_NCCategoryId">@L("NCCategoryId")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_NCCategoryId" value="@Model.CorrectiveAction.NCCategoryId?.ToString(CultureInfo.InvariantCulture)" type="number" name="ncCategoryId"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CustomerName">@L("CustomerName")</label>
+                                        <input class="form-control" id="CorrectiveAction_CustomerName" value="@Model.CorrectiveAction.CustomerName" type="text" name="customerName"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CustomerId">@L("CustomerId")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_CustomerId" value="@Model.CorrectiveAction.CustomerId?.ToString(CultureInfo.InvariantCulture)" type="number" name="customerId"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CustomerRepresentative">@L("CustomerRepresentative")</label>
+                                        <input class="form-control" id="CorrectiveAction_CustomerRepresentative" value="@Model.CorrectiveAction.CustomerRepresentative" type="text" name="customerRepresentative"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CustomerContact">@L("CustomerContact")</label>
+                                        <input class="form-control" id="CorrectiveAction_CustomerContact" value="@Model.CorrectiveAction.CustomerContact" type="text" name="customerContact"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CustomerEmail">@L("CustomerEmail")</label>
+                                        <input class="form-control" id="CorrectiveAction_CustomerEmail" value="@Model.CorrectiveAction.CustomerEmail" type="text" name="customerEmail"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ProcessDescription">@L("ProcessDescription")</label>
+                                        <input class="form-control" id="CorrectiveAction_ProcessDescription" value="@Model.CorrectiveAction.ProcessDescription" type="text" name="processDescription"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ProcessLocation">@L("ProcessLocation")</label>
+                                        <input class="form-control" id="CorrectiveAction_ProcessLocation" value="@Model.CorrectiveAction.ProcessLocation" type="text" name="processLocation"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ProductDescription">@L("ProductDescription")</label>
+                                        <input class="form-control" id="CorrectiveAction_ProductDescription" value="@Model.CorrectiveAction.ProductDescription" type="text" name="productDescription"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_BatchNo">@L("BatchNo")</label>
+                                        <input class="form-control" id="CorrectiveAction_BatchNo" value="@Model.CorrectiveAction.BatchNo" type="text" name="batchNo"     />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_ProductionDate">@L("ProductionDate")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_ProductionDate" type="text" name="productionDate" value="@Model.CorrectiveAction.ProductionDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_DesignDescription">@L("DesignDescription")</label>
+                                        <input class="form-control" id="CorrectiveAction_DesignDescription" value="@Model.CorrectiveAction.DesignDescription" type="text" name="designDescription"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_DesignFileNo">@L("DesignFileNo")</label>
+                                        <input class="form-control" id="CorrectiveAction_DesignFileNo" value="@Model.CorrectiveAction.DesignFileNo" type="text" name="designFileNo"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CurrentVersion">@L("CurrentVersion")</label>
+                                        <input class="form-control" id="CorrectiveAction_CurrentVersion" value="@Model.CorrectiveAction.CurrentVersion" type="text" name="currentVersion"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ServiceDescription">@L("ServiceDescription")</label>
+                                        <input class="form-control" id="CorrectiveAction_ServiceDescription" value="@Model.CorrectiveAction.ServiceDescription" type="text" name="serviceDescription"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ServiceLocation">@L("ServiceLocation")</label>
+                                        <input class="form-control" id="CorrectiveAction_ServiceLocation" value="@Model.CorrectiveAction.ServiceLocation" type="text" name="serviceLocation"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ServiceCustomer">@L("ServiceCustomer")</label>
+                                        <input class="form-control" id="CorrectiveAction_ServiceCustomer" value="@Model.CorrectiveAction.ServiceCustomer" type="text" name="serviceCustomer"     />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_DateOfService">@L("DateOfService")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_DateOfService" type="text" name="dateOfService" value="@Model.CorrectiveAction.DateOfService"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_FieldStaff">@L("FieldStaff")</label>
+                                        <input class="form-control" id="CorrectiveAction_FieldStaff" value="@Model.CorrectiveAction.FieldStaff" type="text" name="fieldStaff"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_LegalIssue">@L("LegalIssue")</label>
+                                        <input class="form-control" id="CorrectiveAction_LegalIssue" value="@Model.CorrectiveAction.LegalIssue" type="text" name="legalIssue"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ExternalAuthority">@L("ExternalAuthority")</label>
+                                        <input class="form-control" id="CorrectiveAction_ExternalAuthority" value="@Model.CorrectiveAction.ExternalAuthority" type="text" name="externalAuthority"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_Jurisdiction">@L("Jurisdiction")</label>
+                                        <input class="form-control" id="CorrectiveAction_Jurisdiction" value="@Model.CorrectiveAction.Jurisdiction" type="text" name="jurisdiction"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CaseId">@L("CaseId")</label>
+                                        <input class="form-control" id="CorrectiveAction_CaseId" value="@Model.CorrectiveAction.CaseId" type="text" name="caseId"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_SupplierName">@L("SupplierName")</label>
+                                        <input class="form-control" id="CorrectiveAction_SupplierName" value="@Model.CorrectiveAction.SupplierName" type="text" name="supplierName"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_SupplierId">@L("SupplierId")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_SupplierId" value="@Model.CorrectiveAction.SupplierId?.ToString(CultureInfo.InvariantCulture)" type="number" name="supplierId"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_SupplierContact">@L("SupplierContact")</label>
+                                        <input class="form-control" id="CorrectiveAction_SupplierContact" value="@Model.CorrectiveAction.SupplierContact" type="text" name="supplierContact"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_SupplierLocation">@L("SupplierLocation")</label>
+                                        <input class="form-control" id="CorrectiveAction_SupplierLocation" value="@Model.CorrectiveAction.SupplierLocation" type="text" name="supplierLocation"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_POId">@L("POId")</label>
+                                        <input class="form-control" id="CorrectiveAction_POId" value="@Model.CorrectiveAction.POId" type="text" name="poId"     />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_DateofProduct">@L("DateofProduct")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_DateofProduct" type="text" name="dateofProduct" value="@Model.CorrectiveAction.DateofProduct"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_EquipmentName">@L("EquipmentName")</label>
+                                        <input class="form-control" id="CorrectiveAction_EquipmentName" value="@Model.CorrectiveAction.EquipmentName" type="text" name="equipmentName"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_EquipmentId">@L("EquipmentId")</label>
+                                        <input class="form-control" id="CorrectiveAction_EquipmentId" value="@Model.CorrectiveAction.EquipmentId" type="text" name="equipmentId"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_EquipmentLocation">@L("EquipmentLocation")</label>
+                                        <input class="form-control" id="CorrectiveAction_EquipmentLocation" value="@Model.CorrectiveAction.EquipmentLocation" type="text" name="equipmentLocation"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_EquipmentIssueType">@L("EquipmentIssueType")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_EquipmentIssueType" value="@Model.CorrectiveAction.EquipmentIssueType?.ToString(CultureInfo.InvariantCulture)" type="number" name="equipmentIssueType"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_HSEIssueType">@L("HSEIssueType")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_HSEIssueType" value="@Model.CorrectiveAction.HSEIssueType?.ToString(CultureInfo.InvariantCulture)" type="number" name="hseIssueType"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_HSEIssueSubType">@L("HSEIssueSubType")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_HSEIssueSubType" value="@Model.CorrectiveAction.HSEIssueSubType?.ToString(CultureInfo.InvariantCulture)" type="number" name="hseIssueSubType"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_EquipmentType">@L("EquipmentType")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_EquipmentType" value="@Model.CorrectiveAction.EquipmentType?.ToString(CultureInfo.InvariantCulture)" type="number" name="equipmentType"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_SupplierEmail">@L("SupplierEmail")</label>
+                                        <input class="form-control" id="CorrectiveAction_SupplierEmail" value="@Model.CorrectiveAction.SupplierEmail" type="text" name="supplierEmail"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_NCSubject">@L("NCSubject")</label>
+                                        <input class="form-control" id="CorrectiveAction_NCSubject" value="@Model.CorrectiveAction.NCSubject" type="text" name="ncSubject"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_NCDescription">@L("NCDescription")</label>
+                                        <input class="form-control" id="CorrectiveAction_NCDescription" value="@Model.CorrectiveAction.NCDescription" type="text" name="ncDescription"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_NCSignature">@L("NCSignature")</label>
+                                        <input class="form-control" id="CorrectiveAction_NCSignature" value="@Model.CorrectiveAction.NCSignature" type="text" name="ncSignature"     />
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsAccepted" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsAccepted" type="checkbox" name="isAccepted" value="true" @Html.Raw(Model.CorrectiveAction.IsAccepted ?"checked=\"checked\"":"") />
+                                            @L("IsAccepted")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_IsAcceptedReason">@L("IsAcceptedReason")</label>
+                                        <input class="form-control" id="CorrectiveAction_IsAcceptedReason" value="@Model.CorrectiveAction.IsAcceptedReason" type="text" name="isAcceptedReason"     />
+                                    </div>
+       <div class="form-group">
+                                <label for="reassignUserId">@L("User")</label>
+                                @Html.DropDownList("reassignUserId", new SelectList(Model.CorrectiveActionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReassignUserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsReassign" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsReassign" type="checkbox" name="isReassign" value="true" @Html.Raw(Model.CorrectiveAction.IsReassign ?"checked=\"checked\"":"") />
+                                            @L("IsReassign")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_MRSignature">@L("MRSignature")</label>
+                                        <input class="form-control" id="CorrectiveAction_MRSignature" value="@Model.CorrectiveAction.MRSignature" type="text" name="mrSignature"     />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_CorrectionDueDate">@L("CorrectionDueDate")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionDueDate" type="text" name="correctionDueDate" value="@Model.CorrectiveAction.CorrectionDueDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CorrectionStatus">@L("CorrectionStatus")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_CorrectionStatus" value="@Model.CorrectiveAction.CorrectionStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="correctionStatus"  />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_CorrectionVerificationDueDate">@L("CorrectionVerificationDueDate")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionVerificationDueDate" type="text" name="correctionVerificationDueDate" value="@Model.CorrectiveAction.CorrectionVerificationDueDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CorrectionVerificationStatus">@L("CorrectionVerificationStatus")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_CorrectionVerificationStatus" value="@Model.CorrectiveAction.CorrectionVerificationStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="correctionVerificationStatus"  />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_InvestigationDueDate">@L("InvestigationDueDate")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_InvestigationDueDate" type="text" name="investigationDueDate" value="@Model.CorrectiveAction.InvestigationDueDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_InvestigationStatus">@L("InvestigationStatus")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_InvestigationStatus" value="@Model.CorrectiveAction.InvestigationStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="investigationStatus"  />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_ReviewAndApproveDate">@L("ReviewAndApproveDate")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndApproveDate" type="text" name="reviewAndApproveDate" value="@Model.CorrectiveAction.ReviewAndApproveDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ReviewAndApproveStatus">@L("ReviewAndApproveStatus")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_ReviewAndApproveStatus" value="@Model.CorrectiveAction.ReviewAndApproveStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="reviewAndApproveStatus"  />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_CorrectiveDate">@L("CorrectiveDate")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectiveDate" type="text" name="correctiveDate" value="@Model.CorrectiveAction.CorrectiveDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CorrectiveStatus">@L("CorrectiveStatus")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_CorrectiveStatus" value="@Model.CorrectiveAction.CorrectiveStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="correctiveStatus"  />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_ReviewAndVerificationDate">@L("ReviewAndVerificationDate")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndVerificationDate" type="text" name="reviewAndVerificationDate" value="@Model.CorrectiveAction.ReviewAndVerificationDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ReviewAndVerificationStatus">@L("ReviewAndVerificationStatus")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_ReviewAndVerificationStatus" value="@Model.CorrectiveAction.ReviewAndVerificationStatus?.ToString(CultureInfo.InvariantCulture)" type="number" name="reviewAndVerificationStatus"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CorrectionDescription">@L("CorrectionDescription")</label>
+                                        <input class="form-control" id="CorrectiveAction_CorrectionDescription" value="@Model.CorrectiveAction.CorrectionDescription" type="text" name="correctionDescription"     />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_CorrectionImplementationDate">@L("CorrectionImplementationDate")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionImplementationDate" type="text" name="correctionImplementationDate" value="@Model.CorrectiveAction.CorrectionImplementationDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CorrectionSingature">@L("CorrectionSingature")</label>
+                                        <input class="form-control" id="CorrectiveAction_CorrectionSingature" value="@Model.CorrectiveAction.CorrectionSingature" type="text" name="correctionSingature"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ReviewAndVerficationDescription">@L("ReviewAndVerficationDescription")</label>
+                                        <input class="form-control" id="CorrectiveAction_ReviewAndVerficationDescription" value="@Model.CorrectiveAction.ReviewAndVerficationDescription" type="text" name="reviewAndVerficationDescription"     />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_ReviewAndVerficationDate">@L("ReviewAndVerficationDate")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndVerficationDate" type="text" name="reviewAndVerficationDate" value="@Model.CorrectiveAction.ReviewAndVerficationDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ReviewAndVerficationSignature">@L("ReviewAndVerficationSignature")</label>
+                                        <input class="form-control" id="CorrectiveAction_ReviewAndVerficationSignature" value="@Model.CorrectiveAction.ReviewAndVerficationSignature" type="text" name="reviewAndVerficationSignature"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_InvestigationDescription">@L("InvestigationDescription")</label>
+                                        <input class="form-control" id="CorrectiveAction_InvestigationDescription" value="@Model.CorrectiveAction.InvestigationDescription" type="text" name="investigationDescription"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_RCAMethod">@L("RCAMethod")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_RCAMethod" value="@Model.CorrectiveAction.RCAMethod?.ToString(CultureInfo.InvariantCulture)" type="number" name="rcaMethod"  />
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsConclusion" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsConclusion" type="checkbox" name="isConclusion" value="true" @Html.Raw(Model.CorrectiveAction.IsConclusion ?"checked=\"checked\"":"") />
+                                            @L("IsConclusion")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ConclusionReason">@L("ConclusionReason")</label>
+                                        <input class="form-control" id="CorrectiveAction_ConclusionReason" value="@Model.CorrectiveAction.ConclusionReason" type="text" name="conclusionReason"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CorrectiveDescription">@L("CorrectiveDescription")</label>
+                                        <input class="form-control" id="CorrectiveAction_CorrectiveDescription" value="@Model.CorrectiveAction.CorrectiveDescription" type="text" name="correctiveDescription"     />
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsProposedRequired" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsProposedRequired" type="checkbox" name="isProposedRequired" value="true" @Html.Raw(Model.CorrectiveAction.IsProposedRequired ?"checked=\"checked\"":"") />
+                                            @L("IsProposedRequired")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_StaffSelection">@L("StaffSelection")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_StaffSelection" value="@Model.CorrectiveAction.StaffSelection?.ToString(CultureInfo.InvariantCulture)" type="number" name="staffSelection"  />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_RCADate">@L("RCADate")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_RCADate" type="text" name="rcaDate" value="@Model.CorrectiveAction.RCADate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_RCASignature">@L("RCASignature")</label>
+                                        <input class="form-control" id="CorrectiveAction_RCASignature" value="@Model.CorrectiveAction.RCASignature" type="text" name="rcaSignature"     />
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsReviewAndApproved" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsReviewAndApproved" type="checkbox" name="isReviewAndApproved" value="true" @Html.Raw(Model.CorrectiveAction.IsReviewAndApproved ?"checked=\"checked\"":"") />
+                                            @L("IsReviewAndApproved")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ReviewAndApprovedSignature">@L("ReviewAndApprovedSignature")</label>
+                                        <input class="form-control" id="CorrectiveAction_ReviewAndApprovedSignature" value="@Model.CorrectiveAction.ReviewAndApprovedSignature" type="text" name="reviewAndApprovedSignature"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CorrectiveActionId">@L("CorrectiveActionId")</label>
+                                        <input class="form-control m-input" id="CorrectiveAction_CorrectiveActionId" value="@Model.CorrectiveAction.CorrectiveActionId?.ToString(CultureInfo.InvariantCulture)" type="number" name="correctiveActionId"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CorrectiveActionComments">@L("CorrectiveActionComments")</label>
+                                        <input class="form-control" id="CorrectiveAction_CorrectiveActionComments" value="@Model.CorrectiveAction.CorrectiveActionComments" type="text" name="correctiveActionComments"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_CorrectiveActionSignature">@L("CorrectiveActionSignature")</label>
+                                        <input class="form-control" id="CorrectiveAction_CorrectiveActionSignature" value="@Model.CorrectiveAction.CorrectiveActionSignature" type="text" name="correctiveActionSignature"     />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="CorrectiveAction_CorrectiveActionDate">@L("CorrectiveActionDate")</label>
+                                        <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectiveActionDate" type="text" name="correctiveActionDate" value="@Model.CorrectiveAction.CorrectiveActionDate"/>
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsRequired" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsRequired" type="checkbox" name="isRequired" value="true" @Html.Raw(Model.CorrectiveAction.IsRequired ?"checked=\"checked\"":"") />
+                                            @L("IsRequired")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsConcerned" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsConcerned" type="checkbox" name="isConcerned" value="true" @Html.Raw(Model.CorrectiveAction.IsConcerned ?"checked=\"checked\"":"") />
+                                            @L("IsConcerned")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsNotified" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsNotified" type="checkbox" name="isNotified" value="true" @Html.Raw(Model.CorrectiveAction.IsNotified ?"checked=\"checked\"":"") />
+                                            @L("IsNotified")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="CorrectiveAction_IsEffective" class="kt-checkbox">
+                                            <input id="CorrectiveAction_IsEffective" type="checkbox" name="isEffective" value="true" @Html.Raw(Model.CorrectiveAction.IsEffective ?"checked=\"checked\"":"") />
+                                            @L("IsEffective")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="CorrectiveAction_ActionSignature">@L("ActionSignature")</label>
+                                        <input class="form-control" id="CorrectiveAction_ActionSignature" value="@Model.CorrectiveAction.ActionSignature" type="text" name="actionSignature"     />
+                                    </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="kt-portlet__foot">
+                    <div class="row align-items-center">
+                        <div class="col-lg-12">
+                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                            @if (!Model.IsEditMode)
+                            {
+                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+             </form>
+        </div>
+      </div>
+    </div>*@

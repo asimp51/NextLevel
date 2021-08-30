@@ -143,7 +143,7 @@
                 </div>
             </div>
             <div class="panel-container show">
-                @if (Model.IsEditMode)
+                @if (!Model.IsEditMode)
                 {
                     <form id="DocumentManagementInformationsForm" name="DocumentManagementInformationsForm" method="post" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/DocumentManagements/AddFile">
 

@@ -33,6 +33,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\GRC.EntityFrameworkCore\GRC.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\GRC.GraphQL\GRC.GraphQL.csproj" />
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">

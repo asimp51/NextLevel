@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.RiskImpacts.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/RiskImpacts/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskImpacts/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditRiskImpactModal'
+        });       
 
 		 var _viewRiskImpactModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/RiskImpacts/ViewriskImpactModal',
@@ -61,7 +65,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/RiskImpacts/ViewRiskImpact/" + data.record.riskImpact.id;
+                                    _viewRiskImpactModal.open({ id: data.record.riskImpact.id });
                                 }
                         },
 						{
@@ -70,7 +74,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/RiskImpacts/CreateOrEdit/" + data.record.riskImpact.id;                                
+                            _createOrEditModal.open({ id: data.record.riskImpact.id });                                
                             }
                         }, 
 						{
@@ -130,7 +134,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewRiskImpactButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _riskImpactsService

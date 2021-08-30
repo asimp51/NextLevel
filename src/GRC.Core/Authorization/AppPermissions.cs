@@ -6,6 +6,21 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_RCAProposeds = "Pages.RCAProposeds";
+        public const string Pages_RCAProposeds_Create = "Pages.RCAProposeds.Create";
+        public const string Pages_RCAProposeds_Edit = "Pages.RCAProposeds.Edit";
+        public const string Pages_RCAProposeds_Delete = "Pages.RCAProposeds.Delete";
+
+        public const string Pages_CorrectiveActionCommunicates = "Pages.CorrectiveActionCommunicates";
+        public const string Pages_CorrectiveActionCommunicates_Create = "Pages.CorrectiveActionCommunicates.Create";
+        public const string Pages_CorrectiveActionCommunicates_Edit = "Pages.CorrectiveActionCommunicates.Edit";
+        public const string Pages_CorrectiveActionCommunicates_Delete = "Pages.CorrectiveActionCommunicates.Delete";
+
+        public const string Pages_CorrectiveActions = "Pages.CorrectiveActions";
+        public const string Pages_CorrectiveActions_Create = "Pages.CorrectiveActions.Create";
+        public const string Pages_CorrectiveActions_Edit = "Pages.CorrectiveActions.Edit";
+        public const string Pages_CorrectiveActions_Delete = "Pages.CorrectiveActions.Delete";
+
         public const string Pages_NCSources = "Pages.NCSources";
         public const string Pages_NCSources_Create = "Pages.NCSources.Create";
         public const string Pages_NCSources_Edit = "Pages.NCSources.Edit";

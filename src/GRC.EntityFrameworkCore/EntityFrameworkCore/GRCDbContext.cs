@@ -53,6 +53,12 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<RCAProposed> RCAProposeds { get; set; }
+
+        public virtual DbSet<CorrectiveActionCommunicate> CorrectiveActionCommunicates { get; set; }
+
+        public virtual DbSet<CorrectiveAction> CorrectiveActions { get; set; }
+
         public virtual DbSet<NCSource> NCSources { get; set; }
 
         public virtual DbSet<Tester> Testers { get; set; }
@@ -660,7 +666,22 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<NCSource>(n =>
+           
+           
+           
+            modelBuilder.Entity<RCAProposed>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<CorrectiveActionCommunicate>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<CorrectiveAction>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<NCSource>(n =>
             {
                 n.HasIndex(e => new { e.TenantId });
             });

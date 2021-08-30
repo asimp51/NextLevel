@@ -15,22 +15,17 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard,L("Dashboard"),url: "App/HostDashboard",icon: "fal fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.RiskTypes,
-                        L("RiskTypes"),
-                        url: "App/RiskTypes",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RiskTypes)
-                    )
-                )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.NCSources,
-                        L("NCSources"),
-                        url: "App/NCSources",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_NCSources)
-                    )
-                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.CorrectiveActions,
+//                        L("CorrectiveActions"),
+//                        url: "App/CorrectiveActions",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions)
+//                    )
+//                )
+            
+
+
 
 //.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.RiskHazardResponsibilties,
@@ -812,7 +807,7 @@ namespace GRC.Web.Areas.App.Startup
                                       //                .AddItem(new MenuItemDefinition(AppPageNames.Common.InterestedPartyIssues,L("InterestedPartyIssues"),url: "App/InterestedPartyIssues", icon: "flaticon-more",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InterestedPartyIssues)))
                                       //              .AddItem(new MenuItemDefinition(AppPageNames.Application.Scope, L("Scope"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
                                       .AddItem(new MenuItemDefinition(AppPageNames.Application.TaskManagement, L("TaskManagement"), icon: "fas fa-tasks"))
-
+                                      .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions,L("CorrectiveActions"),url: "App/CorrectiveActions", icon: "fas fa-bug", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.RiskManagement, L("RiskManagement"), icon: "fas fa-bomb")
                                                   //    .AddItem(new MenuItemDefinition(AppPageNames.Common.Consequences,L("Consequences"),url: "App/Consequences",icon: "flaticon-more"))
                                                   //   .AddItem(new MenuItemDefinition(AppPageNames.Common.Likelihoods,L("Likelihoods"), url: "App/Likelihoods",icon: "flaticon-more"))

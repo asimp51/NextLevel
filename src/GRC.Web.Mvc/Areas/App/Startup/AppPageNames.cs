@@ -4,6 +4,9 @@
     {
         public static class Common
         {
+            public const string RCAProposeds = "CAR.RCAProposeds";
+            public const string CorrectiveActionCommunicates = "CAR.CorrectiveActionCommunicates";
+            public const string CorrectiveActions = "CAR.CorrectiveActions";
             public const string NCSources = "CAR.NCSources";
             public const string Testers = "Test.Testers";
             public const string RiskHazardResponsibilties = "RiskManagement.RiskHazardResponsibilties";

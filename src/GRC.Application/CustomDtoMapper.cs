@@ -111,6 +111,12 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditRCAProposedDto, RCAProposed>().ReverseMap();
+            configuration.CreateMap<RCAProposedDto, RCAProposed>().ReverseMap();
+            configuration.CreateMap<CreateOrEditCorrectiveActionCommunicateDto, CorrectiveActionCommunicate>().ReverseMap();
+            configuration.CreateMap<CorrectiveActionCommunicateDto, CorrectiveActionCommunicate>().ReverseMap();
+            configuration.CreateMap<CreateOrEditCorrectiveActionDto, CorrectiveAction>().ReverseMap();
+            configuration.CreateMap<CorrectiveActionDto, CorrectiveAction>().ReverseMap();
             configuration.CreateMap<CreateOrEditNCSourceDto, NCSource>().ReverseMap();
             configuration.CreateMap<NCSourceDto, NCSource>().ReverseMap();
             configuration.CreateMap<CreateOrEditTesterDto, Tester>().ReverseMap();

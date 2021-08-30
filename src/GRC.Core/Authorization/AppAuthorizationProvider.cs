@@ -30,6 +30,27 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var rcaProposeds = pages.CreateChildPermission(AppPermissions.Pages_RCAProposeds, L("RCAProposeds"));
+            rcaProposeds.CreateChildPermission(AppPermissions.Pages_RCAProposeds_Create, L("CreateNewRCAProposed"));
+            rcaProposeds.CreateChildPermission(AppPermissions.Pages_RCAProposeds_Edit, L("EditRCAProposed"));
+            rcaProposeds.CreateChildPermission(AppPermissions.Pages_RCAProposeds_Delete, L("DeleteRCAProposed"));
+
+
+
+            var correctiveActionCommunicates = pages.CreateChildPermission(AppPermissions.Pages_CorrectiveActionCommunicates, L("CorrectiveActionCommunicates"));
+            correctiveActionCommunicates.CreateChildPermission(AppPermissions.Pages_CorrectiveActionCommunicates_Create, L("CreateNewCorrectiveActionCommunicate"));
+            correctiveActionCommunicates.CreateChildPermission(AppPermissions.Pages_CorrectiveActionCommunicates_Edit, L("EditCorrectiveActionCommunicate"));
+            correctiveActionCommunicates.CreateChildPermission(AppPermissions.Pages_CorrectiveActionCommunicates_Delete, L("DeleteCorrectiveActionCommunicate"));
+
+
+
+            var correctiveActions = pages.CreateChildPermission(AppPermissions.Pages_CorrectiveActions, L("CorrectiveActions"));
+            correctiveActions.CreateChildPermission(AppPermissions.Pages_CorrectiveActions_Create, L("CreateNewCorrectiveAction"));
+            correctiveActions.CreateChildPermission(AppPermissions.Pages_CorrectiveActions_Edit, L("EditCorrectiveAction"));
+            correctiveActions.CreateChildPermission(AppPermissions.Pages_CorrectiveActions_Delete, L("DeleteCorrectiveAction"));
+
+
+
             var ncSources = pages.CreateChildPermission(AppPermissions.Pages_NCSources, L("NCSources"));
             ncSources.CreateChildPermission(AppPermissions.Pages_NCSources_Create, L("CreateNewNCSource"));
             ncSources.CreateChildPermission(AppPermissions.Pages_NCSources_Edit, L("EditNCSource"));

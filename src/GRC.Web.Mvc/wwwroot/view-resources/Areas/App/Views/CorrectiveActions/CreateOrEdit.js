@@ -1,0 +1,967 @@
+﻿(function () {
+    $(function () {
+        var _correctiveActionsService = abp.services.app.correctiveActions;
+
+        var _$correctiveActionInformationForm = $('form[name=CorrectiveActionInformationsForm]');
+        _$correctiveActionInformationForm.validate();
+
+        $("#ncCategoryId").on("change", function () {
+            var id = this.value;
+            $(".ca").hide();
+
+            $(".cat" + id).show();
+
+        });
+        $('input:radio[name="isAccepted"]').on('change', function (e) {
+            var id = this.value;
+            $(".wf").hide();
+            $(".wa").show();
+            $(".ws").show();
+            $(".wr" + id).show();
+
+        });
+
+
+        var instance = $('.sigPad').signaturePad({
+            drawOnly: true,
+            validateFields: true,
+            // The class applied to the new error Html element
+            errorClass: 'error',
+            // The error message displayed on invalid submission
+            errorMessage: 'Please enter your name',
+            // The error message displayed when drawOnly and no signature is drawn
+            errorMessageDraw: 'Please sign the document',
+
+            // executed before the form is validated
+            onBeforeValidate: function (context, settings) {
+                //  do something
+            },
+
+            // executed when the form is invalid
+            onFormError: function (errors, context, settings) {
+                //  do something
+            },
+
+            // executed every time the user draws a new segment in their signature
+            onDraw: function () {
+                //  do something
+            },
+
+            // executed whenever the user completes their drawing segment
+            onDrawEnd: function () {
+                //  do something
+            },
+
+
+
+
+            //     // What action should be highlighted first: typeIt or drawIt
+            //     defaultAction: 'typeIt',
+
+            //     // Initialize canvas for signature display only; ignore buttons and inputs
+            //     displayOnly: false,
+
+            //     // Whether the to allow a typed signature or not
+            //     drawOnly: false,
+
+            //     // Selector for selecting the canvas element
+            //     canvas: 'canvas,'
+
+            //// Parts of the signature form that require Javascript (hidden by default)
+            //     sig: '.sig',
+
+            //     // The TypeIt/DrawIt navigation (hidden by default)
+            //     sigNav: '.sigNav',
+
+            //     // The colour fill for the background of the canvas; or transparent
+            //     bgColour: '#ffffff',
+
+            //     // Colour of the drawing ink
+            //     penColour: '#145394',
+
+            //     // Thickness of the pen
+            //     penWidth: 2,
+
+            //     // Determines how the end points of each line are drawn (values: 'butt', 'round', 'square')
+            //     penCap: 'round',
+
+            //     // Colour of the signature line
+            //     lineColour: '#ccc',
+
+            //     // Thickness of the signature line
+            //     lineWidth: 2,
+
+            //     // Margin on right and left of signature line
+            //     lineMargin: 5,
+
+            //     // Distance to draw the line from the top
+            //     lineTop: 35,
+
+            //     // The input field for typing a name
+            //     name: '.name',
+
+            //     // The Html element to accept the printed name
+            //     typed: '.typed',
+
+            //     // Button for clearing the canvas
+            //     clear: '.clearButton',
+
+            //     // Button to trigger name typing actions (current by default)
+            //     typeIt: '.typeIt a',
+
+            //     // Button to trigger name drawing actions
+            //     drawIt: '.drawIt a',
+
+            //     // The description for TypeIt actions
+            //     typeItDesc: '.typeItDesc',
+
+            //     // The description for DrawIt actions (hidden by default)
+            //     drawItDesc: '.drawItDesc',
+
+            //     // The hidden input field for remembering line coordinates
+            //     output: '.output',
+
+            //     // The class used to mark items as being currently active
+            //     currentClass: 'current',
+
+            // Whether the name, draw fields should be vali<a href="https://www.jqueryscript.net/time-clock/">date</a>d
+            validateFields: true,
+
+            // The class applied to the new error Html element
+            errorClass: 'error',
+
+            // The error message displayed on invalid submission
+            errorMessage: 'Please enter your name',
+
+            // The error message displayed when drawOnly and no signature is drawn
+            errorMessageDraw: 'Please sign the document'
+
+        })
+
+
+        var _CorrectiveActionncSourceLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/CorrectiveActions/NCSourceLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorrectiveActions/_CorrectiveActionNCSourceLookupTableModal.js',
+            modalClass: 'NCSourceLookupTableModal'
+        }); var _CorrectiveActioninternalAuditScheduleLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/CorrectiveActions/InternalAuditScheduleLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorrectiveActions/_CorrectiveActionInternalAuditScheduleLookupTableModal.js',
+            modalClass: 'InternalAuditScheduleLookupTableModal'
+        }); var _CorrectiveActionorganizationUnitLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/CorrectiveActions/OrganizationUnitLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorrectiveActions/_CorrectiveActionOrganizationUnitLookupTableModal.js',
+            modalClass: 'OrganizationUnitLookupTableModal'
+        }); var _CorrectiveActiondocumentManagementLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/CorrectiveActions/DocumentManagementLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorrectiveActions/_CorrectiveActionDocumentManagementLookupTableModal.js',
+            modalClass: 'DocumentManagementLookupTableModal'
+        }); var _CorrectiveActionuserLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/CorrectiveActions/UserLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorrectiveActions/_CorrectiveActionUserLookupTableModal.js',
+            modalClass: 'UserLookupTableModal'
+        });
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        $('#OpenNCSourceLookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionncSourceLookupTableModal.open({ id: correctiveAction.ncSourceId, displayName: correctiveAction.ncSourceName }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=ncSourceName]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=ncSourceId]').val(data.id);
+            });
+        });
+
+        $('#ClearNCSourceNameButton').click(function () {
+            _$correctiveActionInformationForm.find('input[name=ncSourceName]').val('');
+            _$correctiveActionInformationForm.find('input[name=ncSourceId]').val('');
+        });
+
+        $('#OpenInternalAuditScheduleLookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActioninternalAuditScheduleLookupTableModal.open({ id: correctiveAction.internalAuditScheduleId, displayName: correctiveAction.internalAuditScheduleAuditPurpose }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=internalAuditScheduleAuditPurpose]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=internalAuditScheduleId]').val(data.id);
+            });
+        });
+
+        $('#ClearInternalAuditScheduleAuditPurposeButton').click(function () {
+            _$correctiveActionInformationForm.find('input[name=internalAuditScheduleAuditPurpose]').val('');
+            _$correctiveActionInformationForm.find('input[name=internalAuditScheduleId]').val('');
+        });
+
+        $('#OpenOrganizationUnitLookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionorganizationUnitLookupTableModal.open({ id: correctiveAction.productionOrganizationUnitId, displayName: correctiveAction.organizationUnitDisplayName }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=organizationUnitDisplayName]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=productionOrganizationUnitId]').val(data.id);
+            });
+        });
+
+        $('#ClearOrganizationUnitDisplayNameButton').click(function () {
+            _$correctiveActionInformationForm.find('input[name=organizationUnitDisplayName]').val('');
+            _$correctiveActionInformationForm.find('input[name=productionOrganizationUnitId]').val('');
+        });
+
+        $('#OpenDocumentManagementLookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActiondocumentManagementLookupTableModal.open({ id: correctiveAction.documentManagementId, displayName: correctiveAction.documentManagementDocumentName }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=documentManagementDocumentName]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=documentManagementId]').val(data.id);
+            });
+        });
+
+        $('#ClearDocumentManagementDocumentNameButton').click(function () {
+            _$correctiveActionInformationForm.find('input[name=documentManagementDocumentName]').val('');
+            _$correctiveActionInformationForm.find('input[name=documentManagementId]').val('');
+        });
+
+        $('#OpenOrganizationUnit2LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionorganizationUnitLookupTableModal.open({ id: correctiveAction.equipmentOrganizationUnitId, displayName: correctiveAction.organizationUnitDisplayName2 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=organizationUnitDisplayName2]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=equipmentOrganizationUnitId]').val(data.id);
+            });
+        });
+
+        $('#ClearOrganizationUnitDisplayName2Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=organizationUnitDisplayName2]').val('');
+            _$correctiveActionInformationForm.find('input[name=equipmentOrganizationUnitId]').val('');
+        });
+
+        $('#OpenUserLookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.hrUserId, displayName: correctiveAction.userName }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=hrUserId]').val(data.id);
+            });
+        });
+
+        $('#ClearUserNameButton').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName]').val('');
+            _$correctiveActionInformationForm.find('input[name=hrUserId]').val('');
+        });
+
+        $('#OpenOrganizationUnit3LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionorganizationUnitLookupTableModal.open({ id: correctiveAction.ncOrganizationUnitId, displayName: correctiveAction.organizationUnitDisplayName3 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=organizationUnitDisplayName3]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=ncOrganizationUnitId]').val(data.id);
+            });
+        });
+
+        $('#ClearOrganizationUnitDisplayName3Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=organizationUnitDisplayName3]').val('');
+            _$correctiveActionInformationForm.find('input[name=ncOrganizationUnitId]').val('');
+        });
+
+        $('#OpenUser2LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.reassignUserId, displayName: correctiveAction.userName2 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName2]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=reassignUserId]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName2Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName2]').val('');
+            _$correctiveActionInformationForm.find('input[name=reassignUserId]').val('');
+        });
+
+        $('#OpenUser3LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.correctionAssignedTo, displayName: correctiveAction.userName3 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName3]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=correctionAssignedTo]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName3Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName3]').val('');
+            _$correctiveActionInformationForm.find('input[name=correctionAssignedTo]').val('');
+        });
+
+        $('#OpenUser4LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.correctionVerificationUserID, displayName: correctiveAction.userName4 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName4]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=correctionVerificationUserID]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName4Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName4]').val('');
+            _$correctiveActionInformationForm.find('input[name=correctionVerificationUserID]').val('');
+        });
+
+        $('#OpenUser5LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.investigationUserId, displayName: correctiveAction.userName5 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName5]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=investigationUserId]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName5Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName5]').val('');
+            _$correctiveActionInformationForm.find('input[name=investigationUserId]').val('');
+        });
+
+        $('#OpenUser6LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.reviewAndApproveUserId, displayName: correctiveAction.userName6 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName6]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=reviewAndApproveUserId]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName6Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName6]').val('');
+            _$correctiveActionInformationForm.find('input[name=reviewAndApproveUserId]').val('');
+        });
+
+        $('#OpenUser7LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.correctiveUserId, displayName: correctiveAction.userName7 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName7]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=correctiveUserId]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName7Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName7]').val('');
+            _$correctiveActionInformationForm.find('input[name=correctiveUserId]').val('');
+        });
+
+        $('#OpenUser8LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.reviewAndVerificationUserId, displayName: correctiveAction.userName8 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName8]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=reviewAndVerificationUserId]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName8Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName8]').val('');
+            _$correctiveActionInformationForm.find('input[name=reviewAndVerificationUserId]').val('');
+        });
+
+        $('#OpenUser9LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.correctionActionTakekById, displayName: correctiveAction.userName9 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName9]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=correctionActionTakekById]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName9Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName9]').val('');
+            _$correctiveActionInformationForm.find('input[name=correctionActionTakekById]').val('');
+        });
+
+        $('#OpenUser10LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.reviewAndVerficationUserId, displayName: correctiveAction.userName10 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName10]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=reviewAndVerficationUserId]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName10Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName10]').val('');
+            _$correctiveActionInformationForm.find('input[name=reviewAndVerficationUserId]').val('');
+        });
+
+        $('#OpenUser11LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.reviewAndApprovedById, displayName: correctiveAction.userName11 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName11]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=reviewAndApprovedById]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName11Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName11]').val('');
+            _$correctiveActionInformationForm.find('input[name=reviewAndApprovedById]').val('');
+        });
+
+        $('#OpenUser12LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.correctiveActionById, displayName: correctiveAction.userName12 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName12]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=correctiveActionById]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName12Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName12]').val('');
+            _$correctiveActionInformationForm.find('input[name=correctiveActionById]').val('');
+        });
+
+        $('#OpenUser13LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.sentbackUserId, displayName: correctiveAction.userName13 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName13]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=sentbackUserId]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName13Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName13]').val('');
+            _$correctiveActionInformationForm.find('input[name=sentbackUserId]').val('');
+        });
+
+        $('#OpenUser14LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionuserLookupTableModal.open({ id: correctiveAction.actionVerfiedUserId, displayName: correctiveAction.userName14 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=userName14]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=actionVerfiedUserId]').val(data.id);
+            });
+        });
+
+        $('#ClearUserName14Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=userName14]').val('');
+            _$correctiveActionInformationForm.find('input[name=actionVerfiedUserId]').val('');
+        });
+
+        $('#OpenOrganizationUnit4LookupTableButton').click(function () {
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            _CorrectiveActionorganizationUnitLookupTableModal.open({ id: correctiveAction.organizationUnitId, displayName: correctiveAction.organizationUnitDisplayName4 }, function (data) {
+                _$correctiveActionInformationForm.find('input[name=organizationUnitDisplayName4]').val(data.displayName);
+                _$correctiveActionInformationForm.find('input[name=organizationUnitId]').val(data.id);
+            });
+        });
+
+        $('#ClearOrganizationUnitDisplayName4Button').click(function () {
+            _$correctiveActionInformationForm.find('input[name=organizationUnitDisplayName4]').val('');
+            _$correctiveActionInformationForm.find('input[name=organizationUnitId]').val('');
+        });
+
+
+
+        function save(successCallback) {
+            if (!_$correctiveActionInformationForm.valid()) {
+                return;
+            }
+            if ($('#CorrectiveAction_NCSourceId').prop('required') && $('#CorrectiveAction_NCSourceId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('NCSource')));
+                return;
+            }
+            if ($('#CorrectiveAction_InternalAuditScheduleId').prop('required') && $('#CorrectiveAction_InternalAuditScheduleId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('InternalAuditSchedule')));
+                return;
+            }
+            if ($('#CorrectiveAction_ProductionOrganizationUnitId').prop('required') && $('#CorrectiveAction_ProductionOrganizationUnitId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
+                return;
+            }
+            if ($('#CorrectiveAction_DocumentManagementId').prop('required') && $('#CorrectiveAction_DocumentManagementId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('DocumentManagement')));
+                return;
+            }
+            if ($('#CorrectiveAction_EquipmentOrganizationUnitId').prop('required') && $('#CorrectiveAction_EquipmentOrganizationUnitId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
+                return;
+            }
+            if ($('#CorrectiveAction_HRUserId').prop('required') && $('#CorrectiveAction_HRUserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_NCOrganizationUnitId').prop('required') && $('#CorrectiveAction_NCOrganizationUnitId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
+                return;
+            }
+            if ($('#CorrectiveAction_ReassignUserId').prop('required') && $('#CorrectiveAction_ReassignUserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_CorrectionAssignedTo').prop('required') && $('#CorrectiveAction_CorrectionAssignedTo').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_CorrectionVerificationUserID').prop('required') && $('#CorrectiveAction_CorrectionVerificationUserID').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_InvestigationUserId').prop('required') && $('#CorrectiveAction_InvestigationUserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_ReviewAndApproveUserId').prop('required') && $('#CorrectiveAction_ReviewAndApproveUserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_CorrectiveUserId').prop('required') && $('#CorrectiveAction_CorrectiveUserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_ReviewAndVerificationUserId').prop('required') && $('#CorrectiveAction_ReviewAndVerificationUserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_CorrectionActionTakekById').prop('required') && $('#CorrectiveAction_CorrectionActionTakekById').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_ReviewAndVerficationUserId').prop('required') && $('#CorrectiveAction_ReviewAndVerficationUserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_ReviewAndApprovedById').prop('required') && $('#CorrectiveAction_ReviewAndApprovedById').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_CorrectiveActionById').prop('required') && $('#CorrectiveAction_CorrectiveActionById').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_SentbackUserId').prop('required') && $('#CorrectiveAction_SentbackUserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_ActionVerfiedUserId').prop('required') && $('#CorrectiveAction_ActionVerfiedUserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#CorrectiveAction_OrganizationUnitId').prop('required') && $('#CorrectiveAction_OrganizationUnitId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
+                return;
+            }
+
+            var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+            abp.ui.setBusy();
+            _correctiveActionsService.createOrEdit(
+                correctiveAction
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.createOrEditCorrectiveActionModalSaved');
+
+                if (typeof (successCallback) === 'function') {
+                    successCallback();
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        };
+
+        function clearForm() {
+            _$correctiveActionInformationForm[0].reset();
+        }
+
+        $('#saveBtn').click(function () {
+            save(function () {
+                window.location = "/App/CorrectiveActions";
+            });
+        });
+
+        $('#saveAndNewBtn').click(function () {
+            save(function () {
+                if (!$('input[name=id]').val()) {//if it is create page
+                    clearForm();
+                }
+            });
+        });
+
+
+
+
+
+
+
+    });
+})();
+
+(function (root, factory) {
+    var plugin = 'infiniteTabs';
+
+    if (typeof define === 'function' && define.amd) {
+        define([], factory(plugin));
+    } else if (typeof exports === 'object') {
+        module.exports = factory(plugin);
+    } else {
+        root[plugin] = factory(plugin);
+    }
+}(this, function (plugin) {
+    'use strict';
+
+    var defaults = {
+
+    };
+
+    /**
+     * Merge defaults with user options
+     * @param {Object} source Default settings
+     * @param {Object} options User options
+     */
+    var extend = function (source, options) {
+        for (var key in options) {
+            if (typeof options[key] === 'object') {
+                for (var i in options[key]) {
+                    source[key][i] = options[key][i];
+                }
+            } else {
+                if (Object.prototype.hasOwnProperty.call(options, key)) {
+                    source[key] = options[key];
+                }
+            }
+        }
+        return source;
+    };
+
+    /**
+     * Create element helper. Create an element and assign given attributes.
+     * @param  {NodeType} type 	Type of element to create.
+     * @param  {Object} attrs 	The attributes to assign to the element.
+     * @return {HTMLElement}
+     */
+    var createElement = function (type, attrs) {
+        var attr, elem = document.createElement(type);
+        if (attrs && typeof attrs == 'object') {
+            for (attr in attrs) {
+                if (attr in elem) {
+                    if (attr == 'innerHTML') {
+                        elem.innerHTML = attrs[attr];
+                    } else {
+                        elem[attr] = attrs[attr];
+                    }
+                } else {
+                    elem.setAttribute(attr, attrs[attr]);
+                }
+            }
+        }
+        return elem;
+    };
+
+    /**
+     * Get the max width of an element.
+     * @param  {Node} elem The element to get the height of
+     * @return {Number}    The element's height in pixels
+     */
+    var getMaxWidth = function (elem) {
+        return Math.max(elem.scrollWidth, elem.offsetWidth, elem.clientWidth);
+    };
+
+
+    /**
+     * Check var is an integer
+     * @param  {mixed} value
+     * @return {Boolean}
+     */
+    var isInt = function (value) {
+        var x;
+        if (isNaN(value)) return false;
+        x = parseFloat(value);
+        return (x | 0) === x;
+    }
+
+    var vendorPrefix = function () {
+        var ua = navigator.userAgent.toLowerCase(),
+            match = /opera/.exec(ua) || /msie/.exec(ua) || /firefox/.exec(ua) || /(chrome|safari)/.exec(ua) || /trident/.exec(ua),
+            vendors = {
+                opera: '-o-',
+                chrome: '-webkit-',
+                safari: '-webkit-',
+                firefox: '-moz-',
+                trident: '-ms-',
+                msie: '-ms-',
+            };
+
+        return vendors[match[0]];
+    };
+
+    /**
+     * Plugin Object
+     * @param element The html element to initialize
+     * @param {Object} options User options
+     * @constructor
+     */
+    function Plugin(element, options) {
+        this.tabs = element;
+
+        var defaults = {
+            prevText: '&lsaquo;',
+            nextText: '&rsaquo;',
+            scrollAmount: null,
+            scrollDuration: 500,
+            draggable: false
+        }
+
+        this.vendorPrefix = vendorPrefix();
+        this.options = extend(defaults, options);
+        this.resizeTimeout = null;
+        this.direction = null;
+        this.dragging = false;
+
+        this.initialize();
+    }
+
+
+    // Plugin prototype
+    Plugin.prototype = {
+
+        initialize: function () {
+            this.parentElement = this.tabs.parentElement;
+
+            var docFrag = document.createDocumentFragment(),
+                wrapper = createElement('div', { class: 'infinteTabs' });
+
+            this.prevButton = createElement('button', { type: 'button', class: 'infinteTabs-nav prev', innerHTML: this.options.prevText }),
+                this.nextButton = createElement('button', { type: 'button', class: 'infinteTabs-nav next active', innerHTML: this.options.nextText }),
+
+                docFrag.appendChild(wrapper);
+
+            wrapper.appendChild(this.prevButton);
+            wrapper.appendChild(this.nextButton);
+
+            this.parentElement.insertBefore(docFrag, this.tabs);
+            wrapper.appendChild(this.tabs);
+
+            this.wrapper = wrapper;
+
+
+            this.setDimensions();
+
+            this.initEventListeners();
+        },
+
+        setDimensions: function () {
+            this.parentElement = this.wrapper.parentElement;
+
+            this.boundingRect = this.parentElement.getBoundingClientRect();
+
+            this.translateX = 0;
+            this.transX = 0;
+            this.parentWidth = this.boundingRect.width;
+            this.tabsWidth = getMaxWidth(this.tabs);
+            this.overflowAmount = this.tabsWidth - this.parentWidth;
+
+            this.setStyle(this.wrapper, {
+                width: this.parentWidth + 'px'
+            });
+
+            if (isInt(this.options.scrollAmount)) {
+                this.scrollAmount = this.options.scrollAmount;
+            } else {
+                this.scrollAmount = this.overflowAmount;
+            }
+
+            this.setStyle(this.tabs, {
+                transform: 'translate3d(-' + this.translateX + 'px, 0,0)'
+            });
+
+            this.setButtonState();
+        },
+
+        initEventListeners: function () {
+            var that = this;
+
+            window.addEventListener('resize', that.resize.bind(that), false);
+
+            if (this.options.draggable) {
+                this.wrapper.addEventListener('mousedown', function (event) {
+                    that.drag(event);
+                }, false);
+
+                document.addEventListener('mouseup', function (event) {
+                    that.dragging = false;
+
+                    that.translateX += (event.clientX - that.originX);
+
+                    if (that.translateX >= 0) {
+                        that.translateX = 0;
+                    } else if (that.translateX <= -that.overflowAmount) {
+                        that.translateX = -that.overflowAmount;
+                    }
+
+                    that.setButtonState();
+                }, false);
+            }
+
+            that.prevButton.addEventListener('click', function (event) {
+
+                if (that.translateX >= 0) {
+                    return
+                }
+
+                that.direction = 'prev';
+
+                that.animFrame = requestAnimationFrame(function (timestamp) {
+                    that.starttime = timestamp || new Date().getTime();
+                    that.slide(timestamp);
+                });
+
+            }, false);
+
+            that.nextButton.addEventListener('click', function (event) {
+
+                if (that.translateX <= -that.overflowAmount) {
+                    return
+                }
+
+                that.direction = 'next';
+
+                that.animFrame = requestAnimationFrame(function (timestamp) {
+                    that.starttime = timestamp || new Date().getTime();
+                    that.slide(timestamp);
+                });
+            }, false);
+        },
+
+        drag: function (event) {
+            var that = this;
+
+            that.dragging = true;
+            that.originX = event.clientX;
+
+            event.preventDefault();
+
+            document.onmousemove = function (e) {
+
+                if (!that.dragging) return;
+
+                var clientX = e.clientX, transX = that.translateX + (clientX - that.originX);
+
+                if (transX >= 0) {
+                    transX = 0;
+                } else if (transX <= -that.overflowAmount) {
+                    transX = -that.overflowAmount;
+                }
+
+                that.setStyle(that.tabs, {
+                    transform: 'translate3d(' + transX + 'px, 0, 0)'
+                });
+            }
+        },
+
+        resize: function (event) {
+            var that = this;
+
+            clearTimeout(this.resizeTimeout);
+
+            this.resizeTimeout = setTimeout(function () {
+                that.setDimensions();
+            }, 100);
+        },
+
+        slide: function (timestamp) {
+            var that = this, timestamp = timestamp || new Date().getTime(),
+                runtime = timestamp - that.starttime,
+                progress = runtime / that.options.scrollDuration;
+
+            progress = Math.min(progress, 1);
+
+            var transX = (this.direction == 'next') ? (this.translateX - (this.scrollAmount * progress)) : (this.translateX + (this.scrollAmount * progress));
+
+            if (that.direction == 'next' && transX <= -that.overflowAmount) {
+                transX = -that.overflowAmount;
+            }
+
+            if (that.direction == 'prev' && transX >= 0) {
+                transX = 0;
+            }
+
+            that.setStyle(that.tabs, {
+                transform: 'translate3d(' + transX + 'px, 0, 0)'
+            });
+
+            if (runtime < that.options.scrollDuration) {
+                that.animFrame = requestAnimationFrame(function (timestamp) {
+                    that.slide(timestamp);
+                });
+            } else {
+                switch (that.direction) {
+                    case 'next':
+                        that.translateX -= that.scrollAmount;
+                        break;
+                    case 'prev':
+                        that.translateX += that.scrollAmount;
+                        break;
+                }
+
+                that.setButtonState();
+            }
+        },
+
+        setButtonState: function (transX) {
+            transX = transX || this.translateX;
+            if (transX < 0) {
+                this.prevButton.classList.add('active');
+            } else {
+                this.prevButton.classList.remove('active');
+            }
+
+            if (transX > -this.overflowAmount) {
+                this.nextButton.classList.add('active');
+            } else if (transX <= -this.overflowAmount) {
+                this.nextButton.classList.remove('active');
+            }
+        },
+
+        setStyle: function (element, properties) {
+            var property, css = '';
+
+            for (property in properties) {
+                css += property + ': ' + properties[property] + ';';
+                css += this.vendorPrefix + property + ': ' + properties[property] + ';';
+            }
+
+            element.style.cssText += css;
+        }
+
+    };
+
+    return Plugin;
+}));
+
+var navtabs = document.getElementsByClassName('nav-tabs')[0];
+
+var a = new infiniteTabs(navtabs, {
+    scrollAmount: 100,
+    scrollDuration: 250,
+    draggable: true
+});

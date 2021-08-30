@@ -1,0 +1,51 @@
+﻿namespace GRC.CAR.Dtos
+{
+    public class GetCorrectiveActionForViewDto
+    {
+		public CorrectiveActionDto CorrectiveAction { get; set; }
+
+		public string NCSourceName { get; set;}
+
+		public string InternalAuditScheduleAuditPurpose { get; set;}
+
+		public string OrganizationUnitDisplayName { get; set;}
+
+		public string DocumentManagementDocumentName { get; set;}
+
+		public string OrganizationUnitDisplayName2 { get; set;}
+
+		public string UserName { get; set;}
+
+		public string OrganizationUnitDisplayName3 { get; set;}
+
+		public string UserName2 { get; set;}
+
+		public string UserName3 { get; set;}
+
+		public string UserName4 { get; set;}
+
+		public string UserName5 { get; set;}
+
+		public string UserName6 { get; set;}
+
+		public string UserName7 { get; set;}
+
+		public string UserName8 { get; set;}
+
+		public string UserName9 { get; set;}
+
+		public string UserName10 { get; set;}
+
+		public string UserName11 { get; set;}
+
+		public string UserName12 { get; set;}
+
+		public string UserName13 { get; set;}
+
+		public string UserName14 { get; set;}
+
+		public string OrganizationUnitDisplayName4 { get; set;}
+
+
+    }
+}

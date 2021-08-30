@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_RiskImpacts_Create, AppPermissions.Pages_RiskImpacts_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_RiskImpacts_Create, AppPermissions.Pages_RiskImpacts_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetRiskImpactForEditOutput getRiskImpactForEditOutput;
 
@@ -47,16 +48,16 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditRiskImpactViewModel()
+				var viewModel = new CreateOrEditRiskImpactModalViewModel()
 				{
 					RiskImpact = getRiskImpactForEditOutput.RiskImpact,                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewRiskImpact(int id)
+        public async Task<PartialViewResult> ViewRiskImpactModal(int id)
         {
 			var getRiskImpactForViewDto = await _riskImpactsAppService.GetRiskImpactForView(id);
 
@@ -65,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
                 RiskImpact = getRiskImpactForViewDto.RiskImpact
             };
 
-            return View(model);
+            return PartialView("_ViewRiskImpactModal", model);
         }
 
 

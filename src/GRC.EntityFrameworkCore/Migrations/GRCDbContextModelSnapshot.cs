@@ -1642,6 +1642,422 @@ namespace GRC.Migrations
                     b.ToTable("AbpUsers");
                 });
 
+            modelBuilder.Entity("GRC.CAR.CorrectiveAction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("ActionSignature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("ActionVerfiedUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("BatchNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CaseId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConclusionReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("CorrectionActionTakekById")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("CorrectionAssignedTo")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CorrectionDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CorrectionDueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CorrectionImplementationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CorrectionSingature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("CorrectionStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CorrectionVerificationDueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CorrectionVerificationStatus")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("CorrectionVerificationUserID")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("CorrectiveActionById")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CorrectiveActionComments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CorrectiveActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CorrectiveActionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CorrectiveActionSignature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CorrectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CorrectiveDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("CorrectiveStatus")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("CorrectiveUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CurrentVersion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustomerContact")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustomerEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CustomerName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustomerRepresentative")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DateOfService")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateofProduct")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DesignDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DesignFileNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("DocumentManagementId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EquipmentId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("EquipmentIssueType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EquipmentLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EquipmentName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("EquipmentOrganizationUnitId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("EquipmentType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ExternalAuthority")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FieldStaff")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("HRUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("HSEIssueSubType")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("HSEIssueType")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("InternalAuditScheduleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("InvestigationDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("InvestigationDueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("InvestigationStatus")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("InvestigationUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsAccepted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsAcceptedReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsConcerned")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsConclusion")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsEffective")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsNotified")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsProposedRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsReassign")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsReviewAndApproved")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Jurisdiction")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("LegalIssue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MRSignature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("NCCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NCDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("NCOrganizationUnitId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("NCSignature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("NCSourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NCSubject")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("POId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProcessDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProcessLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProductDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ProductionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ProductionOrganizationUnitId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("RCADate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("RCAMethod")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RCASignature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("ReassignUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ReviewAndApproveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReviewAndApproveStatus")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("ReviewAndApproveUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ReviewAndApprovedById")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ReviewAndApprovedSignature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ReviewAndVerficationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReviewAndVerficationDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReviewAndVerficationSignature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("ReviewAndVerficationUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ReviewAndVerificationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReviewAndVerificationStatus")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("ReviewAndVerificationUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("SentbackUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ServiceCustomer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ServiceDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ServiceLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("StaffSelection")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SupplierContact")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SupplierEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SupplierId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SupplierLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SupplierName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActionVerfiedUserId");
+
+                    b.HasIndex("CorrectionActionTakekById");
+
+                    b.HasIndex("CorrectionAssignedTo");
+
+                    b.HasIndex("CorrectionVerificationUserID");
+
+                    b.HasIndex("CorrectiveActionById");
+
+                    b.HasIndex("CorrectiveUserId");
+
+                    b.HasIndex("DocumentManagementId");
+
+                    b.HasIndex("EquipmentOrganizationUnitId");
+
+                    b.HasIndex("HRUserId");
+
+                    b.HasIndex("InternalAuditScheduleId");
+
+                    b.HasIndex("InvestigationUserId");
+
+                    b.HasIndex("NCOrganizationUnitId");
+
+                    b.HasIndex("NCSourceId");
+
+                    b.HasIndex("OrganizationUnitId");
+
+                    b.HasIndex("ProductionOrganizationUnitId");
+
+                    b.HasIndex("ReassignUserId");
+
+                    b.HasIndex("ReviewAndApproveUserId");
+
+                    b.HasIndex("ReviewAndApprovedById");
+
+                    b.HasIndex("ReviewAndVerficationUserId");
+
+                    b.HasIndex("ReviewAndVerificationUserId");
+
+                    b.HasIndex("SentbackUserId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("CorrectiveActions");
+                });
+
+            modelBuilder.Entity("GRC.CAR.CorrectiveActionCommunicate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("CorrectiveActionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CorrectiveActionId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CorrectiveActionCommunicates");
+                });
+
             modelBuilder.Entity("GRC.CAR.NCSource", b =>
                 {
                     b.Property<int>("Id")
@@ -1684,6 +2100,33 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("NCSources");
+                });
+
+            modelBuilder.Entity("GRC.CAR.RCAProposed", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("CorrectiveActionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CorrectiveActionId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RCAProposeds");
                 });
 
             modelBuilder.Entity("GRC.CalibrationManagement.AssetType", b =>
@@ -9302,6 +9745,115 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "LastModifierUser")
                         .WithMany()
                         .HasForeignKey("LastModifierUserId");
+                });
+
+            modelBuilder.Entity("GRC.CAR.CorrectiveAction", b =>
+                {
+                    b.HasOne("GRC.Authorization.Users.User", "ActionVerfiedUserFk")
+                        .WithMany()
+                        .HasForeignKey("ActionVerfiedUserId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "CorrectionActionTakekByFk")
+                        .WithMany()
+                        .HasForeignKey("CorrectionActionTakekById");
+
+                    b.HasOne("GRC.Authorization.Users.User", "CorrectionAssignedToFk")
+                        .WithMany()
+                        .HasForeignKey("CorrectionAssignedTo");
+
+                    b.HasOne("GRC.Authorization.Users.User", "CorrectionVerificationUserFk")
+                        .WithMany()
+                        .HasForeignKey("CorrectionVerificationUserID");
+
+                    b.HasOne("GRC.Authorization.Users.User", "CorrectiveActionByFk")
+                        .WithMany()
+                        .HasForeignKey("CorrectiveActionById");
+
+                    b.HasOne("GRC.Authorization.Users.User", "CorrectiveUserFk")
+                        .WithMany()
+                        .HasForeignKey("CorrectiveUserId");
+
+                    b.HasOne("GRC.DocumentControl.DocumentManagement", "DocumentManagementFk")
+                        .WithMany()
+                        .HasForeignKey("DocumentManagementId");
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "EquipmentOrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("EquipmentOrganizationUnitId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "HRUserFk")
+                        .WithMany()
+                        .HasForeignKey("HRUserId");
+
+                    b.HasOne("GRC.InternalAudit.InternalAuditSchedule", "InternalAuditScheduleFk")
+                        .WithMany()
+                        .HasForeignKey("InternalAuditScheduleId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "InvestigationUserFk")
+                        .WithMany()
+                        .HasForeignKey("InvestigationUserId");
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "NCOrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("NCOrganizationUnitId");
+
+                    b.HasOne("GRC.CAR.NCSource", "NCSourceFk")
+                        .WithMany()
+                        .HasForeignKey("NCSourceId");
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "ProductionOrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("ProductionOrganizationUnitId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "ReassignUserFk")
+                        .WithMany()
+                        .HasForeignKey("ReassignUserId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "ReviewAndApproveUserFk")
+                        .WithMany()
+                        .HasForeignKey("ReviewAndApproveUserId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "ReviewAndApprovedByFk")
+                        .WithMany()
+                        .HasForeignKey("ReviewAndApprovedById");
+
+                    b.HasOne("GRC.Authorization.Users.User", "ReviewAndVerficationUserFk")
+                        .WithMany()
+                        .HasForeignKey("ReviewAndVerficationUserId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "ReviewAndVerificationUserFk")
+                        .WithMany()
+                        .HasForeignKey("ReviewAndVerificationUserId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "SentbackUserFk")
+                        .WithMany()
+                        .HasForeignKey("SentbackUserId");
+                });
+
+            modelBuilder.Entity("GRC.CAR.CorrectiveActionCommunicate", b =>
+                {
+                    b.HasOne("GRC.CAR.CorrectiveAction", "CorrectiveActionFk")
+                        .WithMany()
+                        .HasForeignKey("CorrectiveActionId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.CAR.RCAProposed", b =>
+                {
+                    b.HasOne("GRC.CAR.CorrectiveAction", "CorrectiveActionFk")
+                        .WithMany()
+                        .HasForeignKey("CorrectiveActionId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
                 });
 
             modelBuilder.Entity("GRC.CalibrationManagement.Calibration", b =>

@@ -1,0 +1,17 @@
+﻿using System;
+using Abp.Application.Services.Dto;
+using System.ComponentModel.DataAnnotations;
+
+namespace GRC.CAR.Dtos
+{
+    public class GetRCAProposedForEditOutput
+    {
+		public CreateOrEditRCAProposedDto RCAProposed { get; set; }
+
+		public string UserName { get; set;}
+
+		public string CorrectiveActionCustomerName { get; set;}
+
+
+    }
+}
