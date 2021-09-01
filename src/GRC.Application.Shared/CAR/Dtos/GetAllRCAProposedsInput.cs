@@ -8,9 +8,9 @@ namespace GRC.CAR.Dtos
 		public string Filter { get; set; }
 
 
-		 public string UserNameFilter { get; set; }
+		 public string CorrectiveActionNCDescriptionFilter { get; set; }
 
-		 		 public string CorrectiveActionCustomerNameFilter { get; set; }
+		 		 public string UserNameFilter { get; set; }
 
 		 
     }

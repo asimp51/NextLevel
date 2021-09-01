@@ -25,9 +25,9 @@ namespace GRC.CAR
 		Task<FileDto> GetRCAProposedsToExcel(GetAllRCAProposedsForExcelInput input);
 
 		
-		Task<List<RCAProposedUserLookupTableDto>> GetAllUserForTableDropdown();
-		
 		Task<List<RCAProposedCorrectiveActionLookupTableDto>> GetAllCorrectiveActionForTableDropdown();
+		
+		Task<List<RCAProposedUserLookupTableDto>> GetAllUserForTableDropdown();
 		
     }
 }

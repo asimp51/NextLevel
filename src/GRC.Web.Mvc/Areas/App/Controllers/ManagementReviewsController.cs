@@ -112,7 +112,7 @@ namespace GRC.Web.Areas.App.Controllers
 					ManagementReview = getManagementReviewForEditOutput.ManagementReview,
 					LTMeetingTypeMeetingTypeName = getManagementReviewForEditOutput.LTMeetingTypeMeetingTypeName,
 					OrganizationUnitDisplayName = getManagementReviewForEditOutput.OrganizationUnitDisplayName,
-					LTMonitoringFrequencyFrequencyName = getManagementReviewForEditOutput.LTMonitoringFrequencyFrequencyName,
+				//	LTMonitoringFrequencyFrequencyName = getManagementReviewForEditOutput.LTMonitoringFrequencyFrequencyName,
 					ManagementReviewLTMeetingTypeList = await _managementReviewsAppService.GetAllLTMeetingTypeForTableDropdown(),
 					ManagementReviewOrganizationUnitList = await _managementReviewsAppService.GetAllOrganizationUnitForTableDropdown(),
 					ManagementReviewLTMonitoringFrequencyList = await _managementReviewsAppService.GetAllLTMonitoringFrequencyForTableDropdown(),

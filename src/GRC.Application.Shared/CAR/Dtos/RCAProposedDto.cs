@@ -7,9 +7,9 @@ namespace GRC.CAR.Dtos
     public class RCAProposedDto : EntityDto
     {
 
-		 public long? UserId { get; set; }
+		 public int? CorrectiveActionId { get; set; }
 
-		 		 public int? CorrectiveActionId { get; set; }
+		 		 public long? UserId { get; set; }
 
 		 
     }

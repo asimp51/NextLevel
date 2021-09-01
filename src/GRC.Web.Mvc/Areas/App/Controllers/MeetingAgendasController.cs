@@ -70,7 +70,38 @@ namespace GRC.Web.Areas.App.Controllers
             return View(viewModel);
         }
 
+        [AbpMvcAuthorize(AppPermissions.Pages_Administration_LTMeetingTypes_Create, AppPermissions.Pages_Administration_LTMeetingTypes_Edit)]
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        {
+            GetMeetingAgendaForEditOutput getMeetingAgendaForEditOutput;
+            List<MeetingAgendaDto> meetingAgenda = null;
+            if (id.HasValue)
+            {
+                getMeetingAgendaForEditOutput = await _meetingAgendasAppService.GetMeetingAgendaForEdit(new EntityDto { Id = (int)id });
+                meetingAgenda = ObjectMapper.Map<List<MeetingAgendaDto>>(from o in _meetingAgendaRepository.GetAll()
+                                                                         where o.LTMeetingTypeId == getMeetingAgendaForEditOutput.MeetingAgenda.LTMeetingTypeId
+                                                                         select o).ToList();
 
+            }
+            else
+            {
+                getMeetingAgendaForEditOutput = new GetMeetingAgendaForEditOutput
+                {
+                    MeetingAgenda = new CreateOrEditMeetingAgendaDto()
+                };
+            }
+
+            var viewModel = new CreateOrEditMeetingAgendaViewModel()
+            {
+                MeetingAgenda = getMeetingAgendaForEditOutput.MeetingAgenda,
+                MeetingAgendaList = meetingAgenda,
+                LTMeetingTypeMeetingTypeName = getMeetingAgendaForEditOutput.LTMeetingTypeMeetingTypeName,
+                MeetingAgendaLTMeetingTypeList = await _meetingAgendasAppService.GetAllLTMeetingTypeForTableDropdown(),
+            };
+
+
+            return PartialView("_CreateOrEditModal", viewModel);
+        }
         //        public async Task<ActionResult> ViewMeetingAgenda(int id)
         //        {
         //			var getMeetingAgendaForViewDto = await _meetingAgendasAppService.GetMeetingAgendaForView(id);

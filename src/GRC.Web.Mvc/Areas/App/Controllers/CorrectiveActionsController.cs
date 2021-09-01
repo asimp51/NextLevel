@@ -17,11 +17,16 @@ namespace GRC.Web.Areas.App.Controllers
     public class CorrectiveActionsController : GRCControllerBase
     {
         private readonly ICorrectiveActionsAppService _correctiveActionsAppService;
+		private readonly IProposedActionCommunicatesAppService _proposedActionCommunicatesAppService;
+		private readonly IRCAProposedPersonsAppService _rcaProposedPersonsAppService;
 
-        public CorrectiveActionsController(ICorrectiveActionsAppService correctiveActionsAppService)
+		public CorrectiveActionsController(IRCAProposedPersonsAppService rcaProposedPersonsAppService,IProposedActionCommunicatesAppService proposedActionCommunicatesAppService,ICorrectiveActionsAppService correctiveActionsAppService)
         {
             _correctiveActionsAppService = correctiveActionsAppService;
-        }
+			_proposedActionCommunicatesAppService = proposedActionCommunicatesAppService;
+			_rcaProposedPersonsAppService = rcaProposedPersonsAppService;
+
+		}
 
         public ActionResult Index()
         {

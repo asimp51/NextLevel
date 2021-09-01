@@ -30,6 +30,27 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var correctiveActionFiles = pages.CreateChildPermission(AppPermissions.Pages_CorrectiveActionFiles, L("CorrectiveActionFiles"));
+            correctiveActionFiles.CreateChildPermission(AppPermissions.Pages_CorrectiveActionFiles_Create, L("CreateNewCorrectiveActionFile"));
+            correctiveActionFiles.CreateChildPermission(AppPermissions.Pages_CorrectiveActionFiles_Edit, L("EditCorrectiveActionFile"));
+            correctiveActionFiles.CreateChildPermission(AppPermissions.Pages_CorrectiveActionFiles_Delete, L("DeleteCorrectiveActionFile"));
+
+
+
+            var rcaProposedPersons = pages.CreateChildPermission(AppPermissions.Pages_RCAProposedPersons, L("RCAProposedPersons"));
+            rcaProposedPersons.CreateChildPermission(AppPermissions.Pages_RCAProposedPersons_Create, L("CreateNewRCAProposedPerson"));
+            rcaProposedPersons.CreateChildPermission(AppPermissions.Pages_RCAProposedPersons_Edit, L("EditRCAProposedPerson"));
+            rcaProposedPersons.CreateChildPermission(AppPermissions.Pages_RCAProposedPersons_Delete, L("DeleteRCAProposedPerson"));
+
+
+
+            var proposedActionCommunicates = pages.CreateChildPermission(AppPermissions.Pages_ProposedActionCommunicates, L("ProposedActionCommunicates"));
+            proposedActionCommunicates.CreateChildPermission(AppPermissions.Pages_ProposedActionCommunicates_Create, L("CreateNewProposedActionCommunicate"));
+            proposedActionCommunicates.CreateChildPermission(AppPermissions.Pages_ProposedActionCommunicates_Edit, L("EditProposedActionCommunicate"));
+            proposedActionCommunicates.CreateChildPermission(AppPermissions.Pages_ProposedActionCommunicates_Delete, L("DeleteProposedActionCommunicate"));
+
+
+
             var rcaProposeds = pages.CreateChildPermission(AppPermissions.Pages_RCAProposeds, L("RCAProposeds"));
             rcaProposeds.CreateChildPermission(AppPermissions.Pages_RCAProposeds_Create, L("CreateNewRCAProposed"));
             rcaProposeds.CreateChildPermission(AppPermissions.Pages_RCAProposeds_Edit, L("EditRCAProposed"));

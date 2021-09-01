@@ -112,7 +112,9 @@ namespace GRC.CAR
 		public virtual string NCDescription { get; set; }
 		
 		public virtual string NCSignature { get; set; }
-		
+
+		public virtual int? Status { get; set; }
+
 		public virtual string IsAccepted { get; set; }
 		
 		public virtual string IsAcceptedReason { get; set; }
@@ -192,9 +194,9 @@ namespace GRC.CAR
 		public virtual bool IsConcerned { get; set; }
 		
 		public virtual bool IsNotified { get; set; }
-		
-		public virtual bool IsEffective { get; set; }
-		
+
+		public virtual int? IsEffective { get; set; }
+
 		public virtual string ActionSignature { get; set; }
 		
 

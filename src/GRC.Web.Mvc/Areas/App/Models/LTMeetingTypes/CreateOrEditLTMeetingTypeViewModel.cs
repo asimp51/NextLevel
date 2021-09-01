@@ -4,7 +4,7 @@ using Abp.Extensions;
 
 namespace GRC.Web.Areas.App.Models.LTMeetingTypes
 {
-    public class CreateOrEditLTMeetingTypeViewModel
+    public class CreateOrEditLTMeetingTypeModalViewModel
     {
        public CreateOrEditLTMeetingTypeDto LTMeetingType { get; set; }
 

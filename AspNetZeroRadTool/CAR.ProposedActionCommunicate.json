@@ -2,9 +2,9 @@
   "IsRegenerate": false,
   "MenuPosition": "main",
   "RelativeNamespace": "CAR",
-  "EntityName": "RCAProposed",
-  "EntityNamePlural": "RCAProposeds",
-  "TableName": "RCAProposeds",
+  "EntityName": "ProposedActionCommunicate",
+  "EntityNamePlural": "ProposedActionCommunicates",
+  "TableName": "ProposedActionCommunicates",
   "PrimaryKeyType": "int",
   "BaseClass": "Entity",
   "EntityHistory": false,
@@ -21,23 +21,23 @@
   "Properties": [],
   "NavigationProperties": [
     {
+      "Namespace": "GRC.CAR",
+      "ForeignEntityName": "CorrectiveAction",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "CorrectiveActionId",
+      "DisplayPropertyName": "NCDescription",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
       "Namespace": "GRC.Authorization.Users",
       "ForeignEntityName": "User",
       "IdType": "long",
       "IsNullable": true,
       "PropertyName": "UserId",
       "DisplayPropertyName": "Name",
-      "DuplicationNumber": 0,
-      "RelationType": "single",
-      "ViewType": "Dropdown"
-    },
-    {
-      "Namespace": "GRC.CAR",
-      "ForeignEntityName": "CorrectiveAction",
-      "IdType": "int",
-      "IsNullable": true,
-      "PropertyName": "CorrectiveActionId",
-      "DisplayPropertyName": "CustomerName",
       "DuplicationNumber": 0,
       "RelationType": "single",
       "ViewType": "Dropdown"

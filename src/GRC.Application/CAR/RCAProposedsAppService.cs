@@ -1,6 +1,6 @@
-﻿using GRC.Authorization.Users;
+﻿using GRC.CAR;
 					using System.Collections.Generic;
-using GRC.CAR;
+using GRC.Authorization.Users;
 					using System.Collections.Generic;
 
 
@@ -27,16 +27,16 @@ namespace GRC.CAR
     {
 		 private readonly IRepository<RCAProposed> _rcaProposedRepository;
 		 private readonly IRCAProposedsExcelExporter _rcaProposedsExcelExporter;
-		 private readonly IRepository<User,long> _lookup_userRepository;
 		 private readonly IRepository<CorrectiveAction,int> _lookup_correctiveActionRepository;
+		 private readonly IRepository<User,long> _lookup_userRepository;
 		 
 
-		  public RCAProposedsAppService(IRepository<RCAProposed> rcaProposedRepository, IRCAProposedsExcelExporter rcaProposedsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<CorrectiveAction, int> lookup_correctiveActionRepository) 
+		  public RCAProposedsAppService(IRepository<RCAProposed> rcaProposedRepository, IRCAProposedsExcelExporter rcaProposedsExcelExporter , IRepository<CorrectiveAction, int> lookup_correctiveActionRepository, IRepository<User, long> lookup_userRepository) 
 		  {
 			_rcaProposedRepository = rcaProposedRepository;
 			_rcaProposedsExcelExporter = rcaProposedsExcelExporter;
-			_lookup_userRepository = lookup_userRepository;
-		_lookup_correctiveActionRepository = lookup_correctiveActionRepository;
+			_lookup_correctiveActionRepository = lookup_correctiveActionRepository;
+		_lookup_userRepository = lookup_userRepository;
 		
 		  }
 
@@ -44,21 +44,21 @@ namespace GRC.CAR
          {
 			
 			var filteredRCAProposeds = _rcaProposedRepository.GetAll()
-						.Include( e => e.UserFk)
 						.Include( e => e.CorrectiveActionFk)
+						.Include( e => e.UserFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveActionCustomerNameFilter), e => e.CorrectiveActionFk != null && e.CorrectiveActionFk.CustomerName == input.CorrectiveActionCustomerNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveActionNCDescriptionFilter), e => e.CorrectiveActionFk != null && e.CorrectiveActionFk.NCDescription == input.CorrectiveActionNCDescriptionFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter);
 
 			var pagedAndFilteredRCAProposeds = filteredRCAProposeds
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
 			var rcaProposeds = from o in pagedAndFilteredRCAProposeds
-                         join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                         join o1 in _lookup_correctiveActionRepository.GetAll() on o.CorrectiveActionId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
                          
-                         join o2 in _lookup_correctiveActionRepository.GetAll() on o.CorrectiveActionId equals o2.Id into j2
+                         join o2 in _lookup_userRepository.GetAll() on o.UserId equals o2.Id into j2
                          from s2 in j2.DefaultIfEmpty()
                          
                          select new GetRCAProposedForViewDto() {
@@ -66,8 +66,8 @@ namespace GRC.CAR
 							{
                                 Id = o.Id
 							},
-                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
-                         	CorrectiveActionCustomerName = s2 == null || s2.CustomerName == null ? "" : s2.CustomerName.ToString()
+                         	CorrectiveActionNCDescription = s1 == null || s1.NCDescription == null ? "" : s1.NCDescription.ToString(),
+                         	UserName = s2 == null || s2.Name == null ? "" : s2.Name.ToString()
 						};
 
             var totalCount = await filteredRCAProposeds.CountAsync();
@@ -84,16 +84,16 @@ namespace GRC.CAR
 
             var output = new GetRCAProposedForViewDto { RCAProposed = ObjectMapper.Map<RCAProposedDto>(rcaProposed) };
 
+		    if (output.RCAProposed.CorrectiveActionId != null)
+            {
+                var _lookupCorrectiveAction = await _lookup_correctiveActionRepository.FirstOrDefaultAsync((int)output.RCAProposed.CorrectiveActionId);
+                output.CorrectiveActionNCDescription = _lookupCorrectiveAction?.NCDescription?.ToString();
+            }
+
 		    if (output.RCAProposed.UserId != null)
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.RCAProposed.UserId);
                 output.UserName = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.RCAProposed.CorrectiveActionId != null)
-            {
-                var _lookupCorrectiveAction = await _lookup_correctiveActionRepository.FirstOrDefaultAsync((int)output.RCAProposed.CorrectiveActionId);
-                output.CorrectiveActionCustomerName = _lookupCorrectiveAction?.CustomerName?.ToString();
             }
 			
             return output;
@@ -106,16 +106,16 @@ namespace GRC.CAR
            
 		    var output = new GetRCAProposedForEditOutput {RCAProposed = ObjectMapper.Map<CreateOrEditRCAProposedDto>(rcaProposed)};
 
+		    if (output.RCAProposed.CorrectiveActionId != null)
+            {
+                var _lookupCorrectiveAction = await _lookup_correctiveActionRepository.FirstOrDefaultAsync((int)output.RCAProposed.CorrectiveActionId);
+                output.CorrectiveActionNCDescription = _lookupCorrectiveAction?.NCDescription?.ToString();
+            }
+
 		    if (output.RCAProposed.UserId != null)
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.RCAProposed.UserId);
                 output.UserName = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.RCAProposed.CorrectiveActionId != null)
-            {
-                var _lookupCorrectiveAction = await _lookup_correctiveActionRepository.FirstOrDefaultAsync((int)output.RCAProposed.CorrectiveActionId);
-                output.CorrectiveActionCustomerName = _lookupCorrectiveAction?.CustomerName?.ToString();
             }
 			
             return output;
@@ -163,17 +163,17 @@ namespace GRC.CAR
          {
 			
 			var filteredRCAProposeds = _rcaProposedRepository.GetAll()
-						.Include( e => e.UserFk)
 						.Include( e => e.CorrectiveActionFk)
+						.Include( e => e.UserFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveActionCustomerNameFilter), e => e.CorrectiveActionFk != null && e.CorrectiveActionFk.CustomerName == input.CorrectiveActionCustomerNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveActionNCDescriptionFilter), e => e.CorrectiveActionFk != null && e.CorrectiveActionFk.NCDescription == input.CorrectiveActionNCDescriptionFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter);
 
 			var query = (from o in filteredRCAProposeds
-                         join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                         join o1 in _lookup_correctiveActionRepository.GetAll() on o.CorrectiveActionId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
                          
-                         join o2 in _lookup_correctiveActionRepository.GetAll() on o.CorrectiveActionId equals o2.Id into j2
+                         join o2 in _lookup_userRepository.GetAll() on o.UserId equals o2.Id into j2
                          from s2 in j2.DefaultIfEmpty()
                          
                          select new GetRCAProposedForViewDto() { 
@@ -181,8 +181,8 @@ namespace GRC.CAR
 							{
                                 Id = o.Id
 							},
-                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
-                         	CorrectiveActionCustomerName = s2 == null || s2.CustomerName == null ? "" : s2.CustomerName.ToString()
+                         	CorrectiveActionNCDescription = s1 == null || s1.NCDescription == null ? "" : s1.NCDescription.ToString(),
+                         	UserName = s2 == null || s2.Name == null ? "" : s2.Name.ToString()
 						 });
 
 
@@ -193,6 +193,17 @@ namespace GRC.CAR
 
 
 			[AbpAuthorize(AppPermissions.Pages_RCAProposeds)]
+			public async Task<List<RCAProposedCorrectiveActionLookupTableDto>> GetAllCorrectiveActionForTableDropdown()
+			{
+				return await _lookup_correctiveActionRepository.GetAll()
+					.Select(correctiveAction => new RCAProposedCorrectiveActionLookupTableDto
+					{
+						Id = correctiveAction.Id,
+						DisplayName = correctiveAction == null || correctiveAction.NCDescription == null ? "" : correctiveAction.NCDescription.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_RCAProposeds)]
 			public async Task<List<RCAProposedUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()
@@ -200,17 +211,6 @@ namespace GRC.CAR
 					{
 						Id = user.Id,
 						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
-					}).ToListAsync();
-			}
-							
-			[AbpAuthorize(AppPermissions.Pages_RCAProposeds)]
-			public async Task<List<RCAProposedCorrectiveActionLookupTableDto>> GetAllCorrectiveActionForTableDropdown()
-			{
-				return await _lookup_correctiveActionRepository.GetAll()
-					.Select(correctiveAction => new RCAProposedCorrectiveActionLookupTableDto
-					{
-						Id = correctiveAction.Id,
-						DisplayName = correctiveAction == null || correctiveAction.CustomerName == null ? "" : correctiveAction.CustomerName.ToString()
 					}).ToListAsync();
 			}
 							

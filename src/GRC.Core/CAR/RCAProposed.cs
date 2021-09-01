@@ -1,5 +1,5 @@
-﻿using GRC.Authorization.Users;
-using GRC.CAR;
+﻿using GRC.CAR;
+using GRC.Authorization.Users;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -15,15 +15,15 @@ namespace GRC.CAR
 			
 
 
-		public virtual long? UserId { get; set; }
-		
-        [ForeignKey("UserId")]
-		public User UserFk { get; set; }
-		
 		public virtual int? CorrectiveActionId { get; set; }
 		
         [ForeignKey("CorrectiveActionId")]
 		public CorrectiveAction CorrectiveActionFk { get; set; }
+		
+		public virtual long? UserId { get; set; }
+		
+        [ForeignKey("UserId")]
+		public User UserFk { get; set; }
 		
     }
 }

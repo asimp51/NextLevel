@@ -47,13 +47,13 @@
 
 				                        
 						<div class="form-group">
-							<label for="userId">@L("User")</label>
-							@Html.DropDownList("userId", new SelectList(Model.RCAProposedUserList,"Id","DisplayName", (Model.IsEditMode ? Model.RCAProposed.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+							<label for="correctiveActionId">@L("CorrectiveAction")</label>
+							@Html.DropDownList("correctiveActionId", new SelectList(Model.RCAProposedCorrectiveActionList,"Id","DisplayName", (Model.IsEditMode ? Model.RCAProposed.CorrectiveActionId.ToString() : "")),@L("SelectACorrectiveAction"), new { @class = "form-control"   })
 						</div>
             
 						<div class="form-group">
-							<label for="correctiveActionId">@L("CorrectiveAction")</label>
-							@Html.DropDownList("correctiveActionId", new SelectList(Model.RCAProposedCorrectiveActionList,"Id","DisplayName", (Model.IsEditMode ? Model.RCAProposed.CorrectiveActionId.ToString() : "")),@L("SelectACorrectiveAction"), new { @class = "form-control"   })
+							<label for="userId">@L("User")</label>
+							@Html.DropDownList("userId", new SelectList(Model.RCAProposedUserList,"Id","DisplayName", (Model.IsEditMode ? Model.RCAProposed.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
 						</div>
 
 

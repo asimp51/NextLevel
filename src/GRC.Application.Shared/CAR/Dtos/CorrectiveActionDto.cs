@@ -166,7 +166,7 @@ namespace GRC.CAR.Dtos
 
 		public bool IsNotified { get; set; }
 
-		public bool IsEffective { get; set; }
+		public int? IsEffective { get; set; }
 
 		public string ActionSignature { get; set; }
 

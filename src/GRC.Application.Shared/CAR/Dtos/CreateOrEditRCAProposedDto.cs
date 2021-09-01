@@ -8,9 +8,9 @@ namespace GRC.CAR.Dtos
     public class CreateOrEditRCAProposedDto : EntityDto<int?>
     {
 
-		 public long? UserId { get; set; }
+		 public int? CorrectiveActionId { get; set; }
 		 
-		 		 public int? CorrectiveActionId { get; set; }
+		 		 public long? UserId { get; set; }
 		 
 		 
     }

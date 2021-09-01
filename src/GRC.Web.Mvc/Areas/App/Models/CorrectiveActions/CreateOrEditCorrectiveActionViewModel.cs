@@ -102,6 +102,44 @@ public List<CorrectiveActionUserLookupTableDto> CorrectiveActionUserList { get; 
 
 	};
 
+		public List<SelectListItem> Status { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "In Process" },
+		new SelectListItem { Value = "2", Text = "Not Yet Started" },
+		new SelectListItem { Value = "3", Text = "Not Assigned" },
+		new SelectListItem { Value = "4", Text = "Delay" },
+	
+	};
+
+		public List<SelectListItem> Staff { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "Document based Training" },
+		new SelectListItem { Value = "2", Text = "Instructor led Training" },
+		new SelectListItem { Value = "3", Text = "Hand on Training" },
+		new SelectListItem { Value = "4", Text = "Coaching and Mentoring" },
+
+	};
+
+		public List<SelectListItem> Implementation { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "Fully Implemented" },
+		new SelectListItem { Value = "2", Text = "Partially Implemented" },
+		new SelectListItem { Value = "3", Text = "Not Implemented" },
+
+	};
+
+		public List<SelectListItem> Method { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "5 Why Analysis" },
+		new SelectListItem { Value = "2", Text = "Pareto Chart" },
+		new SelectListItem { Value = "3", Text = "Fishbone Diagram" },
+		new SelectListItem { Value = "4", Text = "Failure Mode and Effects Analysis (FMEA)" },
+		new SelectListItem { Value = "5", Text = "Brain Storming"},
+		new SelectListItem { Value = "6", Text = "Other"},
+		
+	};
+
+
 		public bool IsEditMode => CorrectiveAction.Id.HasValue;
     }
 }

@@ -8,9 +8,9 @@ namespace GRC.CAR.Dtos
     {
 		public CreateOrEditRCAProposedDto RCAProposed { get; set; }
 
-		public string UserName { get; set;}
+		public string CorrectiveActionNCDescription { get; set;}
 
-		public string CorrectiveActionCustomerName { get; set;}
+		public string UserName { get; set;}
 
 
     }

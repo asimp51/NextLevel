@@ -41,8 +41,8 @@
                 inputFilter: function () {
                     return {
 					filter: $('#RCAProposedsTableFilter').val(),
-					userNameFilter: $('#UserNameFilterId').val(),
-					correctiveActionCustomerNameFilter: $('#CorrectiveActionCustomerNameFilterId').val()
+					correctiveActionNCDescriptionFilter: $('#CorrectiveActionNCDescriptionFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val()
                     };
                 }
             },
@@ -86,13 +86,13 @@
                 },
 					{
 						targets: 1,
-						 data: "userName" ,
-						 name: "userFk.name" 
+						 data: "correctiveActionNCDescription" ,
+						 name: "correctiveActionFk.ncDescription" 
 					},
 					{
 						targets: 2,
-						 data: "correctiveActionCustomerName" ,
-						 name: "correctiveActionFk.customerName" 
+						 data: "userName" ,
+						 name: "userFk.name" 
 					}
             ]
         });
@@ -136,8 +136,8 @@
             _rcaProposedsService
                 .getRCAProposedsToExcel({
 				filter : $('#RCAProposedsTableFilter').val(),
-					userNameFilter: $('#UserNameFilterId').val(),
-					correctiveActionCustomerNameFilter: $('#CorrectiveActionCustomerNameFilterId').val()
+					correctiveActionNCDescriptionFilter: $('#CorrectiveActionNCDescriptionFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

@@ -10,14 +10,14 @@ namespace GRC.Web.Areas.App.Models.RCAProposeds
     {
        public CreateOrEditRCAProposedDto RCAProposed { get; set; }
 
-	   		public string UserName { get; set;}
+	   		public string CorrectiveActionNCDescription { get; set;}
 
-		public string CorrectiveActionCustomerName { get; set;}
+		public string UserName { get; set;}
 
 
-       public List<RCAProposedUserLookupTableDto> RCAProposedUserList { get; set;}
+       public List<RCAProposedCorrectiveActionLookupTableDto> RCAProposedCorrectiveActionList { get; set;}
 
-public List<RCAProposedCorrectiveActionLookupTableDto> RCAProposedCorrectiveActionList { get; set;}
+public List<RCAProposedUserLookupTableDto> RCAProposedUserList { get; set;}
 
 
 	   public bool IsEditMode => RCAProposed.Id.HasValue;

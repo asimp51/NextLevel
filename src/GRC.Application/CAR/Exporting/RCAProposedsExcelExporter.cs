@@ -35,14 +35,14 @@ namespace GRC.CAR.Exporting
 
                     AddHeader(
                         sheet,
-                        (L("User")) + L("Name"),
-                        (L("CorrectiveAction")) + L("CustomerName")
+                        (L("CorrectiveAction")) + L("NCDescription"),
+                        (L("User")) + L("Name")
                         );
 
                     AddObjects(
                         sheet, 2, rcaProposeds,
-                        _ => _.UserName,
-                        _ => _.CorrectiveActionCustomerName
+                        _ => _.CorrectiveActionNCDescription,
+                        _ => _.UserName
                         );
 
 					

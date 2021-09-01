@@ -5,14 +5,14 @@
         var _$rcaProposedInformationForm = $('form[name=RCAProposedInformationsForm]');
         _$rcaProposedInformationForm.validate();
 
-		        var _RCAProposeduserLookupTableModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/RCAProposeds/UserLookupTableModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RCAProposeds/_RCAProposedUserLookupTableModal.js',
-            modalClass: 'UserLookupTableModal'
-        });        var _RCAProposedcorrectiveActionLookupTableModal = new app.ModalManager({
+		        var _RCAProposedcorrectiveActionLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/RCAProposeds/CorrectiveActionLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RCAProposeds/_RCAProposedCorrectiveActionLookupTableModal.js',
             modalClass: 'CorrectiveActionLookupTableModal'
+        });        var _RCAProposeduserLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/RCAProposeds/UserLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RCAProposeds/_RCAProposedUserLookupTableModal.js',
+            modalClass: 'UserLookupTableModal'
         });
    
         $('.date-picker').datetimepicker({
@@ -20,7 +20,22 @@
             format: 'L'
         });
       
-	            $('#OpenUserLookupTableButton').click(function () {
+	            $('#OpenCorrectiveActionLookupTableButton').click(function () {
+
+            var rcaProposed = _$rcaProposedInformationForm.serializeFormToObject();
+
+            _RCAProposedcorrectiveActionLookupTableModal.open({ id: rcaProposed.correctiveActionId, displayName: rcaProposed.correctiveActionNCDescription }, function (data) {
+                _$rcaProposedInformationForm.find('input[name=correctiveActionNCDescription]').val(data.displayName); 
+                _$rcaProposedInformationForm.find('input[name=correctiveActionId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearCorrectiveActionNCDescriptionButton').click(function () {
+                _$rcaProposedInformationForm.find('input[name=correctiveActionNCDescription]').val(''); 
+                _$rcaProposedInformationForm.find('input[name=correctiveActionId]').val(''); 
+        });
+		
+        $('#OpenUserLookupTableButton').click(function () {
 
             var rcaProposed = _$rcaProposedInformationForm.serializeFormToObject();
 
@@ -35,33 +50,18 @@
                 _$rcaProposedInformationForm.find('input[name=userId]').val(''); 
         });
 		
-        $('#OpenCorrectiveActionLookupTableButton').click(function () {
-
-            var rcaProposed = _$rcaProposedInformationForm.serializeFormToObject();
-
-            _RCAProposedcorrectiveActionLookupTableModal.open({ id: rcaProposed.correctiveActionId, displayName: rcaProposed.correctiveActionCustomerName }, function (data) {
-                _$rcaProposedInformationForm.find('input[name=correctiveActionCustomerName]').val(data.displayName); 
-                _$rcaProposedInformationForm.find('input[name=correctiveActionId]').val(data.id); 
-            });
-        });
-		
-		$('#ClearCorrectiveActionCustomerNameButton').click(function () {
-                _$rcaProposedInformationForm.find('input[name=correctiveActionCustomerName]').val(''); 
-                _$rcaProposedInformationForm.find('input[name=correctiveActionId]').val(''); 
-        });
-		
 
 
         function save(successCallback) {
             if (!_$rcaProposedInformationForm.valid()) {
                 return;
             }
-            if ($('#RCAProposed_UserId').prop('required') && $('#RCAProposed_UserId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
             if ($('#RCAProposed_CorrectiveActionId').prop('required') && $('#RCAProposed_CorrectiveActionId').val() == '') {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('CorrectiveAction')));
+                return;
+            }
+            if ($('#RCAProposed_UserId').prop('required') && $('#RCAProposed_UserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
                 return;
             }
 

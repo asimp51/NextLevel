@@ -22,8 +22,15 @@
             modalClass: 'ViewLTAuditCriteriaModal'
         });
 
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/LTAuditCriterias/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/LTAuditCriterias/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditLTAuditCriteriaModal'
+        });
 
-
+        $('#CreateNewLTAuditCriteriaButton').click(function () {
+            _createOrEditModal.open();
+        });
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
@@ -36,6 +43,8 @@
             paging: true,
             serverSide: true,
             processing: true,
+            responsive: true,
+            fixedHeader: true,
             listAction: {
                 ajaxFunction: _ltAuditCriteriasService.getAll,
                 inputFilter: function () {
@@ -72,7 +81,8 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    window.location = "/App/LTAuditCriterias/CreateOrEdit/" + data.record.ltAuditCriteria.id;
+                                    _createOrEditModal.open({ id: data.record.ltAuditCriteria.id });
+
                                 }
                             },
                             {
@@ -92,11 +102,56 @@
                     name: "auditCriteriaName"
                 },
 
+
                 {
                     targets: 2,
-                    data: "ltAuditTypeAuditTypeName",
-                    name: "ltAuditTypeFk.auditTypeName"
-                }
+                    data: "ltAuditCriteria.ltAuditTypeId",
+                    name: "ltAuditTypeId",
+                    render: (data, type, row, meta) => {
+                        debugger;
+                        var auditType = {
+                            1:
+                            {
+                                'title': 'Internal Audit',
+                                'class': 'badge-warning'
+                            },
+                            2:
+                            {
+                                'title': 'Operational Audit',
+                                'class': 'badge-success'
+                            },
+                            3:
+                            {
+                                'title': 'Financial Audit',
+                                'class': 'badge-secondary'
+                            },
+                            4:
+                            {
+                                'title': 'Supplier Audit',
+                                'class': 'bg-danger-100'
+                            },
+                            5:
+                            {
+                                'title': 'Customer Audit',
+                                'class': 'bg-danger-300'
+                            },
+                            6:
+                            {
+                                'title': 'External Audit',
+                                'class': 'bg-danger-300 '
+                            },
+
+                        };
+                        if (typeof auditType[data] === 'undefined') {
+                            return data;
+                        }
+                        return '<span>' + auditType[data].title + '</span>';
+
+
+                    }
+
+                },
+
             ]
         });
 

@@ -841,7 +841,7 @@ namespace GRC.CAR
 						.WhereIf(input.IsRequiredFilter > -1,  e => (input.IsRequiredFilter == 1 && e.IsRequired) || (input.IsRequiredFilter == 0 && !e.IsRequired) )
 						.WhereIf(input.IsConcernedFilter > -1,  e => (input.IsConcernedFilter == 1 && e.IsConcerned) || (input.IsConcernedFilter == 0 && !e.IsConcerned) )
 						.WhereIf(input.IsNotifiedFilter > -1,  e => (input.IsNotifiedFilter == 1 && e.IsNotified) || (input.IsNotifiedFilter == 0 && !e.IsNotified) )
-						.WhereIf(input.IsEffectiveFilter > -1,  e => (input.IsEffectiveFilter == 1 && e.IsEffective) || (input.IsEffectiveFilter == 0 && !e.IsEffective) )
+						//.WhereIf(input.IsEffectiveFilter > -1,  e => (input.IsEffectiveFilter == 1 && e.IsEffective) || (input.IsEffectiveFilter == 0 && !e.IsEffective) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ActionSignatureFilter),  e => e.ActionSignature == input.ActionSignatureFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NCSourceNameFilter), e => e.NCSourceFk != null && e.NCSourceFk.Name == input.NCSourceNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.InternalAuditScheduleAuditPurposeFilter), e => e.InternalAuditScheduleFk != null && e.InternalAuditScheduleFk.AuditPurpose == input.InternalAuditScheduleAuditPurposeFilter)

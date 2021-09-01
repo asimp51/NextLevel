@@ -50,10 +50,10 @@ namespace GRC.Web.Areas.App.Controllers
 				var viewModel = new CreateOrEditRCAProposedViewModel()
 				{
 					RCAProposed = getRCAProposedForEditOutput.RCAProposed,
+					CorrectiveActionNCDescription = getRCAProposedForEditOutput.CorrectiveActionNCDescription,
 					UserName = getRCAProposedForEditOutput.UserName,
-					CorrectiveActionCustomerName = getRCAProposedForEditOutput.CorrectiveActionCustomerName,
-					RCAProposedUserList = await _rcaProposedsAppService.GetAllUserForTableDropdown(),
-					RCAProposedCorrectiveActionList = await _rcaProposedsAppService.GetAllCorrectiveActionForTableDropdown(),                
+					RCAProposedCorrectiveActionList = await _rcaProposedsAppService.GetAllCorrectiveActionForTableDropdown(),
+					RCAProposedUserList = await _rcaProposedsAppService.GetAllUserForTableDropdown(),                
 				};
 
 				return View(viewModel);
@@ -67,9 +67,9 @@ namespace GRC.Web.Areas.App.Controllers
             var model = new RCAProposedViewModel()
             {
                 RCAProposed = getRCAProposedForViewDto.RCAProposed
-                , UserName = getRCAProposedForViewDto.UserName 
+                , CorrectiveActionNCDescription = getRCAProposedForViewDto.CorrectiveActionNCDescription 
 
-                , CorrectiveActionCustomerName = getRCAProposedForViewDto.CorrectiveActionCustomerName 
+                , UserName = getRCAProposedForViewDto.UserName 
 
             };
 

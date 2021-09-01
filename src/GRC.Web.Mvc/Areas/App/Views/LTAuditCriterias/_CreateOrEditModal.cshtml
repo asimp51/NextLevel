@@ -1,0 +1,36 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.LTAuditCriterias
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditLTAuditCriteriaViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditLTAuditCriteria")) : L("CreateNewLTAuditCriteria")))
+
+<div class="modal-body">
+    <form name="LTAuditCriteriaInformationsForm" role="form" novalidate class="smart-form">
+        @if (Model.IsEditMode)
+        {
+            <input type="hidden" name="id" value="@Model.LTAuditCriteria.Id" />
+        }
+            <div class="row">
+                <div class="col-md-6">
+                    <label for="ltAuditTypeId" class="form-label">@L("LTAuditType")</label>
+
+                        @Html.DropDownList("ltAuditTypeId", new SelectList(Model.AuditType, "Value", "Text", (Model.IsEditMode ? Model.LTAuditCriteria.LTAuditTypeId.ToString() : "")), @L("SelectALTAuditType"), new { @class = "form-control", @required = "required" })
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="LTAuditCriteria_AuditCriteriaName">@L("AuditCriteriaName")</label>
+                        <input class="form-control" id="LTAuditCriteria_AuditCriteriaName" value="@Model.LTAuditCriteria.AuditCriteriaName" type="text" name="auditCriteriaName" maxlength="@GRC.LookUps.LTAuditCriteriaConsts.MaxAuditCriteriaNameLength" minlength="@GRC.LookUps.LTAuditCriteriaConsts.MinAuditCriteriaNameLength" />
+                </div>
+            </div>
+
+
+
+    </form>
+
+    
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

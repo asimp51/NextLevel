@@ -19,8 +19,6 @@ namespace GRC.LookUps
 		public virtual int LTAuditTypeId { get; set; }
 		
 	
-        [ForeignKey("LTAuditTypeId")]
-		public LTAuditType LTAuditTypeFk { get; set; }
 		
     }
 }

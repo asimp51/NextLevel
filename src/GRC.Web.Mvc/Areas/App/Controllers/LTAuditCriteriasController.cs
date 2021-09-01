@@ -55,9 +55,34 @@ namespace GRC.Web.Areas.App.Controllers
 
 				return View(viewModel);
 			}
-			
 
-        public async Task<ActionResult> ViewLTAuditCriteria(int id)
+		[AbpMvcAuthorize(AppPermissions.Pages_Administration_LTAuditCriterias_Create, AppPermissions.Pages_Administration_LTAuditCriterias_Edit)]
+		public async Task<PartialViewResult> CreateOrEditModal(int? id)
+		{
+			GetLTAuditCriteriaForEditOutput getLTAuditCriteriaForEditOutput;
+
+			if (id.HasValue)
+			{
+				getLTAuditCriteriaForEditOutput = await _ltAuditCriteriasAppService.GetLTAuditCriteriaForEdit(new EntityDto { Id = (int)id });
+			}
+			else
+			{
+				getLTAuditCriteriaForEditOutput = new GetLTAuditCriteriaForEditOutput
+				{
+					LTAuditCriteria = new CreateOrEditLTAuditCriteriaDto()
+				};
+			}
+
+			var viewModel = new CreateOrEditLTAuditCriteriaViewModel()
+			{
+				LTAuditCriteria = getLTAuditCriteriaForEditOutput.LTAuditCriteria,
+			};
+
+
+			return PartialView("_CreateOrEditModal", viewModel);
+		}
+
+		public async Task<ActionResult> ViewLTAuditCriteria(int id)
         {
 			var getLTAuditCriteriaForViewDto = await _ltAuditCriteriasAppService.GetLTAuditCriteriaForView(id);
 

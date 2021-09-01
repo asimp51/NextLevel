@@ -1,6 +1,27 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
   <texts>
+    <text name="CorrectiveActionFile">Corrective action file</text>
+    <text name="GRC.CAR.CorrectiveActionFile">CorrectiveActionFile</text>
+    <text name="CorrectiveActionFilesHeaderInfo">Corrective action files header info</text>
+    <text name="CreateNewCorrectiveActionFile">Create new corrective action file</text>
+    <text name="EditCorrectiveActionFile">Edit corrective action file</text>
+    <text name="DeleteCorrectiveActionFile">Delete corrective action file</text>
+    <text name="CorrectiveActionFiles">Corrective action files</text>
+    <text name="CorrectiveActionNCSubject">Corrective action n c subject</text>
+
+    <text name="ProposedActionCommunicate">Proposed action communicate</text>
+    <text name="GRC.CAR.ProposedActionCommunicate">ProposedActionCommunicate</text>
+    <text name="ProposedActionCommunicatesHeaderInfo">Proposed action communicates header info</text>
+    <text name="CreateNewProposedActionCommunicate">Create new proposed action communicate</text>
+    <text name="EditProposedActionCommunicate">Edit proposed action communicate</text>
+    <text name="DeleteProposedActionCommunicate">Delete proposed action communicate</text>
+    <text name="ProposedActionCommunicates">Proposed action communicates</text>
+    <text name="ActionReviewAndApproved">Action Review and Approved by</text>
+    <text name="CorrectiveActionImplementation">Corrective Action Implementation</text>
+    <text name="ReviewAndVerificationAction">Review and Verification action</text>
+    <text name="ProposedTitle">The Proposed change has been fully implemented and verified</text>
+
     <text name="RCAProposed">R c a proposed</text>
     <text name="GRC.CAR.RCAProposed">RCAProposed</text>
     <text name="RCAProposedsHeaderInfo">R c a proposeds header info</text>
@@ -57,9 +78,14 @@
     <text name="NCSubject">Subject</text>
     <text name="NCDescription">Description</text>
     <text name="NCSignature">N c signature</text>
+    <text name="ReviewAndApproveBy">Review and Approve by</text>
+    <text name="UploadEvidence">Upload evidence</text>
+    <text name="SelectANCSource">Select a Source</text>
+    <text name="ReviewAndApproval">Review And Approval Of Proposed Corrective Action</text>
+
     <text name="IsAccepted">Is accepted</text>
     <text name="NotIsAccepted">Not is accepted</text>
-    <text name="IsAcceptedReason">Is accepted reason</text>
+    <text name="IsAcceptedReason">Reason for rejection</text>
     <text name="IsReassign">Is reassign</text>
     <text name="NotIsReassign">Not is reassign</text>
     <text name="MRSignature">M r signature</text>
@@ -82,15 +108,26 @@
     <text name="ReviewAndVerficationDate">Review and verfication date</text>
     <text name="ReviewAndVerficationSignature">Review and verfication signature</text>
     <text name="InvestigationDescription">Investigation description</text>
-    <text name="RCAMethod">R c a method</text>
-    <text name="IsConclusion">Is conclusion</text>
+    <text name="RCAMethod">Method use for Root Cause Analysis</text>
+    <text name="IsConclusion">Based on the determined root cause analysis,corrective action is required</text>
     <text name="NotIsConclusion">Not is conclusion</text>
-    <text name="ConclusionReason">Conclusion reason</text>
+    <text name="ConclusionReason">Reason for rejection</text>
     <text name="CorrectiveDescription">Corrective description</text>
-    <text name="IsProposedRequired">Is proposed required</text>
+    <text name="IsProposedRequired">Do the propsed action require new or changed controls within the quality management system</text>
     <text name="NotIsProposedRequired">Not is proposed required</text>
     <text name="StaffSelection">Staff selection</text>
-    <text name="RCADate">R c a date</text>
+    <text name="RCADate">Date</text>
+    <text name="Yes">Yes</text>
+    <text name="No">No</text>
+    <text name="RCAProposedBy">Root cause, MOC and CA proposed by</text>
+
+    <text name="CommunicatedTo">Communicated To</text>
+    <text name="Effective">Effective and this CAR is closed</text>
+    <text name="NotEffective">Not Effective,comments added and sent back to</text>
+    <text name="ActionVerfied">Effectiveness of action verified by</text>
+
+    <text name="CorectiveAction">Corrective Action Taken To Address The Non Conformity</text>
+
     <text name="RCASignature">R c a signature</text>
     <text name="IsReviewAndApproved">Is review and approved</text>
     <text name="NotIsReviewAndApproved">Not is review and approved</text>
@@ -98,12 +135,12 @@
     <text name="CorrectiveActionId">Corrective action id</text>
     <text name="CorrectiveActionComments">Corrective action comments</text>
     <text name="CorrectiveActionSignature">Corrective action signature</text>
-    <text name="CorrectiveActionDate">Corrective action date</text>
-    <text name="IsRequired">Is required</text>
+    <text name="CorrectiveActionDate">Implementation date</text>
+    <text name="IsRequired">Required documents modified and updated as necessary</text>
     <text name="NotIsRequired">Not is required</text>
-    <text name="IsConcerned">Is concerned</text>
+    <text name="IsConcerned">Concerned personnel notified and trained as necessary</text>
     <text name="NotIsConcerned">Not is concerned</text>
-    <text name="IsNotified">Is notified</text>
+    <text name="IsNotified">Customer notified of changes and residual and new risk(when required by the contract)</text>
     <text name="NotIsNotified">Not is notified</text>
     <text name="IsEffective">Is effective</text>
     <text name="NotIsEffective">Not is effective</text>
@@ -1374,6 +1411,31 @@
     <text name="GRC.MRM.ManagementReviewAgenda">ManagementReviewAgenda</text>
     <text name="ManagementReviewId">Management review id</text>
     <text name="Agenda">Agenda</text>
+    <text name="ActionVerifiedBy">Action verified by</text>
+    <text name="Signhere">Click here to sign</text>
+    <text name="Clear">Clear</text>
+    <text name="CARInvestigationReason">Investigation / Primary reason(s) that the non-conformance occured</text>
+
+    <text name="ActionTakenBy">Action taken by</text>
+    <text name="CARReviewVerification">Review And Verification of Containment / Correction</text>
+    <text name="CARNote"> Note : Any additional actions needed must be noted in the comments in communication tab</text>
+
+    <text name="CheckReassign">Check to re-assign the workflow master control of this CAR to</text>
+
+    <text name="CARReviewAndVerification">Review and Verification of Containment/ Correction</text>
+    <text name="CARInvestigiation">Investigation/ Cause Analysis and Proposed Corrective Action</text>
+    <text name="CARProposed">Review and Approval of Proposed Actions</text>
+    <text name="CARCorrective">Corrective Action(s) Implementation</text>
+    <text name="CARVerification">Review and Verification of Corrective Action(s) Effectiveness</text>
+
+    <text name="Containment">Containment / Correction</text>
+    <text name="CARContainment">Containment - Describe the immediate action to contain the problem</text>
+
+    <text name="ReviewAndAssignment">Review and Assignment</text>
+
+    <text name="AcceptedCAR">Accepted For Further Analysis and Action</text>
+    <text name="RejectedCAR">Rejected No Further Action Required</text>
+
     <text name="ManagementReviewAgendasHeaderInfo">Management review agendas header info</text>
     <text name="CreateNewManagementReviewAgenda">Create new management review agenda</text>
     <text name="EditManagementReviewAgenda">Edit management review agenda</text>
@@ -1381,8 +1443,18 @@
     <text name="ManagementReviewAgendas">Management review agendas</text>
     <text name="GRC.MRM.ManagementReview">ManagementReview</text>
     <text name="MeetingType">Meeting Type</text>
-    <text name="SelectALTMeetingType">Select A Meeting Type</text>
-    <text name="SelectAOrganizationUnit">Select A Department</text>
+    <text name="SelectACategory">Select a Category</text>
+    <text name="ProblemIdentification">Problem Identification - Please thoroughly describe the problem and include all relevant objective evidence(s)</text>
+   
+    <text name="NonConformityProblem">Non Conformity / Problem Description</text>
+    <text name="WorkflowAndAssignement">Workflow And Assignement</text>
+    <text name="ContainmentCorrection">Containment / Correction</text>
+    <text name="CauseInvestigationRootCauseAnalysis">Cause Investigation / Root Cause Analysis </text>
+    <text name="ProposedCorrectiveActions">Proposed Corrective Actions</text>
+    <text name="ReviewandVerfication">Review and Verfication</text>
+
+    <text name="SelectALTMeetingType">Select a Meeting Type</text>
+    <text name="SelectAOrganizationUnit">Select a Department</text>
     <text name="MeetingLocation / Link">Meeting Location / Link</text>
     <text name="ManagementSystem">Management System</text>
     <text name="Meetings">Meetings</text>
@@ -1747,8 +1819,7 @@
     <text name="UserDeleteWarningMessage">User {0} will be deleted.</text>
     <text name="Active">Active</text>
     <text name="EmailConfirm">Email confirm</text>
-    <text name="Yes">Yes</text>
-    <text name="No">No</text>
+  
     <text name="MySettings">My settings</text>
     <text name="Logout">Logout</text>
     <text name="Reset">Reset</text>
@@ -2045,7 +2116,6 @@
     <text name="CacheSuccessfullyCleared">Cache successfully cleared.</text>
     <text name="AllCachesSuccessfullyCleared">All caches successfully cleared.</text>
     <text name="ClearAll">Clear all</text>
-    <text name="Clear">Clear</text>
     <text name="CachesHeaderInfo">You can clear caches in application on this page.</text>
     <text name="TestEmailSettingsHeader">Test Email Settings</text>
     <text name="SendTestEmail">Send Test Email</text>
@@ -2176,6 +2246,7 @@
     <text name="ApplicationLogo">Application Logo</text>
     <text name="CustomCSS">Custom CSS</text>
     <text name="Upload">Upload</text>
+
     <text name="Download">Download</text>
     <text name="UploadLogo_Info">Select a JPG/JPEG/PNG/GIF file with a maximum of 30KB size and 139x35 pixel resolution.</text>
     <text name="UploadCSS_Info">Select a .css file with a maximum of 1MB size.</text>

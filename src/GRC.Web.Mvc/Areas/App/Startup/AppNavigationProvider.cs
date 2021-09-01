@@ -16,6 +16,15 @@ namespace GRC.Web.Areas.App.Startup
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard,L("Dashboard"),url: "App/HostDashboard",icon: "fal fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
 //.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.CorrectiveActionFiles,
+//                        L("CorrectiveActionFiles"),
+//                        url: "App/CorrectiveActionFiles",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActionFiles)
+//                    )
+//                )
+
+//.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.CorrectiveActions,
 //                        L("CorrectiveActions"),
 //                        url: "App/CorrectiveActions",
@@ -773,10 +782,18 @@ namespace GRC.Web.Areas.App.Startup
                          .AddItem(new MenuItemDefinition(AppPageNames.Host.Editions,L("Editions"),url: "App/Editions",icon: "fal fa-window-frame", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Editions)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Tenant.Dashboard,L("Dashboard"),url: "App/TenantDashboard",icon: "fal fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Tenant_Dashboard)))
                         
-                         .AddItem(new MenuItemDefinition(AppPageNames.Common.Administration,L("Administration"),icon: "fal fa-abacus", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Tenants))
+                         .AddItem(new MenuItemDefinition(AppPageNames.Common.Administration,L("Administration"),icon: "fal fa-abacus")
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.OrganizationUnits,L("OrganizationUnits"),url: "App/OrganizationUnits",icon: "fal fa-sitemap", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_OrganizationUnits)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Roles,L("Roles"),url: "App/Roles",icon: "fal fa-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Roles)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.Users,L("Users"), url: "App/Users",icon: "fal fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Users)))
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.LTMeetingTypes,
+//                        L("LTMeetingTypes"),
+//                        url: "App/LTMeetingTypes",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_LTMeetingTypes)
+//                    )
+//                )
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Languages,L("Languages"),url: "App/Languages", icon: "fal fa-language", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Languages)))
                          .AddItem(new MenuItemDefinition( AppPageNames.Common.AuditLogs,L("AuditLogs"), url: "App/AuditLogs",icon: "fal fa-folder-open", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_AuditLogs)))
@@ -891,18 +908,18 @@ namespace GRC.Web.Areas.App.Startup
                  //        .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents,L("Incidents"),url: "App/Incidents", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents))))
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalAudit, L("AuditManagement"), icon: "fas fa-eye")
-                            .AddItem(new MenuItemDefinition(AppPageNames.Application.AuditCriteria, L("LTAuditCriterias"), url: "App/LTAuditCriterias", icon: "flaticon-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_TblQMSAuditCriterias)))
-                            .AddItem(new MenuItemDefinition(AppPageNames.Common.ChecklistDetails, L("ChecklistMasters"), url: "App/ChecklistDetails", icon: "flaticon-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistDetails)))
-                         .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditSchedules, L("InternalAuditSchedules"), url: "App/InternalAuditSchedules", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules)))
-                         .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditPlans, L("InternalAuditPlans"), url: "App/InternalAuditPlans", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans))))
+                            .AddItem(new MenuItemDefinition(AppPageNames.Application.AuditCriteria, L("LTAuditCriterias"), url: "App/LTAuditCriterias", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_TblQMSAuditCriterias)))
+                            .AddItem(new MenuItemDefinition(AppPageNames.Common.ChecklistDetails, L("ChecklistMasters"), url: "App/ChecklistDetails", icon: "fas fa-list", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistDetails)))
+                         .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditSchedules, L("InternalAuditSchedules"), url: "App/InternalAuditSchedules", icon: "fas fa-calendar", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules))))
+                      //   .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditPlans, L("InternalAuditPlans"), url: "App/InternalAuditPlans", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans))))
                         //.AddItem(new MenuItemDefinition(AppPageNames.Application.InternalAuditChecklistMaster, L("InternalAuditChecklistMaster"), url: "App/ContextOfOrganization", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans))))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.MRM, L("Meetings"), icon: "fal fa-handshake")
-                                                    .AddItem(new MenuItemDefinition(AppPageNames.Application.MRM, L("MyMeetings"), url: "App/ManagementReviews", icon: "fal fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))
+                                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementReviews, L("MyMeetings"), url: "App/ManagementReviews", icon: "fal fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)))
 
                                               //.AddItem(new MenuItemDefinition(AppPageNames.Common.LTMonitoringFrequencies, L("MonitoringFrequencies"), url: "App/LTMonitoringFrequencies", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LTMonitoringFrequencies)))
-                               .AddItem(new MenuItemDefinition(AppPageNames.Application.LTMeetingTypes, L("MeetingTypes"), url: "App/LTMeetingTypes", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalIssues)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MRMAgendas, L("MeetingAgenda"), url: "App/MeetingAgendas", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))
+                               .AddItem(new MenuItemDefinition(AppPageNames.Common.LTMeetingTypes, L("MeetingTypes"), url: "App/LTMeetingTypes", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_LTMeetingTypes)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MRMAgendas, L("MeetingAgenda"), url: "App/MeetingAgendas", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MeetingAgendas)))
 
 
 

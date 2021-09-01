@@ -190,5 +190,17 @@
         abp.event.on('app.createOrEditRoleModalSaved', function () {
             getRoles();
         });
+
+        $('.js-thead-colors a').on('click', function () {
+            var theadColor = $(this).attr("data-bg");
+            console.log(theadColor);
+            $('#RolesTable thead').removeClassPrefix('bg-').addClass(theadColor);
+        });
+
+        $('.js-tbody-colors a').on('click', function () {
+            var theadColor = $(this).attr("data-bg");
+            console.log(theadColor);
+            $('#RolesTable').removeClassPrefix('bg-').addClass(theadColor);
+        });
     });
 })();

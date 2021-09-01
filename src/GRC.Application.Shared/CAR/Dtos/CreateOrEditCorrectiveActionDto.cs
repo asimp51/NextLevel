@@ -12,8 +12,9 @@ namespace GRC.CAR.Dtos
 		
 		
 		public string CustomerName { get; set; }
-		
-		
+
+		public virtual int? Status { get; set; }
+
 		public int? CustomerId { get; set; }
 		
 		
@@ -248,7 +249,7 @@ namespace GRC.CAR.Dtos
 		public bool IsNotified { get; set; }
 		
 		
-		public bool IsEffective { get; set; }
+		public int? IsEffective { get; set; }
 		
 		
 		public string ActionSignature { get; set; }

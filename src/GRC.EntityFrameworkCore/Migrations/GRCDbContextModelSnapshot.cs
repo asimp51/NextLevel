@@ -1814,8 +1814,8 @@ namespace GRC.Migrations
                     b.Property<long?>("InvestigationUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<bool>("IsAccepted")
-                        .HasColumnType("bit");
+                    b.Property<string>("IsAccepted")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("IsAcceptedReason")
                         .HasColumnType("nvarchar(max)");
@@ -1829,8 +1829,8 @@ namespace GRC.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsEffective")
-                        .HasColumnType("bit");
+                    b.Property<int?>("IsEffective")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsNotified")
                         .HasColumnType("bit");
@@ -1964,6 +1964,9 @@ namespace GRC.Migrations
                     b.Property<int?>("StaffSelection")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
                     b.Property<string>("SupplierContact")
                         .HasColumnType("nvarchar(max)");
 
@@ -2058,6 +2061,55 @@ namespace GRC.Migrations
                     b.ToTable("CorrectiveActionCommunicates");
                 });
 
+            modelBuilder.Entity("GRC.CAR.CorrectiveActionFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("CorrectiveActionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CorrectiveActionId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("CorrectiveActionFiles");
+                });
+
             modelBuilder.Entity("GRC.CAR.NCSource", b =>
                 {
                     b.Property<int>("Id")
@@ -2102,6 +2154,33 @@ namespace GRC.Migrations
                     b.ToTable("NCSources");
                 });
 
+            modelBuilder.Entity("GRC.CAR.ProposedActionCommunicate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("CorrectiveActionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CorrectiveActionId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ProposedActionCommunicates");
+                });
+
             modelBuilder.Entity("GRC.CAR.RCAProposed", b =>
                 {
                     b.Property<int>("Id")
@@ -2127,6 +2206,33 @@ namespace GRC.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("RCAProposeds");
+                });
+
+            modelBuilder.Entity("GRC.CAR.RCAProposedPerson", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("CorrectiveActionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CorrectiveActionId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RCAProposedPersons");
                 });
 
             modelBuilder.Entity("GRC.CalibrationManagement.AssetType", b =>
@@ -6086,8 +6192,6 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("LTAuditTypeId");
-
                     b.HasIndex("TenantId");
 
                     b.ToTable("LTAuditCriterias");
@@ -9845,7 +9949,36 @@ namespace GRC.Migrations
                         .HasForeignKey("UserId");
                 });
 
+            modelBuilder.Entity("GRC.CAR.CorrectiveActionFile", b =>
+                {
+                    b.HasOne("GRC.CAR.CorrectiveAction", "CorrectiveActionFk")
+                        .WithMany()
+                        .HasForeignKey("CorrectiveActionId");
+                });
+
+            modelBuilder.Entity("GRC.CAR.ProposedActionCommunicate", b =>
+                {
+                    b.HasOne("GRC.CAR.CorrectiveAction", "CorrectiveActionFk")
+                        .WithMany()
+                        .HasForeignKey("CorrectiveActionId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+                });
+
             modelBuilder.Entity("GRC.CAR.RCAProposed", b =>
+                {
+                    b.HasOne("GRC.CAR.CorrectiveAction", "CorrectiveActionFk")
+                        .WithMany()
+                        .HasForeignKey("CorrectiveActionId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.CAR.RCAProposedPerson", b =>
                 {
                     b.HasOne("GRC.CAR.CorrectiveAction", "CorrectiveActionFk")
                         .WithMany()
@@ -10080,15 +10213,6 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Inspection.Incident", "IncidentFk")
                         .WithMany()
                         .HasForeignKey("IncidentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GRC.LookUps.LTAuditCriteria", b =>
-                {
-                    b.HasOne("GRC.LookUps.LTAuditType", "LTAuditTypeFk")
-                        .WithMany()
-                        .HasForeignKey("LTAuditTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

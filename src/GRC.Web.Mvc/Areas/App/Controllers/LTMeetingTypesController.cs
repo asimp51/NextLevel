@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_Administration_LTMeetingTypes_Create, AppPermissions.Pages_Administration_LTMeetingTypes_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_Administration_LTMeetingTypes_Create, AppPermissions.Pages_Administration_LTMeetingTypes_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetLTMeetingTypeForEditOutput getLTMeetingTypeForEditOutput;
 
@@ -47,16 +48,16 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditLTMeetingTypeViewModel()
+				var viewModel = new CreateOrEditLTMeetingTypeModalViewModel()
 				{
 					LTMeetingType = getLTMeetingTypeForEditOutput.LTMeetingType,                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewLTMeetingType(int id)
+        public async Task<PartialViewResult> ViewLTMeetingTypeModal(int id)
         {
 			var getLTMeetingTypeForViewDto = await _ltMeetingTypesAppService.GetLTMeetingTypeForView(id);
 
@@ -65,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
                 LTMeetingType = getLTMeetingTypeForViewDto.LTMeetingType
             };
 
-            return View(model);
+            return PartialView("_ViewLTMeetingTypeModal", model);
         }
 
 

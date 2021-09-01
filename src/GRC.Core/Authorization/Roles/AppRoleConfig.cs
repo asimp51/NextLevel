@@ -57,6 +57,11 @@ namespace GRC.Authorization.Roles
 
             roleManagementConfig.StaticRoles.Add(
               new StaticRoleDefinition(
+                  StaticRoleNames.Tenants.DocumentController,
+                  MultiTenancySides.Tenant)
+              );
+            roleManagementConfig.StaticRoles.Add(
+              new StaticRoleDefinition(
                   StaticRoleNames.Tenants.Trainer,
                   MultiTenancySides.Tenant)
               );

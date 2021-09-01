@@ -38,23 +38,19 @@ namespace GRC.LookUps
 
 		 public async Task<PagedResultDto<GetLTAuditCriteriaForViewDto>> GetAll(GetAllLTAuditCriteriasInput input)
          {
-			
+
 			var filteredLTAuditCriterias = _ltAuditCriteriaRepository.GetAll()
-						.Include( e => e.LTAuditTypeFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.AuditCriteriaName.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.AuditCriteriaNameFilter),  e => e.AuditCriteriaName == input.AuditCriteriaNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.AuditCriteriaName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AuditCriteriaNameFilter), e => e.AuditCriteriaName == input.AuditCriteriaNameFilter)
 						.WhereIf(input.MinLTAuditTypeIdFilter != null, e => e.LTAuditTypeId >= input.MinLTAuditTypeIdFilter)
-						.WhereIf(input.MaxLTAuditTypeIdFilter != null, e => e.LTAuditTypeId <= input.MaxLTAuditTypeIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.LTAuditTypeAuditTypeNameFilter), e => e.LTAuditTypeFk != null && e.LTAuditTypeFk.AuditTypeName == input.LTAuditTypeAuditTypeNameFilter);
+						.WhereIf(input.MaxLTAuditTypeIdFilter != null, e => e.LTAuditTypeId <= input.MaxLTAuditTypeIdFilter);
 
 			var pagedAndFilteredLTAuditCriterias = filteredLTAuditCriterias
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
 			var ltAuditCriterias = from o in pagedAndFilteredLTAuditCriterias
-                         join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id into j1
-                         from s1 in j1.DefaultIfEmpty()
-                         
+                                                 
                          select new GetLTAuditCriteriaForViewDto() {
 							LTAuditCriteria = new LTAuditCriteriaDto
 							{
@@ -62,7 +58,6 @@ namespace GRC.LookUps
                                 LTAuditTypeId = o.LTAuditTypeId,
                                 Id = o.Id
 							},
-                         	LTAuditTypeAuditTypeName = s1 == null || s1.AuditTypeName == null ? "" : s1.AuditTypeName.ToString()
 						};
 
             var totalCount = await filteredLTAuditCriterias.CountAsync();
@@ -144,19 +139,15 @@ namespace GRC.LookUps
 
 		public async Task<FileDto> GetLTAuditCriteriasToExcel(GetAllLTAuditCriteriasForExcelInput input)
          {
-			
+
 			var filteredLTAuditCriterias = _ltAuditCriteriaRepository.GetAll()
-						.Include( e => e.LTAuditTypeFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.AuditCriteriaName.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.AuditCriteriaNameFilter),  e => e.AuditCriteriaName == input.AuditCriteriaNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.AuditCriteriaName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AuditCriteriaNameFilter), e => e.AuditCriteriaName == input.AuditCriteriaNameFilter)
 						.WhereIf(input.MinLTAuditTypeIdFilter != null, e => e.LTAuditTypeId >= input.MinLTAuditTypeIdFilter)
-						.WhereIf(input.MaxLTAuditTypeIdFilter != null, e => e.LTAuditTypeId <= input.MaxLTAuditTypeIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.LTAuditTypeAuditTypeNameFilter), e => e.LTAuditTypeFk != null && e.LTAuditTypeFk.AuditTypeName == input.LTAuditTypeAuditTypeNameFilter);
+						.WhereIf(input.MaxLTAuditTypeIdFilter != null, e => e.LTAuditTypeId <= input.MaxLTAuditTypeIdFilter);
 
 			var query = (from o in filteredLTAuditCriterias
-                         join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id into j1
-                         from s1 in j1.DefaultIfEmpty()
-                         
+                                                 
                          select new GetLTAuditCriteriaForViewDto() { 
 							LTAuditCriteria = new LTAuditCriteriaDto
 							{
@@ -164,7 +155,6 @@ namespace GRC.LookUps
                                 LTAuditTypeId = o.LTAuditTypeId,
                                 Id = o.Id
 							},
-                         	LTAuditTypeAuditTypeName = s1 == null || s1.AuditTypeName == null ? "" : s1.AuditTypeName.ToString()
 						 });
 
 
