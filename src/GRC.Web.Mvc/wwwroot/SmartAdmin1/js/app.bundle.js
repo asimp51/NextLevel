@@ -14,7 +14,7 @@ var myapp_config = {
     debugState: !0,
     rippleEffect: !0,
     mythemeAnchor: "#mytheme",
-    activateLastTab: !0,
+    activateLastTab: 0,
     navAnchor: $("#js-primary-nav"),
     navHooks: $("#js-nav-menu"),
     navAccordion: !0,
@@ -368,19 +368,20 @@ var initApp = function (e) {
                     initApp.loadScript(l, c);
                     break;
                 case "lang" === o:
-                    var p = $(this).attr("data-lang").toString();
-                    $.i18n ? i18n.setLng(p, function () {
-                        $("[data-i18n]").i18n(), $("[data-lang]").removeClass("active"), $(this).addClass("active")
-                    }) : initApp.loadScript("js/i18n/i18n.js", function () {
-                        $.i18n.init({
-                            resGetPath: "media/data/__lng__.json",
-                            load: "unspecific",
-                            fallbackLng: !1,
-                            lng: p
-                        }, function (e) {
-                            $("[data-i18n]").i18n(), $("[data-lang]").removeClass("active"), $('[data-lang="' + p + '"]').addClass("active")
-                        })
-                    });
+                    var p = $(this).attr("href").toString();
+                    window.location = p;
+                    //$.i18n ? i18n.setLng(p, function () {
+                    //    $("[data-i18n]").i18n(), $("[data-lang]").removeClass("active"), $(this).addClass("active")
+                    //}) : initApp.loadScript("js/i18n/i18n.js", function () {
+                    //    $.i18n.init({
+                    //        resGetPath: "media/data/__lng__.json",
+                    //        load: "unspecific",
+                    //        fallbackLng: !1,
+                    //        lng: p
+                    //    }, function (e) {
+                    //        $("[data-i18n]").i18n(), $("[data-lang]").removeClass("active"), $('[data-lang="' + p + '"]').addClass("active")
+                    //    })
+                    //});
                     break;
                 case "app-fullscreen" === o:
                     document.fullscreenElement || document.mozFullScreenElement || document.webkitFullscreenElement || document.msFullscreenElement ? (document.exitFullscreen ? document.exitFullscreen() : document.msExitFullscreen ? document.msExitFullscreen() : document.mozCancelFullScreen ? document.mozCancelFullScreen() : document.webkitExitFullscreen && document.webkitExitFullscreen(), myapp_config.debugState && console.log("%capp fullscreen toggle inactive! ", "color: #ed1c24")) : (document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen() : document.documentElement.msRequestFullscreen ? document.documentElement.msRequestFullscreen() : document.documentElement.mozRequestFullScreen ? document.documentElement.mozRequestFullScreen() : document.documentElement.webkitRequestFullscreen && document.documentElement.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT), myapp_config.debugState && console.log("app fullscreen toggle active"));

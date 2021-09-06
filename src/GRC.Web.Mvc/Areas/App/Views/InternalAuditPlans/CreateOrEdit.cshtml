@@ -147,6 +147,7 @@
                                                 <input type="hidden" id="id" name="id" value="" />
 
                                             }
+
                                             <input type="hidden" id="TotalActivities" name="TotalActivities" value="@Model.InternalAuditPlan.TotalActivities" />
 
                                             <input type="hidden" id="InternalAuditPlan_InternalAuditScheduleId" name="InternalAuditScheduleId" value="@Model.InternalAuditSchedule.Id" />
@@ -216,7 +217,7 @@
                                                     <label class="form-label" for="ManagementReview_StartTime">@L("AuditTeam")</label>
 
                                                     <select id="MemberedAuditTeam" class="select2" multiple>
-                                                        @foreach (var flag in Model.AuditTeam)
+                                                        @foreach (var flag in Model.Auditor)
                                                         {
 
                                                             if (Model.MemberedAuditTeam != null && Model.MemberedAuditTeam.Contains(flag.Id))
@@ -240,7 +241,7 @@
                                                     int j = 0;
 
                                                 }
-                                                @for (int i = 1; i <= Model.InternalAuditPlan.TotalActivities; i++)
+                                                @for (int i = 1; i < Model.InternalAuditPlan.TotalActivities; i++)
                                                 {
                                                     @if (j == Model.InterAuditPlanActivity.Count)
 
@@ -251,7 +252,7 @@
                                                                     <div class="input-group">
                                                                         <div class="input-group-prepend">
                                                                             <span for="dayName" name="dayName" id="dayName" class="input-group-text color-primary-700 border-right-0 py-1 px-3">
-                                                                                Day @(i)
+                                                                                @L("Day") @(i)
                                                                             </span>
 
                                                                         </div>
@@ -262,7 +263,7 @@
                                                                                 <strong><i class="fal fa-trash-alt"></i></strong>
                                                                             </a>
                                                                             <a class="btn btn-primary waves-effect waves-themed add" href="#" id="@(i)">
-                                                                                <i class="fal fa-sticky-note"></i>@(" Add Day "+i+ "  Activity")
+                                                                                <i class="fal fa-sticky-note"></i>@L("AddDay")  @i   @L("Activity")
                                                                             </a>
 
 
@@ -287,7 +288,7 @@
                                                                     <div class="input-group">
                                                                         <div class="input-group-prepend">
                                                                             <span for="dayName" name="dayName" id="dayName" class="input-group-text color-primary-700 border-right-0 py-1 px-3">
-                                                                                Day @(i)
+                                                                                @L("Day") @(i)
                                                                             </span>
 
                                                                         </div>
@@ -298,7 +299,7 @@
                                                                                 <strong><i class="fal fa-trash-alt"></i></strong>
                                                                             </a>
                                                                             <a class="btn btn-primary waves-effect waves-themed add" href="#" id="@(i)">
-                                                                                <i class="fal fa-sticky-note"></i>@(Model.InterAuditPlanActivity.Count==0 ? " Add Day "+i+ "  Activity" : Model.InterAuditPlanActivity[j].Id!=0 ? " Edit Day " + i + " Activity" : " Add Day " + i + " Activity")
+                                                                                <i class="fal fa-sticky-note"></i>@(Model.InterAuditPlanActivity.Count==0 ? L("AddDay") +" " + i+ " "+ L("Activity") : Model.InterAuditPlanActivity[j].Id!=0 ? L("EditDay") + i + L("Activity") : L("AddDay") + i + L("Activity"))
                                                                             </a>
 
 

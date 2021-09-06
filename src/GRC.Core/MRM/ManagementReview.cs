@@ -19,7 +19,9 @@ namespace GRC.MRM
 		public virtual DateTime StartTime { get; set; }
 		
 		public virtual string MeetingLocation { get; set; }
-		
+
+		public virtual string Signature { get; set; }
+
 		public virtual DateTime EndTime { get; set; }
 		
 		public virtual bool IsNotify { get; set; }

@@ -95,22 +95,67 @@
         });
 
         function deleteInternalAuditPlan(internalAuditPlan) {
-            abp.message.confirm(
-                '',
-                app.localize('AreYouSure'),
-                function (isConfirmed) {
-                    if (isConfirmed) {
-                        _internalAuditPlansService.delete({
-                            id: internalAuditPlan
-                        }).done(function () {
-                            //  getInternalAuditPlans(true);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                            window.location = "/App/InternalAuditSchedules";
+            //    abp.message.confirm(
+            //        '',
+            //        app.localize('AreYouSureYouWanttoCancelThisAudit'),
+            //        function (isConfirmed) {
+            //            if (isConfirmed) {
+            //                _internalAuditSchedulesService.delete({
+            //                    id: internalAuditPlan
+            //                }).done(function () {
+            //                  //  getInternalAuditPlans(true);
+            //                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+            //                  window.location = "/App/InternalAuditSchedules";
 
-                        });
+            //                });
+            //            }
+            //        }
+            //    );
+
+            Swal.fire(
+                {
+                    title: app.localize('GiveTheCancellationReason'),
+                    input: "text",
+                    inputAttributes:
+                    {
+                        required: true,
+                        id: "reason",
+                        autocapitalize: "off"
+                    },
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    showLoaderOnConfirm: true,
+                    preConfirm: function preConfirm(login) {
+                        if (document.getElementById('reason').value) {
+                            _internalAuditSchedulesService.createOrEdit({
+                                id: internalAuditPlan,
+                                cancelReason: $("#reason").val()
+                            }).done(function () {
+                                //  getInternalAuditPlans(true);
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                window.location = "/App/InternalAuditSchedules";
+
+                            });
+                        } else {
+                            Swal.showValidationMessage(app.localize('GiveTheReason'))
+                        }
+
+                    },
+                    allowOutsideClick: function allowOutsideClick() {
+                        return !Swal.isLoading();
                     }
-                }
-            );
+                })
+            //.then(function (result) {
+            //    if (result.value)
+            //    {
+            //        Swal.fire(
+            //            {
+            //                title: "".concat(result.value.login, "'s avatar"),
+            //                imageUrl: result.value.avatar_url
+            //            });
+            //    }
+            //     });
+            //Dynamic
         }
 
 

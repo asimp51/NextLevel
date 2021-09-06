@@ -15,8 +15,9 @@ namespace GRC.MRM.Dtos
 		public string Objective { get; set; }
 
 		public string MeetingLocation { get; set; }
+		public string Signature { get; set; }
 
-
+		
 		public DateTime EndTime { get; set; }
 
 

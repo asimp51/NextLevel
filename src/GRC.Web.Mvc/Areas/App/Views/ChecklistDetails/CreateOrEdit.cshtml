@@ -14,33 +14,12 @@
 
 <div class="subheader">
     <h1 class="subheader-title">
-        <i class="subheader-icon fal fa-users-class"></i>@L("ChecklistMaster")
+        <i class="subheader-icon fal fa-list"></i>@L("ChecklistMaster")
         <small>
             @(Model.IsEditMode ? (L("EditChecklistMaster")) : L("CreateChecklistMaster"))
         </small>
     </h1>
-    @*<div class="subheader-block d-lg-flex align-items-center">
-            <div class="d-inline-flex flex-column justify-content-center mr-3">
-                <span class="fw-300 fs-xs d-block opacity-50">
-                    <small>EXPENSES</small>
-                </span>
-                <span class="fw-500 fs-xl d-block color-primary-500">
-                    $47,000
-                </span>
-            </div>
-            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
-        </div>
-        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
-            <div class="d-inline-flex flex-column justify-content-center mr-3">
-                <span class="fw-300 fs-xs d-block opacity-50">
-                    <small>MY PROFITS</small>
-                </span>
-                <span class="fw-500 fs-xl d-block color-danger-500">
-                    $38,500
-                </span>
-            </div>
-            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
-        </div>*@
+
 </div>
 <div class="row">
     <div class="col-lg-12">
@@ -54,24 +33,24 @@
                 </div>
             </div>
             <div class="panel-container show">
-                <div class="panel-content p-0">
+                <div class="panel-content">
                     <form name="ChecklistDetailInformationsForm" role="form" novalidate class="form-validation">
                         @if (Model.IsEditMode)
                         {
                             <input type="hidden" name="id" value="@Model.ChecklistDetail.Id" />}
 
-                        <div class="row">
-                            <div class="col-md-6">
-                                <label>@L("Title")</label>
+                        <div class="form-row mb-3">
+                            <div class="col-md-3">
+                                <label class="form-label">@L("Title")</label>
 
                                 <input class="form-control" id="ChecklistDetail_ChecklistName" placeholder="Checklist name" required value="@Model.ChecklistDetail.ChecklistName" type="text" name="checklistName" />
 
                             </div>
-                            <section class="col-md-6">
-                                <label>@L("Description")</label>
+                            <div class="col-md-6">
+                                <label class="form-label">@L("Description")</label>
 
                                 <textarea class="form-control" id="ChecklistDetail_Description" value="" placeholder="Checklist description" type="text" name="description">@Model.ChecklistDetail.Description</textarea>
-                            </section>
+                            </div>
                         </div>
 
 
@@ -90,9 +69,9 @@
                                             <i class="icon-xl far fa-caret-square-down"></i>
                                         </a>
                                         <div id="demo" data-repeater-item class="collapse show">
-                                            <div class="row">
+                                            <div class="form-row">
                                                 <div class="col-md-6">
-                                                    <label>@L("MainClause")</label>
+                                                    <label class="form-label">@L("MainClause")</label>
                                                     <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle" value="@Model.ChecklistDetail.ChecklistMasterList[i].MainClauseTitle">
 
 
@@ -119,13 +98,11 @@
 
                                                         <div id="demo1" data-repeater-item class="collapse show">
                                                             <div class="row">
-                                                                <section class="col col-8">
-                                                                    <label class="input">
-                                                                        <i class="icon-append fa fa-list"></i>
-                                                                        <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause" value="@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].SubClause">
+                                                                <div class="col-md-6">
+                                                                    <label class="form-label">@L("SubClause")</label>
+                                                                    <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause" value="@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].SubClause">
 
-                                                                    </label>
-                                                                </section>
+                                                                </div>
                                                                 <section class="col col-2">
                                                                     <a href="javascript:;" data-repeater-delete="" class="btn btn-danger  btn-circle">
                                                                         <i class="la la-trash-o"></i>
@@ -200,13 +177,13 @@
                                                 </div>
                                                 <!--hide the Sub clause here for time being-->
                                                 @*<div class="form-group row">
-                                        <div class="col-lg-2"></div>
-                                        <div class="col">
-                                            <div data-repeater-create="" class="btn font-weight-bold btn btn-primary">
-                                                <i class="la la-plus"></i>Add Sub Clause
-                                            </div>
+                                    <div class="col-lg-2"></div>
+                                    <div class="col">
+                                        <div data-repeater-create="" class="btn font-weight-bold btn btn-primary">
+                                            <i class="la la-plus"></i>Add Sub Clause
                                         </div>
-                                    </div>*@
+                                    </div>
+                                </div>*@
 
                                             </div>
                                         </div>
@@ -322,34 +299,34 @@
                                             </div>
                                             <!--hide the Sub clause here for time being-->
                                             @*<div class="form-group row">
-                                    <div class="col-lg-2"></div>
-                                    <div class="col">
-                                        <div data-repeater-create="" class="btn font-weight-bold btn btn-primary">
-                                            <i class="la la-plus"></i>Add Sub Clause
-                                        </div>
+                                <div class="col-lg-2"></div>
+                                <div class="col">
+                                    <div data-repeater-create="" class="btn font-weight-bold btn btn-primary">
+                                        <i class="la la-plus"></i>Add Sub Clause
                                     </div>
-                                </div>*@
+                                </div>
+                            </div>*@
 
                                         </div>
                                     </div>
                                 </div>}
                             <!--hide the main clause here for time being-->
                             @*<div class="form-group row">
-                    <div class="col-lg-2"></div>
-                    <div class="col">
-                        <div data-repeater-create="" class="btn font-weight-bold btn btn-primary">
-                            <i class="la la-plus"></i>Add Main Clause
-                        </div>
+                <div class="col-lg-2"></div>
+                <div class="col">
+                    <div data-repeater-create="" class="btn font-weight-bold btn btn-primary">
+                        <i class="la la-plus"></i>Add Main Clause
                     </div>
-                </div>*@
+                </div>
+            </div>*@
                         </div>
 
                         <footer>
                             <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
                             @*@if (!Model.IsEditMode)
-                    {
-                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-                }*@
+                {
+            <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+            }*@
                         </footer>
 
 

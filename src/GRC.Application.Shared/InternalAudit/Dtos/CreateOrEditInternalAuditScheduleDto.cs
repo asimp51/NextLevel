@@ -21,8 +21,9 @@ namespace GRC.InternalAudit.Dtos
 		
 		
 		public int? CustomerId { get; set; }
-		
-		
+
+		public  int? Status { get; set; }
+
 		public DateTime? Date { get; set; }
 		
 		
@@ -31,6 +32,11 @@ namespace GRC.InternalAudit.Dtos
 		
 		
 		public int? SupplierId { get; set; }
+
+		public virtual bool? IsCancel { get; set; }
+		public virtual string CancelReason { get; set; }
+
+		public virtual string AuditSummery { get; set; }
 
 		public List<string> MemberedOrganizationUnits { get; set; }
 

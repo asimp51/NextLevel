@@ -157,6 +157,11 @@
             $('#meetingTypeId,#organizationUnitId').removeAttr('disabled');
             debugger;
             var sig = instance.getSignatureString();
+            if (sig == "[]") {
+                abp.notify.warn(app.localize('Pleasesignthedocument'));
+                return;
+            }
+            $("#Signature").val(sig)
             $('.sigPad').signaturePad({
                 displayOnly: true
             }).regenerate(sig);

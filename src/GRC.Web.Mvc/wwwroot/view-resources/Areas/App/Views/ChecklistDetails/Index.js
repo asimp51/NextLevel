@@ -256,7 +256,11 @@
                 }
             });
         })
+        $(document).on('click', '.create', function (e) {
+            e.preventDefault()
 
+            window.location = "/App/ChecklistDetails/CreateOrEdit/"
+        });
 
         function deleteChecklistDetail(checklistDetail) {
             abp.message.confirm(

@@ -119,6 +119,7 @@
             hide: function (deleteElement) {
                 var params = [this];
                 var id = $(this).find("a")[1].id;
+                var repeaterItems = $(".repeat").find('span[id="increment"]').length;
 
                 abp.message.confirm(
                     '',
@@ -170,12 +171,26 @@
                             if (confirm('Are you sure you want to delete this element?')) {
                                 $(this).slideUp(deleteElement);
                             }
-                            debugger;
+                            var repeaterItems = $(".repeat").find('span[id="increment"]').length;
 
-                            //var repeaterItems = $('span[id="increment"]').length;
-                            //for (let i = 1; i < repeaterItems; i++) {
-                            //    $(".input-group-prepend").find("span[id='increment'").text(i);
-                            //}
+                            for (let i = 0; i < repeaterItems; i++) {
+                                if ((parseInt(this.innerText) - 1) == i) {
+                                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                }
+                                else if ((parseInt(this.innerText) - 1) < i) {
+                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                }
+                                else {
+                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                }
+                                // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                            }
+
                         }
                     });
                     $(".addNote").hide();
@@ -328,10 +343,10 @@
             }
 
             managementReview.Agenda = Agenda;
-                //managementReview.Department = $("#Department").val(),
-                //managementReview.MeetingType = $("#MeetingType").val(),
+            //managementReview.Department = $("#Department").val(),
+            //managementReview.MeetingType = $("#MeetingType").val(),
 
-                abp.ui.setBusy();
+            abp.ui.setBusy();
             _managementReviewsService.createOrEdit(
                 managementReview
             ).done(function (data) {
@@ -487,6 +502,18 @@
                     clearForm();
                 }
             });
+        });
+
+        $('.js-thead-colors a').on('click', function () {
+            var theadColor = $(this).attr("data-bg");
+            console.log(theadColor);
+            $('#ManagementReviewsTable thead').removeClassPrefix('bg-').addClass(theadColor);
+        });
+
+        $('.js-tbody-colors a').on('click', function () {
+            var theadColor = $(this).attr("data-bg");
+            console.log(theadColor);
+            $('#ManagementReviewsTable').removeClassPrefix('bg-').addClass(theadColor);
         });
     });
 })();

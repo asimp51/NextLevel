@@ -7,14 +7,14 @@
 
         var _internalAuditActivitiesService = abp.services.app.internalAuditActivities;
 
-        var _$internalAuditActivityInformationForm =null
+        var _$internalAuditActivityInformationForm = null
         var _permissions = {
             create: abp.auth.hasPermission('Pages.InternalAuditActivities.Create'),
             edit: abp.auth.hasPermission('Pages.InternalAuditActivities.Edit'),
             'delete': abp.auth.hasPermission('Pages.InternalAuditActivities.Delete')
         };
 
-       
+
         this.init = function (modalManager) {
             debugger;
 
@@ -48,7 +48,7 @@
             var modal = _modalManager.getModal();
 
             _$internalAuditActivityInformationForm = modal.find('form[name=InternalAuditActivityInformationsForm]');
-            _$internalAuditActivityInformationForm .validate();
+            _$internalAuditActivityInformationForm.validate();
             //modal.find('.date-time-picker').datetimepicker({
             //    locale: abp.localization.currentLanguage.name,
             //    format: 'L'
@@ -89,7 +89,7 @@
                 templateSelection: formatState1
 
             });
-          
+
             modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').timepicker({
                 locale: abp.localization.currentLanguage.name,
                 minuteStep: 15,
@@ -337,22 +337,22 @@
             //    //copy_info.style.display = 'none';
             //    //email_info.style.display = 'none';
             //}
-         
+
             modal.find("#MemberedAuditor,#MemberedAuditTeam").select2({
                 templateResult: formatState,
                 templateSelection: formatState1
 
             });
-         //   modal.find("#MemberedActivityAuditor,#MemberedActivityAuditTeam").selectpicker()
+            //   modal.find("#MemberedActivityAuditor,#MemberedActivityAuditTeam").selectpicker()
 
             modal.find(".modal-title").append(" - " + $("#hfInternalAuditPlanActivity_DayDate").val())
 
-     
+
             function save(successCallback) {
                 debugger;
-            if (!_$internalAuditActivityInformationForm.valid()) {
-                return;
-            }
+                if (!_$internalAuditActivityInformationForm.valid()) {
+                    return;
+                }
                 debugger;
                 var MemberedActivityAuditor = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
                 var MemberedActivityAuditTeam = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
@@ -366,7 +366,7 @@
                 debugger;
                 var internalAuditActivity = _$internalAuditActivityInformationForm.serializeFormToObject();
                 internalAuditActivity.InternalAuditPlanId = $("#internalAuditPlanIdFilter").val();
-            //    $("#InternalAuditActivity_Description").val(CKEDITOR.instances.InternalAuditActivity_Description.getData());
+                //    $("#InternalAuditActivity_Description").val(CKEDITOR.instances.InternalAuditActivity_Description.getData());
                 internalAuditActivity.Description = $("#InternalAuditActivity_Description").val();
 
                 internalAuditActivity.StartT = $("#InternalAuditActivity_StartTime").val();
@@ -376,31 +376,31 @@
 
                 internalAuditActivity.DayDate = $("#hfInternalAuditPlanActivity_DayDate").val();
 
-            _modalManager.setBusy(true);
-            _internalAuditActivitiesService.createOrEdit(
-                internalAuditActivity
-            ).done(function (data) {
-                abp.notify.info(app.localize('SavedSuccessfully'));
-              //  _modalManager.close();
-                abp.event.trigger('app.createOrEditInternalAuditActivityModalSaved');
-                if (typeof (successCallback) === 'function') {
-                    debugger;
-                    successCallback();
-                }
-            }).always(function () {
-                _modalManager.setBusy(false);
-            });
-        }
+                _modalManager.setBusy(true);
+                _internalAuditActivitiesService.createOrEdit(
+                    internalAuditActivity
+                ).done(function (data) {
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    //  _modalManager.close();
+                    abp.event.trigger('app.createOrEditInternalAuditActivityModalSaved');
+                    if (typeof (successCallback) === 'function') {
+                        debugger;
+                        successCallback();
+                    }
+                }).always(function () {
+                    _modalManager.setBusy(false);
+                });
+            }
 
             $('#saveBtnA').click(function () {
                 save(function () {
                     getInternalAuditActivities()
-                 //   window.location = "/App/InternalAuditActivities";
+                    //   window.location = "/App/InternalAuditActivities";
                 });
             });
-            
 
-           
+
+
             $('#saveAndNewBtnA').click(function () {
                 save(function () {
                     getInternalAuditActivities()
@@ -420,177 +420,322 @@
             //    }
             //    return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
             //}
-                var dataTable = _$internalAuditActivitiesTable.DataTable({
-                    paging: true,
-                    serverSide: true,
-                    processing: true,
-                    ajax: function (data, callback, settings) {
-                        debugger
-                        var filter = $('#InternalAuditActivitiesSearchForm').serializeFormToObject(true);
-                        filter.maxResultCount = data.length;
-                        filter.skipCount = data.start;
-                      
-                        abp.ui.setBusy(_$internalAuditActivitiesTable);
-                        _internalAuditActivitiesService.getAll(filter).done(function (result) {
-                            callback({
-                                recordsTotal: result.totalCount,
-                                recordsFiltered: result.totalCount,
-                                data: result.items
-                            });
-                        }).always(function () {
-                            abp.ui.clearBusy(_$internalAuditActivitiesTable);
-                        });
+            //          var dataTable = _$internalAuditActivitiesTable.DataTable({
+            //              paging: true,
+            //              serverSide: true,
+            //              processing: true,
+            //              ajax: function (data, callback, settings) {
+            //                  debugger
+            //                  var filter = $('#InternalAuditActivitiesSearchForm').serializeFormToObject(true);
+            //                  filter.maxResultCount = data.length;
+            //                  filter.skipCount = data.start;
+
+            //                  abp.ui.setBusy(_$internalAuditActivitiesTable);
+            //                  _internalAuditActivitiesService.getAll(filter).done(function (result) {
+            //                      callback({
+            //                          recordsTotal: result.totalCount,
+            //                          recordsFiltered: result.totalCount,
+            //                          data: result.items
+            //                      });
+            //                  }).always(function () {
+            //                      abp.ui.clearBusy(_$internalAuditActivitiesTable);
+            //                  });
+
+            //              },
+            //              //listAction: {
+            //              //    ajaxFunction: _internalAuditActivitiesService.getAll,
+            //              //    inputFilter: function () {
+            //              //        return {
+
+            //              //            internalAuditPlanIdFilter: $('#ActivityInternalAuditPlanId').val()
+            //              //            //        filter: $('#InternalAuditActivitiesTableFilter').val(),
+            //              //            //        minStartTimeFilter: getDateFilter($('#MinStartTimeFilterId')),
+            //              //            //        maxStartTimeFilter: getDateFilter($('#MaxStartTimeFilterId')),
+            //              //            //        minEndTimeFilter: getDateFilter($('#MinEndTimeFilterId')),
+            //              //            //        maxEndTimeFilter: getDateFilter($('#MaxEndTimeFilterId')),
+            //              //            //        descriptionFilter: $('#DescriptionFilterId').val(),
+            //              //            //        minInternalAuditPlanIdFilter: $('#MinInternalAuditPlanIdFilterId').val(),
+            //              //            //        maxInternalAuditPlanIdFilter: $('#MaxInternalAuditPlanIdFilterId').val()
+            //              //        };
+            //              //    }
+            //              //},
+            //              responsive: true,
+            //              pageLength: 25,
+            //              order: [[2, 'asc']],
+            //              drawCallback: function (settings) {
+            //                  var api = this.api();
+            //                  var rows = api.rows({ page: 'current' }).nodes();
+            //                  var last = null;
+
+            //                  api.column(2, { page: 'current' }).data().each(function (group, i) {
+            //                      if (last !== group) {
+
+            //                          $(rows).eq(i).before(
+            //                              '<tr class="group"><td colspan="5" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + moment(group).format('MMMM Do YYYY') + '</td></tr>'
+            //                          );
+
+            //                          last = group;
+            //                      }
+            //                  });
+            //              },
+
+            //              columnDefs: [
+
+
+            //                  {
+            //                      targets: 0,
+            //                      data: "internalAuditActivity.startTime",
+            //                      name: "startTime",
+            //                      format: 'HH:mm A'
+            //                      //render: function (startTime) {
+            //                      //    debugger;
+            //                      //    if (startTime) {
+            //                      //        return moment(startTime).format('HH:mm');
+            //                      //    }
+            //                      //    return "";
+            //                      //}
+
+            //                  },
+            //                  {
+            //                      targets: 1,
+            //                      data: "internalAuditActivity.endTime",
+            //                      name: "endTime",
+            //                      format: 'HH:mm A'
+            //                      //render: function (endTime) {
+            //                      //    if (endTime) {
+            //                      //        return moment(endTime).format('hh:mm');
+            //                      //    }
+            //                      //    return "";
+            //                      //}
+
+            //                  },
+            //                  {
+            //                      targets: 2,
+            //                      visible: false,
+            //                      data: "internalAuditActivity.dayDate",
+            //                      name: "dayDate",
+            //                      render: function (dayDate) {
+            //                          if (dayDate) {
+            //                              return moment(dayDate).format('MMMM Do YYYY');
+            //                          }
+            //                          return "";
+            //                      }
+            //                  },
+            //                  {
+            //                      targets: 3,
+            //                      data: "internalAuditActivity.description",
+            //                      name: "description"
+            //                  },
+            //                  {
+            //                      // width: 120, 
+            //                      targets: 4,
+            //                      data: "internalAuditActivity.id",
+            //                      name: "id",
+            //                      orderable: false,
+            //                      render: function (data, type, full, meta) {
+            //                          return '\
+            //	<div class="dropdown action-button">\
+            //                           <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
+            //                       <li display="'+ _permissions.edit + '"><a class="js-edit" data-template-id=' + full.internalAuditActivity.id + '>' + app.localize('Edit') + '</a></li>\
+            //                         <li display="'+ _permissions.delete + '"><a class="js-delete" data-template-id=' + full.internalAuditActivity.id + '>' + app.localize('Delete') + '</a></li>\
+            //                        </ul >\
+            //                    <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
+            //                    <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
+            //                       </button></div >\
+            //';
+            //                      },
+            //                      //rowAction: {
+            //                      //    cssClass: 'btn btn-brand dropdown-toggle',
+            //                      //    text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+            //                      //    items: [
+            //                      //        {
+
+            //                      //            text: app.localize('View'),
+            //                      //            action: function (data) {
+            //                      //                window.location = "/App/InternalAuditActivities/ViewInternalAuditActivity/" + data.record.internalAuditActivity.id;
+            //                      //            }
+            //                      //        },
+            //                      //        {
+            //                      //            text: app.localize('Edit'),
+            //                      //            visible: function () {
+            //                      //                return _permissions.edit;
+            //                      //            },
+            //                      //            action: function (data) {
+            //                      //                window.location = "/App/InternalAuditActivities/CreateOrEdit/" + data.record.internalAuditActivity.id;
+            //                      //            }
+            //                      //        },
+            //                      //        {
+            //                      //            text: app.localize('Delete'),
+            //                      //            visible: function () {
+            //                      //                return _permissions.delete;
+            //                      //            },
+            //                      //            action: function (data) {
+            //                      //                deleteInternalAuditActivity(data.record.internalAuditActivity);
+            //                      //            }
+            //                      //        }]
+            //                      //}
+            //                  },
+
+            //              ],
+
+
+
+            //          });
+
+            var dataTable = _$internalAuditActivitiesTable.DataTable({
+                paging: true,
+                serverSide: true,
+                processing: true,
+                listAction: {
+                    ajaxFunction: _internalAuditActivitiesService.getAll,
+                    inputFilter: function () {
+                        return {
+
+                            internalAuditPlanIdFilter: $('#internalAuditPlanIdFilter').val()
+                            //        filter: $('#InternalAuditActivitiesTableFilter').val(),
+                            //        minStartTimeFilter: getDateFilter($('#MinStartTimeFilterId')),
+                            //        maxStartTimeFilter: getDateFilter($('#MaxStartTimeFilterId')),
+                            //        minEndTimeFilter: getDateFilter($('#MinEndTimeFilterId')),
+                            //        maxEndTimeFilter: getDateFilter($('#MaxEndTimeFilterId')),
+                            //        descriptionFilter: $('#DescriptionFilterId').val(),
+                            //        minInternalAuditPlanIdFilter: $('#MinInternalAuditPlanIdFilterId').val(),
+                            //        maxInternalAuditPlanIdFilter: $('#MaxInternalAuditPlanIdFilterId').val()
+                        };
+                    }
+                },
+               // responsive: true,
+                pageLength: 25,
+                order: [[2, 'asc']],
+                drawCallback: function (settings) {
+                    var api = this.api();
+                    var rows = api.rows({ page: 'current' }).nodes();
+                    var last = null;
+
+                    api.column(2, { page: 'current' }).data().each(function (group, i) {
+                        if (last !== group) {
+
+                            $(rows).eq(i).before(
+                                '<tr class="group"><td colspan="5" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + moment(group).format('MMMM Do YYYY') + '</td></tr>'
+                            );
+
+                            last = group;
+                        }
+                    });
+                },
+
+                columnDefs: [
+
+
+                    {
+                        targets: 0,
+                        data: "internalAuditActivity.startTime",
+                        name: "startTime",
+                        format: 'HH:mm A'
+                        //render: function (startTime) {
+                        //    debugger;
+                        //    if (startTime) {
+                        //        return moment(startTime).format('HH:mm');
+                        //    }
+                        //    return "";
+                        //}
 
                     },
-                    //listAction: {
-                    //    ajaxFunction: _internalAuditActivitiesService.getAll,
-                    //    inputFilter: function () {
-                    //        return {
+                    {
+                        targets: 1,
+                        data: "internalAuditActivity.endTime",
+                        name: "endTime",
+                        format: 'HH:mm A'
+                        //render: function (endTime) {
+                        //    if (endTime) {
+                        //        return moment(endTime).format('hh:mm');
+                        //    }
+                        //    return "";
+                        //}
 
-                    //            internalAuditPlanIdFilter: $('#ActivityInternalAuditPlanId').val()
-                    //            //        filter: $('#InternalAuditActivitiesTableFilter').val(),
-                    //            //        minStartTimeFilter: getDateFilter($('#MinStartTimeFilterId')),
-                    //            //        maxStartTimeFilter: getDateFilter($('#MaxStartTimeFilterId')),
-                    //            //        minEndTimeFilter: getDateFilter($('#MinEndTimeFilterId')),
-                    //            //        maxEndTimeFilter: getDateFilter($('#MaxEndTimeFilterId')),
-                    //            //        descriptionFilter: $('#DescriptionFilterId').val(),
-                    //            //        minInternalAuditPlanIdFilter: $('#MinInternalAuditPlanIdFilterId').val(),
-                    //            //        maxInternalAuditPlanIdFilter: $('#MaxInternalAuditPlanIdFilterId').val()
-                    //        };
-                    //    }
-                    //},
-                    responsive: true,
-                    pageLength: 25,
-                    order: [[2, 'asc']],
-                    drawCallback: function (settings) {
-                        var api = this.api();
-                        var rows = api.rows({ page: 'current' }).nodes();
-                        var last = null;
-
-                        api.column(2, { page: 'current' }).data().each(function (group, i) {
-                            if (last !== group) {
-
-                                $(rows).eq(i).before(
-                                    '<tr class="group"><td colspan="5" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + moment(group).format('MMMM Do YYYY') + '</td></tr>'
-                                );
-
-                                last = group;
+                    },
+                    {
+                        targets: 2,
+                        visible: false,
+                        data: "internalAuditActivity.dayDate",
+                        name: "dayDate",
+                        render: function (dayDate) {
+                            if (dayDate) {
+                                return moment(dayDate).format('MMMM Do YYYY');
                             }
-                        });
+                            return "";
+                        }
+                    },
+                    {
+                        targets: 3,
+                        data: "internalAuditActivity.description",
+                        name: "description"
+                    },
+                    {
+                        // width: 120, 
+                        targets: 4,
+                        data: "internalAuditActivity.id",
+                        name: "id",
+                        orderable: false,
+                        //                  render: function (data, type, full, meta) {
+                        //                      return '\
+                        //	<div class="dropdown action-button">\
+                        //                           <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
+                        //                       <li display="'+ _permissions.edit + '"><a class="js-edit" data-template-id=' + full.internalAuditActivity.id + '>' + app.localize('Edit') + '</a></li>\
+                        //                         <li display="'+ _permissions.delete + '"><a class="js-delete" data-template-id=' + full.internalAuditActivity.id + '>' + app.localize('Delete') + '</a></li>\
+                        //                        </ul >\
+                        //                    <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
+                        //                    <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
+                        //                       </button></div >\
+                        //';
+                        //                  },
+                        rowAction: {
+                            cssClass: 'btn btn-brand dropdown-toggle',
+                            text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                            items: [
+                                {
+
+                                    text: app.localize('View'),
+                                    action: function (data) {
+                                        window.location = "/App/InternalAuditActivities/ViewInternalAuditActivity/" + data.record.internalAuditActivity.id;
+                                    }
+                                },
+                                {
+                                    text: app.localize('Edit'),
+                                    visible: function () {
+                                        return _permissions.edit;
+                                    },
+                                    action: function (data) {
+                                        window.location = "/App/InternalAuditActivities/CreateOrEdit/" + data.record.internalAuditActivity.id;
+                                    }
+                                },
+                                {
+                                    text: app.localize('Delete'),
+                                    visible: function () {
+                                        return _permissions.delete;
+                                    },
+                                    action: function (data) {
+                                        deleteInternalAuditActivity(data.record.internalAuditActivity);
+                                    }
+                                }]
+                        }
                     },
 
-                    columnDefs: [
-
-
-                        {
-                            targets: 0,
-                            data: "internalAuditActivity.startTime",
-                            name: "startTime",
-                            format: 'HH:mm A'
-                            //render: function (startTime) {
-                            //    debugger;
-                            //    if (startTime) {
-                            //        return moment(startTime).format('HH:mm');
-                            //    }
-                            //    return "";
-                            //}
-
-                        },
-                        {
-                            targets: 1,
-                            data: "internalAuditActivity.endTime",
-                            name: "endTime",
-                            format: 'HH:mm A'
-                            //render: function (endTime) {
-                            //    if (endTime) {
-                            //        return moment(endTime).format('hh:mm');
-                            //    }
-                            //    return "";
-                            //}
-
-                        },
-                        {
-                            targets: 2,
-                            visible: false,
-                            data: "internalAuditActivity.dayDate",
-                            name: "dayDate",
-                            render: function (dayDate) {
-                                if (dayDate) {
-                                    return moment(dayDate).format('MMMM Do YYYY');
-                                }
-                                return "";
-                            }
-                        },
-                        {
-                            targets: 3,
-                            data: "internalAuditActivity.description",
-                            name: "description"
-                        },
-                        {
-                            // width: 120, 
-                            targets: 4,
-                            data: "internalAuditActivity.id",
-                            name: "id",
-                            orderable: false,
-                            render: function (data, type, full, meta) {
-                                return '\
-							<div class="dropdown action-button">\
-                                 <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
-                             <li display="'+ _permissions.edit + '"><a class="js-edit" data-template-id=' + full.internalAuditActivity.id + '>' + app.localize('Edit') + '</a></li>\
-                               <li display="'+ _permissions.delete + '"><a class="js-delete" data-template-id=' + full.internalAuditActivity.id + '>' + app.localize('Delete') + '</a></li>\
-                              </ul >\
-                          <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
-                          <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
-                             </button></div >\
-						';
-                            },
-                            //rowAction: {
-                            //    cssClass: 'btn btn-brand dropdown-toggle',
-                            //    text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                            //    items: [
-                            //        {
-
-                            //            text: app.localize('View'),
-                            //            action: function (data) {
-                            //                window.location = "/App/InternalAuditActivities/ViewInternalAuditActivity/" + data.record.internalAuditActivity.id;
-                            //            }
-                            //        },
-                            //        {
-                            //            text: app.localize('Edit'),
-                            //            visible: function () {
-                            //                return _permissions.edit;
-                            //            },
-                            //            action: function (data) {
-                            //                window.location = "/App/InternalAuditActivities/CreateOrEdit/" + data.record.internalAuditActivity.id;
-                            //            }
-                            //        },
-                            //        {
-                            //            text: app.localize('Delete'),
-                            //            visible: function () {
-                            //                return _permissions.delete;
-                            //            },
-                            //            action: function (data) {
-                            //                deleteInternalAuditActivity(data.record.internalAuditActivity);
-                            //            }
-                            //        }]
-                            //}
-                        },
-
-                    ],
+                ],
 
 
 
-                });
-                // Order by the grouping
-                $('#InternalAuditActivitiesTable tbody').on('click', 'tr.group', function () {
-                    var currentOrder = table.order()[0];
-                    if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
-                        table.order([groupColumn, 'desc']).draw();
-                    }
-                    else {
-                        table.order([groupColumn, 'asc']).draw();
-                    }
-                });
+            });
+
+            // Order by the grouping
+            $('#InternalAuditActivitiesTable tbody').on('click', 'tr.group', function () {
+                var currentOrder = table.order()[0];
+                if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
+                    table.order([groupColumn, 'desc']).draw();
+                }
+                else {
+                    table.order([groupColumn, 'asc']).draw();
+                }
+            });
             function getInternalAuditActivities() {
                 dataTable.ajax.reload();
             }
@@ -619,38 +764,38 @@
             }
 
 
-       //     CKEDITOR.replace('InternalAuditActivity_Description', {
-       //         /**
-       //Configure CKWebSpeech default settings, if this line is not added 
-       //by default starts with English-United States (en-us)
-       //**/
-       //         //ckwebspeech = {
-       //         //    'culture': 'en-us',
-       //         //    'commandvoice': 'okay', // trigger command listener
-       //         //    'commands': [            // action list
-       //         //        // {'[action]': '['text to trigger action']'}
-       //         //        { 'newline': 'new line' },
-       //         //        { 'newparagraph': 'new paragraph' },
-       //         //        { 'undo': 'undo' },
-       //         //        { 'redo': 'redo' }
-       //         //    ]
-       //         //}
-       //     });
+            //     CKEDITOR.replace('InternalAuditActivity_Description', {
+            //         /**
+            //Configure CKWebSpeech default settings, if this line is not added 
+            //by default starts with English-United States (en-us)
+            //**/
+            //         //ckwebspeech = {
+            //         //    'culture': 'en-us',
+            //         //    'commandvoice': 'okay', // trigger command listener
+            //         //    'commands': [            // action list
+            //         //        // {'[action]': '['text to trigger action']'}
+            //         //        { 'newline': 'new line' },
+            //         //        { 'newparagraph': 'new paragraph' },
+            //         //        { 'undo': 'undo' },
+            //         //        { 'redo': 'redo' }
+            //         //    ]
+            //         //}
+            //     });
 
             $("#InternalAuditActivitiesTable").on("click", ".js-edit", function () {
                 var button = $(this);
                 var id = button.attr("data-template-id");
                 _modalManager.close();
-                _editModal.open({ id:id });
+                _editModal.open({ id: id });
             });
 
 
-           
+
 
 
         };
 
-       
+
     };
 
 })(jQuery);

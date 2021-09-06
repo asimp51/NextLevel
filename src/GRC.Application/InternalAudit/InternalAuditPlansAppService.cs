@@ -25,13 +25,14 @@ namespace GRC.InternalAudit
 		 private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
 		private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
 		private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
+		private readonly IRepository<InternalAuditSchedule> _internalAuditScheduleRepository;
 
-		public InternalAuditPlansAppService(IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository) 
+		public InternalAuditPlansAppService(IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository) 
 		  {
 			_internalAuditPlanRepository = internalAuditPlanRepository;
 			_internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
 			_internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
-
+			_internalAuditScheduleRepository = internalAuditScheduleRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetInternalAuditPlanForViewDto>> GetAll(GetAllInternalAuditPlansInput input)
@@ -100,10 +101,16 @@ namespace GRC.InternalAudit
 			//				   where a.InternalAuditScheduleId == input.InternalAuditScheduleId
 			//				   select a).FirstOrDefault();
 			//if(IsPlanExist!=null)
-   //         {
+			//         {
 			//	throw new UserFriendlyException(L("InternalPlanAlreadyExist"));
 
 			//}
+			if (input.Id == null)
+			{
+				var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
+				internalAuditSchedule.Status = 2;
+				await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule);
+			}
 			var internalAuditPlan = ObjectMapper.Map<InternalAuditPlan>(input);
 				var id = await _internalAuditPlanRepository.InsertOrUpdateAndGetIdAsync(internalAuditPlan);
             if (input.Id == null)

@@ -5972,8 +5972,8 @@ namespace GRC.Migrations
                     b.Property<int>("AuditTypeId")
                         .HasColumnType("int");
 
-                    b.Property<bool?>("CancelReason")
-                        .HasColumnType("bit");
+                    b.Property<string>("CancelReason")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -6008,6 +6008,9 @@ namespace GRC.Migrations
                     b.Property<string>("OrganizationName")
                         .HasColumnType("nvarchar(500)")
                         .HasMaxLength(500);
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
 
                     b.Property<int?>("SupplierId")
                         .HasColumnType("int");
@@ -6837,6 +6840,9 @@ namespace GRC.Migrations
 
                     b.Property<int>("ReminderTime")
                         .HasColumnType("int");
+
+                    b.Property<string>("Signature")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("StartTime")
                         .HasColumnType("datetime2");

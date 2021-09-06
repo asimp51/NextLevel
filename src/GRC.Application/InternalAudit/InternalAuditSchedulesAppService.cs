@@ -91,7 +91,8 @@ namespace GRC.InternalAudit
 												 OrganizationName = o.OrganizationName,
 												 SupplierId = o.SupplierId,
 												 Id = o.Id,
-												 AuditTypeId=o.AuditTypeId
+												 AuditTypeId=o.AuditTypeId,
+												 Status=o.Status
 											 },
 											 AuditCriteria = string.Join(", ", Criteria),
 											 OrganizationUnit = string.Join(", ", Department),
@@ -137,37 +138,68 @@ namespace GRC.InternalAudit
 
 		 public async Task<object> CreateOrEdit(CreateOrEditInternalAuditScheduleDto input)
          {
-			//         if(input.Id == null){
-			//	await Create(input);
-			//}
-			//else{
-			//	await Update(input);
-			//}
-			var internalAuditSchedule = ObjectMapper.Map<InternalAuditSchedule>(input);
+			int Id = 0;
 
-			var Id = await _internalAuditScheduleRepository.InsertOrUpdateAndGetIdAsync(internalAuditSchedule);
 			if (input.Id == null)
-			{
-				foreach (var item in input.MemberedOrganizationUnits)
-				{
-					var internalAuditScheduleDepartment = new InternalAuditScheduleDepartments();
-					
-					internalAuditScheduleDepartment.InternalAuditScheduleId = Id;
-					internalAuditScheduleDepartment.OrganizationUnitId = Convert.ToInt64(item);
-
-					await _internalAuditScheduleDepartmentsRepository.InsertAsync(internalAuditScheduleDepartment);
-				}
-				foreach (var item in input.MemberedAuditCriteria)
-				{
-					var internalAuditScheduleAuditCriteria = new InternalAuditScheduleAuditCriterias();
-					internalAuditScheduleAuditCriteria.InternalAuditScheduleId = Id;
-					internalAuditScheduleAuditCriteria.LTAuditCriteriaId = Convert.ToInt32(item);
-
-					await _internalAuditScheduleAuditCriteriasRepository.InsertAsync(internalAuditScheduleAuditCriteria);
-				}
-			}
+            {
+				Id= await Create(input);
+            }
             else
             {
+				Id= await Update(input);
+            }
+
+
+			return Id;
+
+       	}
+
+	[AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create)]
+		 protected virtual async Task<int> Create(CreateOrEditInternalAuditScheduleDto input)
+         {
+			var internalAuditSchedule = ObjectMapper.Map<InternalAuditSchedule>(input);
+
+			internalAuditSchedule.Status = 1;
+			if (AbpSession.TenantId != null)
+			{
+				internalAuditSchedule.TenantId = (int?)AbpSession.TenantId;
+			}
+			int Id = await _internalAuditScheduleRepository.InsertAndGetIdAsync(internalAuditSchedule);
+
+			foreach (var item in input.MemberedOrganizationUnits)
+			{
+				var internalAuditScheduleDepartment = new InternalAuditScheduleDepartments();
+
+				internalAuditScheduleDepartment.InternalAuditScheduleId = Id;
+				internalAuditScheduleDepartment.OrganizationUnitId = Convert.ToInt64(item);
+
+				await _internalAuditScheduleDepartmentsRepository.InsertAsync(internalAuditScheduleDepartment);
+			}
+			foreach (var item in input.MemberedAuditCriteria)
+			{
+				var internalAuditScheduleAuditCriteria = new InternalAuditScheduleAuditCriterias();
+				internalAuditScheduleAuditCriteria.InternalAuditScheduleId = Id;
+				internalAuditScheduleAuditCriteria.LTAuditCriteriaId = Convert.ToInt32(item);
+
+				await _internalAuditScheduleAuditCriteriasRepository.InsertAsync(internalAuditScheduleAuditCriteria);
+			}
+			return Id;
+		}
+
+		 [AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Edit)]
+		 protected virtual async Task<int> Update(CreateOrEditInternalAuditScheduleDto input)
+         {
+			var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync((int)input.Id);
+
+			if (input.CancelReason != "")
+			{
+				internalAuditSchedule.Status = 4;
+				internalAuditSchedule.CancelReason = input.CancelReason;
+			}
+			else
+			{
+
+
 				var MOU = (from ou in _internalAuditScheduleDepartmentsRepository.GetAll()
 						   where ou.InternalAuditScheduleId == input.Id
 						   select ou).ToList();
@@ -189,7 +221,7 @@ namespace GRC.InternalAudit
 				foreach (var item in input.MemberedOrganizationUnits)
 				{
 					var internalAuditScheduleDepartment = new InternalAuditScheduleDepartments();
-					internalAuditScheduleDepartment.InternalAuditScheduleId = Id;
+					internalAuditScheduleDepartment.InternalAuditScheduleId = input.Id.Value;
 					internalAuditScheduleDepartment.OrganizationUnitId = Convert.ToInt64(item);
 
 					await _internalAuditScheduleDepartmentsRepository.InsertAsync(internalAuditScheduleDepartment);
@@ -197,42 +229,24 @@ namespace GRC.InternalAudit
 				foreach (var item in input.MemberedAuditCriteria)
 				{
 					var internalAuditScheduleAuditCriteria = new InternalAuditScheduleAuditCriterias();
-					internalAuditScheduleAuditCriteria.InternalAuditScheduleId = Id;
+					internalAuditScheduleAuditCriteria.InternalAuditScheduleId = input.Id.Value;
 					internalAuditScheduleAuditCriteria.LTAuditCriteriaId = Convert.ToInt32(item);
 
 					await _internalAuditScheduleAuditCriteriasRepository.InsertAsync(internalAuditScheduleAuditCriteria);
 				}
 			}
+			int Id = await _internalAuditScheduleRepository.InsertOrUpdateAndGetIdAsync(internalAuditSchedule);
 			return Id;
 
-       	}
+		}
 
-	[AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create)]
-		 protected virtual async Task Create(CreateOrEditInternalAuditScheduleDto input)
-         {
-            var internalAuditSchedule = ObjectMapper.Map<InternalAuditSchedule>(input);
-
-			
-			if (AbpSession.TenantId != null)
-			{
-				internalAuditSchedule.TenantId = (int?) AbpSession.TenantId;
-			}
-		
-
-            await _internalAuditScheduleRepository.InsertAsync(internalAuditSchedule);
-         }
-
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Edit)]
-		 protected virtual async Task Update(CreateOrEditInternalAuditScheduleDto input)
-         {
-            var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync((int)input.Id);
-             ObjectMapper.Map(input, internalAuditSchedule);
-         }
-
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Delete)]
+		[AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Delete)]
          public async Task Delete(EntityDto input)
          {
-            await _internalAuditScheduleRepository.DeleteAsync(input.Id);
+			var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync((int)input.Id);
+			internalAuditSchedule.Status = 4;
+			ObjectMapper.Map(input, internalAuditSchedule);
+			//await _internalAuditScheduleRepository.DeleteAsync(input.Id);
          } 
 
 		public async Task<FileDto> GetInternalAuditSchedulesToExcel(GetAllInternalAuditSchedulesForExcelInput input)

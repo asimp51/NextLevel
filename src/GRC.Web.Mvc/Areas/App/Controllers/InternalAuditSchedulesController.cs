@@ -116,8 +116,8 @@ namespace GRC.Web.Areas.App.Controllers
 				getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)id });
 				OrganizationUnits = _organizationUnitRepository.GetAllList();
 				AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
-								  join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
-								  where o1.Id == getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId
+								//  join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
+								  where o.LTAuditTypeId== auditTypeId
 								  select new LTAuditCriteriaLTAuditTypeLookupTableDto
 								  {
 									  Id = o.Id,
@@ -141,8 +141,8 @@ namespace GRC.Web.Areas.App.Controllers
 				};
 				OrganizationUnits = _organizationUnitRepository.GetAllList();
 				AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
-								  join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
-								  where o1.Id == auditTypeId
+									  //  join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
+								  where o.LTAuditTypeId == auditTypeId
 								  select new LTAuditCriteriaLTAuditTypeLookupTableDto
 								  {
 									  Id = o.Id,

@@ -334,5 +334,17 @@
                 getMeetingAgendas();
             }
         });
+        $('.js-thead-colors a').on('click', function () {
+            var theadColor = $(this).attr("data-bg");
+            console.log(theadColor);
+            $('#MeetingAgendasTable thead').removeClassPrefix('bg-').addClass(theadColor);
+        });
+
+        ('.js-tbody-colors a').on('click', function () {
+            var theadColor = $(this).attr("data-bg");
+            console.log(theadColor);
+            $('#MeetingAgendasTable').removeClassPrefix('bg-').addClass(theadColor);
+        });
+
     });
 })();

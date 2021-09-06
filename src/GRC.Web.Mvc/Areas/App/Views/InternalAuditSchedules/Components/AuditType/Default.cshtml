@@ -27,8 +27,8 @@
             <div class="col-md-4">
                 <label class="form-label" for="ManagementReview_StartTime"></label>
                 <select id="MemberedOrganizationUnits" class="dual-listbox" multiple
-                        data-available-title="Department"
-                        data-selected-title="Selected Department"
+                        data-available-title="@L("Department")"
+                        data-selected-title="@L("SelectedDepartment")"
                         data-add="<i class='flaticon2-next'></i>"
                         data-remove="<i class='flaticon2-back'></i>"
                         data-add-all="<i class='flaticon2-fast-next'></i>"
@@ -63,8 +63,8 @@
             <div class="col-md-4">
                 <label class="form-label" for="ManagementReview_StartTime"></label>
                 <select id="MemberedAuditCriteria" class="dual-listbox" multiple
-                        data-available-title="Audit Criteria"
-                        data-selected-title="Selected Audit Criteria"
+                        data-available-title="@L("AuditCriteria")"
+                        data-selected-title="@L("SelectedAuditCriteria")"
                         data-add="<i class='flaticon2-next'></i>"
                         data-remove="<i class='flaticon2-back'></i>"
                         data-add-all="<i class='flaticon2-fast-next'></i>"
@@ -95,23 +95,23 @@
             </div>
         </div>
 
+        <div class="panel-content float-right mt-3">
+            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+            @*@if (!Model.IsEditMode)
+            {
+                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+            }
+            <button type="button" class="btn btn-default" onclick="window.history.back();">Back</button>*@
 
+        </div>
 
     </div>
 
-    <footer>
-        <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-        @if (!Model.IsEditMode)
-        {
-            <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-        }
-        <button type="button" class="btn btn-default" onclick="window.history.back();">Back</button>
-
-    </footer>
+    
 </div>
-}
-else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5 || ViewBag.AuditType == 6)
-{
+    }
+    else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5 || ViewBag.AuditType == 6)
+    {
 <div class="tab-pane fade @(((Model.IsEditMode || Model.AuditType==4 || Model.AuditType==5 || Model.AuditType==6)) ? "active show" : "")" id="internalAudit" role="tabpanel" aria-labelledby="internalAudit-tab">
 
 
@@ -219,52 +219,52 @@ else
 
 
 
-    <div class="form-row">
-        <div class="col-md-2" style="padding-top:85px">
-            <label style="font-size:120%;font-weight:700" class="form-label" for="ManagementReview_StartTime">@L("TentativeAuditDate")<span class="text-danger">*</span></label>
+        <div class="form-row">
+            <div class="col-md-2" style="padding-top:85px">
+                <label style="font-size:120%;font-weight:700" class="form-label" for="ManagementReview_StartTime">@L("TentativeAuditDate")<span class="text-danger">*</span></label>
 
-            <input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />
+                <input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />
 
-        </div>
-        <div class="col-md-1"></div>
-        @if (ViewBag.AuditType != 6)
-        {
-            <div class="col-md-4">
-                <label class="form-label" for="ManagementReview_StartTime"></label>
-                <select id="MemberedOrganizationUnits" class="dual-listbox" multiple
-                        data-available-title="Department"
-                        data-selected-title="Selected Department"
-                        data-add="<i class='flaticon2-next'></i>"
-                        data-remove="<i class='flaticon2-back'></i>"
-                        data-add-all="<i class='flaticon2-fast-next'></i>"
-                        data-remove-all="<i class='flaticon2-fast-back'></i>">
-                    @foreach (var flag in Model.AllOrganizationUnits)
-                    {
-                        long selected = 0;
-                        @if (Model.IsEditMode)
+            </div>
+            <div class="col-md-1"></div>
+            @if (ViewBag.AuditType != 6)
+            {
+                <div class="col-md-4">
+                    <label class="form-label" for="ManagementReview_StartTime"></label>
+                    <select id="MemberedOrganizationUnits" class="dual-listbox" multiple
+                            data-available-title="Department"
+                            data-selected-title="Selected Department"
+                            data-add="<i class='flaticon2-next'></i>"
+                            data-remove="<i class='flaticon2-back'></i>"
+                            data-add-all="<i class='flaticon2-fast-next'></i>"
+                            data-remove-all="<i class='flaticon2-fast-back'></i>">
+                        @foreach (var flag in Model.AllOrganizationUnits)
                         {
-                            if (Model.MemberedOrganizationUnits.Contains(flag.Id))
+                            long selected = 0;
+                            @if (Model.IsEditMode)
                             {
-                                <option value="@flag.Id" selected="@selected.ToString().ToLower()">@flag.DisplayName</option>
+                                if (Model.MemberedOrganizationUnits.Contains(flag.Id))
+                                {
+                                    <option value="@flag.Id" selected="@selected.ToString().ToLower()">@flag.DisplayName</option>
+                                }
+                                else
+                                {
+                                    <option value="@flag.Id">@flag.DisplayName</option>
+
+                                }
+
                             }
                             else
                             {
                                 <option value="@flag.Id">@flag.DisplayName</option>
 
                             }
-
                         }
-                        else
-                        {
-                            <option value="@flag.Id">@flag.DisplayName</option>
-
-                        }
-                    }
-                </select>
+                    </select>
 
 
-            </div>
-        }
+                </div>
+            }
 
             <div class="col-md-4">
                 <label class="form-label" for="ManagementReview_StartTime"></label>
@@ -300,19 +300,24 @@ else
 
             </div>
         </div>
-    </div>
-    <footer>
-        <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-        @*@if (!Model.IsEditMode)
-        {
-            <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-        }*@
-        <button type="button" class="btn btn-default" onclick="window.history.back();">Back</button>
 
-    </footer>
+        <div class="panel-content float-right mt-3">
+            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+            @*@if (!Model.IsEditMode)
+            {
+                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+            }
+            <button type="button" class="btn btn-default" onclick="window.history.back();">Back</button>*@
+
+        </div>
+    </div>
+
+    
+
+
 </div>
 
-}
+    }
 
 <!--else
 {
@@ -331,18 +336,18 @@ else
                 <section class="col col-md-2">
                     <label class="input">
                         <i class="icon-append fa fa-calendar"></i>-->
-                        @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
-                        <!--<input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />
+@*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
+<!--<input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />
 
-                    </label>
-                </section>
+    </label>
+</section>
 
-             
-                    <section class="col col-md-4">
-                        <label class="input">
-                            <i class="icon-append fa fa-user"></i>-->
-                            @*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
-                            <!--<input type="text" id="InternalAuditSchedule_SupplierName" class="form-control" placeholder="Supplier Name" name="InternalAuditSchedule_supplierName" value="@Model.InternalAuditSchedule.SupplierId" />
+
+    <section class="col col-md-4">
+        <label class="input">
+            <i class="icon-append fa fa-user"></i>-->
+@*<input type="text" name="request" placeholder="Request activation on" class="datepicker hasDatepicker" data-dateformat="dd/mm/yy" id="dp1618480471436">*@
+<!--<input type="text" id="InternalAuditSchedule_SupplierName" class="form-control" placeholder="Supplier Name" name="InternalAuditSchedule_supplierName" value="@Model.InternalAuditSchedule.SupplierId" />
 
                         </label>
 
@@ -357,7 +362,7 @@ else
                     </label>
                 </section>
 
-               
+
             </div>
             <div class="row">
                 <section class="col col-md-6">
@@ -445,5 +450,5 @@ else
     </footer>
 </div>
 
-  
+
 }-->

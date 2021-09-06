@@ -88,8 +88,11 @@
                             <input type="hidden" id="id" name="id" value="@Model.ManagementReview.Id" />
                             <input type="hidden" id="IsEdit" value="true" />
                         }
+                        <input type="hidden" id="repeaterlength" name="repeaterlength" value="" />
+
                         <input type="hidden" id="agendatitle" />
                         <input type="hidden" id="agendaNoteId" />
+                        <input type="hidden" id="Signature" name="signature" value="@Model.ManagementReview.Signature" />
 
                         <div class="panel-content">
                             <div class="form-row">
@@ -180,8 +183,8 @@
                                                     var profileId = @flag.ProfilePictureId;
                                                     <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
                                                         @*<span>
-                                                                <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                                            </span>*@
+                                            <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
+                                        </span>*@
                                                         @flag.FullName
                                                     </option>
                                                 }
@@ -189,8 +192,8 @@
                                                 {
                                                     <option value="@flag.Id" title="@flag.ProfilePictureId">
                                                         @*<span>
-                                                                <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                                            </span>*@
+                                            <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
+                                        </span>*@
                                                         @flag.FullName
                                                     </option>
 
@@ -212,8 +215,8 @@
                                                     {
                                                         <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
                                                             @*<span>
-                                                                    <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                                                </span>*@
+                                                <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
+                                            </span>*@
                                                             @flag.FullName
                                                         </option>
                                                     }
@@ -223,8 +226,8 @@
                                                         {
                                                             <option value="@flag.Id" title="@flag.ProfilePictureId">
                                                                 @*<span>
-                                                                        <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                                                    </span>*@
+                                                    <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
+                                                </span>*@
                                                                 @flag.FullName
                                                             </option>
                                                         }
@@ -235,11 +238,11 @@
                                             }
                                         </select>
                                         @*<div class="col-lg-2">
-                                                <div class="progress vertical bottom">
-                                                    <div class="progress-bar bg-color-teal" data-transitiongoal="@Model.ManagementReview.Progress" aria-valuenow="@Model.ManagementReview.Progress" style="height: @Model.ManagementReview.Progress%;">@Model.ManagementReview.Progress%</div>
-                                                </div>
+                            <div class="progress vertical bottom">
+                                <div class="progress-bar bg-color-teal" data-transitiongoal="@Model.ManagementReview.Progress" aria-valuenow="@Model.ManagementReview.Progress" style="height: @Model.ManagementReview.Progress%;">@Model.ManagementReview.Progress%</div>
+                            </div>
 
-                                            </div>*@
+                        </div>*@
                                     }
 
 
@@ -251,7 +254,7 @@
                                     {
                                         <div id="kt_repeater_1">
 
-                                            <div data-repeater-list="Repeated">
+                                            <div data-repeater-list="Repeated" class="repeat">
 
                                                 <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
 
@@ -271,7 +274,7 @@
                                                                                 <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
                                                                                     <span class="icon-stack fs-xxl">
                                                                                         <i class="base-7 icon-stack-3x color-primary-500"></i>
-                                                                                        <span id="increment" class="icon-stack-1x text-white">@i</span>
+                                                                                        <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
                                                                                     </span>
                                                                                 </span>
                                                                                 @*<button class="btn btn-outline-default waves-effect waves-themed" type="button"></button>*@
@@ -356,7 +359,7 @@
                             }
                             else if (!Model.ManagementReview.IsCompleted)
                             {
-                                <input type="hidden"  name="isCompleted" id="IsCompleted"/>
+                                <input type="hidden" name="isCompleted" id="IsCompleted" />
 
                                 <button type="button" id="Notification" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-bell"></i> @L("SaveAndEnd")</button>
                                 <button type="button" id="ViewMinutes" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-save"></i> @L("Save")</button>

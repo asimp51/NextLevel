@@ -9,6 +9,7 @@ namespace GRC.InternalAudit.Dtos
 		public int AuditTypeId { get; set; }
 		public string AuditType { get; set; }
 
+		public int? Status { get; set; }
 
 		public string AuditLocation { get; set; }
 

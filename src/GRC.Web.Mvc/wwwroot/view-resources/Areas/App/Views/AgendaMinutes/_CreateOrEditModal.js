@@ -39,13 +39,20 @@
             $("input[name='assignTask']").on('change', function (event, state) {
                 debugger;
                 if (event.target.checked) {
-                    $("#agendatask").show();
-                    $("#AllTasks").show();
-                    //abp.event.trigger('app.UpdateAssign', {
-                    //    id: $("#minuteId").val(),
-                    //    AssignTask:true
-                    //});
+                    minuteId
+                    if ($("#minuteId").val() == "" || $("#minuteId").val() == "0") {
+                        abp.notify.warn(app.localize('PleaseSaveTheMinutes'));
+                        $("input[name='assignTask']").prop("checked", false)
+                    }
+                    else {
 
+                        $("#agendatask").show();
+                        $("#AllTasks").show();
+                        //abp.event.trigger('app.UpdateAssign', {
+                        //    id: $("#minuteId").val(),
+                        //    AssignTask:true
+                        //});
+                    }
                 } else {
                     $("#agendatask").hide();
                     $("#AllTasks").hide();

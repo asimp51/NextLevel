@@ -258,7 +258,7 @@
     <text name="RiskImpacts">Risk impacts</text>
     <text name="RiskActivity">Risk activity</text>
     <text name="GRC.RiskManagement.RiskActivity">RiskActivity</text>
-    <text name="Activity">Activity</text>
+    <text name="Activity"> Activity</text>
     <text name="ActiviyType">Activiy type</text>
     <text name="Impact">Impact</text>
     <text name="RiskActivitiesHeaderInfo">Risk activities header info</text>
@@ -1643,6 +1643,31 @@
     <text name="EditInternalAuditPlan">Edit audit plan</text>
     <text name="DeleteInternalAuditPlan">Delete audit plan</text>
     <text name="InternalAuditPlans">Audit Plans</text>
+    <text name="Departments">Departments</text>
+    <text name="ManDays">Man Days</text>
+    <text name="LeadAuditor">Lead Auditor</text>
+    <text name="AuditTeam">Audit Team</text>
+    <text name="AddDay"> Add Day </text>
+    <text name="EditDay"> Edit Day </text>
+    <text name="New">New</text>
+    <text name="PleaseSaveTheMinutes">Please Save The Minutes</text>
+
+    <text name="Pleasesignthedocument">Please sign the document</text>
+
+    <text name="MeetingsStats">Meetings Stats</text>
+    <text name="Planned">Planned</text>
+    <text name="InProgress">In Progress</text>
+    <text name="Cancelled">Cancelled</text>
+    <text name="Completed">Completed</text>
+    <text name="Day">Day</text>
+    <text name="ActivityStartTime">Activity Start Time</text>
+    <text name="ActivityEndTime">Activity End Time</text>
+    <text name="ActivityDescription">Activity Description</text>
+    <text name="SaveAndAddAnotherActivity">Save And Add Another Activity</text>
+    <text name="SaveAndFinish">Save And Finish</text>
+
+
+
     <text name="StartDateRange">Start date range</text>
     <text name="InternalAuditScheduleAuditCriterias">Internal audit schedule audit criterias</text>
     <text name="GRC.InternalAudit.InternalAuditScheduleAuditCriterias">InternalAuditScheduleAuditCriterias</text>
@@ -2894,12 +2919,24 @@
     <text name="PolicyAndObjective">Policy And Objective</text>
     <text name="Policy">Policy</text>
     <text name="Objective">Objective</text>
+    <text name="Department">Department</text>
+    <text name="SelectedDepartment">Selected Department</text>
+    <text name="AuditCriteria">Audit Criteria</text>
+    <text name="SelectedAuditCriteria">Selected Audit Criteria</text>
+    <text name="TentativeAuditDate">Tentative Audit Date</text>
+    <text name="SupplyChainName">Supply Chain Name</text>
+
     <text name="NonConformance">Non Conformance</text>
     <text name="InternalAudit">Internal Audit</text>
+    <text name="OperationalAudit">Operational Audit</text>
+    <text name="FinancialAudit">Financial Audit</text>
+    <text name="ExternalAudit">External Audit</text>
+    <text name="CustomerAudit">Customer Audit</text>
+    <text name="SupplyChainAudit">Supply Chain Audit</text>
+
     <text name="MRM">MRM</text>
      <text name="MRMAgendas">MRM Agendas</text>
     <text name="HR">HR</text>
-    <text name="Department">Department</text>
     <text name="Designation">Designation</text>
     <text name="Employee">Employee</text>
     <text name="IdealCompetence">Ideal Competence</text>
