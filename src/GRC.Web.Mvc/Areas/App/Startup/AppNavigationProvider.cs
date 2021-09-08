@@ -826,6 +826,10 @@ namespace GRC.Web.Areas.App.Startup
 
 
                                       .AddItem(new MenuItemDefinition(AppPageNames.Application.TaskManagement, L("TaskManagement"), icon: "fas fa-tasks"))
+                                      .AddItem(new MenuItemDefinition(AppPageNames.Application.TaskManagement, L("ChangeManagement"), icon: "fas fa-refresh"))
+                                      .AddItem(new MenuItemDefinition(AppPageNames.Application.TaskManagement, L("EmployeeManagement"), icon: "fas fa-users-class"))
+                                      .AddItem(new MenuItemDefinition(AppPageNames.Application.TaskManagement, L("TrainingManagement"), icon: "fas fa-chalkboard-teacher"))
+
                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions,L("CorrectiveActions"),url: "App/CorrectiveActions", icon: "fas fa-bug", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.RiskManagement, L("RiskManagement"), icon: "fas fa-bomb")
                                                   //    .AddItem(new MenuItemDefinition(AppPageNames.Common.Consequences,L("Consequences"),url: "App/Consequences",icon: "flaticon-more"))

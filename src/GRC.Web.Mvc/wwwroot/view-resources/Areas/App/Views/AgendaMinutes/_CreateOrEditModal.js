@@ -48,18 +48,19 @@
 
                         $("#agendatask").show();
                         $("#AllTasks").show();
-                        //abp.event.trigger('app.UpdateAssign', {
-                        //    id: $("#minuteId").val(),
-                        //    AssignTask:true
-                        //});
+                        abp.event.trigger('app.UpdateAssign', {
+                            id: $("#minuteId").val(),
+                            AssignTask:true
+                        });
                     }
-                } else {
+                }
+                else {
                     $("#agendatask").hide();
                     $("#AllTasks").hide();
-                    //abp.event.trigger('app.UpdateAssign', {
-                    //    id: $("#minuteId").val(),
-                    //    AssignTask: false,
-                    //});
+                    abp.event.trigger('app.UpdateAssign', {
+                        id: $("#minuteId").val(),
+                        AssignTask: false,
+                    });
                 }
             })
             //var modal = _modalManager.getModal();
@@ -230,6 +231,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            searching:false,
             ajax: function (data, callback, settings) {
                 debugger
 
@@ -708,23 +710,26 @@
             debugger;
             UpdateIsAssign(id, AssignTask);
         });
-        //function UpdateIsAssign(itm, AssignTask) {
-        //    debugger;
-
-        //    _agendaMinutesService.UpdateTask({
-        //        id=itm,
-        //        isAssign: AssignTask
-        //    }).done(function (data) {
-        //        //debugger;
-        //        ////  abp.notify.info(app.localize('SavedSuccessfully'));
-        //        ////$("#P" + data.id).attr("data-percent", data.progress.toString());
-        //        //$("#S" + data.id).html(data.progress)
-        //        //$("#P" + data.id).data('easyPieChart').update(data.progress);
 
 
-        //    })
+        function UpdateIsAssign(itm, AssignTask) {
+            debugger;
 
-        //}
+            _agendaMinutesService.UpdateTask({
+
+                id:itm,
+                isAssign: AssignTask
+            }).done(function (data) {
+                //debugger;
+                ////  abp.notify.info(app.localize('SavedSuccessfully'));
+                ////$("#P" + data.id).attr("data-percent", data.progress.toString());
+                //$("#S" + data.id).html(data.progress)
+                //$("#P" + data.id).data('easyPieChart').update(data.progress);
+
+
+            })
+
+        }
 
         function UpdateAgendaProgress(itm) {
             debugger;
@@ -753,7 +758,7 @@
                 debugger;
                 //  abp.notify.info(app.localize('SavedSuccessfully'));
                 //$("#P" + data.id).attr("data-percent", data.progress.toString());
-                $("#MRMProgress").css("width", data.progress+"%").text(data.progress)
+                $("#MRMProgress").css("width", data.progress + "%").text(data.progress + "%")
                // $("#P" + data.id).data('easyPieChart').update(data.progress);
 
 

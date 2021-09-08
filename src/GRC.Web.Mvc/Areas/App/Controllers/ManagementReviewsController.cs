@@ -18,6 +18,7 @@ using Abp.Authorization;
 using System.Globalization;
 using Abp.Organizations;
 using GRC.LookUps;
+using GRC.Sessions.Dto;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -75,8 +76,6 @@ namespace GRC.Web.Areas.App.Controllers
               List<long> MemberedParticipant = null;
             List<long> MemberedAttendee = null;
 
-            List<ManagementReviewAgendaDto> Agenda = null;
-            List<int> Minute = new List<int>();
 
             if (id.HasValue){
                 getManagementReviewForEditOutput = await _managementReviewsAppService.GetManagementReviewForEdit(new EntityDto { Id = (int)id });
@@ -86,16 +85,7 @@ namespace GRC.Web.Areas.App.Controllers
                 MemberedParticipant = (from o in _managementReviewParticipantRepository.GetAll()
                                        where o.ManagementReviewId == id
                                        select Convert.ToInt64(o.ParticipantId)).ToList();
-                Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(from o in _managementReviewAgendaRepository.GetAll()
-                                                                           where o.ManagementReviewId == id
-                                                                           select o).ToList();
-                foreach(var itm in Agenda)
-                {
-                    var miutes = (from o in _agendaMinuteRepository.GetAll()
-                                  where o.AgendaId == itm.Id
-                                  select o.AgendaId).FirstOrDefault();
-                    Minute.Add(miutes);
-                }
+               
             }
 				else {
 					getManagementReviewForEditOutput = new GetManagementReviewForEditOutput{
@@ -117,22 +107,20 @@ namespace GRC.Web.Areas.App.Controllers
 					ManagementReviewOrganizationUnitList = await _managementReviewsAppService.GetAllOrganizationUnitForTableDropdown(),
 					ManagementReviewLTMonitoringFrequencyList = await _managementReviewsAppService.GetAllLTMonitoringFrequencyForTableDropdown(),
                 Participant = Participants,
-                Agenda = Agenda,
-                Minutes= Minute,
+               
                 MemberedParticipant = MemberedParticipant,
                 MemberedAttendee= MemberedAttendee
             };
 
 				return View(viewModel);
 			}
-        [HttpPost]
-        public async Task<PartialViewResult> GetAgenda(int? id)
-        {
-            var viewModel = ObjectMapper.Map<List<MeetingAgendaDto>>(from o in await _meetingAgendaRepository.GetAllListAsync()
-                                                                     where o.LTMeetingTypeId == id
-                                                                     select o).ToList();
 
-            return PartialView("_GetAgenda", viewModel);
+        [HttpPost]
+        public async Task<ViewComponentResult> GetAgenda(int? meetingtypeId, int? id, bool isEdit=false)
+        {
+           
+
+            return ViewComponent("MeetingAgenda", new { meetingtypeId = meetingtypeId, isEdit = isEdit, id= id });
         }
 
         public async Task<ActionResult> ViewManagementReview(int id)
@@ -183,10 +171,9 @@ namespace GRC.Web.Areas.App.Controllers
                             let Agenda = from a in _managementReviewAgendaRepository.GetAll()
                                          where a.ManagementReviewId == o.Id
                                          select a
-                            let Participant = from o1 in _managementReviewRepository.GetAll()
-                                              join p in _meetingAttendeeRepository.GetAll() on o1.Id equals p.ManagementReviewId
-                                              join o2 in _userRepository.GetAll() on p.UserId equals o2.Id
-                                              where p.UserId == o2.Id
+                            let Participant = from o1 in _managementReviewParticipantRepository.GetAll()
+                                              join o2 in _userRepository.GetAll() on o1.ParticipantId equals o2.Id
+                                              where o1.ParticipantId == o2.Id && o1.ManagementReviewId==o.Id
                                               select o2
                             let Minutes =  from a in _managementReviewAgendaRepository.GetAll()
                                           join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
@@ -196,6 +183,8 @@ namespace GRC.Web.Areas.App.Controllers
                                        join m in _agendaTaskRepository.GetAll() on a.Id equals m.MasterRecordId
                                        where m.ModuleId == 1
                                        select m
+
+                                       where o.Id==id
                             select new GetManagementReviewForViewDto()
                             {
                                 ManagementReview = new ManagementReviewDto
@@ -208,7 +197,7 @@ namespace GRC.Web.Areas.App.Controllers
                                     OrganizationUnit= (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.OrganizationUnitId select o1.DisplayName).FirstOrDefault(),
                                 },
                                 Agenda= ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
-                                Participant= ObjectMapper.Map<List<MeetingAttendeeDto>>(Participant),
+                                Participant= ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
                                 Minutes= ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
                                 Task= ObjectMapper.Map<List<AgendaTaskDto>>(Task)
                                 
@@ -217,7 +206,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 
-            return PartialView("GetMinutes", viewModel);
+            return PartialView("GetMinutes", viewModel.ToList());
         }
 
         [HttpPost]

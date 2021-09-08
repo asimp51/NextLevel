@@ -18,7 +18,6 @@
                         <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
                             <img src="@Model.GetLogoUrl(ApplicationPath,"")" width="150" height="55" alt="ThinkISO">
                             <small class="text-muted mb-0 fs-xs">
-                                @Model.Objective
                                 </small>
                             <!-- barcode demo only -->
                         </h2>
@@ -37,6 +36,14 @@
                     <div class="table-responsive">
                         <table class="table table-clean table-sm align-self-end">
                             <tbody>
+                                <tr>
+                                    <td>
+                                        <strong>  @L("Objective"):</strong>
+                                    </td>
+                                    <td>
+                                        @Model.Objective
+                                    </td>
+                                </tr>
                                 <tr>
                                     <td>
                                         <strong>  @L("MeetingType"):</strong>
@@ -149,7 +156,7 @@
                 <div class="col-sm-12">
                     <div class="table-responsive">
                         <table class="table mt-5">
-                            <thead>
+                            <thead class="bg-primary-500">
                                 <tr>
                                     <th class=""> @L("Thismeetingwillcoverthefollowingkeytopics") : @L("MeetingAgenda")</th>
 

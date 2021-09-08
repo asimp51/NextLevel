@@ -450,7 +450,7 @@ namespace GRC.MRM
 				i = i + j;
             }
 
-            managementReviewAgenda.Progress = (i/agenda.Count)* 100;
+            managementReviewAgenda.Progress = i * 100 / agenda.Count;
             await _managementReviewRepository.UpdateAsync(managementReviewAgenda);
 
             return managementReviewAgenda;

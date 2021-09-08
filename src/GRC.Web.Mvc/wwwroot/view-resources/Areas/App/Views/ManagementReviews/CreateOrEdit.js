@@ -17,7 +17,6 @@
             format: 'DD/MM/YYYY hh:mm'
         });
         function formatState(state) {
-            debugger;
             if (!state.id) {
                 return state.text;
             }
@@ -31,7 +30,6 @@
 
         }
         function formatState1(state) {
-            debugger;
             if (!state.id) {
                 return state.text;
             }
@@ -74,6 +72,156 @@
             templateSelection: formatState1
 
         });
+        $('#Participant').on('select2:select', function (e) {
+            debugger
+
+            var data = e.params.data;
+            if ($("#IsEdit").val() == "true") {
+                json = {};
+                json["UserId"] = data.id;
+                json["ManagementReviewId"] = $("#id").val();
+                abp.ui.setBusy();
+                _meetingAttendeesService.createOrEdit(
+                    json
+                ).done(function () {
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
+
+                    //if (typeof (successCallback) === 'function') {
+                    //    successCallback();
+                    //}
+                }).always(function () {
+                    abp.ui.clearBusy();
+                });
+            }
+
+        });
+        $('#Participant').on('select2:unselect', function (e) {
+            debugger
+            var data = e.params.data;
+            if ($("#IsEdit").val() == "true") {
+                _meetingAttendeesService.delete({
+                    id: data.id
+                }).done(function () {
+                    //  getMeetingAttendees(true);
+                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                });
+            }
+        });
+
+        $(document).on('focusout', '.meetingAgenda', function (event) {
+            debugger;
+            event.stopImmediatePropagation();
+            var param = $("#meetingTypeId").val();
+            var id = this.id;
+            id = id.substring(13);
+            var MRid = parseInt($("#id").val());
+            abp.ui.setBusy();
+            _managementReviewAgendasService.createOrEdit({
+                id: id,
+                managementReviewId: MRid,
+                meetingAgenda: this.value
+            }).done(function () {
+                debugger;
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.UpdateAgenda', { meetingtypeId: param, id: MRid });
+
+                // abp.event.trigger('app.createOrEditManagementReviewAgendaModalSaved');
+                //   $("div[id='ion']").show();
+                //  $("a[class='addNote']").show();
+                //   $("a")[1].style.visibility = "visible";
+
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        });
+
+        abp.event.on('app.UpdateAgenda', function (data) {
+            UpdateAgenda(data);
+        });
+        function UpdateAgenda(data) {
+            debugger;
+            abp.ui.setBusy();
+
+            $.ajax({
+                url: abp.appPath + "App/ManagementReviews/GetAgenda",
+                type: 'POST',
+                datatype: 'html',
+                data: { meetingtypeId: data.meetingtypeId, id: data.id, isEdit: true },
+                success: function (data) {
+                    abp.ui.clearBusy();
+
+                    $("#ManagementAgenda").html("");
+                    $("#ManagementAgenda").html(data);
+                    $('#kt_repeater_1').repeater({
+                        initEmpty: false,
+
+                        defaultValues: {
+                            'text-input': 'foo'
+                        },
+
+                        show: function () {
+                            debugger;
+                            //  $(this).find("a")[1].style.visibility = "hidden";
+                            //   $(this).find("a[id='" + id + "']").hide();
+                            //   $(this).find("a")[1].hide();
+
+                            //$(this).find("div[id='addNote']").children("a[class='addNote']").hide();
+                            var repeaterItems = $('span[id="increment"]').length;
+                            $(this).find("span[id='increment'").text(repeaterItems);
+                            $(this).slideDown();
+                        },
+
+                        hide: function (deleteElement) {
+                            if (confirm('Are you sure you want to delete this element?')) {
+                                $(this).slideUp(deleteElement);
+                            }
+                            var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                            for (let i = 0; i < repeaterItems; i++) {
+                                if ((parseInt(this.innerText) - 1) == i) {
+                                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                }
+                                else if ((parseInt(this.innerText) - 1) < i) {
+                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                }
+                                else {
+                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                }
+                                // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                            }
+
+                        }
+                    });
+                    // $(".addNote").hide();
+                    //  $(".js-easy-pie-chart").hide();
+
+                    $('.js-easy-pie-chart').easyPieChart({
+                        barColor: '#ef1e25',
+                        trackColor: '#f9f9f9',
+                        scaleColor: '#dfe0e0',
+                        scaleLength: 5,
+                        lineCap: 'round',
+                        lineWidth: 3,
+                        trackWidth: undefined,
+                        size: 50,
+                        rotate: 0, // in degrees
+                        animate: {
+                            duration: 1000,
+                            enabled: true
+                        },
+                    });
+                }
+
+            });
+
+        };
+
 
         $('.js-easy-pie-chart').easyPieChart({
             barColor: '#5b835b',
@@ -109,10 +257,33 @@
 
             show: function () {
                 debugger;
-                $(this).find("div[id='ion'").hide();
+                //  var id = $(this).find("a")[1].id;
+                $(this).find("a")[1].style.visibility = "hidden";
+                $(this).find("div[id='ion']").hide();
+                //  $(this).find("a[id='" + id+"']").hide();
+                $('.js-easy-pie-chart').easyPieChart({
+                    barColor: '#5b835b',
+                    trackColor: '#f9f9f9',
+                    scaleColor: '#dfe0e0',
+                    scaleLength: 5,
+                    lineCap: 'round',
+                    lineWidth: 3,
+                    trackWidth: undefined,
+                    size: 50,
+                    rotate: 0, // in degrees
+                    animate: {
+                        duration: 1000,
+                        enabled: true
+                    },
+                });
 
                 var repeaterItems = $('span[id="increment"]').length;
                 $(this).find("span[id='increment'").text(repeaterItems);
+                var id = $(this).find("a")[1].id;
+                $(this).find("a[id='" + id + "'").attr('id', "0");
+
+                //  $(this).find("a[class='addNote'").val(0);
+
                 $(this).slideDown();
             },
 
@@ -120,7 +291,7 @@
                 var params = [this];
                 var id = $(this).find("a")[1].id;
                 var repeaterItems = $(".repeat").find('span[id="increment"]').length;
-
+                var innettext = this.innerText;
                 abp.message.confirm(
                     '',
                     app.localize('AreYouSure'),
@@ -131,6 +302,23 @@
                             }).done(function () {
                                 $(this).slideUp(deleteElement);
                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                for (let i = 0; i < repeaterItems; i++) {
+                                    if ((parseInt(innettext) - 1) == i) {
+                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                    }
+                                    else if ((parseInt(innettext) - 1) < i) {
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                    }
+                                    else {
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                    }
+                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                }
                             });
                         }
                     }
@@ -147,7 +335,7 @@
                 url: abp.appPath + "App/ManagementReviews/GetAgenda",
                 type: 'POST',
                 datatype: 'html',
-                data: { id: id },
+                data: { meetingtypeId: id },
                 success: function (data) {
                     abp.ui.clearBusy();
 
@@ -162,6 +350,11 @@
 
                         show: function () {
                             debugger;
+                            //  $(this).find("a")[1].style.visibility = "hidden";
+                            //   $(this).find("a[id='" + id + "']").hide();
+                            //   $(this).find("a")[1].hide();
+
+                            //$(this).find("div[id='addNote']").children("a[class='addNote']").hide();
                             var repeaterItems = $('span[id="increment"]').length;
                             $(this).find("span[id='increment'").text(repeaterItems);
                             $(this).slideDown();
@@ -298,7 +491,7 @@
                     _meetingAttendeesService.delete({
                         id: value
                     }).done(function () {
-                        getMeetingAttendees(true);
+                        //  getMeetingAttendees(true);
                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                     });
                 },
@@ -368,8 +561,8 @@
         function clearForm() {
             _$managementReviewInformationForm[0].reset();
         }
-        var _ViewMinutesModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/ManagementReviews/MeetingMinutes',
+        var _ViewMinutesModal = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/ManagementReviews/GetMinutes',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditAgendaTaskModal'
         });

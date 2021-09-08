@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using GRC.Sessions.Dto;
+using System.Collections.Generic;
 
 namespace GRC.MRM.Dtos
 {
@@ -13,11 +14,22 @@ namespace GRC.MRM.Dtos
 		public string LTMonitoringFrequencyFrequencyName { get; set;}
 
         public List<ManagementReviewAgendaDto> Agenda { get; set; }
-        public List<MeetingAttendeeDto> Participant { get; set; }
+        public List<UserLoginInfoDto> Participant { get; set; }
         public List<AgendaMinuteDto> Minutes { get; set; }
         public List<AgendaTaskDto> Task { get; set; }
+		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
-       
+		public string GetLogoUrl(string appPath, string logoSkin)
+		{
+			if (LoginInformations?.Tenant?.LogoId == null)
+			{
+				return appPath + $"Common/Images/thinkproxlogo.png";
+			}
 
-    }
+			//id parameter is used to prevent caching only.
+			return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
+		}
+
+
+	}
 }
