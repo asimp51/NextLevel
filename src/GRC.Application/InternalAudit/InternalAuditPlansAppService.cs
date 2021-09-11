@@ -109,10 +109,15 @@ namespace GRC.InternalAudit
 			{
 				var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
 				internalAuditSchedule.Status = 2;
+				
 				await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule);
 			}
 			var internalAuditPlan = ObjectMapper.Map<InternalAuditPlan>(input);
-				var id = await _internalAuditPlanRepository.InsertOrUpdateAndGetIdAsync(internalAuditPlan);
+			if (AbpSession.TenantId != null)
+			{
+				internalAuditPlan.TenantId = (int?)AbpSession.TenantId;
+			}
+			var id = await _internalAuditPlanRepository.InsertOrUpdateAndGetIdAsync(internalAuditPlan);
             if (input.Id == null)
             {
                 foreach (var item in input.MemberedAuditor)

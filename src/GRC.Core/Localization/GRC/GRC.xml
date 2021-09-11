@@ -1,6 +1,24 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="MOC">M o c</text>
+    <text name="ManagementOfChange">Management of change</text>
+    <text name="GRC.MOC.ManagementOfChange">ManagementOfChange</text>
+    <text name="ChangeSource">Change source</text>
+    <text name="OtherChange">Other change</text>
+    <text name="OtherSource">Other source</text>
+    <text name="IsRisk">Is risk</text>
+    <text name="RecordId">Record id</text>
+    <text name="Signature">Signature</text>
+    <text name="IsImplemented">Is implemented</text>
+    <text name="ImplementationDate">Implementation date</text>
+    <text name="ImplementeeSignature">Implementee signature</text>
+    <text name="ManagementOfChangesHeaderInfo">Management of changes header info</text>
+    <text name="CreateNewManagementOfChange">Create new management of change</text>
+    <text name="EditManagementOfChange">Edit management of change</text>
+    <text name="DeleteManagementOfChange">Delete management of change</text>
+    <text name="ManagementOfChanges">Management of changes</text>
+    <text name="ImplementationDateRange">Implementation date range</text>
+
     <text name="CorrectiveActionFile">Corrective action file</text>
     <text name="GRC.CAR.CorrectiveActionFile">CorrectiveActionFile</text>
     <text name="CorrectiveActionFilesHeaderInfo">Corrective action files header info</text>

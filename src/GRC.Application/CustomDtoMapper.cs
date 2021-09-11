@@ -1,4 +1,6 @@
-﻿using GRC.CAR.Dtos;
+﻿using GRC.MOC.Dtos;
+using GRC.MOC;
+using GRC.CAR.Dtos;
 using GRC.CAR;
 using GRC.Test.Dtos;
 using GRC.Test;
@@ -111,6 +113,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditManagementOfChangeDto, ManagementOfChange>().ReverseMap();
+            configuration.CreateMap<ManagementOfChangeDto, ManagementOfChange>().ReverseMap();
             configuration.CreateMap<CreateOrEditCorrectiveActionFileDto, CorrectiveActionFile>().ReverseMap();
             configuration.CreateMap<CorrectiveActionFileDto, CorrectiveActionFile>().ReverseMap();
             configuration.CreateMap<CreateOrEditRCAProposedPersonDto, RCAProposedPerson>().ReverseMap();

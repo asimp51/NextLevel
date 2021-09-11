@@ -354,6 +354,7 @@
                     return;
                 }
                 debugger;
+                $('#Activity_InternalAuditScheduleId').val($('#InternalAuditPlan_InternalAuditScheduleId').val())
                 var MemberedActivityAuditor = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
                 var MemberedActivityAuditTeam = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 
@@ -392,14 +393,69 @@
                 });
             }
 
-            $('#saveBtnA').click(function () {
+            $(document).on("click","#saveBtnA",function () {
                 save(function () {
-                    getInternalAuditActivities()
-                    //   window.location = "/App/InternalAuditActivities";
+                    getInternalAuditActivities();
+                    var id = $('#id').val()
+
+                    $.ajax({
+                        url: abp.appPath + "App/InternalAuditActivities/GetAuditPlanActivityVC",
+                        type: 'POST',
+                        datatype: 'html',
+                        data: { auditPlanid: id},
+                        success: function (data) {
+                            abp.ui.clearBusy();
+
+                            $("#addeditActivity").html("");
+                            $("#addeditActivity").html(data);
+                            $("#MemberedActivityAuditTeam").select2({
+                                templateResult: formatState,
+                                templateSelection: formatState1
+
+                            });
+
+                            $('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').timepicker({
+                                locale: abp.localization.currentLanguage.name,
+                                minuteStep: 15,
+                                defaultTime: 'current',
+                                modalBackdrop: true,
+                                showSeconds: false,
+                                showMeridian: false,
+                                icons: {
+                                    up: 'la la-angle-up',
+                                    down: 'la la-angle-down'
+                                }
+                            });
+                        }
+                    });
                 });
             });
 
+            $(document).on("click", '#saveAndFinish', function () {
+                $('#isFinished').val(true);
 
+                save(function () {
+                    _modalManager.close(); 
+                    var id = $('#id').val()
+
+                    $.ajax({
+                        url: abp.appPath + "App/InternalAuditActivities/GetAuditPlanActivityVC",
+                        type: 'POST',
+                        datatype: 'html',
+                        data: { auditPlanid: id, isFinished: true},
+                        success: function (data) {
+                            abp.ui.clearBusy();
+
+                            $("#addeditActivity").html("");
+                            $("#addeditActivity").html(data);
+                          
+                        }
+
+                    });
+
+                    //   window.location = "/App/InternalAuditActivities";
+                });
+            });
 
             $('#saveAndNewBtnA').click(function () {
                 save(function () {
@@ -789,7 +845,7 @@
                 _editModal.open({ id: id });
             });
 
-
+            _$internalAuditActivitiesTable.resize();
 
 
 

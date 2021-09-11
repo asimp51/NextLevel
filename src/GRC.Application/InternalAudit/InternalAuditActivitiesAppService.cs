@@ -22,14 +22,17 @@ namespace GRC.InternalAudit
 		 private readonly IRepository<InternalAuditActivity> _internalAuditActivityRepository;
 		private readonly IRepository<InternalAuditActivityAuditor> _internalAuditActivityAuditorRepository;
 		private readonly IRepository<InternalAuditActivityAuditTeam> _internalAuditActivityAuditTeamRepository;
+		private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
+		private readonly IRepository<InternalAuditSchedule> _internalAuditScheduleRepository;
 
 
-		public InternalAuditActivitiesAppService(IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository ) 
+		public InternalAuditActivitiesAppService(IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository ) 
 		  {
 			_internalAuditActivityRepository = internalAuditActivityRepository;
 			_internalAuditActivityAuditorRepository = internalAuditActivityAuditorRepository;
 			_internalAuditActivityAuditTeamRepository = internalAuditActivityAuditTeamRepository;
-
+			_internalAuditPlanRepository = internalAuditPlanRepository;
+			_internalAuditScheduleRepository = internalAuditScheduleRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetInternalAuditActivityForViewDto>> GetAll(GetAllInternalAuditActivitiesInput input)
@@ -98,6 +101,10 @@ namespace GRC.InternalAudit
 			//else{
 			//	await Update(input);
 			//}
+			var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
+			internalAuditSchedule.Status = 3;
+
+			await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule);
 			input.StartTime= DateTime.ParseExact(input.StartT, "h:mm", CultureInfo.InvariantCulture).TimeOfDay;
 			input.EndTime = DateTime.ParseExact(input.EndT, "h:mm", CultureInfo.InvariantCulture).TimeOfDay;
 
@@ -196,6 +203,18 @@ namespace GRC.InternalAudit
          public async Task Delete(EntityDto input)
          {
             await _internalAuditActivityRepository.DeleteAsync(input.Id);
-         } 
-    }
+         }
+
+		public async Task DeleteActivities(EntityDto input)
+		{
+			var activies = (from ap in _internalAuditPlanRepository.GetAll()
+							join aa in _internalAuditActivityRepository.GetAll() on ap.Id equals aa.InternalAuditPlanId
+							where ap.Id == input.Id
+							select aa).ToList();
+			foreach (var itm in activies)
+			{
+				await _internalAuditActivityRepository.DeleteAsync(itm.Id);
+			}
+		}
+	}
 }

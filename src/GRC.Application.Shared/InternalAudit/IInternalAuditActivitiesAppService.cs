@@ -19,7 +19,8 @@ namespace GRC.InternalAudit
 		Task<object> CreateOrEdit(CreateOrEditInternalAuditActivityDto input);
 
 		Task Delete(EntityDto input);
+        Task DeleteActivities(EntityDto input);
 
-		
+
     }
 }

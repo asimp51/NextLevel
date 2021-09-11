@@ -16,6 +16,7 @@ namespace GRC.InternalAudit.Dtos
 		public int InternalAuditPlanId { get; set; }
 
 		public DateTime DayDate { get; set; }
+		public  bool? IsFinished { get; set; }
 
 
 	}

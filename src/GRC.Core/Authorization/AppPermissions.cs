@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_ManagementOfChanges = "Pages.ManagementOfChanges";
+        public const string Pages_ManagementOfChanges_Create = "Pages.ManagementOfChanges.Create";
+        public const string Pages_ManagementOfChanges_Edit = "Pages.ManagementOfChanges.Edit";
+        public const string Pages_ManagementOfChanges_Delete = "Pages.ManagementOfChanges.Delete";
+
         public const string Pages_CorrectiveActionFiles = "Pages.CorrectiveActionFiles";
         public const string Pages_CorrectiveActionFiles_Create = "Pages.CorrectiveActionFiles.Create";
         public const string Pages_CorrectiveActionFiles_Edit = "Pages.CorrectiveActionFiles.Edit";

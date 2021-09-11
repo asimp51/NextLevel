@@ -257,106 +257,188 @@
             debugger
             var startdate = $('#InternalAuditPlan_StartDate').val()
             var enddate = $('#InternalAuditPlan_EndDate').val()
-            var days;
-            if (startdate != "" && enddate != "") {
+            var id = $('#id').val()
+            if (id != 0) {
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSureToReplan'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            _internalAuditActivitiesService.deleteActivities({
+                                id: id
+                            }).done(function () {
+                                abp.ui.setBusy();
 
+                                $.ajax({
+                                    url: abp.appPath + "App/InternalAuditPlans/GetDays",
+                                    type: 'POST',
+                                    datatype: 'html',
+                                    data: { Startdate: startdate, Enddate: enddate },
+                                    success: function (data) {
+                                        abp.ui.clearBusy();
 
-                if (startdate != enddate) {
-                    // end - start returns difference in milliseconds 
-                    var diff = Date.parse(enddate) - Date.parse(startdate);
+                                        $("#planActivities").html("");
+                                        $("#planActivities").html(data);
+                                        save(function () {
+                                            //  window.location = "/App/InternalAuditPlans";
+                                        });
+                                    }
 
-                    // get days
-                    days = diff / (1000 * 3600 * 24);
-                    days = days + 1;
-
-                }
-                else {
-                    days = 1;
-                }
-                $("#TotalActivities").val(days);
-                var data = "";
-                for (let i = 1; i <= days; i++) {
-                    data += `                               <div class="form-row" id="R${i}">
-                                                                <div class="col-md-8 mb-3">
-                                                                    <div class="form-group">
-                                                                        <div class="input-group">
-                                                                            <div class="input-group-prepend">
-                                                                                <span  for="dayName" name="dayName" id="dayName" class="input-group-text color-primary-700 border-right-0 py-1 px-3">
-                                                                                   Day ${i}
-                                                                                </span>
-                                                                               
-                                                                            </div>
-                                                                              <input type="text" class="form-control date-picker"  placeholder="Date" name="${i}InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate" value="">
-            <div id="digits-error" style="display:none" name="${i}invalid-feedback" class="error invalid-feedback">This field is required.</div>
-
-                                                                            <div class="input-group-append">
-                                                                                <a class="btn btn-outline-default waves-effect waves-themed del" href="javascript:void(0);" id="${i}" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                                                    <strong><i class="fal fa-trash-alt"></i></strong>
-                                                                                </a>
-                                                                                <a class="btn btn-primary waves-effect waves-themed add" href="#" id="${i}">
-                                                                                    <i class="fal fa-sticky-note"></i> Add Day ${i} Activity
-                                                                                </a>
-
-
-                                                                            </div>
-                                                                         <div class="progress progress-lg ml-3 mt-2 width-sm rounded bg-warning-200">
-                                                                        <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
-                                                                    </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                         
-                                                            </div>
-`
-
-                }
-                $("#planActivities").html("")
-
-                $("#planActivities").append(data)
-                $('.date-picker').datetimepicker({
-                    locale: abp.localization.currentLanguage.name,
-                    format: 'L',
-                });
-                $('.del').click(function (e) {
-                    var id = this.id;
-                    debugger;
-                    if (confirm('Are you sure you want to delete this element?')) {
-                        $("#R" + id).hide();
-                        //   $(this).slideUp(deleteElement);
+                                });
+                            });
+                        }
                     }
-                });
-                $('.add').click(function (e) {
-                    if (!_$internalAuditPlanInformationForm.valid()) {
-                        return;
-                    }
-                    var id = this.id;
-                    debugger;
-                    $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val())
+                );
 
-                    _createModal.open({ id: null, auditPlanid: $("#id").val() });
-
-
-                });
             }
-            if (!_$internalAuditPlanInformationForm.valid()) {
+            else if (!_$internalAuditPlanInformationForm.valid()) {
                 return;
             }
-            save(function () {
-                //  window.location = "/App/InternalAuditPlans";
-            });
+            else {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    url: abp.appPath + "App/InternalAuditPlans/GetDays",
+                    type: 'POST',
+                    datatype: 'html',
+                    data: { Startdate: startdate, Enddate: enddate },
+                    success: function (data) {
+                        abp.ui.clearBusy();
+
+                        $("#planActivities").html("");
+                        $("#planActivities").html(data);
+                        save(function () {
+                            //  window.location = "/App/InternalAuditPlans";
+                        });
+                    }
+
+                });
+
+            }
+            //var startdate = $('#InternalAuditPlan_StartDate').val()
+            //var enddate = $('#InternalAuditPlan_EndDate').val()
+            //var isEdit = $('#isEdit').val();
+            //var days;
+            //            if (startdate != "" && enddate != "" && isEdit !="true" ) {
+
+
+            //                if (startdate != enddate) {
+            //                    // end - start returns difference in milliseconds 
+            //                    var diff = Date.parse(enddate) - Date.parse(startdate);
+
+            //                    // get days
+            //                    days = diff / (1000 * 3600 * 24);
+            //                    days = days + 1;
+
+            //                }
+            //                else {
+            //                    days = 1;
+            //                }
+            //                $("#TotalActivities").val(days);
+            //                var data = "";
+            //                for (let i = 1; i <= days; i++) {
+            //                    data += `                               <div class="form-row" id="R${i}">
+            //                                                                <div class="col-md-8 mb-3">
+            //                                                                    <div class="form-group">
+            //                                                                        <div class="input-group">
+            //                                                                            <div class="input-group-prepend">
+            //                                                                                <span  for="dayName" name="dayName" id="dayName" class="input-group-text color-primary-700 border-right-0 py-1 px-3">
+            //                                                                                   Day ${i}
+            //                                                                                </span>
+
+            //                                                                            </div>
+            //                                                                              <input type="text" class="form-control date-picker"  placeholder="Date" name="${i}InternalAuditPlanActivity_DayDate" id="InternalAuditPlanActivity_DayDate" value="">
+            //            <div id="digits-error" style="display:none" name="${i}invalid-feedback" class="error invalid-feedback">This field is required.</div>
+
+            //                                                                            <div class="input-group-append">
+            //                                                                                <a class="btn btn-outline-default waves-effect waves-themed del" href="javascript:void(0);" id="${i}" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+            //                                                                                    <strong><i class="fal fa-trash-alt"></i></strong>
+            //                                                                                </a>
+            //                                                                                <a class="btn btn-primary waves-effect waves-themed add" href="#" id="${i}">
+            //                                                                                    <i class="fal fa-sticky-note"></i> Add Day ${i} Activity
+            //                                                                                </a>
+
+
+            //                                                                            </div>
+            //                                                                         <div class="progress progress-lg ml-3 mt-2 width-sm rounded bg-warning-200">
+            //                                                                        <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+            //                                                                    </div>
+            //                                                                        </div>
+            //                                                                    </div>
+            //                                                                </div>
+
+            //                                                            </div>
+            //`
+
+            //                }
+            //                $("#planActivities").html("")
+
+            //                $("#planActivities").append(data)
+            //                $('.date-picker').datetimepicker({
+            //                    locale: abp.localization.currentLanguage.name,
+            //                    format: 'L',
+            //                });
+            //                $('.del').click(function (e) {
+            //                    var id = this.id;
+            //                    debugger;
+            //                    if (confirm('Are you sure you want to delete this element?')) {
+            //                        $("#R" + id).hide();
+            //                        //   $(this).slideUp(deleteElement);
+            //                    }
+            //                });
+            //                $('.add').click(function (e) {
+            //                    if (!_$internalAuditPlanInformationForm.valid()) {
+            //                        return;
+            //                    }
+            //                    var id = this.id;
+            //                    debugger;
+            //                    $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val())
+
+            //                    _createModal.open({ id: null, auditPlanid: $("#id").val() });
+
+
+            //                });
+            //            }
+            //if (!_$internalAuditPlanInformationForm.valid()) {
+            //    return;
+            //}
+            //save(function () {
+            //    //  window.location = "/App/InternalAuditPlans";
+            //});
         });
         $('#MemberedAuditor').change(function () {
             debugger
-
+            var startdate = $('#InternalAuditPlan_StartDate').val()
+            var enddate = $('#InternalAuditPlan_EndDate').val()
             if (!_$internalAuditPlanInformationForm.valid()) {
                 return;
             }
-            save(function () {
-                //  window.location = "/App/InternalAuditPlans";
-            });
+            else {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    url: abp.appPath + "App/InternalAuditPlans/GetDays",
+                    type: 'POST',
+                    datatype: 'html',
+                    data: { Startdate: startdate, Enddate: enddate },
+                    success: function (data) {
+                        abp.ui.clearBusy();
+
+                        $("#planActivities").html("");
+                        $("#planActivities").html(data);
+                        save(function () {
+                            //  window.location = "/App/InternalAuditPlans";
+                        });
+                    }
+
+                });
+
+            }
+
         });
         $('#MemberedAuditTeam').change(function () {
-
+            var startdate = $('#InternalAuditPlan_StartDate').val()
+            var enddate = $('#InternalAuditPlan_EndDate').val()
             if (!_$internalAuditPlanInformationForm.valid()) {
                 return;
             }

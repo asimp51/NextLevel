@@ -73,75 +73,25 @@ namespace GRC.Web.Areas.App.Controllers
 
         [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditActivities_Create, AppPermissions.Pages_InternalAuditActivities_Edit)]
         [IgnoreAntiforgeryToken]
-        public async Task<PartialViewResult> GetAuditPlanActivityModel(int? id, int? auditPlanid)
+        public async Task<PartialViewResult> GetAuditPlanActivityModel(int? id, int? auditPlanid,bool? isFinished, int? aSId )
         {
-            GetInternalAuditActivityForEditOutput getInternalAuditActivityForEditOutput=null;
-            List<User> Auditor = null;
-            List<User> AuditTeam = null;
-            List<long> MemberedAuditor = null;
-            List<long> MemberedAuditTeam = null;
+            ViewBag.ActivityId = id;
+            ViewBag.PlanId = auditPlanid;
+            ViewBag.isFinished = isFinished;
+            ViewBag.aSId = aSId;
 
-            if (id.HasValue)
-            {
-                getInternalAuditActivityForEditOutput = await _internalAuditActivitiesAppService.GetInternalAuditActivityForEdit(new EntityDto { Id = (int)id });
-                Auditor = (from o in _userRepository.GetAll()
-                           join o1 in _internalAuditPlanAuditorRepository.GetAll() on o.Id equals o1.AuditorId
-                           where (o.Id == o1.AuditorId && o1.InternalAuditPlanId == getInternalAuditActivityForEditOutput.InternalAuditActivity.InternalAuditPlanId)
-                           select o).ToList();
-                AuditTeam = (from o in _userRepository.GetAll()
-                             join o1 in _internalAuditPlanAuditTeamRepository.GetAll() on o.Id equals o1.AuditTeamId
-                             where (o.Id == o1.AuditTeamId && o1.InternalAuditPlanId == getInternalAuditActivityForEditOutput.InternalAuditActivity.InternalAuditPlanId)
-                             select o).ToList();
-
-                MemberedAuditor = (from o in _internalAuditActivityAuditorRepository.GetAll()
-                                   where o.InternalAuditActivityId == id
-                                   select o.AuditorId).ToList();
-
-                MemberedAuditTeam = (from o in _internalAuditActivityAuditTeamRepository.GetAll()
-                                     where o.InternalAuditActivityId == id
-                                     select o.AuditTeamId).ToList();
-
-            }
-            else
-            {
-                Auditor = (from o in _userRepository.GetAll()
-                           join o1 in _internalAuditPlanAuditorRepository.GetAll() on o.Id equals o1.AuditorId
-                          where (o.Id == o1.AuditorId && o1.InternalAuditPlanId== auditPlanid)
-                           select o).ToList();
-                AuditTeam = (from o in _userRepository.GetAll()
-                             join o1 in _internalAuditPlanAuditTeamRepository.GetAll() on o.Id equals o1.AuditTeamId
-                             where (o.Id == o1.AuditTeamId && o1.InternalAuditPlanId == auditPlanid)
-                             select o).ToList();
-
-
-
-                getInternalAuditActivityForEditOutput = new GetInternalAuditActivityForEditOutput
-                {
-                    InternalAuditActivity = new CreateOrEditInternalAuditActivityDto
-                        {
-                        InternalAuditPlanId = auditPlanid.Value
-                          }
-                };
-               
-            }
-
-                         //  getInternalAuditPlanForEditOutput.InternalAuditPlan.EndTime = DateTime.Now;
-                //getInternalAuditPlanForEditOutput.InternalAuditPlan.StartTime = DateTime.Now;
-           
-            var viewModel = new CreateOrEditInternalAuditActivityViewModel()
-            {
-                InternalAuditActivity = getInternalAuditActivityForEditOutput.InternalAuditActivity,
-                Auditor = Auditor,
-                AuditTeam = AuditTeam,
-                MemberedPlanAuditor = MemberedAuditor,
-                MemberedPlanAuditTeam = MemberedAuditTeam,
-            };
-           
-
-            return PartialView("_GetAuditPlanActivityModel", viewModel);
+            return PartialView("_GetAuditPlanActivityModel");
         }
 
+        public async Task<ViewComponentResult> GetAuditPlanActivityVC(int? id, int? auditPlanid, bool? isFinished, int? aSId)
+        {
+            ViewBag.ActivityId = id;
+            ViewBag.PlanId = auditPlanid;
+            ViewBag.isFinished = isFinished;
+            ViewBag.aSId = aSId;
 
+            return ViewComponent("AddEditActivity", new { id=id, auditPlanid= auditPlanid, isFinished= isFinished, aSId= aSId });
+        }
 
 
         public async Task<ActionResult> ViewInternalAuditActivity(int id)

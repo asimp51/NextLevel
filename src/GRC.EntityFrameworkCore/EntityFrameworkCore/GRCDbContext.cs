@@ -1,4 +1,5 @@
-﻿using GRC.CAR;
+﻿using GRC.MOC;
+using GRC.CAR;
 using GRC.Test;
 using GRC.RiskManagement;
 using GRC.Improvement;
@@ -53,6 +54,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ManagementOfChange> ManagementOfChanges { get; set; }
+
         public virtual DbSet<CorrectiveActionFile> CorrectiveActionFiles { get; set; }
 
         public virtual DbSet<RCAProposedPerson> RCAProposedPersons { get; set; }
@@ -678,7 +681,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<CorrectiveActionFile>(c =>
+           
+            modelBuilder.Entity<ManagementOfChange>(m =>
+            {
+                m.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<CorrectiveActionFile>(c =>
             {
                 c.HasIndex(e => new { e.TenantId });
             });

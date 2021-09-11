@@ -8,7 +8,10 @@ namespace GRC.InternalAudit.Dtos
 {
     public class CreateOrEditInternalAuditActivityDto : EntityDto<int?>
     {
+		public int InternalAuditScheduleId { get; set; }
+		public bool? isFinished { get; set; }
 
+		
 		public TimeSpan StartTime { get; set; }
 		
 		
