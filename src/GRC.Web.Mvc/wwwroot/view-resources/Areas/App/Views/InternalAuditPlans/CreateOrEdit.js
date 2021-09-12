@@ -30,7 +30,8 @@
             locale: abp.localization.currentLanguage.name,
             format: 'L',
         });
-        $('.add').click(function (e) {
+
+        $(document).on("click", '.add', function (e) {
             if (!_$internalAuditPlanInformationForm.valid()) {
                 return;
             }

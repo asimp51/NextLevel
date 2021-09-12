@@ -101,6 +101,7 @@ namespace GRC.InternalAudit
 			//else{
 			//	await Update(input);
 			//}
+			
 			var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
 			internalAuditSchedule.Status = 3;
 
@@ -115,9 +116,41 @@ namespace GRC.InternalAudit
 			{
 				internalAuditActivity.TenantId = (int?)AbpSession.TenantId;
 			}
+			var Id = await _internalAuditActivityRepository.InsertOrUpdateAndGetIdAsync(internalAuditActivity);
+
+			if (input.isFinished !=null && input.isFinished.Value== true)
+            {
+				var activity = (from a in _internalAuditActivityRepository.GetAll()
+								where a.DayDate == input.DayDate
+								select a).ToList();
+				foreach(var itm in activity)
+                {
+					var AuditActivity = await _internalAuditActivityRepository.FirstOrDefaultAsync((int)itm.Id);
+					AuditActivity.IsFinished = true;
+					await _internalAuditActivityRepository.InsertOrUpdateAsync(AuditActivity);
+				}
+				var internalAuditPlan = await _internalAuditPlanRepository.FirstOrDefaultAsync(input.InternalAuditPlanId);
+				int diff = (internalAuditPlan.EndDate.Date - internalAuditPlan.StartDate.Date).Days;
+				diff= diff + 1;
+				var activities = (from a in await _internalAuditActivityRepository.GetAllListAsync()
+								  where a.InternalAuditPlanId == input.InternalAuditPlanId
+								  select a).ToList();
+				var group = activities.GroupBy(c => new { c.DayDate, c.IsFinished }).Select(group => new
+				{
+					Date = group.Key.DayDate,
+					IsFinish = group.Key.IsFinished,
+					Count = group.Count()
+				});
+				if( diff==group.Count())
+                {
+					var internalAuditSchedule1 = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
+					internalAuditSchedule1.Status = 5;
+
+					await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule1);
+				}
+			}
 
 
-			var Id=await _internalAuditActivityRepository.InsertOrUpdateAndGetIdAsync(internalAuditActivity);
 			if (input.Id == null)
 			{
 				foreach (var item in input.MemberedActivityAuditor)
