@@ -25,8 +25,8 @@
             locale: abp.localization.currentLanguage.name,
             format: 'L'
         });
-
-        $("#ChecklistMaster_ManagementSystemTypeId,.selectpicker").selectpicker()
+        $(".select2").select2();
+        //   $("#ChecklistMaster_ManagementSystemTypeId,.selectpicker").selectpicker()
 
         var $repeater = $('.repeater').repeater({
             repeaters: [{

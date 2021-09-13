@@ -31,7 +31,7 @@
             modalClass: "SelectAuditPlanChecklist"
         });
 
-        $('.checklist').click(function () {
+        $('.checklistClause').click(function () {
             debugger;
             var id = $(this)[0].id;
             if (id == "") {

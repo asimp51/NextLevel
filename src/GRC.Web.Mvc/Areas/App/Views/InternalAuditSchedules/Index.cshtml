@@ -246,22 +246,24 @@
                                                                     <address class="fs-sm fw-400 mt-4 text-muted">
                                                                         <i class="fas fa-map-pin mr-2"></i> 15 Charist St, Detroit, MI, 48212, USA
                                                                     </address>*@
-                                                                <div class="d-flex flex-row">
-                                                                    <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm edit" @(itm.InternalAuditSchedule.Status==4 ? "style=display:none" :  "style=display:block") href="/App/InternalAuditPlans/CreateOrEdit/?Id=@(itm.InternalAuditPlan==null ? "": itm.InternalAuditPlan.Id.ToString())&InternalAuditScheduleId=@itm.InternalAuditSchedule.Id" id="@itm.InternalAuditSchedule.Id"><i class="flaticon-edit"></i> </a>
-                                                                    <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm checklist" @(itm.InternalAuditSchedule.Status==4 ? "style=display:none" :  "style=display:block") href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())"><i class="flaticon-list"></i> </a>
-                                                                    <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsplanreport" @(itm.InternalAuditSchedule.Status==4 ? "style=display:none" :  "style=display:block") id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" href="#"><i class="flaticon2-print"></i> </a>
-                                                                    <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsdelete" @(itm.InternalAuditSchedule.Status==4 ? "style=display:none" :  "style=display:block") id="@(itm.InternalAuditSchedule.Id)" href="#"><i class="flaticon-delete"></i> </a>
+                                                            <div class="d-flex flex-row">
+                                                                <a href="/App/InternalAuditPlans/CreateOrEdit/?Id=@(itm.InternalAuditPlan==null ? "": itm.InternalAuditPlan.Id.ToString())&InternalAuditScheduleId=@itm.InternalAuditSchedule.Id" id="@itm.InternalAuditSchedule.Id" class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm edit" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block")><i class="flaticon-edit"></i> </a>
 
-                                                                    @*<a href="javascript:void(0);" id="@itm.Objective.Id" class="mr-2 fs-xxl edit" style="color:#3b5998">
-                                                                            <i class="fab fa-facebook-square"></i>
-                                                                        </a>
-                                                                        <a href="javascript:void(0);" id="@itm.Objective.Id" class="mr-2 fs-xxl edit" style="color:#38A1F3">
-                                                                            <i class="fab fa-twitter-square"></i>
-                                                                        </a>
-                                                                        <a href="javascript:void(0);" id="@itm.Objective.Id" class="mr-2 fs-xxl jsdelete" style="color:#0077B5">
-                                                                            <i class="fab fa-linkedin"></i>
-                                                                        </a>*@
+                                                                <div class="btn-group" role="group">
+                                                                    <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm" data-toggle="dropdown" aria-expanded="false" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">
+                                                                        <i class="flaticon-list"></i>
+                                                                    </a>
+                                                                    @*<button type="button" class="btn btn-secondary dropdown-toggle waves-effect waves-themed" data-toggle="dropdown" aria-expanded="true">Dropdown</button>*@
+                                                                    <div class="dropdown-menu" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 37px; left: 0px;">
+                                                                        <a class="dropdown-item checklistClause" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByClause")</a>
+                                                                        <a class="dropdown-item checklistProcess" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByProcess")</a>
+                                                                    </div>
                                                                 </div>
+                                                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsplanreport" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" href="#"><i class="flaticon2-print"></i> </a>
+                                                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsdelete" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditSchedule.Id)" href="#"><i class="flaticon-delete"></i> </a>
+
+
+                                                            </div>
                                                             </div>
 
                                                         </div>

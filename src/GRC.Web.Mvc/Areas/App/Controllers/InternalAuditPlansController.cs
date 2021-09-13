@@ -329,6 +329,10 @@ namespace GRC.Web.Areas.App.Controllers
                 //    getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId < ChecklistSubClauseId).ToList().LastOrDefault() ?? new ChecklistQuestion();
 
                 //}
+                if(CLC==0)
+                {
+                    CLC = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id < id).ToList().Count + 1;
+                }
                 AuditQ = (from aq in _auditQuestionRepository.GetAll()
                           where aq.QuestionId == getChecklistQuestionForEditOutput.Id && aq.ChecklistSubClauseId == ChecklistSubClauseId
                           select new CreateOrEditAuditQuestionDto
@@ -380,7 +384,7 @@ namespace GRC.Web.Areas.App.Controllers
                                       InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
                                       ChecklistSubClauseId = aq.ChecklistSubClauseId
 
-                                  }).FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
+                                  }).FirstOrDefault() ;/*?? new CreateOrEditAuditQuestionDto();*/
                     }
                 }
                 else

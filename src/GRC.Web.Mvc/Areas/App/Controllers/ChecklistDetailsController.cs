@@ -25,6 +25,7 @@ using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.Web.Areas.App.Models.ChecklistDetails;
 using Microsoft.Office.Interop.Excel;
 using System.Data.OleDb;
+using Abp.Domain.Uow;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -42,11 +43,13 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<ManagementSystemType> _managementSystemTypeRepository;
         private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
         private readonly IRepository<ChecklistSubClause> _checklistSubClauseRepository;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
         private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
         private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
-        public ChecklistDetailsController(IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IChecklistDetailsAppService checklistDetailsAppService,IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IChecklistMastersAppService checklistMastersAppService)
+        public ChecklistDetailsController(IUnitOfWorkManager unitOfWorkManager,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IChecklistDetailsAppService checklistDetailsAppService,IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IChecklistMastersAppService checklistMastersAppService)
         {
+            _unitOfWorkManager = unitOfWorkManager;
             _checklistDetailsAppService = checklistDetailsAppService;
             _checklistDetailRepository = checklistDetailRepository;
             _checklistMastersAppService = checklistMastersAppService;
@@ -263,7 +266,8 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [HttpPost]
-        public JsonResult UploadExcelFile()
+        [UnitOfWork]
+        public async Task<JsonResult>  UploadExcelFile()
         {
 
 
@@ -336,12 +340,35 @@ namespace GRC.Web.Areas.App.Controllers
                             UseHeaderRow = true
                         }
                     });
+                   
                     int Count = result.Tables[0].Rows.Count;
                     int Id = 0;
                     int j = -1;
                     int k = -1;
                     int l = -1;
-                    for (int i = 0; i < result.Tables[0].Rows.Count; i++)
+                    for (int i = 0; i < 1; i++)
+                    {
+                        for (int jw = 5; jw < result.Tables[0].Columns.Count; jw++)
+                        {
+                            var data = result.Tables[0].Columns[jw].ColumnName;
+                            var isExist = (from op in _organizationProcessRepository.GetAll()
+                                           where op.OrganizationProcessName == data
+                                           select op).FirstOrDefault();
+                            if (isExist == null)
+                            {
+                                OrganizationProcess organizationProcess = new OrganizationProcess();
+                                organizationProcess.OrganizationProcessName = data;
+                                if (AbpSession.TenantId != null)
+                                {
+                                    organizationProcess.TenantId = (int?)AbpSession.TenantId;
+                                }
+                              await  _organizationProcessRepository.InsertAsync(organizationProcess);
+                                await CurrentUnitOfWork.SaveChangesAsync();
+                            }
+
+                        }
+                    }
+                        for (int i = 0; i < result.Tables[0].Rows.Count; i++)
                     {
                         if (result.Tables[0].Rows[i]["Title"].ToString() != "")
                         {
@@ -355,6 +382,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
                         }
+
                         for (int z = 2; z < 11; z++)
                         {
 
@@ -403,7 +431,11 @@ namespace GRC.Web.Areas.App.Controllers
                                 if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
                                 {
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 1;
+                                    var data = result.Tables[0].Columns[z].ColumnName;
+                                    var isExist = (from op in _organizationProcessRepository.GetAll()
+                                                   where op.OrganizationProcessName == data
+                                                   select op).FirstOrDefault();
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
                                     checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
@@ -413,7 +445,11 @@ namespace GRC.Web.Areas.App.Controllers
                                 {
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 2;
+                                    var data = result.Tables[0].Columns[z].ColumnName;
+                                    var isExist = (from op in _organizationProcessRepository.GetAll()
+                                                   where op.OrganizationProcessName == data
+                                                   select op).FirstOrDefault();
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
                                     checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
@@ -423,7 +459,11 @@ namespace GRC.Web.Areas.App.Controllers
                                 {
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 3;
+                                    var data = result.Tables[0].Columns[z].ColumnName;
+                                    var isExist = (from op in _organizationProcessRepository.GetAll()
+                                                   where op.OrganizationProcessName == data
+                                                   select op).FirstOrDefault();
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
                                     checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
@@ -433,7 +473,11 @@ namespace GRC.Web.Areas.App.Controllers
                                 {
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 4;
+                                    var data = result.Tables[0].Columns[z].ColumnName;
+                                    var isExist = (from op in _organizationProcessRepository.GetAll()
+                                                   where op.OrganizationProcessName == data
+                                                   select op).FirstOrDefault();
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
                                     checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
@@ -443,7 +487,11 @@ namespace GRC.Web.Areas.App.Controllers
                                 {
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 5;
+                                    var data = result.Tables[0].Columns[z].ColumnName;
+                                    var isExist = (from op in _organizationProcessRepository.GetAll()
+                                                   where op.OrganizationProcessName == data
+                                                   select op).FirstOrDefault();
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
                                     checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
@@ -453,7 +501,11 @@ namespace GRC.Web.Areas.App.Controllers
                                 {
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 6;
+                                    var data = result.Tables[0].Columns[z].ColumnName;
+                                    var isExist = (from op in _organizationProcessRepository.GetAll()
+                                                   where op.OrganizationProcessName == data
+                                                   select op).FirstOrDefault();
+                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
                                     checkListDetail.ChecklistMasterList[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
