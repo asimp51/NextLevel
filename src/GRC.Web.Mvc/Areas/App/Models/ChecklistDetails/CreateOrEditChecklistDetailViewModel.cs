@@ -15,12 +15,13 @@ namespace GRC.Web.Areas.App.Models.ChecklistDetails
         public List<ChecklistQuestionOrganizationProcessDto> SelectedChecklistQuestionOrganizationProcess { get; set; }
         public List<ChecklistMasterDto> ChecklistMasterList { get; set; }
         public List<ManagementSystemType> ManagementSystemType { get; set; }
-        public List<ChecklistSubClause> ChecklistSubClause { get; set; }
+        public List<ChecklistSubClauseDto> ChecklistSubClause { get; set; }
 
-        public List<ChecklistQuestion> ChecklistQuestion { get; set; }
-        public ChecklistQuestion ChecklistQuestionSingle { get; set; }
+        public List<ChecklistQuestionDto> ChecklistQuestion { get; set; }
+        public ChecklistQuestionDto ChecklistQuestionSingle { get; set; }
+        public OrganizationProcessDto OrganizationProcesses { get; set; }
 
-        public List<OrganizationProcess> OrganizationProcess { get; set; }
+        public List<OrganizationProcessDto> OrganizationProcess { get; set; }
         public List<int> SelectedOrganizationProcess { get; set; }
 
         public int? SelectedManagementSystemType { get; set; }

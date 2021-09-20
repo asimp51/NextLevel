@@ -16,7 +16,7 @@ namespace GRC.QMS.InternalAudit.Question
 
 		Task<GetAuditQuestionForEditOutput> GetAuditQuestionForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditAuditQuestionDto input);
+		Task<object> CreateOrEdit(CreateOrEditAuditQuestionDto input);
 
 		Task Delete(EntityDto input);
 

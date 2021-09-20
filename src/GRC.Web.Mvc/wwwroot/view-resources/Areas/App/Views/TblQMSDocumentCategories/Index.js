@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.TblQMSDocumentCategories.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/TblQMSDocumentCategories/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblQMSDocumentCategories/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTblQMSDocumentCategoryModal'
+        });       
 
 		 var _viewTblQMSDocumentCategoryModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/TblQMSDocumentCategories/ViewtblQMSDocumentCategoryModal',
@@ -60,7 +64,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/TblQMSDocumentCategories/ViewTblQMSDocumentCategory/" + data.record.tblQMSDocumentCategory.id;
+                                    _viewTblQMSDocumentCategoryModal.open({ id: data.record.tblQMSDocumentCategory.id });
                                 }
                         },
 						{
@@ -69,7 +73,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/TblQMSDocumentCategories/CreateOrEdit/" + data.record.tblQMSDocumentCategory.id;                                
+                            _createOrEditModal.open({ id: data.record.tblQMSDocumentCategory.id });                                
                             }
                         }, 
 						{
@@ -124,7 +128,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewTblQMSDocumentCategoryButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _tblQMSDocumentCategoriesService

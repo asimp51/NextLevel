@@ -117,8 +117,9 @@ namespace GRC.Web.Startup
 #if DEBUG
                 .AddRazorRuntimeCompilation()
 #endif
-                .AddNewtonsoftJson()
+                .AddNewtonsoftJson(option=>option.SerializerSettings.PreserveReferencesHandling=Newtonsoft.Json.PreserveReferencesHandling.Objects)
                 .AddSessionStateTempDataProvider();
+            services.AddMemoryCache();
 
             services.AddSession();
 
@@ -253,6 +254,7 @@ namespace GRC.Web.Startup
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
         {
             //Initializes ABP framework.
+            
             
             app.UseAbp(options =>
             {

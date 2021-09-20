@@ -3,7 +3,7 @@
 @using GRC.Web.Areas.App.Startup
 @model TblQMSDocumentTypesViewModel
 @{
-    ViewBag.CurrentPageName = AppPageNames.Common.QMSDocumentTypes;
+    ViewBag.CurrentPageName = AppPageNames.Common.TblQMSDocumentTypes;
 }
 @section Scripts
 {
@@ -28,7 +28,7 @@
                             <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
             @if (IsGranted(AppPermissions.Pages_TblQMSDocumentTypes_Create))
                             {
-                                <a href="\App\TblQMSDocumentTypes\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTblQMSDocumentType")</a>                
+                                <button id="CreateNewTblQMSDocumentTypeButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTblQMSDocumentType")</button>                
                             }
                         </div>
                     </div>

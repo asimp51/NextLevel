@@ -5,13 +5,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace GRC.QMS.InternalAudit.Question.Dtos
 {
-    public class CreateOrEditAuditQuestionDto : EntityDto<int?>
+    public class CreateOrEditAuditQuestionDto : AuditedEntityDto<int?>
     {
 
-		public int QuestionId { get; set; }
+		public int? QuestionId { get; set; }
 		
 		
-		public int FindingId { get; set; }
+		public int? FindingId { get; set; }
 		
 		
 		public string Description { get; set; }
@@ -23,12 +23,13 @@ namespace GRC.QMS.InternalAudit.Question.Dtos
 		public bool ReportFinding { get; set; }
 		
 		
-		public int InternalAuditPlanChecklistId { get; set; }
+		public int? InternalAuditPlanChecklistId { get; set; }
 		
 		
-		public int ChecklistSubClauseId { get; set; }
-		
-		
+		public int? ChecklistSubClauseId { get; set; }
 
-    }
+		public  int? OrganizationProessId { get; set; }
+
+
+	}
 }

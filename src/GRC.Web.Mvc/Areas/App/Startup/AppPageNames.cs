@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string TblQMSDocumentCategories = "DocumentControl.TblQMSDocumentCategories";
+            public const string TblQMSDocumentTypes = "DocumentControl.TblQMSDocumentTypes";
             public const string ManagementOfChanges = "MOC.ManagementOfChanges";
             public const string CorrectiveActionFiles = "CAR.CorrectiveActionFiles";
             public const string RCAProposedPersons = "CAR.RCAProposedPersons";

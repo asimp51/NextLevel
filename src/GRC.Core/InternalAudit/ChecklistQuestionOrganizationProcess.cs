@@ -15,7 +15,12 @@ namespace GRC.InternalAudit
 		public virtual int ChecklistQuestionId { get; set; }
 		
 		public virtual int OrganizationProcessId { get; set; }
-		
 
-    }
+		[ForeignKey("ChecklistQuestionId")]
+		public ChecklistQuestion ChecklistQuestionFk { get; set; }
+
+		[ForeignKey("OrganizationProcessId")]
+		public OrganizationProcess OrganizationProcessFk { get; set; }
+
+	}
 }

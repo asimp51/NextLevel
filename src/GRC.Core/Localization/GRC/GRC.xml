@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="MOC">M o c</text>
+  <texts>
+    <text name="MOC">M o c</text>
     <text name="ManagementOfChange">Management of change</text>
     <text name="GRC.MOC.ManagementOfChange">ManagementOfChange</text>
     <text name="ChangeSource">Change source</text>
@@ -135,8 +136,22 @@
     <text name="NotIsProposedRequired">Not is proposed required</text>
     <text name="StaffSelection">Staff selection</text>
     <text name="RCADate">Date</text>
-    <text name="Yes">Yes</text>
-    <text name="No">No</text>
+    <text name="FreeStyle">Free Style</text>
+    <text name="DraftDocument">Draft Document</text>
+    <text name="UploadDraftDocument">Upload Draft Document</text>
+    <text name="CreatedBy">Created By</text>
+    <text name="LastModifiedBy">Last Modified By</text>
+    <text name="DOCUMENTINFORMATION">DOCUMENT INFORMATION</text>
+    <text name="SelectADocumentType">Select Document Type</text>
+    <text name="DocumentCode">Document Code</text>
+    <text name="DocumentCurrentVersion">Document Current Version</text>
+    <text name="SelectADocumentCategory">Select Document Category</text>
+    <text name="PleaseSelect">Please Select....</text>
+    <text name="REVIEWAPPROVALWORKFLOW">REVIEW &#38; APPROVAL WORKFLOW</text>
+    <text name="RIGHTSADMINISTRATION">RIGHTS ADMINISTRATION</text>
+    <text name="ViewRights">View Rights</text>
+    <text name="ViewAndChangeRights">View And Change Rights</text>
+
     <text name="RCAProposedBy">Root cause, MOC and CA proposed by</text>
 
     <text name="CommunicatedTo">Communicated To</text>
@@ -423,6 +438,7 @@
     <text name="GRC.Common.ApplicationComments">ApplicationComments</text>
     <text name="ModuleName">Module name</text>
     <text name="Username">Username</text>
+    <text name="Createcustomteam">Create Custom Team</text>
     <text name="ApplicationCommentsesHeaderInfo">Application commentses header info</text>
     <text name="CreateNewApplicationComments">Create new application comments</text>
     <text name="EditApplicationComments">Edit application comments</text>
@@ -438,7 +454,7 @@
     <text name="TblTeamTeamName">Tbl team team name</text>
     <text name="PickTblTeam">Pick tbl team</text>
     <text name="TblTeam">Tbl team</text>
-    <text name="GRC.LookUps.TblTeam">TblTeam</text>
+    <text name="GRC.LookUps.TblTeam">Team</text>
     <text name="TeamName">Team name</text>
     <text name="TblTeamsHeaderInfo">Tbl teams header info</text>
     <text name="CreateNewTblTeam">Create new tbl team</text>
@@ -447,7 +463,8 @@
     <text name="TblTeams">Tbl teams</text>
     <text name="FromDate">From date</text>
     <text name="ToDate">To date</text>
-    <text name="IsQuarterly">Is quarterly</text>
+    <text name="Customtimeline">Custom Timeline</text>
+    <text name="Quarterly">Quarterly</text>
     <text name="NotIsQuarterly">Not is quarterly</text>
     <text name="IsTeam">Is team</text>
     <text name="NotIsTeam">Not is team</text>
@@ -472,6 +489,7 @@
     <text name="EditKeyResult">Edit key result</text>
     <text name="DeleteKeyResult">Delete key result</text>
     <text name="KeyResults">Key results</text>
+    <text name="ViewandSave">View and Save</text>
     <text name="Quarter">Quarter</text>
     <text name="GRC.ObjectiveManagement.Quarter">Quarter</text>
     <text name="QuartersHeaderInfo">Quarters header info</text>
@@ -1630,6 +1648,14 @@
     <text name="InternalAuditActivity">Internal audit activity</text>
     <text name="GRC.InternalAudit.InternalAuditActivity">InternalAuditActivity</text>
     <text name="Description">Description</text>
+    <text name="ByClause">By Clause</text>
+    <text name="ByProcess">By Process</text>
+    <text name="Yes">Yes</text>
+    <text name="No">No</text>
+    <text name="NotApplicable">Not Applicable</text>
+    <text name="NotAudited">Not Audited</text>
+    <text name="Completionwith">Completion with</text>
+
     <text name="InternalAuditActivitiesHeaderInfo">Internal audit activities header info</text>
     <text name="CreateNewInternalAuditActivity">Create new internal audit activity</text>
     <text name="EditInternalAuditActivity">Edit internal audit activity</text>

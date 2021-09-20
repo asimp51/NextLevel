@@ -54,9 +54,33 @@ namespace GRC.Web.Areas.App.Controllers
 
 				return View(viewModel);
 			}
-			
+		[AbpMvcAuthorize(AppPermissions.Pages_DocumentCategories_Create, AppPermissions.Pages_DocumentCategories_Edit)]
+		public async Task<PartialViewResult> CreateOrEditModal(int? id)
+		{
+			GetDocumentCategoryForEditOutput getDocumentCategoryForEditOutput;
 
-        public async Task<ActionResult> ViewDocumentCategory(int id)
+			if (id.HasValue)
+			{
+				getDocumentCategoryForEditOutput = await _documentCategoriesAppService.GetDocumentCategoryForEdit(new EntityDto { Id = (int)id });
+			}
+			else
+			{
+				getDocumentCategoryForEditOutput = new GetDocumentCategoryForEditOutput
+				{
+					DocumentCategory = new CreateOrEditDocumentCategoryDto()
+				};
+			}
+
+			var viewModel = new CreateOrEditDocumentCategoryViewModel()
+			{
+				DocumentCategory = getDocumentCategoryForEditOutput.DocumentCategory,
+			};
+
+
+			return PartialView("_CreateOrEditModal", viewModel);
+		}
+
+		public async Task<ActionResult> ViewDocumentCategory(int id)
         {
 			var getDocumentCategoryForViewDto = await _documentCategoriesAppService.GetDocumentCategoryForView(id);
 

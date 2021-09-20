@@ -12,9 +12,9 @@ namespace GRC.QMS.InternalAudit.Question
 			public int? TenantId { get; set; }
 			
 
-		public virtual int QuestionId { get; set; }
+		public virtual int? QuestionId { get; set; }
 		
-		public virtual int FindingId { get; set; }
+		public virtual int? FindingId { get; set; }
 		
 		public virtual string Description { get; set; }
 		
@@ -22,10 +22,11 @@ namespace GRC.QMS.InternalAudit.Question
 		
 		public virtual bool ReportFinding { get; set; }
 		
-		public virtual int InternalAuditPlanChecklistId { get; set; }
+		public virtual int? InternalAuditPlanChecklistId { get; set; }
 		
-		public virtual int ChecklistSubClauseId { get; set; }
-		
+		public virtual int? ChecklistSubClauseId { get; set; }
 
-    }
+		public virtual int? OrganizationProessId { get; set; }
+
+	}
 }

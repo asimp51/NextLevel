@@ -127,20 +127,36 @@
         function getChecklistDetails() {
             dataTable.ajax.reload();
         }
-
+        var link;
         $(document).keypress(function (e) {
             auditPlanId = $("#auditPlanId").val();
+           var clType= $("#clType").val();
+            if (clType == "1") {
+                link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
+            }
+            else {
+                link = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
+
+            }
             checklistId = $("input[name='chkName']:checked").val();
             if (e.keyCode == 13) {
               //  $(':button:contains("Save")').click();
-                window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
+                window.location = link;
               //  $('.SelectAuditPlanChecklist').close()
             }
         });
         $(':button:contains("Save")').click(function () {
             auditPlanId = $("#auditPlanId").val();
             checklistId = $("input[name='chkName']:checked").val();
-            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
+            var clType = $("#clType").val();
+            if (clType == "1") {
+                link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
+            }
+            else {
+                link = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
+
+            }
+            window.location = link;
         });
         
         //  $('.SelectAuditPlanChecklist').close()

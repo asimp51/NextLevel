@@ -5,7 +5,7 @@ using Abp.Application.Services.Dto;
 
 namespace GRC.InternalAudit.Dtos
 {
-    public class ChecklistQuestionDto : EntityDto
+    public class ChecklistQuestionDto : AuditedEntityDto , IEquatable<ChecklistQuestionDto>
     {
 		public int ChecklistSubClauseId { get; set; }
 
@@ -14,6 +14,20 @@ namespace GRC.InternalAudit.Dtos
         public int Count { get; set; }
 
         public List<ChecklistQuestionOrganizationProcessDto> SelectedChecklistQuestionOrganizationProcess { get; set; }
+        public bool Equals(ChecklistQuestionDto other)
+        {
+            if (Question == other.Question && ChecklistSubClauseId == other.ChecklistSubClauseId)
+                return true;
 
+            return false;
+        }
+
+        public override int GetHashCode()
+        {
+            int hashFirstName = Question == null ? 0 : Question.GetHashCode();
+            int hashLastName = ChecklistSubClauseId == null ? 0 : ChecklistSubClauseId.GetHashCode();
+
+            return hashFirstName ^ hashLastName;
+        }
     }
 }

@@ -17,45 +17,6 @@
 }
 
 
-<style>
-    .document-editor {
-        border: 1px solid var(--ck-color-base-border);
-        border-radius: var(--ck-border-radius);
-        /* Set vertical boundaries for the document editor. */
-        max-height: 700px;
-        /* This element is a flex container for easier rendering. */
-        display: flex;
-        flex-flow: column nowrap;
-    }
-    /* Make the editable container look like the inside of a native word processor application. */
-    .document-editor__editable-container {
-        padding: calc( 2 * var(--ck-spacing-large) );
-        /*        background: var(--ck-color-base-foreground);
-    */ /* Make it possible to scroll the "page" of the edited content. */
-        overflow-y: scroll;
-    }
-
-        .document-editor__editable-container .ck-editor__editable {
-            /* Set the dimensions of the "page". */
-            /*            width: 15.8cm;
-    */ min-height: 21cm;
-            /* Keep the "page" off the boundaries of the container. */
-            padding: 1cm 2cm 2cm;
-            border: 1px hsl( 0,0%,82.7% ) solid;
-            border-radius: var(--ck-border-radius);
-            background: white;
-            /* The "page" should cast a slight shadow (3D illusion). */
-            box-shadow: 0 0 5px hsla( 0,0%,0%,.1 );
-            /* Center the "page". */
-            margin: 0 auto;
-        }
-
-    .document-editor .ck-content,
-    .document-editor .ck-heading-dropdown .ck-list .ck-button__label {
-        font: 16px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
-    }
-</style>
-
 
 
 <div class="subheader">
@@ -67,7 +28,52 @@
     </h1>
     @if (!Model.IsEditMode)
     {
-
+        <div class="row">
+            <div class="col-sm-6 col-xl-3">
+                <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g">
+                    <div class="">
+                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                            21.5k
+                            <small class="m-0 l-h-n">users signed up</small>
+                        </h3>
+                    </div>
+                    <i class="fal fa-user position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="p-3 bg-warning-400 rounded overflow-hidden position-relative text-white mb-g">
+                    <div class="">
+                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                            $10,203
+                            <small class="m-0 l-h-n">Visual Index Figure</small>
+                        </h3>
+                    </div>
+                    <i class="fal fa-gem position-absolute pos-right pos-bottom opacity-15  mb-n1 mr-n4" style="font-size: 6rem;"></i>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="p-3 bg-success-200 rounded overflow-hidden position-relative text-white mb-g">
+                    <div class="">
+                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                            - 103.72
+                            <small class="m-0 l-h-n">Offset Balance Ratio</small>
+                        </h3>
+                    </div>
+                    <i class="fal fa-lightbulb position-absolute pos-right pos-bottom opacity-15 mb-n5 mr-n6" style="font-size: 8rem;"></i>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="p-3 bg-info-200 rounded overflow-hidden position-relative text-white mb-g">
+                    <div class="">
+                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                            +40%
+                            <small class="m-0 l-h-n">Product level increase</small>
+                        </h3>
+                    </div>
+                    <i class="fal fa-globe position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n4" style="font-size: 6rem;"></i>
+                </div>
+            </div>
+        </div>
         <div class="subheader-block d-lg-flex align-items-center">
             <div class="d-inline-flex flex-column justify-content-center mr-3">
                 <span class="fw-300 fs-xs d-block opacity-50">
@@ -159,23 +165,23 @@
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title">
                                                 <i class="fal fa-file-alt"></i>
-                                                DOCUMENT INFORMATION
+                                                @L("DOCUMENTINFORMATION")
                                             </div>
                                             @*<button class="btn btn-icon btn-xs btn-danger ml-auto fs-xl waves-effect waves-themed" data-toggle="dropdown">
-                                        <i class="fal fa-ellipsis-v"></i>
-                                    </button>
-                                    <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
-                                        <button class="dropdown-item">
-                                            Option 1
-                                        </button>
-                                        <button class="dropdown-item">
-                                            Option 2
-                                        </button>
-                                        <div class="dropdown-divider m-0"></div>
-                                        <button class="dropdown-item">
-                                            Refresh
-                                        </button>
-                                    </div>*@
+                                                    <i class="fal fa-ellipsis-v"></i>
+                                                </button>
+                                                <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
+                                                    <button class="dropdown-item">
+                                                        Option 1
+                                                    </button>
+                                                    <button class="dropdown-item">
+                                                        Option 2
+                                                    </button>
+                                                    <div class="dropdown-divider m-0"></div>
+                                                    <button class="dropdown-item">
+                                                        Refresh
+                                                    </button>
+                                                </div>*@
                                         </div>
                                         <div class="card-body">
                                             @if (Model.IsEditMode)
@@ -238,14 +244,14 @@
                                             <!-- we wrap header title inside a div tag with utility padding -->
                                             <div class="card-title">
                                                 <i class="fal fa-pen"></i>
-                                                REVIEW & APPROVAL WORKFLOW
+                                                @L("REVIEWAPPROVALWORKFLOW") 
                                             </div>
                                             @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
-                                        Add new
-                                    </button>
-                                    <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
-                                        <i class="fal fa-arrow-down"></i>
-                                    </button>*@
+                                                    Add new
+                                                </button>
+                                                <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
+                                                    <i class="fal fa-arrow-down"></i>
+                                                </button>*@
                                         </div>
                                         <div class="card-body">
                                             <div class="form-group">
@@ -288,12 +294,12 @@
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title">
                                                 <i class="fal fa-user-lock"></i>
-                                                RIGHTS ADMINISTRATION
+                                                @L("RIGHTSADMINISTRATION")
                                             </div>
                                             @*<div class="custom-control d-flex custom-switch ml-auto">
-                                        <input id="demo-switch" type="checkbox" class="custom-control-input" checked="checked">
-                                        <label class="custom-control-label fw-500" for="demo-switch"></label>
-                                    </div>*@
+                                                    <input id="demo-switch" type="checkbox" class="custom-control-input" checked="checked">
+                                                    <label class="custom-control-label fw-500" for="demo-switch"></label>
+                                                </div>*@
                                         </div>
                                         <div class="card-body">
                                             <div class="form-group">
@@ -366,18 +372,18 @@
                                                 <div class="col-md-12">
                                                     <div class="form-group">
 
-                                                        <div class="btn-group" data-toggle="buttons">
-                                                            <label class="btn btn-default @(Model.DocumentManagement.DocumentTemplateType == "1"  ? ("active") : (""))">
+                                                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                                            <label class="btn btn-info waves-effect waves-themed @(Model.DocumentManagement.DocumentTemplateType == "1"  ? ("active") : (""))">
                                                                 <input type="radio" name="documentTemplateType" value="1" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "1" ? "checked=\"checked\"" : "")>
-                                                                Free Style
+                                                                @L("FreeStyle")
                                                             </label>
-                                                            <label class="btn bg-color-blueLight txt-color-white @(Model.DocumentManagement.DocumentTemplateType== "2"  ? ("active") : (""))">
+                                                            <label class="btn btn-info waves-effect waves-themed @(Model.DocumentManagement.DocumentTemplateType== "2"  ? ("active") : (""))">
                                                                 <input type="radio" name="documentTemplateType" value="2" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "2" ? "checked=\"checked\"" : "")>
-                                                                Draft Document
+                                                                @L("DraftDocument") 
                                                             </label>
-                                                            <label class="btn bg-color-blueDark txt-color-white@(Model.DocumentManagement.DocumentTemplateType == "3"  ? ("active") : (""))">
+                                                            <label class="btn btn-info waves-effect waves-themed @(Model.DocumentManagement.DocumentTemplateType == "3"  ? ("active") : (""))">
                                                                 <input type="radio" name="documentTemplateType" value="3" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == "3" ? "checked=\"checked\"" : "")>
-                                                                Upload Draft Document
+                                                                @L("UploadDraftDocument")
                                                             </label>
 
                                                         </div>
@@ -389,40 +395,63 @@
 
                                                         <div class="form-group row" id="freestyle" style="display:none">
 
-                                                            <div class="document-editor">
-                                                                <div class="document-editor__toolbar"></div>
-                                                                <div class="document-editor__editable-container">
-                                                                    <div class="document-editor__editable">
-
-
-                                                                    </div>
-                                                                </div>
+                                                            <div class="container">
+                                                                <textarea id="editor">
+	
+	</textarea>
                                                             </div>
                                                         </div>
                                                         <div class="form-group row" id="template" style="display:none">
 
-                                                            <div class="document-editor">
-                                                                <div class="document-editor__toolbar"></div>
-                                                                <div class="document-editor__editable-container">
-                                                                    <div class="document-editor__editable1">
-                                                                        <p>Purpose<p>
-                                                                        <p>Responsibility<p>
-                                                                        <p>Document Details<p>
-                                                                        <p>Flowchart(If applicable)<p>
-                                                                        <p>Link other document or record<p>
-
-                                                                    </div>
-                                                                </div>
+                                                            <div class="container">
+                                                                <textarea id="editor1">
+		&lt;h2 style="text-align: center;"&gt;The Flavorful Tuscany Meetup&lt;/h2&gt;
+		&lt;p style="text-align: center;"&gt;&lt;span style="color: #007ac9;"&gt;&lt;strong&gt;Welcome letter&lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;
+		&lt;p&gt;Dear Guest,&lt;/p&gt;
+		&lt;p&gt;We are delighted to welcome you to the annual &lt;em&gt;Flavorful Tuscany Meetup&lt;/em&gt; and hope you will enjoy the programme as well as your stay at the Bilancino Hotel.&lt;/p&gt;
+		&lt;p&gt;Please find below the full schedule of the event.&lt;/p&gt;
+		&lt;table class="schedule" cellpadding="15" cellspacing="0" style="border-collapse:collapse;width:100%;"&gt;
+			&lt;thead&gt;
+				&lt;tr&gt;
+					&lt;th colspan="2" scope="col" style="background-color: #F2F9FF; text-align: center; font-size: 21px;"&gt;&lt;span&gt;Saturday, July 14&lt;/span&gt;&lt;/th&gt;
+				&lt;/tr&gt;
+			&lt;/thead&gt;
+			&lt;tbody&gt;
+				&lt;tr&gt;
+					&lt;td style="white-space:nowrap;"&gt;&lt;span&gt;9:30 AM - 11:30 AM&lt;/span&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;span&gt;Americano vs. Brewed - “know your coffee” session with &lt;strong&gt;Stefano Garau&lt;/strong&gt;&lt;/span&gt;&lt;/td&gt;
+				&lt;/tr&gt;
+				&lt;tr&gt;
+					&lt;td style="white-space:nowrap;"&gt;&lt;span&gt;1:00 PM - 3:00 PM&lt;/span&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;span&gt;Pappardelle al pomodoro - live cooking session with &lt;strong&gt;Rita Fresco&lt;/strong&gt;&lt;/span&gt;&lt;/td&gt;
+				&lt;/tr&gt;
+				&lt;tr&gt;
+					&lt;td style="white-space:nowrap;"&gt;&lt;span&gt;5:00 PM - 8:00 PM&lt;/span&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;span&gt;Tuscan vineyards at a glance - wine-tasting session with &lt;strong&gt;Frederico Riscoli&lt;/strong&gt;&lt;/span&gt;&lt;/td&gt;
+				&lt;/tr&gt;
+			&lt;/tbody&gt;
+		&lt;/table&gt;
+		&lt;blockquote&gt;
+			&lt;p&gt;The annual Flavorful Tuscany meetups are always a culinary discovery. You get the best of Tuscan flavors during an intense one-day stay at one of the top hotels of the region. All the sessions are lead by top chefs passionate about their profession. I would certainly recommend to save the date in your calendar for this one!&lt;/p&gt;
+			&lt;p&gt;Angelina Calvino, food journalist&lt;/p&gt;
+		&lt;/blockquote&gt;
+		&lt;p&gt;Please arrive at the Bilancino Hotel reception desk at least &lt;strong&gt;half an hour earlier&lt;/strong&gt; to make sure that the registration process goes as smoothly as possible.&lt;/p&gt;
+		&lt;p&gt;We look forward to welcoming you to the event.&lt;/p&gt;
+		&lt;p&gt;&lt;/p&gt;
+		&lt;p&gt;&lt;strong&gt;Victoria Valc&lt;/strong&gt;&lt;/p&gt;
+		&lt;p&gt;&lt;strong&gt;Event Manager&lt;/strong&gt;&lt;/p&gt;
+		&lt;p&gt;&lt;strong&gt;Bilancino Hotel&lt;/strong&gt;&lt;/p&gt;
+	</textarea>
                                                             </div>
                                                         </div>
-                                                        <div id="explorer" style="display:none">
-                                                            @*<div id="elfinder"></div>*@
-                                                            <section class="smart-form">
-                                                                <div class="input input-file">
-                                                                    <span class="button"><input id="DocumentManagement_FilePath" type="file" name="File" onchange="this.parentNode.nextSibling.value = this.value">Browse</span><input type="text" placeholder="Include some file" readonly="">
-                                                                </div>
-                                                                @*<input class="form-control" id="DocumentManagement_DocumentName" value="@Model.DocumentManagement.FilePath" type="file" name="documentName" />*@
-                                                            </section>
+                                                        <div id="explorer" class="dropzone needsclick" style="display:none">
+
+                                                            <div class="dz-message needsclick">
+                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                <br>
+                                                                <span class="fs-sm text-muted">This is just a demo dropzone. Selected files are <strong>not</strong> actually uploaded.</span>
+                                                            </div>
                                                         </div>
                                                     </div>
 
@@ -444,7 +473,7 @@
                     </form>
 
                     <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
-                        <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Submit form</button>
+                        <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">@L("Save")</button>
                     </div>
                 }
                 else
@@ -452,8 +481,8 @@
                     <div class="panel-content">
 
                         <div class="row pt-3">
-                          
-                            
+
+
                             <div class="col-xl-8">
                                 <div class="card border mb-g">
                                     <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -461,14 +490,14 @@
                                         <!-- we wrap header title inside a div tag with utility padding -->
                                         <div class="card-title">
                                             <i class="fal fa-pen"></i>
-                                           Document Viewer
+                                            Document Viewer
                                         </div>
                                         @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
-                    Add new
-                </button>
-                <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
-                    <i class="fal fa-arrow-down"></i>
-                </button>*@
+                                                Add new
+                                            </button>
+                                            <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
+                                                <i class="fal fa-arrow-down"></i>
+                                            </button>*@
                                     </div>
                                     <div class="card-body">
                                         <div class="form-group">
@@ -478,7 +507,7 @@
 
                                             </div>
                                         </div>
-                                     
+
                                     </div>
                                 </div>
 
@@ -490,12 +519,12 @@
                                         <!-- we wrap header title inside a span tag with utility padding -->
                                         <div class="card-title">
                                             <i class="fal fa-user-lock"></i>
-                                           Collaboration
+                                            Collaboration
                                         </div>
                                         @*<div class="custom-control d-flex custom-switch ml-auto">
-                                    <input id="demo-switch" type="checkbox" class="custom-control-input" checked="checked">
-                                    <label class="custom-control-label fw-500" for="demo-switch"></label>
-                                </div>*@
+                                                <input id="demo-switch" type="checkbox" class="custom-control-input" checked="checked">
+                                                <label class="custom-control-label fw-500" for="demo-switch"></label>
+                                            </div>*@
                                     </div>
                                     <div class="card-body">
                                         <div class="d-flex flex-column">
@@ -636,7 +665,7 @@
                                     </div>
                                 </div>
                             </div>
-                           
+
                         </div>
 
                     </div>
@@ -644,9 +673,9 @@
                 }
             </div>
         </div>
-                        
-                    </div>
-                </div>
+
+    </div>
+</div>
 
 
 

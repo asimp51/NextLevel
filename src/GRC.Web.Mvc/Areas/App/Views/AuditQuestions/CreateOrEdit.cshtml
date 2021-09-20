@@ -50,12 +50,12 @@
 				            
 								<div class="form-group">
 									<label for="AuditQuestion_QuestionId">@L("QuestionId")</label>
-									<input class="form-control m-input" id="AuditQuestion_QuestionId" value="@Model.AuditQuestion.QuestionId.ToString(CultureInfo.InvariantCulture)" type="number" name="questionId"  />
+									<input class="form-control m-input" id="AuditQuestion_QuestionId" value="@Model.AuditQuestion.QuestionId.Value.ToString(CultureInfo.InvariantCulture)" type="number" name="questionId"  />
 								</div>
 					
 								<div class="form-group">
 									<label for="AuditQuestion_FindingId">@L("FindingId")</label>
-									<input class="form-control m-input" id="AuditQuestion_FindingId" value="@Model.AuditQuestion.FindingId.ToString(CultureInfo.InvariantCulture)" type="number" name="findingId"  />
+									<input class="form-control m-input" id="AuditQuestion_FindingId" value="@Model.AuditQuestion.FindingId.Value.ToString(CultureInfo.InvariantCulture)" type="number" name="findingId"  />
 								</div>
 					
 								<div class="form-group">

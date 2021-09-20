@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.TblQMSDocumentTypes.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/TblQMSDocumentTypes/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblQMSDocumentTypes/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTblQMSDocumentTypeModal'
+        });       
 
 		 var _viewTblQMSDocumentTypeModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/TblQMSDocumentTypes/ViewtblQMSDocumentTypeModal',
@@ -60,7 +64,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/TblQMSDocumentTypes/ViewTblQMSDocumentType/" + data.record.tblQMSDocumentType.id;
+                                    _viewTblQMSDocumentTypeModal.open({ id: data.record.tblQMSDocumentType.id });
                                 }
                         },
 						{
@@ -69,7 +73,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/TblQMSDocumentTypes/CreateOrEdit/" + data.record.tblQMSDocumentType.id;                                
+                            _createOrEditModal.open({ id: data.record.tblQMSDocumentType.id });                                
                             }
                         }, 
 						{
@@ -124,7 +128,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewTblQMSDocumentTypeButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _tblQMSDocumentTypesService

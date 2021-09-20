@@ -22,7 +22,9 @@
     <link rel="stylesheet" href="/SmartAdmin1/css/page-invoice.css" asp-append-version="true" />
 
 }
-
+@{ 
+    var data = ViewBag.Data;
+}
 <div class="subheader">
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-users-class"></i>@L("ChecklistQuestions")
@@ -60,8 +62,7 @@
                 <h2>
                     @L("ChecklistQuestions") <span class="fw-300">@*<i>Table</i>*@</span>
                 </h2>
-                @if (Model.IsEditMode)
-                {
+              
                     <div class="row fs-b fw-300">
                         <div class="col text-left">
                             Progress
@@ -72,7 +73,7 @@
                     <div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
                         <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
                     </div>
-                }
+                
 
                 <div class="panel-toolbar">
 
@@ -81,15 +82,15 @@
             <div class="panel-container show">
                 <div class="panel-content">
                     <div id="parentHorizontalTab">
-                        <ul class="resp-tabs-list hor_1">
-                            @foreach (var itm in Model.ChecklistDetail.ChecklistMasterList)
+                        <ul class="resp-tabs-list hor_1 OuterUl">
+                            @foreach (var itm in data[0].ChecklistMasters)
                             {
                                 <li id="H@(itm.Id)">@itm.MainClauseTitle</li>
                             }
                         </ul>
 
                         <div class="resp-tabs-container hor_1">
-                            @for (int i = 0; i < Model.ChecklistDetail.ChecklistMasterList.Count(); i++)
+                            @for (int i = 0; i < data[0].ChecklistMasters.Count; i++)
                             {
                                 <div>
                                     <p>
@@ -97,27 +98,27 @@
 
                                     </p>
                                     <div id="ChildVerticalTab_1" class="ChildVerticalTab">
-                                        <ul class="resp-tabs-list ver_1" id="InnerUl" @*style="height:300px;overflow:scroll"*@>
+                                        <ul class="resp-tabs-list ver_1 InnerUl" id="@data[0].ChecklistMasters[i]" @*style="height:300px;overflow:scroll"*@>
 
-                                            @for (int j = 0; j < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause.Count(); j++)
+                                            @for (int j = 0; j < data[0].ChecklistMasters[i].ChecklistSubClauses.Count; j++)
                                             {
-                                                <li id="@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].Id">@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].SubClause</li>
+                                                <li id="@data[0].ChecklistMasters[i].ChecklistSubClauses[j].Id">@data[0].ChecklistMasters[i].ChecklistSubClauses[j].SubClause</li>
                                             }
 
 
                                         </ul>
-                                        <input type="hidden" id="OldChecklistSubClauseId" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].Id" />
-                                        <input type="hidden" id="ChecklistSubClauseId" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].Id" />
+                                        <input type="hidden" id="OldChecklistSubClauseId" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].Id" />
+                                        <input type="hidden" id="ChecklistSubClauseId" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].Id" />
                                         <input type="hidden" id="AuditcheckId" value="@Model.InternalAuditChecklistId" />
                                         <input type="hidden" id="InternalAuditPlanChecklistId1" value="@Model.InternalAuditChecklistId" />
 
 
-                                        <input type="hidden" id="QuestionId1" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].ChecklistQuestions.Id" />
+                                        <input type="hidden" id="QuestionId1" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].ChecklistQuestions[0].Id" />
                                         <div class="resp-tabs-container ver_1">
 
-                                            @for (int j = 0; j < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause.Count(); j++)
+                                            @for (int j = 0; j < data[0].ChecklistMasters[i].ChecklistSubClauses.Count; j++)
                                             {
-                                                <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:block" id="Qpartial@(Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].Id)">
+                                                <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:block"  id="Qpartial@(data[0].ChecklistMasters[i].ChecklistSubClauses[j].Id)">
                                                 </div>
 
 

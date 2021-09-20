@@ -278,6 +278,7 @@
     <PackageReference Include="ExcelDataReader.DataSet" Version="3.6.0" />
     <PackageReference Include="FreeSpire.Office" Version="4.3.1" />
     <PackageReference Include="Ical.Net" Version="4.2.0" />
+    <PackageReference Include="Json.Net" Version="1.0.33" />
     <PackageReference Include="MariGold.OpenXHTML" Version="2.7.0" />
     <PackageReference Include="Microsoft.AspNetCore" Version="2.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Twitter" Version="3.1.4" />

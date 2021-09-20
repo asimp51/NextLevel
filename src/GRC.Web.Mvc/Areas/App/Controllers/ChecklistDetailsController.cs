@@ -87,12 +87,12 @@ namespace GRC.Web.Areas.App.Controllers
             List<ChecklistSubClauseDto> ChecklistSubClause = null;
             List<ChecklistQuestionOrganizationProcessDto> SelectedChecklistQuestionOrganizationProcess = null;
             List<int> ChecklistQuestionOrganizationProcess = null;
-            List<OrganizationProcess> OrganizationProcess = null;
+            List<OrganizationProcessDto> OrganizationProcess = null;
             if (TempData["checklistDetail"] != null)
             {
                 getChecklistDetailForEditOutput.ChecklistDetail = new CreateOrEditChecklistDetailDto();
                 getChecklistDetailForEditOutput.ChecklistDetail= JsonConvert.DeserializeObject<CreateOrEditChecklistDetailDto>(TempData["checklistDetail"].ToString());
-                OrganizationProcess = _organizationProcessRepository.GetAllList();
+             //   OrganizationProcess = _organizationProcessRepository.GetAllList();
                 ManagementSystemTypeList = _managementSystemTypeRepository.GetAllList();
                
             }
@@ -141,8 +141,8 @@ namespace GRC.Web.Areas.App.Controllers
 						ChecklistDetail = new CreateOrEditChecklistDetailDto()
 					};
 				}
-            OrganizationProcess = _organizationProcessRepository.GetAllList();
-            ManagementSystemTypeList = _managementSystemTypeRepository.GetAllList();
+            OrganizationProcess = ObjectMapper.Map<List<OrganizationProcessDto>>(_organizationProcessRepository.GetAllList());
+         //   ManagementSystemTypeList = _managementSystemTypeRepository.GetAllList();
 
             var viewModel = new CreateOrEditChecklistDetailViewModel()
 				{

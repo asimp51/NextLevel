@@ -91,20 +91,22 @@ namespace GRC.QMS.InternalAudit.Question
             return output;
         }
 
-        public async Task CreateOrEdit(CreateOrEditAuditQuestionDto input)
+        public async Task<object> CreateOrEdit(CreateOrEditAuditQuestionDto input)
         {
+            int? id;
             if (input.Id == null)
             {
-                await Create(input);
+                id=await Create(input);
             }
             else
             {
-                await Update(input);
+                id= await Update(input);
             }
+            return id;
         }
 
         [AbpAuthorize(AppPermissions.Pages_AuditQuestions_Create)]
-        protected virtual async Task Create(CreateOrEditAuditQuestionDto input)
+        protected virtual async Task<int?> Create(CreateOrEditAuditQuestionDto input)
         {
             var auditQuestion = ObjectMapper.Map<AuditQuestion>(input);
 
@@ -115,14 +117,15 @@ namespace GRC.QMS.InternalAudit.Question
             }
 
 
-            await _auditQuestionRepository.InsertAsync(auditQuestion);
+           return await _auditQuestionRepository.InsertAndGetIdAsync(auditQuestion);
         }
 
         [AbpAuthorize(AppPermissions.Pages_AuditQuestions_Edit)]
-        protected virtual async Task Update(CreateOrEditAuditQuestionDto input)
+        protected virtual async Task<int?> Update(CreateOrEditAuditQuestionDto input)
         {
             var auditQuestion = await _auditQuestionRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, auditQuestion);
+            return input.Id;
         }
 
         [AbpAuthorize(AppPermissions.Pages_AuditQuestions_Delete)]

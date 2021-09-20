@@ -23,8 +23,14 @@
         });
 
 		
-		
-
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/DocumentCategories/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/DocumentCategories/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditDocumentCategoryModal'
+        });
+        $('#CreateNewLTAuditCriteriaButton').click(function () {
+            _createOrEditModal.open();
+        });
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;

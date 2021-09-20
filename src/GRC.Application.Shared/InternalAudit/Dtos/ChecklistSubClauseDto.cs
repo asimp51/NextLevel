@@ -5,7 +5,7 @@ using Abp.Application.Services.Dto;
 
 namespace GRC.InternalAudit.Dtos
 {
-    public class ChecklistSubClauseDto : EntityDto
+    public class ChecklistSubClauseDto : AuditedEntityDto
     {
 		public string SubClause { get; set; }
 

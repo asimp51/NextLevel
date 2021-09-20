@@ -1,0 +1,154 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.ChecklistDetails
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditChecklistDetailViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditPlans;
+}
+
+@section Scripts
+{
+
+    <script src="/view-resources/Areas/App/Views/InternalAuditPlans/AuditQuestionByProcess.js" asp-append-version="true"></script>
+    <script abp-src="/lib/ion.rangeSlider/js/ion.rangeSlider.min.js" asp-append-version="true"></script>
+
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/lib/signature-pad-master/assets/jquery.signaturepad.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/SmartAdmin1/css/page-invoice.css" asp-append-version="true" />
+
+}
+@{ 
+    TempData.Keep();
+        
+    }
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-users-class"></i>@L("ChecklistQuestions")
+        @*<small>
+                @(Model.IsEditMode ? (L("EditChecklistQuestions")) : L("CreateNewManagementReview"))
+            </small>*@
+    </h1>
+    @*<div class="subheader-block d-lg-flex align-items-center">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>EXPENSES</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-primary-500">
+                    $47,000
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>MY PROFITS</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>*@
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    @L("ChecklistQuestions") <span class="fw-300">@*<i>Table</i>*@</span>
+                </h2>
+               
+                    <div class="row fs-b fw-300">
+                        <div class="col text-left">
+                            Progress
+                        </div>
+                        <div class="col text-right">
+                        </div>
+                    </div>
+                    <div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
+                        <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                    </div>
+                
+
+                <div class="panel-toolbar">
+
+                </div>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div id="parentHorizontalTab">
+                        <ul class="resp-tabs-list hor_1 OuterUl">
+                            @foreach (var itm in Model.OrganizationProcess)
+                            {
+                                <li id="H@(itm.Id)">@itm.OrganizationProcessName</li>
+                            }
+                        </ul>
+
+                        <div class="resp-tabs-container hor_1">
+                            @for (int i = 0; i < Model.OrganizationProcess.Count(); i++)
+                            {
+                                <div>
+                                    <p>
+                                        <!--vertical Tabs-->
+
+                                    </p>
+                                    <div id="ChildVerticalTab_1" class="ChildVerticalTab">
+                                        <ul class="resp-tabs-list ver_1 InnerUl" id="@Model.OrganizationProcess[i]" @*style="height:300px;overflow:scroll"*@>
+
+                                            @for (int j = 0; j < Model.ChecklistSubClause.Count(); j++)
+                                            {
+                                                <li id="@Model.ChecklistSubClause[j].Id">@Model.ChecklistSubClause[j].SubClause</li>
+                                            }
+
+
+                                        </ul>
+                                        <input type="hidden" id="OldChecklistSubClauseId" value="@Model.ChecklistSubClause[0].Id" />
+                                        <input type="hidden" id="ChecklistSubClauseId" value="@Model.ChecklistSubClause[0].Id" />
+
+                                        <input type="hidden" id="OrganizationProcessId" value="@Model.OrganizationProcess[0].Id" />
+                                        <input type="hidden" id="AuditcheckId" value="@Model.InternalAuditChecklistId" />
+                                        <input type="hidden" id="InternalAuditPlanChecklistId1" value="@Model.InternalAuditChecklistId" />
+
+
+                                        @*<input type="hidden" id="QuestionId1" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].ChecklistQuestions.Id" />*@
+                                        <div class="resp-tabs-container ver_1">
+
+                                            @for (int j = 0; j < Model.ChecklistSubClause.Count(); j++)
+                                            {
+                                                <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:block" id="Qpartial@(Model.ChecklistSubClause[j].Id)">
+                                                </div>
+
+
+
+                                            }
+                                        </div>
+                                    </div>
+                                    <p></p>
+                                    @*<p>Default Tab Content 1</p>*@
+                                </div>
+                            }
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+

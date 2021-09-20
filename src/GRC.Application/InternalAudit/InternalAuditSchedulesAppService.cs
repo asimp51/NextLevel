@@ -92,7 +92,8 @@ namespace GRC.InternalAudit
 												 SupplierId = o.SupplierId,
 												 Id = o.Id,
 												 AuditTypeId=o.AuditTypeId,
-												 Status=o.Status
+												 Status=o.Status,
+												 CancelReason=o.CancelReason
 											 },
 											 AuditCriteria = string.Join(", ", Criteria),
 											 OrganizationUnit = string.Join(", ", Department),

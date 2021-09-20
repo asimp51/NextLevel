@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_TblQMSDocumentTypes_Create, AppPermissions.Pages_TblQMSDocumentTypes_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_TblQMSDocumentTypes_Create, AppPermissions.Pages_TblQMSDocumentTypes_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetTblQMSDocumentTypeForEditOutput getTblQMSDocumentTypeForEditOutput;
 
@@ -47,16 +48,16 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditTblQMSDocumentTypeViewModel()
+				var viewModel = new CreateOrEditTblQMSDocumentTypeModalViewModel()
 				{
 					TblQMSDocumentType = getTblQMSDocumentTypeForEditOutput.TblQMSDocumentType,                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewTblQMSDocumentType(int id)
+        public async Task<PartialViewResult> ViewTblQMSDocumentTypeModal(int id)
         {
 			var getTblQMSDocumentTypeForViewDto = await _tblQMSDocumentTypesAppService.GetTblQMSDocumentTypeForView(id);
 
@@ -65,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
                 TblQMSDocumentType = getTblQMSDocumentTypeForViewDto.TblQMSDocumentType
             };
 
-            return View(model);
+            return PartialView("_ViewTblQMSDocumentTypeModal", model);
         }
 
 

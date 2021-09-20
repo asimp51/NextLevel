@@ -4,7 +4,7 @@ using Abp.Extensions;
 
 namespace GRC.Web.Areas.App.Models.TblQMSDocumentCategories
 {
-    public class CreateOrEditTblQMSDocumentCategoryViewModel
+    public class CreateOrEditTblQMSDocumentCategoryModalViewModel
     {
        public CreateOrEditTblQMSDocumentCategoryDto TblQMSDocumentCategory { get; set; }
 

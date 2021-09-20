@@ -84,13 +84,6 @@
                 });
 
                 $(".selectpicker").selectpicker();
-                $(".Prog").ionRangeSlider({
-                    min: 0,
-                    max: 100,
-                    // from: 550
-                    grid: true,
-                    prefix: "%"
-                });
 
                 $(this).slideDown();
             },
@@ -103,13 +96,6 @@
         });
 
 
-        $(".Prog").ionRangeSlider({
-            min: 0,
-            max: 100,
-            // from: 550
-            grid: true,
-            prefix: "%"
-        });
 
         //$('.button-voice').on('click', function (e) {
         //    e.preventDefault();
