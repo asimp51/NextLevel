@@ -7,28 +7,27 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Linq.Dynamic.Core;
-using GRC.ObjectiveManagement.Dtos;
+using GRC.LookUps;
 
 namespace GRC.Web.Areas.App.Views.Objectives.Components.TeamListing
 {
     public class TeamListingViewComponent : GRCViewComponent
     {
-        private readonly IObjectivesAppService _objectivesAppService;
+        private readonly ITblTeamsAppService _tblTeamsAppService;
 
-        public TeamListingViewComponent(IObjectivesAppService objectivesAppService)
+        public TeamListingViewComponent(ITblTeamsAppService tblTeamsAppService)
 		{
-            _objectivesAppService = objectivesAppService;
+            _tblTeamsAppService = tblTeamsAppService;
 		
 		}
 
 
-		public async Task<IViewComponentResult> InvokeAsync(int count)
+		public async Task<IViewComponentResult> InvokeAsync(int id)
         {
-            GetAllObjectivesInput input = new GetAllObjectivesInput();
-            var filteredImprovementProjects =await _objectivesAppService.GetAll(input);
+            var getTblTeamForViewDto = await _tblTeamsAppService.GetTeamPic(id);
 
-
-            return View(filteredImprovementProjects);
+            ViewBag.Team = getTblTeamForViewDto;
+            return View();
             
 
         }

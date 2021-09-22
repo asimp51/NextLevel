@@ -16,6 +16,7 @@ using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GRC.Lookups;
+using GRC.Authorization.Users;
 
 namespace GRC.LookUps
 {
@@ -25,13 +26,15 @@ namespace GRC.LookUps
 		 private readonly IRepository<TblTeam> _tblTeamRepository;
 		 private readonly ITblTeamsExcelExporter _tblTeamsExcelExporter;
 		private readonly IRepository<TblTeamMember> _tblTeamMemberRepository;
+		private readonly IRepository<User, long> _lookup_userRepository;
 
 
-		public TblTeamsAppService(IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<TblTeam> tblTeamRepository, ITblTeamsExcelExporter tblTeamsExcelExporter ) 
+		public TblTeamsAppService(IRepository<User, long> lookup_userRepository,IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<TblTeam> tblTeamRepository, ITblTeamsExcelExporter tblTeamsExcelExporter ) 
 		  {
 			_tblTeamRepository = tblTeamRepository;
 			_tblTeamsExcelExporter = tblTeamsExcelExporter;
 			_tblTeamMemberRepository = tblTeamMemberRepository;
+			_lookup_userRepository = lookup_userRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetTblTeamForViewDto>> GetAll(GetAllTblTeamsInput input)
@@ -74,6 +77,16 @@ public async Task<object> GetAll()
 			return team;
 		}
 
+		public async Task<object> GetTeamPic(int Id)
+		{
+			var team = (from t in await _tblTeamRepository.GetAllListAsync()
+						join tm in await _tblTeamMemberRepository.GetAllListAsync() on t.Id equals tm.TblTeamId
+						join u in await _lookup_userRepository.GetAllListAsync() on tm.UserId equals u.Id
+						where t.Id == Id
+						select u).ToList();
+
+			return team;
+		}
 		public async Task<GetTblTeamForViewDto> GetTblTeamForView(int id)
          {
             var tblTeam = await _tblTeamRepository.GetAsync(id);

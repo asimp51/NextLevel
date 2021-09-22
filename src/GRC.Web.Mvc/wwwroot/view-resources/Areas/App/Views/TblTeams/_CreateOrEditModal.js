@@ -77,6 +77,10 @@
             debugger;
             UpdateTeamddl();
         });
+        //abp.event.on('app.GetTeamPic', function (id) {
+        //    debugger;
+        //    GetTeamPic();
+        //});
 
         function UpdateTeamddl() {
             debugger;
@@ -119,10 +123,13 @@
 			 _modalManager.setBusy(true);
 			 _tblTeamsService.createOrEdit(
 				tblTeam
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
+			 ).done(function (data) {
+                 abp.notify.info(app.localize('SavedSuccessfully'));
+                 $("#TeamIdsave").val(data)
                _modalManager.close();
                  abp.event.trigger('app.UpdateTeamddl');
+               //  abp.event.trigger('app.GetTeamPic');
+
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

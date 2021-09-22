@@ -454,11 +454,13 @@
     <text name="TblTeamTeamName">Tbl team team name</text>
     <text name="PickTblTeam">Pick tbl team</text>
     <text name="TblTeam">Tbl team</text>
+    <text name="ObjectiveDraft">ObjectiveDraft</text>
+
     <text name="GRC.LookUps.TblTeam">Team</text>
     <text name="TeamName">Team name</text>
     <text name="TblTeamsHeaderInfo">Tbl teams header info</text>
-    <text name="CreateNewTblTeam">Create new tbl team</text>
-    <text name="EditTblTeam">Edit tbl team</text>
+    <text name="CreateNewTblTeam">Create New Team</text>
+    <text name="EditTblTeam">Edit Team</text>
     <text name="DeleteTblTeam">Delete tbl team</text>
     <text name="TblTeams">Tbl teams</text>
     <text name="FromDate">From date</text>
@@ -491,6 +493,8 @@
     <text name="KeyResults">Key results</text>
     <text name="ViewandSave">View and Save</text>
     <text name="Quarter">Quarter</text>
+    <text name="ByDepartment">By Department</text>
+
     <text name="GRC.ObjectiveManagement.Quarter">Quarter</text>
     <text name="QuartersHeaderInfo">Quarters header info</text>
     <text name="CreateNewQuarter">Create new quarter</text>
@@ -513,6 +517,11 @@
     <text name="AgendaTaskTaskTitle">Agenda task task title</text>
     <text name="PickAgendaTask">Pick agenda task</text>
     <text name="Todolist">Todolist</text>
+    <text name="List">List</text>
+    <text name="Hierarchy">Hierarchy</text>
+    <text name="Tree">Tree</text>
+    <text name="Stats">Stats</text>
+
     <text name="GRC.MRM.Todolist">Todolist</text>
     <text name="Title">Title</text>
     <text name="TaskId">Task id</text>

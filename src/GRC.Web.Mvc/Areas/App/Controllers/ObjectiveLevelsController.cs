@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_ObjectiveLevels_Create, AppPermissions.Pages_ObjectiveLevels_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_ObjectiveLevels_Create, AppPermissions.Pages_ObjectiveLevels_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetObjectiveLevelForEditOutput getObjectiveLevelForEditOutput;
 
@@ -47,16 +48,16 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditObjectiveLevelViewModel()
+				var viewModel = new CreateOrEditObjectiveLevelModalViewModel()
 				{
 					ObjectiveLevel = getObjectiveLevelForEditOutput.ObjectiveLevel,                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewObjectiveLevel(int id)
+        public async Task<PartialViewResult> ViewObjectiveLevelModal(int id)
         {
 			var getObjectiveLevelForViewDto = await _objectiveLevelsAppService.GetObjectiveLevelForView(id);
 
@@ -65,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
                 ObjectiveLevel = getObjectiveLevelForViewDto.ObjectiveLevel
             };
 
-            return View(model);
+            return PartialView("_ViewObjectiveLevelModal", model);
         }
 
 

@@ -4,7 +4,7 @@ using Abp.Extensions;
 
 namespace GRC.Web.Areas.App.Models.ObjectiveLevels
 {
-    public class CreateOrEditObjectiveLevelViewModel
+    public class CreateOrEditObjectiveLevelModalViewModel
     {
        public CreateOrEditObjectiveLevelDto ObjectiveLevel { get; set; }
 

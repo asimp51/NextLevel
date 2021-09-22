@@ -12,8 +12,9 @@ namespace GRC.LookUps
     {
         Task<PagedResultDto<GetTblTeamForViewDto>> GetAll(GetAllTblTeamsInput input);
         Task<object> GetAll();
+        Task<object> GetTeamPic(int id);
 
-
+        
         Task<GetTblTeamForViewDto> GetTblTeamForView(int id);
 
 		Task<GetTblTeamForEditOutput> GetTblTeamForEdit(EntityDto input);

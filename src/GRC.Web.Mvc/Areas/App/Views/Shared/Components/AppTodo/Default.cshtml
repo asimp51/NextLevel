@@ -7,10 +7,10 @@
 @{
     int taskid = ViewBag.TaskId;
 }
-<style>
 
-</style>
-    <h5 class="todo-group-title@(taskid)"><i class="fa fa-exclamation"></i> Tasks (<small class="num-of-tasksi_@(taskid)">@Model.Where(c=>c.Todolist.IsCompleted==false).Count()</small>)</h5>
+    <h5 class="todo-group-title task@(taskid)"><i class="fa fa-exclamation"></i> Tasks <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksi_@(taskid)">
+    @Model.Where(c => c.Todolist.IsCompleted == false).Count()
+</span></h5>
     <ul id="sortablei_@(taskid)" class="todo ui-sortable">
         @if (Model.Count() > 0)
         {
@@ -39,7 +39,9 @@
     </ul>
    
 
-    <h5 class="todo-group-title@(taskid)"><i class="fa fa-check"></i> Completed Tasks (<small class="num-of-tasksj_@(taskid)">@Model.Where(c => c.Todolist.IsCompleted == true).Count()</small>)</h5>
+    <h5 class="todo-group-title task@(taskid)"><i class="fa fa-check"></i> Completed Tasks <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksj_@(taskid)">
+    @Model.Where(c => c.Todolist.IsCompleted == true).Count()
+</span></h5>
     <ul id="sortablej_@(taskid)" class="todo">
         @if (Model.Count() > 0)
         {
@@ -101,7 +103,7 @@
     // count tasks
     function countTasks(parentId) {
 
-        $('.todo-group-title' + parentId).each(function () {
+        $('.task' + parentId).each(function () {
             debugger;
 
             var $this = $(this);

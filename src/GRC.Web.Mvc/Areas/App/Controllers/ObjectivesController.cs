@@ -71,7 +71,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 			if (id.HasValue){
 					getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int) id });
-				ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId);
+				ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
 				task = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from m in _agendaTaskRepository.GetAll()
 																		 where m.MasterRecordId == id
 																		 select m).ToList();
@@ -140,8 +140,7 @@ namespace GRC.Web.Areas.App.Controllers
 		public async Task<PartialViewResult> GetReport(CreateOrEditObjectiveDto obj)
 		{
 
-            obj.FromDate = DateTime.ParseExact(obj.FromDateS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
-            obj.ToDate = DateTime.ParseExact(obj.ToDateS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+           
             return PartialView("_ObjReport", obj);
 		}
 
@@ -153,7 +152,13 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_GetComments", UserComment);
 		}
 
+		[HttpPost]
+		public async Task<ViewComponentResult> GetTeamPic(int? id)
+		{
 
+
+			return ViewComponent("TeamListing", new { id = id });
+		}
 		[HttpPost]
 		public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId)
 		{

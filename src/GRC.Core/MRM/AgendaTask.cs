@@ -26,7 +26,9 @@ namespace GRC.MRM
 		public virtual string FilePath { get; set; }
 		
 		public virtual string TaskTitle { get; set; }
-		
+
+		public virtual string Color { get; set; }
+
 		public virtual int ModuleId { get; set; }
 		
 		public virtual int Progress { get; set; }

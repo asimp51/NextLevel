@@ -83,7 +83,6 @@
                     format: 'DD/MM/YYYY'
                 });
 
-                $(".selectpicker").selectpicker();
 
                 $(this).slideDown();
             },
@@ -344,7 +343,6 @@
             });
         });
         function formatState(state) {
-            debugger;
             if (!state.id) {
                 return state.text;
             }
@@ -358,7 +356,6 @@
 
         }
         function formatState1(state) {
-            debugger;
             if (!state.id) {
                 return state.text;
             }
@@ -374,6 +371,7 @@
 
             return $state;
         }
+
         $("#userId").select2({
             templateResult: formatState,
             templateSelection: formatState1
@@ -402,73 +400,28 @@
             _$objectiveInformationForm.find('input[name=teamId]').val('');
         });
 
+        $(document).on("change", "#teamId",function () {
+            //alert($(this).val())
+            debugger;
+            $this = this.value;
 
-        $('#bootstrap-wizard-1').bootstrapWizard({
-            'tabClass': 'form-wizard',
-            'onNext': function (tab, navigation, index) {
-                var $valid = $("#wizard-1").valid();
-                debugger;
-                if (!$valid) {
-                    //$validator.focusInvalid();
-                    return false;
-                } else {
-                    $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).addClass(
-                        'complete');
-                    $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).find('.step')
-                        .html('<i class="fal fa-check"></i>');
+            var teamid = $("#TeamIdsave").val()
+            $.ajax({
+                url: abp.appPath + "App/Objectives/GetTeamPic",
+                type: 'POST',
+                datatype: 'html',
+                data: { id: $this },
+                success: function (data) {
+                    $(".team").html("");
+                    $(".team").html(data);
                 }
-            },
-            'onTabClick': function (tab, navigation, index) {
-                // Disable the posibility to click on tabs
-                return false;
-            },
 
-            onTabShow: function (tab, navigation, index) {
-                var $total = navigation.find('li').length;
-                var $current = index + 1;
-                var $percent = ($current / $total) * 100;
-                $('#bootstrap-wizard-1 .progress-bar').css({ width: $percent + '%' });
-                var wizard = navigation.closest('#bootstrap-wizard-1');
+            });
 
-                // If it's the last tab then hide the last button and show the finish instead
-                if ($current >= $total) {
-                    $(wizard).find('.btn-next').hide();
-                    $(wizard).find('.btn-finish').show();
-                    $("#description").val(CKEDITOR.instances.description.getData())
-                    var objective = _$objectiveInformationForm.serializeFormToObject();
-                    objective.DepartmentName = $("#organizationUnitId option:selected").html(),
-                        objective.ResposibleName = $("#userId option:selected").html(),
-                        objective.TeamName = $("#teamId option:selected").html(),
-
-                        objective.agendaTask = getAllTasks(objective.Repeated);
-                    debugger;
-
-                    $.ajax({
-                        type: "POST",
-                        url: abp.appPath + 'App/Objectives/GetReport',
-                        dataType: "html",
-                        //   contentType: "application/json; charset=utf-8",
-                        //     async: false,
-                        data: { obj: objective },
-                        success: function (data) {
-                            debugger;
-                            $("#AllTasks").html("");
-                            $("#AllTasks").html(data);
-                            //  $("#form2")[0].reset();
-                        },
-                        error: function (data) {
-
-
-                        }
-                    });
-
-
-                } else {
-                    $(wizard).find('.btn-next').show();
-                    $(wizard).find('.btn-finish').hide();
-                }
-            }
         });
+       
+
+
 
 
         // switch style change
@@ -479,10 +432,14 @@
                 $("#Department").show();
                 $("#User").show();
                 $("#Team").hide();
+                $(".team").hide();
+
             } else if ($this.attr('value') === "2") {
                 $("#Department").hide();
                 $("#User").hide();
                 $("#Team").show();
+                $(".team").show();
+
             }
 
         });
@@ -600,45 +557,6 @@
 
     });
 })();
-$(document).ready(function () {
-    $('.nav-tabs > li a[title]').tooltip();
 
-    //Wizard
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-        var target = $(e.target);
-
-        if (target.parent().hasClass('disabled')) {
-            return false;
-        }
-    });
-
-    $(".next-step").click(function (e) {
-
-        var active = $('.wizard .nav-tabs li.active');
-        active.next().removeClass('disabled');
-        nextTab(active);
-
-    });
-    $(".prev-step").click(function (e) {
-
-        var active = $('.wizard .nav-tabs li.active');
-        prevTab(active);
-
-    });
-});
-
-function nextTab(elem) {
-    $(elem).next().find('a[data-toggle="tab"]').click();
-}
-function prevTab(elem) {
-    $(elem).prev().find('a[data-toggle="tab"]').click();
-}
-
-
-$('.nav-tabs').on('click', 'li', function () {
-    $('.nav-tabs li.active').removeClass('active');
-    $(this).addClass('active');
-});
 
 

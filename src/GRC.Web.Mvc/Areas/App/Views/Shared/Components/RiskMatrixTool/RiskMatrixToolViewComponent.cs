@@ -21,26 +21,35 @@ using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 {
+    [UnitOfWork]
     public class RiskMatrixToolViewComponent : GRCViewComponent
     {
         private readonly IRepository<Likelihood> _likelihoodRepository;
         private readonly IRepository<Consequence> _consequenceRepository;
         private readonly IRepository<LegendKey> _legendKeyRepository;
 
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
-        public RiskMatrixToolViewComponent(IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository, IRepository<Likelihood> likelihoodRepository)
+        public RiskMatrixToolViewComponent(IUnitOfWorkManager unitOfWorkManager,IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository, IRepository<Likelihood> likelihoodRepository)
         {
             _likelihoodRepository = likelihoodRepository;
             _consequenceRepository = consequenceRepository;
             _legendKeyRepository = legendKeyRepository;
+            _unitOfWorkManager = unitOfWorkManager;
 
         }
         public async Task<IViewComponentResult> InvokeAsync(bool IsTool)
         {
-            List<LegendKeyDto> LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(await _legendKeyRepository.GetAllListAsync());
-
-            List<LikelihoodDto> LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(await _likelihoodRepository.GetAllListAsync());
-            List<ConsequenceDto> ConsequencesList =  ObjectMapper.Map<List<ConsequenceDto>>(await _consequenceRepository.GetAllListAsync());
+            List<LegendKeyDto> LegendKeyList = null;
+            List<LikelihoodDto> LikelihoodList = null;
+            List<ConsequenceDto> ConsequencesList = null;
+            using (CurrentUnitOfWork..SetTenantId(null))
+            {
+                LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(await _legendKeyRepository.GetAllListAsync());
+                LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(await _likelihoodRepository.GetAllListAsync());
+                ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(await _consequenceRepository.GetAllListAsync());
+            }
+          
 
             var model = new RiskMatrixViewModel()
             {

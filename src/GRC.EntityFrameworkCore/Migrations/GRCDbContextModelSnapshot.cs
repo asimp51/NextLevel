@@ -6849,6 +6849,9 @@ namespace GRC.Migrations
                     b.Property<long?>("AssignedTo")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Color")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FilePath")
                         .HasColumnType("nvarchar(max)");
 
@@ -7694,7 +7697,7 @@ namespace GRC.Migrations
                     b.Property<int?>("ObjectivePeriod")
                         .HasColumnType("int");
 
-                    b.Property<long>("OrganizationUnitId")
+                    b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
                     b.Property<int?>("Progress")
@@ -7712,7 +7715,7 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("ToDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<long>("UserId")
+                    b.Property<long?>("UserId")
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
@@ -10550,9 +10553,7 @@ namespace GRC.Migrations
 
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
-                        .HasForeignKey("OrganizationUnitId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("OrganizationUnitId");
 
                     b.HasOne("GRC.LookUps.TblTeam", "TeamFk")
                         .WithMany()
@@ -10560,9 +10561,7 @@ namespace GRC.Migrations
 
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
                 });
 
             modelBuilder.Entity("GRC.ObjectiveManagement.ObjectiveResponsibility", b =>

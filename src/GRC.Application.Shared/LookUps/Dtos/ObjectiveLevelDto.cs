@@ -6,7 +6,6 @@ namespace GRC.LookUps.Dtos
 {
     public class ObjectiveLevelDto : EntityDto
     {
-        public string LevelName { get; set; }
 
 
     }

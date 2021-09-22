@@ -33,7 +33,29 @@
             </div>
             <div class="row">
                 <div class="col-sm-12 d-flex">
-                    <div class="table-responsive">
+                    <div class="demo-no-mb">
+                        <dl class="row">
+                            <dt class="col-sm-3">@L("Objective")</dt>
+                            <dd class="col-sm-9">  @Model.Objective</dd>
+                            <dt class="col-sm-3">@L("MeetingType")</dt>
+                            <dd class="col-sm-9">
+                                @Model.MeetingTypeName
+                            </dd>
+                            <dt class="col-sm-3">@L("Department")</dt>
+                            <dd class="col-sm-9"> @Model.DepartmentName.</dd>
+                            <dt class="col-sm-3 text-truncate"> @L("MeetingDate")</dt>
+                            <dd class="col-sm-9">@Model.StartTime.ToString("dd/MM/yyyy").</dd>
+                            <dt class="col-sm-3">@L("Starttime")</dt>
+                            <dd class="col-sm-9"> @Model.StartTime.ToString("HH:mm")</dd>
+                            <dt class="col-sm-3 text-truncate">  @L("Endtime")</dt>
+                            <dd class="col-sm-9">@Model.EndTime.ToString("HH:mm").</dd>
+                            <dt class="col-sm-3"> @L("Duration")</dt>
+                            <dd class="col-sm-9">  @Model.EndTime.Subtract(Model.StartTime)</dd>
+                            <dt class="col-sm-3">  @L("MeetinglocationOrMeetinglink")</dt>
+                            <dd class="col-sm-9">    @Model.MeetingLocation</dd>
+                        </dl>
+                    </div>
+                    @*<div class="table-responsive">
                         <table class="table table-clean table-sm align-self-end">
                             <tbody>
                                 <tr>
@@ -104,7 +126,7 @@
                                 </tr>
                             </tbody>
                         </table>
-                    </div>
+                    </div>*@
                 </div>
                 @*<div class="col-sm-4 ml-sm-auto">
                         <div class="table-responsive">

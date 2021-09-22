@@ -21,12 +21,12 @@
                             // var profileId = (itm.Users.ProfilePictureId == "" ? null : state.element.title)
                             var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Users.Id + "&profilePictureId=" + itm.Users.ProfilePictureId;
                         }
-                        <span class="profile-image profile-image-md rounded-circle d-block mt-1" style="background-image: url('/wwwroot/Images/Excelicon.png'); background-size :cover;"></span>
+                        <span class="profile-image profile-image-md rounded-circle d-block mt-1" style="background-image: url('@profilePicture'); background-size :cover;"></span>
                     </div>
                     <div class="mb-0 flex-1 text-dark">
                         <div class="d-flex">
                             <a href="javascript:void(0);" class="text-dark fw-500">
-                                Test name
+                                @itm.UserName
                             </a><span class="text-muted fs-xs opacity-70 ml-auto">
                                 @itm.ApplicationComments.CreationTime.ToString("yyyy-MM-dd")
                             </span>

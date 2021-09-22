@@ -1,0 +1,31 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ObjectiveLevels
+@model CreateOrEditObjectiveLevelModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditObjectiveLevel")) : L("CreateNewObjectiveLevel")))
+
+<div class="modal-body">
+        <div id="ObjectiveLevelInformationsTab">
+            <form name="ObjectiveLevelInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.ObjectiveLevel.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="ObjectiveLevel_LevelName">@L("LevelName")</label>
+									<input class="form-control" id="ObjectiveLevel_LevelName" value="@Model.ObjectiveLevel.LevelName" type="text" name="levelName"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -187,25 +187,7 @@
             ]
         });
 
-        abp.event.on('app.UpdateObjective', function (data) {
-            UpdateObjectives(data);
-        });
-        function UpdateObjectives(data) {
-            debugger;
-            abp.ui.setBusy();
-
-            _objectivesService.update({
-                id: $("#MasterRecordId").val(),
-                progress: data.Progress
-
-            }).done(function () {
-                abp.notify.info(app.localize('SavedSuccessfully'));
-
-
-            }).always(function () {
-                abp.ui.clearBusy();
-            });
-        };
+      
 
         $('#ObjectivesTable tbody').on('click', 'tr.group-start', function () {
             var name = $(this).data('name');
@@ -299,10 +281,11 @@
 
         var _createOrEditKR = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/Objectives/GetKR',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/index.js',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/GetKR.js',
             modalClass: 'EditKeyResult'
         });
         $('.edit').click(function (e) {
+            e.stopPropagation();
             var id = this.id;
             $("#MasterRecordId").val(id);
             _createOrEditKR.open({ id: id });
