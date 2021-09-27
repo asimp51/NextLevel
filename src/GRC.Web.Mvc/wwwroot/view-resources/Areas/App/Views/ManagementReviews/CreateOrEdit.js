@@ -113,8 +113,8 @@
             debugger;
             event.stopImmediatePropagation();
             var param = $("#meetingTypeId").val();
-            var id = this.id;
-            id = id.substring(13);
+            var id = $(this).parent().parent().parent().parent().parent().find("input[id='AgendaId'").val();
+            //id = id.substring(13);
             var MRid = parseInt($("#id").val());
             abp.ui.setBusy();
             _managementReviewAgendasService.createOrEdit({
@@ -224,7 +224,7 @@
 
 
         $('.js-easy-pie-chart').easyPieChart({
-            barColor: '#5b835b',
+            barColor: '#ef1e25',
             trackColor: '#f9f9f9',
             scaleColor: '#dfe0e0',
             scaleLength: 5,
@@ -259,6 +259,8 @@
                 debugger;
                 //  var id = $(this).find("a")[1].id;
                 $(this).find("a")[1].style.visibility = "hidden";
+                $(this).find("input[id='AgendaId'").attr("value", "0");
+
                 $(this).find("div[id='ion']").hide();
                 //  $(this).find("a[id='" + id+"']").hide();
                 $('.js-easy-pie-chart').easyPieChart({
@@ -350,13 +352,34 @@
 
                         show: function () {
                             debugger;
-                            //  $(this).find("a")[1].style.visibility = "hidden";
-                            //   $(this).find("a[id='" + id + "']").hide();
-                            //   $(this).find("a")[1].hide();
+                            $(this).find("a")[1].style.visibility = "hidden";
+                            $(this).find("input[id='AgendaId'").attr("value", "0");
 
-                            //$(this).find("div[id='addNote']").children("a[class='addNote']").hide();
+                            $(this).find("div[id='ion']").hide();
+                            //  $(this).find("a[id='" + id+"']").hide();
+                            $('.js-easy-pie-chart').easyPieChart({
+                                barColor: '#5b835b',
+                                trackColor: '#f9f9f9',
+                                scaleColor: '#dfe0e0',
+                                scaleLength: 5,
+                                lineCap: 'round',
+                                lineWidth: 3,
+                                trackWidth: undefined,
+                                size: 50,
+                                rotate: 0, // in degrees
+                                animate: {
+                                    duration: 1000,
+                                    enabled: true
+                                },
+                            });
+
                             var repeaterItems = $('span[id="increment"]').length;
                             $(this).find("span[id='increment'").text(repeaterItems);
+                            var id = $(this).find("a")[1].id;
+                            $(this).find("a[id='" + id + "'").attr('id', "0");
+
+                            //  $(this).find("a[class='addNote'").val(0);
+
                             $(this).slideDown();
                         },
 
@@ -424,7 +447,7 @@
         });
 
 
-        $(".addNote").on("click", function () {
+        $(document).on("click", ".addNote", function () {
             var id = this.id;
             $("#agendaNoteId").val(id)
             $("#agendatitle").val($("#MeetingAgenda" + id).val())

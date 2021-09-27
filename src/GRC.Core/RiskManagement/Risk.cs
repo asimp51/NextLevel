@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.Collections.Generic;
 
 namespace GRC.RiskManagement
 {
@@ -18,7 +19,10 @@ namespace GRC.RiskManagement
 		public virtual string Description { get; set; }
 		
 		public virtual int? RiskType { get; set; }
-		
+
+		public virtual int? Progress { get; set; }
+
+
 		public virtual int? RiskScope { get; set; }
 		
 		public virtual DateTime? DueDate { get; set; }
@@ -29,6 +33,8 @@ namespace GRC.RiskManagement
 		
         [ForeignKey("OrganizationUnitId")]
 		public OrganizationUnit OrganizationUnitFk { get; set; }
-		
-    }
+
+		public virtual List<RiskActivity> RiskActivities { get; set; }
+
+	}
 }

@@ -20,8 +20,9 @@ namespace GRC.RiskManagement.Dtos
 		
 		
 		public int? RiskScope { get; set; }
-		
-		
+
+		public int? Progress { get; set; }
+
 		public DateTime? DueDate { get; set; }
 		
 		

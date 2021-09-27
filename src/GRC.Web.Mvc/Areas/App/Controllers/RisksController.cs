@@ -9,6 +9,7 @@ using GRC.RiskManagement;
 using GRC.RiskManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using Abp.Domain.Uow;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -72,16 +73,16 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(model);
         }
-
+        [UnitOfWork]
         public async Task<ActionResult> RiskMatrix()
         {
 
             return View();
         }
-        public async Task<ViewComponentResult> UpdateRiskActivityVC(int id)
+        public async Task<ViewComponentResult> UpdateRiskActivityVC(int? RiskId)
         {
 
-            return ViewComponent("RiskActivity",new{ RiskId= id });
+            return ViewComponent("RiskActivity",new{ RiskId= RiskId });
         }
 
         public async Task<ViewComponentResult> RiskMatrixTool()

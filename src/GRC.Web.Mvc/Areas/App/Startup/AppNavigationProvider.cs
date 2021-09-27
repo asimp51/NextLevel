@@ -15,14 +15,14 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard,L("Dashboard"),url: "App/HostDashboard",icon: "fal fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ObjectiveLevels,
-                        L("ObjectiveLevels"),
-                        url: "App/ObjectiveLevels",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveLevels)
-                    )
-                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ObjectiveLevels,
+//                        L("ObjectiveLevels"),
+//                        url: "App/ObjectiveLevels",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveLevels)
+//                    )
+//                )
 
 //.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.ManagementOfChanges,
@@ -852,11 +852,11 @@ namespace GRC.Web.Areas.App.Startup
                                                   //    .AddItem(new MenuItemDefinition(AppPageNames.Common.Consequences,L("Consequences"),url: "App/Consequences",icon: "flaticon-more"))
                                                   //   .AddItem(new MenuItemDefinition(AppPageNames.Common.Likelihoods,L("Likelihoods"), url: "App/Likelihoods",icon: "flaticon-more"))
                                                   //  .AddItem(new MenuItemDefinition(AppPageNames.Common.LegendKeys,L("LegendKeys"),url: "App/LegendKeys",icon: "flaticon-more"))
-                                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskMatrix, L("RiskMatrix"), url: "App/Risks/RiskMatrix", icon: "flaticon-more"))
+                                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskMatrix, L("RiskMatrix"), url: "App/Risks/RiskMatrix", icon: "fas fa-wrench"))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskTypes,L("RiskTypes"),url: "App/RiskTypes",icon: "flaticon-more"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskImpacts,L("RiskImpacts"),url: "App/RiskImpacts",icon: "flaticon-more"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Risks,L("Risks"),url: "App/Risks",icon: "flaticon-more",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks))))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskTypes,L("RiskTypes"),url: "App/RiskTypes",icon: "fas fa-wrench"))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskImpacts,L("RiskImpacts"),url: "App/RiskImpacts",icon: "fas fa-wrench"))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Risks,L("Risks"),url: "App/Risks",icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks))))
 
               //            .AddItem(new MenuItemDefinition(AppPageNames.Application.HR, L("HR"), icon: "fas fa-child")
                 //          .AddItem(new MenuItemDefinition(AppPageNames.Application.Designation, L("Designation"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
@@ -900,23 +900,24 @@ namespace GRC.Web.Areas.App.Startup
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.Objectives, L("Objective"), url: "App/Objectives", icon: "fas fa-bullseye", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives))))
 
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.ImprovementProjects, L("ImprovementProjects"), icon: "fas fa-flag")
-                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ImprovementProjects, L("ImprovementProjects"), url: "App/ImprovementProjects", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ImprovementProjects)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ProjectTypes, L("ProjectTypes"), url: "App/ProjectTypes", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectTypes)))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ProjectSubTypes, L("ProjectSubTypes"), url: "App/ProjectSubTypes", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectSubTypes)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ProjectTypes, L("ProjectTypes"), url: "App/ProjectTypes", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectTypes)))
+                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ProjectSubTypes, L("ProjectSubTypes"), url: "App/ProjectSubTypes", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectSubTypes)))
                             .AddItem(new MenuItemDefinition(AppPageNames.Common.Goals, L("Goals"), url: "App/Goals", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Goals)))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Common.RequiredResouses, L("RequiredResouses"), url: "App/RequiredResouses", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RequiredResouses))))
+                           .AddItem(new MenuItemDefinition(AppPageNames.Common.RequiredResouses, L("RequiredResouses"), url: "App/RequiredResouses", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RequiredResouses)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ImprovementProjects, L("ImprovementProjects"), url: "App/ImprovementProjects", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ImprovementProjects)))
+)
 
 
 
 
-//                          .AddItem(new MenuItemDefinition(AppPageNames.Application.Quality, L("Quality"), icon: "fas fa-hand-peace")
-  //                        .AddItem(new MenuItemDefinition(AppPageNames.Application.IncomingInpectionQualityPlan, L("IncomingInpectionQualityPlan"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-    //                      .AddItem(new MenuItemDefinition(AppPageNames.Application.InProcessQualityPlan, L("InProcessQualityPlan"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-      //                    .AddItem(new MenuItemDefinition(AppPageNames.Application.FinalInpectionQualityPlan, L("FinalInpectionQualityPlan"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-        //                 .AddItem(new MenuItemDefinition(AppPageNames.Application.IncomingInpectionQualityRecord, L("IncomingInpectionQualityRecord"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-          //               .AddItem(new MenuItemDefinition(AppPageNames.Application.InProcessQualityRecord, L("InProcessQualityRecord"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-            //              .AddItem(new MenuItemDefinition(AppPageNames.Application.FinalInpectionQualityRecord, L("FinalInpectionQualityRecord"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
-              //            .AddItem(new MenuItemDefinition(AppPageNames.Application.Improvement, L("Improvement"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
+                          //                          .AddItem(new MenuItemDefinition(AppPageNames.Application.Quality, L("Quality"), icon: "fas fa-hand-peace")
+                          //                        .AddItem(new MenuItemDefinition(AppPageNames.Application.IncomingInpectionQualityPlan, L("IncomingInpectionQualityPlan"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //                      .AddItem(new MenuItemDefinition(AppPageNames.Application.InProcessQualityPlan, L("InProcessQualityPlan"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //                    .AddItem(new MenuItemDefinition(AppPageNames.Application.FinalInpectionQualityPlan, L("FinalInpectionQualityPlan"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //                 .AddItem(new MenuItemDefinition(AppPageNames.Application.IncomingInpectionQualityRecord, L("IncomingInpectionQualityRecord"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //               .AddItem(new MenuItemDefinition(AppPageNames.Application.InProcessQualityRecord, L("InProcessQualityRecord"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //              .AddItem(new MenuItemDefinition(AppPageNames.Application.FinalInpectionQualityRecord, L("FinalInpectionQualityRecord"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
+                          //            .AddItem(new MenuItemDefinition(AppPageNames.Application.Improvement, L("Improvement"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.DocumentedInformation, L("DocumentedInformation"), icon: "far fa-sticky-note")
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentCategories, L("DocumentCategories"), url: "App/DocumentCategories", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentCategories)))

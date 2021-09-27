@@ -74,7 +74,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 		[AbpMvcAuthorize(AppPermissions.Pages_RiskHazards_Create, AppPermissions.Pages_RiskHazards_Edit)]
-		public async Task<PartialViewResult> AddOrEdit(int? id)
+		public async Task<PartialViewResult> AddOrEdit(int? id, string Activityname)
 		{
 			GetRiskHazardForEditOutput getRiskHazardForEditOutput;
 
@@ -88,12 +88,13 @@ namespace GRC.Web.Areas.App.Controllers
 			//	{
 			//		RiskHazard = new CreateOrEditRiskHazardDto()
 			//	};
-		//	}
+			//	}
 
 			var viewModel = new CreateOrEditRiskHazardModalViewModel()
 			{
 				RiskHazards = getRiskHazardForEditOutput.RiskHazards,
-				RiskActivityId = id
+				RiskActivityId = id,
+				RiskActivityActivity = Activityname
 			};
 
 			return PartialView("AddOrEdit", viewModel);

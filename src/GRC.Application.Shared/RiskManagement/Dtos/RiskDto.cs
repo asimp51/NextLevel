@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.RiskManagement.Dtos
@@ -15,10 +16,13 @@ namespace GRC.RiskManagement.Dtos
 		public int? RiskScope { get; set; }
 
 		public DateTime? DueDate { get; set; }
+		public int? Progress { get; set; }
 
 
-		 public long? OrganizationUnitId { get; set; }
+		public long? OrganizationUnitId { get; set; }
 
-		 
-    }
+		public virtual List<RiskActivityDto> RiskActivities { get; set; }
+
+
+	}
 }

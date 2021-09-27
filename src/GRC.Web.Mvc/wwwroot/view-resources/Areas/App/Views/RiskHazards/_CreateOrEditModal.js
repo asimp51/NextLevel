@@ -6,24 +6,25 @@
         var _modalManager;
         var _$riskHazardInformationForm = null;
 
-		        var _RiskHazardriskImpactLookupTableModal = new app.ModalManager({
+        var _RiskHazardriskImpactLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/RiskHazards/RiskImpactLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_RiskHazardRiskImpactLookupTableModal.js',
             modalClass: 'RiskImpactLookupTableModal'
-        });        var _RiskHazardriskTypeLookupTableModal = new app.ModalManager({
+        }); var _RiskHazardriskTypeLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/RiskHazards/RiskTypeLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_RiskHazardRiskTypeLookupTableModal.js',
             modalClass: 'RiskTypeLookupTableModal'
-        });        var _RiskHazardriskActivityLookupTableModal = new app.ModalManager({
+        }); var _RiskHazardriskActivityLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/RiskHazards/RiskActivityLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_RiskHazardRiskActivityLookupTableModal.js',
             modalClass: 'RiskActivityLookupTableModal'
         });
 
         this.init = function (modalManager) {
+            debugger;
             _modalManager = modalManager;
 
-			var modal = _modalManager.getModal();
+            var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
@@ -50,73 +51,114 @@
 
                 hide: function (deleteElement) {
                     var params = [this];
-                    var id = $(this).find("a")[1].id;
+                    var id = $(this).find("a")[0].id;
+                    if (id != "") {
+                        abp.message.confirm(
+                            '',
+                            app.localize('AreYouSure'),
+                            function (isConfirmed) {
+                                if (isConfirmed) {
+                                    _riskHazardsService.delete({
+                                        id: id
+                                    }).done(function () {
+                                        $(this).slideUp(deleteElement);
+                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                        var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
 
-                    abp.message.confirm(
-                        '',
-                        app.localize('AreYouSure'),
-                        function (isConfirmed) {
-                            if (isConfirmed) {
-                                _managementReviewAgendasService.delete({
-                                    id: id
-                                }).done(function () {
-                                    $(this).slideUp(deleteElement);
-                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                });
+                                        for (let i = 0; i < repeaterItems; i++) {
+                                            if ((parseInt(this.innerText) - 1) == i) {
+                                                //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                            }
+                                            else if ((parseInt(this.innerText) - 1) < i) {
+                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                                            }
+                                            else {
+                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                                            }
+                                            // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        }
+                                    });
+                                }
+                            }
+                        );
+                    }
+                    else {
+                        $(this).slideUp(deleteElement);
+                        var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                        for (let i = 0; i < repeaterItems; i++) {
+                            if ((parseInt(this.innerText) - 1) == i) {
+                                //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                            }
+                            else if ((parseInt(this.innerText) - 1) < i) {
+                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                            }
+                            else {
+                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
                             }
                         }
-                    );
-
+                    }
                 }
             });
-
+          
+           
         };
-       
-		          $('#OpenRiskImpactLookupTableButton').click(function () {
+
+        $('#OpenRiskImpactLookupTableButton').click(function () {
 
             var riskHazard = _$riskHazardInformationForm.serializeFormToObject();
 
             _RiskHazardriskImpactLookupTableModal.open({ id: riskHazard.riskImpactId, displayName: riskHazard.riskImpactTitle }, function (data) {
-                _$riskHazardInformationForm.find('input[name=riskImpactTitle]').val(data.displayName); 
-                _$riskHazardInformationForm.find('input[name=riskImpactId]').val(data.id); 
+                _$riskHazardInformationForm.find('input[name=riskImpactTitle]').val(data.displayName);
+                _$riskHazardInformationForm.find('input[name=riskImpactId]').val(data.id);
             });
         });
-		
-		$('#ClearRiskImpactTitleButton').click(function () {
-                _$riskHazardInformationForm.find('input[name=riskImpactTitle]').val(''); 
-                _$riskHazardInformationForm.find('input[name=riskImpactId]').val(''); 
+
+        $('#ClearRiskImpactTitleButton').click(function () {
+            _$riskHazardInformationForm.find('input[name=riskImpactTitle]').val('');
+            _$riskHazardInformationForm.find('input[name=riskImpactId]').val('');
         });
-		
+
         $('#OpenRiskTypeLookupTableButton').click(function () {
 
             var riskHazard = _$riskHazardInformationForm.serializeFormToObject();
 
             _RiskHazardriskTypeLookupTableModal.open({ id: riskHazard.riskTypeId, displayName: riskHazard.riskTypeTitle }, function (data) {
-                _$riskHazardInformationForm.find('input[name=riskTypeTitle]').val(data.displayName); 
-                _$riskHazardInformationForm.find('input[name=riskTypeId]').val(data.id); 
+                _$riskHazardInformationForm.find('input[name=riskTypeTitle]').val(data.displayName);
+                _$riskHazardInformationForm.find('input[name=riskTypeId]').val(data.id);
             });
         });
-		
-		$('#ClearRiskTypeTitleButton').click(function () {
-                _$riskHazardInformationForm.find('input[name=riskTypeTitle]').val(''); 
-                _$riskHazardInformationForm.find('input[name=riskTypeId]').val(''); 
+
+        $('#ClearRiskTypeTitleButton').click(function () {
+            _$riskHazardInformationForm.find('input[name=riskTypeTitle]').val('');
+            _$riskHazardInformationForm.find('input[name=riskTypeId]').val('');
         });
-		
+
         $('#OpenRiskActivityLookupTableButton').click(function () {
 
             var riskHazard = _$riskHazardInformationForm.serializeFormToObject();
 
             _RiskHazardriskActivityLookupTableModal.open({ id: riskHazard.riskActivityId, displayName: riskHazard.riskActivityActivity }, function (data) {
-                _$riskHazardInformationForm.find('input[name=riskActivityActivity]').val(data.displayName); 
-                _$riskHazardInformationForm.find('input[name=riskActivityId]').val(data.id); 
+                _$riskHazardInformationForm.find('input[name=riskActivityActivity]').val(data.displayName);
+                _$riskHazardInformationForm.find('input[name=riskActivityId]').val(data.id);
             });
         });
-		
-		$('#ClearRiskActivityActivityButton').click(function () {
-                _$riskHazardInformationForm.find('input[name=riskActivityActivity]').val(''); 
-                _$riskHazardInformationForm.find('input[name=riskActivityId]').val(''); 
+
+        $('#ClearRiskActivityActivityButton').click(function () {
+            _$riskHazardInformationForm.find('input[name=riskActivityActivity]').val('');
+            _$riskHazardInformationForm.find('input[name=riskActivityId]').val('');
         });
-		
+
 
 
         this.save = function () {
@@ -125,7 +167,7 @@
             }
             var riskHazard = _$riskHazardInformationForm.serializeFormToObject();
 
-           var checkIsRisk = $("#checkIsRisk").val();
+            var checkIsRisk = $("#checkIsRisk").val();
             if (checkIsRisk == "false") {
                 Hazards = [];
                 for (i in riskHazard.Repeated) {
@@ -153,17 +195,20 @@
             //    return;
             //}
 
-         
-			 _modalManager.setBusy(true);
-			 _riskHazardsService.createOrEdit(
-				riskHazard
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
-               _modalManager.close();
-               abp.event.trigger('app.createOrEditRiskHazardModalSaved');
-			 }).always(function () {
-               _modalManager.setBusy(false);
-			});
+
+            _modalManager.setBusy(true);
+            _riskHazardsService.createOrEdit(
+                riskHazard
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                _modalManager.close();
+                abp.event.trigger('app.createOrEditRiskHazardModalSaved');
+                abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
+
+            }).always(function () {
+                _modalManager.setBusy(false);
+            });
         };
     };
 })(jQuery);
+

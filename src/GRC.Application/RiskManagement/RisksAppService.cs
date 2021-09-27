@@ -42,7 +42,8 @@ namespace GRC.RiskManagement
          {
 			
 			var filteredRisks = _riskRepository.GetAll()
-						.Include( e => e.OrganizationUnitFk)
+						.Include( e => e.OrganizationUnitFk).Include(e=>e.RiskActivities)
+						.ThenInclude(e => e.RiskHazards)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
@@ -71,6 +72,8 @@ namespace GRC.RiskManagement
                                 RiskScope = o.RiskScope,
                                 DueDate = o.DueDate,
                                 Id = o.Id
+								//RiskActivities=o.RiskActivities,
+								
 							},
                          	OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
 						};
@@ -136,14 +139,13 @@ namespace GRC.RiskManagement
 
 			foreach (var itm in input.Activity)
 			{
-				var RiskActivity = new RiskActivity();
+				var RiskActivity = ObjectMapper.Map<RiskActivity>(itm);
 				if (AbpSession.TenantId != null)
 				{
 					RiskActivity.TenantId = (int?)AbpSession.TenantId;
 				}
 				RiskActivity.RiskId = id;
-				RiskActivity.Activity = itm.Activity;
-				RiskActivity.ActiviyType = itm.ActiviyType;
+				
 
 				await _riskActivityRepository.InsertOrUpdateAsync(RiskActivity);
 			}

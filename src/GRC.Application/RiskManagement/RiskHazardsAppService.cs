@@ -17,6 +17,9 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Abp.Notifications;
+using GRC.Authorization.Users;
+using GRC.Notifications;
 
 namespace GRC.RiskManagement
 {
@@ -30,8 +33,10 @@ namespace GRC.RiskManagement
 		private readonly IRepository<RiskMitigation> _riskMitigationRepository;
 
 		private readonly IRepository<RiskHazardResponsibilty> _riskHazardResponsibiltyRepository;
-
-		public RiskHazardsAppService(IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
+		private readonly IUserEmailer _userEmailer;
+		private readonly IAppNotifier _appNotifier;
+		private readonly UserManager _userManager;
+		public RiskHazardsAppService(UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
 		  {
 			_riskHazardRepository = riskHazardRepository;
 			_riskHazardsExcelExporter = riskHazardsExcelExporter;
@@ -39,7 +44,9 @@ namespace GRC.RiskManagement
 		_lookup_riskTypeRepository = lookup_riskTypeRepository;
 			_riskMitigationRepository = riskMitigationRepository;
 			_riskHazardResponsibiltyRepository = riskHazardResponsibiltyRepository;
-
+			_userEmailer = userEmailer;
+			_appNotifier = appNotifier;
+			_userManager = userManager;
 		}
 
 		public async Task<PagedResultDto<GetRiskHazardForViewDto>> GetAll(GetAllRiskHazardsInput input)
@@ -264,11 +271,62 @@ namespace GRC.RiskManagement
 		}
 
 		 [AbpAuthorize(AppPermissions.Pages_RiskHazards_Edit)]
-		 protected virtual async Task Update(CreateOrEditRiskHazardDto input)
+		public async Task Update(CreateOrEditRiskHazardDto input)
          {
             var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, riskHazard);
-         }
+
+			var memberparticipent = (from mp in _riskHazardResponsibiltyRepository.GetAll()
+									 where mp.RiskHazardId == (int)input.Id
+									 select mp).ToList();
+			if (memberparticipent != null)
+			{
+				foreach (var itm in memberparticipent)
+				{
+
+					await _riskHazardResponsibiltyRepository.HardDeleteAsync(itm);
+				}
+			}
+			foreach (var itm in input.MemberedParticipant)
+			{
+				var RiskHazardResponsibilty = new RiskHazardResponsibilty();
+				if (AbpSession.TenantId != null)
+				{
+					RiskHazardResponsibilty.TenantId = (int?)AbpSession.TenantId;
+				}
+				RiskHazardResponsibilty.RiskHazardId = (int)input.Id;
+				RiskHazardResponsibilty.UserId = itm;
+				await _riskHazardResponsibiltyRepository.InsertAsync(RiskHazardResponsibilty);
+			}
+			//var agendas = (from mp in _managementReviewAgendaRepository.GetAll()
+			//						 where mp.ManagementReviewId == id
+			//						 select mp).ToList();
+			//if (agendas != null)
+			//{
+			//	foreach (var itm in agendas)
+			//	{
+
+			//		await _managementReviewAgendaRepository.DeleteAsync(itm);
+			//	}
+			//}
+			foreach (var itm in input.Mitigation)
+			{
+				itm.RiskHazardId = (int)input.Id; ;
+				var RiskMitigation = ObjectMapper.Map<RiskMitigation>(itm);
+				if (AbpSession.TenantId != null)
+				{
+					RiskMitigation.TenantId = (int?)AbpSession.TenantId;
+				}
+				await _riskMitigationRepository.InsertOrUpdateAsync(RiskMitigation);
+			}
+			foreach (var itm in input.MemberedParticipant)
+			{
+				var user = await UserManager.GetUserByIdAsync(itm);
+				//await _userEmailer.(
+				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+
+			}
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_RiskHazards_Delete)]
          public async Task Delete(EntityDto input)

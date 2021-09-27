@@ -87,12 +87,12 @@ namespace GRC.MRM
 
 		 public async Task CreateOrEdit(CreateOrEditManagementReviewAgendaDto input)
          {
-         //   if(input.Id == null){
+           if(input.Id == null || input.Id==0){
 				await Create(input);
-			//}
-			//else{
-			////	await Update(input);
-			//}
+			}
+			else{
+				await Update(input);
+			}
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Create)]
@@ -109,6 +109,14 @@ namespace GRC.MRM
 		
 
             await _managementReviewAgendaRepository.InsertOrUpdateAsync(managementReviewAgenda);
+         }
+		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Edit)]
+		 protected virtual async Task Update(CreateOrEditManagementReviewAgendaDto input)
+         {
+            var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync((int)input.Id);
+			input.Progress = managementReviewAgenda.Progress;
+
+			 ObjectMapper.Map(input, managementReviewAgenda);
          }
 
 		public async Task<object> Update(EntityDto input)

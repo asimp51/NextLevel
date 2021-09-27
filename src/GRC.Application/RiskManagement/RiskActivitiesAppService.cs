@@ -92,11 +92,10 @@ namespace GRC.RiskManagement
 
 		public async Task<GetRiskActivityForViewDto> GetRiskActivity(int id)
 		{
-
-			var output = new GetRiskActivityForViewDto { RiskActivities = ObjectMapper.Map<List<RiskActivityDto>>((from ra in _riskActivityRepository.GetAll()
-																												   where ra.RiskId == id
-																												   select ra).ToList())
-		                                               };
+			var filteredRiskActivities = _riskActivityRepository.GetAll().Include(e => e.RiskFk).Include(e => e.RiskHazards)
+						.Where(e => e.RiskId == id);
+		
+			var output = new GetRiskActivityForViewDto { RiskActivities = ObjectMapper.Map<List<RiskActivityDto>>((filteredRiskActivities))};
 			return output;
 		}
 

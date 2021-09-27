@@ -25,19 +25,44 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.LegendKeys
     {
 
         private readonly IRepository<LegendKey> _legendKeyRepository;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
 
-        public LegendKeysViewComponent(IRepository<LegendKey> legendKeyRepository)
+        public LegendKeysViewComponent(IUnitOfWorkManager unitOfWorkManager,IRepository<LegendKey> legendKeyRepository)
         {
           
             _legendKeyRepository = legendKeyRepository;
-
+            _unitOfWorkManager = unitOfWorkManager;
         }
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            List<LegendKeyDto> LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(await _legendKeyRepository.GetAllListAsync());
+            List<LegendKeyDto> LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(await _legendKeyRepository.GetAllListAsync()) ;
+            if (LegendKeyList.Count == 0)
+            {
+                using (var unitOfWork = _unitOfWorkManager.Begin())
+                {
+                    using (_unitOfWorkManager.Current.SetTenantId(null))
+                    {
+                        LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(await _legendKeyRepository.GetAllListAsync());
 
+                    }
+                    await unitOfWork.CompleteAsync();
+                }
 
+                foreach (var itm in LegendKeyList)
+                {
+                    itm.Id = 0;
+                    var LegendKey = ObjectMapper.Map<LegendKey>(itm);
+                    if (AbpSession.TenantId != null)
+                    {
+                        LegendKey.TenantId = (int?)AbpSession.TenantId;
+                    }
+
+                    await _legendKeyRepository.InsertOrUpdateAndGetIdAsync(LegendKey);
+                }
+                LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(await _legendKeyRepository.GetAllListAsync());
+
+            }
             var model = new RiskMatrixViewModel()
             {
                 LegendKeyList = LegendKeyList,

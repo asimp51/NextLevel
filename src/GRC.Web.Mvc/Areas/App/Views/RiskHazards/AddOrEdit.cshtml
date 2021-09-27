@@ -9,7 +9,7 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.RiskHazards;
 }
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityId.ToString()))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityActivity.ToString()))
 
 <div class="modal-body">
     <div id="RiskHazardInformationsTab">
@@ -24,7 +24,7 @@
 
                     <div id="kt_repeater_2">
 
-                        <div data-repeater-list="Repeated">
+                        <div data-repeater-list="Repeated" class="repeat">
 
 
                             @if (Model.RiskHazards.Count > 0)
@@ -43,8 +43,8 @@
                                                         <div class="input-group-prepend">
                                                             <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
                                                                 <span class="icon-stack fs-xxl">
-                                                                    <i class="base-7 icon-stack-3x color-primary-500"></i>
-                                                                    <span id="incrementH" class="icon-stack-1x text-white">@i</span>
+                                                                    <i class="base-2 icon-stack-3x color-primary-500"></i>
+                                                                    <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">@i</span>
                                                                 </span>
                                                             </span>
                                                         </div>
@@ -81,8 +81,8 @@
                                             <div class="input-group-prepend">
                                                 <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
                                                     <span class="icon-stack fs-xxl">
-                                                        <i class="base-7 icon-stack-3x color-primary-500"></i>
-                                                        <span id="incrementH" class="icon-stack-1x text-white">1</span>
+                                                        <i class="base-2 icon-stack-3x color-primary-500"></i>
+                                                        <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">1</span>
                                                     </span>
                                                 </span>
                                             </div>
@@ -110,7 +110,7 @@
                         <div class="row">
                             <div class="col-lg-4">
                                 <div data-repeater-create="" class="deletebutton btn btn-primary">
-                                    <i class="la la-plus"></i>Add Hazard
+                                    <i class="la la-plus"></i>@L("AddHazard")
                                 </div>
                             </div>
                         </div>

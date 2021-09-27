@@ -9338,6 +9338,9 @@ namespace GRC.Migrations
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("Progress")
+                        .HasColumnType("int");
+
                     b.Property<int?>("RiskScope")
                         .HasColumnType("int");
 

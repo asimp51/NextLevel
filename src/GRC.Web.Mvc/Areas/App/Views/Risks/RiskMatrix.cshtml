@@ -8,7 +8,7 @@
 
 @model RiskMatrixViewModel
 
-@{ ViewBag.CurrentPageName = AppPageNames.Common.ChecklistDetails; }
+@{ ViewBag.CurrentPageName = AppPageNames.Common.RiskMatrix; }
 @section Scripts
 {
     <script abp-src="/lib/ion.rangeSlider/js/ion.rangeSlider.min.js" asp-append-version="true"></script>
@@ -20,7 +20,6 @@
 @section Styles
 {
     <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.min.css" asp-append-version="true" />
-
 
 }
 <div class="subheader">
@@ -52,8 +51,8 @@
         </div>*@
 </div>
 <div class="row">
-    <div class="col-lg-12">
-        <div id="panel-1" class="panel">
+    <div class="col-lg-6">
+        <div id="panel-1" class="panel" data-panel-sortable, data-panel-collapsed, data-panel-fullscreen, data-panel-close, data-panel-locked, data-panel-refresh, data-panel-reset, data-panel-color>
             <div class="panel-hdr">
                 <h2>
                     @L("LegendKey") <span class="fw-300">@*<i>Table</i>*@</span>
@@ -63,8 +62,8 @@
 
                 </div>
             </div>
-            <div class="panel-container show">
-                <div class="panel-content p-0 LegendKeys">
+            <div class="panel-container">
+                <div class="panel-content LegendKeys">
                     @await Component.InvokeAsync(typeof(LegendKeysViewComponent))
 
                 </div>
@@ -72,8 +71,8 @@
         </div>
 
     </div>
-    <div class="col-lg-12">
-        <div id="panel-1" class="panel">
+    <div class="col-lg-6">
+        <div id="panel-2" class="panel" data-panel-sortable, data-panel-collapsed, data-panel-fullscreen, data-panel-close, data-panel-locked, data-panel-refresh, data-panel-reset, data-panel-color>
             <div class="panel-hdr">
                 <h2>
                     @L("MatrixGrid") <span class="fw-300">@*<i>Table</i>*@</span>
@@ -82,7 +81,7 @@
 
                 </div>
             </div>
-            <div class="panel-container show">
+            <div class="panel-container">
                 <div class="panel-content RiskMatrixTool">
 
                     @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent))

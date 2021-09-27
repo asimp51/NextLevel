@@ -218,6 +218,19 @@
     <text name="MyMeetings">My Meetings</text>
     <text name="RiskMatrix">Risk Matrix</text>
     <text name="RiskMatrixTool">Risk Matrix Tool</text>
+    <text name="Hazard">Hazard</text>
+    <text name="Activities">Activities</text>
+
+    <text name="AddHazard">Add Hazard</text>
+    <text name="SelectPlease">Select Please</text>
+
+    <text name="Controls">Controls</text>
+
+    <text name="Addanothercontrol">Add Another Control</text>
+
+    <text name="InherentRiskAssessment">Inherent Risk Assessment</text>
+    <text name="RiskMitigationandResidualRisk">Risk Mitigation and Residual Risk</text>
+    <text name="ContingencyPlanning">Contingency Planning</text>
 
 
     <text name="GRC.Test.Tester">Tester</text>

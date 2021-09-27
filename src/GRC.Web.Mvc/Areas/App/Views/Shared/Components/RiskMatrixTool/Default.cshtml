@@ -76,11 +76,10 @@ else
         <input type="hidden" id="lh" />
         <input type="hidden" id="cn" />
         <div class="row">
-            <div class="col-md-2">
-                </div>
-                <div class="col-md-3">
+           
+                <div class="col-md-4">
                     <h3>Likelihood</h3>
-                    <div class="btn-group-vertical" role="group" aria-label="Vertical button group">
+                    <div class="btn-group-vertical btn-group-toggle" data-toggle="buttons" role="group" aria-label="Vertical button group">
                         @for (int k = 0; k <= 4; k++)
                         {
                             <label class="btn btn-warning waves-effect waves-themed">
@@ -91,10 +90,10 @@ else
                     </div>
 
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-8">
                     <h3>Consequences</h3>
 
-                    <div class="btn-group-vertical" role="group" aria-label="Vertical button group">
+                    <div class="btn-group-vertical btn-group-toggle" data-toggle="buttons" role="group" aria-label="Vertical button group">
                         @for (int k = 4; k >= 0; k--)
                         {
                             <label class="btn btn-warning waves-effect waves-themed">
@@ -107,42 +106,43 @@ else
             </div>
 
             @{ int i = 0;
+                int j = 0;
+
             }
 
-            <table id="LK2" class="table m-0 table-striped" style="display:none">
+    <table id="MTT" class="table m-0 table-striped" style="display:none">
+        @foreach (var it in Model.LikelihoodList)
+        {
+            int[] FIR = { 10, 16, 20, 23, 25 };
+            int[] SR = { 7, 12, 17, 21, 24 };
+            int[] TR = { 5, 6, 13, 18, 22 };
+            int[] FOR = { 2, 4, 9, 14, 19 };
+            int[] FFR = { 1, 3, 8, 11, 15 };
+            int[] R = { 10, 16, 20, 23, 25, 7, 12, 17, 21, 24, 5, 6, 13, 18, 22, 2, 4, 9, 14, 19, 1, 3, 8, 11, 15 };
 
-                @foreach (var it in Model.LikelihoodList)
+            <tr class="LHL@(j)" id="LHL@(j)">
+                @foreach (var itm in Model.LegendKeyList)
                 {
-                    int[] FIR = { 10, 16, 20, 23, 25 };
-                    int[] SR = { 7, 12, 17, 21, 24 };
-                    int[] TR = { 5, 6, 13, 18, 22 };
-                    int[] FOR = { 2, 4, 9, 14, 19 };
-                    int[] FFR = { 1, 3, 8, 11, 15 };
-                    int[] R = { 10, 16, 20, 23, 25, 7, 12, 17, 21, 24, 5, 6, 13, 18, 22, 2, 4, 9, 14, 19, 1, 3, 8, 11, 15 };
-
-                    <tr class="LHL">
-                        @foreach (var itm in Model.LegendKeyList)
+                    int k = itm.Min.Value;
+                    for (; k <= itm.Max; k++)
+                    {
+                        if (k == R[i] && itm.IsActive == true)
                         {
-                            int k = itm.Min.Value;
-                            for (; k <= itm.Max; k++)
+                            <td class="lknclass" id="LK@(itm.Id)" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" style="background-color:@itm.Color">@R[i]</td>
+                            if (i < 24)
                             {
-                                if (k == R[i] && itm.IsActive == true)
-                                {
-                                    <td class="lknclass" id="LK@(itm.Id)" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" style="background-color:@itm.Color">@R[i]</td>
-                                    if (i < 24)
-                                    {
-                                        i++;
-
-                                    }
-                                }
+                                i++;
 
                             }
                         }
-                    </tr>
 
-
+                    }
                 }
-            </table>
+            </tr>
+
+            j = j + 1;
+        }
+    </table>
         </div>
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 
