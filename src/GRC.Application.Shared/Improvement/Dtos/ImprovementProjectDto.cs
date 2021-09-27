@@ -26,7 +26,7 @@ namespace GRC.Improvement.Dtos
 
 		public bool IsApproved { get; set; }
 
-		public bool IsTeam { get; set; }
+		public int? IsTeam { get; set; }
 
 
 		 public int? TeamId { get; set; }

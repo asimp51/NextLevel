@@ -4,7 +4,7 @@ using Abp.Extensions;
 
 namespace GRC.Web.Areas.App.Models.Goals
 {
-    public class CreateOrEditGoalViewModel
+    public class CreateOrEditGoalModalViewModel
     {
        public CreateOrEditGoalDto Goal { get; set; }
 

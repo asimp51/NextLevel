@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.Goals.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Goals/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Goals/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditGoalModal'
+        });       
 
 		 var _viewGoalModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Goals/ViewgoalModal',
@@ -61,7 +65,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/Goals/ViewGoal/" + data.record.goal.id;
+                                    _viewGoalModal.open({ id: data.record.goal.id });
                                 }
                         },
 						{
@@ -70,7 +74,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/Goals/CreateOrEdit/" + data.record.goal.id;                                
+                            _createOrEditModal.open({ id: data.record.goal.id });                                
                             }
                         }, 
 						{
@@ -130,7 +134,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewGoalButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _goalsService

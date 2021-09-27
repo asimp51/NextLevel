@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.ProjectTypes.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ProjectTypes/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectTypes/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditProjectTypeModal'
+        });       
 
 		 var _viewProjectTypeModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ProjectTypes/ViewprojectTypeModal',
@@ -61,7 +65,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/ProjectTypes/ViewProjectType/" + data.record.projectType.id;
+                                    _viewProjectTypeModal.open({ id: data.record.projectType.id });
                                 }
                         },
 						{
@@ -70,7 +74,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/ProjectTypes/CreateOrEdit/" + data.record.projectType.id;                                
+                            _createOrEditModal.open({ id: data.record.projectType.id });                                
                             }
                         }, 
 						{
@@ -130,7 +134,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewProjectTypeButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _projectTypesService

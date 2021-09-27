@@ -222,6 +222,9 @@
     <text name="Activities">Activities</text>
 
     <text name="AddHazard">Add Hazard</text>
+    <text name="EmployeeManagement">Employee Management</text>
+    <text name="TrainingManagement">Training Management</text>
+
     <text name="SelectPlease">Select Please</text>
 
     <text name="Controls">Controls</text>

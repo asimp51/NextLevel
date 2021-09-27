@@ -4,7 +4,7 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.LookUps.Dtos;
 using GRC.Dto;
-using System.Collections.Generic;
+
 
 namespace GRC.LookUps
 {
@@ -14,8 +14,7 @@ namespace GRC.LookUps
 
         Task<GetGoalForViewDto> GetGoalForView(int id);
 
-
-        Task<GetGoalForEditOutput> GetGoalForEdit(EntityDto input);
+		Task<GetGoalForEditOutput> GetGoalForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditGoalDto input);
 

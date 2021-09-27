@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_ProjectTypes_Create, AppPermissions.Pages_ProjectTypes_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_ProjectTypes_Create, AppPermissions.Pages_ProjectTypes_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetProjectTypeForEditOutput getProjectTypeForEditOutput;
 
@@ -47,16 +48,16 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditProjectTypeViewModel()
+				var viewModel = new CreateOrEditProjectTypeModalViewModel()
 				{
 					ProjectType = getProjectTypeForEditOutput.ProjectType,                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewProjectType(int id)
+        public async Task<PartialViewResult> ViewProjectTypeModal(int id)
         {
 			var getProjectTypeForViewDto = await _projectTypesAppService.GetProjectTypeForView(id);
 
@@ -65,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
                 ProjectType = getProjectTypeForViewDto.ProjectType
             };
 
-            return View(model);
+            return PartialView("_ViewProjectTypeModal", model);
         }
 
 

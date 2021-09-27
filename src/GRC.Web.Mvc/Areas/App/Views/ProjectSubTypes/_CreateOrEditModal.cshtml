@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ProjectSubTypes
+@model CreateOrEditProjectSubTypeModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditProjectSubType")) : L("CreateNewProjectSubType")))
+
+<div class="modal-body">
+        <div id="ProjectSubTypeInformationsTab">
+            <form name="ProjectSubTypeInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.ProjectSubType.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="projectTypeId">@L("ProjectType")</label>
+							@Html.DropDownList("projectTypeId", new SelectList(Model.ProjectSubTypeProjectTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectSubType.ProjectTypeId.ToString() : "")),@L("SelectAProjectType"), new { @class = "form-control"   })
+						</div>
+
+
+				
+								<div class="form-group">
+									<label for="ProjectSubType_Name">@L("Name")</label>
+									<input class="form-control" id="ProjectSubType_Name" value="@Model.ProjectSubType.Name" type="text" name="name"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

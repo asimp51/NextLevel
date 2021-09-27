@@ -117,8 +117,8 @@ namespace GRC.LookUps
          public async Task Delete(EntityDto input)
          {
             await _goalRepository.DeleteAsync(input.Id);
-         }
-	
+         } 
+
 		public async Task<FileDto> GetGoalsToExcel(GetAllGoalsForExcelInput input)
          {
 			

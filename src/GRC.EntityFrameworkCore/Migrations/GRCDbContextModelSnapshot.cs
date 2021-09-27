@@ -10646,7 +10646,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.RiskManagement.RiskActivity", b =>
                 {
                     b.HasOne("GRC.RiskManagement.Risk", "RiskFk")
-                        .WithMany()
+                        .WithMany("RiskActivities")
                         .HasForeignKey("RiskId");
                 });
 
@@ -10657,7 +10657,7 @@ namespace GRC.Migrations
                         .HasForeignKey("ManagementOfChangeId");
 
                     b.HasOne("GRC.RiskManagement.RiskActivity", "RiskActivityFk")
-                        .WithMany()
+                        .WithMany("RiskHazards")
                         .HasForeignKey("RiskActivityId");
 
                     b.HasOne("GRC.RiskManagement.RiskImpact", "RiskImpactFk")

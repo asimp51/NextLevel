@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_Goals_Create, AppPermissions.Pages_Goals_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_Goals_Create, AppPermissions.Pages_Goals_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetGoalForEditOutput getGoalForEditOutput;
 
@@ -47,16 +48,16 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditGoalViewModel()
+				var viewModel = new CreateOrEditGoalModalViewModel()
 				{
 					Goal = getGoalForEditOutput.Goal,                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewGoal(int id)
+        public async Task<PartialViewResult> ViewGoalModal(int id)
         {
 			var getGoalForViewDto = await _goalsAppService.GetGoalForView(id);
 
@@ -65,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Goal = getGoalForViewDto.Goal
             };
 
-            return View(model);
+            return PartialView("_ViewGoalModal", model);
         }
 
 

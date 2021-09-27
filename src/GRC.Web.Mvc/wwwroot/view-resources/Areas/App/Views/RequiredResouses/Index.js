@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.RequiredResouses.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/RequiredResouses/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RequiredResouses/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditRequiredResouseModal'
+        });       
 
 		 var _viewRequiredResouseModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/RequiredResouses/ViewrequiredResouseModal',
@@ -61,7 +65,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/RequiredResouses/ViewRequiredResouse/" + data.record.requiredResouse.id;
+                                    _viewRequiredResouseModal.open({ id: data.record.requiredResouse.id });
                                 }
                         },
 						{
@@ -70,7 +74,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/RequiredResouses/CreateOrEdit/" + data.record.requiredResouse.id;                                
+                            _createOrEditModal.open({ id: data.record.requiredResouse.id });                                
                             }
                         }, 
 						{
@@ -130,7 +134,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewRequiredResouseButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _requiredResousesService

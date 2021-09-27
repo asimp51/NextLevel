@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_ProjectSubTypes_Create, AppPermissions.Pages_ProjectSubTypes_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_ProjectSubTypes_Create, AppPermissions.Pages_ProjectSubTypes_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetProjectSubTypeForEditOutput getProjectSubTypeForEditOutput;
 
@@ -47,18 +48,18 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditProjectSubTypeViewModel()
+				var viewModel = new CreateOrEditProjectSubTypeModalViewModel()
 				{
 					ProjectSubType = getProjectSubTypeForEditOutput.ProjectSubType,
 					ProjectTypeName = getProjectSubTypeForEditOutput.ProjectTypeName,
 					ProjectSubTypeProjectTypeList = await _projectSubTypesAppService.GetAllProjectTypeForTableDropdown(),                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewProjectSubType(int id)
+        public async Task<PartialViewResult> ViewProjectSubTypeModal(int id)
         {
 			var getProjectSubTypeForViewDto = await _projectSubTypesAppService.GetProjectSubTypeForView(id);
 
@@ -69,7 +70,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             };
 
-            return View(model);
+            return PartialView("_ViewProjectSubTypeModal", model);
         }
 
 

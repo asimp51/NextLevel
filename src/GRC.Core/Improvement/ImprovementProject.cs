@@ -42,7 +42,7 @@ namespace GRC.Improvement
 		
 		public virtual bool IsApproved { get; set; }
 		
-		public virtual bool IsTeam { get; set; }
+		public virtual int? IsTeam { get; set; }
 		
 
 		public virtual int? TeamId { get; set; }

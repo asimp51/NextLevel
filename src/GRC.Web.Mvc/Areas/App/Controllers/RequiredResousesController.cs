@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_RequiredResouses_Create, AppPermissions.Pages_RequiredResouses_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_RequiredResouses_Create, AppPermissions.Pages_RequiredResouses_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetRequiredResouseForEditOutput getRequiredResouseForEditOutput;
 
@@ -47,16 +48,16 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditRequiredResouseViewModel()
+				var viewModel = new CreateOrEditRequiredResouseModalViewModel()
 				{
 					RequiredResouse = getRequiredResouseForEditOutput.RequiredResouse,                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewRequiredResouse(int id)
+        public async Task<PartialViewResult> ViewRequiredResouseModal(int id)
         {
 			var getRequiredResouseForViewDto = await _requiredResousesAppService.GetRequiredResouseForView(id);
 
@@ -65,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
                 RequiredResouse = getRequiredResouseForViewDto.RequiredResouse
             };
 
-            return View(model);
+            return PartialView("_ViewRequiredResouseModal", model);
         }
 
 

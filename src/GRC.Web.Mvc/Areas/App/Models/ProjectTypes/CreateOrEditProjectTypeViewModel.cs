@@ -4,7 +4,7 @@ using Abp.Extensions;
 
 namespace GRC.Web.Areas.App.Models.ProjectTypes
 {
-    public class CreateOrEditProjectTypeViewModel
+    public class CreateOrEditProjectTypeModalViewModel
     {
        public CreateOrEditProjectTypeDto ProjectType { get; set; }
 
