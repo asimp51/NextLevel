@@ -14,7 +14,8 @@ namespace GRC.Improvement.Dtos
 		 public int? ImprovementProjectId { get; set; }
 		 
 		 		 public int? RequiredResouseId { get; set; }
-		 
-		 
-    }
+		public string RequiredResouseName { get; set; }
+
+
+	}
 }

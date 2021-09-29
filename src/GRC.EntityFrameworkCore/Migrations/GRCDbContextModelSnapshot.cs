@@ -5133,8 +5133,8 @@ namespace GRC.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsTeam")
-                        .HasColumnType("bit");
+                    b.Property<int?>("IsTeam")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
@@ -5655,6 +5655,72 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("IncidentComments");
+                });
+
+            modelBuilder.Entity("GRC.InternalAudit.AuditFinding", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("ChecklistQuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Classification")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Evidence")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Finding")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("InternalAuditScheduleId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Requirement")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Standard")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChecklistQuestionId");
+
+                    b.HasIndex("InternalAuditScheduleId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("AuditFindings");
                 });
 
             modelBuilder.Entity("GRC.InternalAudit.ChecklistMaster", b =>
@@ -10364,6 +10430,17 @@ namespace GRC.Migrations
                         .HasForeignKey("IncidentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.InternalAudit.AuditFinding", b =>
+                {
+                    b.HasOne("GRC.InternalAudit.ChecklistQuestion", "ChecklistQuestionFk")
+                        .WithMany()
+                        .HasForeignKey("ChecklistQuestionId");
+
+                    b.HasOne("GRC.InternalAudit.InternalAuditSchedule", "InternalAuditScheduleFk")
+                        .WithMany()
+                        .HasForeignKey("InternalAuditScheduleId");
                 });
 
             modelBuilder.Entity("GRC.InternalAudit.ChecklistMaster", b =>

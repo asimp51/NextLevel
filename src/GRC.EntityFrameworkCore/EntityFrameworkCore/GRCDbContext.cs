@@ -54,6 +54,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<AuditFinding> AuditFindings { get; set; }
+
         public virtual DbSet<ManagementOfChange> ManagementOfChanges { get; set; }
 
         public virtual DbSet<CorrectiveActionFile> CorrectiveActionFiles { get; set; }
@@ -682,7 +684,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<ManagementOfChange>(m =>
+           
+            modelBuilder.Entity<AuditFinding>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ManagementOfChange>(m =>
             {
                 m.HasIndex(e => new { e.TenantId });
             });

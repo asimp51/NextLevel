@@ -13,13 +13,13 @@
     <script abp-src="/view-resources/Areas/App/Views/Objectives/CreateOrEdit.js" asp-append-version="true"></script>
     <script src="~/SmartAdmin1/js/formplugins/formValidation/formValidation.js" asp-append-version="true"></script>
 
-    <script src="~/lib/Wizard1/wizard-1.js" asp-append-version="true"></script>
+    <script src="~/lib/Wizard/wizard-1.js" asp-append-version="true"></script>
 
 }
 @section Styles
 {
     <link rel="stylesheet" href="/SmartAdmin1/css/formplugins/formValidation/formValidation.css" asp-append-version="true" />
-    <link rel="stylesheet" href="/lib/Wizard1/wizard-1.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/lib/Wizard/wizard-1.css" asp-append-version="true" />
 
 }
 <div class="subheader">
@@ -150,7 +150,7 @@
                                         <form name="ObjectiveInformationsForm" novalidate="novalidate" class="form" id="kt_form">
                                             <!--begin::Wizard Step 1-->
                                             <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
-                                                <h3 class="mb-10 font-weight-bold text-dark">Setup Your Objectives</h3>
+                                                <h3 class="mb-10 font-weight-bold text-dark">@L("SetupYourObjectives")</h3>
                                                 <div class="form-row">
                                                     <div class="col-md-4 mb-3">
                                                         <div class="form-group">
@@ -160,11 +160,11 @@
                                                         <div class="form-group">
                                                             <div class="btn-group btn-group-toggle" data-toggle="buttons">
 
-                                                                <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==1) ? "active" : "" )">
+                                                                <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==1) ? "active" : "" )">
                                                                     <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1> @L("ByDepartment")
                                                                 </label>
 
-                                                                <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==2) ? "active" : "" )">
+                                                                <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==2) ? "active" : "" )">
                                                                     <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Createcustomteam")
                                                                 </label>
 

@@ -66,9 +66,11 @@
 			 _agendaTasksService.createOrEdit(
 				agendaTask
 			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
+                 abp.notify.info(app.localize('SavedSuccessfully'));
                _modalManager.close();
-               abp.event.trigger('app.createOrEditAgendaTaskModalSaved');
+                 abp.event.trigger('app.createOrEditAgendaTaskModalSaved');
+                 //_createOrEditKR.close();
+                 //_createOrEditKR.open({ id: $("#MasterRecordId").val()});
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

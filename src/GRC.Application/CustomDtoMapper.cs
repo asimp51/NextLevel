@@ -113,6 +113,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditAuditFindingDto, AuditFinding>().ReverseMap();
+            configuration.CreateMap<AuditFindingDto, AuditFinding>().ReverseMap();
             configuration.CreateMap<CreateOrEditManagementOfChangeDto, ManagementOfChange>().ReverseMap();
             configuration.CreateMap<ManagementOfChangeDto, ManagementOfChange>().ReverseMap();
             configuration.CreateMap<CreateOrEditCorrectiveActionFileDto, CorrectiveActionFile>().ReverseMap();

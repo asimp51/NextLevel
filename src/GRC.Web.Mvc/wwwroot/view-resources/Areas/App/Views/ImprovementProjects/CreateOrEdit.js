@@ -26,10 +26,57 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ImprovementProjects/_ImprovementProjectProjectSubTypeLookupTableModal.js',
             modalClass: 'ProjectSubTypeLookupTableModal'
         });
+        function formatState(state) {
+            debugger;
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+            );
+            return $state;
+
+        }
+        function formatState1(state) {
+            debugger;
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+            var $state = $(
+                '<span><img class="profile-image-sm rounded-circle" /> <span></span></span>'
+            );
+
+            // Use .text() instead of HTML string concatenation to avoid script injection issues
+            $state.find("span").text(state.text);
+            $state.find("img").attr("src", profilePicture);
+
+            return $state;
+        }
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
+        });
+        $("#teamId").select2().on('select2:open', () => {
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a id="addTeam" style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add Team</a>');
+        })
+        $(".select2-multiple").select2().on('select2:open', function (e) {
+            // var data = e.params.data;
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a id="' + this.id + '"style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+        })
+        $(".select2-employee").select2({
+            templateResult: formatState,
+            templateSelection: formatState1
+
         });
 
         $('#kt_repeater_1').repeater({
@@ -383,11 +430,11 @@
             debugger;
             $this = $(this);
 
-            if ($this.attr('value') === "true") {
+            if ($this.attr('value') === "1") {
                 $("#Department").show();
                 $("#User").show();
                 $("#Team").hide();
-            } else if ($this.attr('value') === "false") {
+            } else if ($this.attr('value') === "2") {
                 $("#Department").hide();
                 $("#User").hide();
                 $("#Team").show();
@@ -649,53 +696,53 @@
             });
         };
 
-        $('#bootstrap-wizard-1').bootstrapWizard({
-            'tabClass': 'form-wizard',
-            'onNext': function (tab, navigation, index) {
-                var $valid = $("#wizard-1").valid();
-                debugger;
-                if (!$valid) {
-                    $validator.focusInvalid();
-                    return false;
-                } else {
-                    $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).addClass(
-                        'complete');
-                    $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).find('.step')
-                        .html('<i class="fa fa-check"></i>');
-                }
-            },
-            'onTabClick': function (tab, navigation, index) {
-                // Disable the posibility to click on tabs
-                return false;
-            },
+        //$('#bootstrap-wizard-1').bootstrapWizard({
+        //    'tabClass': 'form-wizard',
+        //    'onNext': function (tab, navigation, index) {
+        //        var $valid = $("#wizard-1").valid();
+        //        debugger;
+        //        if (!$valid) {
+        //            $validator.focusInvalid();
+        //            return false;
+        //        } else {
+        //            $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).addClass(
+        //                'complete');
+        //            $('#bootstrap-wizard-1').find('.form-wizard').children('li').eq(index - 1).find('.step')
+        //                .html('<i class="fa fa-check"></i>');
+        //        }
+        //    },
+        //    'onTabClick': function (tab, navigation, index) {
+        //        // Disable the posibility to click on tabs
+        //        return false;
+        //    },
 
-            onTabShow: function (tab, navigation, index) {
-                var $total = navigation.find('li').length;
-                var $current = index + 1;
-                var $percent = ($current / $total) * 100;
-                $('#bootstrap-wizard-1 .progress-bar').css({ width: $percent + '%' });
-                var wizard = navigation.closest('#bootstrap-wizard-1');
+        //    onTabShow: function (tab, navigation, index) {
+        //        var $total = navigation.find('li').length;
+        //        var $current = index + 1;
+        //        var $percent = ($current / $total) * 100;
+        //        $('#bootstrap-wizard-1 .progress-bar').css({ width: $percent + '%' });
+        //        var wizard = navigation.closest('#bootstrap-wizard-1');
 
-                // If it's the last tab then hide the last button and show the finish instead
-                if ($current >= $total) {
-                    $(wizard).find('.btn-next').hide();
-                    $(wizard).find('.btn-finish').show();
-                } else {
-                    $(wizard).find('.btn-next').show();
-                    $(wizard).find('.btn-finish').hide();
-                }
-            }
-        });
+        //        // If it's the last tab then hide the last button and show the finish instead
+        //        if ($current >= $total) {
+        //            $(wizard).find('.btn-next').hide();
+        //            $(wizard).find('.btn-finish').show();
+        //        } else {
+        //            $(wizard).find('.btn-next').show();
+        //            $(wizard).find('.btn-finish').hide();
+        //        }
+        //    }
+        //});
 
-        $('#addTeam').click(function () {
+        $(document).on("click", '#addTeam', function () {
             _createOrEditModal.open();
         });
+
         var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/TblTeams/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTblTeamModal'
         });
-
         function clearForm() {
             _$improvementProjectInformationForm[0].reset();
         }
@@ -704,6 +751,27 @@
             save(function () {
                 window.location = "/App/ImprovementProjects";
             });
+        });
+        $(document).on("change", "#teamId", function () {
+            //alert($(this).val())
+            debugger;
+            $this = this.value;
+
+            var teamid = $("#TeamIdsave").val()
+            $.ajax({
+                url: abp.appPath + "App/ImprovementProjects/GetTeamPic",
+                type: 'POST',
+                datatype: 'html',
+                data: { id: $this },
+                success: function (data) {
+                    $(".project-members").show();
+
+                    $(".project-members").html("");
+                    $(".project-members").html(data);
+                }
+
+            });
+
         });
 
         $('#saveAndNewBtn').click(function () {

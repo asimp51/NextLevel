@@ -9,13 +9,13 @@ using System.Threading.Tasks;
 using System.Linq.Dynamic.Core;
 using GRC.LookUps;
 
-namespace GRC.Web.Areas.App.Views.Objectives.Components.TeamListing
+namespace GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveTeamListing
 {
-    public class TeamListingViewComponent : GRCViewComponent
+    public class ObjectiveTeamListingViewComponent : GRCViewComponent
     {
         private readonly ITblTeamsAppService _tblTeamsAppService;
 
-        public TeamListingViewComponent(ITblTeamsAppService tblTeamsAppService)
+        public ObjectiveTeamListingViewComponent(ITblTeamsAppService tblTeamsAppService)
 		{
             _tblTeamsAppService = tblTeamsAppService;
 		

@@ -1,0 +1,310 @@
+﻿@using GRC.Web.Areas.App.Models.ProjectBudgets
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using GRC.Web.Areas.App.Views.Shared.Components.AppTodo
+
+@model CreateOrEditProjectBudgetModalViewModel
+
+<script>
+    $("#budgetscounts").html(@Model.AgendaTasks.Count)
+</script>
+@if (Model.AgendaTasks.Count > 0)
+{
+    @foreach (var itm in Model.AgendaTasks)
+    {
+        <div id="panel-11" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    <span class="fw-300">@itm.TaskTitle</span>
+                </h2>
+                <div class="mr-3 width-sm rounded">
+                    <input class="form-control m-input P@(itm.Id)" id="@itm.Id" value="@itm.Progress" type="number" name="progress" />
+                </div>
+                @*<div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
+
+                        <div class="progress-bar P@(itm.Id)" role="progressbar" id="@itm.Id" value="@itm.Progress" type="number" name="progress" style="width: @itm.Progress%;" aria-valuenow="@itm.Progress" aria-valuemin="0" aria-valuemax="100">@itm.Progress%</div>
+                    </div>*@
+                @{
+                    var actualval = ((Convert.ToInt64(itm.TargetValue) - Convert.ToInt64(itm.StartValue)) / 100) * itm.Progress;
+                    var resultval = itm.ResultTypeList.Where(c => c.Value == itm.ResultType.ToString()).FirstOrDefault().Text;
+
+                }
+                <div class="panel-toolbar">
+                    <button data-template-id="@itm.Id" class="btn btn-icon btn-sm btn-secondary mr-1 shadow-0 waves-effect waves-themed editdetailplan">
+                        <i class="fal fa-edit"></i>
+                    </button>
+                    <button data-template-id="@itm.Id" class="btn btn-icon btn-sm btn-secondary mr-1 shadow-0 waves-effect waves-themed js-delete">
+                        <i class="fal fa-trash"></i>
+                    </button>
+                    @*<button class="btn btn-icon btn-sm btn-success shadow-0 rounded-circle waves-effect waves-themed">
+                            <i class="fal fa-cog"></i>
+                        </button>*@
+                </div>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div class="accordion accordion-clean" id="js_demo_accordion-@(itm.Id)">
+                        <div class="card">
+                            <div class="card-header">
+                                <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-@(itm.Id)a" aria-expanded="false">
+                                    <span class="mr-2">
+                                        <span class="collapsed-reveal">
+                                            <i class="fal fa-minus fs-xl"></i>
+                                        </span>
+                                        <span class="collapsed-hidden">
+                                            <i class="fal fa-plus fs-xl"></i>
+                                        </span>
+                                    </span>
+                                    Todo list
+                                </a>
+                            </div>
+                            <div id="js_demo_accordion-@(itm.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.Id)" style="">
+                                <div class="card-body">
+                                    <form name="TodolistInformationsForm@(itm.Id)" role="form" novalidate class="form">
+                                        <div class="panel-body">
+                                            <div class="row">
+                                                <input value="@itm.Id" type="hidden" name="taskId" />
+
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <label for="Todolist_Title">@L("Title")</label>
+                                                        <input class="form-control" id="Todolist_Title" value="@Model.Todo.Todolist.Title" type="text" name="title" required />
+                                                    </div>
+                                                    @*<div class="input-group">
+                                                            <input class="form-control" type="text" placeholder="Enter the Todo task">
+                                                            <div class="input-group-btn">
+                                                                <button class="btn btn-default todosave" type="button" id="@itm.Id">
+                                                                    <i class="fa fa-floppy-o"></i> Save
+                                                                </button>
+                                                            </div>
+                                                        </div>*@
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <div class="form-group">
+                                                        <label for="assignedTo">@L("AssignedTo")</label>
+                                                        @Html.DropDownList("assignedTo", new SelectList(Model.Todo.TodolistUserList, "Id", "DisplayName", ""), @L("SelectAUser"), new { @class = "form-control" })
+                                                    </div>
+
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <div class="form-group" style="padding-top:22px">
+                                                        <button type="button" id="@itm.Id" class="btn btn-success float-right edittodo"><i class="fa fa-save"></i> </button>
+
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                            <div class="widget-body smart-form mt-4">
+                                                @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.Id })
+
+
+                                            </div>
+
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    @*<div class="d-flex flex-wrap js-update-hdr-color">
+                            <a href="javascript:void(0);" class="btn d-inline-block bg-primary-700 bg-success-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-700 bg-success-gradient" style="margin:1px;"></a>
+                            <a href="javascript:void(0);" class="btn d-inline-block bg-primary-500 bg-info-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-500 bg-info-gradient" style="margin:1px;"></a>
+                            <a href="javascript:void(0);" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a>
+                            <a href="javascript:void(0);" class="btn d-inline-block bg-info-600 bg-primray-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-info-600 bg-primray-gradient" style="margin:1px;"></a>
+                            <a href="javascript:void(0);" class="btn d-inline-block bg-info-600 bg-info-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-info-600 bg-info-gradient" style="margin:1px;"></a>
+                            <a href="javascript:void(0);" class="btn d-inline-block bg-info-700 bg-success-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-info-700 bg-success-gradient" style="margin:1px;"></a>
+                            <a href="javascript:void(0);" class="btn d-inline-block bg-success-900 bg-info-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-success-900 bg-info-gradient" style="margin:1px;"></a>
+                            <a href="javascript:void(0);" class="btn d-inline-block bg-success-700 bg-primary-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-success-700 bg-primary-gradient" style="margin:1px;"></a>
+                            <a href="javascript:void(0);" class="btn d-inline-block bg-success-600 bg-success-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-success-600 bg-success-gradient" style="margin:1px;"></a>
+                            <a href="javascript:void(0);" class="btn d-inline-block bg-danger-900 bg-info-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-danger-900 bg-info-gradient" style="margin:1px;"></a>
+                            <a href="javascript:void(0);" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a>
+                            <a href="javascript:void(0);" class="btn d-inline-block bg-faded width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-faded" style="margin:1px;"></a>
+                        </div>*@
+
+                </div>
+                <!-- panel footer with utility classes -->
+            </div>
+        </div>
+        <script>
+
+
+                        var userSelectColor = $('.js-update-hdr-color > [data-class]');
+                        $('.js-update-hdr-color > [data-class]').on('click', function () {
+                            var hdrColor = $(this).attr('data-class')
+                            $(this).parents('.panel').find('.panel-hdr').removeClass().addClass("panel-hdr " + hdrColor);
+                        })
+
+
+                        var _agendaTasksService = abp.services.app.agendaTasks;
+                        var _objectivesService = abp.services.app.objectives;
+
+                        $('.editdetailplan,.addKR').click(function (e) {
+                            e.stopImmediatePropagation();
+                        var button = $(this);
+                        _createOrEditModalAg.open({ id: button.attr("data-template-id"), ModuleId: 2  });
+
+
+                    });
+
+                    var _createOrEditModalAg = new app.ModalManager({
+                        viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
+                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+                        modalClass: 'CreateOrEditAgendaTaskModal'
+                    });
+                    $(".P"+@itm.Id).ionRangeSlider({
+                        min:@itm.StartValue,
+                        max: @itm.TargetValue,
+                        skin: "big",
+                        from: @actualval,
+                     //   grid: true,
+                        prefix: '@resultval  ',
+                        onFinish: function (data) {
+                            // Called every time handle position is changed
+                            debugger;
+                            // alert(data.input[0].id)
+                            //console.log(data.from);
+                            //alert("change"+data.from)
+                            //alert("change" + data.to)
+                            //alert("change" + data.from_percent)
+                            _agendaTasksService.updateProgress({
+                                id: data.input[0].id,
+                                progress: data.from,
+                                // contentType: "application/json; charset=utf-8",
+                                //data: JSON.stringify({
+                                //    "Progress": data.from,
+
+                                //}),
+
+                            }).done(function (data) {
+                                //  abp.notify.info(app.localize('SavedSuccessfully'));
+                                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                                var dataR = $("#MasterRecordId").val();
+                                $("#progress" + dataR).css('width', data + "%");
+
+                                //$("#progress" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
+                                abp.event.trigger('app.UpdateObjective', {
+                                    Progress: data,
+
+                                });
+                            })
+
+                        },
+
+                        //onFinish: function (data) {
+                        //    // Called then action is done and mouse is released
+
+                        //    console.log(data.to);
+                        //    alert("finish" +data.to)
+
+                        //},
+
+                        //onUpdate: function (data) {
+                        //    // Called then slider is changed using Update public method
+
+                        //    console.log(data.from_percent);
+                        //    alert("update" +data.from_percent)
+
+                        //}
+                    });
+
+                        abp.event.on('app.UpdateObjective', function (data) {
+                            UpdateObjectives(data);
+                        });
+                        function UpdateObjectives(data) {
+                            debugger;
+                            abp.ui.setBusy();
+
+                            _objectivesService.update({
+                                id: $("#MasterRecordId").val(),
+                                progress: data.Progress
+
+                            }).done(function () {
+                                abp.notify.info(app.localize('SavedSuccessfully'));
+
+
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        };
+
+                        abp.event.on('app.UpdateTodoVC', function (data) {
+                            UpdateTodoVC(data);
+                        });
+
+                        function UpdateTodoVC(data) {
+                            debugger;
+                            abp.ui.setBusy();
+
+                            $.ajax({
+                                type: "POST",
+                                url: abp.appPath + 'App/Objectives/UpdateTodoVC',
+                                dataType: "html",
+                                // contentType: "application/json; charset=utf-8",
+                                data: { TaskId: data.TaskId },
+                                success: function (data) {
+                                    debugger;
+                                    $(".smart-form").html("");
+                                    $(".smart-form").html(data);
+                                    abp.ui.clearBusy();
+
+                                },
+                                error: function (data) {
+                                    abp.ui.clearBusy();
+
+                                },
+                            });
+
+                        }
+
+                        var _todolistsService = abp.services.app.todolists;
+
+
+
+                        $('.edittodo').click(function (e) {
+                            e.stopImmediatePropagation();
+                            debugger;
+                            var id = this.id;
+
+                            save(id);
+                        });
+
+                        function save(id) {
+                            var _$todolistInformationForm = $('form[name="TodolistInformationsForm'+id+'"]');
+                        _$todolistInformationForm.validate();
+                            if (!_$todolistInformationForm.valid()) {
+                                return;
+                            }
+                            if ($('#Todolist_AssignedTo').prop('required') && $('#Todolist_AssignedTo').val() == '') {
+                                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                                return;
+                            }
+                            debugger;
+                            var todolist = _$todolistInformationForm.serializeFormToObject();
+
+                            abp.ui.setBusy();
+                            _todolistsService.createOrEdit(
+                                todolist
+                            ).done(function (data) {
+                                abp.notify.info(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
+
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        };
+
+
+        </script>
+
+    }
+
+}
+else
+{
+    <p>
+        No Record Found
+    </p>
+}

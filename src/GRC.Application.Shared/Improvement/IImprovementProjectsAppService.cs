@@ -24,7 +24,9 @@ namespace GRC.Improvement
 		Task<GetImprovementProjectForEditOutput> GetImprovementProjectForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditImprovementProjectDto input);
+		Task UpdateIsApprove(EntityDto input);
 
+		
 		Task Delete(EntityDto input);
 
 		Task<FileDto> GetImprovementProjectsToExcel(GetAllImprovementProjectsForExcelInput input);

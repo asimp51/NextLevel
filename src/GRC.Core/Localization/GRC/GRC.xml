@@ -1,6 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="AuditFinding">Audit finding</text>
+    <text name="GRC.InternalAudit.AuditFinding">AuditFinding</text>
+    <text name="Standard">Standard</text>
+    <text name="Requirement">Requirement</text>
+    <text name="Finding">Finding</text>
+    <text name="Evidence">Evidence</text>
+    <text name="Classification">Classification</text>
+    <text name="AuditFindingsHeaderInfo">Audit findings header info</text>
+    <text name="CreateNewAuditFinding">Create new audit finding</text>
+    <text name="EditAuditFinding">Edit audit finding</text>
+    <text name="DeleteAuditFinding">Delete audit finding</text>
+    <text name="ChecklistQuestionQuestion">Checklist question question</text>
+    <text name="PickChecklistQuestion">Pick checklist question</text>
+
     <text name="MOC">M o c</text>
     <text name="ManagementOfChange">Management of change</text>
     <text name="GRC.MOC.ManagementOfChange">ManagementOfChange</text>
@@ -220,6 +233,9 @@
     <text name="RiskMatrixTool">Risk Matrix Tool</text>
     <text name="Hazard">Hazard</text>
     <text name="Activities">Activities</text>
+    <text name="SetupYourProject">Setup Your Project</text>
+
+    <text name="SetupYourObjectives">Setup Your Objectives</text>
 
     <text name="AddHazard">Add Hazard</text>
     <text name="EmployeeManagement">Employee Management</text>
@@ -469,7 +485,7 @@
     <text name="TblTeamMembers">Tbl team members</text>
     <text name="TblTeamTeamName">Tbl team team name</text>
     <text name="PickTblTeam">Pick tbl team</text>
-    <text name="TblTeam">Tbl team</text>
+    <text name="TblTeam">Team</text>
     <text name="ObjectiveDraft">ObjectiveDraft</text>
 
     <text name="GRC.LookUps.TblTeam">Team</text>

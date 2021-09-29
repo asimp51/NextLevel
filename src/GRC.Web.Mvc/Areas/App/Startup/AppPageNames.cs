@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string AuditFindings = "InternalAudit.AuditFindings";
             public const string TblQMSDocumentCategories = "DocumentControl.TblQMSDocumentCategories";
             public const string TblQMSDocumentTypes = "DocumentControl.TblQMSDocumentTypes";
             public const string ManagementOfChanges = "MOC.ManagementOfChanges";

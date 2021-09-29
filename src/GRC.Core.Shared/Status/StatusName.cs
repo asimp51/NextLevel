@@ -15,9 +15,9 @@ namespace GRC.Status
         //PriceHighToLow,
         //[AbpDisplayName(MyConsts.LocalizationSourceName, "OrderByOptions.MostRecent")]
         //MostRecent
-            MRM = 1,
+            ManagementReview = 1,
             Objective = 2,
-            KR = 3,
+            KeyResult = 3,
             Improvement=4,
             Document=5,
 

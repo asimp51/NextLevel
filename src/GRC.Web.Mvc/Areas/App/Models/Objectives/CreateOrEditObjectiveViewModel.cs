@@ -1,8 +1,6 @@
 ﻿using GRC.ObjectiveManagement.Dtos;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
+
 
 using Abp.Extensions;
 using GRC.MRM.Dtos;
@@ -13,8 +11,9 @@ namespace GRC.Web.Areas.App.Models.Objectives
     public class CreateOrEditObjectiveViewModel
     {
        public CreateOrEditObjectiveDto Objective { get; set; }
+        public int? MasterRecordId { get; set; }
 
-	   		public string ObjectiveLevelLevelName { get; set;}
+        public string ObjectiveLevelLevelName { get; set;}
 
 		public string OrganizationUnitDisplayName { get; set;}
 

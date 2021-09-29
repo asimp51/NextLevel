@@ -407,7 +407,7 @@
 
             var teamid = $("#TeamIdsave").val()
             $.ajax({
-                url: abp.appPath + "App/Objectives/GetTeamPic",
+                url: abp.appPath + "App/objectives/GetTeamPic",
                 type: 'POST',
                 datatype: 'html',
                 data: { id: $this },

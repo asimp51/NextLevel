@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.ProjectBudgets.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ProjectBudgets/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectBudgets/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditProjectBudgetModal'
+        });       
 
 		 var _viewProjectBudgetModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ProjectBudgets/ViewprojectBudgetModal',
@@ -72,7 +76,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/ProjectBudgets/ViewProjectBudget/" + data.record.projectBudget.id;
+                                    _viewProjectBudgetModal.open({ id: data.record.projectBudget.id });
                                 }
                         },
 						{
@@ -81,7 +85,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/ProjectBudgets/CreateOrEdit/" + data.record.projectBudget.id;                                
+                            _createOrEditModal.open({ id: data.record.projectBudget.id });                                
                             }
                         }, 
 						{
@@ -176,7 +180,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewProjectBudgetButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _projectBudgetsService

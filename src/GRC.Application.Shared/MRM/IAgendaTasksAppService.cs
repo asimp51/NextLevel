@@ -21,6 +21,7 @@ namespace GRC.MRM
 
 		Task Delete(EntityDto input);
 		Task<object> Update(CreateOrEditAgendaTaskDto input);
+		Task<object> UpdateProgress(CreateOrEditAgendaTaskDto input);
 
 
 		Task<FileDto> GetAgendaTasksToExcel(GetAllAgendaTasksForExcelInput input);

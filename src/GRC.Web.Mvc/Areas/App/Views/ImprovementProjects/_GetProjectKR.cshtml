@@ -1,0 +1,248 @@
+﻿
+@using GRC.Web.Areas.App.Models.ImprovementProjects
+@using GRC.Web.Areas.App.Views.Shared.Components.AppComments
+@using GRC.Web.Areas.App.Views.Shared.Components.AppTask
+
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+@model CreateOrEditImprovementProjectViewModel;
+
+
+@{
+    int? MasterRecordId = Model.MasterRecordId;
+}
+@*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAgendaMinute")) : L("CreateNewAgendaMinute")))*@
+
+<div class="modal-body">
+    <input type="hidden" id="RecordId">
+    <ul class="nav nav-pills" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>Key Milestones<span class="badge badge-pill badge-danger fw-400 l-h-n" id="taskscounts"></span></a>
+        </li>
+        <li class="nav-item"><a class="nav-link" id="Budget" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa fa-sitemap mr-1" ></i>Budget<span class="badge badge-pill badge-danger fw-400 l-h-n" id="budgetscounts"></span></a></li>
+
+        <li class="nav-item">
+            <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>Comments<span class="badge badge-pill badge-danger fw-400 l-h-n" id="commnetscounts"></span></a>
+        </li>
+    </ul>
+    <div class="tab-content py-3">
+        <div class="tab-pane fade active show" id="js_pill_border_icon-4" role="tabpanel">
+            <div id="taskManagement">
+                @await Component.InvokeAsync(typeof(AppTaskViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = 4 })
+
+            </div>
+
+            <button class="btn btn-info addKR">Add Key Milestone</button>
+        </div>
+        <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
+            <div id="BudgetManagement">
+                @await Component.InvokeAsync(typeof(BudgetViewComponent), new { MasterRecordId = @MasterRecordId })
+
+            </div>
+        </div>
+        <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
+            <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+                @*<div class="panel-hdr" role="heading">
+                    <h2 class="ui-sortable-handle">
+                        Smart Chat
+                    </h2>
+                    <div class="panel-saving mr-2" style="display:none"><i class="fal fa-spinner-third fa-spin-4x fs-xl"></i></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-panel hover-effect-dot js-panel-collapse waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></a>  <a href="#" class="btn btn-panel hover-effect-dot js-panel-close waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></a></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown"><i class="fal fa-ellipsis-v"></i></a><div class="dropdown-menu dropdown-menu-animated dropdown-menu-right p-0"><a href="#" class="dropdown-item js-panel-refresh"><span data-i18n="drpdwn.refreshpanel">Refresh Content</span></a> <a href="#" class="dropdown-item js-panel-locked"><span data-i18n="drpdwn.lockpanel">Lock Position</span></a>  <div class="dropdown-multilevel dropdown-multilevel-left">											<div class="dropdown-item">												<span data-i18n="drpdwn.panelcolor">Panel Style</span>											</div>											<div class="dropdown-menu d-flex flex-wrap" style="min-width: 9.5rem; width: 9.5rem; padding: 0.5rem"><a href="#" class="btn d-inline-block bg-primary-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-500 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-500 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-primray-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-primray-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-700 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-700 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-600 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-600 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-danger-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-danger-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-faded width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-faded" style="margin:1px;"></a></div>										</div>  <div class="dropdown-divider m-0"></div><a href="#" class="dropdown-item js-panel-reset"><span data-i18n="drpdwn.resetpanel">Reset Panel</span></a></div></div>
+                </div>*@
+                <div class="panel-container show" role="content">
+                    <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+                    <div class="panel-content p-0">
+                        <div class="d-flex flex-column">
+                            <div class="bg-subtlelight-fade custom-scroll" style="height: 244px">
+                                <div class="slimScrollDiv" style="position: relative; overflow: hidden; width: auto; height: 100%;">
+                                    <div class="h-100" style="overflow: hidden; width: auto; height: 100%;">
+                                        @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = 4 })
+
+                                    </div><div class="slimScrollBar" style="background: rgba(0, 0, 0, 0.6) none repeat scroll 0% 0%; width: 4px; position: absolute; top: 0px; opacity: 0.4; display: none; border-radius: 7px; z-index: 99; right: 4px; height: 244px;"></div><div class="slimScrollRail" style="width: 4px; height: 100%; position: absolute; top: 0px; display: none; border-radius: 7px; background: rgb(250, 250, 250) none repeat scroll 0% 0%; opacity: 0.2; z-index: 90; right: 4px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 bg-faded">
+                        <textarea id="comment" name="comment" rows="3" class="form-control rounded-top border-bottom-left-radius-0 border-bottom-right-radius-0 border" placeholder="write a reply..."></textarea>
+                        <div class="d-flex align-items-center py-2 px-2 bg-white border border-top-0 rounded-bottom">
+                            @*<div class="btn-group dropup">
+                                <button type="button" class="btn btn-icon fs-lg dropdown-toggle no-arrow waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fal fa-smile"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-animated text-center rounded-pill overflow-hidden" style="width: 280px">
+                                    <div class="px-1 py-0">
+                                        <a href="javascript:void(0);" class="emoji emoji--like" data-toggle="tooltip" data-placement="top" title="" data-original-title="Like">
+                                            <div class="emoji__hand">
+                                                <div class="emoji__thumb"></div>
+                                            </div>
+                                        </a>
+                                        <a href="javascript:void(0);" class="emoji emoji--love" data-toggle="tooltip" data-placement="top" title="" data-original-title="Love">
+                                            <div class="emoji__heart"></div>
+                                        </a>
+                                        <a href="javascript:void(0);" class="emoji emoji--haha" data-toggle="tooltip" data-placement="top" title="" data-original-title="Haha">
+                                            <div class="emoji__face">
+                                                <div class="emoji__eyes"></div>
+                                                <div class="emoji__mouth">
+                                                    <div class="emoji__tongue"></div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                        <a href="javascript:void(0);" class="emoji emoji--yay" data-toggle="tooltip" data-placement="top" title="" data-original-title="Yay">
+                                            <div class="emoji__face">
+                                                <div class="emoji__eyebrows"></div>
+                                                <div class="emoji__mouth"></div>
+                                            </div>
+                                        </a>
+                                        <a href="javascript:void(0);" class="emoji emoji--wow" data-toggle="tooltip" data-placement="top" title="" data-original-title="Wow">
+                                            <div class="emoji__face">
+                                                <div class="emoji__eyebrows"></div>
+                                                <div class="emoji__eyes"></div>
+                                                <div class="emoji__mouth"></div>
+                                            </div>
+                                        </a>
+                                        <a href="javascript:void(0);" class="emoji emoji--sad" data-toggle="tooltip" data-placement="top" title="" data-original-title="Sad">
+                                            <div class="emoji__face">
+                                                <div class="emoji__eyebrows"></div>
+                                                <div class="emoji__eyes"></div>
+                                                <div class="emoji__mouth"></div>
+                                            </div>
+                                        </a>
+                                        <a href="javascript:void(0);" class="emoji emoji--angry" data-toggle="tooltip" data-placement="top" title="" data-original-title="Angry">
+                                            <div class="emoji__face">
+                                                <div class="emoji__eyebrows"></div>
+                                                <div class="emoji__eyes"></div>
+                                                <div class="emoji__mouth"></div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-icon fs-lg waves-effect waves-themed">
+                                <i class="fal fa-paperclip"></i>
+                            </button>*@
+                            <div class="custom-control custom-checkbox custom-control-inline ml-auto hidden-sm-down">
+                                @*<input type="checkbox" class="custom-control-input" id="defaultInline1">
+                                <label  class="custom-control-label" for="defaultInline1">Press <strong>Reply</strong></label>*@
+                            </div>
+                            <button onclick="Myreply(); return false" id="submitreply" class="btn btn-primary btn-sm ml-auto ml-sm-0 waves-effect waves-themed">
+                                Reply
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+
+    <script>
+    var _applicationCommentsesService = abp.services.app.applicationCommentses;
+
+
+                    var _createOrEditModalAg = new app.ModalManager({
+                        viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
+                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+                        modalClass: 'CreateOrEditAgendaTaskModal'
+                    });
+
+
+                    $('.editdetailplan').click(function (e) {
+                        var button = $(this);
+                        _createOrEditModalAg.open({ id: button.attr("data-template-id"), ModuleId: 4 });
+
+
+                    });
+    abp.event.on('app.UpdateCommentVC', function (data) {
+        UpdateCommentVC(data);
+    });
+
+    function UpdateCommentVC(data) {
+        debugger;
+        abp.ui.setBusy();
+
+        $.ajax({
+            type: "POST",
+            url: abp.appPath + 'App/Objectives/UpdateCommentVC',
+            dataType: "html",
+           // contentType: "application/json; charset=utf-8",
+            data: { MasterRecordId: data.MasterRecordId},
+            success: function (data) {
+                debugger;
+                $(".custom-scroll").html("");
+
+                $(".custom-scroll").html(data);
+                $("#comment").val("");
+
+                abp.ui.clearBusy();
+
+            },
+            error: function (data) {
+                abp.ui.clearBusy();
+
+            },
+        });
+
+    }
+
+                        function Myreply() {
+                            debugger;
+                            _applicationCommentsesService.createOrEdit({
+                                comment: $("#comment").val(),
+                                masterRecordId:@MasterRecordId,
+                                moduleId:4
+                                // contentType: "application/json; charset=utf-8",
+                                //data: JSON.stringify({
+                                //    "Progress": data.from,
+
+                                //}),
+
+                            }).done(function (data) {
+                                //  abp.notify.info(app.localize('SavedSuccessfully'));
+                                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                                var dataR = $("#MasterRecordId").val();
+                                $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
+                                abp.event.trigger('app.UpdateCommentVC', {
+                                    MasterRecordId: @MasterRecordId,
+                                    ModuleId:4
+
+                                });
+                            })
+
+    }
+
+
+
+    @*$('#comments').click(function (e) {
+                        debugger;
+                        e.preventDefault()
+
+                        $.ajax({
+                            type: "POST",
+                            url: abp.appPath + 'App/Objectives/GetComments',
+                            dataType: "html",
+                            contentType: "application/json; charset=utf-8",
+                            data: { MasterRecordId: @MasterRecordId },
+
+                            success: function (data) {
+                                debugger;
+                                $(".custom-scroll").html("");
+                                $(".custom-scroll").html(data);
+
+
+                                //$('html, body').animate({
+                                //    'scrollTop': $(".anidiv").offset().top
+                                //}, 500);
+                            },
+                            error: function (data) {
+
+                            },
+                        });
+
+                    });*@
+
+    </script>
+</div>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

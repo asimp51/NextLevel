@@ -135,7 +135,7 @@
             GetQuestionPartial($("#QuestionId1").val(), $("#ChecklistSubClauseId").val())
         });
         //$('ul#InnerUl > li.resp-tab-active').attr()
-        $(document).on('click', '.InnerUl li', function (e) { /*$("").click(function () {*/
+        $(document).on('click touchstart', '.InnerUl li', function (e) { /*$("").click(function () {*/
             debugger;
             $("#OldChecklistSubClauseId").val($("#ChecklistSubClauseId").val());
             var Old = $("#OldChecklistSubClauseId").val();

@@ -109,25 +109,23 @@ namespace GRC.Web.Areas.App.Controllers
 		[HttpPost]
 		public async Task<PartialViewResult> GetKR(int? id)
 		{
-			var AgendaTask = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
-																	 where o.MasterRecordId == id && o.ModuleId==2
-																	 select o).ToList();
+			//var AgendaTask = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
+			//														 where o.MasterRecordId == id && o.ModuleId==2
+			//														 select o).ToList();
 			//foreach (var itm in AgendaTask)
 			//{
 			//	var data = await _todolistsAppService.GetAllTodo(itm.Id.Value);
 			//	var abc = data;
 			//}
-			var TodoList = new CreateOrEditTodolistViewModel()
-			{
-				Todolist = new CreateOrEditTodolistDto(),
-				TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
-			};
+			//var TodoList = new CreateOrEditTodolistViewModel()
+			//{
+			//	Todolist = new CreateOrEditTodolistDto(),
+			//	TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
+			//};
 			var viewModel = new CreateOrEditObjectiveViewModel()
 			{
 				Objective = new CreateOrEditObjectiveDto { Id= id },
-
-				AgendaTask = AgendaTask,
-				Todo = TodoList
+				MasterRecordId= id,
 			};
 
 
@@ -157,7 +155,7 @@ namespace GRC.Web.Areas.App.Controllers
 		{
 
 
-			return ViewComponent("TeamListing", new { id = id });
+			return ViewComponent("ObjectiveTeamListing", new { id = id });
 		}
 		[HttpPost]
 		public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId)

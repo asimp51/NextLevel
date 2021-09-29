@@ -11,6 +11,14 @@ using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using System.Collections.Generic;
 using GRC.MRM.Dtos;
+using Abp.Runtime.Validation;
+using Abp.Domain.Repositories;
+using GRC.MRM;
+using GRC.Common;
+using GRC.Authorization.Users;
+using Microsoft.Extensions.Hosting;
+using System.Linq;
+using GRC.Web.Areas.App.Models.Todolists;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -19,11 +27,22 @@ namespace GRC.Web.Areas.App.Controllers
     public class ImprovementProjectsController : GRCControllerBase
     {
         private readonly IImprovementProjectsAppService _improvementProjectsAppService;
-
-        public ImprovementProjectsController(IImprovementProjectsAppService improvementProjectsAppService)
+		private readonly IRepository<AgendaTask> _agendaTaskRepository;
+		private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
+		private readonly IRepository<User, long> _lookup_userRepository;
+		private readonly IHostEnvironment _env;
+		private readonly IApplicationCommentsesAppService _applicationCommentsesAppService;
+		private readonly ITodolistsAppService _todolistsAppService;
+		public ImprovementProjectsController(ITodolistsAppService todolistsAppService, IApplicationCommentsesAppService applicationCommentsesAppService, IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<AgendaTask> agendaTaskRepository, IImprovementProjectsAppService improvementProjectsAppService)
         {
             _improvementProjectsAppService = improvementProjectsAppService;
-        }
+			_agendaTaskRepository = agendaTaskRepository;
+			_applicationCommentsRepository = applicationCommentsRepository;
+			_lookup_userRepository = lookup_userRepository;
+			_env = env;
+			_applicationCommentsesAppService = applicationCommentsesAppService;
+			_todolistsAppService = todolistsAppService;
+		}
 
         public ActionResult Index()
         {
@@ -107,27 +126,55 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(model);
         }
-
-		public async Task<PartialViewResult> GetReport(CreateOrEditImprovementProjectDto input)
+		[HttpPost]
+		public async Task<ViewComponentResult> UpdateListing()
 		{
-			//var AgendaTask = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
-			//																   where o.MasterRecordId == id && o.ModuleId == 2
-			//																   select o).ToList();
+
+
+			return ViewComponent("ProjectListing", 10);
+		}
+
+		[HttpPost]
+		public async Task<PartialViewResult> GetProjectKR(int? id)
+		{
+			
+			//foreach (var itm in AgendaTask)
+			//{
+			//	var data = await _todolistsAppService.GetAllTodo(itm.Id.Value);
+			//	var abc = data;
+			//}
 			//var TodoList = new CreateOrEditTodolistViewModel()
 			//{
 			//	Todolist = new CreateOrEditTodolistDto(),
 			//	TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
 			//};
-			//var viewModel = new CreateOrEditObjectiveViewModel()
-			//{
-			//	AgendaTask = AgendaTask,
-			//	Todo = TodoList
-			//};
+			var viewModel = new CreateOrEditImprovementProjectViewModel()
+			{
+				ImprovementProject = new CreateOrEditImprovementProjectDto { Id = id },
+
+				TaskList = AgendaTask,
+				MasterRecordId = id,
+			};
 
 
 
 
-			return PartialView("_ImpReport");
+			return PartialView("_GetProjectKR", viewModel);
+		}
+
+		[HttpPost]
+		[DisableValidation]
+		public async Task<PartialViewResult> GetReport(CreateOrEditImprovementProjectDto obj)
+		{
+			
+			return PartialView("_ImpReport", obj);
+		}
+		[HttpPost]
+		public async Task<ViewComponentResult> GetTeamPic(int? id)
+		{
+
+
+			return ViewComponent("ImprovementProjectTeamListing", new { id = id });
 		}
 	}
 }

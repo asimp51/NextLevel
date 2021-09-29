@@ -1,0 +1,66 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.AuditFindings
+@model CreateOrEditAuditFindingModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAuditFinding")) : L("CreateNewAuditFinding")))
+
+<div class="modal-body">
+        <div id="AuditFindingInformationsTab">
+            <form name="AuditFindingInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.AuditFinding.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="checklistQuestionId">@L("ChecklistQuestion")</label>
+							@Html.DropDownList("checklistQuestionId", new SelectList(Model.AuditFindingChecklistQuestionList,"Id","DisplayName", (Model.IsEditMode ? Model.AuditFinding.ChecklistQuestionId.ToString() : "")),@L("SelectAChecklistQuestion"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="internalAuditScheduleId">@L("InternalAuditSchedule")</label>
+							@Html.DropDownList("internalAuditScheduleId", new SelectList(Model.AuditFindingInternalAuditScheduleList,"Id","DisplayName", (Model.IsEditMode ? Model.AuditFinding.InternalAuditScheduleId.ToString() : "")),@L("SelectAInternalAuditSchedule"), new { @class = "form-control"   })
+						</div>
+
+
+				
+								<div class="form-group">
+									<label for="AuditFinding_Standard">@L("Standard")</label>
+									<input class="form-control" id="AuditFinding_Standard" value="@Model.AuditFinding.Standard" type="text" name="standard"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="AuditFinding_Requirement">@L("Requirement")</label>
+									<input class="form-control" id="AuditFinding_Requirement" value="@Model.AuditFinding.Requirement" type="text" name="requirement"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="AuditFinding_Finding">@L("Finding")</label>
+									<input class="form-control" id="AuditFinding_Finding" value="@Model.AuditFinding.Finding" type="text" name="finding"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="AuditFinding_Evidence">@L("Evidence")</label>
+									<input class="form-control" id="AuditFinding_Evidence" value="@Model.AuditFinding.Evidence" type="text" name="evidence"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="AuditFinding_FilePath">@L("FilePath")</label>
+									<input class="form-control" id="AuditFinding_FilePath" value="@Model.AuditFinding.FilePath" type="text" name="filePath"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="AuditFinding_Classification">@L("Classification")</label>
+									<input class="form-control m-input" id="AuditFinding_Classification" value="@Model.AuditFinding.Classification?.ToString(CultureInfo.InvariantCulture)" type="number" name="classification"  />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

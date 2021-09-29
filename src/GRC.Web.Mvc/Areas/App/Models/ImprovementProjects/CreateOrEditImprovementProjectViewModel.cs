@@ -1,28 +1,28 @@
 ﻿using GRC.Improvement.Dtos;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
 
 using Abp.Extensions;
 using GRC.LookUps.Dtos;
 using GRC.MRM.Dtos;
+using GRC.Web.Areas.App.Models.Todolists;
 
 namespace GRC.Web.Areas.App.Models.ImprovementProjects
 {
     public class CreateOrEditImprovementProjectViewModel
     {
        public CreateOrEditImprovementProjectDto ImprovementProject { get; set; }
+		public int? MasterRecordId { get; set; }
 
-	   		public string TblTeamTeamName { get; set;}
+		public string TblTeamTeamName { get; set;}
 
 		public string UserName { get; set;}
 
 		public string UserName2 { get; set;}
 
+		public string ManagerName { get; set; }
+		public string ApproverName { get; set; }
+		public string DepartmentName { get; set; }
+	
 		public string OrganizationUnitDisplayName { get; set;}
 
 		public string UserName3 { get; set;}
@@ -48,6 +48,7 @@ public List<ImprovementProjectProjectSubTypeLookupTableDto> ImprovementProjectPr
 		public List<CreateOrEditProjectBudgetDto> ProjectBudgetList { get; set; }
 		public List<CreateOrEditAgendaTaskDto> TaskList { get; set; }
 
+		public CreateOrEditTodolistViewModel Todo { get; set; }
 
 		public List<CreateOrEditTodolistDto> TodoList { get; set; }
 

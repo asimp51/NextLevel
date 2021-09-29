@@ -24,6 +24,8 @@ using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GRC.LookUps.Dtos;
+using Abp.Notifications;
+using GRC.Notifications;
 
 namespace GRC.Improvement
 {
@@ -43,8 +45,10 @@ namespace GRC.Improvement
 		private readonly IRepository<ProjectResource> _projectResourceRepository;
 		private readonly IRepository<ProjectGoal> _projectGoalRepository;
 		private readonly IRepository<Weekday> _weekdayRepository;
-
-		public ImprovementProjectsAppService(IRepository<Weekday> weekdayRepository,IRepository<ProjectGoal> projectGoalRepository,IRepository<ProjectResource> projectResourceRepository,IRepository<ProjectBudget> projectBudgetRepository,IRepository<RequiredResouse> requiredResouseRepository,IRepository<Goal> goalRepository,IRepository<ImprovementProject> improvementProjectRepository, IImprovementProjectsExcelExporter improvementProjectsExcelExporter , IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectType, int> lookup_projectTypeRepository, IRepository<ProjectSubType, int> lookup_projectSubTypeRepository) 
+		private readonly IUserEmailer _userEmailer;
+		private readonly IAppNotifier _appNotifier;
+		private readonly UserManager _userManager;
+		public ImprovementProjectsAppService(UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<Weekday> weekdayRepository,IRepository<ProjectGoal> projectGoalRepository,IRepository<ProjectResource> projectResourceRepository,IRepository<ProjectBudget> projectBudgetRepository,IRepository<RequiredResouse> requiredResouseRepository,IRepository<Goal> goalRepository,IRepository<ImprovementProject> improvementProjectRepository, IImprovementProjectsExcelExporter improvementProjectsExcelExporter , IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectType, int> lookup_projectTypeRepository, IRepository<ProjectSubType, int> lookup_projectSubTypeRepository) 
 		  {
 			_improvementProjectRepository = improvementProjectRepository;
 			_improvementProjectsExcelExporter = improvementProjectsExcelExporter;
@@ -59,38 +63,41 @@ namespace GRC.Improvement
 			_projectResourceRepository = projectResourceRepository;
 			_projectGoalRepository = projectGoalRepository;
 			_weekdayRepository = weekdayRepository;
-		  }
+			_userEmailer = userEmailer;
+			_appNotifier = appNotifier;
+			_userManager = userManager;
+		}
 
 		 public async Task<PagedResultDto<GetImprovementProjectForViewDto>> GetAll(GetAllImprovementProjectsInput input)
          {
-			
+
 			var filteredImprovementProjects = _improvementProjectRepository.GetAll()
-						.Include( e => e.ProjectManagerFk)
-						.Include( e => e.ProjectApproverFk)
-					
-						.Include( e => e.ProjectTypeFk)
-						.Include( e => e.ProjectSubTypeFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Description.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
-						.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
-						.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
-						.WhereIf(input.MinPriorityFilter != null, e => e.Priority >= input.MinPriorityFilter)
-						.WhereIf(input.MaxPriorityFilter != null, e => e.Priority <= input.MaxPriorityFilter)
-						.WhereIf(input.MinBudgetFilter != null, e => e.Budget >= input.MinBudgetFilter)
-						.WhereIf(input.MaxBudgetFilter != null, e => e.Budget <= input.MaxBudgetFilter)
-						.WhereIf(input.MinStartDateFilter != null, e => e.StartDate >= input.MinStartDateFilter)
-						.WhereIf(input.MaxStartDateFilter != null, e => e.StartDate <= input.MaxStartDateFilter)
-						.WhereIf(input.MinEndDateFilter != null, e => e.EndDate >= input.MinEndDateFilter)
-						.WhereIf(input.MaxEndDateFilter != null, e => e.EndDate <= input.MaxEndDateFilter)
-						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
-						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
-						.WhereIf(input.IsApprovedFilter > -1,  e => (input.IsApprovedFilter == 1 && e.IsApproved) || (input.IsApprovedFilter == 0 && !e.IsApproved) )
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.ProjectManagerFk != null && e.ProjectManagerFk.Name == input.UserNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ProjectApproverFk != null && e.ProjectApproverFk.Name == input.UserName2Filter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ProjectTypeNameFilter), e => e.ProjectTypeFk != null && e.ProjectTypeFk.Name == input.ProjectTypeNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ProjectSubTypeNameFilter), e => e.ProjectSubTypeFk != null && e.ProjectSubTypeFk.Name == input.ProjectSubTypeNameFilter);
+						.Include(e => e.ProjectManagerFk)
+						.Include(e => e.ProjectApproverFk)
+
+						.Include(e => e.ProjectTypeFk)
+						.Include(e => e.ProjectSubTypeFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Description.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+						//	.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter);
+					//	.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
+					//	.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
+					//	.WhereIf(input.MinPriorityFilter != null, e => e.Priority >= input.MinPriorityFilter)
+					//	.WhereIf(input.MaxPriorityFilter != null, e => e.Priority <= input.MaxPriorityFilter)
+					//	.WhereIf(input.MinBudgetFilter != null, e => e.Budget >= input.MinBudgetFilter)
+					//	.WhereIf(input.MaxBudgetFilter != null, e => e.Budget <= input.MaxBudgetFilter)
+					//	.WhereIf(input.MinStartDateFilter != null, e => e.StartDate >= input.MinStartDateFilter)
+					//	.WhereIf(input.MaxStartDateFilter != null, e => e.StartDate <= input.MaxStartDateFilter)
+					//	.WhereIf(input.MinEndDateFilter != null, e => e.EndDate >= input.MinEndDateFilter)
+					//	.WhereIf(input.MaxEndDateFilter != null, e => e.EndDate <= input.MaxEndDateFilter)
+					//	.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+					//	.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+					//	.WhereIf(input.IsApprovedFilter > -1,  e => (input.IsApprovedFilter == 1 && e.IsApproved) || (input.IsApprovedFilter == 0 && !e.IsApproved) )
+					//	.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.ProjectManagerFk != null && e.ProjectManagerFk.Name == input.UserNameFilter)
+					//	.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ProjectApproverFk != null && e.ProjectApproverFk.Name == input.UserName2Filter)
+					//	.WhereIf(!string.IsNullOrWhiteSpace(input.ProjectTypeNameFilter), e => e.ProjectTypeFk != null && e.ProjectTypeFk.Name == input.ProjectTypeNameFilter)
+					//	.WhereIf(!string.IsNullOrWhiteSpace(input.ProjectSubTypeNameFilter), e => e.ProjectSubTypeFk != null && e.ProjectSubTypeFk.Name == input.ProjectSubTypeNameFilter);
 
 			var pagedAndFilteredImprovementProjects = filteredImprovementProjects
                 .OrderBy(input.Sorting ?? "id asc")
@@ -132,7 +139,9 @@ namespace GRC.Improvement
                                 Progress = o.Progress,
                                 IsApproved = o.IsApproved,
                                 IsTeam = o.IsTeam,
-                                Id = o.Id
+                                Id = o.Id,
+								ProjectManagerId=o.ProjectManagerId,
+								ProjectApproverId=o.ProjectApproverId
 							},
                          	TblTeamTeamName = s1 == null || s1.TeamName == null ? "" : s1.TeamName.ToString(),
                          	UserName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
@@ -322,7 +331,21 @@ namespace GRC.Improvement
 				}
 				await _weekdayRepository.InsertAsync(Weekday);
 			}
+			//foreach (var itm in input.Participant)
+		//	{
+				var user = await UserManager.GetUserByIdAsync(input.ProjectApproverId.Value);
+				//await _userEmailer.(
+				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
 
+			//}
+		}
+
+		public  async Task UpdateIsApprove(EntityDto input)
+		{
+			var improvementProject = await _improvementProjectRepository.FirstOrDefaultAsync(input.Id);
+			improvementProject.IsApproved = true;
+			await _improvementProjectRepository.UpdateAsync(improvementProject);
+			//ObjectMapper.Map(input, improvementProject);
 		}
 
 		[AbpAuthorize(AppPermissions.Pages_ImprovementProjects_Create)]
@@ -381,7 +404,7 @@ namespace GRC.Improvement
 						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
 						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
 						.WhereIf(input.IsApprovedFilter > -1,  e => (input.IsApprovedFilter == 1 && e.IsApproved) || (input.IsApprovedFilter == 0 && !e.IsApproved) )
-						.WhereIf(input.IsTeamFilter > -1,  e => (input.IsTeamFilter == 1 && e.IsTeam) || (input.IsTeamFilter == 0 && !e.IsTeam) )
+						//.WhereIf(input.IsTeamFilter != null,  e => (input.IsTeamFilter == 1 && e.IsTeam) || (input.IsTeamFilter == 0 && !e.IsTeam) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.ProjectManagerFk != null && e.ProjectManagerFk.Name == input.UserNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ProjectApproverFk != null && e.ProjectApproverFk.Name == input.UserName2Filter)

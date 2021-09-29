@@ -177,36 +177,45 @@ namespace GRC.MRM
         public async Task<object> Update(CreateOrEditAgendaTaskDto input)
         {
 			AgendaTask agendaTask = await _agendaTaskRepository.FirstOrDefaultAsync((int)input.Id);
-			if(input.ModuleId==1)
-            {
+			//if(input.ModuleId==1)
+   //         {
 				ObjectMapper.Map(input, agendaTask);
 				return agendaTask;
-			}
-            else
-            {
-				using (var unitOfWork = _unitOfWorkManager.Begin())
-				{
-					var result = ((input.Progress - Convert.ToInt32(agendaTask.StartValue)) * 100) / (Convert.ToInt32(agendaTask.TargetValue) - Convert.ToInt32(agendaTask.StartValue));
-					agendaTask.Progress = result;
-					await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
-					await _unitOfWorkManager.Current.SaveChangesAsync();
-
-					unitOfWork.Complete();
-				}
-
-				var totalRecord = (from a in _objectiveRepository.GetAll()
-								   join ag in _agendaTaskRepository.GetAll() on a.Id equals ag.MasterRecordId
-								   where a.Id == agendaTask.MasterRecordId && ag.ModuleId == 2
-								   select ag.Progress).ToList();
-				var totalProgress = Math.Round(totalRecord.Average());
-
-				return totalProgress;
-			}
+			//}
+   //         else
+   //         {
+			
+		//	}
 			
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_AgendaTasks_Delete)]
+		public async Task<object> UpdateProgress(CreateOrEditAgendaTaskDto input)
+		{
+			AgendaTask agendaTask = await _agendaTaskRepository.FirstOrDefaultAsync((int)input.Id);
+			using (var unitOfWork = _unitOfWorkManager.Begin())
+			{
+				var result = ((input.Progress - Convert.ToInt32(agendaTask.StartValue)) * 100) / (Convert.ToInt32(agendaTask.TargetValue) - Convert.ToInt32(agendaTask.StartValue));
+				agendaTask.Progress = result;
+				await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
+				await _unitOfWorkManager.Current.SaveChangesAsync();
+
+				unitOfWork.Complete();
+			}
+
+			var totalRecord = (from a in _objectiveRepository.GetAll()
+							   join ag in _agendaTaskRepository.GetAll() on a.Id equals ag.MasterRecordId
+							   where a.Id == agendaTask.MasterRecordId && ag.ModuleId == 2
+							   select ag.Progress).ToList();
+			var totalProgress = Math.Round(totalRecord.Average());
+
+			return totalProgress;
+
+
+		}
+
+
+		[AbpAuthorize(AppPermissions.Pages_AgendaTasks_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _agendaTaskRepository.DeleteAsync(input.Id);
