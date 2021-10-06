@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_InterestedParties_Create, AppPermissions.Pages_InterestedParties_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_InterestedParties_Create, AppPermissions.Pages_InterestedParties_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetInterestedPartyForEditOutput getInterestedPartyForEditOutput;
 
@@ -47,16 +48,16 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditInterestedPartyViewModel()
+				var viewModel = new CreateOrEditInterestedPartyModalViewModel()
 				{
 					InterestedParty = getInterestedPartyForEditOutput.InterestedParty,                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewInterestedParty(int id)
+        public async Task<PartialViewResult> ViewInterestedPartyModal(int id)
         {
 			var getInterestedPartyForViewDto = await _interestedPartiesAppService.GetInterestedPartyForView(id);
 
@@ -65,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
                 InterestedParty = getInterestedPartyForViewDto.InterestedParty
             };
 
-            return View(model);
+            return PartialView("_ViewInterestedPartyModal", model);
         }
 
 

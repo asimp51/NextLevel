@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_TblQMSIssueCategories_Create, AppPermissions.Pages_TblQMSIssueCategories_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_TblQMSIssueCategories_Create, AppPermissions.Pages_TblQMSIssueCategories_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetTblQMSIssueCategoryForEditOutput getTblQMSIssueCategoryForEditOutput;
 
@@ -47,16 +48,16 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditTblQMSIssueCategoryViewModel()
+				var viewModel = new CreateOrEditTblQMSIssueCategoryModalViewModel()
 				{
 					TblQMSIssueCategory = getTblQMSIssueCategoryForEditOutput.TblQMSIssueCategory,                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewTblQMSIssueCategory(int id)
+        public async Task<PartialViewResult> ViewTblQMSIssueCategoryModal(int id)
         {
 			var getTblQMSIssueCategoryForViewDto = await _tblQMSIssueCategoriesAppService.GetTblQMSIssueCategoryForView(id);
 
@@ -65,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
                 TblQMSIssueCategory = getTblQMSIssueCategoryForViewDto.TblQMSIssueCategory
             };
 
-            return View(model);
+            return PartialView("_ViewTblQMSIssueCategoryModal", model);
         }
 
 

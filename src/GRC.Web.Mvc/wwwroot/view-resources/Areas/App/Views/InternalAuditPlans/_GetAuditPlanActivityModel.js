@@ -90,17 +90,10 @@
 
             });
 
-            modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').timepicker({
+            modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
-                minuteStep: 15,
-                defaultTime: 'current',
-                modalBackdrop: true,
-                showSeconds: false,
-                showMeridian: false,
-                icons: {
-                    up: 'la la-angle-up',
-                    down: 'la la-angle-down'
-                }
+                format: "HH:mm",
+               
             });
 
             //$('.button-voice').on('click', function (e) {
@@ -383,7 +376,7 @@
                 ).done(function (data) {
                     abp.notify.info(app.localize('SavedSuccessfully'));
                     //  _modalManager.close();
-                    abp.event.trigger('app.createOrEditInternalAuditActivityModalSaved');
+                 //   abp.event.trigger('app.createOrEditInternalAuditActivityModalSaved');
                     if (typeof (successCallback) === 'function') {
                         debugger;
                         successCallback();
@@ -393,47 +386,105 @@
                 });
             }
 
-            $(document).on("click","#saveBtnA",function () {
+            abp.event.on('app.UpdateActivity', function (pid) {
+
+                abp.ui.setBusy();
+                //   e.preventDefault()
+
+                $.ajax({
+                    url: abp.appPath + "App/InternalAuditActivities/GetAuditPlanActivityVC",
+                    type: 'POST',
+                    datatype: 'html',
+                    data: { auditPlanid: pid.id },
+                    success: function (data) {
+                        abp.ui.clearBusy();
+
+                        $("#addeditActivity").html("");
+                        $("#addeditActivity").html(data);
+                        _$internalAuditActivityInformationForm = modal.find('form[name=InternalAuditActivityInformationsForm]');
+                        _$internalAuditActivityInformationForm.validate();
+                        $("#MemberedActivityAuditTeam").select2({
+                            templateResult: formatState,
+                            templateSelection: formatState1
+
+                        });
+
+                        $('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').datetimepicker({
+                            locale: abp.localization.currentLanguage.name,
+                            format: "HH:mm",
+
+                        });
+                    }
+                });
+
+
+            });
+
+            $(document).on("click", "#saveBtnA", function (e) {
+                e.stopPropagation()
                 save(function () {
+
                     getInternalAuditActivities();
                     var id = $('#id').val()
+                    abp.event.trigger('app.UpdateActivity', { id: id });
 
-                    $.ajax({
-                        url: abp.appPath + "App/InternalAuditActivities/GetAuditPlanActivityVC",
-                        type: 'POST',
-                        datatype: 'html',
-                        data: { auditPlanid: id},
-                        success: function (data) {
-                            abp.ui.clearBusy();
-
-                            $("#addeditActivity").html("");
-                            $("#addeditActivity").html(data);
-                            _$internalAuditActivityInformationForm = modal.find('form[name=InternalAuditActivityInformationsForm]');
-                            _$internalAuditActivityInformationForm.validate();
-                            $("#MemberedActivityAuditTeam").select2({
-                                templateResult: formatState,
-                                templateSelection: formatState1
-
-                            });
-
-                            $('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').timepicker({
-                                locale: abp.localization.currentLanguage.name,
-                                minuteStep: 15,
-                                defaultTime: 'current',
-                                modalBackdrop: true,
-                                showSeconds: false,
-                                showMeridian: false,
-                                icons: {
-                                    up: 'la la-angle-up',
-                                    down: 'la la-angle-down'
-                                }
-                            });
-                        }
-                    });
                 });
             });
 
-            $(document).on("click", '#saveAndFinish', function () {
+            abp.event.on('app.Updateplan', function (data) {
+
+                abp.ui.setBusy();
+                //   e.preventDefault()
+
+                $.ajax({
+                    url: abp.appPath + "App/InternalAuditPlans/GetDays",
+                    type: 'POST',
+                    datatype: 'html',
+                    data: { Startdate: data.Startdate, Enddate: data.Enddate, planId: data.planId },
+                    success: function (result) {
+                        debugger;
+                        abp.ui.clearBusy();
+
+                        $("#planActivities").html("");
+                        $("#planActivities").html(result);
+                        $('.date-picker').datetimepicker({
+                            locale: abp.localization.currentLanguage.name,
+                            format: 'L',
+                        });
+
+                        //$('.add').click(function (e) {
+                        //    if (!_$internalAuditPlanInformationForm.valid()) {
+                        //        return;
+                        //    }
+                        //    debugger;
+                        //    var id = this.id;
+
+                        //    if ($("input[name='" + id + "InternalAuditPlanActivity_DayDate']").val() == "") {
+                        //        ($("div[name='" + id + "invalid-feedback']")).show()
+                        //        return false;
+                        //    }
+                        //    else {
+                        //        ($("div[name='" + id + "invalid-feedback']")).hide()
+                        //        _createModal.open({ id: null, auditPlanid: $("#id").val() });
+                        //        $("#hfInternalAuditPlanActivity_DayDate").val("")
+                        //        $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "InternalAuditPlanActivity_DayDate']").val())
+                        //    }
+                        //    //     _createModal.open({ id: null, auditPlanid: $("#id").val() });
+
+
+                        //});
+
+                    }
+                    //   window.location = "/App/InternalAuditActivities";
+                });
+
+
+            });
+
+
+            $(document).on("click", '#saveAndFinish', function (e) {
+                e.stopPropagation()
+
                 $('#isFinished').val(true);
                 var id = $('#id').val()
 
@@ -443,47 +494,8 @@
 
                     var startdate = $('#InternalAuditPlan_StartDate').val()
                     var enddate = $('#InternalAuditPlan_EndDate').val()
-                    $.ajax({
-                        url: abp.appPath + "App/InternalAuditPlans/GetDays",
-                        type: 'POST',
-                        datatype: 'html',
-                        data: { Startdate: startdate, Enddate: enddate, planId: id },
-                        success: function (data) {
-                            debugger;
-                            abp.ui.clearBusy();
+                    abp.event.trigger('app.Updateplan', { Startdate: startdate, Enddate: enddate, planId: id });
 
-                            $("#planActivities").html("");
-                            $("#planActivities").html(data);
-                            $('.date-picker').datetimepicker({
-                                locale: abp.localization.currentLanguage.name,
-                                format: 'L',
-                            });
-
-                            //$('.add').click(function (e) {
-                            //    if (!_$internalAuditPlanInformationForm.valid()) {
-                            //        return;
-                            //    }
-                            //    debugger;
-                            //    var id = this.id;
-
-                            //    if ($("input[name='" + id + "InternalAuditPlanActivity_DayDate']").val() == "") {
-                            //        ($("div[name='" + id + "invalid-feedback']")).show()
-                            //        return false;
-                            //    }
-                            //    else {
-                            //        ($("div[name='" + id + "invalid-feedback']")).hide()
-                            //        _createModal.open({ id: null, auditPlanid: $("#id").val() });
-                            //        $("#hfInternalAuditPlanActivity_DayDate").val("")
-                            //        $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "InternalAuditPlanActivity_DayDate']").val())
-                            //    }
-                            //    //     _createModal.open({ id: null, auditPlanid: $("#id").val() });
-
-
-                            //});
-
-                        }
-                        //   window.location = "/App/InternalAuditActivities";
-                    });
                 });
             });
 
@@ -507,17 +519,10 @@
 
                             });
 
-                            $('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').timepicker({
+                            $('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').datetimepicker({
                                 locale: abp.localization.currentLanguage.name,
-                                minuteStep: 15,
-                                defaultTime: 'current',
-                                modalBackdrop: true,
-                                showSeconds: false,
-                                showMeridian: false,
-                                icons: {
-                                    up: 'la la-angle-up',
-                                    down: 'la la-angle-down'
-                                }
+                                format: "HH:mm",
+
                             });
                           
                         }
@@ -741,7 +746,7 @@
                         if (last !== group) {
 
                             $(rows).eq(i).before(
-                                '<tr class="group"><td colspan="5" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + moment(group).format('MMMM Do YYYY') + '</td></tr>'
+                                '<tr class="group"><td colspan="5" class="bg-primary-700">' + moment(group).format('MMMM Do YYYY') + '</td></tr>'
                             );
 
                             last = group;

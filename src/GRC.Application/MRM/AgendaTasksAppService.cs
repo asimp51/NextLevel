@@ -143,7 +143,15 @@ namespace GRC.MRM
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditAgendaTaskDto input)
+		public async Task<List<AgendaTaskDto>>  GetTasks()
+		{
+			var Tasks = ObjectMapper.Map<List<AgendaTaskDto>>((from at in await _agendaTaskRepository.GetAllListAsync()
+						 where /*at.AssignedTo == AbpSession.UserId.Value &&*/ at.ModuleId!=2
+						 select at).ToList());
+			return Tasks;
+		}
+
+		public async Task CreateOrEdit(CreateOrEditAgendaTaskDto input)
          {
             if(input.Id == null){
 				await Create(input);

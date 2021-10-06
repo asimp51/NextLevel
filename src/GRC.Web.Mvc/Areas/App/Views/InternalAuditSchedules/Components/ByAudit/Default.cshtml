@@ -1,0 +1,40 @@
+﻿@using ChartJSCore.Models;
+
+@{
+    int f1 = ViewBag.C;
+    int f2 = ViewBag.N;
+    bool IsList = ViewBag.IsList;
+    Chart pieChart = (Chart)ViewData["PieChart"];
+}
+@if (IsList)
+{
+    <div class="d-inline-flex flex-column small ml-2">
+        <span class="d-inline-block badge badge-success  text-center p-1 width-6">@f1 %</span>
+        <span class="d-inline-block badge bg-danger-300  text-center p-1 width-6 mt-1">@f2 %</span>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <div id="panel-1" class="panel">
+                <div class="panel-hdr">
+                    <h2>
+                        Audit <span class="fw-300"><i>Compliance</i></span>
+                    </h2>
+                </div>
+                <div class="panel-container show">
+                    <div class="panel-content">
+                        <canvas id="pieChart"></canvas>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+}
+<script type="text/javascript">
+        @Html.Raw(pieChart.CreateChartCode("pieChart"));
+</script>

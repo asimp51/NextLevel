@@ -124,6 +124,7 @@ namespace GRC.QMS.InternalAudit.Question
         protected virtual async Task<int?> Update(CreateOrEditAuditQuestionDto input)
         {
             var auditQuestion = await _auditQuestionRepository.FirstOrDefaultAsync((int)input.Id);
+            input.CreatorUserId = auditQuestion.CreatorUserId;
             ObjectMapper.Map(input, auditQuestion);
             return input.Id;
         }

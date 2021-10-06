@@ -17,7 +17,7 @@
         <input type="hidden" Id="InternalAuditSchedule_AuditTypeId" name="InternalAuditSchedule_AuditTypeId" value="@Model.AuditType" />
         <div class="form-row">
             <div class="col-md-2" style="padding-top:85px">
-                <label style="font-size:120%;font-weight:700" class="form-label" for="ManagementReview_StartTime">@L("TentativeAuditDate")<span class="text-danger">*</span></label>
+                <label style="font-size:120%;font-weight:700" class="form-label mb-4" for="ManagementReview_StartTime">@L("TentativeAuditDate")<span class="text-danger">*</span></label>
                 <div id="InternalAuditSchedule_Date" class="date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" class="date-picker"></div>
 
                 @*<input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />*@
@@ -115,7 +115,7 @@
 <div class="tab-pane fade @(((Model.IsEditMode || Model.AuditType==4 || Model.AuditType==5 || Model.AuditType==6)) ? "active show" : "")" id="internalAudit" role="tabpanel" aria-labelledby="internalAudit-tab">
 
 
-    <div class="kt-portlet__body">
+    <div class="kt-portlet__body my-5">
         @if (Model.IsEditMode)
         {
             <input type="hidden" id="InternalAuditSchedule_Id" name="InternalAuditSchedule_Id" value="@Model.InternalAuditSchedule.Id" />
@@ -125,13 +125,13 @@
 
 
 
-        @if (ViewBag.AuditType == 4)
+        @if (ViewBag.AuditType == 6)
         {
             <div class="form-row">
                 <div class="col-md-4 mb-3">
-                    <label class="form-label"> @L("OrganizationName") </label>
+                    <label class="form-label mb-2"> @L("OrganizationName") </label>
                     <div class="input-group">
-                        <input type="text" id="InternalAuditSchedule_OrganizationName" class="form-control" placeholder="Organization Name" name="InternalAuditSchedule_organizationName" value="@Model.InternalAuditSchedule.OrganizationName" />
+                        <textarea rows="1" type="text" id="InternalAuditSchedule_OrganizationName" class="form-control" placeholder="Organization Name" name="InternalAuditSchedule_organizationName" value="@Model.InternalAuditSchedule.OrganizationName">@Model.InternalAuditSchedule.OrganizationName</textarea>
                         <div class="input-group-append">
                             <span class="input-group-text fs-xl">
                                 <i class="fal fa-building"></i>
@@ -141,13 +141,14 @@
                 </div>
             </div>
         }
-        else @if (ViewBag.AuditType == 6)
+        else @if (ViewBag.AuditType == 4)
    {
     <div class="form-row">
         <div class="col-md-4 mb-3">
-            <label class="form-label"> @L("SupplyChainName") </label>
+            <label class="form-label mb-2"> @L("SupplyChainName") </label>
             <div class="input-group">
-                <input type="text" id="InternalAuditSchedule_SupplierName" class="form-control" placeholder="Supplier Name" name="InternalAuditSchedule_supplierName" value="@Model.InternalAuditSchedule.SupplierId" />
+
+                <textarea type="text" rows="1" id="InternalAuditSchedule_SupplierName" class="form-control" placeholder="Supplier Name" name="InternalAuditSchedule_supplierName" value="@Model.InternalAuditSchedule.SupplierId">@Model.InternalAuditSchedule.SupplierId</textarea>
                 <div class="input-group-append">
                     <span class="input-group-text fs-xl">
                         <i class="fal fa-user"></i>
@@ -163,9 +164,9 @@ else
 {
     <div class="form-row">
         <div class="col-md-4 mb-3">
-            <label class="form-label"> @L("CustomerName") </label>
+            <label class="form-label mb-2"> @L("CustomerName") </label>
             <div class="input-group">
-                <input type="text" id="InternalAuditSchedule_CustomerName" class="form-control" placeholder="Customer Name" name="InternalAuditSchedule_customerName" value="@Model.InternalAuditSchedule.CustomerId" />
+                <textarea type="text" rows="1" id="InternalAuditSchedule_CustomerName" class="form-control" placeholder="Customer Name" name="InternalAuditSchedule_customerName" value="@Model.InternalAuditSchedule.CustomerId">@Model.InternalAuditSchedule.CustomerId</textarea>
                 <div class="input-group-append">
                     <span class="input-group-text fs-xl">
                         <i class="fal fa-user"></i>
@@ -179,10 +180,10 @@ else
         <div class="form-row">
 
             <div class="col-md-4 mb-3">
-                <label class="form-label"> @L("AuditPurpose") </label>
+                <label class="form-label mb-2"> @L("AuditPurpose") </label>
 
                 <div class="input-group">
-                    <textarea id="InternalAuditSchedule_AuditPurpose" rows="1" placeholder="Audit Purpose" name="InternalAuditSchedule_auditPurpose" class="form-control">@Model.InternalAuditSchedule.AuditPurpose</textarea>
+                    <textarea  id="InternalAuditSchedule_AuditPurpose" rows="1" placeholder="Audit Purpose" name="InternalAuditSchedule_auditPurpose" class="form-control">@Model.InternalAuditSchedule.AuditPurpose</textarea>
 
                     <div class="input-group-append">
                         <span class="input-group-text fs-xl">
@@ -199,10 +200,10 @@ else
             <div class="form-row">
 
                 <div class="col-md-4 mb-3">
-                    <label class="form-label"> @L("Location") </label>
+                    <label class="form-label mb-2"> @L("Location") </label>
 
                     <div class="input-group">
-                        <input id="InternalAuditSchedule_auditLocation" placeholder="Audit Location" value="@Model.InternalAuditSchedule.AuditLocation" name="InternalAuditSchedule_auditLocation" class="form-control">
+                        <textarea rows="1" id="InternalAuditSchedule_auditLocation" placeholder="Audit Location" value="@Model.InternalAuditSchedule.AuditLocation" name="InternalAuditSchedule_auditLocation" class="form-control">@Model.InternalAuditSchedule.AuditLocation</textarea>
 
                         <div class="input-group-append">
                             <span class="input-group-text">
@@ -221,9 +222,8 @@ else
 
         <div class="form-row">
             <div class="col-md-2" style="padding-top:85px">
-                <label style="font-size:120%;font-weight:700" class="form-label" for="ManagementReview_StartTime">@L("TentativeAuditDate")<span class="text-danger">*</span></label>
-
-                <input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />
+                <label style="font-size:120%;font-weight:700" class="form-label mb-4" for="ManagementReview_StartTime">@L("TentativeAuditDate")<span class="text-danger">*</span></label>
+                <div id="InternalAuditSchedule_Date" class="date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" class="date-picker"></div>
 
             </div>
             <div class="col-md-1"></div>

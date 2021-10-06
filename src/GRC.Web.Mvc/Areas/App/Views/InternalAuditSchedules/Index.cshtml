@@ -3,64 +3,26 @@
 @using GRC.Web.Areas.App.Startup
 @using Abp.Application.Services.Dto
 @using GRC.Status
+@using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
+
 @model PagedResultDto<GetInternalAuditScheduleForViewDto>
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditSchedules;
 }
 @section Scripts
 {
+    <script src="~/SmartAdmin1/js/notifications/sweetalert2/sweetalert2.bundle.js" asp-append-version="true"></script>
 
     <script abp-src="/view-resources/Areas/App/Views/InternalAuditSchedules/Index.js" asp-append-version="true"></script>
+
 }
-<style>
-    time.icon {
-        font-size: 14px;
-        display: block;
-        position: relative;
-        width: 74px;
-        height: 82px;
-        background-color: #fff;
-        margin: 3px auto;
-        border-radius: 7px;
-        margin-right: 15px;
-        box-shadow: 0 1px 0 #bdbdbd, 0 2px 0 #fff, 0 3px 0 #EEE9E9, 0 4px 0 #fff, 0 5px 0 #FFF, 0 0 0 1px #D3D3D3;
-        overflow: hidden;
-    }
 
-        time.icon * {
-            display: block;
-            width: 100%;
-            font-size: .875rem;
-            font-weight: 500;
-            font-style: normal;
-            text-align: center
-        }
+@section Styles
+{
+    <link rel="stylesheet" href="~/SmartAdmin1/css/notifications/sweetalert2/sweetalert2.bundle.css" asp-append-version="true" />
 
-        time.icon strong {
-            position: absolute;
-            top: 0;
-            padding: 2px 0;
-            color: #fff;
-            background-color: #9c9898;
-            /*    -webkit-box-shadow: 0 2px 0 #3a3633;
-                box-shadow: 0 2px 0 #3a3633;*/
-            border-radius: 6px 6px 0 0
-        }
+}
 
-        time.icon em {
-            position: absolute;
-            bottom: 0px;
-            color: #000
-        }
-
-        time.icon span {
-            /*            width: 100%;
-    */ font-size: 15px;
-            letter-spacing: -.05em;
-            padding-top: 45px;
-            color: #2f2f2f;
-        }
-</style>
 <div class="subheader">
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-calendar"></i>@L("InternalAuditSchedules") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
@@ -128,7 +90,7 @@
                                     <div class="row">
                                         <div class="col-xl-12">
                                             <div class="border-faded bg-faded p-3 mb-g d-flex">
-                                                <input type="text" id="js-filter-contacts" name="filter-contacts" class="form-control shadow-inset-2 form-control-lg" placeholder="Filter contacts">
+                                                <input type="text" id="js-filter-contacts" name="filter-contacts" class="form-control shadow-inset-2 form-control-lg" placeholder="Filter audits">
                                                 <div class="btn-group btn-group-lg btn-group-toggle hidden-lg-down ml-3" data-toggle="buttons">
                                                     <label class="btn btn-default waves-effect waves-themed active">
                                                         <input type="radio" name="contactview" id="grid" checked="" value="grid"><i class="fas fa-table"></i>
@@ -156,52 +118,60 @@
                                                                     <span>@itm.InternalAuditSchedule.Date.ToString("dd")</span>
                                                                 </time>
                                                                 @*<span class="status status-success mr-3">
-            <span class="rounded-circle profile-image d-block " style="background-image:url('img/demo/avatars/avatar-b.png'); background-size: cover;"></span>
-        </span>*@
+                                                                        <span class="rounded-circle profile-image d-block " style="background-image:url('img/demo/avatars/avatar-b.png'); background-size: cover;"></span>
+                                                                    </span>*@
                                                                 <div class="info-card-text flex-1">
                                                                     <a href="javascript:void(0);" class="fs-xl text-truncate text-truncate-lg text-primary" data-toggle="dropdown" aria-expanded="false">
                                                                         @itm.InternalAuditSchedule.AuditType
                                                                         <i class="d-inline-block ml-1 fs-md"></i>
                                                                     </a>
                                                                     @*<div class="dropdown-menu">
-                <a class="dropdown-item" href="#">Send Email</a>
-                <a class="dropdown-item" href="#">Create Appointment</a>
-                <a class="dropdown-item" href="#">Block User</a>
-            </div>*@
+                                                                            <a class="dropdown-item" href="#">Send Email</a>
+                                                                            <a class="dropdown-item" href="#">Create Appointment</a>
+                                                                            <a class="dropdown-item" href="#">Block User</a>
+                                                                        </div>*@
                                                                     <span class="text-truncate text-truncate-xl">@((itm.InternalAuditSchedule.AuditTypeId==1 || itm.InternalAuditSchedule.AuditTypeId==2 ||itm.InternalAuditSchedule.AuditTypeId==3 ||itm.InternalAuditSchedule.AuditTypeId==4 ||itm.InternalAuditSchedule.AuditTypeId==5) ? itm.OrganizationUnit : itm.InternalAuditSchedule.AuditLocation)</span>
                                                                 </div>
                                                                 @if (itm.InternalAuditSchedule.Status.Value == 1)
                                                                 {
-                                                                    <span class="badge badge-secondary badge-pill">@L("New")</span>
+                                                                    <h4> <span class="badge badge-info badge-pill">@L("New")</span></h4>
                                                                 }
                                                                 else if (itm.InternalAuditSchedule.Status.Value == 2)
                                                                 {
-                                                                    <span class="badge badge-secondary badge-pill">@L("Planned")</span>
+                                                                    <h4> <span class="badge badge-primary badge-pill">@L("Planned")</span></h4>
                                                                 }
                                                                 else if (itm.InternalAuditSchedule.Status.Value == 3)
                                                                 {
-                                                                    <span class="badge badge-secondary badge-pill">@L("InProgress")</span>
+                                                                    <h4> <span class="badge badge-secondary badge-pill">@L("InProgress")</span></h4>
                                                                 }
                                                                 else if (itm.InternalAuditSchedule.Status.Value == 4)
                                                                 {
-                                                                    <span class="badge badge-secondary badge-pill">@L("Cancelled")</span>
+                                                                    <h4><span class="badge badge-danger badge-pill">@L("Cancelled")</span></h4>
                                                                 }
                                                                 else if (itm.InternalAuditSchedule.Status.Value == 5)
                                                                 {
-                                                                    <span class="badge badge-secondary badge-pill">@L("Completed")</span>
+                                                                    <h4>   <span class="badge badge-success badge-pill">@L("Completed")</span></h4>
                                                                 }
+                                                                @*@if(itm.InternalAuditSchedule.Status.Value == 5)
+                                                                    {*@
+                                                                @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = itm.InternalAuditPlan.Id, IsList = true })
+
+                                                                
+                                                                @*}*@
                                                                 <button class="js-expand-btn btn btn-sm btn-default waves-effect waves-themed d-none" data-toggle="collapse" data-target="#c_@(i) > .card-body + .card-body" aria-expanded="false">
                                                                     <span class="collapsed-hidden">+</span>
                                                                     <span class="collapsed-reveal">-</span>
                                                                 </button>
+
                                                             </div>
+
                                                         </div>
                                                         <div class="card-body p-0 collapse show">
                                                             <div class="p-3">
                                                                 <div class="row">
 
                                                                     <div class="col-sm-5">
-                                                                        <div class="project-label">Audit Criteria</div>
+                                                                        <div class="project-label">@L("AuditCriteria")</div>
                                                                         <small>@itm.AuditCriteria</small>
                                                                     </div>
 
@@ -212,10 +182,10 @@
                                                                             @*<small>2.5.2</small>*@
                                                                         </div>
                                                                     }
-                                                                    @if (itm.InternalAuditSchedule.AuditTypeId == 4)
+                                                                    @if (itm.InternalAuditSchedule.AuditTypeId == 6)
                                                                     {
                                                                         <div class="col-sm-3">
-                                                                            <div class="project-label">Organization Name</div>
+                                                                            <div class="project-label">@L("OrganizationName")</div>
                                                                             <small>@itm.InternalAuditSchedule.OrganizationName</small>
                                                                         </div>
 
@@ -223,26 +193,26 @@
                                                                     @if (itm.InternalAuditSchedule.AuditTypeId == 5)
                                                                     {
                                                                         <div class="col-sm-3">
-                                                                            <div class="project-label">Customer Name</div>
+                                                                            <div class="project-label">@L("CustomerName")</div>
                                                                             <small>@itm.InternalAuditSchedule.CustomerId</small>
                                                                         </div>
 
                                                                     }
-                                                                    @if (itm.InternalAuditSchedule.AuditTypeId == 6)
+                                                                    @if (itm.InternalAuditSchedule.AuditTypeId == 4)
                                                                     {
                                                                         <div class="col-sm-3">
-                                                                            <div class="project-label">Supplier Name</div>
+                                                                            <div class="project-label">@L("SupplierName")</div>
                                                                             <small>@itm.InternalAuditSchedule.SupplierId</small>
                                                                         </div>
 
                                                                     }
                                                                     @*@if (itm.InternalAuditSchedule.Status == 4)
-                                                                    {
-                                                                        <div class="panel-tag">
-                                                                            @itm.InternalAuditSchedule.CancelReason
-                                                                        </div>
-                                                                    }*@
-                                                                    </div>
+                                                                        {
+                                                                            <div class="panel-tag">
+                                                                                @itm.InternalAuditSchedule.CancelReason
+                                                                            </div>
+                                                                        }*@
+                                                                </div>
 
                                                                 @*<p class="mt-1 d-block fs-sm fw-400 text-dark">
                                                                         <i class="fas fa-mobile-alt text-muted mr-2"></i> +1 317-456-2564
@@ -253,27 +223,41 @@
                                                                     <address class="fs-sm fw-400 mt-4 text-muted">
                                                                         <i class="fas fa-map-pin mr-2"></i> 15 Charist St, Detroit, MI, 48212, USA
                                                                     </address>*@
-                                                            <div class="d-flex flex-row">
-                                                                <a href="/App/InternalAuditPlans/CreateOrEdit/?Id=@(itm.InternalAuditPlan==null ? "": itm.InternalAuditPlan.Id.ToString())&InternalAuditScheduleId=@itm.InternalAuditSchedule.Id" id="@itm.InternalAuditSchedule.Id" class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm edit" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block")><i class="flaticon-edit"></i> </a>
+                                                                <div class="d-flex flex-row">
+                                                                    <a href="/App/InternalAuditPlans/CreateOrEdit/?Id=@(itm.InternalAuditPlan==null ? "": itm.InternalAuditPlan.Id.ToString())&InternalAuditScheduleId=@itm.InternalAuditSchedule.Id" id="@itm.InternalAuditSchedule.Id" class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm edit" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block")><i class="flaticon-edit"></i> </a>
 
-                                                                <div class="btn-group" role="group">
-                                                                    <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm" data-toggle="dropdown" aria-expanded="false" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">
-                                                                        <i class="flaticon-list"></i>
-                                                                    </a>
-                                                                    @*<button type="button" class="btn btn-secondary dropdown-toggle waves-effect waves-themed" data-toggle="dropdown" aria-expanded="true">Dropdown</button>*@
-                                                                    <div class="dropdown-menu" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 37px; left: 0px;">
-                                                                        <a class="dropdown-item checklistClause" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByClause")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>
-                                                                        <a class="dropdown-item checklistProcess" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByProcess")</a>
+                                                                    <div class="btn-group" role="group">
+                                                                        <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm" data-toggle="dropdown" aria-expanded="false" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">
+                                                                            <i class="flaticon-list"></i>
+                                                                        </a>
+                                                                        <div class="dropdown-menu" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 37px; left: 0px;">
+                                                                            <a class="dropdown-item checklistClause" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByClause")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>
+                                                                            <a class="dropdown-item checklistProcess" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByProcess")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>
+                                                                        </div>
                                                                     </div>
-                                                                </div>
-                                                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsplanreport" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" href="#"><i class="flaticon2-print"></i> </a>
-                                                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsdelete" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditSchedule.Id)" href="#"><i class="flaticon-delete"></i> </a>
-                                                                @if (itm.InternalAuditSchedule.Status == 4)
-                                                                {
-                                                          
-                                                                }
+                                                                    <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsplanreport" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" href="#"><i class="flaticon2-print"></i> </a>
+                                                                    <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsdelete" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditSchedule.Id)" href="#"><i class="flaticon-delete"></i> </a>
 
-                                                            </div>
+                                                                    <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jschart" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditPlan.Id)" href="#"><i class="flaticon2-chart"></i> </a>
+                                                                    <!--<div class="btn-group" role="group">
+                                                                        <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm" data-toggle="dropdown" aria-expanded="false" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">
+                                                                            <i class="flaticon2-chart"></i>
+                                                                        </a>-->
+                                                                    <!--<div class="dropdown-menu" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 37px; left: 0px;">
+                                                                            <a class="dropdown-item byaudit" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByAudit") </a>
+                                                                            <a class="dropdown-item byclause" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByClause")</a>
+                                                                            <a class="dropdown-item bysubclause" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("BySubClause")</a>
+
+                                                                        </div>
+                                                                    </div>-->
+                                                                    @if (itm.InternalAuditSchedule.Status == 4)
+                                                                    {
+                                                                        <p>@itm.InternalAuditSchedule.CancelReason</p>
+                                                                    }
+
+
+                                                                </div>
+
                                                             </div>
 
                                                         </div>

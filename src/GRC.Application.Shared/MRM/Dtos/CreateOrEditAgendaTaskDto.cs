@@ -8,8 +8,8 @@ using System.Web.Mvc;
 
 namespace GRC.MRM.Dtos
 {
-    public class CreateOrEditAgendaTaskDto : EntityDto<int?>
-    {
+	public class CreateOrEditAgendaTaskDto : EntityDto<int?>
+	{
 
 		public string TaskDetail { get; set; }
 		public int? IsFile { get; set; }
@@ -20,8 +20,8 @@ namespace GRC.MRM.Dtos
 
 
 		public int TaskStatus { get; set; }
-		
-		
+
+
 		public int TaskPriority { get; set; }
 		public string TaskStatusName { get; set; }
 
@@ -30,38 +30,38 @@ namespace GRC.MRM.Dtos
 
 
 		public string FilePath { get; set; }
-		public string FileName{ get; set; }
+		public string FileName { get; set; }
 		public string FileExt { get; set; }
 
 
 		public string TaskTitle { get; set; }
-		
-		
+
+
 		public int ModuleId { get; set; }
-		
-		
+
+
 		public int Progress { get; set; }
-		
-		
+
+
 		public int MasterRecordId { get; set; }
-		
-		
+
+
 		public string Score { get; set; }
-		
-		
+
+
 		public int ResultType { get; set; }
-		
-		
+
+
 		public string ResultTypeName { get; set; }
-		
-		
+
+
 		public string StartValue { get; set; }
-		
-		
+
+
 		public string TargetValue { get; set; }
-		
-		
-		 public long? AssignedTo { get; set; }
+
+
+		public long? AssignedTo { get; set; }
 
 		public string AssignedToName { get; set; }
 
@@ -101,5 +101,45 @@ namespace GRC.MRM.Dtos
 				new SelectListItem { Value = "25", Text = "Other"},
 
 	};
+
+		public List<SelectListItem> TaskStatusList { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "New" },
+		new SelectListItem { Value = "2", Text = "In Progress" },
+		new SelectListItem { Value = "3", Text = "On Hold" },
+		new SelectListItem { Value = "4", Text = "Completed" },
+
+
+	};
+
+		public List<SelectListItem> TaskPriorityList { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "Low" },
+		new SelectListItem { Value = "2", Text = "Medium" },
+		new SelectListItem { Value = "3", Text = "High" },
+
+
+	};
+
 	}
+
+    public class TaskKanban
+    {
+
+        public string id { get; set; }
+
+        public string title { get; set; }
+		public string @class { get; set; }
+
+		public string UserId { get; set; }
+
+		public string UserImage { get; set; }
+        public string UserName { get; set; }
+
+        public string TaskPriority { get; set; }
+        public string TaskPriorityName { get; set; }
+        public List<TaskKanban> item { get; set; }
+
+
+    }
 }

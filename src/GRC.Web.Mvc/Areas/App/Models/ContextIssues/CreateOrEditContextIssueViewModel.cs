@@ -1,8 +1,8 @@
 ﻿using GRC.OrganizationContext.Dtos;
 using System.Collections.Generic;
-using System.Collections.Generic;
 
 using Abp.Extensions;
+using System.Web.Mvc;
 
 namespace GRC.Web.Areas.App.Models.ContextIssues
 {
@@ -22,5 +22,7 @@ namespace GRC.Web.Areas.App.Models.ContextIssues
 
 
         public bool IsEditMode => ContextIssue.Id.HasValue;
+   
     }
+    
 }

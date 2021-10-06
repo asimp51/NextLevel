@@ -3,6 +3,7 @@ using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 using System.Collections.Generic;
+using System.Web.Mvc;
 
 namespace GRC.OrganizationContext.Dtos
 {
@@ -14,8 +15,15 @@ namespace GRC.OrganizationContext.Dtos
 		 		 public int IssueCategoryId { get; set; }
 		public List<ContextIssueDto> ContextIssueList { get; set; }
 
+        public List<SelectListItem> IssueTypes { get; private set; } = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "1", Text = "Internal" },
+        new SelectListItem { Value = "2", Text = "External" },
 
 
 
-	}
+    };
+
+
+    }
 }

@@ -40,7 +40,8 @@ namespace GRC.MRM.Dtos
 
 
 		 public long? AssignedTo { get; set; }
-		
+
+		public IList<AgendaTaskDto> Agenda { get; set; }
 
 		public GetApplicationCommentsForViewDto Comments { get; set; }
 		private static SelectListGroup Percent { get; } = new SelectListGroup() { Name = "Percent" };
@@ -87,5 +88,7 @@ namespace GRC.MRM.Dtos
 
 		public IList<GetApplicationCommentsForViewDto> Comments { get; set; }
 	}
+
+	
 
 }

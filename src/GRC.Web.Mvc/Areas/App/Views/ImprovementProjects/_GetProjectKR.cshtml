@@ -2,6 +2,7 @@
 @using GRC.Web.Areas.App.Models.ImprovementProjects
 @using GRC.Web.Areas.App.Views.Shared.Components.AppComments
 @using GRC.Web.Areas.App.Views.Shared.Components.AppTask
+@using GRC.Web.Areas.App.Views.ImprovementProjects.Components.BudgetListing
 
 @using GRC.Web.Areas.App.Models.Common.Modals
 
@@ -19,7 +20,7 @@
         <li class="nav-item">
             <a class="nav-link active" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>Key Milestones<span class="badge badge-pill badge-danger fw-400 l-h-n" id="taskscounts"></span></a>
         </li>
-        <li class="nav-item"><a class="nav-link" id="Budget" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa fa-sitemap mr-1" ></i>Budget<span class="badge badge-pill badge-danger fw-400 l-h-n" id="budgetscounts"></span></a></li>
+        <li class="nav-item"><a class="nav-link" id="Budget" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa fa-sitemap mr-1"></i>Budget<span class="badge badge-pill badge-danger fw-400 l-h-n" id="budgetscounts"></span></a></li>
 
         <li class="nav-item">
             <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>Comments<span class="badge badge-pill badge-danger fw-400 l-h-n" id="commnetscounts"></span></a>
@@ -36,18 +37,18 @@
         </div>
         <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
             <div id="BudgetManagement">
-                @await Component.InvokeAsync(typeof(BudgetViewComponent), new { MasterRecordId = @MasterRecordId })
+                @await Component.InvokeAsync(typeof(BudgetListingViewComponent), new { MasterRecordId = @MasterRecordId })
 
             </div>
         </div>
         <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
             <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
                 @*<div class="panel-hdr" role="heading">
-                    <h2 class="ui-sortable-handle">
-                        Smart Chat
-                    </h2>
-                    <div class="panel-saving mr-2" style="display:none"><i class="fal fa-spinner-third fa-spin-4x fs-xl"></i></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-panel hover-effect-dot js-panel-collapse waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></a>  <a href="#" class="btn btn-panel hover-effect-dot js-panel-close waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></a></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown"><i class="fal fa-ellipsis-v"></i></a><div class="dropdown-menu dropdown-menu-animated dropdown-menu-right p-0"><a href="#" class="dropdown-item js-panel-refresh"><span data-i18n="drpdwn.refreshpanel">Refresh Content</span></a> <a href="#" class="dropdown-item js-panel-locked"><span data-i18n="drpdwn.lockpanel">Lock Position</span></a>  <div class="dropdown-multilevel dropdown-multilevel-left">											<div class="dropdown-item">												<span data-i18n="drpdwn.panelcolor">Panel Style</span>											</div>											<div class="dropdown-menu d-flex flex-wrap" style="min-width: 9.5rem; width: 9.5rem; padding: 0.5rem"><a href="#" class="btn d-inline-block bg-primary-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-500 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-500 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-primray-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-primray-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-700 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-700 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-600 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-600 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-danger-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-danger-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-faded width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-faded" style="margin:1px;"></a></div>										</div>  <div class="dropdown-divider m-0"></div><a href="#" class="dropdown-item js-panel-reset"><span data-i18n="drpdwn.resetpanel">Reset Panel</span></a></div></div>
-                </div>*@
+                        <h2 class="ui-sortable-handle">
+                            Smart Chat
+                        </h2>
+                        <div class="panel-saving mr-2" style="display:none"><i class="fal fa-spinner-third fa-spin-4x fs-xl"></i></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-panel hover-effect-dot js-panel-collapse waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></a>  <a href="#" class="btn btn-panel hover-effect-dot js-panel-close waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></a></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown"><i class="fal fa-ellipsis-v"></i></a><div class="dropdown-menu dropdown-menu-animated dropdown-menu-right p-0"><a href="#" class="dropdown-item js-panel-refresh"><span data-i18n="drpdwn.refreshpanel">Refresh Content</span></a> <a href="#" class="dropdown-item js-panel-locked"><span data-i18n="drpdwn.lockpanel">Lock Position</span></a>  <div class="dropdown-multilevel dropdown-multilevel-left">											<div class="dropdown-item">												<span data-i18n="drpdwn.panelcolor">Panel Style</span>											</div>											<div class="dropdown-menu d-flex flex-wrap" style="min-width: 9.5rem; width: 9.5rem; padding: 0.5rem"><a href="#" class="btn d-inline-block bg-primary-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-500 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-500 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-primray-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-primray-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-700 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-700 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-600 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-600 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-danger-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-danger-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-faded width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-faded" style="margin:1px;"></a></div>										</div>  <div class="dropdown-divider m-0"></div><a href="#" class="dropdown-item js-panel-reset"><span data-i18n="drpdwn.resetpanel">Reset Panel</span></a></div></div>
+                    </div>*@
                 <div class="panel-container show" role="content">
                     <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
                     <div class="panel-content p-0">
@@ -66,63 +67,63 @@
                         <textarea id="comment" name="comment" rows="3" class="form-control rounded-top border-bottom-left-radius-0 border-bottom-right-radius-0 border" placeholder="write a reply..."></textarea>
                         <div class="d-flex align-items-center py-2 px-2 bg-white border border-top-0 rounded-bottom">
                             @*<div class="btn-group dropup">
-                                <button type="button" class="btn btn-icon fs-lg dropdown-toggle no-arrow waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <i class="fal fa-smile"></i>
-                                </button>
-                                <div class="dropdown-menu dropdown-menu-animated text-center rounded-pill overflow-hidden" style="width: 280px">
-                                    <div class="px-1 py-0">
-                                        <a href="javascript:void(0);" class="emoji emoji--like" data-toggle="tooltip" data-placement="top" title="" data-original-title="Like">
-                                            <div class="emoji__hand">
-                                                <div class="emoji__thumb"></div>
-                                            </div>
-                                        </a>
-                                        <a href="javascript:void(0);" class="emoji emoji--love" data-toggle="tooltip" data-placement="top" title="" data-original-title="Love">
-                                            <div class="emoji__heart"></div>
-                                        </a>
-                                        <a href="javascript:void(0);" class="emoji emoji--haha" data-toggle="tooltip" data-placement="top" title="" data-original-title="Haha">
-                                            <div class="emoji__face">
-                                                <div class="emoji__eyes"></div>
-                                                <div class="emoji__mouth">
-                                                    <div class="emoji__tongue"></div>
+                                    <button type="button" class="btn btn-icon fs-lg dropdown-toggle no-arrow waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <i class="fal fa-smile"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-animated text-center rounded-pill overflow-hidden" style="width: 280px">
+                                        <div class="px-1 py-0">
+                                            <a href="javascript:void(0);" class="emoji emoji--like" data-toggle="tooltip" data-placement="top" title="" data-original-title="Like">
+                                                <div class="emoji__hand">
+                                                    <div class="emoji__thumb"></div>
                                                 </div>
-                                            </div>
-                                        </a>
-                                        <a href="javascript:void(0);" class="emoji emoji--yay" data-toggle="tooltip" data-placement="top" title="" data-original-title="Yay">
-                                            <div class="emoji__face">
-                                                <div class="emoji__eyebrows"></div>
-                                                <div class="emoji__mouth"></div>
-                                            </div>
-                                        </a>
-                                        <a href="javascript:void(0);" class="emoji emoji--wow" data-toggle="tooltip" data-placement="top" title="" data-original-title="Wow">
-                                            <div class="emoji__face">
-                                                <div class="emoji__eyebrows"></div>
-                                                <div class="emoji__eyes"></div>
-                                                <div class="emoji__mouth"></div>
-                                            </div>
-                                        </a>
-                                        <a href="javascript:void(0);" class="emoji emoji--sad" data-toggle="tooltip" data-placement="top" title="" data-original-title="Sad">
-                                            <div class="emoji__face">
-                                                <div class="emoji__eyebrows"></div>
-                                                <div class="emoji__eyes"></div>
-                                                <div class="emoji__mouth"></div>
-                                            </div>
-                                        </a>
-                                        <a href="javascript:void(0);" class="emoji emoji--angry" data-toggle="tooltip" data-placement="top" title="" data-original-title="Angry">
-                                            <div class="emoji__face">
-                                                <div class="emoji__eyebrows"></div>
-                                                <div class="emoji__eyes"></div>
-                                                <div class="emoji__mouth"></div>
-                                            </div>
-                                        </a>
+                                            </a>
+                                            <a href="javascript:void(0);" class="emoji emoji--love" data-toggle="tooltip" data-placement="top" title="" data-original-title="Love">
+                                                <div class="emoji__heart"></div>
+                                            </a>
+                                            <a href="javascript:void(0);" class="emoji emoji--haha" data-toggle="tooltip" data-placement="top" title="" data-original-title="Haha">
+                                                <div class="emoji__face">
+                                                    <div class="emoji__eyes"></div>
+                                                    <div class="emoji__mouth">
+                                                        <div class="emoji__tongue"></div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                            <a href="javascript:void(0);" class="emoji emoji--yay" data-toggle="tooltip" data-placement="top" title="" data-original-title="Yay">
+                                                <div class="emoji__face">
+                                                    <div class="emoji__eyebrows"></div>
+                                                    <div class="emoji__mouth"></div>
+                                                </div>
+                                            </a>
+                                            <a href="javascript:void(0);" class="emoji emoji--wow" data-toggle="tooltip" data-placement="top" title="" data-original-title="Wow">
+                                                <div class="emoji__face">
+                                                    <div class="emoji__eyebrows"></div>
+                                                    <div class="emoji__eyes"></div>
+                                                    <div class="emoji__mouth"></div>
+                                                </div>
+                                            </a>
+                                            <a href="javascript:void(0);" class="emoji emoji--sad" data-toggle="tooltip" data-placement="top" title="" data-original-title="Sad">
+                                                <div class="emoji__face">
+                                                    <div class="emoji__eyebrows"></div>
+                                                    <div class="emoji__eyes"></div>
+                                                    <div class="emoji__mouth"></div>
+                                                </div>
+                                            </a>
+                                            <a href="javascript:void(0);" class="emoji emoji--angry" data-toggle="tooltip" data-placement="top" title="" data-original-title="Angry">
+                                                <div class="emoji__face">
+                                                    <div class="emoji__eyebrows"></div>
+                                                    <div class="emoji__eyes"></div>
+                                                    <div class="emoji__mouth"></div>
+                                                </div>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <button type="button" class="btn btn-icon fs-lg waves-effect waves-themed">
-                                <i class="fal fa-paperclip"></i>
-                            </button>*@
+                                <button type="button" class="btn btn-icon fs-lg waves-effect waves-themed">
+                                    <i class="fal fa-paperclip"></i>
+                                </button>*@
                             <div class="custom-control custom-checkbox custom-control-inline ml-auto hidden-sm-down">
                                 @*<input type="checkbox" class="custom-control-input" id="defaultInline1">
-                                <label  class="custom-control-label" for="defaultInline1">Press <strong>Reply</strong></label>*@
+                                    <label  class="custom-control-label" for="defaultInline1">Press <strong>Reply</strong></label>*@
                             </div>
                             <button onclick="Myreply(); return false" id="submitreply" class="btn btn-primary btn-sm ml-auto ml-sm-0 waves-effect waves-themed">
                                 Reply

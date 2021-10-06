@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.InterestedParties.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/InterestedParties/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/InterestedParties/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditInterestedPartyModal'
+        });       
 
 		 var _viewInterestedPartyModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/InterestedParties/ViewinterestedPartyModal',
@@ -60,7 +64,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/InterestedParties/ViewInterestedParty/" + data.record.interestedParty.id;
+                                    _viewInterestedPartyModal.open({ id: data.record.interestedParty.id });
                                 }
                         },
 						{
@@ -69,7 +73,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/InterestedParties/CreateOrEdit/" + data.record.interestedParty.id;                                
+                            _createOrEditModal.open({ id: data.record.interestedParty.id });                                
                             }
                         }, 
 						{
@@ -124,7 +128,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewInterestedPartyButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _interestedPartiesService

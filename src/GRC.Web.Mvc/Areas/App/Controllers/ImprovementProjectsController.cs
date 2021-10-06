@@ -152,7 +152,6 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				ImprovementProject = new CreateOrEditImprovementProjectDto { Id = id },
 
-				TaskList = AgendaTask,
 				MasterRecordId = id,
 			};
 

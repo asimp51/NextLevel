@@ -18,6 +18,7 @@ namespace GRC.MRM
 		Task<GetAgendaTaskForEditOutput> GetAgendaTaskForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditAgendaTaskDto input);
+		Task<List<AgendaTaskDto>> GetTasks();
 
 		Task Delete(EntityDto input);
 		Task<object> Update(CreateOrEditAgendaTaskDto input);

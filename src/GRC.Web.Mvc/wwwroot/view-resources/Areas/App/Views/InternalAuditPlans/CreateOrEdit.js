@@ -280,6 +280,10 @@
 
                                         $("#planActivities").html("");
                                         $("#planActivities").html(data);
+                                        $('.date-picker').datetimepicker({
+                                            locale: abp.localization.currentLanguage.name,
+                                            format: 'L',
+                                        });
                                         save(function () {
                                             //  window.location = "/App/InternalAuditPlans";
                                         });
@@ -308,6 +312,10 @@
 
                         $("#planActivities").html("");
                         $("#planActivities").html(data);
+                        $('.date-picker').datetimepicker({
+                            locale: abp.localization.currentLanguage.name,
+                            format: 'L',
+                        });
                         save(function () {
                             //  window.location = "/App/InternalAuditPlans";
                         });
@@ -427,6 +435,10 @@
 
                         $("#planActivities").html("");
                         $("#planActivities").html(data);
+                        $('.date-picker').datetimepicker({
+                            locale: abp.localization.currentLanguage.name,
+                            format: 'L',
+                        });
                         save(function () {
                             //  window.location = "/App/InternalAuditPlans";
                         });

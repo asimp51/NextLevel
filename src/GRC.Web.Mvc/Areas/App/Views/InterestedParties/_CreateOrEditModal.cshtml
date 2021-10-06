@@ -1,0 +1,31 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.InterestedParties
+@model CreateOrEditInterestedPartyModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditInterestedParty")) : L("CreateNewInterestedParty")))
+
+<div class="modal-body">
+        <div id="InterestedPartyInformationsTab">
+            <form name="InterestedPartyInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.InterestedParty.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="InterestedParty_InterestedPartyName">@L("InterestedPartyName")</label>
+									<input class="form-control" id="InterestedParty_InterestedPartyName" value="@Model.InterestedParty.InterestedPartyName" type="text" name="interestedPartyName"  required    />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

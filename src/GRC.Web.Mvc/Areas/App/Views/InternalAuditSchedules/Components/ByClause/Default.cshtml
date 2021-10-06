@@ -1,0 +1,35 @@
+﻿
+@using ChartJSCore.Models;
+
+@{
+
+
+    Chart pieChart1 = (Chart)ViewData["PieChart1"];
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        <div id="panel-3" class="panel  panel-collapsed">
+            <div class="panel-hdr">
+                <h2>
+                    Clause <span class="fw-300"><i>Compliance</i></span>
+                </h2>
+                <div class="panel-toolbar">
+                    <button class="btn btn-panel waves-effect waves-themed" data-action="panel-collapse" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></button>
+                </div>
+            </div>
+            <div class="panel-container collapse">
+                <div class="panel-content">
+                    <canvas id="pieChart1"></canvas>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script type="text/javascript">
+        @Html.Raw(pieChart1.CreateChartCode("pieChart1"));
+</script>

@@ -190,10 +190,19 @@
             });
         };
 
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ContextImpacts/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ContextImpacts/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditContextImpactModal'
+        });     
+
         function clearForm() {
             _$contextIssueInformationForm[0].reset();
         }
-
+        $('#CreateNewContextImpactButton').click(function () {
+            var id=this.value
+            _createOrEditModal.open({ id:  });                                
+        });  
         $('#saveBtn').click(function () {
             save(function () {
                 window.location = "/App/ContextIssues";

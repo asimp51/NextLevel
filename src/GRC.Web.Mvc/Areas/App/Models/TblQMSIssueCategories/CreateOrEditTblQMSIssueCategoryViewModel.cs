@@ -4,7 +4,7 @@ using Abp.Extensions;
 
 namespace GRC.Web.Areas.App.Models.TblQMSIssueCategories
 {
-    public class CreateOrEditTblQMSIssueCategoryViewModel
+    public class CreateOrEditTblQMSIssueCategoryModalViewModel
     {
        public CreateOrEditTblQMSIssueCategoryDto TblQMSIssueCategory { get; set; }
 

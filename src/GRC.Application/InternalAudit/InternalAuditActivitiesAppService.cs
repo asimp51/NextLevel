@@ -106,8 +106,8 @@ namespace GRC.InternalAudit
 			internalAuditSchedule.Status = 3;
 
 			await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule);
-			input.StartTime= DateTime.ParseExact(input.StartT, "h:mm", CultureInfo.InvariantCulture).TimeOfDay;
-			input.EndTime = DateTime.ParseExact(input.EndT, "h:mm", CultureInfo.InvariantCulture).TimeOfDay;
+			input.StartTime= DateTime.ParseExact(input.StartT, "HH:mm", CultureInfo.InvariantCulture).TimeOfDay;
+			input.EndTime = DateTime.ParseExact(input.EndT, "HH:mm", CultureInfo.InvariantCulture).TimeOfDay;
 
 			var internalAuditActivity = ObjectMapper.Map<InternalAuditActivity>(input);
 

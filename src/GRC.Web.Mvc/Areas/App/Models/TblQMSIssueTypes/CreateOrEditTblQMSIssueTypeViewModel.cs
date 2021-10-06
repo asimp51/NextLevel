@@ -4,7 +4,7 @@ using Abp.Extensions;
 
 namespace GRC.Web.Areas.App.Models.TblQMSIssueTypes
 {
-    public class CreateOrEditTblQMSIssueTypeViewModel
+    public class CreateOrEditTblQMSIssueTypeModalViewModel
     {
        public CreateOrEditTblQMSIssueTypeDto TblQMSIssueType { get; set; }
 

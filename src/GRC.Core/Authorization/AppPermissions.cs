@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_TaskPriorities = "Pages.TaskPriorities";
+        public const string Pages_TaskPriorities_Create = "Pages.TaskPriorities.Create";
+        public const string Pages_TaskPriorities_Edit = "Pages.TaskPriorities.Edit";
+        public const string Pages_TaskPriorities_Delete = "Pages.TaskPriorities.Delete";
+
+        public const string Pages_TaskStatuses = "Pages.TaskStatuses";
+        public const string Pages_TaskStatuses_Create = "Pages.TaskStatuses.Create";
+        public const string Pages_TaskStatuses_Edit = "Pages.TaskStatuses.Edit";
+        public const string Pages_TaskStatuses_Delete = "Pages.TaskStatuses.Delete";
+
         public const string Pages_AuditFindings = "Pages.AuditFindings";
         public const string Pages_AuditFindings_Create = "Pages.AuditFindings.Create";
         public const string Pages_AuditFindings_Edit = "Pages.AuditFindings.Edit";

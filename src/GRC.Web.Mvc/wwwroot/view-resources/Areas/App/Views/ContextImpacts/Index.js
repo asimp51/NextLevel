@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.ContextImpacts.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ContextImpacts/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ContextImpacts/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditContextImpactModal'
+        });       
 
 		 var _viewContextImpactModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ContextImpacts/ViewcontextImpactModal',
@@ -63,7 +67,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/ContextImpacts/ViewContextImpact/" + data.record.contextImpact.id;
+                                    _viewContextImpactModal.open({ id: data.record.contextImpact.id });
                                 }
                         },
 						{
@@ -72,7 +76,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/ContextImpacts/CreateOrEdit/" + data.record.contextImpact.id;                                
+                            _createOrEditModal.open({ id: data.record.contextImpact.id });                                
                             }
                         }, 
 						{
@@ -137,7 +141,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewContextImpactButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _contextImpactsService

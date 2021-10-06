@@ -1,4 +1,4 @@
-﻿@*@using GRC.Authorization
+﻿@using GRC.Authorization
 @using GRC.Web.Areas.App.Models.AgendaTasks
 @using GRC.Web.Areas.App.Startup
 @model AgendaTasksViewModel
@@ -7,182 +7,67 @@
 }
 @section Scripts
 {
+    <script src="~/lib/kanban/kanban.js" asp-append-version="true"></script>
+
     <script abp-src="/view-resources/Areas/App/Views/AgendaTasks/Index.js" asp-append-version="true"></script>
+
 }
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/kanban/kanban.css" asp-append-version="true" />
 
-
-                <div class="kt-subheader kt-grid__item">
-                  <div class="@(await GetContainerClass())">
-                    <div class="kt-subheader__main">
-                        <h3 class="kt-subheader__title">
-                            <span>@L("AgendaTasks")</span>
-                        </h3>
-                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                        <span class="kt-subheader__desc">
-                            @L("AgendaTasksHeaderInfo")
-                        </span>
-                    </div>
-                    <div class="kt-subheader__toolbar">
-                        <div class="kt-subheader__wrapper">
-                            <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
-            @if (IsGranted(AppPermissions.Pages_AgendaTasks_Create))
-                            {
-                                <button id="CreateNewAgendaTaskButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewAgendaTask")</button>                
-                            }
-                        </div>
-                    </div>
-                  </div>
-                </div>
-            
-<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
-    <div class="kt-portlet kt-portlet--mobile">
-        <div class="kt-portlet__body">
-            <div class="kt-form">
-                <div class="row align-items-center mb-4">
-                    <div class="col-xl-12">
-                        <div class="form-group align-items-center">
-                            <div class="input-group">
-                                <input type="text" id="AgendaTasksTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
-                                <span class="input-group-btn">
-                                    <button id="GetAgendaTasksButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-			</div>
-                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
-                    <div class="col-md-12">
-						<div class="kt-separator kt-separator--border-dashed"></div>
-					</div>
-
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinTaskStatusFilterId">@L("MinMax") @L("TaskStatus")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minTaskStatusFilter" id="MinTaskStatusFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxTaskStatusFilter"  id="MaxTaskStatusFilterId"/>
-									</div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinTaskPriorityFilterId">@L("MinMax") @L("TaskPriority")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minTaskPriorityFilter" id="MinTaskPriorityFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxTaskPriorityFilter"  id="MaxTaskPriorityFilterId"/>
-									</div>
-                                </div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="FilePathFilterId">@L("FilePath")</label>
-									<input type="text" class="form-control" name="filePathFilter" id="FilePathFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="TaskTitleFilterId">@L("TaskTitle")</label>
-									<input type="text" class="form-control" name="taskTitleFilter" id="TaskTitleFilterId">
-								</div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinModuleIdFilterId">@L("MinMax") @L("ModuleId")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minModuleIdFilter" id="MinModuleIdFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxModuleIdFilter"  id="MaxModuleIdFilterId"/>
-									</div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinProgressFilterId">@L("MinMax") @L("Progress")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minProgressFilter" id="MinProgressFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxProgressFilter"  id="MaxProgressFilterId"/>
-									</div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinMasterRecordIdFilterId">@L("MinMax") @L("MasterRecordId")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minMasterRecordIdFilter" id="MinMasterRecordIdFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxMasterRecordIdFilter"  id="MaxMasterRecordIdFilterId"/>
-									</div>
-                                </div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="ScoreFilterId">@L("Score")</label>
-									<input type="text" class="form-control" name="scoreFilter" id="ScoreFilterId">
-								</div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinResultTypeFilterId">@L("MinMax") @L("ResultType")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minResultTypeFilter" id="MinResultTypeFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxResultTypeFilter"  id="MaxResultTypeFilterId"/>
-									</div>
-                                </div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="ResultTypeNameFilterId">@L("ResultTypeName")</label>
-									<input type="text" class="form-control" name="resultTypeNameFilter" id="ResultTypeNameFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="StartValueFilterId">@L("StartValue")</label>
-									<input type="text" class="form-control" name="startValueFilter" id="StartValueFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="TargetValueFilterId">@L("TargetValue")</label>
-									<input type="text" class="form-control" name="targetValueFilter" id="TargetValueFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
-									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
-								</div>
-                            </div>
-                </div>
-                <div class="row mb-4">
-                    <div class="col-xl-12">
-                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
-                    </div>
-                </div>
-            <div class="row align-items-center">
-                <table id="AgendaTasksTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
-                    <thead>
-                        <tr>
-                            <th>@L("Actions")</th>
-								<th>@L("TaskStatus")</th>
-								<th>@L("TaskPriority")</th>
-								<th>@L("FilePath")</th>
-								<th>@L("TaskTitle")</th>
-								<th>@L("ModuleId")</th>
-								<th>@L("Progress")</th>
-								<th>@L("MasterRecordId")</th>
-								<th>@L("Score")</th>
-								<th>@L("ResultType")</th>
-								<th>@L("ResultTypeName")</th>
-								<th>@L("StartValue")</th>
-								<th>@L("TargetValue")</th>
-								<th>@L("UserName")</th>
-                        </tr>
-                    </thead>
-                </table>
+}
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-tasks"></i>@L("TaskManagement") <span class="fw-300"> @L("TaskManagementInfo")</span>
+    </h1>
+    @*<div class="subheader-block d-lg-flex align-items-center">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>EXPENSES</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-primary-500">
+                    $47,000
+                </span>
             </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>MY PROFITS</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>*@
+</div>
+
+
+<div class="panel-container show">
+    <div class="panel-content">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card card-custom gutter-b">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <h3 class="card-label">Interactivity Example</h3>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="kt_kanban_4">
+                        </div>
+                        @*<div class="mt-4">
+                            <button class="btn font-weight-bold btn-light-primary mr-5" id="addDefault">Add "Default" board</button>
+                            <button class="btn font-weight-bold btn-light-danger mr-5" id="addToDo">Add element in "To Do" Board</button>
+                            <button class="btn font-weight-bold btn-light-success" id="removeBoard">Remove "Done" Board</button>
+                        </div>*@
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
-  </div>
-</div>*@
+</div>

@@ -17,6 +17,7 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.Organizations;
 using GRC.LookUps;
+using System.Web.Mvc;
 
 namespace GRC.InternalAudit
 {
@@ -65,8 +66,9 @@ namespace GRC.InternalAudit
 			var pagedAndFilteredInternalAuditSchedules = filteredInternalAuditSchedules
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
+				
 
-			var internalAuditSchedules = from o in pagedAndFilteredInternalAuditSchedules
+		var internalAuditSchedules = from o in pagedAndFilteredInternalAuditSchedules
 										 let Department = from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
 														  join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
 														  where o.Id == o1.InternalAuditScheduleId
@@ -78,12 +80,11 @@ namespace GRC.InternalAudit
 														// join o1 in _internalAuditScheduleDepartmentRepository.GetAll() on o.Id equals o1.InternalAuditScheduleId
 														//join o2 in _internalAuditScheduleAuditCriteriaRepository.GetAll() on o.Id equals o2.InternalAuditScheduleId
 										 let InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(_internalAuditPlanRepository.GetAll().Where(c => c.InternalAuditScheduleId == o.Id).Select(c => c).FirstOrDefault())
-
-										 select new GetInternalAuditScheduleForViewDto()
+									 select new GetInternalAuditScheduleForViewDto()
 										 {
 											 InternalAuditSchedule = new InternalAuditScheduleDto
 											 {
-												 AuditType = (from o1 in _ltAuditTypeRepository.GetAll() where o1.Id == o.AuditTypeId select o1.AuditTypeName).FirstOrDefault(),
+												 AuditType = AuditTypeName(o.AuditTypeId),
 												 AuditLocation = o.AuditLocation,
 												 AuditPurpose = o.AuditPurpose,
 												 CustomerId = o.CustomerId,
@@ -154,8 +155,23 @@ namespace GRC.InternalAudit
 			return Id;
 
        	}
+		public static string AuditTypeName(int id)
+        {
+			var AuditTypeList = new List<LTAuditType>
+	{
+		new LTAuditType { Id = 1, AuditTypeName = "Internal Audit" },
+		new LTAuditType { Id = 2, AuditTypeName = "Operational Audit" },
+		new LTAuditType { Id = 3, AuditTypeName = "Financial Audit" },
+		new LTAuditType { Id = 4, AuditTypeName = "Supply Chain Audit" },
+		new LTAuditType { Id = 5, AuditTypeName = "Customer Audit" },
+		new LTAuditType { Id = 6, AuditTypeName = "External Audit" },
 
-	[AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create)]
+	};
+			string AuditTypeName = AuditTypeList.Where(c => c.Id == id).Select(c => c.AuditTypeName).FirstOrDefault();
+				return AuditTypeName;
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create)]
 		 protected virtual async Task<int> Create(CreateOrEditInternalAuditScheduleDto input)
          {
 			var internalAuditSchedule = ObjectMapper.Map<InternalAuditSchedule>(input);

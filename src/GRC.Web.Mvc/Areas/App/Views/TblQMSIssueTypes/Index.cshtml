@@ -3,7 +3,7 @@
 @using GRC.Web.Areas.App.Startup
 @model TblQMSIssueTypesViewModel
 @{
-    ViewBag.CurrentPageName = AppPageNames.Common.QMSIssueTypes;
+    ViewBag.CurrentPageName = AppPageNames.Common.TblQMSIssueTypes;
 }
 @section Scripts
 {
@@ -28,7 +28,7 @@
                             <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
             @if (IsGranted(AppPermissions.Pages_TblQMSIssueTypes_Create))
                             {
-                                <a href="\App\TblQMSIssueTypes\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTblQMSIssueType")</a>                
+                                <button id="CreateNewTblQMSIssueTypeButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTblQMSIssueType")</button>                
                             }
                         </div>
                     </div>

@@ -1,0 +1,33 @@
+﻿
+@using Abp.Json
+@using GRC.MultiTenancy
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
+@using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByClause
+@using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.BySubClause
+
+@{
+    int? PlanId = ViewBag.Id;
+
+}
+
+<div class="modal-body">
+    <div class="panel-container show">
+        <div class="panel-content">
+            <div id="pie1">
+                @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = PlanId,IsList=false })
+            </div>
+            <div id="pie2">
+                @await Component.InvokeAsync(typeof(ByClauseViewComponent), new { auditPlanId = PlanId })
+            </div>
+            <div id="pie3">
+                @await Component.InvokeAsync(typeof(BySubClauseViewComponent), new { auditPlanId = PlanId })
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

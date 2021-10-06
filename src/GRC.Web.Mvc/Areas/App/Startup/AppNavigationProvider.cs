@@ -15,22 +15,70 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard,L("Dashboard"),url: "App/HostDashboard",icon: "fal fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.ProjectBudgets,
-                        L("ProjectBudgets"),
-                        url: "App/ProjectBudgets",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectBudgets)
-                    )
-                )
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.AuditFindings,
-                        L("AuditFindings"),
-                        url: "App/AuditFindings",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AuditFindings)
-                    )
-                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ContextImpacts,
+//                        L("ContextImpacts"),
+//                        url: "App/ContextImpacts",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextImpacts)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.TaskPriorities,
+//                        L("TaskPriorities"),
+//                        url: "App/TaskPriorities",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TaskPriorities)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.TaskStatuses,
+//                        L("TaskStatuses"),
+//                        url: "App/TaskStatuses",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TaskStatuses)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.InterestedParties,
+//                        L("InterestedParties"),
+//                        url: "App/InterestedParties",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InterestedParties)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.TblQMSIssueTypes,
+//                        L("TblQMSIssueTypes"),
+//                        url: "App/TblQMSIssueTypes",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblQMSIssueTypes)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.TblQMSIssueCategories,
+//                        L("TblQMSIssueCategories"),
+//                        url: "App/TblQMSIssueCategories",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblQMSIssueCategories)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ProjectBudgets,
+//                        L("ProjectBudgets"),
+//                        url: "App/ProjectBudgets",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectBudgets)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.AuditFindings,
+//                        L("AuditFindings"),
+//                        url: "App/AuditFindings",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AuditFindings)
+//                    )
+//                )
 //.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.Goals,
 //                        L("Goals"),
@@ -878,16 +926,17 @@ namespace GRC.Web.Areas.App.Startup
 
                                             //        .AddItem(new MenuItemDefinition(AppPageNames.Application.ManagementSystem, L("ManagementSystem"), icon: "fal fa-cogs")
                                             .AddItem(new MenuItemDefinition(AppPageNames.Application.ContextOfOrganization, L("ContextOfOrganization"), icon: "fal fa-building")
-                                          .AddItem(new MenuItemDefinition(AppPageNames.Application.ContextOfOrganization, L("ContextOfOrganization"), url: "App/ContextOfOrganizations", icon: "fal fa-building"))
-                                        .AddItem(new MenuItemDefinition(AppPageNames.Application.IssuesCategory, L("IssueCategories"), url: "App/IssueCategories", icon: "flaticon-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IssueCategories)))
+                                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizations, L("ContextOfOrganization"), url: "App/ContextOfOrganizations", icon: "fal fa-building"))
+                                        .AddItem(new MenuItemDefinition(AppPageNames.Common.IssueCategories, L("IssueCategories"), url: "App/IssueCategories", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IssueCategories)))
+                                                                          //      .AddItem(new MenuItemDefinition(AppPageNames.Common.IssueTypes, L("IssueTypes"), url: "App/IssueTypes", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IssueTypes)))
 
-                                                          .AddItem(new MenuItemDefinition(AppPageNames.Common.InterestedParties, L("InterestedParties"), url: "App/InterestedParties", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InterestedParties)))
-                                                         //    .AddItem(new MenuItemDefinition(AppPageNames.Application.ExternalIssues, L("ExternalIssues"), url: "App/ExternalIssues", icon: "fas fa-building"))
-                                                         //   .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalIssues, L("InternalIssues"), url: "App/InternalIssues", icon: "fas fa-building"))
-                                                         .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalIssues, L("InternalIssues"), url: "App/ContextIssues", icon: "flaticon-tabs", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalIssues)))
-                                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.ExternalIssues, L("ExternalIssues"), url: "App/ContextIssues", icon: "flaticon-folder-1", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ExternalIssues)))
-                                                      .AddItem(new MenuItemDefinition(AppPageNames.Common.InterestedPartyIssues, L("InterestedPartyIssues"), url: "App/InterestedPartyIssues", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InterestedPartyIssues)))
-                                                    .AddItem(new MenuItemDefinition(AppPageNames.Application.Scope, L("Scope"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
+                                                          .AddItem(new MenuItemDefinition(AppPageNames.Common.InterestedParties, L("InterestedParties"), url: "App/InterestedParties", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InterestedParties)))
+                                                         //    .AddItem(new MenuItemDefinition(AppPageNames.Application.ExternalIssues, L("ExternalIssues"), url: "App/ExternalIssues", icon: "fas fa-wrench"))
+                                                         //   .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalIssues, L("InternalIssues"), url: "App/InternalIssues", icon: "fas fa-wrench"))
+                                                         .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalIssues, L("InternalAndExternalIssues"), url: "App/ContextIssues", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalIssues)))
+                                                  //.AddItem(new MenuItemDefinition(AppPageNames.Common.ExternalIssues, L("ExternalIssues"), url: "App/ContextIssues", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ExternalIssues)))
+                                                      .AddItem(new MenuItemDefinition(AppPageNames.Common.InterestedPartyIssues, L("InterestedPartyIssues"), url: "App/InterestedPartyIssues", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InterestedPartyIssues))))
+                                            //        .AddItem(new MenuItemDefinition(AppPageNames.Application.Scope, L("Scope"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
 
                                                           
                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.AgendaTasks, L("TaskManagement"), url: "App/AgendaTasks", icon: "fas fa-tasks", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AgendaTasks)))

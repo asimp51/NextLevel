@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TaskStatuses
+@model CreateOrEditTaskStatusModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTaskStatus")) : L("CreateNewTaskStatus")))
+
+<div class="modal-body">
+        <div id="TaskStatusInformationsTab">
+            <form name="TaskStatusInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.TaskStatus.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="TaskStatus_TaskName">@L("TaskName")</label>
+									<input class="form-control" id="TaskStatus_TaskName" value="@Model.TaskStatus.TaskName" type="text" name="taskName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="TaskStatus_Color">@L("Color")</label>
+									<input class="form-control" id="TaskStatus_Color" value="@Model.TaskStatus.Color" type="text" name="color"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -8,6 +8,17 @@
             locale: abp.localization.currentLanguage.name,
             format: 'L'
         });
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/IssueCategories/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblQMSIssueCategories/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTblQMSIssueCategoryModal'
+        });
+
+
+
+        $('#CreateNewTblQMSIssueCategoryButton').click(function () {
+            _createOrEditModal.open();
+        });      
 
         var _permissions = {
             create: abp.auth.hasPermission('Pages.IssueCategories.Create'),
@@ -69,7 +80,8 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/IssueCategories/CreateOrEdit/" + data.record.issueCategory.id;                                
+                                _createOrEditModal.open({ id: data.record.issueCategory.id });
+
                             }
                         }, 
 						{

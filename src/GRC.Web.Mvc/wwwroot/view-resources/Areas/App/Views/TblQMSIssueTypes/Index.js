@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.TblQMSIssueTypes.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/TblQMSIssueTypes/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblQMSIssueTypes/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTblQMSIssueTypeModal'
+        });       
 
 		 var _viewTblQMSIssueTypeModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/TblQMSIssueTypes/ViewtblQMSIssueTypeModal',
@@ -60,7 +64,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/TblQMSIssueTypes/ViewTblQMSIssueType/" + data.record.tblQMSIssueType.id;
+                                    _viewTblQMSIssueTypeModal.open({ id: data.record.tblQMSIssueType.id });
                                 }
                         },
 						{
@@ -69,7 +73,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/TblQMSIssueTypes/CreateOrEdit/" + data.record.tblQMSIssueType.id;                                
+                            _createOrEditModal.open({ id: data.record.tblQMSIssueType.id });                                
                             }
                         }, 
 						{
@@ -124,7 +128,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewTblQMSIssueTypeButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _tblQMSIssueTypesService

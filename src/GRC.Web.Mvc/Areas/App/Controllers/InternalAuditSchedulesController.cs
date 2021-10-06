@@ -166,7 +166,14 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return PartialView("_CreateOrEditByAudit", viewModel);
 		}
+		[HttpPost]
+		public async Task<ActionResult> GetReport(int? auditPlanid)
+		{
+			ViewBag.Id = auditPlanid;
 
+			return PartialView("_GetReport");
+		}
+		
 
 		public async Task<ActionResult> ViewInternalAuditSchedule(int id)
         {
@@ -180,6 +187,12 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
+		[HttpPost]
+		public async Task<ViewComponentResult> GetNewChart(int? PlanId,int? id)
+		{
 
-    }
+
+			return ViewComponent("BySubClause", new { auditPlanId= PlanId, ClauseId= id });
+		}
+	}
 }

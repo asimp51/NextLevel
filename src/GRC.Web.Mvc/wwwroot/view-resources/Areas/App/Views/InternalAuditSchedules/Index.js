@@ -25,7 +25,7 @@
         });
 
 
-        var _createModal = new app.ModalManager({
+        var _createChecklistModal = new app.ModalManager({
             viewUrl: abp.appPath + "App/ChecklistDetails/GetAuditPlanChecklistModel",
             scriptUrl: abp.appPath + "view-resources/Areas/App/Views/ChecklistDetails/_GetAuditPlanChecklistModel.js",
             modalClass: "SelectAuditPlanChecklist"
@@ -33,6 +33,7 @@
 
         $('.checklistClause').click(function () {
             debugger;
+            $("#clType").val(1);
             var id = $(this)[0].id;
             if (id == "") {
                 abp.notify.info(app.localize('AuditplanOrChecklistNotExist'));
@@ -73,7 +74,7 @@
 
                         }
                         else {
-                            _createModal.open({ auditPlanid: id });
+                            _createChecklistModal.open({ auditPlanid: id });
 
                         }
                         // Dual Listbox
@@ -88,6 +89,68 @@
             }
 
         });
+
+        $('.checklistProcess').click(function () {
+            debugger;
+            $("#clType").val(2);
+
+            var id = $(this)[0].id;
+            if (id == "") {
+                abp.notify.info(app.localize('AuditplanOrChecklistNotExist'));
+
+                //abp.ui.setBusy();
+                //abp.ajax({
+                //    dataType: "json",
+                //    url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking?AuditTypeId=" + id,
+
+                //}).done(function (data) {
+                //    abp.ui.clearBusy();
+                //    debugger
+                ////    if (data) {
+                //        window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.internalAuditPlanId + "&checklistId=" + data.checklistId;
+
+                //  //  }
+
+                //});
+            }
+            else {
+                // _createModal.open({ auditPlanid: id });
+
+                //   }
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking",
+                    dataType: "json",
+                    async: false,
+                    //contentType: "application/json; charset=utf-8",
+                    data: {
+                        "auditTypeId": id
+                    },
+                    success: function (data) {
+                        debugger;
+                        abp.ui.clearBusy()
+                        if (data.result != null) {
+                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId;
+
+                        }
+                        else {
+                            _createChecklistModal.open({ auditPlanid: id });
+
+                        }
+                        // Dual Listbox
+
+                    }
+                    //});
+
+
+
+                });
+
+            }
+
+        });
+
+
         $('.jsdelete').click(function (e) {
             e.preventDefault();
             var id = this.id
@@ -386,7 +449,7 @@
                          <a href = '#' class='btn btn-sm btn-outline-primary btn-icon' data-toggle='dropdown' aria - expanded='true' title = 'More options' >
                       <i class=\"fal fa-plus\"></i></a><div class='dropdown-menu'>
                        <a class='dropdown-item renotify' href='/App/InternalAuditPlans/CreateOrEdit/?Id=&InternalAuditScheduleId=${full.internalAuditSchedule.id}'>${app.localize('CreateNewInternalAuditPlan')}</a>
-                        <a class='dropdown-item viewMinutes' href='javascript:void(0);' data-id="${full.internalAuditSchedule.id}">View Minutes</a>
+                        <a class='dropdown-item viewMinutes' href='javascript:void(0);' data-id="${full.internalAuditSchedule.id}">${app.localize('ViewMinutes')}</a>
                        </div>
                       </div>
                         </div>`;

@@ -1,5 +1,7 @@
 ﻿
 using System;
+using System.Collections.Generic;
+using System.Web.Mvc;
 using Abp.Application.Services.Dto;
 
 namespace GRC.InternalAudit.Dtos
@@ -25,6 +27,8 @@ namespace GRC.InternalAudit.Dtos
 
 		public virtual bool? IsCancel { get; set; }
 		public virtual string CancelReason { get; set; }
+
+	
 
 	}
 }

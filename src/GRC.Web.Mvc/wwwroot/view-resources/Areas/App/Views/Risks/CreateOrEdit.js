@@ -122,9 +122,10 @@
                             $(this).find("span[id='increment'").text(repeaterItems);
                             $(this).find("div")[5].innerHTML = "";
                             $(this).find("div")[6].innerHTML = "";
-
-                            var id = $(this).find("a")[0].id;
-                            $(this).find("a[id='" + id + "'").attr('id', "");
+                            if ($(this).find("a")[0].length != 0) {
+                                var id = $(this).find("a")[0].id;
+                                $(this).find("a[id='" + id + "'").attr('id', "");
+                            }
                             $(this).slideDown();
                         },
 
@@ -417,9 +418,10 @@
                 $(this).find("span[id='increment'").text(repeaterItems);
                 $(this).find("div")[5].innerHTML = "";
                 $(this).find("div")[6].innerHTML = "";
-
-                var id = $(this).find("a")[0].id;
-                $(this).find("a[id='" + id + "'").attr('id', "");
+                if ($(this).find("a").length != 0) {
+                    var id = $(this).find("a")[0].id;
+                    $(this).find("a[id='" + id + "'").attr('id', "");
+                }
                 $(this).slideDown();
             },
 

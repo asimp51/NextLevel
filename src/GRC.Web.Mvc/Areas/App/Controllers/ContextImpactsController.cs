@@ -26,49 +26,75 @@ namespace GRC.Web.Areas.App.Controllers
         public ActionResult Index()
         {
             var model = new ContextImpactsViewModel
-            {
-                FilterText = ""
-            };
+			{
+				FilterText = ""
+			};
 
             return View(model);
-        }
+        } 
+       
 
-        [AbpMvcAuthorize(AppPermissions.Pages_ContextImpacts_Create, AppPermissions.Pages_ContextImpacts_Edit)]
-        public async Task<ActionResult> CreateOrEdit(int? id)
+			 [AbpMvcAuthorize(AppPermissions.Pages_ContextImpacts_Create, AppPermissions.Pages_ContextImpacts_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
+			{
+				GetContextImpactForEditOutput getContextImpactForEditOutput;
+
+				if (id.HasValue){
+					getContextImpactForEditOutput = await _contextImpactsAppService.GetContextImpactForEdit(new EntityDto { Id = (int) id });
+				}
+				else {
+					getContextImpactForEditOutput = new GetContextImpactForEditOutput{
+						ContextImpact = new CreateOrEditContextImpactDto()
+					};
+				}
+
+				var viewModel = new CreateOrEditContextImpactModalViewModel()
+				{
+					ContextImpact = getContextImpactForEditOutput.ContextImpact,                
+				};
+
+				return PartialView("_CreateOrEditModal", viewModel);
+			}
+
+
+		[AbpMvcAuthorize(AppPermissions.Pages_ContextImpacts_Create, AppPermissions.Pages_ContextImpacts_Edit)]
+		public async Task<PartialViewResult> CreateOrEdit(int id)
+		{
+			GetContextImpactForEditOutput getContextImpactForEditOutput;
+
+			//if (id.HasValue)
+			//{
+			//	getContextImpactForEditOutput = await _contextImpactsAppService.GetContextImpactForEdit(new EntityDto { Id = (int)id });
+			//}
+			//else
+			//{
+				getContextImpactForEditOutput = new GetContextImpactForEditOutput
+				{
+					ContextImpact = new CreateOrEditContextImpactDto
+                    {
+						ContextIssueId= id
+					}
+				};
+		//	}
+
+			var viewModel = new CreateOrEditContextImpactModalViewModel()
+			{
+				ContextImpact = getContextImpactForEditOutput.ContextImpact,
+			};
+
+			return PartialView("_CreateOrEditModal", viewModel);
+		}
+
+		public async Task<PartialViewResult> ViewContextImpactModal(int id)
         {
-            GetContextImpactForEditOutput getContextImpactForEditOutput;
-
-            if (id.HasValue)
-            {
-                getContextImpactForEditOutput = await _contextImpactsAppService.GetContextImpactForEdit(new EntityDto { Id = (int)id });
-            }
-            else
-            {
-                getContextImpactForEditOutput = new GetContextImpactForEditOutput
-                {
-                    ContextImpact = new CreateOrEditContextImpactDto()
-                };
-            }
-
-            var viewModel = new CreateOrEditContextImpactViewModel()
-            {
-                ContextImpact = getContextImpactForEditOutput.ContextImpact,
-            };
-
-            return View(viewModel);
-        }
-
-
-        public async Task<ActionResult> ViewContextImpact(int id)
-        {
-            var getContextImpactForViewDto = await _contextImpactsAppService.GetContextImpactForView(id);
+			var getContextImpactForViewDto = await _contextImpactsAppService.GetContextImpactForView(id);
 
             var model = new ContextImpactViewModel()
             {
                 ContextImpact = getContextImpactForViewDto.ContextImpact
             };
 
-            return View(model);
+            return PartialView("_ViewContextImpactModal", model);
         }
 
 

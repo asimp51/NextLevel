@@ -50,7 +50,9 @@ using Microsoft.AspNetCore.Server.Kestrel.Https;
 //using Elsa.Persistence.EntityFrameworkCore.DbContexts;
 //using Elsa.Persistence.EntityFrameworkCore.Extensions;
 using Microsoft.EntityFrameworkCore;
-
+using Newtonsoft.Json.Serialization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption;
 
 namespace GRC.Web.Startup
 {
@@ -117,10 +119,25 @@ namespace GRC.Web.Startup
 #if DEBUG
                 .AddRazorRuntimeCompilation()
 #endif
+                //.AddJsonOptions(options =>
+                //{
+                //    // Use the default property (Pascal) casing.
+                //    options.JsonSerializerOptions.PropertyNamingPolicy = null;
+
+                //    // Configure a custom converter.
+                //    options.JsonSerializerOptions.Converters.Add(new MyCustomJsonConverter());
+                //})
+                
                 .AddNewtonsoftJson(option=>option.SerializerSettings.PreserveReferencesHandling=Newtonsoft.Json.PreserveReferencesHandling.Objects)
                 .AddSessionStateTempDataProvider();
-            services.AddMemoryCache();
 
+            services.AddMemoryCache();
+            services.AddDataProtection();
+       //.UseCryptographicAlgorithms(new AuthenticatedEncryptionSettings()
+       //{
+       //    EncryptionAlgorithm = EncryptionAlgorithm.AES_256_GCM,
+       //    ValidationAlgorithm = ValidationAlgorithm.HMACSHA256
+       //});
             services.AddSession();
 
             if (bool.Parse(_appConfiguration["KestrelServer:IsEnabled"]))

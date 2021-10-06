@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TaskPriorities
+@model CreateOrEditTaskPriorityModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTaskPriority")) : L("CreateNewTaskPriority")))
+
+<div class="modal-body">
+        <div id="TaskPriorityInformationsTab">
+            <form name="TaskPriorityInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.TaskPriority.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="TaskPriority_PriorityName">@L("PriorityName")</label>
+									<input class="form-control" id="TaskPriority_PriorityName" value="@Model.TaskPriority.PriorityName" type="text" name="priorityName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="TaskPriority_Color">@L("Color")</label>
+									<input class="form-control" id="TaskPriority_Color" value="@Model.TaskPriority.Color" type="text" name="color"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

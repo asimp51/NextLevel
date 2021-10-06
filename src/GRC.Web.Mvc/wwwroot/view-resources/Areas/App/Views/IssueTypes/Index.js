@@ -3,7 +3,17 @@
 
         var _$issueTypesTable = $('#IssueTypesTable');
         var _issueTypesService = abp.services.app.issueTypes;
-		
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/IssueTypes/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblQMSIssueTypes/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTblQMSIssueTypesModal'
+        });
+
+
+
+        $('#CreateNewTblQMSIssueCategoryButton').click(function () {
+            _createOrEditModal.open();
+        });      
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'

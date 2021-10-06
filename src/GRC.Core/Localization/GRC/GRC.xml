@@ -1,10 +1,30 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="AuditFinding">Audit finding</text>
+  <texts>
+    <text name="GRC.MRM.TaskPriority">TaskPriority</text>
+    <text name="PriorityName">Priority name</text>
+    <text name="TaskPrioritiesHeaderInfo">Task priorities header info</text>
+    <text name="CreateNewTaskPriority">Create new task priority</text>
+    <text name="EditTaskPriority">Edit task priority</text>
+    <text name="DeleteTaskPriority">Delete task priority</text>
+    <text name="TaskPriorities">Task priorities</text>
+
+    <text name="GRC.MRM.TaskStatus">TaskStatus</text>
+    <text name="TaskName">Task name</text>
+    <text name="TaskStatusesHeaderInfo">Task statuses header info</text>
+    <text name="CreateNewTaskStatus">Create new task status</text>
+    <text name="EditTaskStatus">Edit task status</text>
+    <text name="DeleteTaskStatus">Delete task status</text>
+    <text name="TaskStatuses">Task statuses</text>
+
+    <text name="AuditFinding">Audit finding</text>
     <text name="GRC.InternalAudit.AuditFinding">AuditFinding</text>
     <text name="Standard">Standard</text>
+    <text name="InternalAndExternalIssues">Internal And External Issues</text>
+
     <text name="Requirement">Requirement</text>
     <text name="Finding">Finding</text>
+
     <text name="Evidence">Evidence</text>
     <text name="Classification">Classification</text>
     <text name="AuditFindingsHeaderInfo">Audit findings header info</text>
@@ -15,7 +35,7 @@
     <text name="PickChecklistQuestion">Pick checklist question</text>
 
     <text name="MOC">M o c</text>
-    <text name="ManagementOfChange">Management of change</text>
+    <text name="ManagementOfChange">Management Of Change</text>
     <text name="GRC.MOC.ManagementOfChange">ManagementOfChange</text>
     <text name="ChangeSource">Change source</text>
     <text name="OtherChange">Other change</text>
@@ -195,7 +215,7 @@
     <text name="CreateNewCorrectiveAction">Create new corrective action</text>
     <text name="EditCorrectiveAction">Edit corrective action</text>
     <text name="DeleteCorrectiveAction">Delete corrective action</text>
-    <text name="CorrectiveActions">Corrective actions</text>
+    <text name="CorrectiveActions">Corrective Actions</text>
     <text name="NCSourceName">Source</text>
     <text name="PickNCSource">Pick n c source</text>
     <text name="InternalAuditScheduleAuditPurpose">Internal audit schedule audit purpose</text>
@@ -460,7 +480,7 @@
     <text name="CreateNewImprovementProject">Create new improvement project</text>
     <text name="EditImprovementProject">Edit improvement project</text>
     <text name="DeleteImprovementProject">Delete improvement project</text>
-    <text name="ImprovementProjects">Improvement projects</text>
+    <text name="ImprovementProjects">Improvement Projects</text>
     <text name="ReceiverReadState">Receiver read state</text>
     <text name="Latitude">Latitude</text>
     <text name="Longitude">Longitude</text>
@@ -710,7 +730,13 @@
     <text name="ChecklistDetailId">Checklist detail id</text>
     <text name="ChecklistDetail">Checklist detail</text>
     <text name="GRC.InternalAudit.ChecklistDetail">ChecklistDetail</text>
-    <text name="ChecklistName">Checklist name</text>
+    <text name="DescriptionIsRequired">Description is required</text>
+    <text name="ByAudit">By Audit</text>
+    <text name="BySubClause">By Sub Clause</text>
+
+    <text name="ChecklistName">Checklist Name</text>
+    <text name="ChecklistDescription">Checklist Description</text>
+
     <text name="ChecklistDetailsHeaderInfo">Checklist details header info</text>
     <text name="CreateNewChecklistDetail">Create new checklist detail</text>
     <text name="EditChecklistDetail">Edit checklist detail</text>
@@ -1309,7 +1335,7 @@
     <text name="CreateNewIssueType">Create new issue type</text>
     <text name="EditIssueType">Edit issue type</text>
     <text name="DeleteIssueType">Delete issue type</text>
-    <text name="IssueTypes">Issue types</text>
+    <text name="IssueTypes">Issue Types</text>
     <text name="GRC.CalibrationManagement.Equipment">Equipment</text>
     <text name="EquipmentName">Equipment name</text>
     <text name="ManufacturerName">Manufacturer name</text>
@@ -1786,10 +1812,21 @@
     <text name="AuditLocation">Audit location</text>
     <text name="AuditPurpose">Audit purpose</text>
     <text name="CustomerId">Customer id</text>
+    <text name="SelectChecklist">Select Checklist</text>
+    <text name="AuditPlanActivities">Audit plan activity</text>
+
+    <text name="CreateAuditPlanActivityModal">Create audit plan activity</text>
+
+    <text name="AreYouSureToReplan">Are You Sure To Replan?</text>
+
+    <text name="AuditplanOrChecklistNotExist">Auditplan Or Checklist Not Exist</text>
+
+    <text name="GiveTheCancellationReason">Give The Cancellation Reason</text>
+
     <text name="OrganizationName">Organization name</text>
     <text name="SupplierId">Supplier id</text>
     <text name="InternalAuditSchedulesHeaderInfo">Audit schedules header info</text>
-    <text name="CreateNewInternalAuditSchedule">Create audit schedule</text>
+    <text name="CreateNewInternalAuditSchedule">Make Audit Schedule</text>
     <text name="EditInternalAuditSchedule">Edit audit schedule</text>
     <text name="DeleteInternalAuditSchedule">Delete audit schedule</text>
     <text name="InternalAuditSchedules">Audit schedules</text>
@@ -2987,7 +3024,7 @@
     <text name="RecordManagemet">Record Management</text>
     <text name="ManagementReview">Management Review</text>
     <text name="CalibrationManagement">Calibration Management</text>
-    <text name="ContextOfOrganization">Context Of Organization</text>
+    <text name="ContextOfOrganization">Organizational Context</text>
     <text name="AuditRegistration">Audit Registration</text>
     <text name="AuditPlaning">Audit Planning</text>
     <text name="Checklist">Checklist</text>

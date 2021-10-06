@@ -23,4 +23,10 @@ namespace GRC.Web.Areas.App.Models.AgendaTasks
 
 	   public bool IsEditMode => AgendaTask.Id.HasValue;
     }
+    public class TaskStatuses
+    {
+        public int Id { get; set; }
+
+        public string StatusName { get; set; }
+    }
 }

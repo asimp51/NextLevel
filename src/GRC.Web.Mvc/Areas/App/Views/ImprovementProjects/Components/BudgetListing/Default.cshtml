@@ -7,29 +7,29 @@
 @model CreateOrEditProjectBudgetModalViewModel
 
 <script>
-    $("#budgetscounts").html(@Model.AgendaTasks.Count)
+    $("#budgetscounts").html(@Model.ProjectBudgets.Count)
 </script>
-@if (Model.AgendaTasks.Count > 0)
+@if (Model.ProjectBudgets.Count > 0)
 {
-    @foreach (var itm in Model.AgendaTasks)
+    @foreach (var itm in Model.ProjectBudgets)
     {
         <div id="panel-11" class="panel">
             <div class="panel-hdr">
                 <h2>
-                    <span class="fw-300">@itm.TaskTitle</span>
+                    <span class="fw-300">@itm.Description</span>
                 </h2>
                 <div class="mr-3 width-sm rounded">
-                    <input class="form-control m-input P@(itm.Id)" id="@itm.Id" value="@itm.Progress" type="number" name="progress" />
+                    <input class="form-control m-input P@(itm.Id)" id="@itm.Id" value="@itm." type="number" name="progress" />
                 </div>
                 @*<div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
 
                         <div class="progress-bar P@(itm.Id)" role="progressbar" id="@itm.Id" value="@itm.Progress" type="number" name="progress" style="width: @itm.Progress%;" aria-valuenow="@itm.Progress" aria-valuemin="0" aria-valuemax="100">@itm.Progress%</div>
                     </div>*@
-                @{
+                @*@{
                     var actualval = ((Convert.ToInt64(itm.TargetValue) - Convert.ToInt64(itm.StartValue)) / 100) * itm.Progress;
                     var resultval = itm.ResultTypeList.Where(c => c.Value == itm.ResultType.ToString()).FirstOrDefault().Text;
 
-                }
+                }*@
                 <div class="panel-toolbar">
                     <button data-template-id="@itm.Id" class="btn btn-icon btn-sm btn-secondary mr-1 shadow-0 waves-effect waves-themed editdetailplan">
                         <i class="fal fa-edit"></i>
@@ -153,7 +153,7 @@
                         scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
                         modalClass: 'CreateOrEditAgendaTaskModal'
                     });
-                    $(".P"+@itm.Id).ionRangeSlider({
+                    @*$(".P"+@itm.Id).ionRangeSlider({
                         min:@itm.StartValue,
                         max: @itm.TargetValue,
                         skin: "big",
@@ -207,7 +207,7 @@
                         //    alert("update" +data.from_percent)
 
                         //}
-                    });
+                    });*@
 
                         abp.event.on('app.UpdateObjective', function (data) {
                             UpdateObjectives(data);

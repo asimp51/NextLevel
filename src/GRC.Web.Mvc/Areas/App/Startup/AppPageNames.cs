@@ -4,6 +4,10 @@
     {
         public static class Common
         {
+            public const string TaskPriorities = "MRM.TaskPriorities";
+            public const string TaskStatuses = "MRM.TaskStatuses";
+            public const string TblQMSIssueTypes = "OrganizationContext.TblQMSIssueTypes";
+            public const string TblQMSIssueCategories = "OrganizationContext.TblQMSIssueCategories";
             public const string AuditFindings = "InternalAudit.AuditFindings";
             public const string TblQMSDocumentCategories = "DocumentControl.TblQMSDocumentCategories";
             public const string TblQMSDocumentTypes = "DocumentControl.TblQMSDocumentTypes";
