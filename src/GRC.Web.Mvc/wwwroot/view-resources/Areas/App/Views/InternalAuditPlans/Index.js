@@ -47,6 +47,7 @@
             }
             else {
                 // _createModal.open({ auditPlanid: id });
+                                abp.ui.setBusy();
 
                 //   }
                 $.ajax({

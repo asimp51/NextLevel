@@ -10,10 +10,14 @@
             viewUrl: abp.appPath + 'App/AuditFindings/ChecklistQuestionLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_AuditFindingChecklistQuestionLookupTableModal.js',
             modalClass: 'ChecklistQuestionLookupTableModal'
-        });        var _AuditFindinginternalAuditScheduleLookupTableModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/AuditFindings/InternalAuditScheduleLookupTableModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_AuditFindingInternalAuditScheduleLookupTableModal.js',
-            modalClass: 'InternalAuditScheduleLookupTableModal'
+        });        var _AuditFindingorganizationProcessLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/AuditFindings/OrganizationProcessLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_AuditFindingOrganizationProcessLookupTableModal.js',
+            modalClass: 'OrganizationProcessLookupTableModal'
+        });        var _AuditFindingorganizationUnitLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/AuditFindings/OrganizationUnitLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_AuditFindingOrganizationUnitLookupTableModal.js',
+            modalClass: 'OrganizationUnitLookupTableModal'
         });
 
         this.init = function (modalManager) {
@@ -44,19 +48,34 @@
                 _$auditFindingInformationForm.find('input[name=checklistQuestionId]').val(''); 
         });
 		
-        $('#OpenInternalAuditScheduleLookupTableButton').click(function () {
+        $('#OpenOrganizationProcessLookupTableButton').click(function () {
 
             var auditFinding = _$auditFindingInformationForm.serializeFormToObject();
 
-            _AuditFindinginternalAuditScheduleLookupTableModal.open({ id: auditFinding.internalAuditScheduleId, displayName: auditFinding.internalAuditScheduleAuditPurpose }, function (data) {
-                _$auditFindingInformationForm.find('input[name=internalAuditScheduleAuditPurpose]').val(data.displayName); 
-                _$auditFindingInformationForm.find('input[name=internalAuditScheduleId]').val(data.id); 
+            _AuditFindingorganizationProcessLookupTableModal.open({ id: auditFinding.organizationProcessId, displayName: auditFinding.organizationProcessOrganizationProcessName }, function (data) {
+                _$auditFindingInformationForm.find('input[name=organizationProcessOrganizationProcessName]').val(data.displayName); 
+                _$auditFindingInformationForm.find('input[name=organizationProcessId]').val(data.id); 
             });
         });
 		
-		$('#ClearInternalAuditScheduleAuditPurposeButton').click(function () {
-                _$auditFindingInformationForm.find('input[name=internalAuditScheduleAuditPurpose]').val(''); 
-                _$auditFindingInformationForm.find('input[name=internalAuditScheduleId]').val(''); 
+		$('#ClearOrganizationProcessOrganizationProcessNameButton').click(function () {
+                _$auditFindingInformationForm.find('input[name=organizationProcessOrganizationProcessName]').val(''); 
+                _$auditFindingInformationForm.find('input[name=organizationProcessId]').val(''); 
+        });
+		
+        $('#OpenOrganizationUnitLookupTableButton').click(function () {
+
+            var auditFinding = _$auditFindingInformationForm.serializeFormToObject();
+
+            _AuditFindingorganizationUnitLookupTableModal.open({ id: auditFinding.organizationUnitId, displayName: auditFinding.organizationUnitDisplayName }, function (data) {
+                _$auditFindingInformationForm.find('input[name=organizationUnitDisplayName]').val(data.displayName); 
+                _$auditFindingInformationForm.find('input[name=organizationUnitId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearOrganizationUnitDisplayNameButton').click(function () {
+                _$auditFindingInformationForm.find('input[name=organizationUnitDisplayName]').val(''); 
+                _$auditFindingInformationForm.find('input[name=organizationUnitId]').val(''); 
         });
 		
 
@@ -69,8 +88,12 @@
                 abp.message.error(app.localize('{0}IsRequired', app.localize('ChecklistQuestion')));
                 return;
             }
-            if ($('#AuditFinding_InternalAuditScheduleId').prop('required') && $('#AuditFinding_InternalAuditScheduleId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('InternalAuditSchedule')));
+            if ($('#AuditFinding_OrganizationProcessId').prop('required') && $('#AuditFinding_OrganizationProcessId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationProcess')));
+                return;
+            }
+            if ($('#AuditFinding_OrganizationUnitId').prop('required') && $('#AuditFinding_OrganizationUnitId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
                 return;
             }
 

@@ -1,4 +1,6 @@
-﻿namespace GRC.InternalAudit.Dtos
+﻿using GRC.QMS.App.InternalAudit.Dtos;
+
+namespace GRC.InternalAudit.Dtos
 {
     public class GetInternalAuditScheduleForViewDto
     {
@@ -8,6 +10,7 @@
 
         public string OrganizationUnit { get; set; }
         public InternalAuditPlanDto InternalAuditPlan { get; set; }
+        public InternalAuditPlanChecklistDto InternalAuditPlanChecklist { get; set; }
 
     }
 }

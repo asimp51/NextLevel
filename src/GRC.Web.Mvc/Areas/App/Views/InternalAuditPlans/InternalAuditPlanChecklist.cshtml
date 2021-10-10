@@ -85,7 +85,8 @@
                         <ul class="resp-tabs-list hor_1 OuterUl">
                             @foreach (var itm in data[0].ChecklistMasters)
                             {
-                                <li id="H@(itm.Id)">@itm.MainClauseTitle</li>
+                                <li id="@(itm.Id)">@itm.MainClauseTitle</li>
+
                             }
                         </ul>
 
@@ -98,7 +99,7 @@
 
                                     </p>
                                     <div id="ChildVerticalTab_1" class="ChildVerticalTab">
-                                        <ul class="resp-tabs-list ver_1 InnerUl" id="@data[0].ChecklistMasters[i]" @*style="height:300px;overflow:scroll"*@>
+                                        <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[0].ChecklistMasters[i].Id)" @*style="height:300px;overflow:scroll"*@>
 
                                             @for (int j = 0; j < data[0].ChecklistMasters[i].ChecklistSubClauses.Count; j++)
                                             {
@@ -107,18 +108,22 @@
 
 
                                         </ul>
+                                        <input type="hidden" id="SubClauseText" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].SubClause" />
+
                                         <input type="hidden" id="OldChecklistSubClauseId" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].Id" />
                                         <input type="hidden" id="ChecklistSubClauseId" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].Id" />
                                         <input type="hidden" id="AuditcheckId" value="@Model.InternalAuditChecklistId" />
                                         <input type="hidden" id="InternalAuditPlanChecklistId1" value="@Model.InternalAuditChecklistId" />
-
+                                        <input type="hidden" id="InternalAuditPlanId" value="@Model.InternalAuditPlanId" />
+                                        <input type="hidden" id="AuditScheduleId" value="@Model.AuditScheduleId" />
+                                        <input type="hidden" id="ChecklistType" value="@Model.ChecklistType" />
 
                                         <input type="hidden" id="QuestionId1" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].ChecklistQuestions[0].Id" />
                                         <div class="resp-tabs-container ver_1">
 
                                             @for (int j = 0; j < data[0].ChecklistMasters[i].ChecklistSubClauses.Count; j++)
                                             {
-                                                <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:block"  id="Qpartial@(data[0].ChecklistMasters[i].ChecklistSubClauses[j].Id)">
+                                                <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:block" id="Qpartial@(data[0].ChecklistMasters[i].ChecklistSubClauses[j].Id)">
                                                 </div>
 
 

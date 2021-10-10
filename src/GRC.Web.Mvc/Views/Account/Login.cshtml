@@ -48,29 +48,30 @@
             <input type="hidden" name="@RecaptchaValidator.RecaptchaResponseKey" id="@RecaptchaValidator.RecaptchaResponseKey" />
         }
 
-        <div class="form-group">
-            <input class="form-control" type="text" placeholder="@L("UserNameOrEmail")" name="usernameOrEmailAddress" autocomplete="new-password" value="@(Model.UserNameOrEmailAddress ?? "")" required>
-        </div>
+    <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input class="form-control" type="text" placeholder="@L("UserNameOrEmail")" name="usernameOrEmailAddress" autocomplete="new-password" value="@(Model.UserNameOrEmailAddress ?? "")" required>
+        <span class="help-block">
+            Your unique username to app
+        </span>
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-control" type="password" placeholder="@L("Password")" name="password" autocomplete="new-password">
+        <span class="help-block">
+            Your password
+        </span>
+    </div>
+        <div class="form-group text-left">
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="rememberMe"  name="rememberMe" value="true">
 
-        <div class="form-group">
-            <input class="form-control" type="password" placeholder="@L("Password")" name="password" autocomplete="new-password">
+                <label class="custom-control-label" for="rememberMe"> @L("RememberMe")</label>
+            </div>
         </div>
-   
-        <div class="form-group mt-4">
-            <label class="kt-checkbox">
-                <input type="checkbox" name="rememberMe" value="true"> @L("RememberMe")
-                <span></span>
-            </label>
-        </div>
-
-        <!--begin::Action-->
-        <div class="kt-login__actions">
-            <a href="@Url.Action("ForgotPassword", "Account")" id="forget-password" class="kt-link kt-login__link-forgot">@L("ForgotPassword")</a>
-            <button type="button" id="kt_login_signin_submit" class="btn btn-primary btn-elevate kt-login__btn-primary">@L("LogIn")</button>
-        </div>
-
-        <!--end::Action-->
+        <button type="button" id="kt_login_signin_submit" class="btn btn-primary float-right">@L("LogIn")</button>
     </form>
+
 
     <!--end::Form-->
     <!--begin::Divider-->

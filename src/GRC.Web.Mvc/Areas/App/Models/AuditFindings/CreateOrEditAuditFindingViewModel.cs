@@ -1,6 +1,7 @@
 ﻿using GRC.InternalAudit.Dtos;
 using System.Collections.Generic;
 using System.Collections.Generic;
+using System.Collections.Generic;
 
 using Abp.Extensions;
 
@@ -12,12 +13,16 @@ namespace GRC.Web.Areas.App.Models.AuditFindings
 
 	   		public string ChecklistQuestionQuestion { get; set;}
 
-		public string InternalAuditScheduleAuditPurpose { get; set;}
+		public string OrganizationProcessOrganizationProcessName { get; set;}
+
+		public string OrganizationUnitDisplayName { get; set;}
 
 
        public List<AuditFindingChecklistQuestionLookupTableDto> AuditFindingChecklistQuestionList { get; set;}
 
-public List<AuditFindingInternalAuditScheduleLookupTableDto> AuditFindingInternalAuditScheduleList { get; set;}
+public List<AuditFindingOrganizationProcessLookupTableDto> AuditFindingOrganizationProcessList { get; set;}
+
+public List<AuditFindingOrganizationUnitLookupTableDto> AuditFindingOrganizationUnitList { get; set;}
 
 
 	   public bool IsEditMode => AuditFinding.Id.HasValue;

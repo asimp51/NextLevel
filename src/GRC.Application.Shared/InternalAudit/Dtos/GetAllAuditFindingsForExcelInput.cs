@@ -7,7 +7,8 @@ namespace GRC.InternalAudit.Dtos
     {
 		public string Filter { get; set; }
 
-		public string StandardFilter { get; set; }
+		public int? MaxStandardFilter { get; set; }
+		public int? MinStandardFilter { get; set; }
 
 		public string RequirementFilter { get; set; }
 
@@ -20,10 +21,15 @@ namespace GRC.InternalAudit.Dtos
 		public int? MaxClassificationFilter { get; set; }
 		public int? MinClassificationFilter { get; set; }
 
+		public int? MaxInternalAuditPlanIdFilter { get; set; }
+		public int? MinInternalAuditPlanIdFilter { get; set; }
+
 
 		 public string ChecklistQuestionQuestionFilter { get; set; }
 
-		 		 public string InternalAuditScheduleAuditPurposeFilter { get; set; }
+		 		 public string OrganizationProcessOrganizationProcessNameFilter { get; set; }
+
+		 		 public string OrganizationUnitDisplayNameFilter { get; set; }
 
 		 
     }

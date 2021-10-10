@@ -41,8 +41,10 @@ namespace GRC.InternalAudit.Exporting
                         L("Evidence"),
                         L("FilePath"),
                         L("Classification"),
+                        L("InternalAuditPlanId"),
                         (L("ChecklistQuestion")) + L("Question"),
-                        (L("InternalAuditSchedule")) + L("AuditPurpose")
+                        (L("OrganizationProcess")) + L("OrganizationProcessName"),
+                        (L("OrganizationUnit")) + L("DisplayName")
                         );
 
                     AddObjects(
@@ -53,8 +55,10 @@ namespace GRC.InternalAudit.Exporting
                         _ => _.AuditFinding.Evidence,
                         _ => _.AuditFinding.FilePath,
                         _ => _.AuditFinding.Classification,
+                        _ => _.AuditFinding.InternalAuditPlanId,
                         _ => _.ChecklistQuestionQuestion,
-                        _ => _.InternalAuditScheduleAuditPurpose
+                        _ => _.OrganizationProcessOrganizationProcessName,
+                        _ => _.OrganizationUnitDisplayName
                         );
 
 					

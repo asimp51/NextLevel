@@ -45,15 +45,19 @@
                 inputFilter: function () {
                     return {
 					filter: $('#AuditFindingsTableFilter').val(),
-					standardFilter: $('#StandardFilterId').val(),
+					minStandardFilter: $('#MinStandardFilterId').val(),
+					maxStandardFilter: $('#MaxStandardFilterId').val(),
 					requirementFilter: $('#RequirementFilterId').val(),
 					findingFilter: $('#FindingFilterId').val(),
 					evidenceFilter: $('#EvidenceFilterId').val(),
 					filePathFilter: $('#FilePathFilterId').val(),
 					minClassificationFilter: $('#MinClassificationFilterId').val(),
 					maxClassificationFilter: $('#MaxClassificationFilterId').val(),
+					minInternalAuditPlanIdFilter: $('#MinInternalAuditPlanIdFilterId').val(),
+					maxInternalAuditPlanIdFilter: $('#MaxInternalAuditPlanIdFilterId').val(),
 					checklistQuestionQuestionFilter: $('#ChecklistQuestionQuestionFilterId').val(),
-					internalAuditScheduleAuditPurposeFilter: $('#InternalAuditScheduleAuditPurposeFilterId').val()
+					organizationProcessOrganizationProcessNameFilter: $('#OrganizationProcessOrganizationProcessNameFilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
                     };
                 }
             },
@@ -127,13 +131,23 @@
 					},
 					{
 						targets: 7,
+						 data: "auditFinding.internalAuditPlanId",
+						 name: "internalAuditPlanId"   
+					},
+					{
+						targets: 8,
 						 data: "checklistQuestionQuestion" ,
 						 name: "checklistQuestionFk.question" 
 					},
 					{
-						targets: 8,
-						 data: "internalAuditScheduleAuditPurpose" ,
-						 name: "internalAuditScheduleFk.auditPurpose" 
+						targets: 9,
+						 data: "organizationProcessOrganizationProcessName" ,
+						 name: "organizationProcessFk.organizationProcessName" 
+					},
+					{
+						targets: 10,
+						 data: "organizationUnitDisplayName" ,
+						 name: "organizationUnitFk.displayName" 
 					}
             ]
         });
@@ -179,15 +193,19 @@
             _auditFindingsService
                 .getAuditFindingsToExcel({
 				filter : $('#AuditFindingsTableFilter').val(),
-					standardFilter: $('#StandardFilterId').val(),
+					minStandardFilter: $('#MinStandardFilterId').val(),
+					maxStandardFilter: $('#MaxStandardFilterId').val(),
 					requirementFilter: $('#RequirementFilterId').val(),
 					findingFilter: $('#FindingFilterId').val(),
 					evidenceFilter: $('#EvidenceFilterId').val(),
 					filePathFilter: $('#FilePathFilterId').val(),
 					minClassificationFilter: $('#MinClassificationFilterId').val(),
 					maxClassificationFilter: $('#MaxClassificationFilterId').val(),
+					minInternalAuditPlanIdFilter: $('#MinInternalAuditPlanIdFilterId').val(),
+					maxInternalAuditPlanIdFilter: $('#MaxInternalAuditPlanIdFilterId').val(),
 					checklistQuestionQuestionFilter: $('#ChecklistQuestionQuestionFilterId').val(),
-					internalAuditScheduleAuditPurposeFilter: $('#InternalAuditScheduleAuditPurposeFilterId').val()
+					organizationProcessOrganizationProcessNameFilter: $('#OrganizationProcessOrganizationProcessNameFilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

@@ -33,14 +33,22 @@
                 <h6>@L("Classification") :</h6>
                 @Model.AuditFinding.Classification
             </div>
+            <div class="col-6 mb-3">
+                <h6>@L("InternalAuditPlanId") :</h6>
+                @Model.AuditFinding.InternalAuditPlanId
+            </div>
 
             <div class="col-6 mb-3">
                 <h6>(@L("ChecklistQuestion")) @L("Question") :</h6>
                 @Model.ChecklistQuestionQuestion
             </div>
             <div class="col-6 mb-3">
-                <h6>(@L("InternalAuditSchedule")) @L("AuditPurpose") :</h6>
-                @Model.InternalAuditScheduleAuditPurpose
+                <h6>(@L("OrganizationProcess")) @L("OrganizationProcessName") :</h6>
+                @Model.OrganizationProcessOrganizationProcessName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("OrganizationUnit")) @L("DisplayName") :</h6>
+                @Model.OrganizationUnitDisplayName
             </div>
 
         </div>

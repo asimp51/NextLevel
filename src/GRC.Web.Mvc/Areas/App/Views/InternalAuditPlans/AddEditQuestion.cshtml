@@ -14,38 +14,8 @@
     }*@
 
 <div id="panel-8" class="panel">
-    <div class="panel-hdr">
-        <h2>
-            @L("Completionwith") <span class="fw-300"><i>:</i></span>
-            <sup>
-                <span class="badge badge-warning ml-2">
-                    @((Model.AQ*100)/Model.CLQ)%
-                </span>
-            </sup>
-        </h2>
-        @await Component.InvokeAsync("ChecklistProgress", new { ChecklistSubClauseId = Model.ChecklistSubClauseId })
+    @await Component.InvokeAsync("ChecklistProgress", new { ChecklistSubClauseId = Model.ChecklistSubClauseId,CLC=Model.CLC })
 
-        @*<div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
-                <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: @((Model.AQ*100)/Model.CLQ)%;" aria-valuenow="@((Model.AQ*100)/Model.CLQ)" aria-valuemin="0" aria-valuemax="100">@(Model.AQ*100)/@Model.CLQ)%</div>
-            </div>*@
-        @*<div class="progress progress-xs mb-3">
-                <div class="progress-bar" role="progressbar" style="width: @((Model.AQ*100)/Model.CLQ)%;" aria-valuenow="@((Model.AQ*100)/Model.CLQ)" aria-valuemin="0" aria-valuemax="100"></div>
-            </div>*@
-        <div class="panel-toolbar">
-            <h5 class="m-0">
-                <span class="badge badge-pill badge-danger fw-400 l-h-n">
-                    @Model.CLC of @Model.CLQ
-                </span>
-            </h5>
-        </div>
-        @*<div class="panel-toolbar ml-2">
-                <h5 class="m-0">
-                    <span class="badge badge-primary fw-400 l-h-n">
-                        Panel Badge
-                    </span>
-                </h5>
-            </div>*@
-    </div>
     <div class="panel-container show">
         <div class="panel-content">
             <div class="panel-tag">
@@ -59,9 +29,9 @@
                     <form class=" form-validation multisteps-form__form" name="AuditQuestionInformationsForm" role="form" novalidate>
                         <input type="hidden" name="id" id="Id" value="@Model.AuditQuestion.Id" />
                         <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
-                        <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId" value="@Model.ChecklistSubClauseId" />
+                        <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId1" value="@Model.ChecklistSubClauseId" />
                         <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" />
-                        <input type="hidden" id="CLC" value="@Model.CLC" />
+                        <input type="hidden" id="CLC" value="1" />
                         <input type="hidden" id="CLQ" value="@Model.CLQ" />
                         <input type="hidden" name="creatorUserId" id="creatorUserId" value="@Model.AuditQuestion.CreatorUserId" />
                         <input type="hidden" name="lastModifierUserId" id="lastModifierUserId" value="@Model.AuditQuestion.LastModifierUserId" />
@@ -69,7 +39,7 @@
                         <!--single form panel-->
 
                         <div class="form-row">
-                            <div class="col-md-4 mt-6">
+                            <div class="col-md-3 mt-6">
                                 <div class="btn-group btn-group-toggle" data-toggle="buttons" role="group" aria-label="Vertical button group">
 
                                     <div role="group" aria-label="Group A" class="btn-group-vertical btn-group-toggle mr-2">
@@ -99,7 +69,7 @@
 
                             </div>
 
-                            <div class="col-md-8 mt-2">
+                            <div class="col-md-9 mt-2">
                                 <div class="form-group">
                                     <textarea type="text" id="description" name="description" required placeholder="Objective Evidence" class="form-control">@Model.AuditQuestion.Description</textarea>
 
@@ -108,19 +78,23 @@
                         </div>
                         @if (Model.AuditQuestion.FindingId == 1 || Model.AuditQuestion.FindingId == 2)
                         {
-                            <div class="form-row mt-3" id="isFinding">
-                                <div class="custom-control custom-switch">
-                                    <input type="checkbox" class="custom-control-input" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
-                                    <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
-                                </div>
+                    <div class="form-row mt-3" id="isFinding">
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
+                            <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
+                        </div>
+                        <div class="form-group ml-4" id="isFinding">
 
-                            </div>
+                            <a href="#" id="" class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm edit" style="display:block"><i class="flaticon-eye"></i> </a>
+                        </div>
+                    </div>
+                            
                         }
                         else
                         {
                             <div class="form-row mt-3" id="isFinding" style="display:none">
                                 <div class="custom-control custom-switch">
-                                    <input type="checkbox" class="custom-control-input" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
+                                    <input type="checkbox" class="custom-control-input" id="AuditQuestion_ReportFinding" name="reportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
                                     <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
                                 </div>
 
@@ -142,13 +116,13 @@
                     {
                         <input type="hidden" name="Id" id="Id" value="@Model.AuditQuestion.Id" />
                         <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
-                        <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId" value="@Model.ChecklistSubClauseId" />
+                        <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId1" value="@Model.ChecklistSubClauseId" />
                         <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" />
 
                         <p>No Record Found</p>
                         <div class="button-row d-flex mt-4">
-                            <button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">@L("Previous")</button>
-                            <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Save" id="btnNext">@L("Next")</button>
+                            <button class="btn btn-primary js-btn-prev" type="button" title="Previous" id="btnPrevious">@L("Previous")</button>
+                            <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Next" id="btnNext">@L("Next")</button>
 
 
                         </div>
@@ -180,13 +154,14 @@
                 <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
 
             }
-           
+
         </div>
     </div>
 </div>
 
 <script>
     $(function () {
+        debugger
         var _auditQuestionsService = abp.services.app.auditQuestions;
 
         var _$auditQuestionInformationForm = $('form[name=AuditQuestionInformationsForm]');
@@ -194,10 +169,10 @@
 
 
 
-        $('.date-picker').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'L'
-        });
+        //$('.date-picker').datetimepicker({
+        //    locale: abp.localization.currentLanguage.name,
+        //    format: 'L'
+        //});
 
 
         function save() {
@@ -242,6 +217,11 @@
             save();
 
         });
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditAuditFindingModal'
+        });
         $("input[name = 'findingId']").click(function (e) {
             if (!e) var e = window.event
             e.cancelBubble = true;
@@ -255,6 +235,8 @@
             }
             save();
         });
+
+
 
         $('#saveAndNewBtn').click(function () {
             save(function () {
@@ -314,13 +296,27 @@
         });
 
 
+        $("input[name='reportFinding']").on('change', function (event, state) {
+            debugger;
+            var planId = $("#InternalAuditPlanId").val()
+            var qId = $("#QuestionId").val()
+            var SubClauseText = $("#SubClauseText").val()
+            var AuditScheduleId = $("#AuditScheduleId").val()
+            var ChecklistType = $("#ChecklistType").val()
+
+            if (event.target.checked) {
+                _createOrEditModal.open({ planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType });
+
+            }
+
+        });
         $("#btnPrevious").on('click', function () {
             debugger;
             var CLC = parseInt($("#CLC").val());
             var CLQ = parseInt($("#CLQ").val());
             var ckId;
             var ckIdOld;
-            if (CLC == CLQ || parseInt(CLC) != 1) {
+            if (CLC == CLQ || CLC != 1) {
 
                 ckId = $("#ChecklistSubClauseId").val();
                 // ckIdOld = ckId;

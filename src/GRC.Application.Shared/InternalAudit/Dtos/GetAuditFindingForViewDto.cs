@@ -6,7 +6,9 @@
 
 		public string ChecklistQuestionQuestion { get; set;}
 
-		public string InternalAuditScheduleAuditPurpose { get; set;}
+		public string OrganizationProcessOrganizationProcessName { get; set;}
+
+		public string OrganizationUnitDisplayName { get; set;}
 
 
     }

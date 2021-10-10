@@ -118,6 +118,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.BySubClause
             }
             var data20 = data10.GroupBy(c => c.SubName).ToList();
             var data21 = new List<double?>();
+            var data22 = new List<double?>();
 
             foreach (var itm in data20)
             {
@@ -135,31 +136,75 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.BySubClause
                 data21.Add((fcount * 100) / count);
             }
 
+            foreach (var itm in data20)
+            {
+                int count = 0;
+                int fcount = 0;
+                foreach (var itm1 in itm)
+                {
+                    count += itm1.Count;
+                    if (itm1.finding == 2)
+                    {
+                        fcount += itm1.Count;
+                    }
+                }
+                data22.Add((fcount * 100) / count);
+            }
+
             Chart chart = new Chart();
-            chart.Type = Enums.ChartType.Pie;
+            chart.Type = Enums.ChartType.Radar;
 
             Data data = new Data();
             data.Labels = data1;
             var list = data21;
-            var color = new List<ChartColor>();
-            foreach (var itm in data1)
+            var list2 = data22;
+
+            RadarDataset dataset1 = new RadarDataset()
             {
-                var scolor = ChartColor.FromHexString(String.Format("#{0:X6}", new Random().Next(0x1000000)));
-                          
-                 color.Add(scolor);
-            }
-            PieDataset dataset = new PieDataset()
-            {
-                Label = "My dataset",
-                BackgroundColor = color,
-                HoverBackgroundColor = color,
+                Label = "Compliant",
+                BackgroundColor = ChartColor.FromRgba(179, 181, 198, 0.2),
+                BorderColor = ChartColor.FromRgba(179, 181, 198, 1),
+                PointBackgroundColor = new List<ChartColor>() { ChartColor.FromRgba(179, 181, 198, 1) },
+                PointBorderColor = new List<ChartColor>() { ChartColor.FromHexString("#fff") },
+                PointHoverBackgroundColor = new List<ChartColor>() { ChartColor.FromHexString("#fff") },
+                PointHoverBorderColor = new List<ChartColor>() { ChartColor.FromRgba(179, 181, 198, 1) },
                 Data = (List<double?>)list
             };
 
+            RadarDataset dataset2 = new RadarDataset()
+            {
+                Label = "Non Compliant",
+                BackgroundColor = ChartColor.FromRgba(255, 99, 132, 0.2),
+                BorderColor = ChartColor.FromRgba(255, 99, 132, 1),
+                PointBackgroundColor = new List<ChartColor>() { ChartColor.FromRgba(255, 99, 132, 1) },
+                PointBorderColor = new List<ChartColor>() { ChartColor.FromHexString("#fff") },
+                PointHoverBackgroundColor = new List<ChartColor>() { ChartColor.FromHexString("#fff") },
+                PointHoverBorderColor = new List<ChartColor>() { ChartColor.FromRgba(255, 99, 132, 1) },
+                Data = (List<double?>)list2
+            };
+            //var color = new List<ChartColor>();
+            //foreach (var itm in data1)
+            //{
+            //    var scolor = ChartColor.FromHexString(String.Format("#{0:X6}", new Random().Next(0x1000000)));
+
+            //     color.Add(scolor);
+            //}
+            //PieDataset dataset = new PieDataset()
+            //{
+            //    Label = "My dataset",
+            //    BackgroundColor = color,
+            //    HoverBackgroundColor = color,
+            //    Data = (List<double?>)list
+            //};
             data.Datasets = new List<Dataset>();
-            data.Datasets.Add(dataset);
+            data.Datasets.Add(dataset1);
+            data.Datasets.Add(dataset2);
 
             chart.Data = data;
+            //data.Datasets = new List<Dataset>();
+            //data.Datasets.Add(dataset);
+
+            //chart.Data = data;
             ViewData["PieChart3"] = chart;
             return View();
         }

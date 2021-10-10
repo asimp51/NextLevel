@@ -318,7 +318,7 @@
                 },
             ]
         });
-        
+
         $(document).on('click', '.create', function (e) {
             e.preventDefault()
 
@@ -355,7 +355,7 @@
 
 
 
-            var ctx = document.getElementById("lineChart").getContext("2d");
+            var ctx = document.getElementById("barChart").getContext("2d");
 
             Chart.Bar(ctx,
                 {
@@ -426,7 +426,7 @@
                                         display: false,
                                         labelString: 'Open'
                                     },
-                                    type: "linear",
+                                    type: "bar",
                                     // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
                                     display: true,
                                     position: "left",
@@ -468,7 +468,7 @@
         function getManagementReviews() {
             dataTable.ajax.reload();
         }
-        
+
         $(document).on('click', '.deletedata', function () {
             var userId = $(this).attr("data-id");
 
@@ -552,5 +552,7 @@
                 getManagementReviews();
             }
         });
+
+
     });
 })();

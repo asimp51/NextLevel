@@ -25,8 +25,9 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ChecklistProgress
         }
 
 
-        public async Task<IViewComponentResult> InvokeAsync(int? ChecklistSubClauseId)
+        public async Task<IViewComponentResult> InvokeAsync(int? ChecklistSubClauseId,int CLC)
         {
+
             int CLQ = 0;
             int AQ = 0;
             CLQ =(from clq in await _checklistQuestionRepository.GetAllListAsync()
@@ -37,6 +38,7 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ChecklistProgress
                  select aq).Count();
             ViewBag.CLQ = CLQ;
             ViewBag.AQ = AQ;
+            ViewBag.CLC = CLC;
             return View();
             
 

@@ -1,5 +1,7 @@
 ﻿using GRC.InternalAudit;
 					using System.Collections.Generic;
+using Abp.Organizations;
+					using System.Collections.Generic;
 
 
 using System;
@@ -26,15 +28,17 @@ namespace GRC.InternalAudit
 		 private readonly IRepository<AuditFinding> _auditFindingRepository;
 		 private readonly IAuditFindingsExcelExporter _auditFindingsExcelExporter;
 		 private readonly IRepository<ChecklistQuestion,int> _lookup_checklistQuestionRepository;
-		 private readonly IRepository<InternalAuditSchedule,int> _lookup_internalAuditScheduleRepository;
+		 private readonly IRepository<OrganizationProcess,int> _lookup_organizationProcessRepository;
+		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 
 
-		  public AuditFindingsAppService(IRepository<AuditFinding> auditFindingRepository, IAuditFindingsExcelExporter auditFindingsExcelExporter , IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository) 
+		  public AuditFindingsAppService(IRepository<AuditFinding> auditFindingRepository, IAuditFindingsExcelExporter auditFindingsExcelExporter , IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository, IRepository<OrganizationProcess, int> lookup_organizationProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
 		  {
 			_auditFindingRepository = auditFindingRepository;
 			_auditFindingsExcelExporter = auditFindingsExcelExporter;
 			_lookup_checklistQuestionRepository = lookup_checklistQuestionRepository;
-		_lookup_internalAuditScheduleRepository = lookup_internalAuditScheduleRepository;
+		_lookup_organizationProcessRepository = lookup_organizationProcessRepository;
+		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 		
 		  }
 
@@ -43,17 +47,22 @@ namespace GRC.InternalAudit
 			
 			var filteredAuditFindings = _auditFindingRepository.GetAll()
 						.Include( e => e.ChecklistQuestionFk)
-						.Include( e => e.InternalAuditScheduleFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Standard.Contains(input.Filter) || e.Requirement.Contains(input.Filter) || e.Finding.Contains(input.Filter) || e.Evidence.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.StandardFilter),  e => e.Standard == input.StandardFilter)
+						.Include( e => e.OrganizationProcessFk)
+						.Include( e => e.OrganizationUnitFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Requirement.Contains(input.Filter) || e.Finding.Contains(input.Filter) || e.Evidence.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
+						.WhereIf(input.MinStandardFilter != null, e => e.Standard >= input.MinStandardFilter)
+						.WhereIf(input.MaxStandardFilter != null, e => e.Standard <= input.MaxStandardFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.RequirementFilter),  e => e.Requirement == input.RequirementFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FindingFilter),  e => e.Finding == input.FindingFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.EvidenceFilter),  e => e.Evidence == input.EvidenceFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
 						.WhereIf(input.MinClassificationFilter != null, e => e.Classification >= input.MinClassificationFilter)
 						.WhereIf(input.MaxClassificationFilter != null, e => e.Classification <= input.MaxClassificationFilter)
+						.WhereIf(input.MinInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId >= input.MinInternalAuditPlanIdFilter)
+						.WhereIf(input.MaxInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId <= input.MaxInternalAuditPlanIdFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ChecklistQuestionQuestionFilter), e => e.ChecklistQuestionFk != null && e.ChecklistQuestionFk.Question == input.ChecklistQuestionQuestionFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.InternalAuditScheduleAuditPurposeFilter), e => e.InternalAuditScheduleFk != null && e.InternalAuditScheduleFk.AuditPurpose == input.InternalAuditScheduleAuditPurposeFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationProcessOrganizationProcessNameFilter), e => e.OrganizationProcessFk != null && e.OrganizationProcessFk.OrganizationProcessName == input.OrganizationProcessOrganizationProcessNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
 			var pagedAndFilteredAuditFindings = filteredAuditFindings
                 .OrderBy(input.Sorting ?? "id asc")
@@ -63,8 +72,11 @@ namespace GRC.InternalAudit
                          join o1 in _lookup_checklistQuestionRepository.GetAll() on o.ChecklistQuestionId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
                          
-                         join o2 in _lookup_internalAuditScheduleRepository.GetAll() on o.InternalAuditScheduleId equals o2.Id into j2
+                         join o2 in _lookup_organizationProcessRepository.GetAll() on o.OrganizationProcessId equals o2.Id into j2
                          from s2 in j2.DefaultIfEmpty()
+                         
+                         join o3 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o3.Id into j3
+                         from s3 in j3.DefaultIfEmpty()
                          
                          select new GetAuditFindingForViewDto() {
 							AuditFinding = new AuditFindingDto
@@ -75,10 +87,12 @@ namespace GRC.InternalAudit
                                 Evidence = o.Evidence,
                                 FilePath = o.FilePath,
                                 Classification = o.Classification,
+                                InternalAuditPlanId = o.InternalAuditPlanId,
                                 Id = o.Id
 							},
                          	ChecklistQuestionQuestion = s1 == null || s1.Question == null ? "" : s1.Question.ToString(),
-                         	InternalAuditScheduleAuditPurpose = s2 == null || s2.AuditPurpose == null ? "" : s2.AuditPurpose.ToString()
+                         	OrganizationProcessOrganizationProcessName = s2 == null || s2.OrganizationProcessName == null ? "" : s2.OrganizationProcessName.ToString(),
+                         	OrganizationUnitDisplayName = s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString()
 						};
 
             var totalCount = await filteredAuditFindings.CountAsync();
@@ -101,10 +115,16 @@ namespace GRC.InternalAudit
                 output.ChecklistQuestionQuestion = _lookupChecklistQuestion?.Question?.ToString();
             }
 
-		    if (output.AuditFinding.InternalAuditScheduleId != null)
+		    if (output.AuditFinding.OrganizationProcessId != null)
             {
-                var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.AuditFinding.InternalAuditScheduleId);
-                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AuditPurpose?.ToString();
+                var _lookupOrganizationProcess = await _lookup_organizationProcessRepository.FirstOrDefaultAsync((int)output.AuditFinding.OrganizationProcessId);
+                output.OrganizationProcessOrganizationProcessName = _lookupOrganizationProcess?.OrganizationProcessName?.ToString();
+            }
+
+		    if (output.AuditFinding.OrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.AuditFinding.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
             }
 			
             return output;
@@ -123,10 +143,16 @@ namespace GRC.InternalAudit
                 output.ChecklistQuestionQuestion = _lookupChecklistQuestion?.Question?.ToString();
             }
 
-		    if (output.AuditFinding.InternalAuditScheduleId != null)
+		    if (output.AuditFinding.OrganizationProcessId != null)
             {
-                var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.AuditFinding.InternalAuditScheduleId);
-                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AuditPurpose?.ToString();
+                var _lookupOrganizationProcess = await _lookup_organizationProcessRepository.FirstOrDefaultAsync((int)output.AuditFinding.OrganizationProcessId);
+                output.OrganizationProcessOrganizationProcessName = _lookupOrganizationProcess?.OrganizationProcessName?.ToString();
+            }
+
+		    if (output.AuditFinding.OrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.AuditFinding.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
             }
 			
             return output;
@@ -175,24 +201,32 @@ namespace GRC.InternalAudit
 			
 			var filteredAuditFindings = _auditFindingRepository.GetAll()
 						.Include( e => e.ChecklistQuestionFk)
-						.Include( e => e.InternalAuditScheduleFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Standard.Contains(input.Filter) || e.Requirement.Contains(input.Filter) || e.Finding.Contains(input.Filter) || e.Evidence.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.StandardFilter),  e => e.Standard == input.StandardFilter)
+						.Include( e => e.OrganizationProcessFk)
+						.Include( e => e.OrganizationUnitFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Requirement.Contains(input.Filter) || e.Finding.Contains(input.Filter) || e.Evidence.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
+						.WhereIf(input.MinStandardFilter != null, e => e.Standard >= input.MinStandardFilter)
+						.WhereIf(input.MaxStandardFilter != null, e => e.Standard <= input.MaxStandardFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.RequirementFilter),  e => e.Requirement == input.RequirementFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FindingFilter),  e => e.Finding == input.FindingFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.EvidenceFilter),  e => e.Evidence == input.EvidenceFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
 						.WhereIf(input.MinClassificationFilter != null, e => e.Classification >= input.MinClassificationFilter)
 						.WhereIf(input.MaxClassificationFilter != null, e => e.Classification <= input.MaxClassificationFilter)
+						.WhereIf(input.MinInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId >= input.MinInternalAuditPlanIdFilter)
+						.WhereIf(input.MaxInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId <= input.MaxInternalAuditPlanIdFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ChecklistQuestionQuestionFilter), e => e.ChecklistQuestionFk != null && e.ChecklistQuestionFk.Question == input.ChecklistQuestionQuestionFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.InternalAuditScheduleAuditPurposeFilter), e => e.InternalAuditScheduleFk != null && e.InternalAuditScheduleFk.AuditPurpose == input.InternalAuditScheduleAuditPurposeFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationProcessOrganizationProcessNameFilter), e => e.OrganizationProcessFk != null && e.OrganizationProcessFk.OrganizationProcessName == input.OrganizationProcessOrganizationProcessNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
 			var query = (from o in filteredAuditFindings
                          join o1 in _lookup_checklistQuestionRepository.GetAll() on o.ChecklistQuestionId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
                          
-                         join o2 in _lookup_internalAuditScheduleRepository.GetAll() on o.InternalAuditScheduleId equals o2.Id into j2
+                         join o2 in _lookup_organizationProcessRepository.GetAll() on o.OrganizationProcessId equals o2.Id into j2
                          from s2 in j2.DefaultIfEmpty()
+                         
+                         join o3 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o3.Id into j3
+                         from s3 in j3.DefaultIfEmpty()
                          
                          select new GetAuditFindingForViewDto() { 
 							AuditFinding = new AuditFindingDto
@@ -203,10 +237,12 @@ namespace GRC.InternalAudit
                                 Evidence = o.Evidence,
                                 FilePath = o.FilePath,
                                 Classification = o.Classification,
+                                InternalAuditPlanId = o.InternalAuditPlanId,
                                 Id = o.Id
 							},
                          	ChecklistQuestionQuestion = s1 == null || s1.Question == null ? "" : s1.Question.ToString(),
-                         	InternalAuditScheduleAuditPurpose = s2 == null || s2.AuditPurpose == null ? "" : s2.AuditPurpose.ToString()
+                         	OrganizationProcessOrganizationProcessName = s2 == null || s2.OrganizationProcessName == null ? "" : s2.OrganizationProcessName.ToString(),
+                         	OrganizationUnitDisplayName = s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString()
 						 });
 
 
@@ -228,13 +264,24 @@ namespace GRC.InternalAudit
 			}
 							
 			[AbpAuthorize(AppPermissions.Pages_AuditFindings)]
-			public async Task<List<AuditFindingInternalAuditScheduleLookupTableDto>> GetAllInternalAuditScheduleForTableDropdown()
+			public async Task<List<AuditFindingOrganizationProcessLookupTableDto>> GetAllOrganizationProcessForTableDropdown()
 			{
-				return await _lookup_internalAuditScheduleRepository.GetAll()
-					.Select(internalAuditSchedule => new AuditFindingInternalAuditScheduleLookupTableDto
+				return await _lookup_organizationProcessRepository.GetAll()
+					.Select(organizationProcess => new AuditFindingOrganizationProcessLookupTableDto
 					{
-						Id = internalAuditSchedule.Id,
-						DisplayName = internalAuditSchedule == null || internalAuditSchedule.AuditPurpose == null ? "" : internalAuditSchedule.AuditPurpose.ToString()
+						Id = organizationProcess.Id,
+						DisplayName = organizationProcess == null || organizationProcess.OrganizationProcessName == null ? "" : organizationProcess.OrganizationProcessName.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_AuditFindings)]
+			public async Task<List<AuditFindingOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+			{
+				return await _lookup_organizationUnitRepository.GetAll()
+					.Select(organizationUnit => new AuditFindingOrganizationUnitLookupTableDto
+					{
+						Id = organizationUnit.Id,
+						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
 					}).ToListAsync();
 			}
 							

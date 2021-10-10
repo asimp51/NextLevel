@@ -6,7 +6,7 @@ namespace GRC.InternalAudit.Dtos
 {
     public class AuditFindingDto : EntityDto
     {
-		public string Standard { get; set; }
+		public int? Standard { get; set; }
 
 		public string Requirement { get; set; }
 
@@ -18,10 +18,14 @@ namespace GRC.InternalAudit.Dtos
 
 		public int? Classification { get; set; }
 
+		public int? InternalAuditPlanId { get; set; }
+
 
 		 public int? ChecklistQuestionId { get; set; }
 
-		 		 public int? InternalAuditScheduleId { get; set; }
+		 		 public int? OrganizationProcessId { get; set; }
+
+		 		 public long? OrganizationUnitId { get; set; }
 
 		 
     }

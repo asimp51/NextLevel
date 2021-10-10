@@ -5,12 +5,37 @@
 @{
     int AQ = ViewBag.AQ;
     int CLQ = ViewBag.CLQ;
-
+    int CLC = ViewBag.CLC;
 }
-<div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
-        <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: @((Model.AQ*100)/Model.CLQ)%;" aria-valuenow="@((Model.AQ*100)/Model.CLQ)" aria-valuemin="0" aria-valuemax="100">@((Model.AQ*100)/@Model.CLQ)%</div>
+
+<div class="panel-hdr">
+    <h2>
+        @*@L("Completionwith") <span class="fw-300"><i>:</i></span>
+        <sup>
+            <span class="badge badge-warning ml-2">
+                @((AQ*100)/CLQ)%
+            </span>
+        </sup>*@
+    </h2>
+    <div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
+        <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: @((AQ*100)/CLQ)%;" aria-valuenow="@((AQ*100)/CLQ)" aria-valuemin="0" aria-valuemax="100">@((AQ*100)/@CLQ)%</div>
     </div>
+    <div class="panel-toolbar">
+        <h5 class="m-0">
+            <span class="badge badge-pill badge-danger fw-400 l-h-n">
+                @CLC of @CLQ
+            </span>
+        </h5>
+    </div>
+
+</div>
+
 @*<small class="mb-1 d-block">Completion with: @((AQ*100)/CLQ)%</small>
     <div class="progress progress-xs mb-3">
         <div class="progress-bar" role="progressbar" style="width: @((AQ*100)/CLQ)%;" aria-valuenow="@((AQ*100)/CLQ)" aria-valuemin="0" aria-valuemax="100"></div>
     </div>*@
+<script>
+    $("#CLQ").val(@CLQ);
+        $("#CLC").val(@CLC);
+
+</script>

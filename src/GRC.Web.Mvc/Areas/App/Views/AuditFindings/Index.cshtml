@@ -57,11 +57,14 @@
 						<div class="kt-separator kt-separator--border-dashed"></div>
 					</div>
 
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="StandardFilterId">@L("Standard")</label>
-									<input type="text" class="form-control" name="standardFilter" id="StandardFilterId">
-								</div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinStandardFilterId">@L("MinMax") @L("Standard")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minStandardFilter" id="MinStandardFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxStandardFilter"  id="MaxStandardFilterId"/>
+									</div>
+                                </div>
                             </div>
 							<div class="col-md-3">
 								<div class="form-group">
@@ -96,6 +99,15 @@
 									</div>
                                 </div>
                             </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinInternalAuditPlanIdFilterId">@L("MinMax") @L("InternalAuditPlanId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minInternalAuditPlanIdFilter" id="MinInternalAuditPlanIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxInternalAuditPlanIdFilter"  id="MaxInternalAuditPlanIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
 							<div class="col-md-3">
 								<div class="form-group">
 									<label for="ChecklistQuestionQuestionFilterId">(@L("ChecklistQuestion")) @L("Question")</label>
@@ -104,8 +116,14 @@
                             </div>
 							<div class="col-md-3">
 								<div class="form-group">
-									<label for="InternalAuditScheduleAuditPurposeFilterId">(@L("InternalAuditSchedule")) @L("AuditPurpose")</label>
-									<input type="text" class="form-control" name="internalAuditScheduleAuditPurposeFilter" id="InternalAuditScheduleAuditPurposeFilterId">
+									<label for="OrganizationProcessOrganizationProcessNameFilterId">(@L("OrganizationProcess")) @L("OrganizationProcessName")</label>
+									<input type="text" class="form-control" name="organizationProcessOrganizationProcessNameFilter" id="OrganizationProcessOrganizationProcessNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="OrganizationUnitDisplayNameFilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+									<input type="text" class="form-control" name="organizationUnitDisplayNameFilter" id="OrganizationUnitDisplayNameFilterId">
 								</div>
                             </div>
                 </div>
@@ -126,8 +144,10 @@
 								<th>@L("Evidence")</th>
 								<th>@L("FilePath")</th>
 								<th>@L("Classification")</th>
+								<th>@L("InternalAuditPlanId")</th>
 								<th>@L("ChecklistQuestionQuestion")</th>
-								<th>@L("InternalAuditScheduleAuditPurpose")</th>
+								<th>@L("OrganizationProcessOrganizationProcessName")</th>
+								<th>@L("OrganizationUnitDisplayName")</th>
                         </tr>
                     </thead>
                 </table>

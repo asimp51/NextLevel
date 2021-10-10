@@ -5691,7 +5691,7 @@ namespace GRC.Migrations
                     b.Property<string>("Finding")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("InternalAuditScheduleId")
+                    b.Property<int?>("InternalAuditPlanId")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
@@ -5703,11 +5703,17 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("OrganizationProcessId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Requirement")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Standard")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("Standard")
+                        .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
@@ -5716,7 +5722,9 @@ namespace GRC.Migrations
 
                     b.HasIndex("ChecklistQuestionId");
 
-                    b.HasIndex("InternalAuditScheduleId");
+                    b.HasIndex("OrganizationProcessId");
+
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("TenantId");
 
@@ -8696,6 +8704,9 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Type")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("TenantId");
@@ -10526,9 +10537,13 @@ namespace GRC.Migrations
                         .WithMany()
                         .HasForeignKey("ChecklistQuestionId");
 
-                    b.HasOne("GRC.InternalAudit.InternalAuditSchedule", "InternalAuditScheduleFk")
+                    b.HasOne("GRC.InternalAudit.OrganizationProcess", "OrganizationProcessFk")
                         .WithMany()
-                        .HasForeignKey("InternalAuditScheduleId");
+                        .HasForeignKey("OrganizationProcessId");
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
                 });
 
             modelBuilder.Entity("GRC.InternalAudit.ChecklistMaster", b =>

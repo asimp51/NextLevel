@@ -1,5 +1,6 @@
 ﻿using GRC.InternalAudit;
 using GRC.InternalAudit;
+using Abp.Organizations;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -14,7 +15,7 @@ namespace GRC.InternalAudit
 			public int? TenantId { get; set; }
 			
 
-		public virtual string Standard { get; set; }
+		public virtual int? Standard { get; set; }
 		
 		public virtual string Requirement { get; set; }
 		
@@ -26,16 +27,23 @@ namespace GRC.InternalAudit
 		
 		public virtual int? Classification { get; set; }
 		
+		public virtual int? InternalAuditPlanId { get; set; }
+		
 
 		public virtual int? ChecklistQuestionId { get; set; }
 		
         [ForeignKey("ChecklistQuestionId")]
 		public ChecklistQuestion ChecklistQuestionFk { get; set; }
 		
-		public virtual int? InternalAuditScheduleId { get; set; }
+		public virtual int? OrganizationProcessId { get; set; }
 		
-        [ForeignKey("InternalAuditScheduleId")]
-		public InternalAuditSchedule InternalAuditScheduleFk { get; set; }
+        [ForeignKey("OrganizationProcessId")]
+		public OrganizationProcess OrganizationProcessFk { get; set; }
+		
+		public virtual long? OrganizationUnitId { get; set; }
+		
+        [ForeignKey("OrganizationUnitId")]
+		public OrganizationUnit OrganizationUnitFk { get; set; }
 		
     }
 }

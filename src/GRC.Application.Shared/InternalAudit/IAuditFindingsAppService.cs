@@ -6,6 +6,7 @@ using GRC.InternalAudit.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using System.Collections.Generic;
+using System.Collections.Generic;
 
 
 namespace GRC.InternalAudit
@@ -27,7 +28,9 @@ namespace GRC.InternalAudit
 		
 		Task<List<AuditFindingChecklistQuestionLookupTableDto>> GetAllChecklistQuestionForTableDropdown();
 		
-		Task<List<AuditFindingInternalAuditScheduleLookupTableDto>> GetAllInternalAuditScheduleForTableDropdown();
+		Task<List<AuditFindingOrganizationProcessLookupTableDto>> GetAllOrganizationProcessForTableDropdown();
+		
+		Task<List<AuditFindingOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 		
     }
 }

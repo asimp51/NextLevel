@@ -63,6 +63,7 @@
 
         function GetQuestionPartial(Qid, ChecklistSubClauseId) {
             debugger;
+            var ChecklistSubClauseId1 = ChecklistSubClauseId;
             abp.ui.setBusy();
             $.ajax({
                 type: "POST",
@@ -75,8 +76,8 @@
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
-                    $("#Qpartial" + ChecklistSubClauseId).html("");
-                    $("#Qpartial" + ChecklistSubClauseId).html(data);
+                    $("#Qpartial" + ChecklistSubClauseId1).html("");
+                    $("#Qpartial" + ChecklistSubClauseId1).html(data);
                     CKEDITOR.replace('description', {
                         height: '100px',
                        
@@ -137,11 +138,14 @@
         //$('ul#InnerUl > li.resp-tab-active').attr()
         $(document).on('click touchstart', '.InnerUl li', function (e) { /*$("").click(function () {*/
             debugger;
+            var data = $(this)[0].id;
+            $("#SubClauseText").val($(this)[0].innerText);
+
             $("#OldChecklistSubClauseId").val($("#ChecklistSubClauseId").val());
             var Old = $("#OldChecklistSubClauseId").val();
-            $("#ChecklistSubClauseId").val($(this)[0].id);
-            var ChecklistSubClauseId = $(this)[0].id
-            var CLC = 1;
+            $("#ChecklistSubClauseId").val(data);
+            var ChecklistSubClauseId = data;
+           // var CLC = 1;
             debugger;
             abp.ui.setBusy();
             $.ajax({
@@ -151,8 +155,8 @@
                 //contentType: "application/json; charset=utf-8",
                 data: {
                     "id": 0,
-                    "ChecklistSubClauseId": $(this)[0].id, //== 0 ? $("#typeId").val() : auditTypeId
-                    "CLC": CLC
+                    "ChecklistSubClauseId": data, //== 0 ? $("#typeId").val() : auditTypeId
+                   // "CLC": CLC
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
@@ -162,33 +166,23 @@
                     CKEDITOR.replace('description', {
                         height: '100px',
                     });
-                    $('.easyPieChart').easyPieChart({
-                        barColor: '#ef1e25',
-                        trackColor: '#f9f9f9',
-                        scaleColor: '#dfe0e0',
-                        scaleLength: 5,
-                        lineCap: 'round',
-                        lineWidth: 3,
-                        trackWidth: undefined,
-                        size: 80,
-                        rotate: 0, // in degrees
-                        animate: {
-                            duration: 1000,
-                            enabled: true
-                        },
-                    });
 
                 }
             });
         });
+       
 
-        $(document).on('click', '#OuterUl li', function (e) { /*$("").click(function () {*/
+        $(document).on('click', '.OuterUl li', function (e) { /*$("").click(function () {*/
             debugger;
+            var data = $("#InnerUl-" + $(this)[0].id + "> li ")[0].id;
+            //data = data.split("-");
+            //data = data;
             $("#OldChecklistSubClauseId").val($("#ChecklistSubClauseId").val());
             var Old = $("#OldChecklistSubClauseId").val();
-            $("#ChecklistSubClauseId").val($(this)[0].id);
-            var ChecklistSubClauseId = $(this)[0].id
-            var CLC = 1;
+            $("#ChecklistSubClauseId").val(data);
+            var ChecklistSubClauseId = data;
+            //$("#ChecklistMasterClauseId").val($(this)[0].id);
+            //var ChecklistMasterClauseId = $(this)[0].id
             debugger;
             abp.ui.setBusy();
             $.ajax({
@@ -198,14 +192,16 @@
                 //contentType: "application/json; charset=utf-8",
                 data: {
                     "id": 0,
-                    "ChecklistSubClauseId": $(this)[0].id, //== 0 ? $("#typeId").val() : auditTypeId
-                    "CLC": CLC
+                    "ChecklistSubClauseId": ChecklistSubClauseId, //== 0 ? $("#typeId").val() : auditTypeId
+                //    "ChecklistMasterClauseId": ChecklistMasterClauseId
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
                     debugger;
+                   // var ChecklistSubClauseId = $("#ChecklistSubClauseId").val()
                     $("#Qpartial" + Old).html("");
                     $("#Qpartial" + ChecklistSubClauseId).html(data);
+
                     CKEDITOR.replace('description', {
                         height: '100px',
                     });

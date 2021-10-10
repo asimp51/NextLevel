@@ -1,6 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="OrganizationProcessOrganizationProcessName">Organization process organization process name</text>
+    <text name="PickOrganizationProcess">Pick organization process</text>
+
     <text name="GRC.MRM.TaskPriority">TaskPriority</text>
     <text name="PriorityName">Priority name</text>
     <text name="TaskPrioritiesHeaderInfo">Task priorities header info</text>

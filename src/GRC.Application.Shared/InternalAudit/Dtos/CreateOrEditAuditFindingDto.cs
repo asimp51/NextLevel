@@ -2,13 +2,15 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
+using System.Web.Mvc;
 
 namespace GRC.InternalAudit.Dtos
 {
     public class CreateOrEditAuditFindingDto : EntityDto<int?>
     {
 
-		public string Standard { get; set; }
+		public int? Standard { get; set; }
 		
 		
 		public string Requirement { get; set; }
@@ -26,10 +28,29 @@ namespace GRC.InternalAudit.Dtos
 		public int? Classification { get; set; }
 		
 		
+		public int? InternalAuditPlanId { get; set; }
+		
+		
 		 public int? ChecklistQuestionId { get; set; }
 		 
-		 		 public int? InternalAuditScheduleId { get; set; }
+		 		 public int? OrganizationProcessId { get; set; }
 		 
-		 
-    }
+		 		 public long? OrganizationUnitId { get; set; }
+
+		public List<AuditFindingOrganizationUnitLookupTableDto> Department { get; set; }
+
+		public List<AuditFindingOrganizationUnitLookupTableDto> AuditCriteria { get; set; }
+
+		public List<SelectListItem> ClassificationList { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "Major NC" },
+		new SelectListItem { Value = "2", Text = "Minor NC" },
+		new SelectListItem { Value = "3", Text = "Observation" },
+		new SelectListItem { Value = "4", Text = "To be determined later" },
+
+
+	};
+
+
+	}
 }
