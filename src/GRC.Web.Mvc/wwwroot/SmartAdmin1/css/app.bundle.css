@@ -57,3 +57,14 @@
 .wizard[data-wizard-clickable=true] .wizard-step {
   cursor: pointer;
 }
+
+.panel-tag1 {
+    padding: 1rem 1rem;
+    margin-bottom: 2rem;
+    border-left: 3px solid #f1240d;
+    background: #eef7fd;
+    opacity: .8;
+    font-weight: 400;
+    font-size: .875rem;
+    border-radius: 0 8px 8px 0;
+}

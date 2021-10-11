@@ -17,7 +17,7 @@ namespace GRC.InternalAudit
 
         Task<GetAuditFindingForViewDto> GetAuditFindingForView(int id);
 
-		Task<GetAuditFindingForEditOutput> GetAuditFindingForEdit(EntityDto input);
+		Task<GetAuditFindingForEditOutput> GetAuditFindingForEdit(EntityDto input,bool Isview);
 
 		Task CreateOrEdit(CreateOrEditAuditFindingDto input);
 

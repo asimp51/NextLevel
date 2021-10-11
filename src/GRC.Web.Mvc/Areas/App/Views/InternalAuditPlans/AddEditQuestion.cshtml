@@ -80,12 +80,12 @@
                         {
                     <div class="form-row mt-3" id="isFinding">
                         <div class="custom-control custom-switch">
-                            <input type="checkbox" class="custom-control-input" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
+                            <input type="checkbox" class="custom-control-input" value="@Model.QuestionId" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
                             <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
                         </div>
-                        <div class="form-group ml-4" id="isFinding">
+                        <div class="form-group ml-4" id="isviewFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "style=display:block" :"style=display:none")>
 
-                            <a href="#" id="" class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm edit" style="display:block"><i class="flaticon-eye"></i> </a>
+                            <a href="#" id="@Model.QuestionId" class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm findingview" ><i class="flaticon-eye"></i> </a>
                         </div>
                     </div>
                             
@@ -163,6 +163,7 @@
     $(function () {
         debugger
         var _auditQuestionsService = abp.services.app.auditQuestions;
+        var _auditFindingsService = abp.services.app.auditFindings;
 
         var _$auditQuestionInformationForm = $('form[name=AuditQuestionInformationsForm]');
         _$auditQuestionInformationForm.validate();
@@ -308,8 +309,44 @@
                 _createOrEditModal.open({ planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType });
 
             }
+            else {
+                var id = this.value;
+                deleteAuditFinding(id);
+            }
 
         });
+        function deleteAuditFinding(auditFinding) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _auditFindingsService.delete({
+                            id: auditFinding
+                        }).done(function () {
+                            getAuditFindings(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                    else {
+                        $("input[name='reportFinding']").prop("checked",true)
+                    }
+                }
+            );
+        }
+
+        $(".findingview").on('click', function () {
+            debugger;
+            var planId = $("#InternalAuditPlanId").val()
+            var qId = $("#QuestionId").val()
+
+            var SubClauseText = $("#SubClauseText").val()
+            var AuditScheduleId = $("#AuditScheduleId").val()
+            var ChecklistType = $("#ChecklistType").val()
+            _createOrEditModal.open({ id: this.id , planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType,Isview:true });
+ 
+        });
+
         $("#btnPrevious").on('click', function () {
             debugger;
             var CLC = parseInt($("#CLC").val());

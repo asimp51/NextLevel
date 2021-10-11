@@ -167,9 +167,10 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_CreateOrEditByAudit", viewModel);
 		}
 		[HttpPost]
-		public async Task<ActionResult> GetReport(int? auditPlanid)
+		public async Task<ActionResult> GetReport(int? auditPlanid,int Ischart)
 		{
 			ViewBag.Id = auditPlanid;
+			ViewBag.Ischart = Ischart;
 
 			return PartialView("_GetReport");
 		}

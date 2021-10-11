@@ -42,11 +42,11 @@
                             <div class="form-row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label" for="AuditFinding_Standard">@L("Standard")</label>
-                                    @Html.DropDownList("standard", new SelectList(Model.AuditFinding.AuditCriteria, "Id", "DisplayName", (Model.IsEditMode ? Model.AuditFinding.Standard.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                                    @Html.DropDownList("standard", new SelectList(Model.AuditCriteria, "Id", "DisplayName", (Model.IsEditMode ? Model.AuditFinding.Standard.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="organizationUnitId">@L("Department")</label>
-                                    @Html.DropDownList("organizationUnitId", new SelectList(Model.AuditFinding.Department, "Id", "DisplayName", (Model.IsEditMode ? Model.AuditFinding.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                                    @Html.DropDownList("organizationUnitId", new SelectList(Model.Department, "Id", "DisplayName", (Model.IsEditMode ? Model.AuditFinding.OrganizationUnitId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
 
                                 </div>
                             </div>
@@ -59,16 +59,17 @@
                             <div class="form-row">
                                 <div class="col-md-12 mb-3">
 
-                                    <label for="AuditFinding_Evidence">@L("Evidence")</label>
-                                    <textarea class="form-control" id="AuditFinding_Evidence" value="@Model.AuditFinding.Evidence" type="text" name="evidence">@Model.AuditFinding.Evidence</textarea>
+                                    <label for="AuditFinding_Finding">@L("Finding")</label>
+                                    <textarea class="form-control" id="AuditFinding_Finding" value="@Model.AuditFinding.Finding" type="text" name="finding">@Model.AuditFinding.Finding</textarea>
 
                                 </div>
                             </div>
+
                             <div class="form-row">
                                 <div class="col-md-12 mb-3">
 
-                                    <label for="AuditFinding_Finding">@L("Finding")</label>
-                                    <textarea class="form-control" id="AuditFinding_Finding" value="@Model.AuditFinding.Finding" type="text" name="finding">@Model.AuditFinding.Finding</textarea>
+                                    <label for="AuditFinding_Evidence">@L("Evidence")</label>
+                                    <textarea class="form-control" id="AuditFinding_Evidence" value="@Model.AuditFinding.Evidence" type="text" name="evidence">@Model.AuditFinding.Evidence</textarea>
 
                                 </div>
                             </div>
@@ -91,7 +92,7 @@
 
                             </div>
 
-                            
+
 
 
                         </form>

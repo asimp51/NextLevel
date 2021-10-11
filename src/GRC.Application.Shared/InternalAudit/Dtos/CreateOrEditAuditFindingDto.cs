@@ -37,9 +37,7 @@ namespace GRC.InternalAudit.Dtos
 		 
 		 		 public long? OrganizationUnitId { get; set; }
 
-		public List<AuditFindingOrganizationUnitLookupTableDto> Department { get; set; }
-
-		public List<AuditFindingOrganizationUnitLookupTableDto> AuditCriteria { get; set; }
+		
 
 		public List<SelectListItem> ClassificationList { get; private set; } = new List<SelectListItem>
 	{

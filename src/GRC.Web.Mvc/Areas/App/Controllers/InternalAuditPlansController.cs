@@ -537,28 +537,29 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else
             {
-                if(ChecklistMasterClauseId != 0)
-                {
-                    getChecklistQuestionForEditOutput = (from clm in _checklistMastersRepository.GetAll()
-                                                         join cls in _checklistSubClauseRepository.GetAll() on clm.Id equals cls.ChecklistMasterId
-                                                         join clq in _checklistQuestionRepository.GetAll() on cls.Id equals clq.ChecklistSubClauseId
-                                                         where clm.Id == ChecklistMasterClauseId
-                                                         select clq).FirstOrDefault();
-                    if (getChecklistQuestionForEditOutput.Id != 0)
-                    {
-                        AuditQ = ObjectMapper.Map<CreateOrEditAuditQuestionDto>((from aq in _auditQuestionRepository.GetAll()
-                                                                                 where aq.QuestionId == getChecklistQuestionForEditOutput.Id 
-                                                                                 select aq).FirstOrDefault()) ?? new CreateOrEditAuditQuestionDto();
-                    }
-                    else
-                    {
-                        AuditQ = ObjectMapper.Map<CreateOrEditAuditQuestionDto>((from aq in _auditQuestionRepository.GetAll()
-                                                                                 where aq.QuestionId == getChecklistQuestionForEditOutput.Id
-                                                                                 select aq).FirstOrDefault()) ?? new CreateOrEditAuditQuestionDto();
-                    }
+                //if(ChecklistMasterClauseId != 0)
+                //{
+                //    getChecklistQuestionForEditOutput = (from clm in _checklistMastersRepository.GetAll()
+                //                                         join cls in _checklistSubClauseRepository.GetAll() on clm.Id equals cls.ChecklistMasterId
+                //                                         join clq in _checklistQuestionRepository.GetAll() on cls.Id equals clq.ChecklistSubClauseId
+                //                                         where clm.Id == ChecklistMasterClauseId
+                //                                         select clq).FirstOrDefault();
+                //    if (getChecklistQuestionForEditOutput.Id != 0)
+                //    {
+                //        AuditQ = ObjectMapper.Map<CreateOrEditAuditQuestionDto>((from aq in _auditQuestionRepository.GetAll()
+                //                                                                 where aq.QuestionId == getChecklistQuestionForEditOutput.Id 
+                //                                                                 select aq).FirstOrDefault()) ?? new CreateOrEditAuditQuestionDto();
+                //    }
+                //    else
+                //    {
+                //        AuditQ = ObjectMapper.Map<CreateOrEditAuditQuestionDto>((from aq in _auditQuestionRepository.GetAll()
+                //                                                                 where aq.QuestionId == getChecklistQuestionForEditOutput.Id
+                //                                                                 select aq).FirstOrDefault()) ?? new CreateOrEditAuditQuestionDto();
+                //    }
 
-                }
-                else if(id==0)
+                //}
+               // else
+                if(id==0)
                 {
                     getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId).FirstOrDefault();
                     if (getChecklistQuestionForEditOutput.Id != 0)

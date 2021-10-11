@@ -31,10 +31,16 @@
             modalClass: "SelectAuditPlanChecklist"
         });
 
+        var _createReportModal = new app.RightModalManager({
+            viewUrl: abp.appPath + "App/InternalAuditSchedules/GetReport",
+            //  scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InernalAuditSchedule/_GetAuditPlanChecklistModel.js",
+            modalClass: "GetAuditCharts"
+        });
+
         $('.checklistClause').click(function () {
             debugger;
             $("#clType").val(1);
-            var id = $(this)[0].id;
+            var id = $(this)[0].id.split("-");
             if (id == "") {
                 abp.notify.info(app.localize('AuditplanOrChecklistNotExist'));
 
@@ -55,7 +61,7 @@
             }
             else {
                 // _createModal.open({ auditPlanid: id });
-
+                abp.ui.setBusy();
                 //   }
                 $.ajax({
                     type: "POST",
@@ -64,13 +70,13 @@
                     async: false,
                     //contentType: "application/json; charset=utf-8",
                     data: {
-                        "auditTypeId": id
+                        "auditTypeId": id[0]
                     },
                     success: function (data) {
                         debugger;
                         abp.ui.clearBusy()
                         if (data.result != null) {
-                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId;
+                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId + "&auditscheduleId=" + id[1];
 
                         }
                         else {
@@ -115,7 +121,7 @@
             }
             else {
                 // _createModal.open({ auditPlanid: id });
-                abp.ui.setBusy();
+
                 //   }
                 $.ajax({
                     type: "POST",
@@ -149,6 +155,32 @@
             }
 
         });
+
+        $('.jschart').click(function () {
+            debugger;
+            var id = $(this)[0].id;
+
+            _createReportModal.open({ auditPlanid: id, Ischart: 1 });
+
+
+        });
+        $('.jsfinding').click(function () {
+            debugger;
+            var id = $(this)[0].id;
+
+            _createReportModal.open({ auditPlanid: id, Ischart: 2 });
+
+
+        });
+        $('.jsplanreport').click(function () {
+            debugger;
+            var id = $(this)[0].id;
+
+            _createReportModal.open({ auditPlanid: id, Ischart: 3 });
+
+
+        });
+
 
 
         $('.jsdelete').click(function (e) {

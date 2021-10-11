@@ -24,7 +24,9 @@ public List<AuditFindingOrganizationProcessLookupTableDto> AuditFindingOrganizat
 
 public List<AuditFindingOrganizationUnitLookupTableDto> AuditFindingOrganizationUnitList { get; set;}
 
+        public List<AuditFindingOrganizationUnitLookupTableDto> Department { get; set; }
 
-	   public bool IsEditMode => AuditFinding.Id.HasValue;
+        public List<AuditFindingOrganizationUnitLookupTableDto> AuditCriteria { get; set; }
+        public bool IsEditMode => AuditFinding.Id.HasValue;
     }
 }

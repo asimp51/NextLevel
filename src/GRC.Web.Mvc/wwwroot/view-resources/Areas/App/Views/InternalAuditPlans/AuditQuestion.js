@@ -175,6 +175,7 @@
         $(document).on('click', '.OuterUl li', function (e) { /*$("").click(function () {*/
             debugger;
             var data = $("#InnerUl-" + $(this)[0].id + "> li ")[0].id;
+            $("#InnerUl-" + $(this)[0].id).find('li.resp-tab-active').removeClass("resp-tab-active");
             //data = data.split("-");
             //data = data;
             $("#OldChecklistSubClauseId").val($("#ChecklistSubClauseId").val());
@@ -200,8 +201,10 @@
                     debugger;
                    // var ChecklistSubClauseId = $("#ChecklistSubClauseId").val()
                     $("#Qpartial" + Old).html("");
-                    $("#Qpartial" + ChecklistSubClauseId).html(data);
+                    $("#" + ChecklistSubClauseId).addClass("resp-tab-active")
 
+                    $("#Qpartial" + ChecklistSubClauseId).html(data);
+                  //  $("#Qpartial" + ChecklistSubClauseId).removeClass("resp-tab-active")
                     CKEDITOR.replace('description', {
                         height: '100px',
                     });

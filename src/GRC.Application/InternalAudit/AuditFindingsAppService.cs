@@ -19,6 +19,7 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.QMS.InternalAudit.Question;
 
 namespace GRC.InternalAudit
 {
@@ -30,16 +31,17 @@ namespace GRC.InternalAudit
 		 private readonly IRepository<ChecklistQuestion,int> _lookup_checklistQuestionRepository;
 		 private readonly IRepository<OrganizationProcess,int> _lookup_organizationProcessRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
-		 
 
-		  public AuditFindingsAppService(IRepository<AuditFinding> auditFindingRepository, IAuditFindingsExcelExporter auditFindingsExcelExporter , IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository, IRepository<OrganizationProcess, int> lookup_organizationProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+		private readonly IRepository<AuditQuestion> _auditQuestionRepository;
+
+		public AuditFindingsAppService(IRepository<AuditQuestion> auditQuestionRepository ,IRepository<AuditFinding> auditFindingRepository, IAuditFindingsExcelExporter auditFindingsExcelExporter , IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository, IRepository<OrganizationProcess, int> lookup_organizationProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
 		  {
 			_auditFindingRepository = auditFindingRepository;
 			_auditFindingsExcelExporter = auditFindingsExcelExporter;
 			_lookup_checklistQuestionRepository = lookup_checklistQuestionRepository;
 		_lookup_organizationProcessRepository = lookup_organizationProcessRepository;
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
-		
+			_auditQuestionRepository = auditQuestionRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetAuditFindingForViewDto>> GetAll(GetAllAuditFindingsInput input)
@@ -131,11 +133,22 @@ namespace GRC.InternalAudit
          }
 		 
 		 [AbpAuthorize(AppPermissions.Pages_AuditFindings_Edit)]
-		 public async Task<GetAuditFindingForEditOutput> GetAuditFindingForEdit(EntityDto input)
+		 public async Task<GetAuditFindingForEditOutput> GetAuditFindingForEdit(EntityDto input,bool Isview)
          {
-            var auditFinding = await _auditFindingRepository.FirstOrDefaultAsync(input.Id);
-           
-		    var output = new GetAuditFindingForEditOutput {AuditFinding = ObjectMapper.Map<CreateOrEditAuditFindingDto>(auditFinding)};
+			var auditFinding = new AuditFinding();
+			if (Isview)
+            {
+				 auditFinding = (from a in _auditFindingRepository.GetAll()
+									where a.ChecklistQuestionId == input.Id
+									select a).FirstOrDefault();
+			}
+            else
+            {
+				 auditFinding = await _auditFindingRepository.FirstOrDefaultAsync(input.Id);
+
+			}
+
+			var output = new GetAuditFindingForEditOutput {AuditFinding = ObjectMapper.Map<CreateOrEditAuditFindingDto>(auditFinding)};
 
 		    if (output.AuditFinding.ChecklistQuestionId != null)
             {
@@ -171,7 +184,12 @@ namespace GRC.InternalAudit
 		 [AbpAuthorize(AppPermissions.Pages_AuditFindings_Create)]
 		 protected virtual async Task Create(CreateOrEditAuditFindingDto input)
          {
-            var auditFinding = ObjectMapper.Map<AuditFinding>(input);
+			var auditQuestion =  (from a in _auditQuestionRepository.GetAll()
+											where a.QuestionId == input.ChecklistQuestionId
+											select a).FirstOrDefault();
+			auditQuestion.ReportFinding= true;
+			await _auditQuestionRepository.UpdateAsync(auditQuestion);
+			var auditFinding = ObjectMapper.Map<AuditFinding>(input);
 
 			
 			if (AbpSession.TenantId != null)
@@ -193,7 +211,10 @@ namespace GRC.InternalAudit
 		 [AbpAuthorize(AppPermissions.Pages_AuditFindings_Delete)]
          public async Task Delete(EntityDto input)
          {
-            await _auditFindingRepository.DeleteAsync(input.Id);
+			var data = (from a in _auditFindingRepository.GetAll()
+						where a.ChecklistQuestionId == input.Id
+						select a.Id).FirstOrDefault();
+            await _auditFindingRepository.DeleteAsync(data);
          } 
 
 		public async Task<FileDto> GetAuditFindingsToExcel(GetAllAuditFindingsForExcelInput input)

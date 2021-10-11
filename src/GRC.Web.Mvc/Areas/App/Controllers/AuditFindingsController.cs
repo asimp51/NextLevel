@@ -14,6 +14,8 @@ using Abp.Organizations;
 using GRC.LookUps;
 using System.Linq;
 using System.Linq.Dynamic.Core;
+using System.Collections.Generic;
+
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -26,8 +28,9 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<InternalAuditScheduleAuditCriterias> _internalAuditScheduleAuditCriteriasRepository;
         private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
         private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
+        private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
 
-        public AuditFindingsController(IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IAuditFindingsAppService auditFindingsAppService)
+        public AuditFindingsController(IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IAuditFindingsAppService auditFindingsAppService)
         {
             _auditFindingsAppService = auditFindingsAppService;
             _internalAuditScheduleRepository = internalAuditScheduleRepository;
@@ -35,6 +38,7 @@ namespace GRC.Web.Areas.App.Controllers
             _internalAuditScheduleAuditCriteriasRepository = internalAuditScheduleAuditCriteriasRepository;
             _organizationUnitRepository = organizationUnitRepository;
             _ltAuditCriteriaRepository = ltAuditCriteriaRepository;
+            _internalAuditPlanRepository = internalAuditPlanRepository;
         }
 
         public ActionResult Index()
@@ -49,35 +53,16 @@ namespace GRC.Web.Areas.App.Controllers
        
 
 			 [AbpMvcAuthorize(AppPermissions.Pages_AuditFindings_Create, AppPermissions.Pages_AuditFindings_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id, int planId, int qId, string SubClauseText, int AuditScheduleId,int  ChecklistType)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, int planId, int qId, string SubClauseText, int AuditScheduleId,int  ChecklistType,bool Isview)
         {
             GetAuditFindingForEditOutput getAuditFindingForEditOutput;
-            var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
-                                          let Department = from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
-                                                           join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
-                                                           where o.Id == o1.InternalAuditScheduleId
-                                                           select o2
-                                          let Criteria = from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
-                                                         join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
-                                                         where o.Id == o1.InternalAuditScheduleId
-                                                         select o2
-                                          select new
-                                          {
-                                              Department=  Department.Select(objectiveLevel => new AuditFindingOrganizationUnitLookupTableDto
-                                              {
-                                                  Id = objectiveLevel.Id,
-                                                  DisplayName = objectiveLevel == null || objectiveLevel.DisplayName == null ? "" : objectiveLevel.DisplayName.ToString()
-                                              }).ToList(),
-                                              Crieria = Criteria.Select(objectiveLevel => new AuditFindingOrganizationUnitLookupTableDto
-                                              {
-                                                  Id = objectiveLevel.Id,
-                                                  DisplayName = objectiveLevel == null || objectiveLevel.AuditCriteriaName == null ? "" : objectiveLevel.AuditCriteriaName.ToString()
-                                              }).ToList()
-                                          }).FirstOrDefault() ;
 
+
+            List<AuditFindingOrganizationUnitLookupTableDto> Department1;
+            List<AuditFindingOrganizationUnitLookupTableDto> AuditCriteria;
             if (id.HasValue)
             {
-                getAuditFindingForEditOutput = await _auditFindingsAppService.GetAuditFindingForEdit(new EntityDto { Id = (int)id });
+                getAuditFindingForEditOutput = await _auditFindingsAppService.GetAuditFindingForEdit(new EntityDto { Id = (int)id }, Isview= Isview);
             }
             else
             {
@@ -87,22 +72,84 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         InternalAuditPlanId = planId,
                         ChecklistQuestionId = qId,
-                        Department=internalAuditSchedules.Department,
-                        AuditCriteria= internalAuditSchedules.Crieria,
+                      
                         Requirement = SubClauseText
                     }
                 };
             }
+            if (planId != 0)
+            {
+                var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
+                                              join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId
+
+                                              let Department = from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                                               join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
+                                                               where o.Id == o1.InternalAuditScheduleId
+                                                               select o2
+                                              let Criteria = from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                                             join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
+                                                             where o.Id == o1.InternalAuditScheduleId
+                                                             select o2
+                                              where ia.Id == planId
+                                              select new
+                                              {
+                                                  Department = Department.Select(objectiveLevel => new AuditFindingOrganizationUnitLookupTableDto
+                                                  {
+                                                      Id = objectiveLevel.Id,
+                                                      DisplayName = objectiveLevel == null || objectiveLevel.DisplayName == null ? "" : objectiveLevel.DisplayName.ToString()
+                                                  }).ToList(),
+                                                  Crieria = Criteria.Select(objectiveLevel => new AuditFindingOrganizationUnitLookupTableDto
+                                                  {
+                                                      Id = objectiveLevel.Id,
+                                                      DisplayName = objectiveLevel == null || objectiveLevel.AuditCriteriaName == null ? "" : objectiveLevel.AuditCriteriaName.ToString()
+                                                  }).ToList()
+                                              }).FirstOrDefault();
+                Department1 = internalAuditSchedules.Department;
+                AuditCriteria = internalAuditSchedules.Crieria;
+            }
+            else
+            {
+                var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
+                                              join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId
+
+                                              let Department = from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                                               join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
+                                                               where o.Id == o1.InternalAuditScheduleId
+                                                               select o2
+                                              let Criteria = from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                                             join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
+                                                             where o.Id == o1.InternalAuditScheduleId
+                                                             select o2
+                                              where ia.Id == getAuditFindingForEditOutput.AuditFinding.InternalAuditPlanId
+                                              select new
+                                              {
+                                                  Department = Department.Select(objectiveLevel => new AuditFindingOrganizationUnitLookupTableDto
+                                                  {
+                                                      Id = objectiveLevel.Id,
+                                                      DisplayName = objectiveLevel == null || objectiveLevel.DisplayName == null ? "" : objectiveLevel.DisplayName.ToString()
+                                                  }).ToList(),
+                                                  Crieria = Criteria.Select(objectiveLevel => new AuditFindingOrganizationUnitLookupTableDto
+                                                  {
+                                                      Id = objectiveLevel.Id,
+                                                      DisplayName = objectiveLevel == null || objectiveLevel.AuditCriteriaName == null ? "" : objectiveLevel.AuditCriteriaName.ToString()
+                                                  }).ToList()
+                                              }).FirstOrDefault();
+                Department1 = internalAuditSchedules.Department;
+                AuditCriteria = internalAuditSchedules.Crieria;
+            }
             var viewModel = new CreateOrEditAuditFindingModalViewModel()
 				{
 					AuditFinding = getAuditFindingForEditOutput.AuditFinding,
-					ChecklistQuestionQuestion = getAuditFindingForEditOutput.ChecklistQuestionQuestion,
+                    Department = Department1,
+                    AuditCriteria = AuditCriteria,
+                    ChecklistQuestionQuestion = getAuditFindingForEditOutput.ChecklistQuestionQuestion,
 					OrganizationProcessOrganizationProcessName = getAuditFindingForEditOutput.OrganizationProcessOrganizationProcessName,
 					OrganizationUnitDisplayName = getAuditFindingForEditOutput.OrganizationUnitDisplayName,
 					AuditFindingChecklistQuestionList = await _auditFindingsAppService.GetAllChecklistQuestionForTableDropdown(),
 					AuditFindingOrganizationProcessList = await _auditFindingsAppService.GetAllOrganizationProcessForTableDropdown(),
 					AuditFindingOrganizationUnitList = await _auditFindingsAppService.GetAllOrganizationUnitForTableDropdown(),                
-				};
+			
+            };
 
 				return PartialView("_CreateOrEditModal", viewModel);
 			}
