@@ -421,12 +421,15 @@
             });
 
             $(document).on("click", "#saveBtnA", function (e) {
-                e.stopPropagation()
+                e.preventDefault();
+                if (!e) var e = window.event
+                e.cancelBubble = true;
+                if (e.stopPropagation) e.stopPropagation()
                 save(function () {
 
-                    getInternalAuditActivities();
                     var id = $('#id').val()
                     abp.event.trigger('app.UpdateActivity', { id: id });
+                    getInternalAuditActivities();
 
                 });
             });
@@ -483,7 +486,10 @@
 
 
             $(document).on("click", '#saveAndFinish', function (e) {
-                e.stopPropagation()
+                e.preventDefault();
+                if (!e) var e = window.event
+                e.cancelBubble = true;
+                if (e.stopPropagation) e.stopPropagation()
 
                 $('#isFinished').val(true);
                 var id = $('#id').val()

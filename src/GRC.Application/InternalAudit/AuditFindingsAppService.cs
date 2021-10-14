@@ -60,8 +60,8 @@ namespace GRC.InternalAudit
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
 						.WhereIf(input.MinClassificationFilter != null, e => e.Classification >= input.MinClassificationFilter)
 						.WhereIf(input.MaxClassificationFilter != null, e => e.Classification <= input.MaxClassificationFilter)
-						.WhereIf(input.MinInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId >= input.MinInternalAuditPlanIdFilter)
-						.WhereIf(input.MaxInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId <= input.MaxInternalAuditPlanIdFilter)
+						.WhereIf(input.MinInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId == input.MinInternalAuditPlanIdFilter)
+					//	.WhereIf(input.MaxInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId <= input.MaxInternalAuditPlanIdFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ChecklistQuestionQuestionFilter), e => e.ChecklistQuestionFk != null && e.ChecklistQuestionFk.Question == input.ChecklistQuestionQuestionFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationProcessOrganizationProcessNameFilter), e => e.OrganizationProcessFk != null && e.OrganizationProcessFk.OrganizationProcessName == input.OrganizationProcessOrganizationProcessNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);

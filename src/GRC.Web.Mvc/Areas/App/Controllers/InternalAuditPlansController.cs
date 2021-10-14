@@ -298,12 +298,11 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> AddEditQuestionByProcess(int id, int OrganizationProcessId, int ChecklistSubClauseId, string flow = "", int CLC = 1)
         {
-            ChecklistQuestionDto getChecklistQuestionForEditOutput = null;
+            ChecklistQuestion getChecklistQuestionForEditOutput = null;
             int CLQ = 0;
             int AQ = 0;
-            List<ChecklistQuestionDto> getChecklistQuestion = JsonConvert.DeserializeObject<List<ChecklistQuestionDto>>(TempData["Question"].ToString()) ;
+          //  var getChecklistQuestion = JsonConvert.DeserializeObject<List<OrganizationP>>(TempData["Data"].ToString()) ;
          //   getChecklistQuestion = getChecklistQuestion.Distinct().ToList(); 
-            List<ChecklistSubClauseDto> getChecklistSubClause = JsonConvert.DeserializeObject<List<ChecklistSubClauseDto>>(TempData["SubClause"].ToString());
             //TempData["Question"] = JsonConvert.SerializeObject(cqs);
             //TempData["SubClause"] = JsonConvert.SerializeObject(subClause);
 
@@ -311,10 +310,11 @@ namespace GRC.Web.Areas.App.Controllers
 
             if (flow == "Next")
             {
-                getChecklistQuestionForEditOutput = (from up in getChecklistQuestion
-                                                     join clr in _checklistQuestionOrganizationProcessRepository.GetAll() on up.Id equals clr.ChecklistQuestionId
-                                                     where up.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
-                                                     select up).FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id > id) ?? new ChecklistQuestionDto();
+                getChecklistQuestionForEditOutput = (from clr in _checklistQuestionOrganizationProcessRepository.GetAll()
+                                                     join clq in _checklistQuestionRepository.GetAll() on clr.ChecklistQuestionId equals clq.Id
+                                                     join cls in _checklistSubClauseRepository.GetAll() on clq.ChecklistSubClauseId equals cls.Id
+                                                     where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
+                                                     select clq).FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id > id) ?? new ChecklistQuestion();
                 //if (getChecklistQuestionForEditOutput.Id == 0)
                 //{
                 //    getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().FirstOrDefault(c => c.ChecklistSubClauseId > ChecklistSubClauseId) ?? new ChecklistQuestion();
@@ -324,7 +324,7 @@ namespace GRC.Web.Areas.App.Controllers
                 AuditQ = (from aq in _auditQuestionRepository.GetAll()
                           where aq.QuestionId == getChecklistQuestionForEditOutput.Id
                           && aq.ChecklistSubClauseId == ChecklistSubClauseId
-                       //   && aq.OrganizationProessId == OrganizationProcessId
+                        && aq.OrganizationProessId == OrganizationProcessId
                           select new CreateOrEditAuditQuestionDto
                           {
                               Id = aq.Id,
@@ -334,17 +334,24 @@ namespace GRC.Web.Areas.App.Controllers
                               FilePath = aq.FilePath,
                               QuestionId = aq.QuestionId,
                               InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
-                              ChecklistSubClauseId = aq.ChecklistSubClauseId
+                              ChecklistSubClauseId = aq.ChecklistSubClauseId,
+                                                                    OrganizationProessId = aq.OrganizationProessId
 
                           }).FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
             }
             else if (flow == "Previous")
             {
-                getChecklistQuestionForEditOutput = (from up in getChecklistQuestion
-                                                     join clr in _checklistQuestionOrganizationProcessRepository.GetAll() on up.Id equals clr.ChecklistQuestionId
-                                                     where up.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
-                                                     && up.Id < id
-                                                     select up).ToList().LastOrDefault() ?? new ChecklistQuestionDto();
+                getChecklistQuestionForEditOutput = (from clr in _checklistQuestionOrganizationProcessRepository.GetAll()
+                                                     join clq in _checklistQuestionRepository.GetAll() on clr.ChecklistQuestionId equals clq.Id
+                                                     join cls in _checklistSubClauseRepository.GetAll() on clq.ChecklistSubClauseId equals cls.Id
+                                                     where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
+                                                     && clq.Id < id
+                                                     select clq).ToList().LastOrDefault() ?? new ChecklistQuestion();
+                //(from up in getChecklistQuestion
+                //                                     join clr in _checklistQuestionOrganizationProcessRepository.GetAll() on up.Id equals clr.ChecklistQuestionId
+                //                                     where up.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
+                //                                     && up.Id < id
+                //                                     select up).ToList().LastOrDefault() ?? new ChecklistQuestionDto();
                 //if (getChecklistQuestionForEditOutput.Id == 0)
                 //{
                 //    getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId < ChecklistSubClauseId).ToList().LastOrDefault() ?? new ChecklistQuestion();
@@ -352,16 +359,17 @@ namespace GRC.Web.Areas.App.Controllers
                 //}
                 if (CLC == 0)
                 {
-                    CLC = (from up in getChecklistQuestion
-                           join clr in _checklistQuestionOrganizationProcessRepository.GetAll() on up.Id equals clr.ChecklistQuestionId
-                           where up.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
-                           && up.Id < id
-                           select up).ToList().Count + 1;
+                    CLC = (from clr in _checklistQuestionOrganizationProcessRepository.GetAll()
+                           join clq in _checklistQuestionRepository.GetAll() on clr.ChecklistQuestionId equals clq.Id
+                           join cls in _checklistSubClauseRepository.GetAll() on clq.ChecklistSubClauseId equals cls.Id
+                           where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
+                           && clq.Id < id
+                           select clq).ToList().Count + 1;
                 }
                 AuditQ = (from aq in _auditQuestionRepository.GetAll()
                           where aq.QuestionId == getChecklistQuestionForEditOutput.Id
                           && aq.ChecklistSubClauseId == ChecklistSubClauseId
-                         // && aq.OrganizationProessId == OrganizationProcessId
+                         && aq.OrganizationProessId == OrganizationProcessId
                           select new CreateOrEditAuditQuestionDto
                           {
                               Id = aq.Id,
@@ -371,7 +379,9 @@ namespace GRC.Web.Areas.App.Controllers
                               FilePath = aq.FilePath,
                               QuestionId = aq.QuestionId,
                               InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
-                              ChecklistSubClauseId = aq.ChecklistSubClauseId
+                              ChecklistSubClauseId = aq.ChecklistSubClauseId,
+                              OrganizationProessId = aq.OrganizationProessId
+
 
                           }).FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
             }
@@ -379,16 +389,17 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 if (id == 0)
                 {
-                    getChecklistQuestionForEditOutput = (from up in getChecklistQuestion
-                                                        join clr in _checklistQuestionOrganizationProcessRepository.GetAll() on up.Id equals clr.ChecklistQuestionId
-                                                        where up.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
-                                                        select up).FirstOrDefault();
+                    getChecklistQuestionForEditOutput = (from  clr in _checklistQuestionOrganizationProcessRepository.GetAll() 
+                                                        join clq in _checklistQuestionRepository.GetAll() on clr.ChecklistQuestionId equals clq.Id
+                                                        join cls in _checklistSubClauseRepository.GetAll() on clq.ChecklistSubClauseId equals cls.Id
+                                                         where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
+                                                        select clq).FirstOrDefault();
                     if (getChecklistQuestionForEditOutput.Id != 0)
                     {
                         AuditQ = (from aq in _auditQuestionRepository.GetAll()
                                   where aq.QuestionId == getChecklistQuestionForEditOutput.Id 
                                   && aq.ChecklistSubClauseId == ChecklistSubClauseId
-                                //  && aq.OrganizationProessId==OrganizationProcessId
+                                 && aq.OrganizationProessId==OrganizationProcessId
                                   select new CreateOrEditAuditQuestionDto
                                   {
                                       Id = aq.Id,
@@ -407,7 +418,7 @@ namespace GRC.Web.Areas.App.Controllers
                         AuditQ = (from aq in _auditQuestionRepository.GetAll()
                                   where aq.QuestionId == getChecklistQuestionForEditOutput.Id
                                   && aq.ChecklistSubClauseId == ChecklistSubClauseId
-                               //   && aq.OrganizationProessId == OrganizationProcessId
+                                 && aq.OrganizationProessId == OrganizationProcessId
                                   select new CreateOrEditAuditQuestionDto
                                   {
                                       Id = aq.Id,
@@ -424,14 +435,15 @@ namespace GRC.Web.Areas.App.Controllers
                 }
                 else
                 {
-                    getChecklistQuestionForEditOutput = (from up in getChecklistQuestion
-                                                         join clr in _checklistQuestionOrganizationProcessRepository.GetAll() on up.Id equals clr.ChecklistQuestionId
-                                                         where up.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
-                                                         select up).FirstOrDefault(); 
+                    getChecklistQuestionForEditOutput = (from clr in _checklistQuestionOrganizationProcessRepository.GetAll()
+                                                         join clq in _checklistQuestionRepository.GetAll() on clr.ChecklistQuestionId equals clq.Id
+                                                         join cls in _checklistSubClauseRepository.GetAll() on clq.ChecklistSubClauseId equals cls.Id
+                                                         where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
+                                                         select clq).FirstOrDefault();
                     AuditQ = (from aq in _auditQuestionRepository.GetAll()
                               where aq.QuestionId == getChecklistQuestionForEditOutput.Id
                               && aq.ChecklistSubClauseId == ChecklistSubClauseId
-                            //  && aq.OrganizationProessId == OrganizationProcessId
+                              && aq.OrganizationProessId == OrganizationProcessId
                               select new CreateOrEditAuditQuestionDto
                               {
                                   Id = aq.Id,
@@ -441,27 +453,27 @@ namespace GRC.Web.Areas.App.Controllers
                                   FilePath = aq.FilePath,
                                   QuestionId = aq.QuestionId,
                                   InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
-                                  ChecklistSubClauseId = aq.ChecklistSubClauseId
-
+                                  ChecklistSubClauseId = aq.ChecklistSubClauseId,
+                                  OrganizationProessId=aq.OrganizationProessId
                               }).FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
 
                 }
             }
-           // var question = getChecklistQuestion.Distinct();
-           // CLQ =(from up in question
-           //       join clr in _checklistQuestionOrganizationProcessRepository.GetAll() on up.Id equals clr.ChecklistQuestionId
-           //       where up.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId==OrganizationProcessId
-           //       select up).Count();
-           //AQ = _auditQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.OrganizationProessId== OrganizationProcessId).Count();
+            // var question = getChecklistQuestion.Distinct();
+            // CLQ =(from up in question
+            //       join clr in _checklistQuestionOrganizationProcessRepository.GetAll() on up.Id equals clr.ChecklistQuestionId
+            //       where up.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId==OrganizationProcessId
+            //       select up).Count();
+            //AQ = _auditQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.OrganizationProessId== OrganizationProcessId).Count();
 
-           // if (flow == "Next")
-           // {
-           //     CLC = CLC + 1;
-           // }
-           // else if (flow == "Previous")
-           // {
-           //     CLC = CLC - 1;
-           // }
+            if (flow == "Next")
+            {
+                CLC = CLC + 1;
+            }
+            else if (flow == "Previous")
+            {
+                CLC = CLC - 1;
+            }
 
 
             if (AuditQ != null)
@@ -762,7 +774,7 @@ namespace GRC.Web.Areas.App.Controllers
             return View(viewModel);
         }
 
-        public async Task<ActionResult> InternalAuditPlanChecklistByProcess(int? auditPlanId, int? checklistId, bool isthere = false)
+        public async Task<ActionResult> InternalAuditPlanChecklistByProcess(int? auditPlanId, int? checklistId, int? auditscheduleId, bool isthere = false)
         {
 
             List<ChecklistMasterDto> ChecklistMaster = null;
@@ -843,22 +855,99 @@ namespace GRC.Web.Areas.App.Controllers
             //        ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion.AddRange(ChecklistQuestion);
             //    }
             //}
-            var OP = (from op in _organizationProcessRepository.GetAll()
-                      join qop in _checklistQuestionOrganizationProcessRepository.GetAll() on op.Id equals qop.OrganizationProcessId
-                      select qop).ToList();
-           
-             
-            var cqs = (from clq in OP
-                       join q in ChecklistQuestions on clq.ChecklistQuestionId equals q.Id
-                       select q).ToList();
-            var cq = cqs.FirstOrDefault();
-            var organPro = ObjectMapper.Map<List<OrganizationProcessDto>>((from op in _organizationProcessRepository.GetAll()
-                                                                           join qop in _checklistQuestionOrganizationProcessRepository.GetAll() on op.Id equals qop.OrganizationProcessId
-                                                                           select op).Distinct().ToList());
-            var ops = organPro.FirstOrDefault();
-            var subClause = (from clq in cqs
-                             join sub in ChecklistSubClauses on clq.ChecklistSubClauseId equals sub.Id
-                             select sub).Distinct().ToList();
+            var OP = (from op in await _organizationProcessRepository.GetAllListAsync()
+                      join clqp in await _checklistQuestionOrganizationProcessRepository.GetAllListAsync() on op.Id equals clqp.OrganizationProcessId into ps3
+                      from clqp in ps3.DefaultIfEmpty()
+                      join ql in await _checklistQuestionRepository.GetAllListAsync() on clqp.ChecklistQuestionId equals ql.Id into ps4
+                      from ql in ps4.DefaultIfEmpty()
+                      join sl in await _checklistSubClauseRepository.GetAllListAsync() on ql.ChecklistSubClauseId equals sl.Id into ps2
+                      from sl in ps2.DefaultIfEmpty()
+                      join cm in await _checklistMastersRepository.GetAllListAsync() on sl.ChecklistMasterId equals cm.Id into ps1
+                      from cm in ps1.DefaultIfEmpty()
+                      join cl in await _internalAuditPlanChecklistRepository.GetAllListAsync() on cm.ChecklistDetailId equals cl.ChecklistId into ps5
+                      from cl in ps5.DefaultIfEmpty()
+                      where cl.InternalAuditPlanId == auditPlanId
+                      group new { cm, sl, clqp,op } by new {planchecklistId= cl.Id,checklistid = cm.ChecklistDetailId,checkquesId=ql.Id,organizationP=op.OrganizationProcessName, organiId = op.Id, checklistsubId = sl.Id,question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause } into grp
+                      orderby grp.Key.organiId
+
+                      select new
+                      {
+                          Count = grp.Count(),
+                          Name = grp.Key.checklistclause,
+                          Id = grp.Key.checllistid,
+                          planchecklistId= grp.Key.planchecklistId,
+                          checkquesId = grp.Key.checkquesId,
+                          Opid= grp.Key.organiId,
+                          OrganizationProcess = grp.Key.organizationP,
+                          Question = grp.Key.question,
+                          SubName = grp.Key.checklistsub,
+                          SubId = grp.Key.checklistsubId
+                      }
+                                ).ToList();
+
+            //var query = from bug in OP
+            //            group bug by new { bug.OrganizationProcess,bug.Opid, bug.SubName,bug.SubId } into grouped
+            //            select new
+            //            {
+            //                Or = grouped.Key.OrganizationProcess,
+
+            //                Sub = grouped.Key.SubName,
+            //                Count = grouped.Count()
+            //            };
+            var data20 = OP.GroupBy(c => new { c.OrganizationProcess ,c.Opid,c.planchecklistId}).ToList();
+          //  var data21 = OP.GroupBy(c => new { c.SubId, c.SubName }).ToList();
+
+            List<OrganizationP> Ar = new List<OrganizationP>();
+
+
+            foreach (var itm in data20)
+            {
+              
+                OrganizationP Ars = new OrganizationP();
+                List<Clauses> S = new List<Clauses>();
+
+                Ars.ProcssName = itm.Key.OrganizationProcess;
+                Ars.ProcessId = itm.Key.Opid;
+                Ars.PlanchecklistId = itm.Key.planchecklistId;
+                var data21 = itm.GroupBy(c => new { c.SubName, c.SubId });
+
+                foreach (var itm1 in data21)
+                {
+                    Clauses S1 = new Clauses();
+                    List<Ques> Q3 = new List<Ques>();
+
+
+                    S1.ClauseName = itm1.Key.SubName;
+                    S1.ClauseId = itm1.Key.SubId;
+                    S.Add(S1);
+                    foreach (var itm2 in itm1)
+                    {
+                        Ques Q2 = new Ques();
+                        Q2.QId = itm2.checkquesId;
+                        Q2.Question = itm2.Question;
+                        Q3.Add(Q2);
+                    }
+
+                    S1.Questions = new List<Ques>();
+
+                    S1.Questions.AddRange(Q3);
+                   
+                }
+                Ars.SubClause = new List<Clauses>();
+                Ars.SubClause.AddRange(S);
+                Ar.Add(Ars);
+            }
+            //var cqs = (from clq in OP
+            //           join q in ChecklistQuestions on clq.Id equals q.Id
+            //           select q).ToList();
+            //var cq = cqs.FirstOrDefault();
+            //var organPro = ObjectMapper.Map<List<OrganizationProcessDto>>((from op in _organizationProcessRepository.GetAll()
+            //                                                               join qop in _checklistQuestionOrganizationProcessRepository.GetAll() on op.Id equals qop.OrganizationProcessId
+            //                                                               select op).Distinct().ToList());
+            //var ops = organPro.FirstOrDefault();
+            //var subClause = (from clq in cqs
+            //                 join sub in ChecklistSubClauses on clq.ChecklistSubClauseId equals sub.Id
+            //                 select sub).Distinct().ToList();
             //var subCla = (from clq in cqs
             //             join sub in subClause on clq.ChecklistSubClauseId equals sub.Id  into ps1
             //              from sub in ps1.DefaultIfEmpty()
@@ -867,48 +956,16 @@ namespace GRC.Web.Areas.App.Controllers
             //              Id=op.Id,
             //              Question=clq.Question,
             //              SubId=sub.Id
-
+                      
             //              }).ToList();
-          
-            TempData["Question"] = JsonConvert.SerializeObject(cqs.ToList(), Formatting.Indented,
-    new JsonSerializerSettings()
-    {
-        ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore
-    }); 
-            TempData["SubClause"] = JsonConvert.SerializeObject(subClause, Formatting.Indented,
-    new JsonSerializerSettings()
-    {
-        ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore
-    }); 
-
-            //join clq in ChecklistQuestions on clq.Id equals qop.ChecklistQuestionId
-            //select new CreateOrEditChecklistDetailViewModel()
-            //{
-            //    OrganizationProcesses = new OrganizationProcessDto
-            //    {
-            //        Id = op.Id,
-            //        OrganizationProcessName = op.OrganizationProcessName
-            //    },
-            //    ChecklistQuestionSingle = new ChecklistQuestionDto
-            //    {
-            //        Id = clq.Id,
-            //        Question = clq.Question
-            //    },
-
-
-            //});
-
-
-
-
-
+                   ViewData["Data"] = Ar;
+          //  TempData["Data"] = Ar.ToList();
             var viewModel = new CreateOrEditChecklistDetailViewModel()
             {
                 ChecklistDetail = ChecklistDetail,
-                OrganizationProcess = organPro,
-                InternalAuditPlanId=auditPlanId,
-              //  ChecklistSubClause=subClause,
-              //   ChecklistQuestionSingle =cq,
+                InternalAuditPlanId = auditPlanId,
+                //  ChecklistSubClause=subClause,
+                //   ChecklistQuestionSingle =cq,
                 InternalAuditChecklistId = icId
             };
 
@@ -953,7 +1010,29 @@ namespace GRC.Web.Areas.App.Controllers
         //        }
         //    }
         //}
+        public class Clauses
+        {
+            public string ClauseName { get; set; }
+            public int ClauseId { get; set; }
+            public List<Ques> Questions { get; set; }
 
+        }
+        public class Ques
+        {
+
+            public string Question { get; set; }
+            public int QId { get; set; }
+
+        }
+        public class OrganizationP
+        {
+            public List<Clauses> SubClause { get; set; }
+            public string ProcssName { get; set; }
+            public int ProcessId { get; set; }
+            public int PlanchecklistId { get; set; }
+
+
+        }
 
     }
 

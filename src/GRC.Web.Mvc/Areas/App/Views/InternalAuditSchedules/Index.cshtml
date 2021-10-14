@@ -131,8 +131,10 @@
                 <a class="dropdown-item" href="#">Block User</a>
             </div>*@
                                                                     <span class="fs-xl mb-3">@((itm.InternalAuditSchedule.AuditTypeId==1 || itm.InternalAuditSchedule.AuditTypeId==2 ||itm.InternalAuditSchedule.AuditTypeId==3 ||itm.InternalAuditSchedule.AuditTypeId==4 ||itm.InternalAuditSchedule.AuditTypeId==5) ? itm.OrganizationUnit : itm.InternalAuditSchedule.AuditLocation)</span>
+                                                                @if (itm.InternalAuditPlan != null && itm.InternalAuditSchedule.Status.Value==5)
+                                                                {
                                                                     @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = itm.InternalAuditPlan.Id, IsList = true })
-
+                                                                }
                                                                 </div>
 
                                                                 @if (itm.InternalAuditSchedule.Status.Value == 1)
@@ -254,8 +256,8 @@
                                                                 <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsplanreport" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" href="#"><i class="flaticon2-print"></i> </a>
                                                                 <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsdelete" @((itm.InternalAuditSchedule.Status == 4 || itm.InternalAuditSchedule.Status == 5) ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditSchedule.Id)" href="#"><i class="flaticon-delete"></i> </a>
 
-                                                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jschart" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditPlan.Id)" href="#"><i class="flaticon2-chart"></i> </a>
-                                                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsfinding" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditPlan.Id)" href="#"><i class="flaticon-eye"></i> </a>
+                                                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jschart" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" href="#"><i class="flaticon2-chart"></i> </a>
+                                                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsfinding" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" href="#"><i class="flaticon-eye"></i> </a>
 
                                                                 <!--<div class="btn-group" role="group">
                                                                         <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm" data-toggle="dropdown" aria-expanded="false" @(itm.InternalAuditSchedule.Status == 4 ? "style=display:none" : "style=display:block") href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">

@@ -73,9 +73,11 @@ namespace GRC.InternalAudit
 				
 
 		var internalAuditSchedules = from o in pagedAndFilteredInternalAuditSchedules
-									 join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId
-									 join iac in _internalAuditPlanChecklistRepository.GetAll() on ia.Id equals iac.InternalAuditPlanId
-										 let Department = from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+									 join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
+									 from ia in ps1.DefaultIfEmpty()
+									 join iac in _internalAuditPlanChecklistRepository.GetAll() on ia.Id equals iac.InternalAuditPlanId into ps2
+									 from iac in ps2.DefaultIfEmpty()
+									 let Department = from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
 														  join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
 														  where o.Id == o1.InternalAuditScheduleId
 														  select o2.DisplayName

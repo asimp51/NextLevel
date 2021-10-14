@@ -14,7 +14,7 @@
     }*@
 
 <div id="panel-8" class="panel">
-    @await Component.InvokeAsync("ChecklistProgress", new { ChecklistSubClauseId = Model.ChecklistSubClauseId,CLC=Model.CLC })
+    @await Component.InvokeAsync("ChecklistProgress", new { ChecklistSubClauseId = Model.ChecklistSubClauseId,CLC=Model.CLC, isProcess = false })
 
     <div class="panel-container show">
         <div class="panel-content">

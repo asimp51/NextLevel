@@ -17,25 +17,42 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ChecklistProgress
     {
         private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
         private readonly IRepository<AuditQuestion> _auditQuestionRepository;
-
-        public ChecklistProgressViewComponent(IRepository<AuditQuestion> auditQuestionRepository,IRepository<ChecklistQuestion> checklistQuestionRepository)
+        private readonly IRepository<ChecklistSubClause> _checklistSubClauseRepository;
+        private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
+        public ChecklistProgressViewComponent(IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<AuditQuestion> auditQuestionRepository,IRepository<ChecklistQuestion> checklistQuestionRepository)
         {
             _checklistQuestionRepository = checklistQuestionRepository;
             _auditQuestionRepository = auditQuestionRepository;
+            _checklistSubClauseRepository = checklistSubClauseRepository;
+            _checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
         }
 
 
-        public async Task<IViewComponentResult> InvokeAsync(int? ChecklistSubClauseId,int CLC)
+        public async Task<IViewComponentResult> InvokeAsync(int? ChecklistSubClauseId,int CLC,bool isProcess,int OrganizationProcessId)
         {
 
             int CLQ = 0;
             int AQ = 0;
-            CLQ =(from clq in await _checklistQuestionRepository.GetAllListAsync()
-                  where clq.ChecklistSubClauseId == ChecklistSubClauseId
-                  select clq).Count();
-            AQ =(from aq in await _auditQuestionRepository.GetAllListAsync()
-                 where aq.ChecklistSubClauseId == ChecklistSubClauseId
-                 select aq).Count();
+            if (!isProcess)
+            {
+                CLQ = (from clq in await _checklistQuestionRepository.GetAllListAsync()
+                       where clq.ChecklistSubClauseId == ChecklistSubClauseId
+                       select clq).Count();
+                AQ = (from aq in await _auditQuestionRepository.GetAllListAsync()
+                      where aq.ChecklistSubClauseId == ChecklistSubClauseId
+                      select aq).Count();
+            }
+            else
+            {
+                CLQ = (from clr in await _checklistQuestionOrganizationProcessRepository.GetAllListAsync()
+                 join clq in await _checklistQuestionRepository.GetAllListAsync() on clr.ChecklistQuestionId equals clq.Id
+                 join cls in await _checklistSubClauseRepository.GetAllListAsync() on clq.ChecklistSubClauseId equals cls.Id
+                 where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
+                 select clq).Count();
+                AQ = (from aq in await _auditQuestionRepository.GetAllListAsync()
+                      where aq.ChecklistSubClauseId == ChecklistSubClauseId && aq.OrganizationProessId== OrganizationProcessId
+                      select aq).Count();
+            }
             ViewBag.CLQ = CLQ;
             ViewBag.AQ = AQ;
             ViewBag.CLC = CLC;

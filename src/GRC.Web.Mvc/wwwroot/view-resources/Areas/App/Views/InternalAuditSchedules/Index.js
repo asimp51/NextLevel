@@ -31,7 +31,12 @@
             modalClass: "SelectAuditPlanChecklist"
         });
 
-        var _createReportModal = new app.RightModalManager({
+        var _createReportModal1 = new app.RightModalManager({
+            viewUrl: abp.appPath + "App/InternalAuditSchedules/GetReport",
+            //  scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InernalAuditSchedule/_GetAuditPlanChecklistModel.js",
+            modalClass: "GetAuditCharts"
+        });
+        var _createReportModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + "App/InternalAuditSchedules/GetReport",
             //  scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InernalAuditSchedule/_GetAuditPlanChecklistModel.js",
             modalClass: "GetAuditCharts"
@@ -80,7 +85,7 @@
 
                         }
                         else {
-                            _createChecklistModal.open({ auditPlanid: id });
+                            _createChecklistModal.open({ auditPlanid: id[0] });
 
                         }
                         // Dual Listbox
@@ -100,7 +105,7 @@
             debugger;
             $("#clType").val(2);
 
-            var id = $(this)[0].id;
+            var id = $(this)[0].id.split("-");
             if (id == "") {
                 abp.notify.info(app.localize('AuditplanOrChecklistNotExist'));
 
@@ -130,17 +135,17 @@
                     async: false,
                     //contentType: "application/json; charset=utf-8",
                     data: {
-                        "auditTypeId": id
+                        "auditTypeId": id[0]
                     },
                     success: function (data) {
                         debugger;
                         abp.ui.clearBusy()
                         if (data.result != null) {
-                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId;
+                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId + "&auditscheduleId=" + id[1];
 
                         }
                         else {
-                            _createChecklistModal.open({ auditPlanid: id });
+                            _createChecklistModal.open({ auditPlanid: id[0] });
 
                         }
                         // Dual Listbox
@@ -159,25 +164,37 @@
         $('.jschart').click(function () {
             debugger;
             var id = $(this)[0].id;
+            if (id != "") {
+                _createReportModal1.open({ auditPlanid: id, Ischart: 1 });
+            }
+            else {
+                abp.notify.info(app.localize('NoPlanFound'));
 
-            _createReportModal.open({ auditPlanid: id, Ischart: 1 });
-
+            }
 
         });
         $('.jsfinding').click(function () {
             debugger;
             var id = $(this)[0].id;
+            if (id != "") {
+                _createReportModal1.open({ auditPlanid: id, Ischart: 2 });
+            }
+            else {
+                abp.notify.info(app.localize('NoPlanFound'));
 
-            _createReportModal.open({ auditPlanid: id, Ischart: 2 });
-
+            }
 
         });
         $('.jsplanreport').click(function () {
             debugger;
             var id = $(this)[0].id;
+            if (id != "") {
+                _createReportModal.open({ auditPlanid: id, Ischart: 3 });
+            }
+            else {
+                abp.notify.info(app.localize('NoPlanFound'));
 
-            _createReportModal.open({ auditPlanid: id, Ischart: 3 });
-
+            }
 
         });
 

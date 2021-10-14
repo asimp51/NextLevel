@@ -54,5 +54,8 @@ else
     </div>
 }
 <script type="text/javascript">
-        @Html.Raw(pieChart.CreateChartCode("pieChart"));
+    @if(pieChart != null) {
+                @Html.Raw(pieChart.CreateChartCode("pieChart"));
+
+            }
 </script>

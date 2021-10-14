@@ -1,61 +1,618 @@
 ﻿@using ChartJSCore.Models;
 
 @{
-    //int f1 = ViewBag.C;
+    int f1 = ViewBag.C;
     //int f2 = ViewBag.N;
     var data = ViewBag.Data;
+    var AuditDetail = ViewBag.Detail;
+    var MainClause = ViewBag.MainClause;
+    var MainClausePer = ViewBag.MainClausePer;
+    int MainCount= MainClause.Count;
     //Chart pieChart = (Chart)ViewData["PieChart"];
     int i = 0;
 }
 
-@foreach (var itm in data)
-{
-    <div class="row">
-        <div class="col-xl-12">
-            <div id="panel-@(i)" class="panel">
-                <div class="panel-hdr">
-                    <h2>
-                        @itm.SubCaluse
-                    </h2>
-                    <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm.CPercentage" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
-                        <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@itm.CPercentage</span>
-                    </div>
-                    @*<div class="js-easy-pie-chart color-primary-500 d-inline-flex" data-percent="@itm.CPercentage" data-piesize="50" data-linewidth="5" data-scalelength="2">
-            <span class="js-percent d-flex align-items-center justify-content-center position-absolute pos-left pos-right pos-top pos-bottom fw-300 fs-xs">@itm.CPercentage</span>
-        </div>*@
+<div class="panel-container show">
+    <div class="panel-content">
+
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_change_pill_justified-1">@L("GeneralInformation")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-2">@L("Confidentiality")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-3">@L("Objectives")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-4">@L("Summary")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-5">@L("Trail")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-6">@L("Findings")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-7">@L("ObservationsandOpportunitiesforImprovement")</a></li>
+
+        </ul>
+        <div class="tab-content py-3">
+            <div class="tab-pane fade show active" id="js_change_pill_justified-1" role="tabpanel">
+
+
+                <table class="table table-sm table-bordered m-0">
+                    <tbody>
+                        <tr>
+                            <td width="121">
+                                <strong>Company&rsquo;s Name:</strong>
+                            </td>
+                            <td colspan="3" width="531">
+                                <p>@AuditDetail.LoginInformations.Tenant.Name</p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="121">
+                                <strong>Address:</strong>
+                            </td>
+                            <td colspan="3" width="531">
+                                <p>Auto filled but option to change it here</p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="121">
+                                <strong>Audit Type</strong>
+                            </td>
+                            <td colspan="3" width="531">
+                                <p>@AuditDetail.InternalAuditSchedule.AuditType</p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="121">
+                                <strong>Audit Standard(s)/ Criteria:</strong>
+                            </td>
+                            <td colspan="3" width="531">
+                                <p>@AuditDetail.AuditCriteria</p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="121">
+                                <strong>Audit Scope</strong>
+                            </td>
+                            <td colspan="3" width="531">
+                                <p>Free Text field<em> (The audit scope includes factors as locations, functions, activities and processes to be audited, as well as the time period covered by the audit)</em></p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="121">
+                                <strong>Auditee Representatives:</strong>
+                            </td>
+                            <td colspan="3" width="531">
+                                <p>@AuditDetail.OrganizationUnit</p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="121">
+                                <strong>Date(s) of audit(s):</strong>
+                            </td>
+                            <td colspan="3" width="531">
+                                <p>@AuditDetail.InternalAuditPlan.StartDate.ToString("dd/MM/yyyy")  @AuditDetail.InternalAuditPlan.EndDate.ToString("dd/MM/yyyy")</p>
+                            </td>
+                        </tr>
+                        @*<tr>
+                        <td width="121">
+                            <p>EAC Code:</p>
+                        </td>
+                        <td width="208">
+                            <p><em>Have these RED fields in the DB but hide them but they might be used at some time.</em></p>
+                        </td>
+                        <td width="142">
+                            <p>NACE Code:</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="121">
+                            <p>No. of Employees:</p>
+                        </td>
+                        <td width="142">
+                            <p>No. of Shifts:</p>
+                        </td>
+                    </tr>*@
+                        <tr>
+                            <td width="121">
+                                <strong>Lead auditor:</strong>
+                            </td>
+                            <td width="208">
+                                @foreach (var itm in AuditDetail.Auditor)
+                                {
+                                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
+
+                                    <div class="d-flex w-100 px-3 py-2 text-dark hover-white cursor-pointer show-child-on-hover">
+                                        <div class="profile-image-md rounded-circle" style="background-image:url('@profilePicture'); background-size: cover;"></div>
+                                        <div class="px-2 flex-1">
+                                            <div class="text-truncate text-truncate-md">
+
+                                                @itm.Name @itm.Surname
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                }
+                            </td>
+                            <td width="142">
+                                <strong>Additional team member(s):</strong>
+                            </td>
+                            <td width="182">
+                                @foreach (var itm in AuditDetail.AuditTeam)
+                                {
+                                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
+
+                                    <div class="d-flex w-100 px-3 py-2 text-dark hover-white cursor-pointer show-child-on-hover">
+                                        <div class="profile-image-md rounded-circle" style="background-image:url('@profilePicture'); background-size: cover;"></div>
+                                        <div class="px-2 flex-1">
+                                            <div class="text-truncate text-truncate-md">
+
+                                                @itm.Name @itm.Surname
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+            <div class="tab-pane fade" id="js_change_pill_justified-2" role="tabpanel">
+                <div id="Statement">
+                    <h1>CONFIDENTIALITY STATEMENT: </h1>
+                    <p>This report is confidential and distribution is limited to the audit team, auditee and the company’s management. (This should be the pre populated text, however, the client can change it as per their needs) .</p>
                 </div>
-                <div class="panel-container show">
-                    <div class="panel-content">
-                        @foreach (var itm1 in itm.Question)
-                        {
-                            if(itm1.Compliant == 1)
+                @*<p><input class="btn btn-sm btn-primary" type="button" id="Statement" value="Save"></p>*@
+
+            </div>
+            <div class="tab-pane fade" id="js_change_pill_justified-3" role="tabpanel">
+                <div id="Objective">
+                    <p>The objectives of this audit included:</p>
+                    <p>&eth; determination of the extent of conformity of the management system to be audited, or parts of it,</p>
+                    <p>with audit criteria;</p>
+                    <p>&eth; evaluation of the effectiveness of the management system in meeting its intended results;</p>
+                    <p>&eth; identification of opportunities for potential improvement of the management system;</p>
+                    <p>&eth; evaluation of the suitability and adequacy of the management system with respect to the context</p>
+                    <p>and strategic direction of the auditee;</p>
+                    <p>&eth; evaluation of the capability of the management system to assist the organization in meeting</p>
+                    <p>relevant statutory and regulatory requirements and other requirements to which the organization</p>
+                    <p>is committed;</p>
+                    <p>&eth; evaluation of the capability of the management system to establish and achieve objectives and</p>
+                    <p>effectively address risks and opportunities, in a changing context, including the implementation of the related actions.</p>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="js_change_pill_justified-4" role="tabpanel">
+                <div id="Summary">
+                    <p>The audit team conducted a process-based audit focusing on significant aspects/risks/objectives required by the standard(s). The audit methods used were interviews, observation of activities and review of documentation and records. The structure of the audit was in accordance with the audit plan.</p>
+                    <p>Based on the audit evidence, the audit team concludes the following:</p>
+                </div>
+                <table class="table table-sm table-bordered m-0">
+                    <tbody>
+                        <tr>
+                            <td width="205">
+                                <p>Major Nonconformity(s)</p>
+                            </td>
+                            <td width="138">
+                                <p>0 (auto populated)</p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="205">
+                                <p>Minor Nonconformity(s)</p>
+                            </td>
+                            <td width="138">
+                                <p>0 (auto populated)</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table>
+                    <tbody>
+                        <tr>
+                            <td width="169">
+                                <p><strong>Overall QMS Compliance %</strong></p>
+                            </td>
+                            <td width="169">
+                                <canvas id="demo"></canvas>
+                            </td>
+                    </tbody>
+                </table>
+                
+              
+
+                <table class="table table-sm table-bordered m-0">
+                    <tbody>
+                        
+                            @for (int j = 0; j < MainCount; j++)
                             {
-                            <div class="panel-tag">
+                        <tr>
+                            <td width="205">
+                                <p><strong>@MainClause[j] %</strong>(s)</p>
+                            </td>
+                            <td width="138">
+                                <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@MainClausePer[j]" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
+                                    <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@MainClausePer[j]</span>
+                                </div>
+                            </td>
+                        </tr>
+                              
+                                }
+
+                            
+                        </tbody>
+                </table>
+            </div>
+
+            <div class="tab-pane fade" id="js_change_pill_justified-5" role="tabpanel">
+                @foreach (var itm in data)
+        {
+            <div class="row">
+                <div class="col-xl-12">
+                    <div id="panel-@(i)" class="panel">
+                        <div class="panel-hdr">
+                            <h2>
+                                @itm.SubCaluse
+                            </h2>
+                            <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm.CPercentage" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
+                                <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@itm.CPercentage</span>
+                            </div>
+
+                        </div>
+                        <div class="panel-container show">
+                            <div class="panel-content">
+                                @foreach (var itm1 in itm.Question)
+                                {
+                                    if(itm1.Compliant == 1)
+                                    {
+                                    <div class="panel-tag">
+                                        @itm1.Question
+                                    </div>
+                                    <p class="p-5">@Html.Raw(itm1.Description)</p>
+                                    }
+                            else
+                            {
+                            <div class="panel-tag1">
                                 @itm1.Question
                             </div>
                             }
-                    else
-                    {
-                    <div class="panel-tag1">
-                        @itm1.Question
-                    </div>
-                    }
-                        }
+                                }
 
 
+                            </div>
+                        </div>
                     </div>
+
                 </div>
             </div>
-           
+        }
+
+            </div>
+
+            <div class="tab-pane fade" id="js_change_pill_justified-6" role="tabpanel">
+                <div id="Statement">
+                    <h1>CONFIDENTIALITY STATEMENT: </h1>
+                    <p>This report is confidential and distribution is limited to the audit team, auditee and the company’s management. (This should be the pre populated text, however, the client can change it as per their needs) .</p>
+                </div>
+                @*<p><input class="btn btn-sm btn-primary" type="button" id="Statement" value="Save"></p>*@
+
+            </div>
+            <div class="tab-pane fade" id="js_change_pill_justified-7" role="tabpanel">
+                <div id="Improvement">
+                    <table width="656">
+                        <tbody>
+                            <tr>
+                                <td width="656">
+                                    <ul>
+                                        <li><strong>Include any useful comparison with the results of prior audits</strong></li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width="656">
+                                    <p><strong>1.</strong> Consider better identification of rejected boxes in injection molding to avoid any accidental mix up with the boxes used for sorting parts.</p>
+                                    <p><strong>2.</strong> To improve root cause analysis on corrective actions, consider using an established yet simple root cause analysis technique.</p>
+                                    <p><strong>3.</strong> To better monitor shipment errors, consider normalizing the goal with the number of shipments made during that time.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+
+                        <div class="sigPad" id="smoothed" style="width:404px;">
+                            <ul class="sigNav" style="display: block;">
+                                <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
+                                <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
+                            </ul>
+                            <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                <div class="typed" style="display: none;"></div>
+                                <canvas class="pad" width="400" height="150"></canvas>
+                                <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                </div>
+
+            </div>
+
         </div>
+
     </div>
-}
+</div>
+
+
+
+
 <script>
+    var gauge = new RadialGauge({
+        renderTo: 'demo',
+        // more settings here
+        width:"250",
+        height:"250",
+        units:"%",
+        title:"Compliance Meter",
+        minvalue:"0",
+        maxvalue:"100",
+        majorticks:"[0,10,20,30,40,50,60,70,80,90,100]",
+        minorticks:"2",
+        stroketicks:"true",
+        highlights:[
+            { "from": 0, "to": 40, "color": "rgba(207, 0, 15, 1)" },
+            { "from": 40, "to": 100, "color": "rgba(30, 130, 76, 1)" }
+                ],
+        ticksangle:"225",
+        startangle:"67.5",
+        colormajorticks:"#ddd",
+        colorminorticks:"#ddd",
+        colortitle:"#eee",
+        colorunits:"#ccc",
+        colornumbers:"#eee",
+        colorplate:"#222",
+        bordershadowwidth:"0",
+        borders:"true",
+    needletype:"arrow",
+    needlewidth:"2",
+    needlecirclesize:"7",
+    needlecircleouter:"true",
+    needlecircleinner:"false",
+    animationduration:"1500",
+    animationrule:"linear",
+    colorborderouter:"#333",
+    colorborderouterend:"#111",
+    colorbordermiddle:"#222",
+    colorbordermiddleend:"#111",
+    colorborderinner:"#111",
+    colorborderinnerend:"#333",
+    colorneedleshadowdown:"#333",
+    colorneedlecircleouter:"#333",
+    colorneedlecircleouterend:"#111",
+    colorneedlecircleinner:"#111",
+    colorneedlecircleinnerend:"#222",
+    valueboxborderradius:"0",
+    colorvalueboxrect:"#222",
+    colorvalueboxrectend:"#333",
+    fontvalue:"Led",
+    fontnumbers:"Led",
+    fonttitle:"Led",
+    fontunits:"Led"
+    }).draw();
+    gauge.value = @f1;
+    document.getElementById("demo").setAttribute("data-value", 59);
+    var _internalAuditPlansService = abp.services.app.internalAuditPlans;
+
+    ////var Statement = document.getElementById('Statement');
+    ////Statement.setAttribute('contenteditable', true);
+
+    ////CKEDITOR.inline('Statement', {
+    ////    // Allow some non-standard markup that we used in the introduction.
+    ////    //extraAllowedContent: 'a(documentation);abbr[title];code',
+    ////    //removePlugins: 'stylescombo',
+    ////    extraPlugins: 'sourcedialog',//inlinesave,notification',
+    ////    //removeButtons: 'PasteFromWord',
+    ////    //// Show toolbar on startup (optional).
+    ////    //startupFocus: true
+    ////    //config.inlinesave = {
+    ////    //    postUrl: '/myurl',
+    ////    //    postData: { test: true },
+    ////    //    onSave: function (editor) { console.log('clicked save', editor); return true; },
+    ////    //    onSuccess: function (editor, data) { console.log('save successful', editor, data); },
+    ////    //    onFailure: function (editor, status, request) { console.log('save failed', editor, status, request); },
+    ////    //    successMessage: 'Yay we saved it!',
+    ////    //    errorMessage: 'Something went wrong :(',
+    ////    //    useJSON: false,
+    ////    //    useColorIcon: false
+    ////    //},
+    ////    on: {
+    ////        blur: function (event) {
+    ////            var data = event.editor.getData();
+    ////            alert(data)
+
+    ////            _internalAuditPlansService.update({
+    ////                id: true,
+    ////                Statement: data
+    ////            }).done(function () {
+    ////                abp.notify.info(app.localize('SavedSuccessfully'));
+
+                  
+    ////            }).always(function () {
+    ////                abp.ui.clearBusy();
+    ////            });
+    ////            //var request = jQuery.ajax({
+    ////            //    url: "/admin/cms-pages/inline-update",
+    ////            //    type: "POST",
+    ////            //    data: {
+    ////            //        content: data,
+    ////            //        content_id: content_id,
+    ////            //        tpl: tpl
+    ////            //    },
+    ////            //    dataType: "html"
+    ////            //});
+
+    ////        }
+    ////    }
+    ////});
+
+    ////var Statement = document.getElementById('Objective');
+    ////Statement.setAttribute('contenteditable', true);
+
+    ////CKEDITOR.inline('Objective', {
+    ////    // Allow some non-standard markup that we used in the introduction.
+    ////    //extraAllowedContent: 'a(documentation);abbr[title];code',
+    ////    //removePlugins: 'stylescombo',
+    ////    extraPlugins: 'sourcedialog',//inlinesave,notification',
+    ////    //removeButtons: 'PasteFromWord',
+    ////    //// Show toolbar on startup (optional).
+    ////    //startupFocus: true
+    ////    //config.inlinesave = {
+    ////    //    postUrl: '/myurl',
+    ////    //    postData: { test: true },
+    ////    //    onSave: function (editor) { console.log('clicked save', editor); return true; },
+    ////    //    onSuccess: function (editor, data) { console.log('save successful', editor, data); },
+    ////    //    onFailure: function (editor, status, request) { console.log('save failed', editor, status, request); },
+    ////    //    successMessage: 'Yay we saved it!',
+    ////    //    errorMessage: 'Something went wrong :(',
+    ////    //    useJSON: false,
+    ////    //    useColorIcon: false
+    ////    //},
+    ////    on: {
+    ////        blur: function (event) {
+    ////            var data = event.editor.getData();
+    ////            alert(data)
+
+    ////            _internalAuditPlansService.update({
+    ////                id: true,
+    ////                Statement: data
+    ////            }).done(function () {
+    ////                abp.notify.info(app.localize('SavedSuccessfully'));
+
+
+    ////            }).always(function () {
+    ////                abp.ui.clearBusy();
+    ////            });
+    ////            //var request = jQuery.ajax({
+    ////            //    url: "/admin/cms-pages/inline-update",
+    ////            //    type: "POST",
+    ////            //    data: {
+    ////            //        content: data,
+    ////            //        content_id: content_id,
+    ////            //        tpl: tpl
+    ////            //    },
+    ////            //    dataType: "html"
+    ////            //});
+
+    ////        }
+    ////    }
+    ////});
+
+    ////var Statement = document.getElementById('Summary');
+    ////Statement.setAttribute('contenteditable', true);
+
+    ////CKEDITOR.inline('Summary', {
+    ////    // Allow some non-standard markup that we used in the introduction.
+    ////    //extraAllowedContent: 'a(documentation);abbr[title];code',
+    ////    //removePlugins: 'stylescombo',
+    ////    extraPlugins: 'sourcedialog',//inlinesave,notification',
+    ////    //removeButtons: 'PasteFromWord',
+    ////    //// Show toolbar on startup (optional).
+    ////    //startupFocus: true
+    ////    //config.inlinesave = {
+    ////    //    postUrl: '/myurl',
+    ////    //    postData: { test: true },
+    ////    //    onSave: function (editor) { console.log('clicked save', editor); return true; },
+    ////    //    onSuccess: function (editor, data) { console.log('save successful', editor, data); },
+    ////    //    onFailure: function (editor, status, request) { console.log('save failed', editor, status, request); },
+    ////    //    successMessage: 'Yay we saved it!',
+    ////    //    errorMessage: 'Something went wrong :(',
+    ////    //    useJSON: false,
+    ////    //    useColorIcon: false
+    ////    //},
+    ////    on: {
+    ////        blur: function (event) {
+    ////            var data = event.editor.getData();
+    ////            alert(data)
+
+    ////            _internalAuditPlansService.update({
+    ////                id: true,
+    ////                Statement: data
+    ////            }).done(function () {
+    ////                abp.notify.info(app.localize('SavedSuccessfully'));
+
+
+    ////            }).always(function () {
+    ////                abp.ui.clearBusy();
+    ////            });
+    ////            //var request = jQuery.ajax({
+    ////            //    url: "/admin/cms-pages/inline-update",
+    ////            //    type: "POST",
+    ////            //    data: {
+    ////            //        content: data,
+    ////            //        content_id: content_id,
+    ////            //        tpl: tpl
+    ////            //    },
+    ////            //    dataType: "html"
+    ////            //});
+
+    ////        }
+    ////    }
+    ////});
+
+    ////var Statement = document.getElementById('Improvement');
+    ////Statement.setAttribute('contenteditable', true);
+
+    ////CKEDITOR.inline('Improvement', {
+    //    // Allow some non-standard markup that we used in the introduction.
+    //    //extraAllowedContent: 'a(documentation);abbr[title];code',
+    //    //removePlugins: 'stylescombo',
+    //    extraPlugins: 'sourcedialog',//inlinesave,notification',
+    //    //removeButtons: 'PasteFromWord',
+    //    //// Show toolbar on startup (optional).
+    //    //startupFocus: true
+    //    //config.inlinesave = {
+    //    //    postUrl: '/myurl',
+    //    //    postData: { test: true },
+    //    //    onSave: function (editor) { console.log('clicked save', editor); return true; },
+    //    //    onSuccess: function (editor, data) { console.log('save successful', editor, data); },
+    //    //    onFailure: function (editor, status, request) { console.log('save failed', editor, status, request); },
+    //    //    successMessage: 'Yay we saved it!',
+    //    //    errorMessage: 'Something went wrong :(',
+    //    //    useJSON: false,
+    //    //    useColorIcon: false
+    //    //},
+    //    on: {
+    //        blur: function (event) {
+    //            var data = event.editor.getData();
+    //            alert(data)
+
+    //            _internalAuditPlansService.update({
+    //                id: true,
+    //                Statement: data
+    //            }).done(function () {
+    //                abp.notify.info(app.localize('SavedSuccessfully'));
+
+
+    //            }).always(function () {
+    //                abp.ui.clearBusy();
+    //            });
+    //            //var request = jQuery.ajax({
+    //            //    url: "/admin/cms-pages/inline-update",
+    //            //    type: "POST",
+    //            //    data: {
+    //            //        content: data,
+    //            //        content_id: content_id,
+    //            //        tpl: tpl
+    //            //    },
+    //            //    dataType: "html"
+    //            //});
+
+    //        }
+    //    }
+    //});
+
+   
     $('.js-easy-pie-chart').easyPieChart({
         barColor: '#34ba48',
-       trackColor: '#f9f9f9',
-       scaleColor: '#dfe0e0',
-      scaleLength: 5,
+        trackColor: '#f9f9f9',
+        scaleColor: '#dfe0e0',
+        scaleLength: 5,
         lineCap: 'round',
         lineWidth: 3,
         trackWidth: undefined,
@@ -66,4 +623,121 @@
             enabled: true
         },
     });
+
+    var instance = $('.sigPad').signaturePad({
+        drawOnly: true,
+        validateFields: true,
+        // The class applied to the new error Html element
+        errorClass: 'error',
+        // The error message displayed on invalid submission
+        errorMessage: 'Please enter your name',
+        // The error message displayed when drawOnly and no signature is drawn
+        errorMessageDraw: 'Please sign the document',
+
+        // executed before the form is validated
+        onBeforeValidate: function (context, settings) {
+            //  do something
+        },
+
+        // executed when the form is invalid
+        onFormError: function (errors, context, settings) {
+            //  do something
+        },
+
+        // executed every time the user draws a new segment in their signature
+        onDraw: function () {
+            //  do something
+        },
+
+        // executed whenever the user completes their drawing segment
+        onDrawEnd: function () {
+            //  do something
+        },
+
+
+
+
+        //     // What action should be highlighted first: typeIt or drawIt
+        //     defaultAction: 'typeIt',
+
+        //     // Initialize canvas for signature display only; ignore buttons and inputs
+        //     displayOnly: false,
+
+        //     // Whether the to allow a typed signature or not
+        //     drawOnly: false,
+
+        //     // Selector for selecting the canvas element
+        //     canvas: 'canvas,'
+
+        //// Parts of the signature form that require Javascript (hidden by default)
+        //     sig: '.sig',
+
+        //     // The TypeIt/DrawIt navigation (hidden by default)
+        //     sigNav: '.sigNav',
+
+        //     // The colour fill for the background of the canvas; or transparent
+        //     bgColour: '#ffffff',
+
+        //     // Colour of the drawing ink
+        //     penColour: '#145394',
+
+        //     // Thickness of the pen
+        //     penWidth: 2,
+
+        //     // Determines how the end points of each line are drawn (values: 'butt', 'round', 'square')
+        //     penCap: 'round',
+
+        //     // Colour of the signature line
+        //     lineColour: '#ccc',
+
+        //     // Thickness of the signature line
+        //     lineWidth: 2,
+
+        //     // Margin on right and left of signature line
+        //     lineMargin: 5,
+
+        //     // Distance to draw the line from the top
+        //     lineTop: 35,
+
+        //     // The input field for typing a name
+        //     name: '.name',
+
+        //     // The Html element to accept the printed name
+        //     typed: '.typed',
+
+        //     // Button for clearing the canvas
+        //     clear: '.clearButton',
+
+        //     // Button to trigger name typing actions (current by default)
+        //     typeIt: '.typeIt a',
+
+        //     // Button to trigger name drawing actions
+        //     drawIt: '.drawIt a',
+
+        //     // The description for TypeIt actions
+        //     typeItDesc: '.typeItDesc',
+
+        //     // The description for DrawIt actions (hidden by default)
+        //     drawItDesc: '.drawItDesc',
+
+        //     // The hidden input field for remembering line coordinates
+        //     output: '.output',
+
+        //     // The class used to mark items as being currently active
+        //     currentClass: 'current',
+
+        // Whether the name, draw fields should be vali<a href="https://www.jqueryscript.net/time-clock/">date</a>d
+        validateFields: true,
+
+        // The class applied to the new error Html element
+        errorClass: 'error',
+
+        // The error message displayed on invalid submission
+        errorMessage: 'Please enter your name',
+
+        // The error message displayed when drawOnly and no signature is drawn
+        errorMessageDraw: 'Please sign the document'
+
+    })
+
 </script>

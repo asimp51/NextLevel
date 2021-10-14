@@ -61,25 +61,10 @@
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
-                    $("#Qpartial" + ChecklistSubClauseId).html("");
-                    $("#Qpartial" + ChecklistSubClauseId).html(data);
+                    $("#" +OrganizationProcessId+"Qpartial" + ChecklistSubClauseId).html("");
+                    $("#" + OrganizationProcessId + "Qpartial" + ChecklistSubClauseId).html(data);
                     CKEDITOR.replace('description', {
                         height: '100px',
-                    });
-                    $('.easyPieChart').easyPieChart({
-                        barColor: '#ef1e25',
-                        trackColor: '#f9f9f9',
-                        scaleColor: '#dfe0e0',
-                        scaleLength: 5,
-                        lineCap: 'round',
-                        lineWidth: 3,
-                        trackWidth: undefined,
-                        size: 80,
-                        rotate: 0, // in degrees
-                        animate: {
-                            duration: 1000,
-                            enabled: true
-                        },
                     });
                     //abp.event.on('app.Nextquestion', function () {
                     //    $("#btnNext").on('click', function () {
@@ -139,8 +124,11 @@
             debugger;
             $("#OldChecklistSubClauseId").val($("#ChecklistSubClauseId").val());
             var Old = $("#OldChecklistSubClauseId").val();
-            $("#ChecklistSubClauseId").val($(this)[0].id);
-            var ChecklistSubClauseId = $(this)[0].id
+            var ids = this.id.split("-")
+            $("#ChecklistSubClauseId").val(ids[2]);
+            var ChecklistSubClauseId = ids[2];
+            var OrganizationProcessId = ids[0];
+
             debugger;
             abp.ui.setBusy();
             $.ajax({
@@ -150,32 +138,17 @@
                 //contentType: "application/json; charset=utf-8",
                 data: {
                     "id": 0,
-                    "OrganizationProcessId": $("#OrganizationProcessId").val(),
-                    "ChecklistSubClauseId": $(this)[0].id, //== 0 ? $("#typeId").val() : auditTypeId
+                    "OrganizationProcessId": OrganizationProcessId,
+                    "ChecklistSubClauseId": ids[2], //== 0 ? $("#typeId").val() : auditTypeId
                     "CLC": $("#CLC").val()
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
                     debugger;
-                    $("#Qpartial" + Old).html("");
-                    $("#Qpartial" + ChecklistSubClauseId).html(data);
+                    $("#" + OrganizationProcessId + "Qpartial" + Old).html("");
+                    $("#" + OrganizationProcessId + "Qpartial" + ChecklistSubClauseId).html(data);
                     CKEDITOR.replace('description', {
                         height: '100px',
-                    });
-                    $('.easyPieChart').easyPieChart({
-                        barColor: '#ef1e25',
-                        trackColor: '#f9f9f9',
-                        scaleColor: '#dfe0e0',
-                        scaleLength: 5,
-                        lineCap: 'round',
-                        lineWidth: 3,
-                        trackWidth: undefined,
-                        size: 80,
-                        rotate: 0, // in degrees
-                        animate: {
-                            duration: 1000,
-                            enabled: true
-                        },
                     });
 
                 }
@@ -184,13 +157,18 @@
 
         $(document).on('click', '.OuterUl li', function (e) { /*$("").click(function () {*/
             debugger;
+            var data = $("#InnerUl-" + $(this)[0].id + "> li ")[0].id;
+            var ids = data.split("-")
+
+            $("#InnerUl-" + $(this)[0].id).find('li.resp-tab-active').removeClass("resp-tab-active");
+            //data = data.split("-");
+            //data = data;
             $("#OldChecklistSubClauseId").val($("#ChecklistSubClauseId").val());
             var Old = $("#OldChecklistSubClauseId").val();
-            $("#OrganizationProcessId").val($(this)[0].id.substring(1));
-
-            $("#ChecklistSubClauseId").val($(this)[0].id);
-            var ChecklistSubClauseId = $(this)[0].id
-            var CLC = 1;
+            $("#ChecklistSubClauseId").val(ids[2]);
+            var ChecklistSubClauseId = ids[2];
+            var OrganizationProcessIdold = $("#OrganizationProcessId").val();
+            var OrganizationProcessId = ids[0];;
             debugger;
             abp.ui.setBusy();
             $.ajax({
@@ -200,15 +178,18 @@
                 //contentType: "application/json; charset=utf-8",
                 data: {
                     "id": 0,
-                    "OrganizationProcessId": $(this)[0].id,
+                    "OrganizationProcessId": OrganizationProcessId,
                     "ChecklistSubClauseId": ChecklistSubClauseId, //== 0 ? $("#typeId").val() : auditTypeId
-                    "CLC": CLC
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
                     debugger;
-                    $("#Qpartial" + Old).html("");
-                    $("#Qpartial" + ChecklistSubClauseId).html(data);
+                    // var ChecklistSubClauseId = $("#ChecklistSubClauseId").val()
+                    $("#" + OrganizationProcessIdold + "Qpartial" + Old).html("");
+                    $("#"+OrganizationProcessId +"-Sub-" +ChecklistSubClauseId).addClass("resp-tab-active")
+
+                    $("#" + OrganizationProcessId + "Qpartial" + ChecklistSubClauseId).html(data);
+                    //  $("#Qpartial" + ChecklistSubClauseId).removeClass("resp-tab-active")
                     CKEDITOR.replace('description', {
                         height: '100px',
                     });

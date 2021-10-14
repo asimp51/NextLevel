@@ -22,8 +22,10 @@
 
 }
 @{ 
+    var data = ViewBag.Data;
+
     TempData.Keep();
-        
+
     }
 <div class="subheader">
     <h1 class="subheader-title">
@@ -83,14 +85,14 @@
                 <div class="panel-content">
                     <div id="parentHorizontalTab">
                         <ul class="resp-tabs-list hor_1 OuterUl">
-                            @foreach (var itm in Model.OrganizationProcess)
+                            @foreach (var itm in data)
                             {
-                                <li id="H@(itm.Id)">@itm.OrganizationProcessName</li>
+                                <li id="@(itm.ProcessId)">@itm.ProcssName</li>
                             }
                         </ul>
 
                         <div class="resp-tabs-container hor_1">
-                            @for (int i = 0; i < Model.OrganizationProcess.Count(); i++)
+                            @for (int i = 0; i < data.Count; i++)
                             {
                                 <div>
                                     <p>
@@ -98,29 +100,31 @@
 
                                     </p>
                                     <div id="ChildVerticalTab_1" class="ChildVerticalTab">
-                                        <ul class="resp-tabs-list ver_1 InnerUl" id="@Model.OrganizationProcess[i]" @*style="height:300px;overflow:scroll"*@>
+                                        <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[i].ProcessId)" @*style="height:300px;overflow:scroll"*@>
 
-                                            @for (int j = 0; j < Model.ChecklistSubClause.Count(); j++)
+                                            @for (int j = 0; j < data[i].SubClause.Count; j++)
                                             {
-                                                <li id="@Model.ChecklistSubClause[j].Id">@Model.ChecklistSubClause[j].SubClause</li>
+                                                <li id="@(data[i].ProcessId)-Sub-@(data[i].SubClause[j].ClauseId)">@data[i].SubClause[j].ClauseName</li>
                                             }
 
 
                                         </ul>
-                                        <input type="hidden" id="OldChecklistSubClauseId" value="@Model.ChecklistSubClause[0].Id" />
-                                        <input type="hidden" id="ChecklistSubClauseId" value="@Model.ChecklistSubClause[0].Id" />
+                                        <input type="hidden" id="OldChecklistSubClauseId" value="@data[0].SubClause[0].ClauseId" />
+                                        <input type="hidden" id="ChecklistSubClauseId" value="@data[0].SubClause[0].ClauseId" />
 
-                                        <input type="hidden" id="OrganizationProcessId" value="@Model.OrganizationProcess[0].Id" />
-                                        <input type="hidden" id="AuditcheckId" value="@Model.InternalAuditChecklistId" />
-                                        <input type="hidden" id="InternalAuditPlanChecklistId1" value="@Model.InternalAuditChecklistId" />
-
+                                        <input type="hidden" id="OrganizationProcessId" value="@data[0].ProcessId" />
+                                        <input type="hidden" id="AuditcheckId" value="@data[0].PlanchecklistId" />
+                                        <input type="hidden" id="InternalAuditPlanChecklistId1" value="@data[0].PlanchecklistId" />
+                                        <input type="hidden" id="InternalAuditPlanId" value="@Model.InternalAuditPlanId" />
+                                        <input type="hidden" id="AuditScheduleId" value="@Model.AuditScheduleId" />
+                                        <input type="hidden" id="ChecklistType" value="@Model.ChecklistType" />
 
                                         @*<input type="hidden" id="QuestionId1" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].ChecklistQuestions.Id" />*@
                                         <div class="resp-tabs-container ver_1">
 
-                                            @for (int j = 0; j < Model.ChecklistSubClause.Count(); j++)
+                                            @for (int j = 0; j < data[i].SubClause.Count; j++)
                                             {
-                                                <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:block" id="Qpartial@(Model.ChecklistSubClause[j].Id)">
+                                                <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:block" id="@(data[i].ProcessId)Qpartial@(data[i].SubClause[j].ClauseId)">
                                                 </div>
 
 
