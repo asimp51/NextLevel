@@ -109,27 +109,27 @@ namespace GRC.InternalAudit
 
 
 					clmId = await _checklistMasterRepository.InsertOrUpdateAndGetIdAsync(checklistMaster);
-					for (int j = 0; j < input.ChecklistMasterList[i].ChecklistSubClause.Count; j++)
+					for (int j = 0; j < input.ChecklistMasterList[i].ChecklistSubClauses.Count; j++)
 					{
 
 
-						var ChecklistSubClause = ObjectMapper.Map<ChecklistSubClause>(input.ChecklistMasterList[i].ChecklistSubClause[j]);
+						var ChecklistSubClause = ObjectMapper.Map<ChecklistSubClause>(input.ChecklistMasterList[i].ChecklistSubClauses[j]);
 						ChecklistSubClause.ChecklistMasterId = clmId;
 
 						cIsd = await _checklistSubClauseRepository.InsertOrUpdateAndGetIdAsync(ChecklistSubClause);
 
-						for (int k = 0; k < input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count; k++)
+						for (int k = 0; k < input.ChecklistMasterList[i].ChecklistSubClauses[j].ChecklistQuestion.Count; k++)
 						{
 
-							var ChecklistQuestion = ObjectMapper.Map<ChecklistQuestion>(input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k]);
+							var ChecklistQuestion = ObjectMapper.Map<ChecklistQuestion>(input.ChecklistMasterList[i].ChecklistSubClauses[j].ChecklistQuestions[k]);
 							ChecklistQuestion.ChecklistSubClauseId = cIsd;
 
 							cIq = await _checklistQuestionRepository.InsertOrUpdateAndGetIdAsync(ChecklistQuestion);
 
-							for (int l = 0; l < input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.Count; l++)
+							for (int l = 0; l < input.ChecklistMasterList[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses.Count; l++)
 							{
 
-								var SelectedChecklistQuestionOrganizationProcess = ObjectMapper.Map<ChecklistQuestionOrganizationProcess>(input.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess[l]);
+								var SelectedChecklistQuestionOrganizationProcess = ObjectMapper.Map<ChecklistQuestionOrganizationProcess>(input.ChecklistMasterList[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses[l]);
 								SelectedChecklistQuestionOrganizationProcess.ChecklistQuestionId = cIq;
 
 								await _checklistQuestionOrganizationProcessRepository.InsertOrUpdateAndGetIdAsync(SelectedChecklistQuestionOrganizationProcess);

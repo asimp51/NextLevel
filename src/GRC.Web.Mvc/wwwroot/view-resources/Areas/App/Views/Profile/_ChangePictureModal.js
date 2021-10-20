@@ -141,7 +141,7 @@
                     $jcropApi = null;
                 }
                 
-                $('.header-profile-picture').attr('src', app.getUserProfilePicturePath());
+                $('.profile-image').attr('src', app.getUserProfilePicturePath());
                 _modalManager.close();
             });
         };

@@ -34,6 +34,8 @@
                 serverSide: true,
                 processing: true,
                 deferLoading: 0,
+                searching: false,
+                select: true,
                 listAction: {
                     ajaxFunction: _options.serviceMethod,
                     inputFilter: function () {
@@ -48,12 +50,12 @@
                         targets: 0,
                         data: null,
                         defaultContent: '',
-                        render: function (data) {
-                            return '<label for="checkbox_' + data.value + '" class="kt-checkbox">' +
-                                        '<input type="checkbox" id="checkbox_' + data.value + '" />&nbsp;' +
-                                        '<span></span>' +
-                                    '</label>';
-                        }
+                    //    render: function (data) {
+                    //        return '<label for="checkbox_' + data.value + '" class="kt-checkbox">' +
+                    //                    '<input type="checkbox" id="checkbox_' + data.value + '" />&nbsp;' +
+                    //                    '<span></span>' +
+                    //                '</label>';
+                    //    }
                     },
                     {
                         targets: 1,
@@ -67,8 +69,8 @@
                 ],
                 select: {
                     style: 'multi',
-                    info: false,
-                    selector: 'td:first-child label.kt-checkbox span'
+                //    info: false,
+                //    selector: 'td:first-child label.kt-checkbox span'
                 }
             });
 

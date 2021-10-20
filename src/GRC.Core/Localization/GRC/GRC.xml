@@ -1,6 +1,23 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="OrganizationProcessOrganizationProcessName">Organization process organization process name</text>
+  <texts>    <text name="DocumentActivity">Document activity</text>
+    <text name="GRC.DocumentControl.DocumentActivity">DocumentActivity</text>
+    <text name="ResponsibilityName">Responsibility name</text>
+    <text name="Records">Records</text>
+    <text name="DocumentActivitiesHeaderInfo">Document activities header info</text>
+    <text name="CreateNewDocumentActivity">Create new document activity</text>
+    <text name="EditDocumentActivity">Edit document activity</text>
+    <text name="DeleteDocumentActivity">Delete document activity</text>
+    <text name="DocumentActivities">Document activities</text>
+    <text name="DocumentProcess">Document process</text>
+    <text name="GRC.DocumentControl.DocumentProcess">DocumentProcess</text>
+    <text name="DocumentProcessesHeaderInfo">Document processes header info</text>
+    <text name="CreateNewDocumentProcess">Create new document process</text>
+    <text name="EditDocumentProcess">Edit document process</text>
+    <text name="DeleteDocumentProcess">Delete document process</text>
+    <text name="DocumentProcesses">Document processes</text>
+
+    <text name="OrganizationProcessOrganizationProcessName">Organization process organization process name</text>
     <text name="PickOrganizationProcess">Pick organization process</text>
 
     <text name="GRC.MRM.TaskPriority">TaskPriority</text>
@@ -1763,13 +1780,22 @@
     <text name="AddDay"> Add Day </text>
     <text name="EditDay"> Edit Day </text>
     <text name="New">New</text>
+    <text name="GeneralInformation">General Information</text>
+    <text name="Summary">Summary</text>
+    <text name="Trail">Trail</text>
+    <text name="Findings">Findings</text>
+    <text name="ObservationsandOpportunitiesforImprovement">Observations and Opportunities for Improvement</text>
+
     <text name="PleaseSaveTheMinutes">Please Save The Minutes</text>
 
     <text name="Pleasesignthedocument">Please sign the document</text>
 
     <text name="MeetingsStats">Meetings Stats</text>
     <text name="Planned">Planned</text>
+    <text name="InPlanning">In Planning</text>
     <text name="InProgress">In Progress</text>
+
+    <text name="PlannedNotified">Planned Notified</text>
     <text name="Cancelled">Cancelled</text>
     <text name="Completed">Completed</text>
     <text name="Day">Day</text>

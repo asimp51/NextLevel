@@ -1,0 +1,98 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.DocumentActivities
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditDocumentActivityViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.DocumentActivities;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/DocumentActivities/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditDocumentActivity")) : L("CreateNewDocumentActivity"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/DocumentActivities" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("DocumentActivities")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="DocumentActivityInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="DocumentActivityInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.DocumentActivity.Id" />
+                            }
+
+				                        
+						<div class="form-group">
+							<label for="ltDesignationId">@L("LTDesignation")</label>
+							@Html.DropDownList("ltDesignationId", new SelectList(Model.DocumentActivityLTDesignationList,"Id","DisplayName", (Model.IsEditMode ? Model.DocumentActivity.LTDesignationId.ToString() : "")),@L("SelectALTDesignation"), new { @class = "form-control"   })
+						</div>
+
+
+				            
+								<div class="form-group">
+									<label for="DocumentActivity_Activity">@L("Activity")</label>
+									<input class="form-control" id="DocumentActivity_Activity" value="@Model.DocumentActivity.Activity" type="text" name="activity"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentActivity_ResponsibilityName">@L("ResponsibilityName")</label>
+									<input class="form-control" id="DocumentActivity_ResponsibilityName" value="@Model.DocumentActivity.ResponsibilityName" type="text" name="responsibilityName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentActivity_Records">@L("Records")</label>
+									<input class="form-control" id="DocumentActivity_Records" value="@Model.DocumentActivity.Records" type="text" name="records"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentActivity_Controls">@L("Controls")</label>
+									<input class="form-control" id="DocumentActivity_Controls" value="@Model.DocumentActivity.Controls" type="text" name="controls"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentActivity_FilePath">@L("FilePath")</label>
+									<input class="form-control" id="DocumentActivity_FilePath" value="@Model.DocumentActivity.FilePath" type="text" name="filePath"     />
+								</div>
+					                   
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div>

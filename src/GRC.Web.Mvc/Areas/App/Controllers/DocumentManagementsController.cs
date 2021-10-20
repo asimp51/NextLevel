@@ -62,9 +62,114 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
             return View(model);
-        } 
-       
-[AbpMvcAuthorize(AppPermissions.Pages_DocumentManagements_Create, AppPermissions.Pages_DocumentManagements_Edit)]
+        }
+        //[HttpPost]
+        //public async Task<PartialViewResult> CreateProcess(List<DocumentProcessDto> obj)
+        //{
+        //    List<DocumentProcessDto> TaskItem = new List<DocumentProcessDto>();
+
+        //    if (obj != null)
+        //    {
+
+
+        //        foreach (var items in obj)
+        //        {
+        //            var Process = new DocumentProcessDto();
+        //            Process.Id = items.Id;
+        //            Process.ProcessName = items.ProcessName;
+        //            foreach (var item in items.DocumentActivities)
+        //            {
+        //                ////////////////////// AjaxBased ///////////////////////////////
+        //                var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+        //                var AssignedTo = _userManager.FindByIdAsync(AbpSession.UserId.ToString()).Result.FullName;
+
+        //                string tenant = "Think ISO";
+
+        //                if (AbpSession.TenantId != null)
+        //                {
+        //                    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+        //                }
+
+        //                string filePath = string.Empty;
+        //                string DirPath = "/Clients/" + tenant + "/" + Username + "/Files";
+        //                string DirPathWithFileName = string.Empty;
+        //                string fileName = string.Empty;
+        //                string fileExt = string.Empty;
+
+        //                if (Request.Form.Files.Count > 0 )
+        //                {
+        //                    var file = Request.Form.Files.First();
+        //                    var uniqueFileName = GetUniqueFileName(file.FileName);
+        //                    DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+        //                    var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + Username, "Files");
+        //                    if (!Directory.Exists(dir))
+        //                    {
+        //                        Directory.CreateDirectory(dir);
+        //                    }
+        //                    filePath = Path.Combine(dir, uniqueFileName);
+        //                    fileName = Path.GetFileName(file.FileName);
+        //                    fileExt = Path.GetExtension(file.FileName);
+        //                    await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+        //                    //  SaveImagePathToDb(input.Description, filePath);
+
+        //                    var Activity = new DocumentActivityDto();
+        //                    Activity.Id = item.Id;
+        //                    Activity.Activity = item.Activity;
+        //                    Activity.Records = item.Records;
+        //                    Activity.ResponsibilityName = item.ResponsibilityName;
+        //                    Activity.Controls = item.Controls;
+        //                    Activity.FilePath = DirPathWithFileName == "" ? items.FilePath : DirPathWithFileName;
+        //                    Task.IsFile = DirPathWithFileName == "" ? 0 : 0;
+        //                    Task.FileExt = fileExt == "" ? items.FileExt : fileExt;
+        //                    Task.FileName = fileName == "" ? items.FileName : fileName;
+        //                    Task.Progress = items.Progress;
+        //                    TaskItem.Add(Task);
+        //                }
+        //            }
+        //                ///////////////////   Non AjaxBased      /////////////////
+        //                //var uniqueFileName = GetUniqueFileName(items.FileUpload.FileName);
+        //                //var dir = Path.Combine(_env.ContentRootPath, "Images");
+        //                //if (!Directory.Exists(dir))
+        //                //{
+        //                //    Directory.CreateDirectory(dir);
+        //                //}
+        //                //var filePath = Path.Combine(dir, uniqueFileName);
+        //                //await items.FileUpload.CopyToAsync(new FileStream(filePath, FileMode.Create));
+
+                       
+
+
+        //            var Task = new CreateOrEditAgendaTaskDto();
+        //            Task.Id = items.Id;
+        //            Task.MasterRecordId = items.MasterRecordId;
+        //            Task.ModuleId = items.ModuleId;
+        //            Task.TaskTitle = items.TaskTitle;
+        //            Task.TaskDetail = items.TaskDetail;
+        //            Task.TargetDate = items.TargetDate;
+        //            Task.TargetDateString = items.TargetDate.ToString("dd/MM/yyyy");
+        //            Task.AssignedTo = items.AssignedTo;
+        //            Task.AssignedToName = AssignedTo;
+        //            Task.TaskPriority = items.TaskPriority;
+        //            Task.TaskStatus = items.TaskStatus;
+        //            Task.TaskPriorityName = items.TaskPriority == 1 ? "Low" : items.TaskPriority == 2 ? "Medium" : "High";
+        //            Task.TaskStatusName = items.TaskStatus == 1 ? "New" : items.TaskStatus == 2 ? "In Progress" : "Done";
+        //            Task.FilePath = DirPathWithFileName == "" ? items.FilePath : DirPathWithFileName;
+        //            Task.IsFile = DirPathWithFileName == "" ? 0 : 0;
+        //            Task.FileExt = fileExt == "" ? items.FileExt : fileExt;
+        //            Task.FileName = fileName == "" ? items.FileName : fileName;
+        //            Task.Progress = items.Progress;
+        //            TaskItem.Add(Task);
+        //        }
+
+
+
+        //    }
+        //    return PartialView(obj);
+        //}
+
+
+
+            [AbpMvcAuthorize(AppPermissions.Pages_DocumentManagements_Create, AppPermissions.Pages_DocumentManagements_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
           

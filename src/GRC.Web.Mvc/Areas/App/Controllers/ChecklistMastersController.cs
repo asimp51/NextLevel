@@ -84,8 +84,8 @@ namespace GRC.Web.Areas.App.Controllers
                 ChecklistSubClause = ObjectMapper.Map<List<ChecklistSubClauseDto>>((from o in _checklistSubClauseRepository.GetAllList()
                                                                                     where o.ChecklistMasterId == ChecklistMaster[i].Id
                                                                                     select o).ToList());
-                ChecklistMaster[i].ChecklistSubClause = new List<ChecklistSubClauseDto>();
-                ChecklistMaster[i].ChecklistSubClause.AddRange(ChecklistSubClause);
+                ChecklistMaster[i].ChecklistSubClauses = new List<ChecklistSubClauseDto>();
+                ChecklistMaster[i].ChecklistSubClauses.AddRange(ChecklistSubClause);
 
                 for (int j = 0; j < ChecklistSubClause.Count; j++)
                 {
@@ -93,16 +93,16 @@ namespace GRC.Web.Areas.App.Controllers
                     ChecklistQuestion = ObjectMapper.Map<List<ChecklistQuestionDto>>((from o in _checklistQuestionRepository.GetAllList()
                                                                                       where o.ChecklistSubClauseId == ChecklistSubClause[j].Id
                                                                                       select o).ToList());
-                    ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion = new List<ChecklistQuestionDto>();
-                    ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion.AddRange(ChecklistQuestion);
+                    ChecklistMaster[i].ChecklistSubClauses[j].ChecklistQuestions = new List<ChecklistQuestionDto>();
+                    ChecklistMaster[i].ChecklistSubClauses[j].ChecklistQuestions.AddRange(ChecklistQuestion);
 
                     for (int k = 0; k < ChecklistQuestion.Count; k++)
                     {
                         SelectedChecklistQuestionOrganizationProcess = ObjectMapper.Map<List<ChecklistQuestionOrganizationProcessDto>>((from o in _checklistQuestionOrganizationProcessRepository.GetAllList()
                                                                                                                                         where o.ChecklistQuestionId == ChecklistQuestion[k].Id
                                                                                                                                         select o).ToList());
-                        ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess = new List<ChecklistQuestionOrganizationProcessDto>();
-                        ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.AddRange(SelectedChecklistQuestionOrganizationProcess);
+                        ChecklistMaster[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses = new List<ChecklistQuestionOrganizationProcessDto>();
+                        ChecklistMaster[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses.AddRange(SelectedChecklistQuestionOrganizationProcess);
 
 
 
@@ -158,8 +158,8 @@ namespace GRC.Web.Areas.App.Controllers
                     ChecklistSubClause = ObjectMapper.Map<List<ChecklistSubClauseDto>>((from o in _checklistSubClauseRepository.GetAllList()
                                                                                         where o.ChecklistMasterId == ChecklistMaster[i].Id
                                                                                         select o).ToList());
-                    ChecklistMaster[i].ChecklistSubClause = new List<ChecklistSubClauseDto>();
-                    ChecklistMaster[i].ChecklistSubClause.AddRange(ChecklistSubClause);
+                    ChecklistMaster[i].ChecklistSubClauses = new List<ChecklistSubClauseDto>();
+                    ChecklistMaster[i].ChecklistSubClauses.AddRange(ChecklistSubClause);
 
                     for (int j = 0; j < ChecklistSubClause.Count; j++)
                     {
@@ -167,16 +167,16 @@ namespace GRC.Web.Areas.App.Controllers
                         ChecklistQuestion = ObjectMapper.Map<List<ChecklistQuestionDto>>((from o in _checklistQuestionRepository.GetAllList()
                                                                                           where o.ChecklistSubClauseId == ChecklistSubClause[j].Id
                                                                                           select o).ToList());
-                        ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion = new List<ChecklistQuestionDto>();
-                        ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion.AddRange(ChecklistQuestion);
+                        ChecklistMaster[i].ChecklistSubClauses[j].ChecklistQuestions = new List<ChecklistQuestionDto>();
+                        ChecklistMaster[i].ChecklistSubClauses[j].ChecklistQuestions.AddRange(ChecklistQuestion);
 
                         for (int k = 0; k < ChecklistQuestion.Count; k++)
                         {
                             SelectedChecklistQuestionOrganizationProcess = ObjectMapper.Map<List<ChecklistQuestionOrganizationProcessDto>>((from o in _checklistQuestionOrganizationProcessRepository.GetAllList()
                                                                                                                                             where o.ChecklistQuestionId == ChecklistQuestion[k].Id
                                                                                                                                             select o).ToList());
-                            ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess = new List<ChecklistQuestionOrganizationProcessDto>();
-                            ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.AddRange(SelectedChecklistQuestionOrganizationProcess);
+                            ChecklistMaster[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses = new List<ChecklistQuestionOrganizationProcessDto>();
+                            ChecklistMaster[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses.AddRange(SelectedChecklistQuestionOrganizationProcess);
 
 
 
@@ -294,7 +294,7 @@ namespace GRC.Web.Areas.App.Controllers
                                     ChecklistMasterSingle.MainClauseTitle = MainClause;
                                     ChecklistMasterSingle.ManagementSystemTypeId = Id;
                                     ChecklistMaster.Add(ChecklistMasterSingle);
-                                    ChecklistMaster[j].ChecklistSubClause = new List<ChecklistSubClauseDto>();
+                                    ChecklistMaster[j].ChecklistSubClauses = new List<ChecklistSubClauseDto>();
                                     k = -1;
                                 }
                             }
@@ -306,8 +306,8 @@ namespace GRC.Web.Areas.App.Controllers
                                     string SubClause = result.Tables[0].Rows[i]["Sub Clause"].ToString();
                                     ChecklistSubClauseDto ChecklistSubSingle = new ChecklistSubClauseDto();
                                     ChecklistSubSingle.SubClause = SubClause;
-                                    ChecklistMaster[j].ChecklistSubClause.Add(ChecklistSubSingle);
-                                    ChecklistMaster[j].ChecklistSubClause[k].ChecklistQuestion = new List<ChecklistQuestionDto>();
+                                    ChecklistMaster[j].ChecklistSubClauses.Add(ChecklistSubSingle);
+                                    ChecklistMaster[j].ChecklistSubClauses[k].ChecklistQuestions = new List<ChecklistQuestionDto>();
                                     l = -1;
                                 }
                             }
@@ -319,8 +319,8 @@ namespace GRC.Web.Areas.App.Controllers
                                     string Question = result.Tables[0].Rows[i]["Question"].ToString();
                                     ChecklistQuestionDto ChecklistQuestionSingle = new ChecklistQuestionDto();
                                     ChecklistQuestionSingle.Question = Question;
-                                    ChecklistMaster[j].ChecklistSubClause[k].ChecklistQuestion.Add(ChecklistQuestionSingle);
-                                    ChecklistMaster[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess = new List<ChecklistQuestionOrganizationProcessDto>();
+                                    ChecklistMaster[j].ChecklistSubClauses[k].ChecklistQuestions.Add(ChecklistQuestionSingle);
+                                    ChecklistMaster[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses = new List<ChecklistQuestionOrganizationProcessDto>();
 
                                 }
                             }
@@ -330,7 +330,7 @@ namespace GRC.Web.Areas.App.Controllers
                                 {
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
                                     ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 1;
-                                    ChecklistMaster[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                    ChecklistMaster[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                             if (z == 5)
@@ -340,7 +340,7 @@ namespace GRC.Web.Areas.App.Controllers
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
                                     ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 2;
-                                    ChecklistMaster[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                    ChecklistMaster[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                             if (z == 6)
@@ -350,7 +350,7 @@ namespace GRC.Web.Areas.App.Controllers
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
                                     ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 3;
-                                    ChecklistMaster[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                    ChecklistMaster[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                             if (z == 7)
@@ -360,7 +360,7 @@ namespace GRC.Web.Areas.App.Controllers
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
                                     ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 4;
-                                    ChecklistMaster[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                    ChecklistMaster[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                             if (z == 8)
@@ -370,7 +370,7 @@ namespace GRC.Web.Areas.App.Controllers
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
                                     ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 5;
-                                    ChecklistMaster[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                    ChecklistMaster[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                             if (z == 9)
@@ -380,7 +380,7 @@ namespace GRC.Web.Areas.App.Controllers
                                     ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
                                     ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = 6;
-                                    ChecklistMaster[j].ChecklistSubClause[k].ChecklistQuestion[l].SelectedChecklistQuestionOrganizationProcess.Add(ChecklistQuestionOrganizationProcessSingle);
+                                    ChecklistMaster[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                         }

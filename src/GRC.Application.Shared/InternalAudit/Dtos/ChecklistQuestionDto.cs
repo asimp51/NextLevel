@@ -13,7 +13,7 @@ namespace GRC.InternalAudit.Dtos
 
         public int Count { get; set; }
 
-        public List<ChecklistQuestionOrganizationProcessDto> SelectedChecklistQuestionOrganizationProcess { get; set; }
+        public List<ChecklistQuestionOrganizationProcessDto> ChecklistQuestionOrganizationProcesses { get; set; }
         public bool Equals(ChecklistQuestionDto other)
         {
             if (Question == other.Question && ChecklistSubClauseId == other.ChecklistSubClauseId)

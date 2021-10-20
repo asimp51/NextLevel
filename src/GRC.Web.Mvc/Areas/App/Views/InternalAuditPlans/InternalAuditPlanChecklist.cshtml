@@ -57,7 +57,7 @@
 </div>
 <div class="row">
     <div class="col-lg-12">
-        <div id="panel-1" class="panel">
+        <div id="panel-1" class="panel" data-panel-close>
             <div class="panel-hdr">
                 <h2>
                     @L("ChecklistQuestions") <span class="fw-300">@*<i>Table</i>*@</span>
@@ -70,14 +70,22 @@
                         <div class="col text-right">
                         </div>
                     </div>
-                    <div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
+                    <div class="progress progress-md mr-3 width-sm rounded bg-warning-200">
                         <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
                     </div>
                 
 
-                <div class="panel-toolbar">
-
-                </div>
+                    <div class="panel-toolbar">
+                        <button id="@Model.AuditScheduleId" class="btn btn-icon btn-sm btn-primary mr-1 shadow-0 waves-effect waves-themed finishplan">
+                            <i class="fal fa-check"></i>
+                        </button>
+                        <button id="@Model.AuditScheduleId" class="btn btn-icon btn-sm btn-primary mr-1 shadow-0 waves-effect waves-themed plancomments">
+                            <i class="fal fa-comments"></i>
+                        </button>
+                        @*<a id="@Model.AuditScheduleId" class="btn btn-primary btn-sm  mr-1 shadow-0 waves-effect waves-themed finishplan">
+            <i class="fal fa-check"></i>
+        </a>*@
+                    </div>
             </div>
             <div class="panel-container show">
                 <div class="panel-content">

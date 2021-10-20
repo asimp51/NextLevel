@@ -36,8 +36,12 @@ namespace GRC.InternalAudit.Dtos
 		public virtual bool? IsCancel { get; set; }
 		public virtual string CancelReason { get; set; }
 
-		public virtual string AuditSummery { get; set; }
+		public virtual string AuditSummary { get; set; }
 
+		public virtual string Confidentiality { get; set; }
+		public virtual string Observation { get; set; }
+
+		public virtual string Objective { get; set; }
 		public List<string> MemberedOrganizationUnits { get; set; }
 
 

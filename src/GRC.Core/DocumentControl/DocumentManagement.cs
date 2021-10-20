@@ -38,7 +38,10 @@ namespace GRC.DocumentControl
 		public virtual string DocumentTemplateType { get; set; }
 		
 		public virtual string FolderPath { get; set; }
-		
+		public virtual string Purpose { get; set; }
+		public virtual string Scope { get; set; }
+		public virtual string ProcessOwner { get; set; }
+
 
 		public virtual int? DisposalMethodId { get; set; }
 		

@@ -30,6 +30,20 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var documentActivities = pages.CreateChildPermission(AppPermissions.Pages_DocumentActivities, L("DocumentActivities"));
+            documentActivities.CreateChildPermission(AppPermissions.Pages_DocumentActivities_Create, L("CreateNewDocumentActivity"));
+            documentActivities.CreateChildPermission(AppPermissions.Pages_DocumentActivities_Edit, L("EditDocumentActivity"));
+            documentActivities.CreateChildPermission(AppPermissions.Pages_DocumentActivities_Delete, L("DeleteDocumentActivity"));
+
+
+
+            var documentProcesses = pages.CreateChildPermission(AppPermissions.Pages_DocumentProcesses, L("DocumentProcesses"));
+            documentProcesses.CreateChildPermission(AppPermissions.Pages_DocumentProcesses_Create, L("CreateNewDocumentProcess"));
+            documentProcesses.CreateChildPermission(AppPermissions.Pages_DocumentProcesses_Edit, L("EditDocumentProcess"));
+            documentProcesses.CreateChildPermission(AppPermissions.Pages_DocumentProcesses_Delete, L("DeleteDocumentProcess"));
+
+
+
             var taskPriorities = pages.CreateChildPermission(AppPermissions.Pages_TaskPriorities, L("TaskPriorities"));
             taskPriorities.CreateChildPermission(AppPermissions.Pages_TaskPriorities_Create, L("CreateNewTaskPriority"));
             taskPriorities.CreateChildPermission(AppPermissions.Pages_TaskPriorities_Edit, L("EditTaskPriority"));

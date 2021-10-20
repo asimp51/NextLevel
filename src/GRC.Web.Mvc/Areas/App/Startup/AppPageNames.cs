@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string DocumentActivities = "DocumentControl.DocumentActivities";
+            public const string DocumentProcesses = "DocumentControl.DocumentProcesses";
             public const string TaskPriorities = "MRM.TaskPriorities";
             public const string TaskStatuses = "MRM.TaskStatuses";
             public const string TblQMSIssueTypes = "OrganizationContext.TblQMSIssueTypes";

@@ -13,6 +13,9 @@ using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
+using GRC.Authorization.Users;
+using GRC.Notifications;
+using Abp.Notifications;
 
 namespace GRC.InternalAudit
 {
@@ -24,16 +27,25 @@ namespace GRC.InternalAudit
 		private readonly IRepository<InternalAuditActivityAuditTeam> _internalAuditActivityAuditTeamRepository;
 		private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
 		private readonly IRepository<InternalAuditSchedule> _internalAuditScheduleRepository;
+		private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
+		private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
+		private readonly IUserEmailer _userEmailer;
+		private readonly IAppNotifier _appNotifier;
+		private readonly UserManager _userManager;
 
-
-		public InternalAuditActivitiesAppService(IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository ) 
+		public InternalAuditActivitiesAppService(UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository ) 
 		  {
 			_internalAuditActivityRepository = internalAuditActivityRepository;
 			_internalAuditActivityAuditorRepository = internalAuditActivityAuditorRepository;
 			_internalAuditActivityAuditTeamRepository = internalAuditActivityAuditTeamRepository;
 			_internalAuditPlanRepository = internalAuditPlanRepository;
 			_internalAuditScheduleRepository = internalAuditScheduleRepository;
-		  }
+			_internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
+			_internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
+			_userEmailer = userEmailer;
+			_appNotifier = appNotifier;
+			_userManager = userManager;
+		}
 
 		 public async Task<PagedResultDto<GetInternalAuditActivityForViewDto>> GetAll(GetAllInternalAuditActivitiesInput input)
          {
@@ -103,7 +115,7 @@ namespace GRC.InternalAudit
 			//}
 			
 			var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
-			internalAuditSchedule.Status = 3;
+			internalAuditSchedule.Status = 2;
 
 			await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule);
 			input.StartTime= DateTime.ParseExact(input.StartT, "HH:mm", CultureInfo.InvariantCulture).TimeOfDay;
@@ -144,9 +156,29 @@ namespace GRC.InternalAudit
 				if( diff==group.Count())
                 {
 					var internalAuditSchedule1 = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
-					internalAuditSchedule1.Status = 5;
+					internalAuditSchedule1.Status = 3;
 
 					await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule1);
+					var auditor = (from ia in _internalAuditPlanAuditorRepository.GetAll()
+								   where ia.InternalAuditPlanId == input.InternalAuditPlanId
+								   select ia.Id).ToList();
+					var auditteam = (from ia in _internalAuditPlanAuditTeamRepository.GetAll()
+								   where ia.InternalAuditPlanId == input.InternalAuditPlanId
+								   select ia.Id).ToList();
+					foreach (var itm1 in auditor)
+					{
+						var user = await UserManager.GetUserByIdAsync(itm1);
+						//await _userEmailer.(
+						await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+
+					}
+					foreach (var itm2 in auditteam)
+					{
+						var user = await UserManager.GetUserByIdAsync(itm2);
+						//await _userEmailer.(
+						await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+
+					}
 				}
 			}
 

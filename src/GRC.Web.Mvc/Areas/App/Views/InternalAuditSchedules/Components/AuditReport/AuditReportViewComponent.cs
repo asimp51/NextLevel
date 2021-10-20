@@ -124,6 +124,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             internalAuditSchedules.AuditTeam =  GetAuditTeams(auditPlanId).Result;
             internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
             ViewData["Detail"] = internalAuditSchedules;
+             ViewBag.auditPlanId= auditPlanId;
 
             var data2 = (from acl in await _internalAuditPlanChecklistRepository.GetAllListAsync()
                          join cm in await _checklistMastersRepository.GetAllListAsync() on acl.ChecklistId equals cm.ChecklistDetailId into ps1

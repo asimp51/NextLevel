@@ -2576,6 +2576,64 @@ namespace GRC.Migrations
                     b.ToTable("DisposalMethods");
                 });
 
+            modelBuilder.Entity("GRC.DocumentControl.DocumentActivity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Activity")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Controls")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("LTDesignationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Records")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ResponsibilityName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LTDesignationId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("DocumentActivities");
+                });
+
             modelBuilder.Entity("GRC.DocumentControl.DocumentCategory", b =>
                 {
                     b.Property<int>("Id")
@@ -2743,11 +2801,20 @@ namespace GRC.Migrations
                     b.Property<int>("MediaTypeId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ProcessOwner")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Purpose")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RecordLocation")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("Retention")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Scope")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
@@ -2792,6 +2859,52 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("DocumentManagementReviewers");
+                });
+
+            modelBuilder.Entity("GRC.DocumentControl.DocumentProcess", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DocumentManagementId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ProcessName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentManagementId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("DocumentProcesses");
                 });
 
             modelBuilder.Entity("GRC.DocumentControl.DocumentType", b =>
@@ -6074,13 +6187,16 @@ namespace GRC.Migrations
                     b.Property<string>("AuditPurpose")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("AuditSummery")
+                    b.Property<string>("AuditSummary")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("AuditTypeId")
                         .HasColumnType("int");
 
                     b.Property<string>("CancelReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Confidentiality")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
@@ -6112,6 +6228,12 @@ namespace GRC.Migrations
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("Objective")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Observation")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("OrganizationName")
                         .HasColumnType("nvarchar(500)")
@@ -10321,6 +10443,13 @@ namespace GRC.Migrations
                         .HasForeignKey("UserId");
                 });
 
+            modelBuilder.Entity("GRC.DocumentControl.DocumentActivity", b =>
+                {
+                    b.HasOne("GRC.LookUps.LTDesignation", "LTDesignationFk")
+                        .WithMany()
+                        .HasForeignKey("LTDesignationId");
+                });
+
             modelBuilder.Entity("GRC.DocumentControl.DocumentManagement", b =>
                 {
                     b.HasOne("GRC.Authorization.Users.User", "ApproverFk")
@@ -10346,6 +10475,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.DocumentControl.DocumentType", "DocumentTypeFk")
                         .WithMany()
                         .HasForeignKey("DocumentTypeId");
+                });
+
+            modelBuilder.Entity("GRC.DocumentControl.DocumentProcess", b =>
+                {
+                    b.HasOne("GRC.DocumentControl.DocumentManagement", "DocumentManagementFk")
+                        .WithMany()
+                        .HasForeignKey("DocumentManagementId");
                 });
 
             modelBuilder.Entity("GRC.HSE.Master.Operations.TblHSEEmergencyContactList", b =>
@@ -10567,7 +10703,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.InternalAudit.ChecklistQuestionOrganizationProcess", b =>
                 {
                     b.HasOne("GRC.InternalAudit.ChecklistQuestion", "ChecklistQuestionFk")
-                        .WithMany()
+                        .WithMany("ChecklistQuestionOrganizationProcesses")
                         .HasForeignKey("ChecklistQuestionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

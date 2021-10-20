@@ -174,7 +174,15 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return PartialView("_GetReport");
 		}
+
+
+		[HttpPost]
+		public async Task<ActionResult> GetCollabration(int id)
+		{
 		
+			return PartialView("_GetReport");
+		}
+
 
 		public async Task<ActionResult> ViewInternalAuditSchedule(int id)
         {

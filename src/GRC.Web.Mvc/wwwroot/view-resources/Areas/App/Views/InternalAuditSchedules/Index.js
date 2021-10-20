@@ -36,7 +36,7 @@
             //  scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InernalAuditSchedule/_GetAuditPlanChecklistModel.js",
             modalClass: "GetAuditCharts"
         });
-        var _createReportModal = new app.FullScreenModalManager({
+        var _createReportModal = new app.XLModalManager({
             viewUrl: abp.appPath + "App/InternalAuditSchedules/GetReport",
             //  scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InernalAuditSchedule/_GetAuditPlanChecklistModel.js",
             modalClass: "GetAuditCharts"
@@ -164,6 +164,12 @@
         $('.jschart').click(function () {
             debugger;
             var id = $(this)[0].id;
+            var status = ("#S" + id).val();
+            if (status == "1" || status == "2" || status == "3") {
+                abp.notify.info(app.localize('Itisdisabled'));
+
+                return false;
+            }
             if (id != "") {
                 _createReportModal1.open({ auditPlanid: id, Ischart: 1 });
             }
@@ -176,6 +182,11 @@
         $('.jsfinding').click(function () {
             debugger;
             var id = $(this)[0].id;
+            if (status == "1" || status == "2" || status == "3") {
+                abp.notify.info(app.localize('Itisdisabled'));
+
+                return false;
+            }
             if (id != "") {
                 _createReportModal1.open({ auditPlanid: id, Ischart: 2 });
             }
@@ -188,6 +199,11 @@
         $('.jsplanreport').click(function () {
             debugger;
             var id = $(this)[0].id;
+            if (status == "1" || status == "2" || status == "3") {
+                abp.notify.info(app.localize('Itisdisabled'));
+
+                return false;
+            }
             if (id != "") {
                 _createReportModal.open({ auditPlanid: id, Ischart: 3 });
             }

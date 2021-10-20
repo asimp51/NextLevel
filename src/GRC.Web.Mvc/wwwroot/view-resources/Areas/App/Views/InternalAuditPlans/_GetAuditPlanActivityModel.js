@@ -374,7 +374,7 @@
                 _internalAuditActivitiesService.createOrEdit(
                     internalAuditActivity
                 ).done(function (data) {
-                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    abp.notify.success(app.localize('SavedSuccessfully'));
                     //  _modalManager.close();
                  //   abp.event.trigger('app.createOrEditInternalAuditActivityModalSaved');
                     if (typeof (successCallback) === 'function') {
@@ -422,6 +422,7 @@
 
             $(document).on("click", "#saveBtnA", function (e) {
                 e.preventDefault();
+                e.stopImmediatePropagation();
                 if (!e) var e = window.event
                 e.cancelBubble = true;
                 if (e.stopPropagation) e.stopPropagation()
@@ -486,6 +487,8 @@
 
 
             $(document).on("click", '#saveAndFinish', function (e) {
+                e.stopImmediatePropagation();
+
                 e.preventDefault();
                 if (!e) var e = window.event
                 e.cancelBubble = true;
@@ -877,13 +880,13 @@
             function getInternalAuditActivities() {
                 dataTable.ajax.reload();
             }
-            $("#InternalAuditActivitiesTable").on("click", ".js-delete", function () {
-                debugger;
-                var button = $(this);
-                var id = button.attr("data-template-id");
-                deleteInternalAuditActivity(id);
-            });
-            function deleteInternalAuditActivity(id) {
+            //$("#InternalAuditActivitiesTable").on("click", ".js-delete", function () {
+            //    debugger;
+            //    var button = $(this);
+            //    var id = button.attr("data-template-id");
+            //    deleteInternalAuditActivity(id);
+            //});
+            function deleteInternalAuditActivity(Activity) {
                 debugger;
                 abp.message.confirm(
                     '',
@@ -891,7 +894,7 @@
                     function (isConfirmed) {
                         if (isConfirmed) {
                             _internalAuditActivitiesService.delete({
-                                id: id
+                                id: Activity.id
                             }).done(function () {
                                 getInternalAuditActivities(true);
                                 abp.notify.success(app.localize('SuccessfullyDeleted'));

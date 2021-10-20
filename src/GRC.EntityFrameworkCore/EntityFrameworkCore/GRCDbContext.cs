@@ -54,6 +54,10 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<DocumentActivity> DocumentActivities { get; set; }
+
+        public virtual DbSet<DocumentProcess> DocumentProcesses { get; set; }
+
         public virtual DbSet<TaskPriority> TaskPriorities { get; set; }
 
         public virtual DbSet<TaskStatus> TaskStatuses { get; set; }
@@ -691,7 +695,17 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<TaskPriority>(t =>
+           
+           
+            modelBuilder.Entity<DocumentActivity>(d =>
+            {
+                d.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<DocumentProcess>(d =>
+            {
+                d.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TaskPriority>(t =>
             {
                 t.HasIndex(e => new { e.TenantId });
             });

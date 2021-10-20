@@ -12,8 +12,8 @@ namespace GRC.InternalAudit.Dtos
 		public int ChecklistMasterId { get; set; }
         public int Count { get; set; }
 
-        public List<ChecklistQuestionDto> ChecklistQuestion { get; set; }
-        public ChecklistQuestionDto ChecklistQuestions { get; set; }
+        public List<ChecklistQuestionDto> ChecklistQuestions { get; set; }
+        public ChecklistQuestionDto ChecklistQuestion { get; set; }
 
 
     }

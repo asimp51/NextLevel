@@ -94,11 +94,11 @@
                 "<'row'<'col-sm-12'tr>>" +
                 "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
             buttons: [
-                {
-                    text: 'Create New Checklist',
-                    titleAttr: 'Create New Checklist',
-                    className: 'btn btn-success btn-sm mr-1 create'
-                },
+                //{
+                //    text: 'Create New Checklist',
+                //    titleAttr: 'Create New Checklist',
+                //    className: 'btn btn-success btn-sm mr-1 create'
+                //},
                 {
                     extend: 'colvis',
                     text: 'Column Visibility',

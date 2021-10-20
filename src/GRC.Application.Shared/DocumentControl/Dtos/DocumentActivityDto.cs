@@ -1,0 +1,24 @@
+﻿
+using System;
+using Abp.Application.Services.Dto;
+
+namespace GRC.DocumentControl.Dtos
+{
+    public class DocumentActivityDto : EntityDto
+    {
+		public string Activity { get; set; }
+
+		public string ResponsibilityName { get; set; }
+
+		public string Records { get; set; }
+
+		public string Controls { get; set; }
+
+		public string FilePath { get; set; }
+
+
+		 public int? LTDesignationId { get; set; }
+
+		 
+    }
+}

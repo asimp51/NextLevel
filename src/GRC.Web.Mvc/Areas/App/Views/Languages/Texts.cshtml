@@ -201,7 +201,7 @@
                             <div class="form-group">
                                 <label for="TextBaseLanguageSelectionCombobox">@L("BaseLanguage")</label>
                                 <select id="TextBaseLanguageSelectionCombobox" name="BaseLanguage"
-                                        class="form-control bs-select"
+                                        class="form-control select2"
                                         data-live-search="true">
                                     @foreach (var language in Model.Languages)
                                     {
@@ -235,7 +235,7 @@
                                         Model.Sources,
                                         new
                                         {
-                                            @class = "form-control selectpicker",
+                                            @class = "form-control select2",
                                             data_live_search = "true",
                                             id = "TextSourceSelectionCombobox"
                                         })

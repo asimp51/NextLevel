@@ -1,5 +1,6 @@
 (function () {
     $(function () {
+        var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
 
 
         var config = {
@@ -212,6 +213,32 @@
                 }
             });
         });
+
+
+        $(document).on('click', '.finishplan', function (e) { /*$("").click(function () {*/
+            debugger;
+            var data = this.id;
+             abp.ui.setBusy();
+
+            _internalAuditSchedulesService.createOrEdit({
+
+                id: data,
+                status: 6
+            }).done(function (data) {
+                abp.ui.clearBusy();
+                window.location = "/App/InternalAuditSchedules/";
+            })
+        });
+        var _createModal = new app.ModalManager({
+            viewUrl: abp.appPath + "App/InternalAuditSchedules/GetCollabration",
+         //   scriptUrl: abp.appPath + "view-resources/Areas/App/Views/ChecklistDetails/_GetAuditPlanChecklistModel.js",
+            modalClass: "SelectCollaborator"
+        });
+        $(document).on('click', '.plancomments', function (e) { /*$("").click(function () {*/
+            var data = this.id;
+            _createModal.open({ id: data});
+        });
+
 
     });
 })();

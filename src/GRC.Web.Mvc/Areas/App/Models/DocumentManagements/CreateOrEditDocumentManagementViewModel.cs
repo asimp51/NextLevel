@@ -28,6 +28,10 @@ namespace GRC.Web.Areas.App.Models.DocumentManagements
 		public List<long> MemberedViewer { get; set; }
 
 		public List<long> MemberedEditor { get; set; }
+
+		public List<DocumentProcessDto> DocumentProcessList { get; set; }
+		public List<DocumentActivityDto> DocumentActivityList { get; set; }
+
 		public List<DocumentManagementDisposalMethodLookupTableDto> DocumentManagementDisposalMethodList { get; set;}
 
 public List<DocumentManagementDocumentTypeLookupTableDto> DocumentManagementDocumentTypeList { get; set;}

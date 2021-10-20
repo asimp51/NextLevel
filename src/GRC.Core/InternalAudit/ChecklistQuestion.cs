@@ -21,6 +21,8 @@ namespace GRC.InternalAudit
 		[ForeignKey("ChecklistSubClauseId")]
 		public ChecklistSubClause ChecklistSubClauseFk { get; set; }
 
+		public virtual List<ChecklistQuestionOrganizationProcess> ChecklistQuestionOrganizationProcesses { get; set; }
+
 
 	}
 }

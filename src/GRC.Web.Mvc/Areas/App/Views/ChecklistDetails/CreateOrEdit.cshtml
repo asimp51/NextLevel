@@ -62,7 +62,7 @@
                                     <i class="fa fa-plus"></i>
                                 </div>
                                 <div data-repeater-list="Repeated0">
-                                    @for (int i = 0; i < Model.ChecklistDetail.ChecklistMasterList.Count; i++)
+                                    @for (int i = 0; i < Model.ChecklistDetail.ChecklistMasters.Count; i++)
                                     {
 
                                         <a href="#demo" data-target="" class="btn btn-primary btn-circle  mr-2" data-toggle="collapse" aria-expanded="true">
@@ -72,7 +72,7 @@
                                             <div class="form-row">
                                                 <div class="col-md-6">
                                                     <label class="form-label">@L("MainClause")</label>
-                                                    <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle" value="@Model.ChecklistDetail.ChecklistMasterList[i].MainClauseTitle">
+                                                    <input type="text" class="form-control" required placeholder="Enter Main Clause" name="MainClauseTitle" id="MainClauseTitle" value="@Model.ChecklistDetail.ChecklistMasters[i].MainClauseTitle">
 
 
                                                 </div>
@@ -93,14 +93,14 @@
                                                 </div>
                                                 @*<label class="col-2 col-form-label">Sub Clause:</label>*@
                                                 <div data-repeater-list="Repeated1">
-                                                    @for (int j = 0; j < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause.Count; j++)
+                                                    @for (int j = 0; j < Model.ChecklistDetail.ChecklistMasters[i].ChecklistSubClauses.Count; j++)
                                                     {
 
                                                         <div id="demo1" data-repeater-item class="collapse show">
                                                             <div class="row">
                                                                 <div class="col-md-6">
                                                                     <label class="form-label">@L("SubClause")</label>
-                                                                    <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause" value="@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].SubClause">
+                                                                    <input type="text" class="form-control" required name="ClauseNo" id="ClauseNo" placeholder="Enter Sub Clause" value="@Model.ChecklistDetail.ChecklistMasters[i].ChecklistSubClauses[j].SubClause">
 
                                                                 </div>
                                                                 <section class="col col-2">
@@ -124,7 +124,7 @@
                                                                 </div>
                                                                 @*<label class="col-2 col-form-label">Question:</label>*@
                                                                 <div data-repeater-list="Repeated2">
-                                                                    @for (int k = 0; k < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion.Count; k++)
+                                                                    @for (int k = 0; k < Model.ChecklistDetail.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions.Count; k++)
                                                                     {
 
                                                                         <div id="demo2" data-repeater-item class="collapse show">
@@ -132,7 +132,7 @@
                                                                                 <section class="col col-5">
                                                                                     <label class="textarea">
                                                                                         <i class="icon-append fa fa-comment"></i>
-                                                                                        <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question" data="@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question">@Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].Question</textarea>
+                                                                                        <textarea class="form-control" required name="Question" id="Question" placeholder="Enter Question" data="@Model.ChecklistDetail.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].Question">@Model.ChecklistDetail.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].Question</textarea>
                                                                                     </label>
                                                                                 </section>
                                                                                 <section class="col col-4">
@@ -143,9 +143,9 @@
 
                                                                                                 int Id = flag.Id;
                                                                                                 string OrganizationProcessName = flag.OrganizationProcessName;
-                                                                                                for (int l = 0; l < Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.Count; l++)
+                                                                                                for (int l = 0; l < Model.ChecklistDetail.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses.Count; l++)
                                                                                                 {
-                                                                                                    if (Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess != null && Model.ChecklistDetail.ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess[l].OrganizationProcessId == Id)
+                                                                                                    if (Model.ChecklistDetail.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses != null && Model.ChecklistDetail.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses[l].OrganizationProcessId == Id)
                                                                                                     {
                                                                                                         <option value="@Id" selected="selected">@OrganizationProcessName</option>
                                                                                                     }

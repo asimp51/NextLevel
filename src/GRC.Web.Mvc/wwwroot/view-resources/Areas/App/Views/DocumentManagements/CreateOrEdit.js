@@ -27,6 +27,82 @@
             modalClass: 'UserLookupTableModal'
         });
 
+        $('.repeater').repeater({
+            repeaters: [{
+                selector: '.inner-repeater',
+                show: function () {
+
+                    $(this).slideDown();
+                },
+
+                hide: function (deleteElement) {
+                    abp.message.confirm(
+                        app.localize('Are you sure you want to delete this element?'),
+                        app.localize('AreYouSure'),
+                        function (isConfirmed) {
+                            if (isConfirmed) {
+                                $(this).slideUp(deleteElement);
+
+                                //_organizationUnitService.deleteOrganizationUnit({
+                                //    id: node.id
+                                //}).done(function () {
+                                //    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                //    instance.delete_node(node);
+                                //    organizationTree.refreshUnitCount();
+                                //}).fail(function (err) {
+                                //    setTimeout(function () { abp.message.error(err.message); }, 500);
+                                //});
+                            }
+                        }
+                    );
+                    //if (confirm('Are you sure you want to delete this element?')) {
+                    //    $(this).slideUp(deleteElement);
+                    //}
+                },
+            }],
+            show: function () {
+                $(".selectpicker").selectpicker()
+
+                $(this).slideDown();
+            },
+
+            hide: function (deleteElement) {
+                abp.message.confirm(
+                    app.localize('Are you sure you want to delete this element?'),
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            $(this).slideUp(deleteElement);
+
+                            //_organizationUnitService.deleteOrganizationUnit({
+                            //    id: node.id
+                            //}).done(function () {
+                            //    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            //    instance.delete_node(node);
+                            //    organizationTree.refreshUnitCount();
+                            //}).fail(function (err) {
+                            //    setTimeout(function () { abp.message.error(err.message); }, 500);
+                            //});
+                        }
+                    }
+                );
+
+                //abp.message.confirm(
+                //    'Are you sure you want to delete this element?',
+                //    function (isConfirmed) {
+                //        if (isConfirmed) {
+                //            $(this).slideUp(deleteElement);
+                //        }
+                //    }
+                //);
+                //if (confirm('Are you sure you want to delete this element?')) {
+                //    $(this).slideUp(deleteElement);
+                //}
+            }
+        });
+
+
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -123,7 +199,6 @@
         });
 
         function formatState(state) {
-            debugger;
             if (!state.id) {
                 return state.text;
             }
@@ -137,7 +212,6 @@
 
         }
         function formatState1(state) {
-            debugger;
             if (!state.id) {
                 return state.text;
             }
@@ -206,6 +280,31 @@
             templateSelection: formatState1
 
         });
+        Dropzone.options.DocumentManagementInformationsForm = false;
+
+        Dropzone.options.DocumentManagementInformationsForm = {
+            maxFilesize: 20, // MB
+            maxFiles: 1,
+            autoDiscover: false,
+            autoProcessQueue: false,
+            init: function () {
+                this.on("addedfile", function (data) {
+                    console.log(data);
+
+                    var ext = data.name.split('.').pop();
+
+                    if (ext == "pdf") {
+                        $(data.previewElement).find(".dz-image img").attr("src", "/Content/Images/pdf.png");
+                    } else if (ext.indexOf("docx") != -1) {
+                        $(data.previewElement).find(".dz-image img").attr("src", "/Content/Images/word.png");
+                    } else if (ext.indexOf("xls") != -1) {
+                        $(data.previewElement).find(".dz-image img").attr("src", "/Content/Images/excel.png");
+                    } else if (ext.indexOf("xlsx") != -1) {
+                        $(data.previewElement).find(".dz-image img").attr("src", "/Content/Images/excel.png");
+                    }
+                });
+            }
+        };
         var myEditor;
         var myEditor1;
 
@@ -215,382 +314,7 @@
                 $("#freestyle").show();
                 $("#template").hide();
                 $("#explorer").hide();
-                //a  // elfinder folder hash of the destination folder to be uploaded in this CKeditor 5
-                //    const uploadTargetHash = 'l1_Lw';
-
-                //   // elFinder connector URL
-                //   const connectorUrl = '/el-finder/file-system/connector';
-
-                // To create CKEditor 5 classic editor
-                ClassicEditor
-                    .create(document.querySelector('.document-editor__editable'), {
-                        toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'imageUpload', 'ckfinder', 'blockQuote', 'insertTable', 'mediaEmbed', 'undo', 'redo']
-                    }).then(editor => {
-                        console.log('Editor was initialized', editor);
-                        myEditor = editor;
-                    })
-                    .catch(err => {
-                        console.error(err.stack);
-                    });
-                //.then(editor => {
-                //    const ckf = editor.commands.get('ckfinder'),
-                //        fileRepo = editor.plugins.get('FileRepository'),
-                //        ntf = editor.plugins.get('Notification'),
-                //        i18 = editor.locale.t,
-                //        // Insert images to editor window
-                //        insertImages = urls => {
-                //            const imgCmd = editor.commands.get('imageUpload');
-                //            if (!imgCmd.isEnabled) {
-                //                ntf.showWarning(i18('Could not insert image at the current position.'), {
-                //                    title: i18('Inserting image failed'),
-                //                    namespace: 'ckfinder'
-                //                });
-                //                return;
-                //            }
-                //            editor.execute('imageInsert', { source: urls });
-                //        },
-                //        // To get elFinder instance
-                //        getfm = open => {
-                //            return new Promise((resolve, reject) => {
-                //                // Execute when the elFinder instance is created
-                //                const done = () => {
-                //                    if (open) {
-                //                        // request to open folder specify
-                //                        if (!Object.keys(_fm.files()).length) {
-                //                            // when initial request
-                //                            _fm.one('open', () => {
-                //                                _fm.file(open) ? resolve(_fm) : reject(_fm, 'errFolderNotFound');
-                //                            });
-                //                        } else {
-                //                            // elFinder has already been initialized
-                //                            new Promise((res, rej) => {
-                //                                if (_fm.file(open)) {
-                //                                    res();
-                //                                } else {
-                //                                    // To acquire target folder information
-                //                                    _fm.request({ cmd: 'parents', target: open }).done(e => {
-                //                                        _fm.file(open) ? res() : rej();
-                //                                    }).fail(() => {
-                //                                        rej();
-                //                                    });
-                //                                }
-                //                            }).then(() => {
-                //                                // Open folder after folder information is acquired
-                //                                _fm.exec('open', open).done(() => {
-                //                                    resolve(_fm);
-                //                                }).fail(err => {
-                //                                    reject(_fm, err ? err : 'errFolderNotFound');
-                //                                });
-                //                            }).catch((err) => {
-                //                                reject(_fm, err ? err : 'errFolderNotFound');
-                //                            });
-                //                        }
-                //                    } else {
-                //                        // show elFinder manager only
-                //                        resolve(_fm);
-                //                    }
-                //                };
-
-                //                // Check elFinder instance
-                //                if (_fm) {
-                //                    // elFinder instance has already been created
-                //                    done();
-                //                } else {
-                //                    // To create elFinder instance
-                //                    _fm = $('<div/>').dialogelfinder({
-                //                        // dialog title
-                //                        title: 'File Manager',
-                //                        // connector URL
-                //                        url: connectorUrl,
-                //                        // start folder setting
-                //                        startPathHash: open ? open : void (0),
-                //                        // Set to do not use browser history to un-use location.hash
-                //                        useBrowserHistory: false,
-                //                        // Disable auto open
-                //                        autoOpen: false,
-                //                        // elFinder dialog width
-                //                        width: '80%',
-                //                        // set getfile command options
-                //                        commandsOptions: {
-                //                            getfile: {
-                //                                oncomplete: 'close',
-                //                                multiple: true
-                //                            }
-                //                        },
-                //                        // Insert in CKEditor when choosing files
-                //                        getFileCallback: (files, fm) => {
-                //                            let imgs = [];
-                //                            fm.getUI('cwd').trigger('unselectall');
-                //                            $.each(files, function (i, f) {
-                //                                if (f && f.mime.match(/^image\//i)) {
-                //                                    imgs.push(fm.convAbsUrl(f.url));
-                //                                } else {
-                //                                    editor.execute('link', fm.convAbsUrl(f.url));
-                //                                }
-                //                            });
-                //                            if (imgs.length) {
-                //                                insertImages(imgs);
-                //                            }
-                //                        }
-                //                    }).elfinder('instance');
-                //                    done();
-                //                }
-                //            });
-                //        };
-
-                //    // elFinder instance
-                //    let _fm;
-
-                //    if (ckf) {
-                //        // Take over ckfinder execute()
-                //        ckf.execute = () => {
-                //            getfm().then(fm => {
-                //                fm.getUI().dialogelfinder('open');
-                //            });
-                //        };
-                //    }
-
-                //    // Make uploader
-                //    const uploder = function (loader) {
-                //        let upload = function (file, resolve, reject) {
-                //            getfm(uploadTargetHash).then(fm => {
-                //                let fmNode = fm.getUI();
-                //                fmNode.dialogelfinder('open');
-                //                fm.exec('upload', { files: [file], target: uploadTargetHash }, void (0), uploadTargetHash)
-                //                    .done(data => {
-                //                        if (data.added && data.added.length) {
-                //                            fm.url(data.added[0].hash, { async: true }).done(function (url) {
-                //                                resolve({
-                //                                    'default': fm.convAbsUrl(url)
-                //                                });
-                //                                fmNode.dialogelfinder('close');
-                //                            }).fail(function () {
-                //                                reject('errFileNotFound');
-                //                            });
-                //                        } else {
-                //                            reject(fm.i18n(data.error ? data.error : 'errUpload'));
-                //                            fmNode.dialogelfinder('close');
-                //                        }
-                //                    })
-                //                    .fail(err => {
-                //                        const error = fm.parseError(err);
-                //                        reject(fm.i18n(error ? (error === 'userabort' ? 'errAbort' : error) : 'errUploadNoFiles'));
-                //                    });
-                //            }).catch((fm, err) => {
-                //                const error = fm.parseError(err);
-                //                reject(fm.i18n(error ? (error === 'userabort' ? 'errAbort' : error) : 'errUploadNoFiles'));
-                //            });
-                //        };
-
-                //        this.upload = function () {
-                //            return new Promise(function (resolve, reject) {
-                //                if (loader.file instanceof Promise || (loader.file && typeof loader.file.then === 'function')) {
-                //                    loader.file.then(function (file) {
-                //                        upload(file, resolve, reject);
-                //                    });
-                //                } else {
-                //                    upload(loader.file, resolve, reject);
-                //                }
-                //            });
-                //        };
-                //        this.abort = function () {
-                //            _fm && _fm.getUI().trigger('uploadabort');
-                //        };
-                //    };
-
-                //    // Set up image uploader
-                //    fileRepo.createUploadAdapter = loader => {
-                //        return new uploder(loader);
-                //    };
-                //})
-                //.catch(error => {
-                //    console.error(error);
-                //});
-                //DecoupledEditor
-                //    .create(document.querySelector('.document-editor__editable'))
-                //    .then(editor => {
-                //        const toolbarContainer = document.querySelector('.document-editor__toolbar');
-
-                //        toolbarContainer.appendChild(editor.ui.view.toolbar.element);
-                //        const ckf = editor.commands.get('ckfinder'),
-                //            fileRepo = editor.plugins.get('FileRepository'),
-                //            ntf = editor.plugins.get('Notification'),
-                //            i18 = editor.locale.t,
-                //            // Insert images to editor window
-                //            insertImages = urls => {
-                //                const imgCmd = editor.commands.get('imageUpload');
-                //                if (!imgCmd.isEnabled) {
-                //                    ntf.showWarning(i18('Could not insert image at the current position.'), {
-                //                        title: i18('Inserting image failed'),
-                //                        namespace: 'ckfinder'
-                //                    });
-                //                    return;
-                //                }
-                //                editor.execute('imageInsert', { source: urls });
-                //            },
-                //            // To get elFinder instance
-                //            getfm = open => {
-                //                return new Promise((resolve, reject) => {
-                //                    // Execute when the elFinder instance is created
-                //                    const done = () => {
-                //                        if (open) {
-                //                            // request to open folder specify
-                //                            if (!Object.keys(_fm.files()).length) {
-                //                                // when initial request
-                //                                _fm.one('open', () => {
-                //                                    _fm.file(open) ? resolve(_fm) : reject(_fm, 'errFolderNotFound');
-                //                                });
-                //                            } else {
-                //                                // elFinder has already been initialized
-                //                                new Promise((res, rej) => {
-                //                                    if (_fm.file(open)) {
-                //                                        res();
-                //                                    } else {
-                //                                        // To acquire target folder information
-                //                                        _fm.request({ cmd: 'parents', target: open }).done(e => {
-                //                                            _fm.file(open) ? res() : rej();
-                //                                        }).fail(() => {
-                //                                            rej();
-                //                                        });
-                //                                    }
-                //                                }).then(() => {
-                //                                    // Open folder after folder information is acquired
-                //                                    _fm.exec('open', open).done(() => {
-                //                                        resolve(_fm);
-                //                                    }).fail(err => {
-                //                                        reject(_fm, err ? err : 'errFolderNotFound');
-                //                                    });
-                //                                }).catch((err) => {
-                //                                    reject(_fm, err ? err : 'errFolderNotFound');
-                //                                });
-                //                            }
-                //                        } else {
-                //                            // show elFinder manager only
-                //                            resolve(_fm);
-                //                        }
-                //                    };
-
-                //                    // Check elFinder instance
-                //                    if (_fm) {
-                //                        // elFinder instance has already been created
-                //                        done();
-                //                    } else {
-                //                        // To create elFinder instance
-                //                        _fm = $('<div/>').dialogelfinder({
-                //                            // dialog title
-                //                            title: 'File Manager',
-                //                            // connector URL
-                //                            url: connectorUrl,
-                //                            // start folder setting
-                //                            startPathHash: open ? open : void (0),
-                //                            // Set to do not use browser history to un-use location.hash
-                //                            useBrowserHistory: false,
-                //                            // Disable auto open
-                //                            autoOpen: false,
-                //                            // elFinder dialog width
-                //                            width: '80%',
-                //                            // set getfile command options
-                //                            commandsOptions: {
-                //                                getfile: {
-                //                                    oncomplete: 'close',
-                //                                    multiple: true
-                //                                }
-                //                            },
-                //                            // Insert in CKEditor when choosing files
-                //                            getFileCallback: (files, fm) => {
-                //                                let imgs = [];
-                //                                fm.getUI('cwd').trigger('unselectall');
-                //                                $.each(files, function (i, f) {
-                //                                    if (f && f.mime.match(/^image\//i)) {
-                //                                        imgs.push(fm.convAbsUrl(f.url));
-                //                                    } else {
-                //                                        editor.execute('link', fm.convAbsUrl(f.url));
-                //                                    }
-                //                                });
-                //                                if (imgs.length) {
-                //                                    insertImages(imgs);
-                //                                }
-                //                            }
-                //                        }).elfinder('instance');
-                //                        done();
-                //                    }
-                //                });
-                //            };
-
-                //        // elFinder instance
-                //        let _fm;
-
-                //        if (ckf) {
-                //            // Take over ckfinder execute()
-                //            ckf.execute = () => {
-                //                getfm().then(fm => {
-                //                    fm.getUI().dialogelfinder('open');
-                //                });
-                //            };
-                //        }
-
-                //        // Make uploader
-                //        const uploder = function (loader) {
-                //            let upload = function (file, resolve, reject) {
-                //                getfm(uploadTargetHash).then(fm => {
-                //                    let fmNode = fm.getUI();
-                //                    fmNode.dialogelfinder('open');
-                //                    fm.exec('upload', { files: [file], target: uploadTargetHash }, void (0), uploadTargetHash)
-                //                        .done(data => {
-                //                            if (data.added && data.added.length) {
-                //                                fm.url(data.added[0].hash, { async: true }).done(function (url) {
-                //                                    resolve({
-                //                                        'default': fm.convAbsUrl(url)
-                //                                    });
-                //                                    fmNode.dialogelfinder('close');
-                //                                }).fail(function () {
-                //                                    reject('errFileNotFound');
-                //                                });
-                //                            } else {
-                //                                reject(fm.i18n(data.error ? data.error : 'errUpload'));
-                //                                fmNode.dialogelfinder('close');
-                //                            }
-                //                        })
-                //                        .fail(err => {
-                //                            const error = fm.parseError(err);
-                //                            reject(fm.i18n(error ? (error === 'userabort' ? 'errAbort' : error) : 'errUploadNoFiles'));
-                //                        });
-                //                }).catch((fm, err) => {
-                //                    const error = fm.parseError(err);
-                //                    reject(fm.i18n(error ? (error === 'userabort' ? 'errAbort' : error) : 'errUploadNoFiles'));
-                //                });
-                //            };
-
-                //            this.upload = function () {
-                //                return new Promise(function (resolve, reject) {
-                //                    if (loader.file instanceof Promise || (loader.file && typeof loader.file.then === 'function')) {
-                //                        loader.file.then(function (file) {
-                //                            upload(file, resolve, reject);
-                //                        });
-                //                    } else {
-                //                        upload(loader.file, resolve, reject);
-                //                    }
-                //                });
-                //            };
-                //            this.abort = function () {
-                //                _fm && _fm.getUI().trigger('uploadabort');
-                //            };
-                //        };
-
-                //        // Set up image uploader
-                //        fileRepo.createUploadAdapter = loader => {
-                //            return new uploder(loader);
-                //        };
-                //    })
-                //    .catch(error => {
-                //        console.error(error);
-                //    });
-            }
-            else if ($(this).val() == '2') {
-                $("#freestyle").hide();
-                $("#template").show();
-                $("#explorer").hide();
-                CKEDITOR.replace('editor1', {
+                CKEDITOR.replace('editor', {
                     // Define the toolbar: https://ckeditor.com/docs/ckeditor4/latest/features/toolbar.html
                     // The full preset from CDN which we used as a base provides more features than we need.
                     // Also by default it comes with a 3-line toolbar. Here we put all buttons in a single row.
@@ -639,7 +363,7 @@
 
                     // An array of stylesheets to style the WYSIWYG area.
                     // Note: it is recommended to keep your own styles in a separate file in order to make future updates painless.
-                    contentsCss: ['https://cdn.ckeditor.com/4.8.0/full-all/contents.css', '/lib/ckeditor/samples/css/mystyles.css'],
+                    //contentsCss: ['https://cdn.ckeditor.com/4.8.0/full-all/contents.css', '/lib/ckeditor/samples/css/mystyles.css'],
 
                     // This is optional, but will let us define multiple different styles for multiple editors using the same CSS file.
                     bodyClass: 'document-editor',
@@ -689,6 +413,111 @@
                         { name: 'Square Bulleted List', element: 'ul', styles: { 'list-style-type': 'square' } }
                     ]
                 });
+
+            }
+            else if ($(this).val() == '2') {
+                $("#freestyle").hide();
+                $("#template").show();
+                $("#explorer").hide();
+                //CKEDITOR.replace('editor1', {
+                //    // Define the toolbar: https://ckeditor.com/docs/ckeditor4/latest/features/toolbar.html
+                //    // The full preset from CDN which we used as a base provides more features than we need.
+                //    // Also by default it comes with a 3-line toolbar. Here we put all buttons in a single row.
+                //    toolbar: [
+                //        { name: 'document', items: ['Print'] },
+                //        { name: 'clipboard', items: ['Undo', 'Redo'] },
+                //        { name: 'styles', items: ['Format', 'Font', 'FontSize'] },
+                //        { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike', 'RemoveFormat', 'CopyFormatting'] },
+                //  //      { name: 'colors', items: ['TextColor', 'BGColor'] },
+                //  //      { name: 'align', items: ['JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'] },
+                //        { name: 'links', items: ['Link', 'Unlink'] },
+                //        { name: 'paragraph', items: ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'Blockquote'] },
+                //        { name: 'insert', items: ['Image', 'Table'] },
+                //   //     { name: 'tools', items: ['Maximize'] },
+                //   //     { name: 'editing', items: ['Scayt'] }
+                //    ],
+
+                //    // Since we define all configuration options here, let's instruct CKEditor to not load config.js which it does by default.
+                //    // One HTTP request less will result in a faster startup time.
+                //    // For more information check https://ckeditor.com/docs/ckeditor4/latest/api/CKEDITOR_config.html#cfg-customConfig
+                //    customConfig: '',
+
+                //    // Sometimes applications that convert HTML to PDF prefer setting image width through attributes instead of CSS styles.
+                //    // For more information check:
+                //    //  - About Advanced Content Filter: https://ckeditor.com/docs/ckeditor4/latest/guide/dev_advanced_content_filter.html
+                //    //  - About Disallowed Content: https://ckeditor.com/docs/ckeditor4/latest/guide/dev_disallowed_content.html
+                //    //  - About Allowed Content: https://ckeditor.com/docs/ckeditor4/latest/guide/dev_allowed_content_rules.html
+                //    disallowedContent: 'img{width,height,float}',
+                //    extraAllowedContent: 'img[width,height,align]',
+
+                //    // Enabling extra plugins, available in the full-all preset: https://ckeditor.com/cke4/presets-all
+                //    extraPlugins: 'tableresize,uploadimage,uploadfile',
+
+                //    /*********************** File management support ***********************/
+                //    // In order to turn on support for file uploads, CKEditor has to be configured to use some server side
+                //    // solution with file upload/management capabilities, like for example CKFinder.
+                //    // For more information see https://ckeditor.com/docs/ckeditor4/latest/guide/dev_ckfinder_integration.html
+
+                //    // Uncomment and correct these lines after you setup your local CKFinder instance.
+                //    // filebrowserBrowseUrl: 'http://example.com/ckfinder/ckfinder.html',
+                //    // filebrowserUploadUrl: 'http://example.com/ckfinder/core/connector/php/connector.php?command=QuickUpload&type=Files',
+                //    /*********************** File management support ***********************/
+
+                //    // Make the editing area bigger than default.
+                //    height: 800,
+
+                //    // An array of stylesheets to style the WYSIWYG area.
+                //    // Note: it is recommended to keep your own styles in a separate file in order to make future updates painless.
+                //    contentsCss: ['https://cdn.ckeditor.com/4.8.0/full-all/contents.css', '/lib/ckeditor/samples/css/mystyles.css'],
+
+                //    // This is optional, but will let us define multiple different styles for multiple editors using the same CSS file.
+                //    bodyClass: 'document-editor',
+
+                //    // Reduce the list of block elements listed in the Format dropdown to the most commonly used.
+                //    format_tags: 'p;h1;h2;h3;pre',
+
+                //    // Simplify the Image and Link dialog windows. The "Advanced" tab is not needed in most cases.
+                //    removeDialogTabs: 'image:advanced;link:advanced',
+
+                //    // Define the list of styles which should be available in the Styles dropdown list.
+                //    // If the "class" attribute is used to style an element, make sure to define the style for the class in "mystyles.css"
+                //    // (and on your website so that it rendered in the same way).
+                //    // Note: by default CKEditor looks for styles.js file. Defining stylesSet inline (as below) stops CKEditor from loading
+                //    // that file, which means one HTTP request less (and a faster startup).
+                //    // For more information see https://ckeditor.com/docs/ckeditor4/latest/features/styles.html
+                //    stylesSet: [
+                //        /* Inline Styles */
+                //        { name: 'Marker', element: 'span', attributes: { 'class': 'marker' } },
+                //        { name: 'Cited Work', element: 'cite' },
+                //        { name: 'Inline Quotation', element: 'q' },
+
+                //        /* Object Styles */
+                //        {
+                //            name: 'Special Container',
+                //            element: 'div',
+                //            styles: {
+                //                padding: '5px 10px',
+                //                background: '#eee',
+                //                border: '1px solid #ccc'
+                //            }
+                //        },
+                //        {
+                //            name: 'Compact table',
+                //            element: 'table',
+                //            attributes: {
+                //                cellpadding: '5',
+                //                cellspacing: '0',
+                //                border: '1',
+                //                bordercolor: '#ccc'
+                //            },
+                //            styles: {
+                //                'border-collapse': 'collapse'
+                //            }
+                //        },
+                //        { name: 'Borderless Table', element: 'table', styles: { 'border-style': 'hidden', 'background-color': '#E6E6FA' } },
+                //        { name: 'Square Bulleted List', element: 'ul', styles: { 'list-style-type': 'square' } }
+                //    ]
+                //});
 
             }
             else {
@@ -762,8 +591,29 @@
             $("#ReviewRights :selected").each(function () {
                 MemberedReviewer.push(this.value);
             });
+            ProcessList = [];
 
-            documentManagement.MemberedEditor = MemberedEditor,
+            for (i in documentManagement.Repeated) {
+                var json = {};
+                json["Id"] = documentManagement.Repeated[i].ProcessId == "" ? 0 : documentManagement.Repeated[i].ProcessId || '';
+                json["ProcessName"] = documentManagement.Repeated[i].processName || '';
+                ProcessList.push(json);
+                ActivityList = [];
+
+                for (j in documentManagement.Repeated[i].Repeated0) {
+                    var json1 = {};
+                    json1["Id"] = documentManagement.Repeated[i].Repeated0[j].ActivityId == "" ? 0 : documentManagement.Repeated[i].Repeated0[j].ActivityId || '';
+                    json1["Activity"] = documentManagement.Repeated[i].Repeated0[j].activity || '';
+                    json1["ResponsibilityName"] = documentManagement.Repeated[i].Repeated0[j].responsibilityName || '';
+                    json1["Records"] = documentManagement.Repeated[i].Repeated0[j].records || '';
+
+                    ActivityList.push(json1);
+                    ProcessList[i].ActivityList = ActivityList;
+
+                }
+            }
+            documentManagement.DocumentProcessList = ProcessList,
+                documentManagement.MemberedEditor = MemberedEditor,
                 documentManagement.MemberedViewer = MemberedViewer,
                 documentManagement.MemberedReviewer = MemberedReviewer,
                 // wrap it in a jQuery object and then invoke ajaxSubmit

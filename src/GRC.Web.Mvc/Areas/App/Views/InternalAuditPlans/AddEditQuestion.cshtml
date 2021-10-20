@@ -164,6 +164,7 @@
         debugger
         var _auditQuestionsService = abp.services.app.auditQuestions;
         var _auditFindingsService = abp.services.app.auditFindings;
+        var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
 
         var _$auditQuestionInformationForm = $('form[name=AuditQuestionInformationsForm]');
         _$auditQuestionInformationForm.validate();
@@ -197,8 +198,15 @@
                 debugger;
                 $("#Id").val(data);
                 abp.notify.info(app.localize('SavedSuccessfully'));
-                //abp.event.trigger('app.createOrEditAuditQuestionModalSaved');
-                //  document.getElementById("btnNext").click();
+              var id=  $(".finishplan").attr('id');
+ 
+                _internalAuditSchedulesService.createOrEdit({
+
+                    id: id,
+                    status: 5
+                }).done(function (data) {
+                    abp.ui.clearBusy();
+                });                //  document.getElementById("btnNext").click();
                 //  $(':button:contains("btnNext")').click()
 
 

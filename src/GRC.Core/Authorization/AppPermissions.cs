@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_DocumentActivities = "Pages.DocumentActivities";
+        public const string Pages_DocumentActivities_Create = "Pages.DocumentActivities.Create";
+        public const string Pages_DocumentActivities_Edit = "Pages.DocumentActivities.Edit";
+        public const string Pages_DocumentActivities_Delete = "Pages.DocumentActivities.Delete";
+
+        public const string Pages_DocumentProcesses = "Pages.DocumentProcesses";
+        public const string Pages_DocumentProcesses_Create = "Pages.DocumentProcesses.Create";
+        public const string Pages_DocumentProcesses_Edit = "Pages.DocumentProcesses.Edit";
+        public const string Pages_DocumentProcesses_Delete = "Pages.DocumentProcesses.Delete";
+
         public const string Pages_TaskPriorities = "Pages.TaskPriorities";
         public const string Pages_TaskPriorities_Create = "Pages.TaskPriorities.Create";
         public const string Pages_TaskPriorities_Edit = "Pages.TaskPriorities.Edit";

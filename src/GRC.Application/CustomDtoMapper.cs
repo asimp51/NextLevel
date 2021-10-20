@@ -113,6 +113,10 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditDocumentActivityDto, DocumentActivity>().ReverseMap();
+            configuration.CreateMap<DocumentActivityDto, DocumentActivity>().ReverseMap();
+            configuration.CreateMap<CreateOrEditDocumentProcessDto, DocumentProcess>().ReverseMap();
+            configuration.CreateMap<DocumentProcessDto, DocumentProcess>().ReverseMap();
             configuration.CreateMap<CreateOrEditTaskPriorityDto, TaskPriority>().ReverseMap();
             configuration.CreateMap<TaskPriorityDto, TaskPriority>().ReverseMap();
             configuration.CreateMap<CreateOrEditTaskStatusDto, TaskStatus>().ReverseMap();
