@@ -3139,8 +3139,14 @@
 
     <text name="DocumentedInformation">Documented Information</text>
     <text name="Manuals">Manuals</text>
+        <text name="SectionNo">Section No</text>
+    <text name="SubSectionNo">Sub Section No</text>
+
     <text name="PurposeAndScope">Purpose And Scope</text>
-    <text name="Owner">Owner</text>
+    <text name="OverallResponsibility">Overall Responsibility</text>
+        <text name="KeyProcessTitle">Key Process Title</text>
+        <text name="RelatedRecords">Related Records</text>
+
     <text name="ProcessSteps">Process Steps</text>
     <text name="AssociatedRecord">Associated Record</text>
     <text name="Documents">Documents</text>

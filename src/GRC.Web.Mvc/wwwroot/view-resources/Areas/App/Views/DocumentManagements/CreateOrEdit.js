@@ -17,90 +17,116 @@
             viewUrl: abp.appPath + 'App/DocumentManagements/DocumentCategoryLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/DocumentManagements/_DocumentManagementDocumentCategoryLookupTableModal.js',
             modalClass: 'DocumentCategoryLookupTableModal'
-        }); var _DocumentManagementorganizationUnitLookupTableModal = new app.ModalManager({
+        });
+        var _DocumentManagementorganizationUnitLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/DocumentManagements/OrganizationUnitLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/DocumentManagements/_DocumentManagementOrganizationUnitLookupTableModal.js',
             modalClass: 'OrganizationUnitLookupTableModal'
-        }); var _DocumentManagementuserLookupTableModal = new app.ModalManager({
+        });
+        var _DocumentManagementuserLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/DocumentManagements/UserLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/DocumentManagements/_DocumentManagementUserLookupTableModal.js',
             modalClass: 'UserLookupTableModal'
         });
 
-        $('.repeater').repeater({
-            repeaters: [{
-                selector: '.inner-repeater',
-                show: function () {
 
-                    $(this).slideDown();
-                },
-
-                hide: function (deleteElement) {
-                    abp.message.confirm(
-                        app.localize('Are you sure you want to delete this element?'),
-                        app.localize('AreYouSure'),
-                        function (isConfirmed) {
-                            if (isConfirmed) {
-                                $(this).slideUp(deleteElement);
-
-                                //_organizationUnitService.deleteOrganizationUnit({
-                                //    id: node.id
-                                //}).done(function () {
-                                //    abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                //    instance.delete_node(node);
-                                //    organizationTree.refreshUnitCount();
-                                //}).fail(function (err) {
-                                //    setTimeout(function () { abp.message.error(err.message); }, 500);
-                                //});
-                            }
-                        }
-                    );
-                    //if (confirm('Are you sure you want to delete this element?')) {
-                    //    $(this).slideUp(deleteElement);
-                    //}
-                },
-            }],
-            show: function () {
-                $(".selectpicker").selectpicker()
-
-                $(this).slideDown();
-            },
-
-            hide: function (deleteElement) {
-                abp.message.confirm(
-                    app.localize('Are you sure you want to delete this element?'),
-                    app.localize('AreYouSure'),
-                    function (isConfirmed) {
-                        if (isConfirmed) {
-                            $(this).slideUp(deleteElement);
-
-                            //_organizationUnitService.deleteOrganizationUnit({
-                            //    id: node.id
-                            //}).done(function () {
-                            //    abp.notify.success(app.localize('SuccessfullyDeleted'));
-                            //    instance.delete_node(node);
-                            //    organizationTree.refreshUnitCount();
-                            //}).fail(function (err) {
-                            //    setTimeout(function () { abp.message.error(err.message); }, 500);
-                            //});
-                        }
-                    }
-                );
-
-                //abp.message.confirm(
-                //    'Are you sure you want to delete this element?',
-                //    function (isConfirmed) {
-                //        if (isConfirmed) {
-                //            $(this).slideUp(deleteElement);
-                //        }
-                //    }
-                //);
-                //if (confirm('Are you sure you want to delete this element?')) {
-                //    $(this).slideUp(deleteElement);
-                //}
-            }
+        var _CreateProcessModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/DocumentManagements/CreateProcess',
+            //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/DocumentManagements/_DocumentManagementUserLookupTableModal.js',
+            modalClass: 'AddProcess'
         });
 
+        //$('.repeater').repeater({
+        //    repeaters: [{
+        //        selector: '.inner-repeater',
+        //        show: function () {
+
+        //            $(this).slideDown();
+        //        },
+
+        //        hide: function (deleteElement) {
+        //            abp.message.confirm(
+        //                app.localize('Are you sure you want to delete this element?'),
+        //                app.localize('AreYouSure'),
+        //                function (isConfirmed) {
+        //                    if (isConfirmed) {
+        //                        $(this).slideUp(deleteElement);
+
+        //                        //_organizationUnitService.deleteOrganizationUnit({
+        //                        //    id: node.id
+        //                        //}).done(function () {
+        //                        //    abp.notify.success(app.localize('SuccessfullyDeleted'));
+        //                        //    instance.delete_node(node);
+        //                        //    organizationTree.refreshUnitCount();
+        //                        //}).fail(function (err) {
+        //                        //    setTimeout(function () { abp.message.error(err.message); }, 500);
+        //                        //});
+        //                    }
+        //                }
+        //            );
+        //            //if (confirm('Are you sure you want to delete this element?')) {
+        //            //    $(this).slideUp(deleteElement);
+        //            //}
+        //        },
+        //    }],
+        //    show: function () {
+        //        $(".selectpicker").selectpicker()
+
+        //        $(this).slideDown();
+        //    },
+
+        //    hide: function (deleteElement) {
+        //        abp.message.confirm(
+        //            app.localize('Are you sure you want to delete this element?'),
+        //            app.localize('AreYouSure'),
+        //            function (isConfirmed) {
+        //                if (isConfirmed) {
+        //                    $(this).slideUp(deleteElement);
+
+        //                    //_organizationUnitService.deleteOrganizationUnit({
+        //                    //    id: node.id
+        //                    //}).done(function () {
+        //                    //    abp.notify.success(app.localize('SuccessfullyDeleted'));
+        //                    //    instance.delete_node(node);
+        //                    //    organizationTree.refreshUnitCount();
+        //                    //}).fail(function (err) {
+        //                    //    setTimeout(function () { abp.message.error(err.message); }, 500);
+        //                    //});
+        //                }
+        //            }
+        //        );
+
+        //        //abp.message.confirm(
+        //        //    'Are you sure you want to delete this element?',
+        //        //    function (isConfirmed) {
+        //        //        if (isConfirmed) {
+        //        //            $(this).slideUp(deleteElement);
+        //        //        }
+        //        //    }
+        //        //);
+        //        //if (confirm('Are you sure you want to delete this element?')) {
+        //        //    $(this).slideUp(deleteElement);
+        //        //}
+        //    }
+        //});
+
+        $('#ProcessMap').tableEdit({
+            // stubElements: '<a class="btn btn-success btn-xs addCol" href="javascript://" role="button"><span class="glyphicon glyphicon-plus-sign"></span></a>',
+            //topControlsElements: '<a class="btn btn-success btn-xs addCol" href="javascript://" role="button"><span class="glyphicon glyphicon-plus-sign"></span></a>' +
+            //    '<a class="btn btn-danger btn-xs delCol" href="javascript://" role="button"><span class="glyphicon glyphicon-minus-sign"></span></a>',
+            // bottomControlsElements: '<a class="btn btn-success btn-xs addCol" href="javascript://" role="button"><span class="glyphicon glyphicon-plus-sign"></span></a>' +
+            //     '<a class="btn btn-danger btn-xs delCol" href="javascript://" role="button"><span class="glyphicon glyphicon-minus-sign"></span></a>',
+            rowControlsElements: '<a class="btn btn-success btn-xs addrow" href="javascript://" role="button"><span class="fal fa-plus"></span></a>' +
+                '<a class="btn btn-danger btn-xs delrow" href="javascript://" role="button"><span class="fal fa-minus"></span></a>',
+            compileTableAfter: function () {
+                debugger;
+                $(this.table).addClass('table table-sm table-striped table-hover table-bordered tableEdit');
+                return true;
+            }
+        });
+        $('.tableEdit').find('thead tr:first').hide();
+        $('.tableEdit').find('tfoot tr:first').hide();
+        $('.tableEdit').find('thead tr:eq(1) td:last').html('');
 
 
         $('.date-picker').datetimepicker({

@@ -1693,6 +1693,9 @@ pre code{
 .table-bordered{
     border:1px solid #e9e9e9
 }
+.hidden{
+    display:none
+}
 .table-bordered td,.table-bordered th{
     border:1px solid #e9e9e9
 }
