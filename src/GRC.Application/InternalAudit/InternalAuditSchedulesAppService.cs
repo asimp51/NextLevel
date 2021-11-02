@@ -218,6 +218,22 @@ namespace GRC.InternalAudit
          {
 			var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync((int)input.Id);
 			int Id = 0;
+			if (input.Confidentiality != null)
+			{
+				internalAuditSchedule.Confidentiality = input.Confidentiality;
+			}
+			if (input.Objective != null)
+			{
+				internalAuditSchedule.Objective = input.Objective;
+			}
+			if (input.AuditSummary != null)
+			{
+				internalAuditSchedule.AuditSummary = input.AuditSummary;
+			}
+			if (input.Observation != null)
+			{
+				internalAuditSchedule.Observation = input.Observation;
+			}
 			if (input.CancelReason != null)
 			{
 				internalAuditSchedule.Status = 4;

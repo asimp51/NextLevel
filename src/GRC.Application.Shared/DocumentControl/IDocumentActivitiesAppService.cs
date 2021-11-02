@@ -5,6 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.DocumentControl.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
+using System.Collections.Generic;
 
 
 namespace GRC.DocumentControl
@@ -23,6 +24,8 @@ namespace GRC.DocumentControl
 
 		Task<FileDto> GetDocumentActivitiesToExcel(GetAllDocumentActivitiesForExcelInput input);
 
+		
+		Task<List<DocumentActivityDocumentProcessLookupTableDto>> GetAllDocumentProcessForTableDropdown();
 		
 		Task<List<DocumentActivityLTDesignationLookupTableDto>> GetAllLTDesignationForTableDropdown();
 		

@@ -22,8 +22,8 @@
 <aside class="page-sidebar">
     <div class="page-logo">
         <a href="#" class="page-logo-link press-scale-down d-flex align-items-center position-relative" data-toggle="modal" data-target="#modal-shortcut">
-            <img src="@Url.Action("GetProfilePicture", "Profile", new {area = string.Empty})?t=@Clock.Now.Ticks.ToString()" alt="Think ISO" aria-roledescription="logo">
-            <span class="page-logo-text mr-1">@Model.LoginInformations.User.Name</span>
+            <img alt="Logo" src="@Model.GetLogoUrl(ApplicationPath,"")" aria-roledescription="logo">
+            <span class="page-logo-text mr-1">@Model.GetProductNameWithEdition()</span>
             <span class="position-absolute text-white opacity-50 small pos-top pos-right mr-2 mt-n2"></span>
             <i class="fal fa-angle-down d-inline-block ml-1 fs-lg color-primary-300"></i>
         </a>

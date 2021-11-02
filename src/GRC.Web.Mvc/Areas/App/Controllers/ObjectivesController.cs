@@ -57,9 +57,19 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
             return View(model);
-        } 
-       
-[AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
+        }
+
+		public ActionResult Setup()
+		{
+
+			var model = new ObjectivesViewModel
+			{
+				FilterText = ""
+			};
+
+			return View(model);
+		}
+		[AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetObjectiveForEditOutput getObjectiveForEditOutput;

@@ -2601,14 +2601,17 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("DesignationId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DocumentProcessId")
+                        .HasColumnType("int");
+
                     b.Property<string>("FilePath")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
-
-                    b.Property<int?>("LTDesignationId")
-                        .HasColumnType("int");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
@@ -2627,7 +2630,9 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("LTDesignationId");
+                    b.HasIndex("DesignationId");
+
+                    b.HasIndex("DocumentProcessId");
 
                     b.HasIndex("TenantId");
 
@@ -10445,9 +10450,13 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.DocumentControl.DocumentActivity", b =>
                 {
-                    b.HasOne("GRC.LookUps.LTDesignation", "LTDesignationFk")
+                    b.HasOne("GRC.LookUps.LTDesignation", "DesignationFk")
                         .WithMany()
-                        .HasForeignKey("LTDesignationId");
+                        .HasForeignKey("DesignationId");
+
+                    b.HasOne("GRC.DocumentControl.DocumentProcess", "DocumentProcessFk")
+                        .WithMany()
+                        .HasForeignKey("DocumentProcessId");
                 });
 
             modelBuilder.Entity("GRC.DocumentControl.DocumentManagement", b =>

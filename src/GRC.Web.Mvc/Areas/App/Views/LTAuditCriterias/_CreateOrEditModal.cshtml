@@ -17,7 +17,7 @@
                 <div class="col-md-6">
                     <label for="ltAuditTypeId" class="form-label">@L("LTAuditType")</label>
 
-                        @Html.DropDownList("ltAuditTypeId", new SelectList(Model.AuditType, "Value", "Text", (Model.IsEditMode ? Model.LTAuditCriteria.LTAuditTypeId.ToString() : "")), @L("SelectALTAuditType"), new { @class = "form-control", @required = "required" })
+                        @Html.DropDownList("ltAuditTypeId", new SelectList(Model.AuditType, "Value", "Text", (Model.IsEditMode ? Model.LTAuditCriteria.LTAuditTypeId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
                 </div>
 
                 <div class="col-md-6">

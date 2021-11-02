@@ -5,6 +5,8 @@
             type: 'default', //Types: default, vertical, accordion
             width: 'auto', //auto or any width like 600px
             fit: true, // 100% fit in a container
+            useHash: false,
+            history: true,
             closed: 'accordion', // Start closed if in accordion view
             tabidentify: 'hor_1', // The tab groups identifier
             activate: function (event) { // Callback function if tab is switched
@@ -22,6 +24,8 @@
             type: 'vertical',
             width: 'auto',
             fit: true,
+            useHash: false,
+            history: true,
             tabidentify: 'ver_1', // The tab groups identifier
             activetab_bg: '#fff', // background color for active tabs in this group
             inactive_bg: '#F5F5F5', // background color for inactive tabs in this group

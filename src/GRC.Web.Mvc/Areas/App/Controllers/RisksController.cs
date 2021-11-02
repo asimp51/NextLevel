@@ -32,9 +32,19 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
             return View(model);
-        } 
-       
-[AbpMvcAuthorize(AppPermissions.Pages_Risks_Create, AppPermissions.Pages_Risks_Edit)]
+        }
+
+        public ActionResult Setup()
+        {
+
+            var model = new RisksViewModel
+            {
+                FilterText = ""
+            };
+
+            return View(model);
+        }
+        [AbpMvcAuthorize(AppPermissions.Pages_Risks_Create, AppPermissions.Pages_Risks_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetRiskForEditOutput getRiskForEditOutput;

@@ -71,9 +71,20 @@ namespace GRC.Web.Areas.App.Controllers
 
 				return View(filteredInternalAuditSchedules);
 			
-		} 
-       
-[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
+		}
+
+		public ActionResult Setup()
+		{
+
+			var model = new InternalAuditSchedulesViewModel
+			{
+				FilterText = ""
+			};
+
+			return View(model);
+		}
+
+		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 			GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput;

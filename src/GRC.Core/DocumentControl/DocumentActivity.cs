@@ -1,4 +1,5 @@
-﻿using GRC.LookUps;
+﻿using GRC.DocumentControl;
+using GRC.LookUps;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -24,10 +25,15 @@ namespace GRC.DocumentControl
 		public virtual string FilePath { get; set; }
 		
 
-		public virtual int? LTDesignationId { get; set; }
+		public virtual int? DocumentProcessId { get; set; }
 		
-        [ForeignKey("LTDesignationId")]
-		public LTDesignation LTDesignationFk { get; set; }
+        [ForeignKey("DocumentProcessId")]
+		public DocumentProcess DocumentProcessFk { get; set; }
+		
+		public virtual int? DesignationId { get; set; }
+		
+        [ForeignKey("DesignationId")]
+		public LTDesignation DesignationFk { get; set; }
 		
     }
 }

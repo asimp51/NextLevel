@@ -8,6 +8,8 @@ namespace GRC.DocumentControl.Dtos
     {
 		public CreateOrEditDocumentActivityDto DocumentActivity { get; set; }
 
+		public string DocumentProcessProcessName { get; set;}
+
 		public string LTDesignationDesignationTitle { get; set;}
 
 

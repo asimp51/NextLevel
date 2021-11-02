@@ -1,4 +1,6 @@
-﻿using GRC.LookUps;
+﻿using GRC.DocumentControl;
+					using System.Collections.Generic;
+using GRC.LookUps;
 					using System.Collections.Generic;
 
 
@@ -25,14 +27,16 @@ namespace GRC.DocumentControl
     {
 		 private readonly IRepository<DocumentActivity> _documentActivityRepository;
 		 private readonly IDocumentActivitiesExcelExporter _documentActivitiesExcelExporter;
+		 private readonly IRepository<DocumentProcess,int> _lookup_documentProcessRepository;
 		 private readonly IRepository<LTDesignation,int> _lookup_ltDesignationRepository;
 		 
 
-		  public DocumentActivitiesAppService(IRepository<DocumentActivity> documentActivityRepository, IDocumentActivitiesExcelExporter documentActivitiesExcelExporter , IRepository<LTDesignation, int> lookup_ltDesignationRepository) 
+		  public DocumentActivitiesAppService(IRepository<DocumentActivity> documentActivityRepository, IDocumentActivitiesExcelExporter documentActivitiesExcelExporter , IRepository<DocumentProcess, int> lookup_documentProcessRepository, IRepository<LTDesignation, int> lookup_ltDesignationRepository) 
 		  {
 			_documentActivityRepository = documentActivityRepository;
 			_documentActivitiesExcelExporter = documentActivitiesExcelExporter;
-			_lookup_ltDesignationRepository = lookup_ltDesignationRepository;
+			_lookup_documentProcessRepository = lookup_documentProcessRepository;
+		_lookup_ltDesignationRepository = lookup_ltDesignationRepository;
 		
 		  }
 
@@ -40,22 +44,27 @@ namespace GRC.DocumentControl
          {
 			
 			var filteredDocumentActivities = _documentActivityRepository.GetAll()
-						.Include( e => e.LTDesignationFk)
+						.Include( e => e.DocumentProcessFk)
+						.Include( e => e.DesignationFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Activity.Contains(input.Filter) || e.ResponsibilityName.Contains(input.Filter) || e.Records.Contains(input.Filter) || e.Controls.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ActivityFilter),  e => e.Activity == input.ActivityFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ResponsibilityNameFilter),  e => e.ResponsibilityName == input.ResponsibilityNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.RecordsFilter),  e => e.Records == input.RecordsFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ControlsFilter),  e => e.Controls == input.ControlsFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.LTDesignationDesignationTitleFilter), e => e.LTDesignationFk != null && e.LTDesignationFk.DesignationTitle == input.LTDesignationDesignationTitleFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentProcessProcessNameFilter), e => e.DocumentProcessFk != null && e.DocumentProcessFk.ProcessName == input.DocumentProcessProcessNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.LTDesignationDesignationTitleFilter), e => e.DesignationFk != null && e.DesignationFk.DesignationTitle == input.LTDesignationDesignationTitleFilter);
 
 			var pagedAndFilteredDocumentActivities = filteredDocumentActivities
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
 			var documentActivities = from o in pagedAndFilteredDocumentActivities
-                         join o1 in _lookup_ltDesignationRepository.GetAll() on o.LTDesignationId equals o1.Id into j1
+                         join o1 in _lookup_documentProcessRepository.GetAll() on o.DocumentProcessId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_ltDesignationRepository.GetAll() on o.DesignationId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
                          
                          select new GetDocumentActivityForViewDto() {
 							DocumentActivity = new DocumentActivityDto
@@ -67,7 +76,8 @@ namespace GRC.DocumentControl
                                 FilePath = o.FilePath,
                                 Id = o.Id
 							},
-                         	LTDesignationDesignationTitle = s1 == null || s1.DesignationTitle == null ? "" : s1.DesignationTitle.ToString()
+                         	DocumentProcessProcessName = s1 == null || s1.ProcessName == null ? "" : s1.ProcessName.ToString(),
+                         	LTDesignationDesignationTitle = s2 == null || s2.DesignationTitle == null ? "" : s2.DesignationTitle.ToString()
 						};
 
             var totalCount = await filteredDocumentActivities.CountAsync();
@@ -84,9 +94,15 @@ namespace GRC.DocumentControl
 
             var output = new GetDocumentActivityForViewDto { DocumentActivity = ObjectMapper.Map<DocumentActivityDto>(documentActivity) };
 
-		    if (output.DocumentActivity.LTDesignationId != null)
+		    if (output.DocumentActivity.DocumentProcessId != null)
             {
-                var _lookupLTDesignation = await _lookup_ltDesignationRepository.FirstOrDefaultAsync((int)output.DocumentActivity.LTDesignationId);
+                var _lookupDocumentProcess = await _lookup_documentProcessRepository.FirstOrDefaultAsync((int)output.DocumentActivity.DocumentProcessId);
+                output.DocumentProcessProcessName = _lookupDocumentProcess?.ProcessName?.ToString();
+            }
+
+		    if (output.DocumentActivity.DesignationId != null)
+            {
+                var _lookupLTDesignation = await _lookup_ltDesignationRepository.FirstOrDefaultAsync((int)output.DocumentActivity.DesignationId);
                 output.LTDesignationDesignationTitle = _lookupLTDesignation?.DesignationTitle?.ToString();
             }
 			
@@ -100,9 +116,15 @@ namespace GRC.DocumentControl
            
 		    var output = new GetDocumentActivityForEditOutput {DocumentActivity = ObjectMapper.Map<CreateOrEditDocumentActivityDto>(documentActivity)};
 
-		    if (output.DocumentActivity.LTDesignationId != null)
+		    if (output.DocumentActivity.DocumentProcessId != null)
             {
-                var _lookupLTDesignation = await _lookup_ltDesignationRepository.FirstOrDefaultAsync((int)output.DocumentActivity.LTDesignationId);
+                var _lookupDocumentProcess = await _lookup_documentProcessRepository.FirstOrDefaultAsync((int)output.DocumentActivity.DocumentProcessId);
+                output.DocumentProcessProcessName = _lookupDocumentProcess?.ProcessName?.ToString();
+            }
+
+		    if (output.DocumentActivity.DesignationId != null)
+            {
+                var _lookupLTDesignation = await _lookup_ltDesignationRepository.FirstOrDefaultAsync((int)output.DocumentActivity.DesignationId);
                 output.LTDesignationDesignationTitle = _lookupLTDesignation?.DesignationTitle?.ToString();
             }
 			
@@ -151,18 +173,23 @@ namespace GRC.DocumentControl
          {
 			
 			var filteredDocumentActivities = _documentActivityRepository.GetAll()
-						.Include( e => e.LTDesignationFk)
+						.Include( e => e.DocumentProcessFk)
+						.Include( e => e.DesignationFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Activity.Contains(input.Filter) || e.ResponsibilityName.Contains(input.Filter) || e.Records.Contains(input.Filter) || e.Controls.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ActivityFilter),  e => e.Activity == input.ActivityFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ResponsibilityNameFilter),  e => e.ResponsibilityName == input.ResponsibilityNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.RecordsFilter),  e => e.Records == input.RecordsFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ControlsFilter),  e => e.Controls == input.ControlsFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.LTDesignationDesignationTitleFilter), e => e.LTDesignationFk != null && e.LTDesignationFk.DesignationTitle == input.LTDesignationDesignationTitleFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentProcessProcessNameFilter), e => e.DocumentProcessFk != null && e.DocumentProcessFk.ProcessName == input.DocumentProcessProcessNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.LTDesignationDesignationTitleFilter), e => e.DesignationFk != null && e.DesignationFk.DesignationTitle == input.LTDesignationDesignationTitleFilter);
 
 			var query = (from o in filteredDocumentActivities
-                         join o1 in _lookup_ltDesignationRepository.GetAll() on o.LTDesignationId equals o1.Id into j1
+                         join o1 in _lookup_documentProcessRepository.GetAll() on o.DocumentProcessId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_ltDesignationRepository.GetAll() on o.DesignationId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
                          
                          select new GetDocumentActivityForViewDto() { 
 							DocumentActivity = new DocumentActivityDto
@@ -174,7 +201,8 @@ namespace GRC.DocumentControl
                                 FilePath = o.FilePath,
                                 Id = o.Id
 							},
-                         	LTDesignationDesignationTitle = s1 == null || s1.DesignationTitle == null ? "" : s1.DesignationTitle.ToString()
+                         	DocumentProcessProcessName = s1 == null || s1.ProcessName == null ? "" : s1.ProcessName.ToString(),
+                         	LTDesignationDesignationTitle = s2 == null || s2.DesignationTitle == null ? "" : s2.DesignationTitle.ToString()
 						 });
 
 
@@ -184,6 +212,17 @@ namespace GRC.DocumentControl
          }
 
 
+			[AbpAuthorize(AppPermissions.Pages_DocumentActivities)]
+			public async Task<List<DocumentActivityDocumentProcessLookupTableDto>> GetAllDocumentProcessForTableDropdown()
+			{
+				return await _lookup_documentProcessRepository.GetAll()
+					.Select(documentProcess => new DocumentActivityDocumentProcessLookupTableDto
+					{
+						Id = documentProcess.Id,
+						DisplayName = documentProcess == null || documentProcess.ProcessName == null ? "" : documentProcess.ProcessName.ToString()
+					}).ToListAsync();
+			}
+							
 			[AbpAuthorize(AppPermissions.Pages_DocumentActivities)]
 			public async Task<List<DocumentActivityLTDesignationLookupTableDto>> GetAllLTDesignationForTableDropdown()
 			{

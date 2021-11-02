@@ -5,7 +5,11 @@
         var _$documentActivityInformationForm = $('form[name=DocumentActivityInformationsForm]');
         _$documentActivityInformationForm.validate();
 
-		        var _DocumentActivityltDesignationLookupTableModal = new app.ModalManager({
+		        var _DocumentActivitydocumentProcessLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/DocumentActivities/DocumentProcessLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/DocumentActivities/_DocumentActivityDocumentProcessLookupTableModal.js',
+            modalClass: 'DocumentProcessLookupTableModal'
+        });        var _DocumentActivityltDesignationLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/DocumentActivities/LTDesignationLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/DocumentActivities/_DocumentActivityLTDesignationLookupTableModal.js',
             modalClass: 'LTDesignationLookupTableModal'
@@ -16,19 +20,34 @@
             format: 'L'
         });
       
-	            $('#OpenLTDesignationLookupTableButton').click(function () {
+	            $('#OpenDocumentProcessLookupTableButton').click(function () {
 
             var documentActivity = _$documentActivityInformationForm.serializeFormToObject();
 
-            _DocumentActivityltDesignationLookupTableModal.open({ id: documentActivity.ltDesignationId, displayName: documentActivity.ltDesignationDesignationTitle }, function (data) {
+            _DocumentActivitydocumentProcessLookupTableModal.open({ id: documentActivity.documentProcessId, displayName: documentActivity.documentProcessProcessName }, function (data) {
+                _$documentActivityInformationForm.find('input[name=documentProcessProcessName]').val(data.displayName); 
+                _$documentActivityInformationForm.find('input[name=documentProcessId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearDocumentProcessProcessNameButton').click(function () {
+                _$documentActivityInformationForm.find('input[name=documentProcessProcessName]').val(''); 
+                _$documentActivityInformationForm.find('input[name=documentProcessId]').val(''); 
+        });
+		
+        $('#OpenLTDesignationLookupTableButton').click(function () {
+
+            var documentActivity = _$documentActivityInformationForm.serializeFormToObject();
+
+            _DocumentActivityltDesignationLookupTableModal.open({ id: documentActivity.designationId, displayName: documentActivity.ltDesignationDesignationTitle }, function (data) {
                 _$documentActivityInformationForm.find('input[name=ltDesignationDesignationTitle]').val(data.displayName); 
-                _$documentActivityInformationForm.find('input[name=ltDesignationId]').val(data.id); 
+                _$documentActivityInformationForm.find('input[name=designationId]').val(data.id); 
             });
         });
 		
 		$('#ClearLTDesignationDesignationTitleButton').click(function () {
                 _$documentActivityInformationForm.find('input[name=ltDesignationDesignationTitle]').val(''); 
-                _$documentActivityInformationForm.find('input[name=ltDesignationId]').val(''); 
+                _$documentActivityInformationForm.find('input[name=designationId]').val(''); 
         });
 		
 
@@ -37,7 +56,11 @@
             if (!_$documentActivityInformationForm.valid()) {
                 return;
             }
-            if ($('#DocumentActivity_LTDesignationId').prop('required') && $('#DocumentActivity_LTDesignationId').val() == '') {
+            if ($('#DocumentActivity_DocumentProcessId').prop('required') && $('#DocumentActivity_DocumentProcessId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('DocumentProcess')));
+                return;
+            }
+            if ($('#DocumentActivity_DesignationId').prop('required') && $('#DocumentActivity_DesignationId').val() == '') {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('LTDesignation')));
                 return;
             }

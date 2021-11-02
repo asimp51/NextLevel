@@ -18,7 +18,9 @@ namespace GRC.DocumentControl.Dtos
 		public string FilePathFilter { get; set; }
 
 
-		 public string LTDesignationDesignationTitleFilter { get; set; }
+		 public string DocumentProcessProcessNameFilter { get; set; }
+
+		 		 public string LTDesignationDesignationTitleFilter { get; set; }
 
 		 
     }

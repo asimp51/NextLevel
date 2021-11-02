@@ -22,6 +22,8 @@
             fit: true, // 100% fit in a container
             closed: 'accordion', // Start closed if in accordion view
             tabidentify: 'hor_1', // The tab groups identifier
+            useHash: false,
+            history: true,
             activate: function (event) { // Callback function if tab is switched
                 var $tab = $(this);
                 var $info = $('#nested-tabInfo');
@@ -37,6 +39,8 @@
             type: 'vertical',
             width: 'auto',
             fit: true,
+            useHash: false,
+            history: true,
             tabidentify: 'ver_1', // The tab groups identifier
             activetab_bg: '#fff', // background color for active tabs in this group
             inactive_bg: '#F5F5F5', // background color for inactive tabs in this group

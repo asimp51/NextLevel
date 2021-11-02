@@ -44,5 +44,17 @@ namespace GRC.Web.Areas.App.Models.Layout
             //id parameter is used to prevent caching only.
             return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
         }
+
+        public string GetProductNameWithEdition()
+        {
+            const string productName = "Next Level";
+
+            if (LoginInformations.Tenant?.Edition?.DisplayName == null)
+            {
+                return productName;
+            }
+
+            return productName + " " + LoginInformations.Tenant.Edition.DisplayName;
+        }
     }
 }

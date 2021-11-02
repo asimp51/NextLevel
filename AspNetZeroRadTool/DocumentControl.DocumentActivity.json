@@ -1,5 +1,5 @@
 {
-  "IsRegenerate": false,
+  "IsRegenerate": true,
   "MenuPosition": "main",
   "RelativeNamespace": "DocumentControl",
   "EntityName": "DocumentActivity",
@@ -117,11 +117,22 @@
   ],
   "NavigationProperties": [
     {
+      "Namespace": "GRC.DocumentControl",
+      "ForeignEntityName": "DocumentProcess",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "DocumentProcessId",
+      "DisplayPropertyName": "ProcessName",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
       "Namespace": "GRC.LookUps",
       "ForeignEntityName": "LTDesignation",
       "IdType": "int",
       "IsNullable": true,
-      "PropertyName": "LTDesignationId",
+      "PropertyName": "DesignationId",
       "DisplayPropertyName": "DesignationTitle",
       "DuplicationNumber": 0,
       "RelationType": "single",

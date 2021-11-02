@@ -36,42 +36,53 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
 			return View(viewModel);
-		} 
-       
-//[AbpMvcAuthorize(AppPermissions.Pages_ContextOfOrganizations_Create, AppPermissions.Pages_ContextOfOrganizations_Edit)]
-//			public async Task<ActionResult> CreateOrEdit(int? id)
-//			{
-//				GetContextOfOrganizationForEditOutput getContextOfOrganizationForEditOutput;
+		}
 
-//				if (id.HasValue){
-//					getContextOfOrganizationForEditOutput = await _contextOfOrganizationsAppService.GetContextOfOrganizationForEdit(new EntityDto { Id = (int) id });
-//				}
-//				else {
-//					getContextOfOrganizationForEditOutput = new GetContextOfOrganizationForEditOutput{
-//						ContextOfOrganization = new CreateOrEditContextOfOrganizationDto()
-//					};
-//				}
+        public ActionResult Setup()
+        {
 
-//				var viewModel = new CreateOrEditContextOfOrganizationViewModel()
-//				{
-//					ContextOfOrganization = getContextOfOrganizationForEditOutput.ContextOfOrganization,                
-//				};
+            var model = new ContextOfOrganizationViewModel
+            {
+                FilterText = ""
+            };
 
-//				return View(viewModel);
-//			}
-			
+            return View(model);
+        }
 
-   //     public async Task<ActionResult> ViewContextOfOrganization(int id)
-   //     {
-			//var getContextOfOrganizationForViewDto = await _contextOfOrganizationsAppService.GetContextOfOrganizationForView(id);
+        //[AbpMvcAuthorize(AppPermissions.Pages_ContextOfOrganizations_Create, AppPermissions.Pages_ContextOfOrganizations_Edit)]
+        //			public async Task<ActionResult> CreateOrEdit(int? id)
+        //			{
+        //				GetContextOfOrganizationForEditOutput getContextOfOrganizationForEditOutput;
 
-   //         var model = new ContextOfOrganizationViewModel()
-   //         {
-   //             ContextOfOrganization = getContextOfOrganizationForViewDto.ContextOfOrganization
-   //         };
+        //				if (id.HasValue){
+        //					getContextOfOrganizationForEditOutput = await _contextOfOrganizationsAppService.GetContextOfOrganizationForEdit(new EntityDto { Id = (int) id });
+        //				}
+        //				else {
+        //					getContextOfOrganizationForEditOutput = new GetContextOfOrganizationForEditOutput{
+        //						ContextOfOrganization = new CreateOrEditContextOfOrganizationDto()
+        //					};
+        //				}
 
-   //         return View(model);
-   //     }
+        //				var viewModel = new CreateOrEditContextOfOrganizationViewModel()
+        //				{
+        //					ContextOfOrganization = getContextOfOrganizationForEditOutput.ContextOfOrganization,                
+        //				};
+
+        //				return View(viewModel);
+        //			}
+
+
+        //     public async Task<ActionResult> ViewContextOfOrganization(int id)
+        //     {
+        //var getContextOfOrganizationForViewDto = await _contextOfOrganizationsAppService.GetContextOfOrganizationForView(id);
+
+        //         var model = new ContextOfOrganizationViewModel()
+        //         {
+        //             ContextOfOrganization = getContextOfOrganizationForViewDto.ContextOfOrganization
+        //         };
+
+        //         return View(model);
+        //     }
 
 
     }

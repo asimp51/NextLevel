@@ -31,9 +31,18 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
             return View(model);
-        } 
-       
-[AbpMvcAuthorize(AppPermissions.Pages_Incidents_Create, AppPermissions.Pages_Incidents_Edit)]
+        }
+		public ActionResult Setup()
+		{
+
+			var model = new IncidentsViewModel
+			{
+				FilterText = ""
+			};
+
+			return View(model);
+		}
+		[AbpMvcAuthorize(AppPermissions.Pages_Incidents_Create, AppPermissions.Pages_Incidents_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetIncidentForEditOutput getIncidentForEditOutput;

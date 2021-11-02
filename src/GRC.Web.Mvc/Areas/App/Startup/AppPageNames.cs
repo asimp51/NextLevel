@@ -20,6 +20,8 @@
             public const string RCAProposeds = "CAR.RCAProposeds";
             public const string CorrectiveActionCommunicates = "CAR.CorrectiveActionCommunicates";
             public const string CorrectiveActions = "CAR.CorrectiveActions";
+            public const string CorrectiveActionsSetup = "CorrectiveActionsSetup";
+
             public const string NCSources = "CAR.NCSources";
             public const string Testers = "Test.Testers";
             public const string RiskHazardResponsibilties = "RiskManagement.RiskHazardResponsibilties";
@@ -32,9 +34,13 @@
             public const string RiskImpacts = "RiskManagement.RiskImpacts";
             public const string RiskActivities = "RiskManagement.RiskActivities";
             public const string Risks = "RiskManagement.Risks";
+            public const string RisksSetup = "RisksSetup";
+
             public const string LegendKeys = "Risk.LegendKeys";
             public const string Consequences = "Risk.Consequences";
             public const string Likelihoods = "Risk.Likelihoods";
+
+
             public const string Weekdays = "LookUps.Weekdays";
             public const string ProjectBudgets = "Improvement.ProjectBudgets";
             public const string RequiredResouses = "LookUps.RequiredResouses";
@@ -44,9 +50,14 @@
             public const string ProjectSubTypes = "Improvement.ProjectSubTypes";
             public const string ProjectTypes = "Improvement.ProjectTypes";
             public const string ImprovementProjects = "Improvement.ImprovementProjects";
+            public const string ImprovementProjectsSetup = "ImprovementProjectsSetup";
+
             public const string ApplicationCommentses = "Common.ApplicationCommentses";
             public const string TblTeamMembers = "Lookups.TblTeamMembers";
             public const string TblTeams = "LookUps.TblTeams";
+            public const string ProjectSetup = "ProjectSetup";
+
+
             public const string KeyResults = "ObjectiveManagement.KeyResults";
             public const string Quarters = "ObjectiveManagement.Quarters";
             public const string TaskAssignees = "MRM.TaskAssignees";
@@ -57,6 +68,8 @@
             public const string IncidentCollaborations = "Inspection.IncidentCollaborations";
             public const string IncidentComments = "Inspection.IncidentComments";
             public const string Incidents = "Inspection.Incidents";
+            public const string IncidentsSetup = "IncidentsSetup";
+
             public const string IncidentCategories = "Inspection.IncidentCategories";
             public const string InterestedPartyIssues = "OrganizationContext.InterestedPartyIssues";
             public const string InterestedParties = "OrganizationContext.InterestedParties";
@@ -65,6 +78,8 @@
             public const string InternalIssueNegativeImpacts = "OrganizationContext.InternalIssueNegativeImpacts";
             public const string InternalIssuePositiveImpacts = "OrganizationContext.InternalIssuePositiveImpacts";
             public const string ContextOfOrganizations = "OrganizationContext.ContextOfOrganizations";
+            public const string ContextOfOrganizationsSetup= "ContextOfOrganizationsSetup";
+
             public const string ObjectiveResponsibilities = "ObjectiveManagement.ObjectiveResponsibilities";
             public const string InternalAuditPlanChecklists = "InternalAudit.InternalAuditPlanChecklists";
             public const string ChecklistDetails = "InternalAudit.ChecklistDetails";
@@ -142,10 +157,14 @@
             public const string Equipments = "CalibrationManagement.Equipments";
             public const string AssetTypes = "CalibrationManagement.AssetTypes";
             public const string Calibrations = "CalibrationManagement.Calibrations";
+           public const string CalibrationsSetup = "CalibrationsSetup";
+
             public const string FollowUps = "ObjectiveManagement.FollowUps";
             public const string ActionPlanResposibilities = "ObjectiveManagement.ActionPlanResposibilities";
             public const string ActionPlans = "ObjectiveManagement.ActionPlans";
             public const string Objectives = "ObjectiveManagement.Objectives";
+            public const string ObjectiveSetup = "ObjectiveSetup";
+
             public const string LTMonitoringFrequencies = "LookUps.LTMonitoringFrequencies";
             public const string LTProcesses = "LookUps.LTProcesses";
             public const string ObjectiveLevels = "LookUps.ObjectiveLevels";
@@ -165,6 +184,8 @@
             public const string ChecklistQuestions = "InternalAudit.ChecklistQuestions";
             public const string ChecklistMasters = "InternalAudit.ChecklistMasters";
             public const string DocumentManagements = "DocumentControl.DocumentManagements";
+            public const string DocumentManagementsSetup = "DocumentManagementsSetup";
+
             public const string DisposalMethods = "DocumentControl.DisposalMethods";
             public const string MediaTypes = "DocumentControl.MediaTypes";
             public const string DocumentCategories = "DocumentControl.DocumentCategories";
@@ -179,6 +200,8 @@
             public const string InternalAuditScheduleDepartmentses = "InterAudit.InternalAuditScheduleDepartmentses";
             public const string MeetingAgendas = "MRM.MeetingAgendas";
             public const string InternalAuditSchedules = "InterAudit.InternalAuditSchedules";
+            public const string InternalAuditSchedulesSetup = "InternalAuditSchedulesSetup";
+
             public const string LTMeetingTypes = "Administration.LookUps.LTMeetingTypes";
             public const string LTAuditCriterias = "Administration.LookUps.LTAuditCriterias";
             public const string LTAuditTypes = "Administration.LookUps.LTAuditTypes";
@@ -305,10 +328,13 @@
             public const string Manuals = "DocumentedInformation.Manuals";
             public const string Documents = "DocumentedInformation.Documents";
             public const string ExternalDocuments = "DocumentedInformation.ExternalDocuments";
+            public const string DocumentSetup = "DocumentSetup";
 
             public const string NonConformance = "NonConformance";
 
             public const string InternalAudit = "InternalAudit";
+            public const string AuditSetup = "AuditSetup";
+
             public const string InternalAuditPlan = "InternalAudit.InternalAuditPlan";
             public const string InternalAuditSchedule = "InternalAudit.InternalAuditSchedule";
             public const string InternalAuditReport = "InternalAudit.InternalAuditReport";
@@ -317,6 +343,7 @@
             public const string MRM = "Meetings";
             public const string MRMAgendas = "MRM.MeetingAgendas";
             public const string LTMeetingTypes = "MRM.MeetingTypes";
+            public const string MeetingSetup = "MeetingSetup";
 
 
             /// <summary>

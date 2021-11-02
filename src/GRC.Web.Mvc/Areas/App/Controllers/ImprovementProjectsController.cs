@@ -52,9 +52,19 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
             return View(model);
-        } 
-       
-[AbpMvcAuthorize(AppPermissions.Pages_ImprovementProjects_Create, AppPermissions.Pages_ImprovementProjects_Edit)]
+        }
+
+		public ActionResult Setup()
+		{
+
+			var model = new ImprovementProjectsViewModel
+			{
+				FilterText = ""
+			};
+
+			return View(model);
+		}
+		[AbpMvcAuthorize(AppPermissions.Pages_ImprovementProjects_Create, AppPermissions.Pages_ImprovementProjects_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetImprovementProjectForEditOutput getImprovementProjectForEditOutput;

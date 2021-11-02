@@ -288,7 +288,7 @@
 
             <div class="tab-pane fade" id="js_change_pill_justified-6" role="tabpanel">
                 <div id="Statement" class="mt-3">
-                    <table id="AuditFindingsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <table id="AuditFindingsTable" class="table table-bordered table-hover table-striped w-100">
                         <thead>
                             <tr>
                                 <th>@L("Actions")</th>
@@ -331,7 +331,7 @@
                     </table>
                 </div>
                 <div class="row">
-                    <div class="col-sm-12">
+                    <div class="col-sm-6">
 
                         <div class="sigPad" id="smoothed" style="width:404px;">
                             <ul class="sigNav" style="display: block;">
@@ -345,12 +345,15 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-sm-6 mt-auto p-2 bd-highlight">
+                        <button id="generatereport" class="btn btn-primary">@L("GenerateReport")</button>
+                    </div>
 
 
+
+                    </div>
 
                 </div>
-
-            </div>
 
         </div>
 
@@ -420,34 +423,11 @@
     var Statement = document.getElementById('Statement');
     Statement.setAttribute('contenteditable', true);
 
-    CKEDITOR.inline('Statement', {
-     //    Allow some non-standard markup that we used in the introduction.
-        extraAllowedContent: 'a(documentation);abbr[title];code',
-        removePlugins: 'stylescombo',
-        extraPlugins: 'sourcedialog',//inlinesave,notification',
-        removeButtons: 'PasteFromWord',
-        // Show toolbar on startup (optional).
-        startupFocus: true,
-        on: {
-            blur: function (event) {
-                var data = event.editor.getData();
-                alert(data)
-                _internalAuditSchedulesService.createOrEdit({
+    var Statement1= CKEDITOR.inline('Statement', function (event1) {
+        debugger;
+        var editor = event1.editor,
+            element = editor.element;
 
-                      id: @scheduleId,
-                    Confidentiality: data
-                }).done(function (data) {
-                    abp.ui.clearBusy();
-                });
-                //_internalAuditPlansService.update({
-
-                //}).done(function () {
-                //    abp.notify.info(app.localize('SavedSuccessfully'));
-
-
-                //}).always(function () {
-                //    abp.ui.clearBusy();
-                //});
                 //var request = jQuery.ajax({
                 //    url: "/admin/cms-pages/inline-update",
                 //    type: "POST",
@@ -459,166 +439,200 @@
                 //    dataType: "html"
                 //});
 
-            }
-        }
+
+        editor.config.toolbarGroups = [
+            { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
+            { name: 'paragraph', groups: ['list', 'indent', 'blocks', 'align', 'bidi', 'paragraph'] },
+            { name: 'styles', groups: ['styles'] },
+            { name: 'document', groups: ['mode', 'document', 'doctools'] },
+            { name: 'insert', groups: ['insert'] },
+            { name: 'ckwebspeech' },
+            { name: 'clipboard', groups: ['clipboard', 'undo'] },
+            { name: 'editing', groups: ['find', 'selection', 'spellchecker', 'editing'] },
+            { name: 'colors', groups: ['colors'] },
+            '/',
+            '/',
+            '/',
+            { name: 'forms', groups: ['forms'] },
+            '/',
+            { name: 'links', groups: ['links'] },
+            '/',
+            { name: 'tools', groups: ['tools'] },
+            { name: 'others', groups: ['others'] },
+            { name: 'about', groups: ['about'] }
+        ];
     });
+    Statement1.on('blur', function (event) {
+        var data = event.editor.getData();
+         _internalAuditSchedulesService.createOrEdit({
 
-    var Statement = document.getElementById('Objective');
-    Statement.setAttribute('contenteditable', true);
-
-    CKEDITOR.inline('Objective', {
-       //  Allow some non-standard markup that we used in the introduction.
-        extraAllowedContent: 'a(documentation);abbr[title];code',
-        removePlugins: 'stylescombo',
-        extraPlugins: 'sourcedialog',//inlinesave,notification',
-        removeButtons: 'PasteFromWord',
-        // Show toolbar on startup (optional).
-        startupFocus: true,
-        //config.inlinesave = {
-        //    postUrl: '/myurl',
-        //    postData: { test: true },
-        //    onSave: function (editor) { console.log('clicked save', editor); return true; },
-        //    onSuccess: function (editor, data) { console.log('save successful', editor, data); },
-        //    onFailure: function (editor, status, request) { console.log('save failed', editor, status, request); },
-        //    successMessage: 'Yay we saved it!',
-        //    errorMessage: 'Something went wrong :(',
-        //    useJSON: false,
-        //    useColorIcon: false
-        //},
-        on: {
-            blur: function (event) {
-                var data = event.editor.getData();
-                alert(data)
-
-                _internalAuditPlansService.update({
-                    id: true,
-                    Statement: data
-                }).done(function () {
-                    abp.notify.info(app.localize('SavedSuccessfully'));
-
-
-                }).always(function () {
+                    id: @scheduleId,
+                    Confidentiality: data
+                }).done(function (data) {
                     abp.ui.clearBusy();
                 });
-                var request = jQuery.ajax({
-                    url: "/admin/cms-pages/inline-update",
-                    type: "POST",
-                    data: {
-                        content: data,
-                        content_id: content_id,
-                        tpl: tpl
-                    },
-                    dataType: "html"
-                });
+    })
+    var Objective = document.getElementById('Objective');
+    Objective.setAttribute('contenteditable', true);
 
-            }
-        }
+    var Objective1=CKEDITOR.inline('Objective', function (event1) {
+        debugger;
+        var editor = event1.editor,
+            element = editor.element;
+
+                //var request = jQuery.ajax({
+                //    url: "/admin/cms-pages/inline-update",
+                //    type: "POST",
+                //    data: {
+                //        content: data,
+                //        content_id: content_id,
+                //        tpl: tpl
+                //    },
+                //    dataType: "html"
+                //});
+
+
+        editor.config.toolbarGroups = [
+            { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
+            { name: 'paragraph', groups: ['list', 'indent', 'blocks', 'align', 'bidi', 'paragraph'] },
+            { name: 'styles', groups: ['styles'] },
+            { name: 'document', groups: ['mode', 'document', 'doctools'] },
+            { name: 'insert', groups: ['insert'] },
+            { name: 'ckwebspeech' },
+            { name: 'clipboard', groups: ['clipboard', 'undo'] },
+            { name: 'editing', groups: ['find', 'selection', 'spellchecker', 'editing'] },
+            { name: 'colors', groups: ['colors'] },
+            '/',
+            '/',
+            '/',
+            { name: 'forms', groups: ['forms'] },
+            '/',
+            { name: 'links', groups: ['links'] },
+            '/',
+            { name: 'tools', groups: ['tools'] },
+            { name: 'others', groups: ['others'] },
+            { name: 'about', groups: ['about'] }
+        ];
     });
+    Objective1.on('blur', function (event) {
+        var data = event.editor.getData();
+         _internalAuditSchedulesService.createOrEdit({
 
-    var Statement = document.getElementById('Summary');
-    Statement.setAttribute('contenteditable', true);
-
-    CKEDITOR.inline('Summary', {
-     //    Allow some non-standard markup that we used in the introduction.
-        extraAllowedContent: 'a(documentation);abbr[title];code',
-        removePlugins: 'stylescombo',
-        extraPlugins: 'sourcedialog',//inlinesave,notification',
-        removeButtons: 'PasteFromWord',
-        // Show toolbar on startup (optional).
-        startupFocus: true,
-        //config.inlinesave = {
-        //    postUrl: '/myurl',
-        //    postData: { test: true },
-        //    onSave: function (editor) { console.log('clicked save', editor); return true; },
-        //    onSuccess: function (editor, data) { console.log('save successful', editor, data); },
-        //    onFailure: function (editor, status, request) { console.log('save failed', editor, status, request); },
-        //    successMessage: 'Yay we saved it!',
-        //    errorMessage: 'Something went wrong :(',
-        //    useJSON: false,
-        //    useColorIcon: false
-        //},
-        on: {
-            blur: function (event) {
-                var data = event.editor.getData();
-                alert(data)
-
-                _internalAuditPlansService.update({
-                    id: true,
-                    Statement: data
-                }).done(function () {
-                    abp.notify.info(app.localize('SavedSuccessfully'));
-
-
-                }).always(function () {
+                    id: @scheduleId,
+             Objective: data
+                }).done(function (data) {
                     abp.ui.clearBusy();
                 });
-                var request = jQuery.ajax({
-                    url: "/admin/cms-pages/inline-update",
-                    type: "POST",
-                    data: {
-                        content: data,
-                        content_id: content_id,
-                        tpl: tpl
-                    },
-                    dataType: "html"
-                });
+    })
 
-            }
-        }
+    var Summary = document.getElementById('Summary');
+    Summary.setAttribute('contenteditable', true);
+
+    var Summary1 = CKEDITOR.inline('Summary', function (event1) {
+        debugger;
+        var editor = event1.editor,
+            element = editor.element;
+
+                //var request = jQuery.ajax({
+                //    url: "/admin/cms-pages/inline-update",
+                //    type: "POST",
+                //    data: {
+                //        content: data,
+                //        content_id: content_id,
+                //        tpl: tpl
+                //    },
+                //    dataType: "html"
+                //});
+
+
+        editor.config.toolbarGroups = [
+            { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
+            { name: 'paragraph', groups: ['list', 'indent', 'blocks', 'align', 'bidi', 'paragraph'] },
+            { name: 'styles', groups: ['styles'] },
+            { name: 'document', groups: ['mode', 'document', 'doctools'] },
+            { name: 'insert', groups: ['insert'] },
+            { name: 'ckwebspeech' },
+            { name: 'clipboard', groups: ['clipboard', 'undo'] },
+            { name: 'editing', groups: ['find', 'selection', 'spellchecker', 'editing'] },
+            { name: 'colors', groups: ['colors'] },
+            '/',
+            '/',
+            '/',
+            { name: 'forms', groups: ['forms'] },
+            '/',
+            { name: 'links', groups: ['links'] },
+            '/',
+            { name: 'tools', groups: ['tools'] },
+            { name: 'others', groups: ['others'] },
+            { name: 'about', groups: ['about'] }
+        ];
     });
+    Summary1.on('blur', function (event) {
+        var data = event.editor.getData();
+         _internalAuditSchedulesService.createOrEdit({
 
-    var Statement = document.getElementById('Improvement');
-    Statement.setAttribute('contenteditable', true);
-
-    CKEDITOR.inline('Improvement', {
-      //   Allow some non-standard markup that we used in the introduction.
-        extraAllowedContent: 'a(documentation);abbr[title];code',
-        removePlugins: 'stylescombo',
-        extraPlugins: 'sourcedialog',//inlinesave,notification',
-        removeButtons: 'PasteFromWord',
-     //    Show toolbar on startup (optional).
-        startupFocus: true,
-        //config.inlinesave = {
-        //    postUrl: '/myurl',
-        //    postData: { test: true },
-        //    onSave: function (editor) { console.log('clicked save', editor); return true; },
-        //    onSuccess: function (editor, data) { console.log('save successful', editor, data); },
-        //    onFailure: function (editor, status, request) { console.log('save failed', editor, status, request); },
-        //    successMessage: 'Yay we saved it!',
-        //    errorMessage: 'Something went wrong :(',
-        //    useJSON: false,
-        //    useColorIcon: false
-        //},
-        on: {
-            blur: function (event) {
-                var data = event.editor.getData();
-                alert(data)
-
-                _internalAuditPlansService.update({
-                    id: true,
-                    Statement: data
-                }).done(function () {
-                    abp.notify.info(app.localize('SavedSuccessfully'));
-
-
-                }).always(function () {
+                    id: @scheduleId,
+             AuditSummary: data
+                }).done(function (data) {
                     abp.ui.clearBusy();
                 });
-                var request = jQuery.ajax({
-                    url: "/admin/cms-pages/inline-update",
-                    type: "POST",
-                    data: {
-                        content: data,
-                        content_id: content_id,
-                        tpl: tpl
-                    },
-                    dataType: "html"
-                });
+    })
 
-            }
-        }
+    var Improvement = document.getElementById('Improvement');
+    Improvement.setAttribute('contenteditable', true);
+
+    var Improvement1 = CKEDITOR.inline('Improvement', function (event1) {
+        debugger;
+        var editor = event1.editor,
+            element = editor.element;
+
+                //var request = jQuery.ajax({
+                //    url: "/admin/cms-pages/inline-update",
+                //    type: "POST",
+                //    data: {
+                //        content: data,
+                //        content_id: content_id,
+                //        tpl: tpl
+                //    },
+                //    dataType: "html"
+                //});
+
+
+        editor.config.toolbarGroups = [
+            { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
+            { name: 'paragraph', groups: ['list', 'indent', 'blocks', 'align', 'bidi', 'paragraph'] },
+            { name: 'styles', groups: ['styles'] },
+            { name: 'document', groups: ['mode', 'document', 'doctools'] },
+            { name: 'insert', groups: ['insert'] },
+            { name: 'ckwebspeech' },
+            { name: 'clipboard', groups: ['clipboard', 'undo'] },
+            { name: 'editing', groups: ['find', 'selection', 'spellchecker', 'editing'] },
+            { name: 'colors', groups: ['colors'] },
+            '/',
+            '/',
+            '/',
+            { name: 'forms', groups: ['forms'] },
+            '/',
+            { name: 'links', groups: ['links'] },
+            '/',
+            { name: 'tools', groups: ['tools'] },
+            { name: 'others', groups: ['others'] },
+            { name: 'about', groups: ['about'] }
+        ];
     });
+    Improvement1.on('blur', function (event) {
+        var data = event.editor.getData();
+         _internalAuditSchedulesService.createOrEdit({
 
+                    id: @scheduleId,
+             Observation: data
+                }).done(function (data) {
+                    abp.ui.clearBusy();
+                });
+    })
+    $(document).on("click", "#generatereport",function () {
+        alert("hello")
+    })
 
     $('.js-easy-pie-chart').easyPieChart({
         barColor: '#34ba48',

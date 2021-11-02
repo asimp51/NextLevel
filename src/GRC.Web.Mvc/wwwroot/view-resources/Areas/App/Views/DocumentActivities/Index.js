@@ -46,6 +46,7 @@
 					recordsFilter: $('#RecordsFilterId').val(),
 					controlsFilter: $('#ControlsFilterId').val(),
 					filePathFilter: $('#FilePathFilterId').val(),
+					documentProcessProcessNameFilter: $('#DocumentProcessProcessNameFilterId').val(),
 					ltDesignationDesignationTitleFilter: $('#LTDesignationDesignationTitleFilterId').val()
                     };
                 }
@@ -115,8 +116,13 @@
 					},
 					{
 						targets: 6,
+						 data: "documentProcessProcessName" ,
+						 name: "documentProcessFk.processName" 
+					},
+					{
+						targets: 7,
 						 data: "ltDesignationDesignationTitle" ,
-						 name: "ltDesignationFk.designationTitle" 
+						 name: "designationFk.designationTitle" 
 					}
             ]
         });
@@ -165,6 +171,7 @@
 					recordsFilter: $('#RecordsFilterId').val(),
 					controlsFilter: $('#ControlsFilterId').val(),
 					filePathFilter: $('#FilePathFilterId').val(),
+					documentProcessProcessNameFilter: $('#DocumentProcessProcessNameFilterId').val(),
 					ltDesignationDesignationTitleFilter: $('#LTDesignationDesignationTitleFilterId').val()
 				})
                 .done(function (result) {

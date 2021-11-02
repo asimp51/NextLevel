@@ -141,6 +141,16 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
+        public ActionResult Setup()
+        {
+
+            var model = new ManagementReviewsViewModel
+            {
+                FilterText = ""
+            };
+
+            return View(model);
+        }
         public async Task<PartialViewResult> MeetingMinutes(int id)
         {
             //var getAgendaTaskForViewDto = await _agendaTasksAppService.GetAgendaTaskForView(id);

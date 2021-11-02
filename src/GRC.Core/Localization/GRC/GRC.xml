@@ -1,6 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="DocumentActivity">Document activity</text>
+  <texts>
+    <text name="DocumentProcessProcessName">Document process process name</text>
+    <text name="PickDocumentProcess">Pick document process</text>
+
+    <text name="DocumentActivity">Document activity</text>
     <text name="GRC.DocumentControl.DocumentActivity">DocumentActivity</text>
     <text name="ResponsibilityName">Responsibility name</text>
     <text name="Records">Records</text>
@@ -235,6 +239,8 @@
     <text name="EditCorrectiveAction">Edit corrective action</text>
     <text name="DeleteCorrectiveAction">Delete corrective action</text>
     <text name="CorrectiveActions">Corrective Actions</text>
+        <text name="CorrectiveActionsManagement">CAR Management</text>
+
     <text name="NCSourceName">Source</text>
     <text name="PickNCSource">Pick n c source</text>
     <text name="InternalAuditScheduleAuditPurpose">Internal audit schedule audit purpose</text>
@@ -1651,10 +1657,13 @@
     <text name="ClauseNo">Clause no</text>
     <text name="ChecklistQuestionsHeaderInfo">Checklist questions header info</text>
     <text name="CreateNewChecklistQuestion">Create new checklist question</text>
+        <text name="CreateNewChecklist">Create New Checklist</text>
+        <text name="CreateNewLTAuditCriterias">Create New Audit Criteria</text>
+
     <text name="EditChecklistQuestion">Edit checklist question</text>
     <text name="DeleteChecklistQuestion">Delete checklist question</text>
     <text name="ChecklistQuestions">Checklist questions</text>
-    <text name="ChecklistMaster">Checklist master</text>
+    <text name="ChecklistMaster">Checklist Master</text>
     <text name="GRC.InternalAudit.ChecklistMaster">ChecklistMaster</text>
     <text name="MainClauseTitle">Main clause title</text>
     <text name="ChecklistTitle">Checklist title</text>
@@ -1768,6 +1777,8 @@
     <text name="InternalAuditPlanAuditors">Internal audit plan auditors</text>
     <text name="GRC.InternalAudit.InternalAuditPlan">InternalAuditPlan</text>
     <text name="StartDate">Start date</text>
+    <text name="Setup">Setup</text>
+
     <text name="InternalAuditPlansHeaderInfo">Internal audit plans header info</text>
     <text name="CreateNewInternalAuditPlan">Create audit plan</text>
     <text name="EditInternalAuditPlan">Edit audit plan</text>
@@ -1825,7 +1836,7 @@
     <text name="EditInternalAuditScheduleDepartments">Edit internal audit schedule departments</text>
     <text name="DeleteInternalAuditScheduleDepartments">Delete internal audit schedule departments</text>
     <text name="InternalAuditScheduleDepartmentses">Internal audit schedule departmentses</text>
-    <text name="MeetingAgenda">Meeting agenda</text>
+    <text name="MeetingAgenda">Meeting Agenda</text>
     <text name="GRC.MRM.MeetingAgenda">MeetingAgenda</text>
     <text name="MeetingAgendasHeaderInfo">Meeting agendas header info</text>
     <text name="CreateNewMeetingAgenda">Create new meeting agenda</text>
@@ -3128,6 +3139,10 @@
 
     <text name="DocumentedInformation">Documented Information</text>
     <text name="Manuals">Manuals</text>
+    <text name="PurposeAndScope">Purpose And Scope</text>
+    <text name="Owner">Owner</text>
+    <text name="ProcessSteps">Process Steps</text>
+    <text name="AssociatedRecord">Associated Record</text>
     <text name="Documents">Documents</text>
     <text name="ExternalDocuments">External Documents</text>
     <text name="InternalAuditPlan">Internal Audit Plan</text>
@@ -3136,7 +3151,8 @@
     <text name="InternalAuditChecklist">Internal Audit Checklist</text>
     <text name="InternalAuditChecklistMaster">Internal Audit Checklist Master</text>
     <text name="Task">Task</text>
-    
+        <text name="AuditReport">Audit Report</text>
+
     <text name="HSEPlanning">HSE Planning</text>
     <text name="AspectImpactAssessment">Aspect Impact Assessment</text>
     <text name="HazardandRiskAssessment">Hazard and Risk Assessment</text>
@@ -3165,7 +3181,8 @@
     <text name="PerformanceEvaluation">Performance Evaluation</text>
     <text name="HSEChecklist">HSE Checklist</text>
     <text name="HSEInspection">HSE Inspection</text>
-    
+        <text name="Generatereport">Generate Report</text>
+
     <text name="Site">Site</text>
     <text name="ProductStage">Product Stage</text>
     <text name="ResourceType">Resource Type</text>

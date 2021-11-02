@@ -36,9 +36,19 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
             return View(model);
-        } 
-       
-[AbpMvcAuthorize(AppPermissions.Pages_CorrectiveActions_Create, AppPermissions.Pages_CorrectiveActions_Edit)]
+        }
+
+		public ActionResult Setup()
+		{
+
+			var model = new CorrectiveActionsViewModel
+			{
+				FilterText = ""
+			};
+
+			return View(model);
+		}
+		[AbpMvcAuthorize(AppPermissions.Pages_CorrectiveActions_Create, AppPermissions.Pages_CorrectiveActions_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetCorrectiveActionForEditOutput getCorrectiveActionForEditOutput;

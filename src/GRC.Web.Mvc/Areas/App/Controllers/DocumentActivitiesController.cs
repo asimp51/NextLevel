@@ -50,7 +50,9 @@ namespace GRC.Web.Areas.App.Controllers
 				var viewModel = new CreateOrEditDocumentActivityViewModel()
 				{
 					DocumentActivity = getDocumentActivityForEditOutput.DocumentActivity,
+					DocumentProcessProcessName = getDocumentActivityForEditOutput.DocumentProcessProcessName,
 					LTDesignationDesignationTitle = getDocumentActivityForEditOutput.LTDesignationDesignationTitle,
+					DocumentActivityDocumentProcessList = await _documentActivitiesAppService.GetAllDocumentProcessForTableDropdown(),
 					DocumentActivityLTDesignationList = await _documentActivitiesAppService.GetAllLTDesignationForTableDropdown(),                
 				};
 
@@ -65,6 +67,8 @@ namespace GRC.Web.Areas.App.Controllers
             var model = new DocumentActivityViewModel()
             {
                 DocumentActivity = getDocumentActivityForViewDto.DocumentActivity
+                , DocumentProcessProcessName = getDocumentActivityForViewDto.DocumentProcessProcessName 
+
                 , LTDesignationDesignationTitle = getDocumentActivityForViewDto.LTDesignationDesignationTitle 
 
             };

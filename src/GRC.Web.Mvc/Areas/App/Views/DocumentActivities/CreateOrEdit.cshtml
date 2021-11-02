@@ -47,8 +47,13 @@
 
 				                        
 						<div class="form-group">
-							<label for="ltDesignationId">@L("LTDesignation")</label>
-							@Html.DropDownList("ltDesignationId", new SelectList(Model.DocumentActivityLTDesignationList,"Id","DisplayName", (Model.IsEditMode ? Model.DocumentActivity.LTDesignationId.ToString() : "")),@L("SelectALTDesignation"), new { @class = "form-control"   })
+							<label for="documentProcessId">@L("DocumentProcess")</label>
+							@Html.DropDownList("documentProcessId", new SelectList(Model.DocumentActivityDocumentProcessList,"Id","DisplayName", (Model.IsEditMode ? Model.DocumentActivity.DocumentProcessId.ToString() : "")),@L("SelectADocumentProcess"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="designationId">@L("LTDesignation")</label>
+							@Html.DropDownList("designationId", new SelectList(Model.DocumentActivityLTDesignationList,"Id","DisplayName", (Model.IsEditMode ? Model.DocumentActivity.DesignationId.ToString() : "")),@L("SelectALTDesignation"), new { @class = "form-control"   })
 						</div>
 
 
