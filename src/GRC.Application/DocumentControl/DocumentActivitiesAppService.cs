@@ -46,12 +46,13 @@ namespace GRC.DocumentControl
 			var filteredDocumentActivities = _documentActivityRepository.GetAll()
 						.Include( e => e.DocumentProcessFk)
 						.Include( e => e.DesignationFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Activity.Contains(input.Filter) || e.ResponsibilityName.Contains(input.Filter) || e.Records.Contains(input.Filter) || e.Controls.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Activity.Contains(input.Filter) || e.ResponsibilityName.Contains(input.Filter) || e.Records.Contains(input.Filter) || e.Controls.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.SubSectionNo.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ActivityFilter),  e => e.Activity == input.ActivityFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ResponsibilityNameFilter),  e => e.ResponsibilityName == input.ResponsibilityNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.RecordsFilter),  e => e.Records == input.RecordsFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ControlsFilter),  e => e.Controls == input.ControlsFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.SubSectionNoFilter),  e => e.SubSectionNo == input.SubSectionNoFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentProcessProcessNameFilter), e => e.DocumentProcessFk != null && e.DocumentProcessFk.ProcessName == input.DocumentProcessProcessNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.LTDesignationDesignationTitleFilter), e => e.DesignationFk != null && e.DesignationFk.DesignationTitle == input.LTDesignationDesignationTitleFilter);
 
@@ -74,6 +75,7 @@ namespace GRC.DocumentControl
                                 Records = o.Records,
                                 Controls = o.Controls,
                                 FilePath = o.FilePath,
+                                SubSectionNo = o.SubSectionNo,
                                 Id = o.Id
 							},
                          	DocumentProcessProcessName = s1 == null || s1.ProcessName == null ? "" : s1.ProcessName.ToString(),
@@ -175,12 +177,13 @@ namespace GRC.DocumentControl
 			var filteredDocumentActivities = _documentActivityRepository.GetAll()
 						.Include( e => e.DocumentProcessFk)
 						.Include( e => e.DesignationFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Activity.Contains(input.Filter) || e.ResponsibilityName.Contains(input.Filter) || e.Records.Contains(input.Filter) || e.Controls.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Activity.Contains(input.Filter) || e.ResponsibilityName.Contains(input.Filter) || e.Records.Contains(input.Filter) || e.Controls.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.SubSectionNo.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ActivityFilter),  e => e.Activity == input.ActivityFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ResponsibilityNameFilter),  e => e.ResponsibilityName == input.ResponsibilityNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.RecordsFilter),  e => e.Records == input.RecordsFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ControlsFilter),  e => e.Controls == input.ControlsFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.SubSectionNoFilter),  e => e.SubSectionNo == input.SubSectionNoFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentProcessProcessNameFilter), e => e.DocumentProcessFk != null && e.DocumentProcessFk.ProcessName == input.DocumentProcessProcessNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.LTDesignationDesignationTitleFilter), e => e.DesignationFk != null && e.DesignationFk.DesignationTitle == input.LTDesignationDesignationTitleFilter);
 
@@ -199,6 +202,7 @@ namespace GRC.DocumentControl
                                 Records = o.Records,
                                 Controls = o.Controls,
                                 FilePath = o.FilePath,
+                                SubSectionNo = o.SubSectionNo,
                                 Id = o.Id
 							},
                          	DocumentProcessProcessName = s1 == null || s1.ProcessName == null ? "" : s1.ProcessName.ToString(),

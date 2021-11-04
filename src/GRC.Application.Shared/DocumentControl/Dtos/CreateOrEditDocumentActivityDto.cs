@@ -23,6 +23,9 @@ namespace GRC.DocumentControl.Dtos
 		public string FilePath { get; set; }
 		
 		
+		public string SubSectionNo { get; set; }
+		
+		
 		 public int? DocumentProcessId { get; set; }
 		 
 		 		 public int? DesignationId { get; set; }

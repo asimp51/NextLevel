@@ -40,6 +40,7 @@ namespace GRC.DocumentControl.Exporting
                         L("Records"),
                         L("Controls"),
                         L("FilePath"),
+                        L("SubSectionNo"),
                         (L("DocumentProcess")) + L("ProcessName"),
                         (L("LTDesignation")) + L("DesignationTitle")
                         );
@@ -51,6 +52,7 @@ namespace GRC.DocumentControl.Exporting
                         _ => _.DocumentActivity.Records,
                         _ => _.DocumentActivity.Controls,
                         _ => _.DocumentActivity.FilePath,
+                        _ => _.DocumentActivity.SubSectionNo,
                         _ => _.DocumentProcessProcessName,
                         _ => _.LTDesignationDesignationTitle
                         );

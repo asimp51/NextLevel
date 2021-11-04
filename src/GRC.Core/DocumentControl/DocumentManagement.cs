@@ -21,7 +21,10 @@ namespace GRC.DocumentControl
 			
 
 		public virtual string DocumentName { get; set; }
-		
+		public virtual string DocumentCode { get; set; }
+		public virtual string DocumentVersion { get; set; }
+
+
 		[StringLength(DocumentManagementConsts.MaxDocumentFreeStyleLength, MinimumLength = DocumentManagementConsts.MinDocumentFreeStyleLength)]
 		public virtual string DocumentFreeStyle { get; set; }
 		
@@ -40,6 +43,8 @@ namespace GRC.DocumentControl
 		public virtual string FolderPath { get; set; }
 		public virtual string Purpose { get; set; }
 		public virtual string Scope { get; set; }
+		public virtual string Statement { get; set; }
+
 		public virtual string ProcessOwner { get; set; }
 
 

@@ -3139,7 +3139,9 @@
 
     <text name="DocumentedInformation">Documented Information</text>
     <text name="Manuals">Manuals</text>
-        <text name="SectionNo">Section No</text>
+    <text name="AddImage">Add Image</text>
+
+    <text name="SectionNo">Section No</text>
     <text name="SubSectionNo">Sub Section No</text>
 
     <text name="PurposeAndScope">Purpose And Scope</text>

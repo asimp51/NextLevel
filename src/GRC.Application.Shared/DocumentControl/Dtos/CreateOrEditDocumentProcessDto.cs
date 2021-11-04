@@ -11,6 +11,9 @@ namespace GRC.DocumentControl.Dtos
 		public string ProcessName { get; set; }
 		
 		
+		public string SectionNo { get; set; }
+		
+		
 		 public int? DocumentManagementId { get; set; }
 		 
 		 

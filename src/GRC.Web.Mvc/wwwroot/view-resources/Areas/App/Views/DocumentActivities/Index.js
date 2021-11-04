@@ -46,6 +46,7 @@
 					recordsFilter: $('#RecordsFilterId').val(),
 					controlsFilter: $('#ControlsFilterId').val(),
 					filePathFilter: $('#FilePathFilterId').val(),
+					subSectionNoFilter: $('#SubSectionNoFilterId').val(),
 					documentProcessProcessNameFilter: $('#DocumentProcessProcessNameFilterId').val(),
 					ltDesignationDesignationTitleFilter: $('#LTDesignationDesignationTitleFilterId').val()
                     };
@@ -116,11 +117,16 @@
 					},
 					{
 						targets: 6,
+						 data: "documentActivity.subSectionNo",
+						 name: "subSectionNo"   
+					},
+					{
+						targets: 7,
 						 data: "documentProcessProcessName" ,
 						 name: "documentProcessFk.processName" 
 					},
 					{
-						targets: 7,
+						targets: 8,
 						 data: "ltDesignationDesignationTitle" ,
 						 name: "designationFk.designationTitle" 
 					}
@@ -171,6 +177,7 @@
 					recordsFilter: $('#RecordsFilterId').val(),
 					controlsFilter: $('#ControlsFilterId').val(),
 					filePathFilter: $('#FilePathFilterId').val(),
+					subSectionNoFilter: $('#SubSectionNoFilterId').val(),
 					documentProcessProcessNameFilter: $('#DocumentProcessProcessNameFilterId').val(),
 					ltDesignationDesignationTitleFilter: $('#LTDesignationDesignationTitleFilterId').val()
 				})

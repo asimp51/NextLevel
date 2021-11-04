@@ -4,6 +4,7 @@ using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
+using GRC.Sessions.Dto;
 
 namespace GRC.DocumentControl.Dtos
 {
@@ -11,8 +12,11 @@ namespace GRC.DocumentControl.Dtos
     {
 
 		public string DocumentName { get; set; }
-		
-		
+
+		public virtual string DocumentCode { get; set; }
+		public virtual string DocumentVersion { get; set; }
+		public virtual string Statement { get; set; }
+
 		public string DocumentFreeStyle { get; set; }
 
 
@@ -33,6 +37,8 @@ namespace GRC.DocumentControl.Dtos
 		
 		public string DocumentTemplateType { get; set; }
 		public virtual string Purpose { get; set; }
+		public virtual string AssociatedRecord { get; set; }
+
 		public virtual string Scope { get; set; }
 		public virtual string ProcessOwner { get; set; }
 
@@ -42,20 +48,38 @@ namespace GRC.DocumentControl.Dtos
 		 public int? DisposalMethodId { get; set; }
 		 
 		 		 public int? DocumentTypeId { get; set; }
-		 
-		 		 public int? DocumentCategoryId { get; set; }
-		 
-		 		 public long? DepartmentId { get; set; }
-		 
-		 		 public long? Author { get; set; }
-		 
-		 		 public long? Approver { get; set; }
+		public string DocumentTypeName { get; set; }
+
+		public int? DocumentCategoryId { get; set; }
+		public string DocumentCategoryName { get; set; }
+
+		public long? DepartmentId { get; set; }
+		public string DepartmentName { get; set; }
+
+		public long? Author { get; set; }
+		public string AuthorName { get; set; }
+
+		public long? Approver { get; set; }
+		public string ApproverName { get; set; }
+
 		public List<long> MemberedReviewer { get; set; }
+		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
+		public string GetLogoUrl(string appPath, string logoSkin)
+		{
+			if (LoginInformations?.Tenant?.LogoId == null)
+			{
+				return appPath + $"Common/Images/thinkproxlogo.png";
+			}
 
+			//id parameter is used to prevent caching only.
+			return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
+		}
 		public List<long> MemberedViewer { get; set; }
 
 		public List<long> MemberedEditor { get; set; }
+		public List<DocumentProcessDto> DocumentProcess { get; set; }
+
 
 	}
 }

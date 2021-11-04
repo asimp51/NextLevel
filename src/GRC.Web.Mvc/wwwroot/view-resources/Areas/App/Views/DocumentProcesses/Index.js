@@ -42,6 +42,7 @@
                     return {
 					filter: $('#DocumentProcessesTableFilter').val(),
 					processNameFilter: $('#ProcessNameFilterId').val(),
+					sectionNoFilter: $('#SectionNoFilterId').val(),
 					documentManagementDocumentNameFilter: $('#DocumentManagementDocumentNameFilterId').val()
                     };
                 }
@@ -91,6 +92,11 @@
 					},
 					{
 						targets: 2,
+						 data: "documentProcess.sectionNo",
+						 name: "sectionNo"   
+					},
+					{
+						targets: 3,
 						 data: "documentManagementDocumentName" ,
 						 name: "documentManagementFk.documentName" 
 					}
@@ -137,6 +143,7 @@
                 .getDocumentProcessesToExcel({
 				filter : $('#DocumentProcessesTableFilter').val(),
 					processNameFilter: $('#ProcessNameFilterId').val(),
+					sectionNoFilter: $('#SectionNoFilterId').val(),
 					documentManagementDocumentNameFilter: $('#DocumentManagementDocumentNameFilterId').val()
 				})
                 .done(function (result) {

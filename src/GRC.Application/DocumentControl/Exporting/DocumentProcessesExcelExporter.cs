@@ -36,12 +36,14 @@ namespace GRC.DocumentControl.Exporting
                     AddHeader(
                         sheet,
                         L("ProcessName"),
+                        L("SectionNo"),
                         (L("DocumentManagement")) + L("DocumentName")
                         );
 
                     AddObjects(
                         sheet, 2, documentProcesses,
                         _ => _.DocumentProcess.ProcessName,
+                        _ => _.DocumentProcess.SectionNo,
                         _ => _.DocumentManagementDocumentName
                         );
 

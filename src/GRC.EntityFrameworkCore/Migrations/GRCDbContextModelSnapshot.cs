@@ -2625,6 +2625,9 @@ namespace GRC.Migrations
                     b.Property<string>("ResponsibilityName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("SubSectionNo")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
@@ -2772,6 +2775,9 @@ namespace GRC.Migrations
                     b.Property<int?>("DocumentCategoryId")
                         .HasColumnType("int");
 
+                    b.Property<string>("DocumentCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("DocumentFreeStyle")
                         .HasColumnType("nvarchar(max)")
                         .HasMaxLength(65000);
@@ -2784,6 +2790,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("DocumentTypeId")
                         .HasColumnType("int");
+
+                    b.Property<string>("DocumentVersion")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("EffectiveDate")
                         .HasColumnType("datetime2");
@@ -2819,6 +2828,9 @@ namespace GRC.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Scope")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Statement")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
@@ -2898,6 +2910,9 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("ProcessName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectionNo")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")

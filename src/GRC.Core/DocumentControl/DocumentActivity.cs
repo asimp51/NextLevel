@@ -24,6 +24,8 @@ namespace GRC.DocumentControl
 		
 		public virtual string FilePath { get; set; }
 		
+		public virtual string SubSectionNo { get; set; }
+		
 
 		public virtual int? DocumentProcessId { get; set; }
 		

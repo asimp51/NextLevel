@@ -36,6 +36,115 @@
             modalClass: 'AddProcess'
         });
 
+        var ProcessMap = $("#edittable2").editTable({
+            field_templates: {
+                'hidden': {
+                    html: '<input type="hidden"/>',
+                    getValue: function (input) {
+                        return $(input).val();
+                    },
+                    setValue: function (input, value) {
+                        return $(input).text(value);
+                    }
+                },
+
+                'text': {
+                    html: '<input type="text" class="form-control"/>',
+                    getValue: function (input) {
+                        return $(input).val();
+                    },
+                    setValue: function (input, value) {
+                        return $(input).text(value);
+                    }
+                },
+                'text': {
+                    html: '<input type="text" class="form-control"/>',
+                    getValue: function (input) {
+                        return $(input).val();
+                    },
+                    setValue: function (input, value) {
+                        return $(input).text(value);
+                    }
+                },
+                'hidden': {
+                    html: '<input type="hidden"/>',
+                    getValue: function (input) {
+                        return $(input).val();
+                    },
+                    setValue: function (input, value) {
+                        return $(input).text(value);
+                    }
+                },
+                'text': {
+                    html: '<input type="text" class="form-control"/>',
+                    getValue: function (input) {
+                        return $(input).val();
+                    },
+                    setValue: function (input, value) {
+                        return $(input).text(value);
+                    }
+                },
+
+                'textarea': {
+                    html: '<textarea class="form-control"/>',
+                    getValue: function (input) {
+                        return $(input).val();
+                    },
+                    setValue: function (input, value) {
+                        return $(input).text(value);
+                    }
+                },
+                'text': {
+                    html: '<input type="text" class="form-control"/>',
+                    getValue: function (input) {
+                        return $(input).val();
+                    },
+                    setValue: function (input, value) {
+                        return $(input).text(value);
+                    }
+                },
+                'text': {
+                    html: '<input type="text" class="form-control"/>',
+                    getValue: function (input) {
+                        return $(input).val();
+                    },
+                    setValue: function (input, value) {
+                        return $(input).text(value);
+                    }
+                },
+                'file': {
+                    html: '<div class="input-images"></div>',// '<input type="file" accept="image/*" capture="environment"/>',
+                    getValue: function (input) {
+                        return $(input).val();
+                    },
+                    setValue: function (input, value) {
+                        return $(input).text(value);
+                    }
+                },
+            },
+            tableClass: 'inputtable custom',
+            data: [
+                ["1", "", "", "", "", "", ""],
+            ],
+            row_template: ['text', 'text', 'text', 'textarea', 'text', 'text', 'file'],
+            first_row: false,
+            headerCols: [
+                app.localize("SectionNo"),
+                app.localize("KeyProcessTitle"),
+                app.localize("SubSectionNo"),
+                app.localize("ActivityDescription"),
+                app.localize("Responsibility"),
+                app.localize("RelatedRecords"),
+                app.localize("AddImage"),
+            ],
+        });
+        $('#img1').imageUploader({
+            maxSize: 2 * 1024 * 1024,
+            maxFiles: 1,
+            label: ""
+        });
+
+
         //$('.repeater').repeater({
         //    repeaters: [{
         //        selector: '.inner-repeater',
@@ -110,23 +219,24 @@
         //    }
         //});
 
-        $('#ProcessMap').tableEdit({
-            // stubElements: '<a class="btn btn-success btn-xs addCol" href="javascript://" role="button"><span class="glyphicon glyphicon-plus-sign"></span></a>',
-            //topControlsElements: '<a class="btn btn-success btn-xs addCol" href="javascript://" role="button"><span class="glyphicon glyphicon-plus-sign"></span></a>' +
-            //    '<a class="btn btn-danger btn-xs delCol" href="javascript://" role="button"><span class="glyphicon glyphicon-minus-sign"></span></a>',
-            // bottomControlsElements: '<a class="btn btn-success btn-xs addCol" href="javascript://" role="button"><span class="glyphicon glyphicon-plus-sign"></span></a>' +
-            //     '<a class="btn btn-danger btn-xs delCol" href="javascript://" role="button"><span class="glyphicon glyphicon-minus-sign"></span></a>',
-            rowControlsElements: '<a class="btn btn-success btn-xs addrow" href="javascript://" role="button"><span class="fal fa-plus"></span></a>' +
-                '<a class="btn btn-danger btn-xs delrow" href="javascript://" role="button"><span class="fal fa-minus"></span></a>',
-            compileTableAfter: function () {
-                debugger;
-                $(this.table).addClass('table table-sm table-striped table-hover table-bordered tableEdit');
-                return true;
-            }
-        });
-        $('.tableEdit').find('thead tr:first').hide();
-        $('.tableEdit').find('tfoot tr:first').hide();
-        $('.tableEdit').find('thead tr:eq(1) td:last').html('');
+
+        //$('#ProcessMap').tableEdit({
+        //   // stubElements: '<a class="btn btn-success btn-xs addCol" href="javascript://" role="button"><span class="glyphicon glyphicon-plus-sign"></span></a>',
+        //   //topControlsElements: '<a class="btn btn-success btn-xs addCol" href="javascript://" role="button"><span class="glyphicon glyphicon-plus-sign"></span></a>' +
+        //   //    '<a class="btn btn-danger btn-xs delCol" href="javascript://" role="button"><span class="glyphicon glyphicon-minus-sign"></span></a>',
+        //   // bottomControlsElements: '<a class="btn btn-success btn-xs addCol" href="javascript://" role="button"><span class="glyphicon glyphicon-plus-sign"></span></a>' +
+        //   //     '<a class="btn btn-danger btn-xs delCol" href="javascript://" role="button"><span class="glyphicon glyphicon-minus-sign"></span></a>',
+        //    rowControlsElements: '<a class="btn btn-success btn-xs addrow" href="javascript://" role="button"><span class="fal fa-plus"></span></a>' +
+        //        '<a class="btn btn-danger btn-xs delrow" href="javascript://" role="button"><span class="fal fa-minus"></span></a>',
+        //    compileTableAfter: function () {
+        //        debugger;
+        //        $(this.table).addClass('table table-sm table-striped table-hover table-bordered tableEdit');
+        //        return true;
+        //    }
+        //});
+        //$('.tableEdit').find('thead tr:first').hide();
+        //$('.tableEdit').find('tfoot tr:first').hide();
+        //$('.tableEdit').find('thead tr:eq(1) td:last').html('');
 
 
         $('.date-picker').datetimepicker({
@@ -592,16 +702,81 @@
             }
         });
 
-        $("#DocumentManagementInformationsForm").submit(function (e) {
+        var _reportModal = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/DocumentManagements/DraftDoc',
+            // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/ReportView.js',
+            modalClass: 'CreateOrEditReportModal'
+        });
+        $("#reportBtn").on("click", function () {
+            if (!_$documentManagementInformationForm.valid()) {
+                return;
+            }
             debugger;
+
+            ProcessList = [];
+            var j = 0;
+            for (i in ProcessMap.getData()) {
+
+                var json = {};
+                //       json["Id"] = ProcessMap.getData()[i][0];
+                json["SectionNo"] = ProcessMap.getData()[i][0];
+                json["ProcessName"] = ProcessMap.getData()[i][1];
+                if (ProcessMap.getData()[i][1] != '') {
+                    ProcessList.push(json);
+                    if (ProcessList.length != 1) {
+                        j++;
+
+                    }
+                    ActivityList = [];
+                }
+
+                var AssociatedRecord;
+                var json1 = {};
+                //   json1["Id"] = ProcessMap.getData()[i][];
+                json1["SubSectionNo"] = ProcessMap.getData()[i][2];
+                json1["Activity"] = ProcessMap.getData()[i][3];
+                json1["ResponsibilityName"] = ProcessMap.getData()[i][4];
+                json1["Records"] = ProcessMap.getData()[i][5];
+                json1["FilePath"] = $('.inputtable tbody tr:eq(' + i + ')').find("td:eq(6)").find('img').attr('src')// ProcessMap.getData()[i][6];
+                AssociatedRecord += ProcessMap.getData()[i][5];
+                ActivityList.push(json1);
+                ProcessList[j].DocumentActivity = ActivityList;
+
+
+
+
+
+            }
+
+            var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
+            documentManagement.DocumentTypeName = $("#documentTypeId option:selected").html(),
+                documentManagement.AssociatedRecord = AssociatedRecord,
+                documentManagement.DocumentCategoryName = $("#documentCategoryId option:selected").html(),
+                documentManagement.DepartmentName = $("#departmentId option:selected").html(),
+                documentManagement.DocumentProcess = ProcessList;
+
+            _reportModal.open({
+                obj: documentManagement
+            });
+
+        });
+
+
+        $("#DocumentManagementInformationsForm").submit(function (e) {
+
+            debugger;
+            if (!_$documentManagementInformationForm.valid()) {
+                return;
+            }
             if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "1") {
                 $("#DocumentFreeStyle").val(myEditor.getData())
 
             }
-            else if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "2") {
-                $("#DocumentFreeStyle").val(myEditor1.getData())
 
-            } var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
+            //else if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "2") {
+            //    documentManagement.DocumentProcessList = ProcessMap.getData();
+
+            //}
             var MemberedEditor = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 
             $("#ViewAndChangeRights :selected").each(function () {
@@ -617,28 +792,69 @@
             $("#ReviewRights :selected").each(function () {
                 MemberedReviewer.push(this.value);
             });
+            //ProcessList = [];
+
+            //for (i in documentManagement.Repeated) {
+            //    var json = {};
+            //    json["Id"] = documentManagement.Repeated[i].ProcessId == "" ? 0 : documentManagement.Repeated[i].ProcessId || '';
+            //    json["ProcessName"] = documentManagement.Repeated[i].processName || '';
+            //    ProcessList.push(json);
+            //    ActivityList = [];
+
+            //    for (j in documentManagement.Repeated[i].Repeated0) {
+            //        var json1 = {};
+            //        json1["Id"] = documentManagement.Repeated[i].Repeated0[j].ActivityId == "" ? 0 : documentManagement.Repeated[i].Repeated0[j].ActivityId || '';
+            //        json1["Activity"] = documentManagement.Repeated[i].Repeated0[j].activity || '';
+            //        json1["ResponsibilityName"] = documentManagement.Repeated[i].Repeated0[j].responsibilityName || '';
+            //        json1["Records"] = documentManagement.Repeated[i].Repeated0[j].records || '';
+
+            //        ActivityList.push(json1);
+            //        ProcessList[i].ActivityList = ActivityList;
+
+            //    }
+            //}
+            debugger;
             ProcessList = [];
+            var j = 0;
+            for (i in ProcessMap.getData()) {
 
-            for (i in documentManagement.Repeated) {
                 var json = {};
-                json["Id"] = documentManagement.Repeated[i].ProcessId == "" ? 0 : documentManagement.Repeated[i].ProcessId || '';
-                json["ProcessName"] = documentManagement.Repeated[i].processName || '';
-                ProcessList.push(json);
-                ActivityList = [];
+                //       json["Id"] = ProcessMap.getData()[i][0];
+                json["SectionNo"] = ProcessMap.getData()[i][0];
+                json["ProcessName"] = ProcessMap.getData()[i][1];
+                if (ProcessMap.getData()[i][1] != '') {
+                    ProcessList.push(json);
+                    if (ProcessList.length != 1) {
+                        j++;
 
-                for (j in documentManagement.Repeated[i].Repeated0) {
-                    var json1 = {};
-                    json1["Id"] = documentManagement.Repeated[i].Repeated0[j].ActivityId == "" ? 0 : documentManagement.Repeated[i].Repeated0[j].ActivityId || '';
-                    json1["Activity"] = documentManagement.Repeated[i].Repeated0[j].activity || '';
-                    json1["ResponsibilityName"] = documentManagement.Repeated[i].Repeated0[j].responsibilityName || '';
-                    json1["Records"] = documentManagement.Repeated[i].Repeated0[j].records || '';
-
-                    ActivityList.push(json1);
-                    ProcessList[i].ActivityList = ActivityList;
-
+                    }
+                    ActivityList = [];
                 }
+
+                var AssociatedRecord;
+                var json1 = {};
+                //   json1["Id"] = ProcessMap.getData()[i][];
+                json1["SubSectionNo"] = ProcessMap.getData()[i][2];
+                json1["Activity"] = ProcessMap.getData()[i][3];
+                json1["ResponsibilityName"] = ProcessMap.getData()[i][4];
+                json1["Records"] = ProcessMap.getData()[i][5];
+                json1["FilePath"] = $('.inputtable tbody tr:eq(' + i + ')').find("td:eq(6)").find('img').attr('src')// ProcessMap.getData()[i][6];
+                AssociatedRecord += ProcessMap.getData()[i][5];
+                ActivityList.push(json1);
+                ProcessList[j].DocumentActivity = ActivityList;
+
+
+
+
+
             }
-            documentManagement.DocumentProcessList = ProcessList,
+            console.log(ProcessMap.getData());
+            console.log(ProcessMap.getJsonData());
+            var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
+
+            documentManagement.DocumentProcess = ProcessList;
+            documentManagement.AssociatedRecord = AssociatedRecord,
+
                 documentManagement.MemberedEditor = MemberedEditor,
                 documentManagement.MemberedViewer = MemberedViewer,
                 documentManagement.MemberedReviewer = MemberedReviewer,

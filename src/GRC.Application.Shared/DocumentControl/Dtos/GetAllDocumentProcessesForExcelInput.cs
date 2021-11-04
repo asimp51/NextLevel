@@ -9,6 +9,8 @@ namespace GRC.DocumentControl.Dtos
 
 		public string ProcessNameFilter { get; set; }
 
+		public string SectionNoFilter { get; set; }
+
 
 		 public string DocumentManagementDocumentNameFilter { get; set; }
 

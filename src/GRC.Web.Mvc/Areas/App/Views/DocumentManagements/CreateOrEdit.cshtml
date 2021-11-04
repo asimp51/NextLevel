@@ -13,13 +13,16 @@
 @section Scripts
 {
 
+    <script src="~/lib/editTable-master/jquery.edittable.js" asp-append-version="true"></script>
+    <script src="~/lib/drag-drop-image-uploader/dist/image-uploader.min.js" asp-append-version="true"></script>
+    <script src="~/lib/editTable-master/jquery.edittable.js" asp-append-version="true"></script>
 
-    <script src="~/lib/Editable-Table-Plugin-jQuery-TableEdit/js/core.js" asp-append-version="true"></script>
-    <script src="~/lib/Editable-Table-Plugin-jQuery-TableEdit/js/create_table.js" asp-append-version="true"></script>
-    <script src="~/lib/Editable-Table-Plugin-jQuery-TableEdit/js/controllers_table.js" asp-append-version="true"></script>
-    <script src="~/lib/Editable-Table-Plugin-jQuery-TableEdit/js/events_table.js" asp-append-version="true"></script>
-    <script src="~/lib/Editable-Table-Plugin-jQuery-TableEdit/js/callbacks_bootstrap_modal.js" asp-append-version="true"></script>
-    <script src="~/lib/Editable-Table-Plugin-jQuery-TableEdit/js/callbacks_define_types.js" asp-append-version="true"></script>
+    @*<script src="~/lib/Editable-Table-Plugin-jQuery-TableEdit/js/core.js" asp-append-version="true"></script>
+        <script src="~/lib/Editable-Table-Plugin-jQuery-TableEdit/js/create_table.js" asp-append-version="true"></script>
+        <script src="~/lib/Editable-Table-Plugin-jQuery-TableEdit/js/controllers_table.js" asp-append-version="true"></script>
+        <script src="~/lib/Editable-Table-Plugin-jQuery-TableEdit/js/events_table.js" asp-append-version="true"></script>
+        <script src="~/lib/Editable-Table-Plugin-jQuery-TableEdit/js/callbacks_bootstrap_modal.js" asp-append-version="true"></script>
+        <script src="~/lib/Editable-Table-Plugin-jQuery-TableEdit/js/callbacks_define_types.js" asp-append-version="true"></script>*@
     <script abp-src="/view-resources/Areas/App/Views/DocumentManagements/CreateOrEdit.js" asp-append-version="true"></script>
 
 }
@@ -104,8 +107,7 @@
                         <div class="panel-content">
 
                             <div class="row pt-3">
-                                <div class="col-xl-1">
-                                </div>
+
                                 <div class="col-xl-6">
                                     <div class="card border mb-g">
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -143,36 +145,36 @@
                                                 <div class="col-md-12">
                                                     <div class="form-group">
 
-                                                        <label class="form-label">@L("Department")</label>
-                                                        @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DepartmentId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                                                        <label class="form-label">@L("Department")*</label>
+                                                        @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DepartmentId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
                                                     </div>
                                                     <div class="form-group">
 
-                                                        <label class="form-label">@L("DocumentType")</label>
-                                                        @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DocumentTypeId.ToString() : "")), @L("SelectADocumentType"), new { @class = "form-control" })
+                                                        <label class="form-label">@L("DocumentType")*</label>
+                                                        @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DocumentTypeId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
                                                     </div>
                                                     <div class="form-group">
 
-                                                        <label class="form-label">@L("DocumentName")</label>
-                                                        <input class="form-control" id="DocumentManagement_DocumentName" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
+                                                        <label class="form-label">@L("DocumentName")*</label>
+                                                        <input class="form-control" id="DocumentManagement_DocumentName" required value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
                                                     </div>
                                                     <div class="form-group">
 
-                                                        <label class="form-label">@L("DocumentCode")</label>
-                                                        <input class="form-control" id="DocumentManagement_DocumentName" placeholder="@L("DocumentCode")" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
+                                                        <label class="form-label">@L("DocumentCode")*</label>
+                                                        <input class="form-control" id="DocumentManagement_DocumentName" required placeholder="@L("DocumentCode")" value="@Model.DocumentManagement.DocumentCode" type="text" name="documentCode" />
                                                     </div>
                                                 </div>
 
                                                 <div class="col-md-6 mt-3">
                                                     <div class="form-group">
                                                         <label class="form-label">@L("DocumentCurrentVersion")</label>
-                                                        <input class="form-control" id="DocumentManagement_DocumentName" placeholder="@L("DocumentVersion")" value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
+                                                        <input class="form-control" id="DocumentManagement_DocumentName" placeholder="@L("DocumentVersion")" value="@Model.DocumentManagement.DocumentVersion" type="text" name="documentVersion" />
                                                     </div>
                                                 </div>
                                                 <div class="col-md-6 mt-3">
                                                     <div class="form-group">
-                                                        <label class="form-label">@L("DocumentCategory")</label>
-                                                        @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DocumentCategoryId.ToString() : "")), @L("SelectADocumentCategory"), new { @class = "form-control" })
+                                                        <label class="form-label">@L("DocumentCategory")*</label>
+                                                        @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DocumentCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
 
                                                     </div>
                                                 </div>
@@ -183,8 +185,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-xl-1">
-                                </div>
+
                                 <div class="col-xl-3">
                                     <div class="card border mb-g">
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -203,9 +204,9 @@
                                         </div>
                                         <div class="card-body">
                                             <div class="form-group">
-                                                <label>@L("Author")</label>
+                                                <label>@L("Author")*</label>
 
-                                                @Html.DropDownList("author", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Author.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                @Html.DropDownList("author", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Author.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
                                             </div>
                                             <div class="form-group">
 
@@ -297,13 +298,11 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-xl-1">
-                                </div>
+
                             </div>
                             <div class="row pt-3">
-                                <div class="col-xl-1">
-                                </div>
-                                <div class="col-xl-10">
+
+                                <div class="col-xl-12">
                                     <div class="card border mb-g">
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
                                         <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
@@ -355,6 +354,7 @@
                                                                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab">@L("OverallResponsibility")</a></li>
                                                                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab">@L("ProcessSteps")</a></li>
                                                                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-4" role="tab">@L("AssociatedRecord")</a></li>
+                                                                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-5" role="tab">@L("ConfidentialityStatement")</a></li>
 
                                                             </ul>
                                                             <div class="tab-content p-3">
@@ -373,178 +373,184 @@
                                                                     </div>
                                                                 </div>
                                                                 <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
-                                                                    <div class="demo-window rounded height-sm">
-                                                                        <div class="demo-window-content p-3" id="demowindow">
-                                                                            <table id="ProcessMap" class="table table-bordered table-condensed">
-                                                                                <thead>
-                                                                                    <tr>
-                                                                                        <th>@L("SectionNo")</th>
-                                                                                        <th>@L("KeyProcessTitle")</th>
-                                                                                        <th>@L("SubSectionNo")</th>
-                                                                                        <th>@L("ActivityDescription")</th>
-                                                                                        <th>@L("Responsibility")</th>
-                                                                                        <th>@L("RelatedRecords")</th>
+                                                                        <div id="demowindow">
+                                                                            <div id="edittable2"></div>
+                                                                            @*<table id="ProcessMap" class="table table-bordered table-condensed">
+                        <thead>
+                            <tr>
+                                <th>@L("SectionNo")</th>
+                                <th>@L("KeyProcessTitle")</th>
+                                <th>@L("SubSectionNo")</th>
+                                <th>@L("ActivityDescription")</th>
+                                <th>@L("Responsibility")</th>
+                                <th>@L("RelatedRecords")</th>
 
-                                                                                    </tr>
-                                                                                </thead>
-                                                                                <tbody>
-                                                                                    <tr>
-                                                                                        <td>1</td>
-                                                                                        <td></td>
-                                                                                        <td></td>
-                                                                                        <td></td>
-                                                                                        <td></td>
-                                                                                        <td></td>
-                                                                                    </tr>
-                                                                                </tbody>
-                                                                            </table>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>*@
                                                                             @*<a href="javascript:void(0);" class="btn btn-outline-success btn-icon waves-effect waves-themed addProcess">
-                                                                                    <i class="fal fa-plus"></i>
-                                                                                </a>*@
+                        <i class="fal fa-plus"></i>
+                    </a>*@
                                                                         </div>
-                                                                    </div>
 
                                                                     @*<div id="kt_repeater_1" class="repeater">
-                                                                            <div class="col-lg-12" data-repeater-list="Repeated">
+                <div class="col-lg-12" data-repeater-list="Repeated">
 
-                                                                                @if (Model.IsEditMode)
-                                                                                {
-                                                                                    for (int j = 0; j < Model.DocumentProcessList.Count; j++)
-                                                                                    {
-                                                                                        <div class="col-lg-12" id="outer" data-repeater-item>
-                                                                                            <input type="hidden" id="ProcessId" value="@Model.DocumentProcessList[j].Id" />
+                    @if (Model.IsEditMode)
+                    {
+                        for (int j = 0; j < Model.DocumentProcessList.Count; j++)
+                        {
+                            <div class="col-lg-12" id="outer" data-repeater-item>
+                                <input type="hidden" id="ProcessId" value="@Model.DocumentProcessList[j].Id" />
 
-                                                                                            <div class="form-group row">
+                                <div class="form-group row">
 
-                                                                                                <div class="col-lg-5">
-                                                                                                    <label for="DocumentProcess_ProcessName">@L("ProcessName")</label>
-                                                                                                    <textarea class="form-control" id="DocumentProcess_ProcessName" value="@Model.DocumentProcessList[j].ProcessName" type="text" name="processName">@Model.DocumentProcessList[j].ProcessName</textarea>
-                                                                                                </div>
-                                                                                                <div class="col-lg-2" style="padding-top:30px">
-                                                                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
-                                                                                                        <i class="la la-trash-o"></i>
-                                                                                                    </a>
-                                                                                                </div>
-                                                                                            </div>
+                                    <div class="col-lg-5">
+                                        <label for="DocumentProcess_ProcessName">@L("ProcessName")</label>
+                                        <textarea class="form-control" id="DocumentProcess_ProcessName" value="@Model.DocumentProcessList[j].ProcessName" type="text" name="processName">@Model.DocumentProcessList[j].ProcessName</textarea>
+                                    </div>
+                                    <div class="col-lg-2" style="padding-top:30px">
+                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
+                                            <i class="la la-trash-o"></i>
+                                        </a>
+                                    </div>
+                                </div>
 
-                                                                                            <div class="inner-repeater">
+                                <div class="inner-repeater">
 
-                                                                                                <div id="inner" data-repeater-list="Repeated0">
-                                                                                                    @for (int i = 0; i < Model.DocumentProcessList[j].DocumentActivityList.Count; i++)
-                                                                                                    {
-                                                                                                        <div data-repeater-item>
-                                                                                                            <input type="hidden" id="ActivityId" value="@Model.DocumentProcessList[j].DocumentActivityList[i].Id" />
+                                    <div id="inner" data-repeater-list="Repeated0">
+                                        @for (int i = 0; i < Model.DocumentProcessList[j].DocumentActivityList.Count; i++)
+                                        {
+                                            <div data-repeater-item>
+                                                <input type="hidden" id="ActivityId" value="@Model.DocumentProcessList[j].DocumentActivityList[i].Id" />
 
-                                                                                                            <div class="form-group row">
-                                                                                                                <div class="col-md-3">
-                                                                                                                    <label for="DocumentActivity_Activity">@L("Activity")</label>
-                                                                                                                    <input class="form-control" id="DocumentActivity_Activity" value="@Model.DocumentProcessList[j].DocumentActivityList[i].Activity" type="text" name="activity" />
+                                                <div class="form-group row">
+                                                    <div class="col-md-3">
+                                                        <label for="DocumentActivity_Activity">@L("Activity")</label>
+                                                        <input class="form-control" id="DocumentActivity_Activity" value="@Model.DocumentProcessList[j].DocumentActivityList[i].Activity" type="text" name="activity" />
 
-                                                                                                                </div>
-                                                                                                                <div class="col-md-3">
-                                                                                                                    <label for="DocumentActivity_ResponsibilityName">@L("ResponsibilityName")</label>
-                                                                                                                    <input class="form-control" id="DocumentActivity_ResponsibilityName" value="@Model.DocumentProcessList[j].DocumentActivityList[i].ResponsibilityName" type="text" name="responsibilityName" />
-                                                                                                                </div>
-                                                                                                                <div class="col-md-3">
-                                                                                                                    <label for="DocumentActivity_Records">@L("Records")</label>
-                                                                                                                    <input class="form-control" id="DocumentActivity_Records" value="@Model.DocumentProcessList[j].DocumentActivityList[i].Records" type="text" name="records" />
-                                                                                                                </div>
-                                                                                                                <div class="col-lg-2" style="padding-top:30px">
-                                                                                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
-                                                                                                                        <i class="la la-trash-o"></i>
-                                                                                                                    </a>
-                                                                                                                </div>
-                                                                                                            </div>
-
-
-                                                                                                        </div>
-                                                                                                    }
-                                                                                                </div>
-                                                                                                <div class="form-group row my-3">
-                                                                                                    <div class="col-lg-4">
-                                                                                                        <div data-repeater-create="" class="btn btn-labeled btn-primary">
-                                                                                                            <span class="btn-label"><i class="la la-plus"></i></span>
-                                                                                                            Add Activity
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    }
-
-                                                                                }
-
-                                                                                else
-                                                                                {
-                                                                                    <div data-repeater-item>
-                                                                                        <div class="form-group row">
-                                                                                            <div class="col-lg-5">
-                                                                                                <label for="DocumentProcess_ProcessName">@L("ProcessName")</label>
-                                                                                                <textarea class="form-control" id="DocumentProcess_ProcessName" type="text" name="processName"></textarea>
-                                                                                            </div>
-                                                                                            <div class="col-lg-2" style="padding-top:30px">
-                                                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
-                                                                                                    <i class="la la-trash-o"></i>
-                                                                                                </a>
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                        <div class="inner-repeater">
-                                                                                            <div data-repeater-list="Repeated0">
-                                                                                                <div data-repeater-item>
-                                                                                                    <div class="form-group row">
-                                                                                                        <div class="col-md-3">
-                                                                                                            <label for="DocumentActivity_Activity">@L("Activity")</label>
-                                                                                                            <input class="form-control" id="DocumentActivity_Activity" value="" type="text" name="activity" />
-
-                                                                                                        </div>
-                                                                                                        <div class="col-md-3">
-                                                                                                            <label for="DocumentActivity_ResponsibilityName">@L("ResponsibilityName")</label>
-                                                                                                            <input class="form-control" id="DocumentActivity_ResponsibilityName" value="" type="text" name="responsibilityName" />
-                                                                                                        </div>
-                                                                                                        <div class="col-md-3">
-                                                                                                            <label for="DocumentActivity_Records">@L("Records")</label>
-                                                                                                            <input class="form-control" id="DocumentActivity_Records" value="" type="text" name="records" />
-                                                                                                        </div>
-                                                                                                        <div class="col-lg-2" style="padding-top:30px">
-                                                                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
-                                                                                                                <i class="la la-trash-o"></i>
-                                                                                                            </a>
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            <div class="form-group row my-3">
-                                                                                                <div class="col-lg-4">
-                                                                                                    <div data-repeater-create="" class="btn btn-labeled btn-primary">
-                                                                                                        <span class="btn-label"><i class="la la-plus"></i></span>
-                                                                                                        Add Activity
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label for="DocumentActivity_ResponsibilityName">@L("ResponsibilityName")</label>
+                                                        <input class="form-control" id="DocumentActivity_ResponsibilityName" value="@Model.DocumentProcessList[j].DocumentActivityList[i].ResponsibilityName" type="text" name="responsibilityName" />
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label for="DocumentActivity_Records">@L("Records")</label>
+                                                        <input class="form-control" id="DocumentActivity_Records" value="@Model.DocumentProcessList[j].DocumentActivityList[i].Records" type="text" name="records" />
+                                                    </div>
+                                                    <div class="col-lg-2" style="padding-top:30px">
+                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
+                                                            <i class="la la-trash-o"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
 
 
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="form-group row my-3">
+                                        <div class="col-lg-4">
+                                            <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                                                <span class="btn-label"><i class="la la-plus"></i></span>
+                                                Add Activity
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                    }
+
+                    else
+                    {
+                        <div data-repeater-item>
+                            <div class="form-group row">
+                                <div class="col-lg-5">
+                                    <label for="DocumentProcess_ProcessName">@L("ProcessName")</label>
+                                    <textarea class="form-control" id="DocumentProcess_ProcessName" type="text" name="processName"></textarea>
+                                </div>
+                                <div class="col-lg-2" style="padding-top:30px">
+                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
+                                        <i class="la la-trash-o"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="inner-repeater">
+                                <div data-repeater-list="Repeated0">
+                                    <div data-repeater-item>
+                                        <div class="form-group row">
+                                            <div class="col-md-3">
+                                                <label for="DocumentActivity_Activity">@L("Activity")</label>
+                                                <input class="form-control" id="DocumentActivity_Activity" value="" type="text" name="activity" />
+
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label for="DocumentActivity_ResponsibilityName">@L("ResponsibilityName")</label>
+                                                <input class="form-control" id="DocumentActivity_ResponsibilityName" value="" type="text" name="responsibilityName" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label for="DocumentActivity_Records">@L("Records")</label>
+                                                <input class="form-control" id="DocumentActivity_Records" value="" type="text" name="records" />
+                                            </div>
+                                            <div class="col-lg-2" style="padding-top:30px">
+                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
+                                                    <i class="la la-trash-o"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row my-3">
+                                    <div class="col-lg-4">
+                                        <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                                            <span class="btn-label"><i class="la la-plus"></i></span>
+                                            Add Activity
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
 
 
-                                                                                }
-                                                                            </div>
 
-                                                                            <div class="form-group row">
-                                                                                <div class="col-lg-4">
-                                                                                    <div data-repeater-create="" class="btn btn-labeled btn-primary">
-                                                                                        <span class="btn-label"><i class="la la-plus"></i></span>
-                                                                                        Add Process
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
 
-                                                                        </div>*@
+                    }
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-lg-4">
+                        <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                            <span class="btn-label"><i class="la la-plus"></i></span>
+                            Add Process
+                        </div>
+                    </div>
+                </div>
+
+            </div>*@
                                                                 </div>
                                                                 <div class="tab-pane fade" id="tab_direction-4" role="tabpanel">
-                                                                    Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
+                                                                    <div id="RelatedR"></div>
+                                                                </div>
+                                                                <div class="tab-pane fade" id="tab_direction-5" role="tabpanel">
+
+                                                                    <div class="form-group">
+                                                                        @*<label for="RiskHazard_ExistingControls">Existing controls</label>*@
+                                                                        <textarea class="form-control" name="statement">@Model.DocumentManagement.Statement</textarea>
+                                                                    </div>
                                                                 </div>
                                                             </div>
 
@@ -576,11 +582,15 @@
                             </div>
 
                         </div>
+
+                        <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
+                            <button type="button" id="reportBtn" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("View")</button>
+
+                            <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">@L("Save")</button>
+                        </div>
                     </form>
 
-                    <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
-                        <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">@L("Save")</button>
-                    </div>
+
                 }
                 else
                 {

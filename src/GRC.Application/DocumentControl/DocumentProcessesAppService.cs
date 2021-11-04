@@ -41,8 +41,9 @@ namespace GRC.DocumentControl
 			
 			var filteredDocumentProcesses = _documentProcessRepository.GetAll()
 						.Include( e => e.DocumentManagementFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.ProcessName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.ProcessName.Contains(input.Filter) || e.SectionNo.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ProcessNameFilter),  e => e.ProcessName == input.ProcessNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.SectionNoFilter),  e => e.SectionNo == input.SectionNoFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentManagementDocumentNameFilter), e => e.DocumentManagementFk != null && e.DocumentManagementFk.DocumentName == input.DocumentManagementDocumentNameFilter);
 
 			var pagedAndFilteredDocumentProcesses = filteredDocumentProcesses
@@ -57,6 +58,7 @@ namespace GRC.DocumentControl
 							DocumentProcess = new DocumentProcessDto
 							{
                                 ProcessName = o.ProcessName,
+                                SectionNo = o.SectionNo,
                                 Id = o.Id
 							},
                          	DocumentManagementDocumentName = s1 == null || s1.DocumentName == null ? "" : s1.DocumentName.ToString()
@@ -144,8 +146,9 @@ namespace GRC.DocumentControl
 			
 			var filteredDocumentProcesses = _documentProcessRepository.GetAll()
 						.Include( e => e.DocumentManagementFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.ProcessName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.ProcessName.Contains(input.Filter) || e.SectionNo.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ProcessNameFilter),  e => e.ProcessName == input.ProcessNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.SectionNoFilter),  e => e.SectionNo == input.SectionNoFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentManagementDocumentNameFilter), e => e.DocumentManagementFk != null && e.DocumentManagementFk.DocumentName == input.DocumentManagementDocumentNameFilter);
 
 			var query = (from o in filteredDocumentProcesses
@@ -156,6 +159,7 @@ namespace GRC.DocumentControl
 							DocumentProcess = new DocumentProcessDto
 							{
                                 ProcessName = o.ProcessName,
+                                SectionNo = o.SectionNo,
                                 Id = o.Id
 							},
                          	DocumentManagementDocumentName = s1 == null || s1.DocumentName == null ? "" : s1.DocumentName.ToString()

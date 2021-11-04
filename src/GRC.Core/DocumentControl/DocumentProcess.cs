@@ -15,6 +15,8 @@ namespace GRC.DocumentControl
 
 		public virtual string ProcessName { get; set; }
 		
+		public virtual string SectionNo { get; set; }
+		
 
 		public virtual int? DocumentManagementId { get; set; }
 		
