@@ -24,7 +24,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
             _internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
             _auditQuestionRepository = auditQuestionRepository;
         }
-        public async Task<IViewComponentResult> InvokeAsync(int auditPlanId,bool IsList)
+        public async Task<IViewComponentResult> InvokeAsync(int auditPlanId,bool IsList,int Type)
         {
             ViewBag.IsList = IsList;
             var data1 = (from acl in await _internalAuditPlanChecklistRepository.GetAllListAsync()

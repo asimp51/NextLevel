@@ -14,7 +14,7 @@
     }*@
 
 <div id="panel-8" class="panel">
-    @await Component.InvokeAsync("ChecklistProgress", new { ChecklistSubClauseId = Model.ChecklistSubClauseId,CLC=Model.CLC, isProcess = false })
+    @await Component.InvokeAsync("ChecklistProgress", new { ChecklistSubClauseId = Model.ChecklistSubClauseId,CLC=Model.CLC, InternalAuditPlanChecklistId=Model.InternalAuditPlanChecklistId, isProcess = false, isOverall=false })
 
     <div class="panel-container show">
         <div class="panel-content">
@@ -80,7 +80,7 @@
                         {
                     <div class="form-row mt-3" id="isFinding">
                         <div class="custom-control custom-switch">
-                            <input type="checkbox" class="custom-control-input" value="@Model.QuestionId" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
+                            <input type="checkbox" class="custom-control-input" @Html.Raw(Model.AuditQuestion.ReportFinding ? "value=\"true\"" : "false") name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
                             <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
                         </div>
                         <div class="form-group ml-4" id="isviewFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "style=display:block" :"style=display:none")>
@@ -197,7 +197,7 @@
             ).done(function (data) {
                 debugger;
                 $("#Id").val(data);
-                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.notify.success(app.localize('SavedSuccessfully'));
               var id=  $(".finishplan").attr('id');
  
                 _internalAuditSchedulesService.createOrEdit({
@@ -222,7 +222,7 @@
         CKEDITOR.instances.description.on("blur", function (e) {
             if (!e) var e = window.event
             e.cancelBubble = true;
-            if (e.stopPropagation)e.stopPropagation()
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
             save();
 
         });
@@ -243,6 +243,29 @@
                 $("#isFinding").hide();
             }
             save();
+        });
+
+        $("button[name = 'isfinish']").click(function (e) {
+            if (!e) var e = window.event
+            e.cancelBubble = true;
+            if (e.stopPropagation) e.stopPropagation()
+            abp.ui.setBusy();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + "App/InternalAuditPlans/IsFinish",
+                dataType: "html",
+                //contentType: "application/json; charset=utf-8",
+                data: {
+                    "AuditTypeId": $("#InternalAuditPlanId").val(),//id == 0 ? $("#id").val() : id,
+                    "IsProcess": false,
+                  
+                },
+                success: function (data) {
+                    abp.ui.clearBusy();
+                 alert(data)
+
+                }
+            });
         });
 
 
@@ -294,7 +317,7 @@
                     abp.ui.clearBusy();
                     $("#Qpartial" + ckId).html("");
                     $("#Qpartial" + ckIdOld).html("");
-                    $("#Qpartial" + ckIdOld).hide();
+                //    $("#Qpartial" + ckIdOld).hide();
                     $("#Qpartial" + ckId).html(data);
                     CKEDITOR.replace('description', {
                         height: '100px',

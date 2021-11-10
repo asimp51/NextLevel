@@ -45,8 +45,9 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
         private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
         private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
         private readonly IRepository<User, long> _userRepository;
+        private readonly IRepository<AuditFinding> _auditFindingRepository;
 
-        public AuditReportViewComponent(IPerRequestSessionCache sessionCache,IRepository<User, long> userRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<LTAuditType> ltAuditTypeRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<ChecklistMaster> checklistMastersRepository,IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<AuditQuestion> auditQuestionRepository, IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository)
+        public AuditReportViewComponent(IRepository<AuditFinding> auditFindingRepository,IPerRequestSessionCache sessionCache,IRepository<User, long> userRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<LTAuditType> ltAuditTypeRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<ChecklistMaster> checklistMastersRepository,IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<AuditQuestion> auditQuestionRepository, IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository)
         {
             _internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
             _internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
@@ -66,10 +67,12 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
              _checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
             _userRepository = userRepository;
             _sessionCache = sessionCache;
+            _auditFindingRepository = auditFindingRepository;
         }
-        public async Task<IViewComponentResult> InvokeAsync(int auditPlanId)
+        public async Task<IViewComponentResult> InvokeAsync(int auditPlanId, int Type)
         {
             List<string> data1 = new List<string>();
+            List<AuditReport> Ar = new List<AuditReport>();
 
             var internalAuditSchedules = (from o in await _internalAuditScheduleRepository.GetAllListAsync()
                                          join ia in await _internalAuditPlanRepository.GetAllListAsync() on o.Id equals ia.InternalAuditScheduleId into ps1
@@ -125,95 +128,208 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
             ViewData["Detail"] = internalAuditSchedules;
              ViewBag.auditPlanId= auditPlanId;
-
-            var data2 = (from acl in await _internalAuditPlanChecklistRepository.GetAllListAsync()
-                         join cm in await _checklistMastersRepository.GetAllListAsync() on acl.ChecklistId equals cm.ChecklistDetailId into ps1
-                         from cm in ps1.DefaultIfEmpty()
-                         join sl in await _checklistSubClauseRepository.GetAllListAsync() on cm.Id equals sl.ChecklistMasterId into ps2
-                         from sl in ps2.DefaultIfEmpty()
-                         join ql in await _checklistQuestionRepository.GetAllListAsync() on sl.Id equals ql.ChecklistSubClauseId into ps4
-                         from ql in ps4.DefaultIfEmpty()
-                         join aq in await _auditQuestionRepository.GetAllListAsync() on ql.Id equals aq.QuestionId into ps3
-                         from aq in ps3.DefaultIfEmpty()
-                         where acl.InternalAuditPlanId == auditPlanId 
-                         group new { cm, sl, aq } by new { checklistsubId = sl.Id,description = aq == null ? null : aq.Description, question= ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause, Finding = aq == null ? null : aq.FindingId } into grp
-                         orderby grp.Key.checklistsubId
-                         select new
-                         {
-                             Count = grp.Count(),
-                             Name = grp.Key.checklistclause,
-                             Id = grp.Key.checllistid,
-                             Description=grp.Key.description,
-                             Question= grp.Key.question,
-                             finding = grp.Key.Finding,
-                             SubName = grp.Key.checklistsub,
-                             SubId = grp.Key.checklistsubId
-                         }
-                                ).ToList();
-        
-        var data20 = data2.GroupBy(c => new { c.SubName }).ToList();
-            var data26 = data2.GroupBy(c => c.Name).ToList();
-            var data21 = new List<double?>();
-            var data31 = new List<string>();
-            foreach (var itm in data26)
+            if (Type == 1)
             {
-                int count = 0;
-                int fcount = 0;
-                data31.Add(itm.Key);
-                foreach (var itm1 in itm)
-                {
-                    count += itm1.Count;
-                    if (itm1.finding == 1)
-                    {
-                        fcount += itm1.Count;
-                    }
-                }
-                data21.Add((fcount * 100) / count);
-            }
-            ViewBag.MainClause = data31;
-            ViewBag.MainClausePer = data21;
-            var total = data2.Where(c => c.finding == 1 || c.finding == 2).Count();
-            var f3 = data2.Where(c => c.finding == 1).Count();
+                var data2 = (from acl in await _internalAuditPlanChecklistRepository.GetAllListAsync()
+                             join cm in await _checklistMastersRepository.GetAllListAsync() on acl.ChecklistId equals cm.ChecklistDetailId into ps1
+                             from cm in ps1.DefaultIfEmpty()
+                             join sl in await _checklistSubClauseRepository.GetAllListAsync() on cm.Id equals sl.ChecklistMasterId into ps2
+                             from sl in ps2.DefaultIfEmpty()
+                             join ql in await _checklistQuestionRepository.GetAllListAsync() on sl.Id equals ql.ChecklistSubClauseId into ps4
+                             from ql in ps4.DefaultIfEmpty()
+                             join aq in await _auditQuestionRepository.GetAllListAsync() on ql.Id equals aq.QuestionId into ps3
+                             from aq in ps3.DefaultIfEmpty()
+                             where acl.InternalAuditPlanId == auditPlanId
+                             group new { cm, sl, aq } by new { checklistsubId = sl.Id, description = aq == null ? null : aq.Description, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause, Finding = aq == null ? null : aq.FindingId } into grp
+                             orderby grp.Key.checklistsubId
+                             select new
+                             {
+                                 Count = grp.Count(),
+                                 Name = grp.Key.checklistclause,
+                                 Id = grp.Key.checllistid,
+                                 Description = grp.Key.description,
+                                 Question = grp.Key.question,
+                                 finding = grp.Key.Finding,
+                                 SubName = grp.Key.checklistsub,
+                                 SubId = grp.Key.checklistsubId
+                             }
+                                    ).ToList();
 
-          var  f3count = (f3 * 100) / total;
-            ViewBag.C = f3count;
-            List<AuditReport> Ar = new List<AuditReport>();
-            foreach (var itm in data20)
+                var data20 = data2.GroupBy(c => new { c.SubName }).ToList();
+                var data26 = data2.GroupBy(c => c.Name).ToList();
+                var data21 = new List<double?>();
+                var data31 = new List<string>();
+                foreach (var itm in data26)
+                {
+                    int count = 0;
+                    int fcount = 0;
+                    data31.Add(itm.Key);
+                    foreach (var itm1 in itm)
+                    {
+                        count += itm1.Count;
+                        if (itm1.finding == 1)
+                        {
+                            fcount += itm1.Count;
+                        }
+                    }
+                    data21.Add((fcount * 100) / count);
+                }
+                ViewBag.MainClause = data31;
+                ViewBag.MainClausePer = data21;
+                var total = data2.Where(c => c.finding == 1 || c.finding == 2).Count();
+                var f3 = data2.Where(c => c.finding == 1).Count();
+
+                var f3count = (f3 * 100) / total;
+                ViewBag.C = f3count;
+                foreach (var itm in data20)
+                {
+                    int count = 0;
+                    int f1count = 0;
+                    int f2count = 0;
+                    AuditReport Ars = new AuditReport();
+                    List<Percentage> Q = new List<Percentage>();
+
+                    Ars.SubCaluse = itm.Key.SubName;
+
+                    foreach (var itm1 in itm)
+                    {
+                        Percentage Q1 = new Percentage();
+
+                        Q1.Question = itm1.Question;
+                        Q1.Description = itm1.Description;
+                        Q1.Compliant = itm1.finding == null ? 0 : itm1.finding;
+                        count += itm1.Count;
+
+                        if (itm1.finding != null && itm1.finding == 1)
+                        {
+                            f1count += itm1.Count;
+                        }
+                        Q.Add(Q1);
+                        if (itm1.finding != null && itm1.finding == 2)
+                        {
+                            f2count += itm1.Count;
+                        }
+                    }
+                    Ars.Question = new List<Percentage>();
+                    Ars.Question.AddRange(Q);
+                    Ars.CPercentage = (f1count * 100) / count;
+                    Ars.NPercentage = (f2count * 100) / count;
+                    Ar.Add(Ars);
+                }
+
+                var finding = (from f in await _auditFindingRepository.GetAllListAsync()
+                               where f.InternalAuditPlanId == auditPlanId
+                               group new { f.Classification } by new { classification = f.Classification } into grp
+                               select new
+                               {
+                                   Count=grp.Count(),
+                                   classification = grp.Key.classification
+                               }).ToList();
+                ViewBag.finding1 = finding[0].Count;
+                ViewBag.finding2 = finding[1].Count;
+
+            }
+            else
             {
-                int count = 0;
-                int f1count = 0;
-                int f2count = 0;
-                AuditReport Ars = new AuditReport();
-                List<Percentage> Q = new List<Percentage>();
+              
+                
+                var data2 = (from acl in await _internalAuditPlanChecklistRepository.GetAllListAsync()
+                             join cm in await _checklistMastersRepository.GetAllListAsync() on acl.ChecklistId equals cm.ChecklistDetailId 
+                             join sl in await _checklistSubClauseRepository.GetAllListAsync() on cm.Id equals sl.ChecklistMasterId 
+                             join ql in await _checklistQuestionRepository.GetAllListAsync() on sl.Id equals ql.ChecklistSubClauseId 
+                             join clr in await _checklistQuestionOrganizationProcessRepository.GetAllListAsync() on ql.Id equals clr.ChecklistQuestionId 
+                             join aq in await _auditQuestionRepository.GetAllListAsync() on clr.ChecklistQuestionId equals aq.QuestionId into ps3
+                             from aq in ps3.DefaultIfEmpty()
 
-                Ars.SubCaluse = itm.Key.SubName;
-               
-                foreach (var itm1 in itm)
+                             where acl.InternalAuditPlanId == auditPlanId
+                             group new { cm, sl, aq } by new { checklistsubId = sl.Id, description = aq == null ? null : aq.Description, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause, Finding = aq == null ? null : aq.FindingId } into grp
+                             orderby grp.Key.checklistsubId
+                             select new
+                             {
+                                 Count = grp.Count(),
+                                 Name = grp.Key.checklistclause,
+                                 Id = grp.Key.checllistid,
+                                 Description = grp.Key.description,
+                                 Question = grp.Key.question,
+                                 finding = grp.Key.Finding,
+                                 SubName = grp.Key.checklistsub,
+                                 SubId = grp.Key.checklistsubId
+                             }
+                                  ).ToList();
+
+                var data20 = data2.GroupBy(c => new { c.SubName }).ToList();
+                var data26 = data2.GroupBy(c => c.Name).ToList();
+                var data21 = new List<double?>();
+                var data31 = new List<string>();
+                foreach (var itm in data26)
                 {
-                    Percentage Q1 = new Percentage();
-
-                    Q1.Question = itm1.Question;
-                    Q1.Description = itm1.Description;
-                    Q1.Compliant = itm1.finding==null ? 0 : itm1.finding;
-                   count += itm1.Count;
-                    
-                    if (itm1.finding!=null && itm1.finding == 1)
+                    int count = 0;
+                    int fcount = 0;
+                    data31.Add(itm.Key);
+                    foreach (var itm1 in itm)
                     {
-                        f1count += itm1.Count;
+                        count += itm1.Count;
+                        if (itm1.finding == 1)
+                        {
+                            fcount += itm1.Count;
+                        }
                     }
-                    Q.Add(Q1);
-                    if (itm1.finding != null && itm1.finding == 2)
-                    {
-                        f2count += itm1.Count;
-                    }
+                    data21.Add((fcount * 100) / count);
                 }
-                Ars.Question = new List<Percentage>();
-                Ars.Question.AddRange(Q);
-                Ars.CPercentage= (f1count * 100) / count;
-                Ars.NPercentage = (f2count * 100) / count;
-                Ar.Add(Ars);
-            }
+                ViewBag.MainClause = data31;
+                ViewBag.MainClausePer = data21;
+                var total = data2.Where(c => c.finding == 1 || c.finding == 2).Count();
+                var f3 = data2.Where(c => c.finding == 1).Count();
 
+                var f3count = (f3 * 100) / total;
+                ViewBag.C = f3count;
+                foreach (var itm in data20)
+                {
+                    int count = 0;
+                    int f1count = 0;
+                    int f2count = 0;
+                    AuditReport Ars = new AuditReport();
+                    List<Percentage> Q = new List<Percentage>();
+
+                    Ars.SubCaluse = itm.Key.SubName;
+
+                    foreach (var itm1 in itm)
+                    {
+                        Percentage Q1 = new Percentage();
+
+                        Q1.Question = itm1.Question;
+                        Q1.Description = itm1.Description;
+                        Q1.Compliant = itm1.finding == null ? 0 : itm1.finding;
+                        count += itm1.Count;
+
+                        if (itm1.finding != null && itm1.finding == 1)
+                        {
+                            f1count += itm1.Count;
+                        }
+                        Q.Add(Q1);
+                        if (itm1.finding != null && itm1.finding == 2)
+                        {
+                            f2count += itm1.Count;
+                        }
+                    }
+                    Ars.Question = new List<Percentage>();
+                    Ars.Question.AddRange(Q);
+                    Ars.CPercentage = (f1count * 100) / count;
+                    Ars.NPercentage = (f2count * 100) / count;
+                    Ar.Add(Ars);
+                }
+
+                var finding = (from f in await _auditFindingRepository.GetAllListAsync()
+                               where f.InternalAuditPlanId == auditPlanId
+                               group new { f.Classification } by new { classification = f.Classification } into grp
+                               select new
+                               {
+                                   Count = grp.Count(),
+                                   classification = grp.Key.classification
+                               }).ToList();
+                ViewBag.finding1 = finding[0].Count;
+                ViewBag.finding2 = finding[1].Count;
+            }
 
             //  var data1 = (from acl in await _internalAuditPlanChecklistRepository.GetAllListAsync()
             //               join aq in await _auditQuestionRepository.GetAllListAsync() on acl.Id equals aq.InternalAuditPlanChecklistId

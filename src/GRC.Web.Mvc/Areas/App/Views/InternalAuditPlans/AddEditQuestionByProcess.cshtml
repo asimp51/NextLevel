@@ -16,7 +16,7 @@
 
 }*@
 <div id="panel-8" class="panel">
-    @await Component.InvokeAsync("ChecklistProgress", new { ChecklistSubClauseId = Model.ChecklistSubClauseId, CLC = Model.CLC,isProcess=true, OrganizationProcessId=Model.OrganizationProessId })
+    @await Component.InvokeAsync("ChecklistProgress", new { ChecklistSubClauseId = Model.ChecklistSubClauseId, CLC = Model.CLC, InternalAuditPlanChecklistId = Model.InternalAuditPlanChecklistId, isProcess=true, OrganizationProcessId=Model.OrganizationProessId , isOverall = false })
 
     <div class="panel-container show">
         <div class="panel-content">
@@ -27,95 +27,96 @@
                 <div class="col-12 col-lg-12 m-auto">
                     @if (@Model.AuditQuestion.QuestionId != 0 || Model.QuestionId != 0)
                     {
-                        <form class=" form-validation multisteps-form__form" name="AuditQuestionInformationsForm" role="form" novalidate>
-                            <input type="hidden" name="id" id="Id" value="@Model.AuditQuestion.Id" />
-                            <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
-                            <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId1" value="@Model.ChecklistSubClauseId" />
-                            <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" />
-                            <input type="hidden" id="CLC" value="1" />
-                            <input type="hidden" id="CLQ" value="@Model.CLQ" />
-                            <input type="hidden" name="creatorUserId" id="creatorUserId" value="@Model.AuditQuestion.CreatorUserId" />
-                            <input type="hidden" name="lastModifierUserId" id="lastModifierUserId" value="@Model.AuditQuestion.LastModifierUserId" />
-                            <input type="hidden" id="OrganizationProessId" name="organizationProessId" value="@Model.OrganizationProessId" />
+                    <form class=" form-validation multisteps-form__form" name="AuditQuestionInformationsForm" role="form" novalidate>
+                        <input type="hidden" name="id" id="Id" value="@Model.AuditQuestion.Id" />
+                        <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
+                        <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId1" value="@Model.ChecklistSubClauseId" />
+                        <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" />
+                        <input type="hidden" id="CLC" value="1" />
+                        <input type="hidden" id="CLQ" value="@Model.CLQ" />
+                        <input type="hidden" name="creatorUserId" id="creatorUserId" value="@Model.AuditQuestion.CreatorUserId" />
+                        <input type="hidden" name="lastModifierUserId" id="lastModifierUserId" value="@Model.AuditQuestion.LastModifierUserId" />
+                        <input type="hidden" id="OrganizationProessId" name="organizationProessId" value="@Model.OrganizationProessId" />
+                        <input type="hidden" id="OrganizationProcessIdold" name="OrganizationProcessIdold" value="@Model.OrganizationProessId" />
 
 
 
-                            <!--single form panel-->
+                        <!--single form panel-->
 
-                            <div class="form-row">
-                                <div class="col-md-3 mt-6">
-                                    <div class="btn-group btn-group-toggle" data-toggle="buttons" role="group" aria-label="Vertical button group">
+                        <div class="form-row">
+                            <div class="col-md-3 mt-6">
+                                <div class="btn-group btn-group-toggle" data-toggle="buttons" role="group" aria-label="Vertical button group">
 
-                                        <div role="group" aria-label="Group A" class="btn-group-vertical btn-group-toggle mr-2">
-                                            <label class="mb-3 btn btn-outline-success waves-effect waves-themed @(Model.AuditQuestion.FindingId == 1  ? ("active") : (""))">
-                                                <input required type="radio" name="findingId" value="1" @Html.Raw(Model.AuditQuestion.FindingId == 1 ? "checked=\"checked\"" : "")>
-                                                <i class="fal fa-thumbs-up"></i>     @L("Yes")
-                                            </label>
-                                            <label class="mb-3 btn btn-outline-danger waves-effect waves-themed @(Model.AuditQuestion.FindingId == 2  ? ("active") : (""))">
-                                                <input required type="radio" name="findingId" value="2" @Html.Raw(Model.AuditQuestion.FindingId == 2 ? "checked=\"checked\"" : "")>
-                                                <i class="fal fa-thumbs-down"></i>   @L("No")
-                                            </label>
+                                    <div role="group" aria-label="Group A" class="btn-group-vertical btn-group-toggle mr-2">
+                                        <label class="mb-3 btn btn-outline-success waves-effect waves-themed @(Model.AuditQuestion.FindingId == 1  ? ("active") : (""))">
+                                            <input required type="radio" name="findingId" value="1" @Html.Raw(Model.AuditQuestion.FindingId == 1 ? "checked=\"checked\"" : "")>
+                                            <i class="fal fa-thumbs-up"></i>     @L("Yes")
+                                        </label>
+                                        <label class="mb-3 btn btn-outline-danger waves-effect waves-themed @(Model.AuditQuestion.FindingId == 2  ? ("active") : (""))">
+                                            <input required type="radio" name="findingId" value="2" @Html.Raw(Model.AuditQuestion.FindingId == 2 ? "checked=\"checked\"" : "")>
+                                            <i class="fal fa-thumbs-down"></i>   @L("No")
+                                        </label>
 
-                                        </div>
-                                        <div role="group" aria-label="Group B" class="btn-group-vertical btn-group-toggle mr-2">
-                                            <label class="mb-3 btn btn-outline-info @(Model.AuditQuestion.FindingId == 4  ? ("active") : (""))">
-                                                <input required type="radio" name="findingId" value="4" @Html.Raw(Model.AuditQuestion.FindingId == 4 ? "checked=\"checked\"" : "")>
-                                                @L("NotApplicable")
+                                    </div>
+                                    <div role="group" aria-label="Group B" class="btn-group-vertical btn-group-toggle mr-2">
+                                        <label class="mb-3 btn btn-outline-info @(Model.AuditQuestion.FindingId == 4  ? ("active") : (""))">
+                                            <input required type="radio" name="findingId" value="4" @Html.Raw(Model.AuditQuestion.FindingId == 4 ? "checked=\"checked\"" : "")>
+                                            @L("NotApplicable")
 
-                                            </label>
-                                            <label class="mb-3 btn btn-outline-warning @(Model.AuditQuestion.FindingId == 3  ? ("active") : (""))">
-                                                <input required type="radio" name="findingId" value="3" @Html.Raw(Model.AuditQuestion.FindingId == 3 ? "checked=\"checked\"" : "")>
-                                                @L("NotAudited")
-                                            </label>
-                                        </div>
-
+                                        </label>
+                                        <label class="mb-3 btn btn-outline-warning @(Model.AuditQuestion.FindingId == 3  ? ("active") : (""))">
+                                            <input required type="radio" name="findingId" value="3" @Html.Raw(Model.AuditQuestion.FindingId == 3 ? "checked=\"checked\"" : "")>
+                                            @L("NotAudited")
+                                        </label>
                                     </div>
 
                                 </div>
-
-                                <div class="col-md-9 mt-2">
-                                    <div class="form-group">
-                                        <textarea type="text" id="description" name="description" required placeholder="Objective Evidence" class="form-control">@Model.AuditQuestion.Description</textarea>
-
-                                    </div>
-                                </div>
-                            </div>
-                            @if (Model.AuditQuestion.FindingId == 1 || Model.AuditQuestion.FindingId == 2)
-                            {
-                                <div class="form-row mt-3" id="isFinding">
-                                    <div class="custom-control custom-switch">
-                                        <input type="checkbox" class="custom-control-input" value="@Model.QuestionId" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
-                                        <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
-                                    </div>
-                                    <div class="form-group ml-4" id="isviewFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "style=display:block" : "style=display:none")>
-
-                                        <a href="#" id="@Model.QuestionId" class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm findingview"><i class="flaticon-eye"></i> </a>
-                                    </div>
-                                </div>
-
-                            }
-                            else
-                            {
-                                <div class="form-row mt-3" id="isFinding" style="display:none">
-                                    <div class="custom-control custom-switch">
-                                        <input type="checkbox" class="custom-control-input" id="AuditQuestion_ReportFinding" name="reportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
-                                        <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
-                                    </div>
-
-                                </div>
-                            }
-
-                            <div class="button-row d-flex mt-4">
-                                <button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">@L("Previous")</button>
-                                <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Save" id="btnNext">@L("Next")</button>
-
-                                <button class="btn btn-success" type="button" title="Save" id="btnNext" style="display:none">Save</button>
-
 
                             </div>
 
+                            <div class="col-md-9 mt-2">
+                                <div class="form-group">
+                                    <textarea type="text" id="description" name="description" required placeholder="Objective Evidence" class="form-control">@Model.AuditQuestion.Description</textarea>
 
-                        </form>
+                                </div>
+                            </div>
+                        </div>
+                        @if (Model.AuditQuestion.FindingId == 1 || Model.AuditQuestion.FindingId == 2)
+                        {
+                            <div class="form-row mt-3" id="isFinding">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" value="@Model.QuestionId" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
+                                </div>
+                                <div class="form-group ml-4" id="isviewFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "style=display:block" : "style=display:none")>
+
+                                    <a href="#" id="@Model.QuestionId" class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm findingview"><i class="flaticon-eye"></i> </a>
+                                </div>
+                            </div>
+
+                        }
+                        else
+                        {
+                            <div class="form-row mt-3" id="isFinding" style="display:none">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="AuditQuestion_ReportFinding" name="reportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
+                                </div>
+
+                            </div>
+                        }
+
+                        <div class="button-row d-flex mt-4">
+                            <button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">@L("Previous")</button>
+                            <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Save" id="btnNext">@L("Next")</button>
+
+                            <button class="btn btn-success" type="button" title="Save" id="btnNext" style="display:none">Save</button>
+
+
+                        </div>
+
+
+                    </form>
                     }
                     else
                     {
@@ -202,7 +203,7 @@
             ).done(function (data) {
                 debugger;
                 $("#Id").val(data);
-                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.notify.success(app.localize('SavedSuccessfully'));
                 //abp.event.trigger('app.createOrEditAuditQuestionModalSaved');
                 //  document.getElementById("btnNext").click();
                 //  $(':button:contains("btnNext")').click()
@@ -238,6 +239,30 @@
             }
             save();
         });
+
+        $("button[name = 'isfinish']").click(function (e) {
+            if (!e) var e = window.event
+            e.cancelBubble = true;
+            if (e.stopPropagation) e.stopPropagation()
+            abp.ui.setBusy();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + "App/InternalAuditPlans/IsFinish",
+                dataType: "html",
+                //contentType: "application/json; charset=utf-8",
+                data: {
+                    "AuditTypeId": $("#InternalAuditPlanId").val(),//id == 0 ? $("#id").val() : id,
+                    "IsProcess": true,
+
+                },
+                success: function (data) {
+                    abp.ui.clearBusy();
+                    alert(data)
+
+                }
+            });
+        });
+
         //$('#saveBtn').click(function () {
         //        save();
         //    });
@@ -292,7 +317,7 @@
                         abp.ui.clearBusy();
                         $("#" + OrganizationProcessId + "Qpartial" +ckId).html("");
                         $("#Qpartial" + "#" + OrganizationProcessId + "Qpartial" + ckIdOld).html("");
-                        $("#" + OrganizationProcessId + "Qpartial" + ckIdOld).hide();
+                        $("#" + OrganizationProcessId + "Qpartial" + ckIdOld).html("");
 
                         $("#" + OrganizationProcessId + "Qpartial" + ckId).html(data);
                         CKEDITOR.replace('description', {

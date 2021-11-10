@@ -37,7 +37,7 @@ namespace GRC.CAR
 
 		Task<GetCorrectiveActionForEditOutput> GetCorrectiveActionForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditCorrectiveActionDto input);
+		Task<object> CreateOrEdit(CreateOrEditCorrectiveActionDto input);
 
 		Task Delete(EntityDto input);
 

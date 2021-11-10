@@ -31,7 +31,9 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppComments
         public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId, int ModuleId)
         {
             var UserComment =await _applicationCommentsesAppService.GetAllComments(MasterRecordId, ModuleId);
-           
+            ViewBag.MasterRecordId = MasterRecordId;
+            ViewBag.ModuleId = ModuleId;
+
             return View(UserComment);
         }
     }

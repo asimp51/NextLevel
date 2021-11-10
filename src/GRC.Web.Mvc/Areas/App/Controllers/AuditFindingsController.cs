@@ -80,7 +80,7 @@ namespace GRC.Web.Areas.App.Controllers
             if (planId != 0)
             {
                 var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
-                                              join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId
+                                            //  join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId
 
                                               let Department = from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
                                                                join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
@@ -90,7 +90,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                              join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
                                                              where o.Id == o1.InternalAuditScheduleId
                                                              select o2
-                                              where ia.Id == planId
+                                              where o.Id == AuditScheduleId
                                               select new
                                               {
                                                   Department = Department.Select(objectiveLevel => new AuditFindingOrganizationUnitLookupTableDto
@@ -110,7 +110,7 @@ namespace GRC.Web.Areas.App.Controllers
             else
             {
                 var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
-                                              join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId
+                                            //  join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId
 
                                               let Department = from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
                                                                join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
@@ -120,7 +120,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                              join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
                                                              where o.Id == o1.InternalAuditScheduleId
                                                              select o2
-                                              where ia.Id == getAuditFindingForEditOutput.AuditFinding.InternalAuditPlanId
+                                              where o.Id ==AuditScheduleId
                                               select new
                                               {
                                                   Department = Department.Select(objectiveLevel => new AuditFindingOrganizationUnitLookupTableDto

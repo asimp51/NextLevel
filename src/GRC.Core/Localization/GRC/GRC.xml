@@ -1673,10 +1673,12 @@
     <text name="DeleteChecklistMaster">Delete checklist master</text>
     <text name="ChecklistMasters">Checklist masters</text>
     <text name="GRC.DocumentControl.DocumentManagement">DocumentManagement</text>
-    <text name="DocumentTypeId">Document type id</text>
-    <text name="DocumentName">Document name</text>
-    <text name="DocumentCategoryId">Document category id</text>
-    <text name="DepartmentId">Department id</text>
+    <text name="DocumentTypeId">Document Type</text>
+    <text name="DocumentName">Document Name</text>
+    <text name="DocumentViewer">Document Viewer</text>
+
+    <text name="DocumentCategoryId">Document Category</text>
+    <text name="DepartmentId">Department</text>
     <text name="Author">Author</text>
     <text name="Reviewer">Reviewer</text>
     <text name="Approver">Approver</text>
@@ -1864,8 +1866,11 @@
 
     <text name="OrganizationName">Organization name</text>
     <text name="SupplierId">Supplier id</text>
+    <text name="SendNotification">Send Notification</text>
+    <text name="ViewPlan">View Plan</text>
+
     <text name="InternalAuditSchedulesHeaderInfo">Audit schedules header info</text>
-    <text name="CreateNewInternalAuditSchedule">Make Audit Schedule</text>
+    <text name="CreateNewInternalAuditSchedule">Create Audit Schedule</text>
     <text name="EditInternalAuditSchedule">Edit audit schedule</text>
     <text name="DeleteInternalAuditSchedule">Delete audit schedule</text>
     <text name="InternalAuditSchedules">Audit schedules</text>
@@ -3139,6 +3144,16 @@
 
     <text name="DocumentedInformation">Documented Information</text>
     <text name="Manuals">Manuals</text>
+    <text name="DraftDocuments">Draft Documents</text>
+    <text name="MasterDocumentsList">Master Documents List</text>
+    <text name="MasterTemplateList">Master Format /Template List</text>
+
+    <text name="Analytics">Analytics</text>
+    <text name="EmailReport">Email Report</text>
+    <text name="NoPlanFound">No Auditplan Found</text>
+
+    <text name="GenerateReport">Generate Report</text>
+
     <text name="AddImage">Add Image</text>
 
     <text name="SectionNo">Section No</text>

@@ -62,30 +62,22 @@
                 <h2>
                     @L("ChecklistQuestions") <span class="fw-300">@*<i>Table</i>*@</span>
                 </h2>
-              
-                    <div class="row fs-b fw-300">
-                        <div class="col text-left">
-                            Progress
-                        </div>
-                        <div class="col text-right">
-                        </div>
-                    </div>
-                    <div class="progress progress-md mr-3 width-sm rounded bg-warning-200">
-                        <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
-                    </div>
-                
 
-                    <div class="panel-toolbar">
-                        <button id="@Model.AuditScheduleId" class="btn btn-icon btn-sm btn-primary mr-1 shadow-0 waves-effect waves-themed finishplan">
-                            <i class="fal fa-check"></i>
-                        </button>
-                        <button id="@Model.AuditScheduleId" class="btn btn-icon btn-sm btn-primary mr-1 shadow-0 waves-effect waves-themed plancomments">
-                            <i class="fal fa-comments"></i>
-                        </button>
-                        @*<a id="@Model.AuditScheduleId" class="btn btn-primary btn-sm  mr-1 shadow-0 waves-effect waves-themed finishplan">
-            <i class="fal fa-check"></i>
-        </a>*@
-                    </div>
+                @*@await Component.InvokeAsync("ChecklistProgress", new { isProcess = false, isOverall = true })*@
+
+
+
+                <div class="panel-toolbar">
+                    <button id="@Model.AuditScheduleId" name="isfinish" class="btn btn-icon btn-sm btn-primary mr-1 shadow-0 waves-effect waves-themed finishplan">
+                        <i class="fal fa-check"></i>
+                    </button>
+                    <button id="@Model.AuditScheduleId" class="btn btn-icon btn-sm btn-primary mr-1 shadow-0 waves-effect waves-themed plancomments">
+                        <i class="fal fa-comments"></i>
+                    </button>
+                    @*<a id="@Model.AuditScheduleId" class="btn btn-primary btn-sm  mr-1 shadow-0 waves-effect waves-themed finishplan">
+                <i class="fal fa-check"></i>
+            </a>*@
+                </div>
             </div>
             <div class="panel-container show">
                 <div class="panel-content">

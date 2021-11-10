@@ -21,34 +21,34 @@ namespace GRC.Features
                 IsVisibleOnPricingTable = true
             };
 
-            #region ######## Example Features - You can delete them #########
+            //#region ######## Example Features - You can delete them #########
 
-            context.Create("TestTenantScopeFeature", "false", L("TestTenantScopeFeature"), scope: FeatureScopes.Tenant);
-            context.Create("TestEditionScopeFeature", "false", L("TestEditionScopeFeature"), scope: FeatureScopes.Edition);
+            //context.Create("TestTenantScopeFeature", "false", L("TestTenantScopeFeature"), scope: FeatureScopes.Tenant);
+            //context.Create("TestEditionScopeFeature", "false", L("TestEditionScopeFeature"), scope: FeatureScopes.Edition);
 
-            context.Create(
-                AppFeatures.TestCheckFeature,
-                defaultValue: "false",
-                displayName: L("TestCheckFeature"),
-                inputType: new CheckboxInputType()
-            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
-            {
-                IsVisibleOnPricingTable = true,
-                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
-            };
+            //context.Create(
+            //    AppFeatures.TestCheckFeature,
+            //    defaultValue: "false",
+            //    displayName: L("TestCheckFeature"),
+            //    inputType: new CheckboxInputType()
+            //)[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            //{
+            //    IsVisibleOnPricingTable = true,
+            //    TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            //};
 
-            context.Create(
-                AppFeatures.TestCheckFeature2,
-                defaultValue: "true",
-                displayName: L("TestCheckFeature2"),
-                inputType: new CheckboxInputType()
-            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
-            {
-                IsVisibleOnPricingTable = true,
-                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
-            };
+            //context.Create(
+            //    AppFeatures.TestCheckFeature2,
+            //    defaultValue: "true",
+            //    displayName: L("TestCheckFeature2"),
+            //    inputType: new CheckboxInputType()
+            //)[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            //{
+            //    IsVisibleOnPricingTable = true,
+            //    TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            //};
 
-            #endregion
+            //#endregion
 
             var chatFeature = context.Create(
                 AppFeatures.ChatFeature,

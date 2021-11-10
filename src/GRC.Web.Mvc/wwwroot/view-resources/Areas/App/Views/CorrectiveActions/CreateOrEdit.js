@@ -37,6 +37,78 @@
             return $state;
         }
 
+        $(".dropzone").dropzone({
+            url: "/App/CorrectiveActions/AddFile",
+            uploadMultiple: false,
+            autoProcessQueue: false,
+            paramName: "file",
+            parallelUploads: 1,
+            maxFiles: 10,
+            headers: {
+                "X-XSRF-TOKEN": abp.security.antiForgery.getToken()
+            },
+            // The setting up of the dropzone
+            init: function () {
+                myDropzone = this;
+                this.on("sending", function (file, xhr, formData) {
+                    if (!_$correctiveActionInformationForm.valid()) {
+                        return;
+                    }
+
+                    var MemberedEditor = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+
+                    $("#ViewAndChangeRights :selected").each(function () {
+                        MemberedEditor.push(this.value);
+                    });
+
+                    var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+
+                    $.each(correctiveAction, function (key, el) {
+                        formData.append(key, el);
+                    });
+                    //var data = _$documentManagementInformationForm.serializeArray();
+                    //$.each(data, function (key, el) {
+                    //    formData.append(el.name, el.value);
+                    //});
+                    //formData.append("MemberedEditor", MemberedEditor);
+                    //formData.append("MemberedViewer", MemberedViewer);
+                    //formData.append("MemberedReviewer", MemberedReviewer);
+
+                    //formData.MemberedEditor = MemberedEditor;
+                    //formData.MemberedViewer = MemberedViewer;
+                    //formData.MemberedReviewer = MemberedReviewer;
+                    //var formData = new FormData($('#DocumentManagementInformationsForm')[0]);
+
+
+                });
+                // First change the button to actually tell Dropzone to process the queue.
+                $("#CorrectiveActionInformationsForm").submit(function (e) {
+                    // Make sure that the form isn't actually being sent.
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!_$correctiveActionInformationForm.valid()) {
+                        return;
+                    }
+
+
+                    myDropzone.processQueue();
+                });
+                // Listen to the sendingmultiple event. In this case, it's the sendingmultiple event instead
+                // of the sending event because uploadMultiple is set to true.
+                this.on("sendingmultiple", function () {
+                    // Gets triggered when the form is actually being sent.
+                    // Hide the success button or the complete form.
+                });
+                this.on("successmultiple", function (files, response) {
+                    // Gets triggered when the files have successfully been sent.
+                    // Redirect user or notify of success.
+                });
+                this.on("errormultiple", function (files, response) {
+                    // Gets triggered when there was an error sending the files.
+                    // Maybe show form again, and notify user of error
+                });
+            }
+        });
 
 
         //$("#ncSourceId").select2().on('select2:open', function (e) {
@@ -64,6 +136,14 @@
 
             $(".cat" + id).show();
 
+        });
+        $("#CorrectiveAction_IsReassign").change(function () {
+            if (this.checked) {
+                $(".Reassign").show();
+            }
+            else {
+                $(".Reassign").hide();
+            }
         });
         $('input:radio[name="isConclusion"]').on('change', function (e) {
             var id = this.value;

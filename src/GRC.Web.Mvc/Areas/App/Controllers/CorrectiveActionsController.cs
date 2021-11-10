@@ -9,6 +9,12 @@ using GRC.CAR;
 using GRC.CAR.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using GRC.Authorization.Users;
+using GRC.MultiTenancy;
+using Microsoft.Extensions.Hosting;
+using System.Linq;
+using System.IO;
+using Abp.Runtime.Session;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -17,16 +23,24 @@ namespace GRC.Web.Areas.App.Controllers
     public class CorrectiveActionsController : GRCControllerBase
     {
         private readonly ICorrectiveActionsAppService _correctiveActionsAppService;
-		private readonly IProposedActionCommunicatesAppService _proposedActionCommunicatesAppService;
+        private readonly ICorrectiveActionFilesAppService _correctiveActionFilesAppService;
+        private readonly IProposedActionCommunicatesAppService _proposedActionCommunicatesAppService;
 		private readonly IRCAProposedPersonsAppService _rcaProposedPersonsAppService;
+		private readonly UserManager _userManager;
+		private readonly TenantManager _tenantManager;
+		private readonly IHostEnvironment _env;
 
-		public CorrectiveActionsController(IRCAProposedPersonsAppService rcaProposedPersonsAppService,IProposedActionCommunicatesAppService proposedActionCommunicatesAppService,ICorrectiveActionsAppService correctiveActionsAppService)
+		public CorrectiveActionsController(ICorrectiveActionFilesAppService correctiveActionFilesAppService,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService,IProposedActionCommunicatesAppService proposedActionCommunicatesAppService,ICorrectiveActionsAppService correctiveActionsAppService)
         {
             _correctiveActionsAppService = correctiveActionsAppService;
 			_proposedActionCommunicatesAppService = proposedActionCommunicatesAppService;
 			_rcaProposedPersonsAppService = rcaProposedPersonsAppService;
+			_env = env;
+			_userManager = userManager;
+			_tenantManager = tenantManager;
+            _correctiveActionFilesAppService = correctiveActionFilesAppService;
 
-		}
+        }
 
         public ActionResult Index()
         {
@@ -162,6 +176,75 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             return View(model);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> AddFile(CreateOrEditCorrectiveActionDto obj)
+        {
+
+
+            ///////////////////   Non AjaxBased      /////////////////
+            //var uniqueFileName = GetUniqueFileName(items.FileUpload.FileName);
+            //var dir = Path.Combine(_env.ContentRootPath, "Images");
+            //if (!Directory.Exists(dir))
+            //{
+            //    Directory.CreateDirectory(dir);
+            //}
+            //var filePath = Path.Combine(dir, uniqueFileName);
+            //await items.FileUpload.CopyToAsync(new FileStream(filePath, FileMode.Create));
+
+
+          var id=  await _correctiveActionsAppService.CreateOrEdit(obj);
+
+
+            ////////////////////// AjaxBased ///////////////////////////////
+            var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+
+            string tenant = "Think ISO";
+
+            if (AbpSession.TenantId != null)
+            {
+                tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+            }
+
+            string filePath = string.Empty;
+            string DirPath = "/Clients/" + tenant + "/" + Username + "/Files";
+            string DirPathWithFileName = string.Empty;
+            string fileName = string.Empty;
+            string fileExt = string.Empty;
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + "test" + "\\" + Username, "Files");
+
+            if (Request.Form.Files.Count > 0)
+            {
+                CreateOrEditCorrectiveActionFileDto CorectiveFile = new CreateOrEditCorrectiveActionFileDto();
+                CorectiveFile.CorrectiveActionId = (int)id;
+                CorectiveFile.Status = obj.Status;
+
+                var file = Request.Form.Files.First();
+                var uniqueFileName = GetUniqueFileName(file.FileName);
+                CorectiveFile.FilePath = DirPath;
+                DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+                if (!Directory.Exists(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+                filePath = Path.Combine(dir, uniqueFileName);
+                fileName = Path.GetFileNameWithoutExtension(file.FileName);
+                fileExt = Path.GetExtension(file.FileName);
+                await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+                await _correctiveActionFilesAppService.CreateOrEdit(CorectiveFile);
+            }
+
+            return View();
+        }
+
+        private string GetUniqueFileName(string fileName)
+        {
+            fileName = Path.GetFileName(fileName);
+            return Path.GetFileNameWithoutExtension(fileName)
+                   + "_"
+                   + Guid.NewGuid().ToString().Substring(0, 4)
+                   + Path.GetExtension(fileName);
         }
 
 

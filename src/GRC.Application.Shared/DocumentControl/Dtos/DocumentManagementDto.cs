@@ -14,12 +14,12 @@ namespace GRC.DocumentControl.Dtos
 
 		public string RecordLocation { get; set; }
 
-		public DateTime Retention { get; set; }
+		public virtual DateTime? Retention { get; set; }
 
-		public int MediaTypeId { get; set; }
+		public virtual int? MediaTypeId { get; set; }
 
 
-		 public int? DisposalMethodId { get; set; }
+		public int? DisposalMethodId { get; set; }
 
 		 		 public int? DocumentTypeId { get; set; }
 

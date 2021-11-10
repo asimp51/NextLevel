@@ -1,4 +1,6 @@
 ﻿(function () {
+    Dropzone.autoDiscover = false;
+    Dropzone.options.myDropzone = false;
     $(function () {
         var _documentManagementsService = abp.services.app.documentManagements;
 
@@ -391,59 +393,121 @@
 
 
 
-        $("#author").select2({
+        $("#author,#approver,#ReviewRights,#ViewRights,#ViewAndChangeRights").select2({
             templateResult: formatState,
             templateSelection: formatState1
 
         });
-        $("#approver").select2({
-            templateResult: formatState,
-            templateSelection: formatState1
+        //$("#approver").select2({
+        //    templateResult: formatState,
+        //    templateSelection: formatState1
 
-        });
-        $("#ReviewRights").select2({
-            templateResult: formatState,
-            templateSelection: formatState1
+        //});
+        //$("#ReviewRights").select2({
+        //    templateResult: formatState,
+        //    templateSelection: formatState1
 
-        });
-        $("#ViewRights").select2({
-            templateResult: formatState,
-            templateSelection: formatState1
+        //});
+        //$("#ViewRights").select2({
+        //    templateResult: formatState,
+        //    templateSelection: formatState1
 
-        });
-        $("#ViewAndChangeRights").select2({
-            templateResult: formatState,
-            templateSelection: formatState1
+        //});
+        //$("#ViewAndChangeRights").select2({
+        //    templateResult: formatState,
+        //    templateSelection: formatState1
 
-        });
-        Dropzone.options.DocumentManagementInformationsForm = false;
+        //});
 
-        Dropzone.options.DocumentManagementInformationsForm = {
-            maxFilesize: 20, // MB
-            maxFiles: 1,
-            autoDiscover: false,
-            autoProcessQueue: false,
-            init: function () {
-                this.on("addedfile", function (data) {
-                    console.log(data);
-
-                    var ext = data.name.split('.').pop();
-
-                    if (ext == "pdf") {
-                        $(data.previewElement).find(".dz-image img").attr("src", "/Content/Images/pdf.png");
-                    } else if (ext.indexOf("docx") != -1) {
-                        $(data.previewElement).find(".dz-image img").attr("src", "/Content/Images/word.png");
-                    } else if (ext.indexOf("xls") != -1) {
-                        $(data.previewElement).find(".dz-image img").attr("src", "/Content/Images/excel.png");
-                    } else if (ext.indexOf("xlsx") != -1) {
-                        $(data.previewElement).find(".dz-image img").attr("src", "/Content/Images/excel.png");
-                    }
-                });
-            }
-        };
         var myEditor;
-        var myEditor1;
+        var myDropzone = $("#myDropzone").dropzone({
+            url: "/App/DocumentManagements/AddFile",
+            autoProcessQueue: false,
+            autoDiscover: false,
+            uploadMultiple: false,
+            parallelUploads: 1,
+            maxFiles: 1,
+            paramName: name,
+            addRemoveLinks: true,
+            chunking: true,
+            retryChunks: true,
+            parallelChunkUploads: true,
+            //   acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf",// use this to restrict file type
 
+            //headers: {
+            //    "X-XSRF-TOKEN": abp.security.antiForgery.getToken()
+            //},
+            // The setting up of the dropzone
+            //    init: function () {
+            //        myDropzone = this;
+            //        this.on("sending", function (file, xhr, formData) {
+            //            if (!_$documentManagementInformationForm.valid()) {
+            //                return;
+            //            }
+
+            //            var MemberedEditor = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+
+            //            $("#ViewAndChangeRights :selected").each(function () {
+            //                MemberedEditor.push(this.value);
+            //            });
+            //            var MemberedViewer = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+
+            //            $("#ViewRights :selected").each(function () {
+            //                MemberedViewer.push(this.value);
+            //            });
+            //            var MemberedReviewer = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+
+            //            $("#ReviewRights :selected").each(function () {
+            //                MemberedReviewer.push(this.value);
+            //            });
+            //            var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
+
+            //            $.each(documentManagement, function (key, el) {
+            //                formData.append(key, el);
+            //            });
+            //            //var data = _$documentManagementInformationForm.serializeArray();
+            //            //$.each(data, function (key, el) {
+            //            //    formData.append(el.name, el.value);
+            //            //});
+            //            //formData.append("MemberedEditor", MemberedEditor);
+            //            //formData.append("MemberedViewer", MemberedViewer);
+            //            //formData.append("MemberedReviewer", MemberedReviewer);
+
+            //            //formData.MemberedEditor = MemberedEditor;
+            //            //formData.MemberedViewer = MemberedViewer;
+            //            //formData.MemberedReviewer = MemberedReviewer;
+            //            //var formData = new FormData($('#DocumentManagementInformationsForm')[0]);
+
+
+            //        });
+            //        // First change the button to actually tell Dropzone to process the queue.
+            //        $("#DocumentManagementInformationsForm").submit(function (e) {
+            //            // Make sure that the form isn't actually being sent.
+            //            e.preventDefault();
+            //            e.stopPropagation();
+            //            if (!_$documentManagementInformationForm.valid()) {
+            //                return;
+            //            }
+
+
+            //            myDropzone.processQueue();
+            //        });
+            //        // Listen to the sendingmultiple event. In this case, it's the sendingmultiple event instead
+            //        // of the sending event because uploadMultiple is set to true.
+            //        this.on("sendingmultiple", function () {
+            //            // Gets triggered when the form is actually being sent.
+            //            // Hide the success button or the complete form.
+            //        });
+            //        this.on("successmultiple", function (files, response) {
+            //            // Gets triggered when the files have successfully been sent.
+            //            // Redirect user or notify of success.
+            //        });
+            //        this.on("errormultiple", function (files, response) {
+            //            // Gets triggered when there was an error sending the files.
+            //            // Maybe show form again, and notify user of error
+            //        });
+            //    }
+        });
         $('input[name="documentTemplateType"]').change(function () {
             if ($(this).val() == '1') {
                 debugger;
@@ -660,6 +724,8 @@
                 $("#freestyle").hide();
                 $("#template").hide();
                 $("#explorer").show();
+
+
                 // Documentation for client options:
                 // https://github.com/Studio-42/elFinder/wiki/Client-configuration-options
                 //    $(document).ready(function () {
@@ -747,7 +813,17 @@
 
 
             }
+            var arr = AssociatedRecord.split(',');
+            var $ul = $('<ul>');
+            var htm;
+            $.each(arr, function (i, obj) {
+                $ul.append('<li>' + arr[i] + '</li>');
+                //htm += $('<li>', {
+                //    html: "<i class='icon-check twentytwo color'></i><span>" + arr[i] + "</span>"
+                //})
+            })
 
+            $('#RelatedR').html($ul);
             var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
             documentManagement.DocumentTypeName = $("#documentTypeId option:selected").html(),
                 documentManagement.AssociatedRecord = AssociatedRecord,
@@ -763,126 +839,153 @@
 
 
         $("#DocumentManagementInformationsForm").submit(function (e) {
-
+            e.preventDefault();
+            e.stopImmediatePropagation();
             debugger;
             if (!_$documentManagementInformationForm.valid()) {
                 return;
             }
+            let Form = new FormData($('form[name=DocumentManagementInformationsForm]')[0]);
+
             if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "1") {
                 $("#DocumentFreeStyle").val(myEditor.getData())
 
             }
 
-            //else if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "2") {
-            //    documentManagement.DocumentProcessList = ProcessMap.getData();
+            else if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "2") {
+                ProcessList = [];
+                var j = 0;
+                for (i in ProcessMap.getData()) {
 
-            //}
-            var MemberedEditor = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+                    var json = {};
+                    //       json["Id"] = ProcessMap.getData()[i][0];
+                    json["SectionNo"] = ProcessMap.getData()[i][0];
+                    json["ProcessName"] = ProcessMap.getData()[i][1];
+                    if (ProcessMap.getData()[i][1] != '') {
+                        ProcessList.push(json);
+                        if (ProcessList.length != 1) {
+                            j++;
 
-            $("#ViewAndChangeRights :selected").each(function () {
-                MemberedEditor.push(this.value);
-            });
-            var MemberedViewer = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
-
-            $("#ViewRights :selected").each(function () {
-                MemberedViewer.push(this.value);
-            });
-            var MemberedReviewer = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
-
-            $("#ReviewRights :selected").each(function () {
-                MemberedReviewer.push(this.value);
-            });
-            //ProcessList = [];
-
-            //for (i in documentManagement.Repeated) {
-            //    var json = {};
-            //    json["Id"] = documentManagement.Repeated[i].ProcessId == "" ? 0 : documentManagement.Repeated[i].ProcessId || '';
-            //    json["ProcessName"] = documentManagement.Repeated[i].processName || '';
-            //    ProcessList.push(json);
-            //    ActivityList = [];
-
-            //    for (j in documentManagement.Repeated[i].Repeated0) {
-            //        var json1 = {};
-            //        json1["Id"] = documentManagement.Repeated[i].Repeated0[j].ActivityId == "" ? 0 : documentManagement.Repeated[i].Repeated0[j].ActivityId || '';
-            //        json1["Activity"] = documentManagement.Repeated[i].Repeated0[j].activity || '';
-            //        json1["ResponsibilityName"] = documentManagement.Repeated[i].Repeated0[j].responsibilityName || '';
-            //        json1["Records"] = documentManagement.Repeated[i].Repeated0[j].records || '';
-
-            //        ActivityList.push(json1);
-            //        ProcessList[i].ActivityList = ActivityList;
-
-            //    }
-            //}
-            debugger;
-            ProcessList = [];
-            var j = 0;
-            for (i in ProcessMap.getData()) {
-
-                var json = {};
-                //       json["Id"] = ProcessMap.getData()[i][0];
-                json["SectionNo"] = ProcessMap.getData()[i][0];
-                json["ProcessName"] = ProcessMap.getData()[i][1];
-                if (ProcessMap.getData()[i][1] != '') {
-                    ProcessList.push(json);
-                    if (ProcessList.length != 1) {
-                        j++;
-
+                        }
+                        ActivityList = [];
                     }
-                    ActivityList = [];
+
+                    var AssociatedRecord;
+                    var json1 = {};
+                    //   json1["Id"] = ProcessMap.getData()[i][];
+                    json1["SubSectionNo"] = ProcessMap.getData()[i][2];
+                    json1["Activity"] = ProcessMap.getData()[i][3];
+                    json1["ResponsibilityName"] = ProcessMap.getData()[i][4];
+                    json1["Records"] = ProcessMap.getData()[i][5];
+                    json1["FilePath"] = $('.inputtable tbody tr:eq(' + i + ')').find("td:eq(6)").find('img').attr('src') == undefined ? "" : $('.inputtable tbody tr:eq(' + i + ')').find("td:eq(6)").find('img').attr('src')// ProcessMap.getData()[i][6];
+                    AssociatedRecord += ProcessMap.getData()[i][5];
+                    ActivityList.push(json1);
+                    ProcessList[j].DocumentActivity = ActivityList;
+
+
+
+
+
                 }
+                console.log(ProcessMap.getData());
+                console.log(ProcessMap.getJsonData());
+                var arr = AssociatedRecord.split(',');
+                var htm;
+                $.each(arr, function (i, obj) {
+                    htm += $('<li>', {
+                        html: "<i class='icon-check twentytwo color'></i><span>" + arr[i] + "</span>"
+                    })
+                })
 
-                var AssociatedRecord;
-                var json1 = {};
-                //   json1["Id"] = ProcessMap.getData()[i][];
-                json1["SubSectionNo"] = ProcessMap.getData()[i][2];
-                json1["Activity"] = ProcessMap.getData()[i][3];
-                json1["ResponsibilityName"] = ProcessMap.getData()[i][4];
-                json1["Records"] = ProcessMap.getData()[i][5];
-                json1["FilePath"] = $('.inputtable tbody tr:eq(' + i + ')').find("td:eq(6)").find('img').attr('src')// ProcessMap.getData()[i][6];
-                AssociatedRecord += ProcessMap.getData()[i][5];
-                ActivityList.push(json1);
-                ProcessList[j].DocumentActivity = ActivityList;
-
-
-
-
+                $('.RelatedR').html(htm);
+                Form.append('ProcessList', JSON.stringify(ProcessList));
 
             }
-            console.log(ProcessMap.getData());
-            console.log(ProcessMap.getJsonData());
-            var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
-
-            documentManagement.DocumentProcess = ProcessList;
-            documentManagement.AssociatedRecord = AssociatedRecord,
-
-                documentManagement.MemberedEditor = MemberedEditor,
-                documentManagement.MemberedViewer = MemberedViewer,
-                documentManagement.MemberedReviewer = MemberedReviewer,
-                // wrap it in a jQuery object and then invoke ajaxSubmit
-                $(this).ajaxSubmit({
-                    datatype: 'Json',
-
-                    data: { obj: documentManagement },
-                    success: function (response) {
-                        debugger
-                        //_modalManager.setBusy(false);
-                        //$("#AllTasks").html("");
-                        //$("#AllTasks").html(response);
-                        //$("#AgendaTaskInformationsForm")[0].reset();
-                        //$('.date-picker').val('');
-
-                        //$('.date-picker').datetimepicker({
-                        //    locale: abp.localization.currentLanguage.name,
-                        //    format: 'L'
-                        //});
-                        //if (response.success) {
-                        //    //you can get result and use it now.
-                        //    abp.message.success(app.localize("FileSavedSuccessfully", response.result));
-                        //} else {
-                        //    abp.message.error(response.error.message);
-                        //}
-                    }
+            else {
+                //  myDropzone.processQueue();
+                myDropzone[0].dropzone.files.forEach((file, i) => {
+                    //let { paramName } = myDropzone[0].dropzone.options;
+                    debugger
+                    Form.append("MyFile", file);
                 });
+            }
+
+
+            //  var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
+
+
+            //if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "2") {
+            //    //documentManagement.DocumentProcess = ProcessList;
+            //   // documentManagement.AssociatedRecord = AssociatedRecord;
+            //    //$.each(documentManagement, function (key, el) {
+            //    //    formData.append(key, el);
+            //    //});
+            //}
+
+            //documentManagement.MemberedEditor = MemberedEditor,
+            //    documentManagement.MemberedViewer = MemberedViewer,
+            //    documentManagement.MemberedReviewer = MemberedReviewer,
+
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/DocumentManagements/AddFile",
+                datatype: 'Json',
+                data: Form,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                }
+            });
+
+            //var options = {
+            //    //beforeSerialize: function ($form, options) {
+
+            //    //},
+            //    beforeSubmit: function (formData, jqForm, options) {
+            //        // formData is an array; here we use $.param to convert it to a string to display it 
+            //        // but the form plugin does this for you automatically when it submits the data 
+            //        debugger;
+
+            //        var queryString = $.param(formData);
+
+            //        // jqForm is a jQuery object encapsulating the form element.  To access the 
+            //        // DOM element for the form do this: 
+            //        // var formElement = jqForm[0]; 
+            //        alert('About to submit: \n\n' + queryString);
+
+            //        //$.each(documentManagement, function (key, el) {
+            //        //    formData.append(key, el);
+            //        //});
+
+            //        //var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
+            //        //$.each(documentManagement, function (key, el) {
+            //        //    formData.append(key, el);
+            //        //});
+
+            //        // here we could return false to prevent the form from being submitted; 
+            //        // returning anything other than false will allow the form submit to continue 
+            //        return true;
+            //    },  // pre-submit callback 
+            //    data: { obj: documentManagement, Form: Form },
+            //    datatype: 'Json',
+            //    success: function (responseText, statusText, xhr, $form) {
+            //        // for normal html responses, the first argument to the success callback 
+            //        // is the XMLHttpRequest object's responseText property 
+
+            //        // if the ajaxSubmit method was passed an Options Object with the dataType 
+            //        // property set to 'xml' then the first argument to the success callback 
+            //        // is the XMLHttpRequest object's responseXML property 
+
+            //        // if the ajaxSubmit method was passed an Options Object with the dataType 
+            //        // property set to 'json' then the first argument to the success callback 
+            //        // is the json data object returned by the server 
+
+            //        abp.notify.info(app.localize('SavedSuccessfully'));
+            //    }  
+            //     }; 
+            //    // wrap it in a jQuery object and then invoke ajaxSubmit
+            //$(this).ajaxSubmit(options);
 
             // !!! Important !!!
             // always return false to prevent standard browser submit and page navigation

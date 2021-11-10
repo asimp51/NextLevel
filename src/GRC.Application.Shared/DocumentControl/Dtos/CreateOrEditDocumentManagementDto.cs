@@ -12,6 +12,7 @@ namespace GRC.DocumentControl.Dtos
     {
 
 		public string DocumentName { get; set; }
+		public IFormFile MyFile { get; set; }
 
 		public virtual string DocumentCode { get; set; }
 		public virtual string DocumentVersion { get; set; }
@@ -24,18 +25,17 @@ namespace GRC.DocumentControl.Dtos
 		
 		
 		public string RecordLocation { get; set; }
-		
-		
-		public DateTime Retention { get; set; }
-		
-		
-		public int MediaTypeId { get; set; }
-		
-		
+
+
+		public virtual DateTime? Retention { get; set; }
+
+		public virtual int? MediaTypeId { get; set; }
+
+
 		public DateTime? EffectiveDate { get; set; }
 		
 		
-		public string DocumentTemplateType { get; set; }
+		public int DocumentTemplateType { get; set; }
 		public virtual string Purpose { get; set; }
 		public virtual string AssociatedRecord { get; set; }
 
@@ -63,6 +63,12 @@ namespace GRC.DocumentControl.Dtos
 		public string ApproverName { get; set; }
 
 		public List<long> MemberedReviewer { get; set; }
+		public string[] ReviewRights { get; set; }
+		public string[] viewRights { get; set; }
+		public string ProcessList { get; set; }
+
+		public string[] ViewAndChangeRights { get; set; }
+
 		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
 		public string GetLogoUrl(string appPath, string logoSkin)

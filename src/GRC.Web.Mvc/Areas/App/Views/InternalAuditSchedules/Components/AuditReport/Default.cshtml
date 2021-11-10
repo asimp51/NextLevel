@@ -10,6 +10,8 @@
     int MainCount= MainClause.Count;
     int auditPlanId= ViewBag.auditPlanId ;
     int scheduleId = AuditDetail.InternalAuditSchedule.Id;
+    var finding1 = ViewBag.finding1;
+    var finding2 = ViewBag.finding2;
 
     //Chart pieChart = (Chart)ViewData["PieChart"];
     int i = 0;
@@ -87,7 +89,7 @@
                                 <strong>Date(s) of audit(s):</strong>
                             </td>
                             <td colspan="3" width="531">
-                                <p>@AuditDetail.InternalAuditPlan.StartDate.ToString("dd/MM/yyyy")  @AuditDetail.InternalAuditPlan.EndDate.ToString("dd/MM/yyyy")</p>
+                                <p>@AuditDetail.InternalAuditPlan.StartDate.ToString("dd/MM/yyyy") - @AuditDetail.InternalAuditPlan.EndDate.ToString("dd/MM/yyyy")</p>
                             </td>
                         </tr>
                         @*<tr>
@@ -191,7 +193,7 @@
                                 <p>Major Nonconformity(s)</p>
                             </td>
                             <td width="138">
-                                <p>0 (auto populated)</p>
+                                <p>@finding1 </p>
                             </td>
                         </tr>
                         <tr>
@@ -199,7 +201,7 @@
                                 <p>Minor Nonconformity(s)</p>
                             </td>
                             <td width="138">
-                                <p>0 (auto populated)</p>
+                                <p>@finding2 </p>
                             </td>
                         </tr>
                     </tbody>

@@ -66,7 +66,7 @@
             });
         });
 
-        function GetQuestionPartial(Qid, ChecklistSubClauseId) {
+        function GetQuestionPartial(Qid, ChecklistSubClauseId, InternalAuditPlanChecklistId) {
             debugger;
             var ChecklistSubClauseId1 = ChecklistSubClauseId;
             abp.ui.setBusy();
@@ -77,7 +77,8 @@
                 //contentType: "application/json; charset=utf-8",
                 data: {
                     "id": Qid,//id == 0 ? $("#id").val() : id,
-                    "ChecklistSubClauseId": ChecklistSubClauseId //== 0 ? $("#typeId").val() : auditTypeId
+                    "ChecklistSubClauseId": ChecklistSubClauseId,//== 0 ? $("#typeId").val() : auditTypeId
+                    "InternalAuditPlanChecklistId": InternalAuditPlanChecklistId
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
@@ -136,9 +137,10 @@
                 }
             });
         }
+      
 
         $(document).ready(function (e) {
-            GetQuestionPartial($("#QuestionId1").val(), $("#ChecklistSubClauseId").val())
+            GetQuestionPartial($("#QuestionId1").val(), $("#ChecklistSubClauseId").val(), $("#InternalAuditPlanChecklistId1").val())
         });
         //$('ul#InnerUl > li.resp-tab-active').attr()
         $(document).on('click touchstart', '.InnerUl li', function (e) { /*$("").click(function () {*/
@@ -233,15 +235,19 @@
                 window.location = "/App/InternalAuditSchedules/";
             })
         });
-        var _createModal = new app.ModalManager({
-            viewUrl: abp.appPath + "App/InternalAuditSchedules/GetCollabration",
-         //   scriptUrl: abp.appPath + "view-resources/Areas/App/Views/ChecklistDetails/_GetAuditPlanChecklistModel.js",
-            modalClass: "SelectCollaborator"
+        var _createOrEditComment = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/InternalAuditSchedules/UpdateCommentVC',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/GetKR.js',
+            modalClass: 'EditKeyResult'
         });
         $(document).on('click', '.plancomments', function (e) { /*$("").click(function () {*/
-            var data = this.id;
-            _createModal.open({ id: data});
+            e.stopPropagation();
+            var id = this.id;
+            _createOrEditComment.open({ MasterRecordId: id });
         });
+
+      
+       
 
 
     });

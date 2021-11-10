@@ -32,13 +32,13 @@ namespace GRC.DocumentControl
 		
 		public virtual string RecordLocation { get; set; }
 		
-		public virtual DateTime Retention { get; set; }
+		public virtual DateTime? Retention { get; set; }
 		
-		public virtual int MediaTypeId { get; set; }
+		public virtual int? MediaTypeId { get; set; }
 		
 		public virtual DateTime? EffectiveDate { get; set; }
 		
-		public virtual string DocumentTemplateType { get; set; }
+		public virtual int DocumentTemplateType { get; set; }
 		
 		public virtual string FolderPath { get; set; }
 		public virtual string Purpose { get; set; }

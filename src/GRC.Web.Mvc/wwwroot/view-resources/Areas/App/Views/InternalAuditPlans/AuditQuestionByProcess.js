@@ -50,7 +50,7 @@
             });
         });
 
-        function GetQuestionPartial(Qid, OrganizationProcessId, ChecklistSubClauseId) {
+        function GetQuestionPartial(Qid, OrganizationProcessId, ChecklistSubClauseId, InternalAuditPlanChecklistId) {
             debugger;
             abp.ui.setBusy();
             $.ajax({
@@ -61,7 +61,8 @@
                 data: {
                     "id": Qid,//id == 0 ? $("#id").val() : id,
                     "OrganizationProcessId": OrganizationProcessId,//== 0 ? $("#typeId").val() : auditTypeId
-                    "ChecklistSubClauseId": ChecklistSubClauseId
+                    "ChecklistSubClauseId": ChecklistSubClauseId,
+                    "InternalAuditPlanChecklistId": InternalAuditPlanChecklistId
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
@@ -121,7 +122,7 @@
         }
 
         $(document).ready(function (e) {
-            GetQuestionPartial($("#QuestionId1").val(), $("#OrganizationProcessId").val(), $("#ChecklistSubClauseId").val())
+            GetQuestionPartial($("#QuestionId1").val(), $("#OrganizationProcessId").val(), $("#ChecklistSubClauseId").val(), $("#InternalAuditPlanChecklistId1").val())
         });
         //$('ul#InnerUl > li.resp-tab-active').attr()
         $(document).on('click', '.InnerUl li', function (e) { /*$("").click(function () {*/
@@ -132,7 +133,9 @@
             $("#ChecklistSubClauseId").val(ids[2]);
             var ChecklistSubClauseId = ids[2];
             var OrganizationProcessId = ids[0];
+            $("#OrganizationProcessIdold").val(ids[0]);
 
+            
             debugger;
             abp.ui.setBusy();
             $.ajax({
@@ -171,7 +174,7 @@
             var Old = $("#OldChecklistSubClauseId").val();
             $("#ChecklistSubClauseId").val(ids[2]);
             var ChecklistSubClauseId = ids[2];
-            var OrganizationProcessIdold = $("#OrganizationProcessId").val();
+            var OrganizationProcessIdold = $("#OrganizationProcessIdold").val();
             var OrganizationProcessId = ids[0];;
             debugger;
             abp.ui.setBusy();
@@ -202,5 +205,16 @@
             });
         });
 
+
+        var _createOrEditComment = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/InternalAuditSchedules/UpdateCommentVC',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/GetKR.js',
+            modalClass: 'EditKeyResult'
+        });
+        $(document).on('click', '.plancomments', function (e) { /*$("").click(function () {*/
+            e.stopPropagation();
+            var id = this.id;
+            _createOrEditComment.open({ MasterRecordId: id });
+        });
     });
 })();

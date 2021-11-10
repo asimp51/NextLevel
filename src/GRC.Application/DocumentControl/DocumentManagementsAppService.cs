@@ -75,7 +75,7 @@ namespace GRC.DocumentControl
 						.Include( e => e.DepartmentFk)
 						.Include( e => e.AuthorFk)
 						.Include( e => e.ApproverFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter) || e.DocumentTemplateType.Contains(input.Filter) || e.FolderPath.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter)  || e.FolderPath.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter),  e => e.DocumentName == input.DocumentNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentFreeStyleFilter),  e => e.DocumentFreeStyle == input.DocumentFreeStyleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
@@ -287,47 +287,57 @@ namespace GRC.DocumentControl
         [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Create)]
 		 protected virtual async Task Create(CreateOrEditDocumentManagementDto input)
          {
+            int id = 0;
             var documentManagement = ObjectMapper.Map<DocumentManagement>(input);
           
             if (AbpSession.TenantId != null)
 			{
 				documentManagement.TenantId = (int?) AbpSession.TenantId;
 			}
-		
-
-          var id=  await _documentManagementRepository.InsertAndGetIdAsync(documentManagement);
-            foreach(var itm in input.MemberedReviewer)
+            try
             {
-                DocumentManagementReviewer Reviewer = new DocumentManagementReviewer();
-                Reviewer.DocumentManagementId = id;
-                Reviewer.ReviewerId = itm;
-                if (AbpSession.TenantId != null)
-                {
-                    Reviewer.TenantId = (int?)AbpSession.TenantId;
-                }
-                await _documentManagementReviewerRepository.InsertAsync(Reviewer);
+                 id = await _documentManagementRepository.InsertAndGetIdAsync(documentManagement);
             }
-            foreach (var itm in input.MemberedEditor)
+            catch(Exception ex)
             {
-                DocumentChangeRight Changer = new DocumentChangeRight();
-                Changer.DocumentManagementId = id;
-                Changer.UserId = itm;
-                if (AbpSession.TenantId != null)
-                {
-                    Changer.TenantId = (int?)AbpSession.TenantId;
-                }
-                await _documentChangeRightRepository.InsertAsync(Changer);
+               throw  ex;
             }
-            foreach (var itm in input.MemberedViewer)
-            {
-                DocumentViewRight Viewer = new DocumentViewRight();
-                Viewer.DocumentManagementId = id;
-                Viewer.UserId = itm;
-                if (AbpSession.TenantId != null)
+           
+                foreach (var itm in input.ReviewRights)
                 {
-                    Viewer.TenantId = (int?)AbpSession.TenantId;
+                    DocumentManagementReviewer Reviewer = new DocumentManagementReviewer();
+                    Reviewer.DocumentManagementId = id;
+                    Reviewer.ReviewerId = Convert.ToInt64(itm);
+                    if (AbpSession.TenantId != null)
+                    {
+                        Reviewer.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _documentManagementReviewerRepository.InsertAsync(Reviewer);
                 }
-                await _documentViewRightRepository.InsertAsync(Viewer);
+            
+                foreach (var itm in input.ViewAndChangeRights)
+                {
+                    DocumentChangeRight Changer = new DocumentChangeRight();
+                    Changer.DocumentManagementId = id;
+                    Changer.UserId = Convert.ToInt64(itm);
+                    if (AbpSession.TenantId != null)
+                    {
+                        Changer.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _documentChangeRightRepository.InsertAsync(Changer);
+                }
+           
+                foreach (var itm in input.viewRights)
+                {
+                    DocumentViewRight Viewer = new DocumentViewRight();
+                    Viewer.DocumentManagementId = id;
+                    Viewer.UserId = Convert.ToInt64(itm); ;
+                    if (AbpSession.TenantId != null)
+                    {
+                        Viewer.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _documentViewRightRepository.InsertAsync(Viewer);
+                
             }
         }
 
@@ -387,7 +397,7 @@ namespace GRC.DocumentControl
 						.Include( e => e.DepartmentFk)
 						.Include( e => e.AuthorFk)
 						.Include( e => e.ApproverFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter) || e.DocumentTemplateType.Contains(input.Filter) || e.FolderPath.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter) || e.FolderPath.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter),  e => e.DocumentName == input.DocumentNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentFreeStyleFilter),  e => e.DocumentFreeStyle == input.DocumentFreeStyleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)

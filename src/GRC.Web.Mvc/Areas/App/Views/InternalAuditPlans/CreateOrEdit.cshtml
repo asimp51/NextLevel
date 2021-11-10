@@ -66,20 +66,20 @@
                                     <!-- we wrap header title inside a span tag with utility padding -->
                                     <div class="card-title text-white">@L("Departments")</div>
                                     @*<button class="btn btn-icon btn-xs btn-danger ml-auto fs-xl waves-effect waves-themed" data-toggle="dropdown" aria-expanded="false">
-                        <i class="fal fa-ellipsis-v"></i>
-                    </button>*@
+                            <i class="fal fa-ellipsis-v"></i>
+                        </button>*@
                                     @*<div class="dropdown-menu dropdown-menu-animated dropdown-menu-right" style="">
-                        <button class="dropdown-item">
-                            Option 1
-                        </button>
-                        <button class="dropdown-item">
-                            Option 2
-                        </button>
-                        <div class="dropdown-divider m-0"></div>
-                        <button class="dropdown-item">
-                            Refresh
-                        </button>
-                    </div>*@
+                            <button class="dropdown-item">
+                                Option 1
+                            </button>
+                            <button class="dropdown-item">
+                                Option 2
+                            </button>
+                            <div class="dropdown-divider m-0"></div>
+                            <button class="dropdown-item">
+                                Refresh
+                            </button>
+                        </div>*@
                                 </div>
                                 <div class="card-body">
                                     <h3>
@@ -101,9 +101,9 @@
                                     <!-- we wrap header title inside a span tag with utility padding -->
                                     <div class="card-title text-white">@L("AuditCriteria")</div>
                                     @*<div class="d-flex position-relative ml-auto" style="max-width: 10rem;">
-                        <i class="fal fa-search position-absolute pos-left fs-lg px-3 py-2 mt-1"></i>
-                        <input type="text" class="form-control bg-subtlelight pl-6" placeholder="Search">
-                    </div>*@
+                            <i class="fal fa-search position-absolute pos-left fs-lg px-3 py-2 mt-1"></i>
+                            <input type="text" class="form-control bg-subtlelight pl-6" placeholder="Search">
+                        </div>*@
                                 </div>
                                 <div class="card-body">
                                     <h3>
@@ -122,149 +122,158 @@
                         </div>
                         <div class="col-xl-1">
                         </div>
-                            <div class="col-xl-7">
-                                <div class="card border mb-g">
-                                    <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                    <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
-                                        <!-- we wrap header title inside a div tag with utility padding -->
-                                        <div class="card-title">Plan</div>
-                                        @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
-                                            Add new
-                                        </button>
-                                        <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
-                                            <i class="fal fa-arrow-down"></i>
-                                        </button>*@
-                                    </div>
-                                    <div class="card-body">
-                                        <form name="InternalAuditPlanInformationsForm" role="form" novalidate>
+                        <div class="col-xl-7">
+                            <div class="card border mb-g">
+                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                    <!-- we wrap header title inside a div tag with utility padding -->
+                                    <div class="card-title">Plan</div>
+                                    @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
+                            Add new
+                        </button>
+                        <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
+                            <i class="fal fa-arrow-down"></i>
+                        </button>*@
+                                </div>
+                                <div class="card-body">
+                                    <form name="InternalAuditPlanInformationsForm" role="form" novalidate>
+                                        @if (Model.IsEditMode)
+                                        {
+                                            <input type="hidden" id="id" name="id" value="@Model.InternalAuditPlan.Id" />
+                                            <input type="hidden" id="isEdit" value="@Model.IsEditMode" />
+
+                                        }
+                                        else
+                                        {
+                                            <input type="hidden" id="id" name="id" value="" />
+                                            <input type="hidden" id="isEdit" value="@Model.IsEditMode" />
+
+                                        }
+
+                                        <input type="hidden" id="TotalActivities" name="TotalActivities" value="@Model.InternalAuditPlan.TotalActivities" />
+
+                                        <input type="hidden" id="InternalAuditPlan_InternalAuditScheduleId" name="InternalAuditScheduleId" value="@Model.InternalAuditSchedule.Id" />
+
+                                        <div class="form-row">
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("StartDate")<span class="text-danger">*</span></label>
+                                                <div class="input-group">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text fs-xl">
+                                                            <i class="fal fa-calendar"></i>
+                                                        </span>
+                                                    </div>
+
+                                                    <input class="form-control date-picker" id="InternalAuditPlan_StartDate" required placeholder="Start date" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate" />
+
+
+                                                </div>
+
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("EndDate")<span class="text-danger">*</span></label>
+                                                <div class="input-group">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text fs-xl">
+                                                            <i class="fal fa-calendar"></i>
+                                                        </span>
+                                                    </div>
+
+                                                    <input class="form-control date-picker" id="InternalAuditPlan_EndDate" required placeholder="End date" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate" />
+
+
+
+                                                </div>
+
+                                            </div>
+                                            <div class="col-md-2 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("ManDays")<span class="text-danger">*</span></label>
+
+                                                <input class="form-control" id="InternalAuditPlan_ManDays" required type="number" name="ManDays" value="@(Model.InternalAuditPlan.ManDays==0 ? "" : Model.InternalAuditPlan.ManDays.ToString())" />
+
+                                            </div>
+
+                                        </div>
+                                        <div class="form-row">
+
+                                            <div class="col-md-8 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("LeadAuditor")<span class="text-danger">*</span></label>
+
+                                                <select id="MemberedAuditor" class="form-control select2" required="required">
+                                                    <option value="">@L("SelectLeadAuditor")</option>
+
+                                                    @foreach (var flag in Model.Auditor)
+                                                    {
+
+                                                        if (Model.MemberedAuditor != null && Model.MemberedAuditor.Contains(flag.Id))
+                                                        {
+                                                            <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">@flag.FullName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@flag.Id" title="@flag.ProfilePictureId">@flag.FullName</option>
+
+                                                        }
+
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="col-md-8 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("AuditTeam")</label>
+
+                                                <select id="MemberedAuditTeam" class="select2" multiple>
+                                                    @foreach (var flag in Model.Auditor)
+                                                    {
+
+                                                        if (Model.MemberedAuditTeam != null && Model.MemberedAuditTeam.Contains(flag.Id))
+                                                        {
+                                                            <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">@flag.FullName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@flag.Id" title="@flag.ProfilePictureId">@flag.FullName</option>
+
+                                                        }
+
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <input type="hidden" id="hfInternalAuditPlanActivity_DayDate" />
+
+                                        <div id="planActivities">
+
                                             @if (Model.IsEditMode)
                                             {
-                                                <input type="hidden" id="id" name="id" value="@Model.InternalAuditPlan.Id" />
-                                                <input type="hidden" id="isEdit" value="@Model.IsEditMode" />
+                                                @await Component.InvokeAsync("DayActivity", new { Startdate = Model.InternalAuditPlan.StartDate, Enddate = Model.InternalAuditPlan.EndDate, planId = Model.InternalAuditPlan.Id })
+
 
                                             }
-                                            else
-                                            {
-                                                <input type="hidden" id="id" name="id" value="" />
-                                                <input type="hidden" id="isEdit" value="@Model.IsEditMode" />
-
-                                            }
-
-                                            <input type="hidden" id="TotalActivities" name="TotalActivities" value="@Model.InternalAuditPlan.TotalActivities" />
-
-                                            <input type="hidden" id="InternalAuditPlan_InternalAuditScheduleId" name="InternalAuditScheduleId" value="@Model.InternalAuditSchedule.Id" />
-
-                                            <div class="form-row">
-                                                <div class="col-md-3 mb-3">
-                                                    <label class="form-label" for="ManagementReview_StartTime">@L("StartDate")<span class="text-danger">*</span></label>
-                                                    <div class="input-group">
-                                                        <div class="input-group-prepend">
-                                                            <span class="input-group-text fs-xl">
-                                                                <i class="fal fa-calendar"></i>
-                                                            </span>
-                                                        </div>
-                                                       
-                                                            <input class="form-control date-picker" id="InternalAuditPlan_StartDate" required placeholder="Start date" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate" />
-
-                                                        
-                                                    </div>
-
-                                                </div>
-                                                <div class="col-md-3 mb-3">
-                                                    <label class="form-label" for="ManagementReview_StartTime">@L("EndDate")<span class="text-danger">*</span></label>
-                                                    <div class="input-group">
-                                                        <div class="input-group-prepend">
-                                                            <span class="input-group-text fs-xl">
-                                                                <i class="fal fa-calendar"></i>
-                                                            </span>
-                                                        </div>
-                                                       
-                                                            <input class="form-control date-picker" id="InternalAuditPlan_EndDate" required placeholder="End date" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate" />
-
-                                                        
-
-                                                    </div>
-
-                                                </div>
-                                                <div class="col-md-2 mb-3">
-                                                    <label class="form-label" for="ManagementReview_StartTime">@L("ManDays")<span class="text-danger">*</span></label>
-
-                                                    <input class="form-control" id="InternalAuditPlan_ManDays" required type="number" name="ManDays" value="@(Model.InternalAuditPlan.ManDays==0 ? "" : Model.InternalAuditPlan.ManDays.ToString())" />
-
-                                                </div>
-
-                                            </div>
-                                            <div class="form-row">
-
-                                                <div class="col-md-8 mb-3">
-                                                    <label class="form-label" for="ManagementReview_StartTime">@L("LeadAuditor")<span class="text-danger">*</span></label>
-
-                                                    <select id="MemberedAuditor" class="form-control select2" required="required">
-                                                        <option value="">@L("SelectLeadAuditor")</option>
-
-                                                        @foreach (var flag in Model.Auditor)
-                                                        {
-
-                                                            if (Model.MemberedAuditor != null && Model.MemberedAuditor.Contains(flag.Id))
-                                                            {
-                                                                <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">@flag.FullName</option>
-                                                            }
-                                                            else
-                                                            {
-                                                                <option value="@flag.Id" title="@flag.ProfilePictureId">@flag.FullName</option>
-
-                                                            }
-
-                                                        }
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="form-row">
-                                                <div class="col-md-8 mb-3">
-                                                    <label class="form-label" for="ManagementReview_StartTime">@L("AuditTeam")</label>
-
-                                                    <select id="MemberedAuditTeam" class="select2" multiple>
-                                                        @foreach (var flag in Model.Auditor)
-                                                        {
-
-                                                            if (Model.MemberedAuditTeam != null && Model.MemberedAuditTeam.Contains(flag.Id))
-                                                            {
-                                                                <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">@flag.FullName</option>
-                                                            }
-                                                            else
-                                                            {
-                                                                <option value="@flag.Id" title="@flag.ProfilePictureId">@flag.FullName</option>
-
-                                                            }
-
-                                                        }
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <input type="hidden" id="hfInternalAuditPlanActivity_DayDate" />
-
-                                            <div id="planActivities">
-
-                                                @if (Model.IsEditMode)
-                                                {
-                                                    @await Component.InvokeAsync("DayActivity", new { Startdate = Model.InternalAuditPlan.StartDate, Enddate = Model.InternalAuditPlan.EndDate, planId = Model.InternalAuditPlan.Id })
-
-
-                                                }
-                                            </div>
+                                        </div>
 
 
 
 
 
 
-                                        </form>
+                                    </form>
 
-                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                    <div class="card-footer">
+                        <div class="row align-items-center">
+                            <div class="col-lg-12">
+                                <button type="button" id="saveBtn" class="btn btn-success float-right ml-3"><i class="fa fa-view"></i> @L("ViewPlan")</button>
+                                <button type="button" id="notificationBtn" class="btn btn-success float-right"><i class="fa fa-bell"></i> @L("SendNotification")</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 

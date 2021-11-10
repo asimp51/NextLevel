@@ -19,8 +19,8 @@ namespace GRC.Status
             Objective = 2,
             KeyResult = 3,
             Improvement=4,
-            Document=5,
-
+            Document=6,
+            Checklist=5
     }
 
     public enum AuditStatus

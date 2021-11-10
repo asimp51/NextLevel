@@ -18,14 +18,20 @@ namespace GRC.InternalAudit.Dtos
 		public string AuditPurpose { get; set; }
 
 		public int? CustomerId { get; set; }
+		public string CustomerName { get; set; }
 
 		public DateTime Date { get; set; }
 
 		public string OrganizationName { get; set; }
 
 		public int? SupplierId { get; set; }
+		public string SupplierName { get; set; }
+
 
 		public virtual bool? IsCancel { get; set; }
+		public virtual bool? IsFinish { get; set; }
+		public virtual string Signature { get; set; }
+
 		public virtual string CancelReason { get; set; }
 
 	

@@ -16,6 +16,7 @@
 @{
     int? PlanId = ViewBag.Id;
     int Ischart = ViewBag.Ischart;
+    int? Type = ViewBag.Type ;
 
 }
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AuditReport")))
@@ -26,13 +27,13 @@
             @if (Ischart == 1)
             {
                 <div id="pie1">
-                    @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = PlanId, IsList = false })
+                    @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = PlanId, IsList = false,Type= Type })
                 </div>
                 <div id="pie2">
-                    @await Component.InvokeAsync(typeof(ByClauseViewComponent), new { auditPlanId = PlanId })
+                    @await Component.InvokeAsync(typeof(ByClauseViewComponent), new { auditPlanId = PlanId, Type = Type })
                 </div>
                 <div id="pie3">
-                    @await Component.InvokeAsync(typeof(BySubClauseViewComponent), new { auditPlanId = PlanId })
+                    @await Component.InvokeAsync(typeof(BySubClauseViewComponent), new { auditPlanId = PlanId, Type = Type })
                 </div>
             }
             else if (Ischart == 2)
@@ -284,7 +285,7 @@
             }
             else if (Ischart == 3)
             {
-                @await Component.InvokeAsync(typeof(AuditReportViewComponent), new { auditPlanId = PlanId })
+                @await Component.InvokeAsync(typeof(AuditReportViewComponent), new { auditPlanId = PlanId, Type = Type })
 
             }
         </div>

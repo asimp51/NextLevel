@@ -28,7 +28,7 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ChecklistProgress
         }
 
 
-        public async Task<IViewComponentResult> InvokeAsync(int? ChecklistSubClauseId,int CLC,bool isProcess,int OrganizationProcessId)
+        public async Task<IViewComponentResult> InvokeAsync(int? ChecklistSubClauseId,int CLC,bool isProcess,int OrganizationProcessId,int InternalAuditPlanChecklistId, bool isOverall)
         {
 
             int CLQ = 0;
@@ -40,6 +40,7 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ChecklistProgress
                        select clq).Count();
                 AQ = (from aq in await _auditQuestionRepository.GetAllListAsync()
                       where aq.ChecklistSubClauseId == ChecklistSubClauseId
+                      && aq.InternalAuditPlanChecklistId== InternalAuditPlanChecklistId
                       select aq).Count();
             }
             else
@@ -50,12 +51,14 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ChecklistProgress
                  where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
                  select clq).Count();
                 AQ = (from aq in await _auditQuestionRepository.GetAllListAsync()
-                      where aq.ChecklistSubClauseId == ChecklistSubClauseId && aq.OrganizationProessId== OrganizationProcessId
+                      where aq.ChecklistSubClauseId == ChecklistSubClauseId && aq.InternalAuditPlanChecklistId== InternalAuditPlanChecklistId && aq.OrganizationProessId== OrganizationProcessId
                       select aq).Count();
             }
             ViewBag.CLQ = CLQ;
             ViewBag.AQ = AQ;
             ViewBag.CLC = CLC;
+            ViewBag.Overall = isOverall;
+
             return View();
             
 

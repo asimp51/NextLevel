@@ -10,6 +10,8 @@ namespace GRC.Web.Areas.App.Models.AuditQuestions
         public string Question { get; set; }
         public int QuestionId { get; set; }
         public int ChecklistSubClauseId { get; set; }
+        public int InternalAuditPlanChecklistId { get; set; }
+
         public int? OrganizationProessId { get; set; }
 
         public int CLQ { get; set; }

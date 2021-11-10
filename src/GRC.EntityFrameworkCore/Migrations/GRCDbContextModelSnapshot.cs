@@ -2785,8 +2785,8 @@ namespace GRC.Migrations
                     b.Property<string>("DocumentName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("DocumentTemplateType")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("DocumentTemplateType")
+                        .HasColumnType("int");
 
                     b.Property<int?>("DocumentTypeId")
                         .HasColumnType("int");
@@ -2812,7 +2812,7 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("MediaTypeId")
+                    b.Property<int?>("MediaTypeId")
                         .HasColumnType("int");
 
                     b.Property<string>("ProcessOwner")
@@ -2824,7 +2824,7 @@ namespace GRC.Migrations
                     b.Property<string>("RecordLocation")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("Retention")
+                    b.Property<DateTime?>("Retention")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Scope")
@@ -6228,6 +6228,9 @@ namespace GRC.Migrations
                     b.Property<int?>("CustomerId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CustomerName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
@@ -6241,6 +6244,9 @@ namespace GRC.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("IsFinish")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastModificationTime")
@@ -6264,6 +6270,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("SupplierId")
                         .HasColumnType("int");
+
+                    b.Property<string>("SupplierName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");

@@ -178,20 +178,22 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_CreateOrEditByAudit", viewModel);
 		}
 		[HttpPost]
-		public async Task<ActionResult> GetReport(int? auditPlanid,int Ischart)
+		public async Task<ActionResult> GetReport(int? auditPlanid,int Ischart,int Type)
 		{
 			ViewBag.Id = auditPlanid;
 			ViewBag.Ischart = Ischart;
+			ViewBag.Type = Type;
 
 			return PartialView("_GetReport");
 		}
 
 
-		[HttpPost]
-		public async Task<ActionResult> GetCollabration(int id)
-		{
 		
-			return PartialView("_GetReport");
+		[HttpPost]
+		public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId)
+		{
+
+			return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = 5 });
 		}
 
 

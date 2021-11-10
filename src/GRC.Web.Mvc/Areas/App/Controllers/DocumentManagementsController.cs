@@ -22,6 +22,8 @@ using Syncfusion.DocIO;
 using Syncfusion.XlsIO;
 using MariGold.OpenXHTML;
 using DinkToPdf;
+using Microsoft.AspNetCore.Http;
+using Newtonsoft.Json;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -257,7 +259,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> AddFile(CreateOrEditDocumentManagementDto obj)
+        public async Task<ActionResult> AddFile(CreateOrEditDocumentManagementDto obj, IFormCollection Form)
         {
 
 
@@ -285,82 +287,11 @@ namespace GRC.Web.Areas.App.Controllers
             string DirPath = "/Clients/" + tenant + "/" + Username + "/Files";
             string DirPathWithFileName = string.Empty;
             string fileName = string.Empty;
+            string fileNameWithExtension = string.Empty;
             string fileExt = string.Empty;
             var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + Username, "Files");
 
-            if (Request.Form.Files.Count > 0)
-            {
-                var file = Request.Form.Files.First();
-                var uniqueFileName = GetUniqueFileName(file.FileName);
-                obj.FilePath = DirPath;
-                DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
-                if (!Directory.Exists(dir))
-                {
-                    Directory.CreateDirectory(dir);
-                }
-                filePath = Path.Combine(dir, uniqueFileName);
-                fileName = Path.GetFileName(file.FileName);
-                fileExt = Path.GetExtension(file.FileName);
-                if (fileExt == ".docx" || fileExt == ".doc")
-                {
-                    await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-                    obj.FilePath = DirPath+ file.FileName+ FormatType.Odt;
-
-                    FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                    //Opens an existing document from file system through constructor of WordDocument class
-                    //using (Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(fileStreamPath, (fileExt == ".docx") ? FormatType.Docx : FormatType.Doc))
-                    //{
-                    //    MemoryStream stream = new MemoryStream();
-                    //    Request.Form.Files[0].CopyTo(stream);
-                    //Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(stream, FormatType.Automatic);
-                    //    stream.Dispose();
-                    //    stream = null;
-                    //    //Convert word document into ODT document
-                    //    try
-                    //    {
-                    //        #region Document SaveOption
-                    //        //Save as .odt format
-                    //        FormatType type = FormatType.Odt;
-                    //        #endregion Document SaveOption
-                    //        MemoryStream ms = new MemoryStream();
-                    //        document.Save(ms, type);
-                    //        document.Close();
-                    //        ms.Position = 0;
-                    //        //Download Word document in the browser
-                    //        //  return File(stream, "application/msword", "WordToODT.odt");
-                         
-                    //             }
-                    //catch (Exception ex)
-                    //{ }
-                }
-                else if (fileExt == ".xlsx" || fileExt == ".xls")
-                {
-                    await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-
-                    using (ExcelEngine excelEngine = new ExcelEngine())
-                    {
-
-                        FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                        IWorkbook workbook = excelEngine.Excel.Workbooks.Open(fileStreamPath);
-
-                        //Saving the workbook as stream
-                        FileStream stream = new FileStream(fileName + ".ods", FileMode.Create, FileAccess.ReadWrite);
-                        workbook.SaveAs(stream, ExcelSaveType.SaveAsODS);
-                        stream.Dispose();
-                    }
-                }
-
-
-                //   await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-                //  SaveImagePathToDb(input.Description, filePath);
-
-                else
-                {
-                    await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-
-                }
-            }
-            if (obj.DocumentFreeStyle != null)
+            if (obj.DocumentTemplateType ==1)
             {
                 var converter = new SynchronizedConverter(new PdfTools());
                 var doc = new HtmlToPdfDocument()
@@ -391,7 +322,90 @@ namespace GRC.Web.Areas.App.Controllers
                 //    return File(mem.ToArray(), "application/msword", fileName + ".docx");
                 //}
             }
+            else if(obj.DocumentTemplateType == 2)
+            {
+                var ProcessList= JsonConvert.DeserializeObject<List<DocumentProcessDto>>(obj.ProcessList);
+            }
+            else
+            {
+                if (Request.Form.Files.Count > 0)
+                {
+                    var file = Request.Form.Files.First();
+                    var uniqueFileName = GetUniqueFileName(file.FileName);
+                    ;
+                    DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+                    if (!Directory.Exists(dir))
+                    {
+                        Directory.CreateDirectory(dir);
+                    }
+                    filePath = Path.Combine(dir, uniqueFileName);
+                    fileName = Path.GetFileNameWithoutExtension(file.FileName);
+                    fileExt = Path.GetExtension(file.FileName);
+                    fileNameWithExtension= DirPath+ Path.GetFileName(file.FileName);
+                    obj.FilePath = fileNameWithExtension;
+                    if (fileExt == ".docx" || fileExt == ".doc")
+                    {
+                        await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+                        obj.FilePath = DirPath + file.FileName + FormatType.Odt;
 
+                        FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                        //Opens an existing document from file system through constructor of WordDocument class
+                        //using (Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(fileStreamPath, (fileExt == ".docx") ? FormatType.Docx : FormatType.Doc))
+                        //{
+                        //    MemoryStream stream = new MemoryStream();
+                        //    Request.Form.Files[0].CopyTo(stream);
+                        //Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(stream, FormatType.Automatic);
+                        //    stream.Dispose();
+                        //    stream = null;
+                        //    //Convert word document into ODT document
+                        //    try
+                        //    {
+                        //        #region Document SaveOption
+                        //        //Save as .odt format
+                        //        FormatType type = FormatType.Odt;
+                        //        #endregion Document SaveOption
+                        //        MemoryStream ms = new MemoryStream();
+                        //        document.Save(ms, type);
+                        //        document.Close();
+                        //        ms.Position = 0;
+                        //        //Download Word document in the browser
+                        //        //  return File(stream, "application/msword", "WordToODT.odt");
+
+                        //             }
+                        //catch (Exception ex)
+                        //{ }
+                    }
+                    else if (fileExt == ".xlsx" || fileExt == ".xls")
+                    {
+                        await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+
+                        using (ExcelEngine excelEngine = new ExcelEngine())
+                        {
+
+                            FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                            IWorkbook workbook = excelEngine.Excel.Workbooks.Open(fileStreamPath);
+
+                            //Saving the workbook as stream
+                            FileStream stream = new FileStream(fileName + ".ods", FileMode.Create, FileAccess.ReadWrite);
+                            workbook.SaveAs(stream, ExcelSaveType.SaveAsODS);
+                            workbook.Close();
+
+                            stream.Dispose();
+                        }
+                    }
+
+
+                    //   await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+                    //  SaveImagePathToDb(input.Description, filePath);
+
+                    else
+                    {
+                        await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+
+                    }
+                }
+
+            }
             await _documentManagementsAppService.CreateOrEdit(obj);
             return View();
         }

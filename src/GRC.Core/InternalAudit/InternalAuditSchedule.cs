@@ -21,6 +21,8 @@ namespace GRC.InternalAudit
 		public virtual string AuditPurpose { get; set; }
 		
 		public virtual int? CustomerId { get; set; }
+		public virtual string CustomerName { get; set; }
+
 		public virtual int? Status { get; set; }
 
 		public virtual DateTime Date { get; set; }
@@ -29,8 +31,11 @@ namespace GRC.InternalAudit
 		public virtual string OrganizationName { get; set; }
 		
 		public virtual int? SupplierId { get; set; }
+		public virtual string SupplierName { get; set; }
 
 		public virtual bool? IsCancel { get; set; }
+		public virtual bool? IsFinish { get; set; }
+
 		public virtual string CancelReason { get; set; }
 
 		public virtual string AuditSummary { get; set; }

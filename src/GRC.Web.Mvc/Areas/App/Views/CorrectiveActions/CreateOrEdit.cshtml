@@ -135,7 +135,7 @@
 
                         <!-- end tabs -->
                         <!-- tab content -->
-                        <form id="CorrectiveActionInformationsForm" name="CorrectiveActionInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data">
+                        <form id="CorrectiveActionInformationsForm" name="CorrectiveActionInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/CorrectiveActions/AddFile">
                             @if (Model.IsEditMode)
                             {
                                 <input type="hidden" name="id" value="@Model.CorrectiveAction.Id" />
@@ -565,11 +565,13 @@
                                                     <label class="form-label"> @L("UploadEvidence") </label>
 
                                                     <div class="row">
-                                                        <div class="col-md-12 dropzone">
-                                                            <div class="dz-message needsclick">
-                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                                <br>
+                                                        <div class="col-md-12">
+                                                            <div class="dropzone needsclick" id="myDropzone0">
+                                                                <div class="dz-message needsclick">
+                                                                    <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                    <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                    <br>
+                                                                </div>
                                                             </div>
                                                         </div>
 
@@ -992,11 +994,14 @@
                                                     <label class="form-label"> @L("UploadEvidence") </label>
 
                                                     <div class="row">
-                                                        <div class="col-md-12 dropzone">
-                                                            <div class="dz-message needsclick">
-                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                                <br>
+                                                        <div class="col-md-12">
+
+                                                            <div class="dropzone needsclick" id="myDropzone">
+                                                                <div class="dz-message needsclick">
+                                                                    <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                    <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                    <br>
+                                                                </div>
                                                             </div>
                                                         </div>
 
@@ -1185,11 +1190,13 @@
                                                     <label class="form-label"> @L("UploadEvidence") </label>
 
                                                     <div class="row">
-                                                        <div class="col-md-12 dropzone">
-                                                            <div class="dz-message needsclick">
-                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                                <br>
+                                                        <div class="col-md-12">
+                                                            <div class="dropzone needsclick" id="myDropzone1">
+                                                                <div class="dz-message needsclick">
+                                                                    <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                    <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                    <br>
+                                                                </div>
                                                             </div>
                                                         </div>
 
@@ -1605,11 +1612,13 @@
                                                     <label class="form-label"> @L("UploadEvidence") </label>
 
                                                     <div class="row">
-                                                        <div class="col-md-12 dropzone">
-                                                            <div class="dz-message needsclick">
-                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                                <br>
+                                                        <div class="col-md-12">
+                                                            <div class="dropzone needsclick" id="myDropzone2">
+                                                                <div class="dz-message needsclick">
+                                                                    <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                    <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                    <br>
+                                                                </div>
                                                             </div>
                                                         </div>
 

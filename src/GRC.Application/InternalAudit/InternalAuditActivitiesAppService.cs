@@ -161,10 +161,10 @@ namespace GRC.InternalAudit
 					await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule1);
 					var auditor = (from ia in _internalAuditPlanAuditorRepository.GetAll()
 								   where ia.InternalAuditPlanId == input.InternalAuditPlanId
-								   select ia.Id).ToList();
+								   select ia.AuditorId).ToList();
 					var auditteam = (from ia in _internalAuditPlanAuditTeamRepository.GetAll()
 								   where ia.InternalAuditPlanId == input.InternalAuditPlanId
-								   select ia.Id).ToList();
+								   select ia.AuditTeamId).ToList();
 					foreach (var itm1 in auditor)
 					{
 						var user = await UserManager.GetUserByIdAsync(itm1);

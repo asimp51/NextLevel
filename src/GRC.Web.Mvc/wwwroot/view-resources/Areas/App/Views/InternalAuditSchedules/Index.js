@@ -163,15 +163,16 @@
 
         $('.jschart').click(function () {
             debugger;
-            var id = $(this)[0].id;
-            var status = ("#S" + id).val();
+            var id = this.id;
+            var type = $(this).attr("data-type");
+            //var status = ("#S" + id).val();
             if (status == "1" || status == "2" || status == "3") {
                 abp.notify.info(app.localize('Itisdisabled'));
 
                 return false;
             }
             if (id != "") {
-                _createReportModal1.open({ auditPlanid: id, Ischart: 1 });
+                _createReportModal1.open({ auditPlanid: id, Ischart: 1, Type: type });
             }
             else {
                 abp.notify.info(app.localize('NoPlanFound'));
@@ -181,7 +182,7 @@
         });
         $('.jsfinding').click(function () {
             debugger;
-            var id = $(this)[0].id;
+            var id = this.id;
             if (status == "1" || status == "2" || status == "3") {
                 abp.notify.info(app.localize('Itisdisabled'));
 
@@ -198,14 +199,16 @@
         });
         $('.jsplanreport').click(function () {
             debugger;
-            var id = $(this)[0].id;
+            var id = this.id;
+            var type = $(this).attr("data-type");
+
             if (status == "1" || status == "2" || status == "3") {
                 abp.notify.info(app.localize('Itisdisabled'));
 
                 return false;
             }
             if (id != "") {
-                _createReportModal.open({ auditPlanid: id, Ischart: 3 });
+                _createReportModal.open({ auditPlanid: id, Ischart: 3, Type: type });
             }
             else {
                 abp.notify.info(app.localize('NoPlanFound'));

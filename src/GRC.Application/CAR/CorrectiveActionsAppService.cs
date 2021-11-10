@@ -1,20 +1,15 @@
 ﻿using GRC.CAR;
 					using System.Collections.Generic;
 using GRC.InternalAudit;
-					using System.Collections.Generic;
 using Abp.Organizations;
-					using System.Collections.Generic;
 using GRC.DocumentControl;
-					using System.Collections.Generic;
 using GRC.Authorization.Users;
-					using System.Collections.Generic;
 
 
 using System;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using Abp.Linq.Extensions;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Domain.Repositories;
 using GRC.CAR.Exporting;
@@ -668,18 +663,20 @@ namespace GRC.CAR
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditCorrectiveActionDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditCorrectiveActionDto input)
          {
+            int Id = 0;
             if(input.Id == null){
-				await Create(input);
+                Id = await Create(input);
 			}
 			else{
-				await Update(input);
+				Id= await Update(input);
 			}
+            return Id;
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Create)]
-		 protected virtual async Task Create(CreateOrEditCorrectiveActionDto input)
+		 protected virtual async Task<int> Create(CreateOrEditCorrectiveActionDto input)
          {
             var correctiveAction = ObjectMapper.Map<CorrectiveAction>(input);
 
@@ -690,14 +687,16 @@ namespace GRC.CAR
 			}
 		
 
-            await _correctiveActionRepository.InsertAsync(correctiveAction);
+           var Id= await _correctiveActionRepository.InsertAndGetIdAsync(correctiveAction);
+            return Id;
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Edit)]
-		 protected virtual async Task Update(CreateOrEditCorrectiveActionDto input)
+		 protected virtual async Task<int> Update(CreateOrEditCorrectiveActionDto input)
          {
             var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, correctiveAction);
+            return (int)input.Id;
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Delete)]
