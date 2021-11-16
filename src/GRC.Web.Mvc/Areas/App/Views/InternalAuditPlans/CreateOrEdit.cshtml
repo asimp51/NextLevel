@@ -60,41 +60,44 @@
                 <div class="panel-content">
                     <div class="row">
                         <div class="col-xl-3">
-                            <div class="card border mb-g">
-                                <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                <div class="card-header bg-trans-gradient py-2 pr-2 d-flex align-items-center flex-wrap">
-                                    <!-- we wrap header title inside a span tag with utility padding -->
-                                    <div class="card-title text-white">@L("Departments")</div>
-                                    @*<button class="btn btn-icon btn-xs btn-danger ml-auto fs-xl waves-effect waves-themed" data-toggle="dropdown" aria-expanded="false">
-                            <i class="fal fa-ellipsis-v"></i>
-                        </button>*@
-                                    @*<div class="dropdown-menu dropdown-menu-animated dropdown-menu-right" style="">
-                            <button class="dropdown-item">
-                                Option 1
-                            </button>
-                            <button class="dropdown-item">
-                                Option 2
-                            </button>
-                            <div class="dropdown-divider m-0"></div>
-                            <button class="dropdown-item">
-                                Refresh
-                            </button>
-                        </div>*@
-                                </div>
-                                <div class="card-body">
-                                    <h3>
-                                        @foreach (var flag in Model.AllOrganizationUnits)
-                                        {
-
-                                            if (Model.MemberedOrganizationUnits.Contains(flag.Id))
+                            @if (Model.InternalAuditSchedule.AuditTypeId != 6)
+                            {
+                                <div class="card border mb-g">
+                                    <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                    <div class="card-header bg-trans-gradient py-2 pr-2 d-flex align-items-center flex-wrap">
+                                        <!-- we wrap header title inside a span tag with utility padding -->
+                                        <div class="card-title text-white">@L("Departments")</div>
+                                        @*<button class="btn btn-icon btn-xs btn-danger ml-auto fs-xl waves-effect waves-themed" data-toggle="dropdown" aria-expanded="false">
+                                <i class="fal fa-ellipsis-v"></i>
+                            </button>*@
+                                        @*<div class="dropdown-menu dropdown-menu-animated dropdown-menu-right" style="">
+                                <button class="dropdown-item">
+                                    Option 1
+                                </button>
+                                <button class="dropdown-item">
+                                    Option 2
+                                </button>
+                                <div class="dropdown-divider m-0"></div>
+                                <button class="dropdown-item">
+                                    Refresh
+                                </button>
+                            </div>*@
+                                    </div>
+                                    <div class="card-body">
+                                        <h5>
+                                            @foreach (var flag in Model.AllOrganizationUnits)
                                             {
-                                                @(flag.DisplayName +",")
-                                            }
 
-                                        }
-                                    </h3>
+                                                if (Model.MemberedOrganizationUnits.Contains(flag.Id))
+                                                {
+                                                    @(flag.DisplayName + ",")
+                                                }
+
+                                            }
+                                        </h5>
+                                    </div>
                                 </div>
-                            </div>
+                            }
                             <div class="card border mb-4 mb-xl-0">
                                 <!-- notice the additions of utility paddings and display properties on .card-header -->
                                 <div class="card-header bg-trans-gradient py-2 pr-2 d-flex align-items-center flex-wrap">
@@ -106,7 +109,7 @@
                         </div>*@
                                 </div>
                                 <div class="card-body">
-                                    <h3>
+                                    <h5>
                                         @foreach (var flag in Model.AuditCriteria)
                                         {
 
@@ -116,7 +119,7 @@
                                             }
 
                                         }
-                                    </h3>
+                                    </h5>
                                 </div>
                             </div>
                         </div>
@@ -127,7 +130,7 @@
                                 <!-- notice the additions of utility paddings and display properties on .card-header -->
                                 <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
                                     <!-- we wrap header title inside a div tag with utility padding -->
-                                    <div class="card-title">Plan</div>
+                                    <div class="card-title">@L("Plan")</div>
                                     @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
                             Add new
                         </button>
@@ -164,7 +167,7 @@
                                                         </span>
                                                     </div>
 
-                                                    <input class="form-control date-picker" id="InternalAuditPlan_StartDate" required placeholder="Start date" type="text" name="StartDate" value="@Model.InternalAuditPlan.StartDate" />
+                                                    <input class="form-control date-picker" id="InternalAuditPlan_StartDate" required placeholder="Start date" type="text" name="startDate" value="@Model.InternalAuditPlan.StartDate" />
 
 
                                                 </div>
@@ -179,7 +182,7 @@
                                                         </span>
                                                     </div>
 
-                                                    <input class="form-control date-picker" id="InternalAuditPlan_EndDate" required placeholder="End date" type="text" name="EndDate" value="@Model.InternalAuditPlan.EndDate" />
+                                                    <input class="form-control date-picker" id="InternalAuditPlan_EndDate" required placeholder="End date" type="text" name="endDate" value="@Model.InternalAuditPlan.EndDate" />
 
 
 
@@ -189,7 +192,7 @@
                                             <div class="col-md-2 mb-3">
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("ManDays")<span class="text-danger">*</span></label>
 
-                                                <input class="form-control" id="InternalAuditPlan_ManDays" required type="number" name="ManDays" value="@(Model.InternalAuditPlan.ManDays==0 ? "" : Model.InternalAuditPlan.ManDays.ToString())" />
+                                                <input class="form-control" id="InternalAuditPlan_ManDays" required type="number" name="manDays" value="@(Model.InternalAuditPlan.ManDays==0 ? "" : Model.InternalAuditPlan.ManDays.ToString())" />
 
                                             </div>
 
@@ -199,7 +202,7 @@
                                             <div class="col-md-8 mb-3">
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("LeadAuditor")<span class="text-danger">*</span></label>
 
-                                                <select id="MemberedAuditor" class="form-control select2" required="required">
+                                                <select id="MemberedAuditor" name="MemberedAuditor[]" class="form-control select2" required="required">
                                                     <option value="">@L("SelectLeadAuditor")</option>
 
                                                     @foreach (var flag in Model.Auditor)
@@ -223,7 +226,7 @@
                                             <div class="col-md-8 mb-3">
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("AuditTeam")</label>
 
-                                                <select id="MemberedAuditTeam" class="select2" multiple>
+                                                <select id="MemberedAuditTeam" name="MemberedAuditTeam[]" class="select2" multiple>
                                                     @foreach (var flag in Model.Auditor)
                                                     {
 
@@ -244,13 +247,13 @@
                                         <input type="hidden" id="hfInternalAuditPlanActivity_DayDate" />
 
                                         <div id="planActivities">
-
                                             @if (Model.IsEditMode)
                                             {
+
                                                 @await Component.InvokeAsync("DayActivity", new { Startdate = Model.InternalAuditPlan.StartDate, Enddate = Model.InternalAuditPlan.EndDate, planId = Model.InternalAuditPlan.Id })
-
-
                                             }
+
+
                                         </div>
 
 
@@ -265,15 +268,12 @@
                         </div>
                     </div>
 
-                    <div class="card-footer">
-                        <div class="row align-items-center">
-                            <div class="col-lg-12">
-                                <button type="button" id="saveBtn" class="btn btn-success float-right ml-3"><i class="fa fa-view"></i> @L("ViewPlan")</button>
-                                <button type="button" id="notificationBtn" class="btn btn-success float-right"><i class="fa fa-bell"></i> @L("SendNotification")</button>
-                            </div>
-                        </div>
+                    @if (Model.IsEditMode)
+                    {
+                        @await Component.InvokeAsync("DayActivity", new { Startdate = Model.InternalAuditPlan.StartDate, Enddate = Model.InternalAuditPlan.EndDate, planId = Model.InternalAuditPlan.Id, IsFooter = true })
+
+                    }
                     </div>
-                </div>
             </div>
         </div>
 

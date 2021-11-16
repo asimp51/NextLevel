@@ -30,7 +30,7 @@
                         <input type="hidden" name="id" id="Id" value="@Model.AuditQuestion.Id" />
                         <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
                         <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId1" value="@Model.ChecklistSubClauseId" />
-                        <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" />
+                        <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" value="@Model.InternalAuditPlanChecklistId" />
                         <input type="hidden" id="CLC" value="1" />
                         <input type="hidden" id="CLQ" value="@Model.CLQ" />
                         <input type="hidden" name="creatorUserId" id="creatorUserId" value="@Model.AuditQuestion.CreatorUserId" />
@@ -200,14 +200,14 @@
                 abp.notify.success(app.localize('SavedSuccessfully'));
               var id=  $(".finishplan").attr('id');
  
-                _internalAuditSchedulesService.createOrEdit({
+                //_internalAuditSchedulesService.createOrEdit({
 
-                    id: id,
-                    status: 5
-                }).done(function (data) {
-                    abp.ui.clearBusy();
-                });                //  document.getElementById("btnNext").click();
-                //  $(':button:contains("btnNext")').click()
+                //    id: id,
+                //    status: 5
+                //}).done(function (data) {
+                //    abp.ui.clearBusy();
+                //});                //  document.getElementById("btnNext").click();
+                ////  $(':button:contains("btnNext")').click()
 
 
             }).always(function () {
@@ -309,6 +309,8 @@
                 data: {
                     "id": $("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
                     "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
+                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
+
                     "flow": "Next",
                     "CLC": $("#CLC").val(),
                     //== 0 ? $("#typeId").val() : auditTypeId
@@ -331,18 +333,24 @@
         $("input[name='reportFinding']").on('change', function (event, state) {
             debugger;
             var planId = $("#InternalAuditPlanId").val()
+            var id = $("#Id").val()
             var qId = $("#QuestionId").val()
             var SubClauseText = $("#SubClauseText").val()
             var AuditScheduleId = $("#AuditScheduleId").val()
             var ChecklistType = $("#ChecklistType").val()
+            if (id != "") {
+                if (event.target.checked) {
+                    _createOrEditModal.open({ planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType });
 
-            if (event.target.checked) {
-                _createOrEditModal.open({ planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType });
-
+                }
+                else {
+                    var id = this.value;
+                    deleteAuditFinding(id);
+                }
             }
             else {
-                var id = this.value;
-                deleteAuditFinding(id);
+                $("input[name='reportFinding']").prop("checked", false)
+
             }
 
         });
@@ -420,6 +428,7 @@
                 data: {
                     "id": $("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
                     "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
+                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
                     "flow": "Previous",
                     "CLC": $("#CLC").val(),
                     //== 0 ? $("#typeId").val() : auditTypeId

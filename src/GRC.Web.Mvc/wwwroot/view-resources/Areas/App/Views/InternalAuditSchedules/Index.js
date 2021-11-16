@@ -30,7 +30,10 @@
             scriptUrl: abp.appPath + "view-resources/Areas/App/Views/ChecklistDetails/_GetAuditPlanChecklistModel.js",
             modalClass: "SelectAuditPlanChecklist"
         });
-
+        abp.event.on('app.RegenerateReport', function (data) {
+            debugger;
+            _createReportModal.reopen({ auditPlanid: data.auditPlanid, Ischart: data.Ischart, Type: data.Type });
+        });
         var _createReportModal1 = new app.RightModalManager({
             viewUrl: abp.appPath + "App/InternalAuditSchedules/GetReport",
             //  scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InernalAuditSchedule/_GetAuditPlanChecklistModel.js",
@@ -39,7 +42,7 @@
         var _createReportModal = new app.XLModalManager({
             viewUrl: abp.appPath + "App/InternalAuditSchedules/GetReport",
             //  scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InernalAuditSchedule/_GetAuditPlanChecklistModel.js",
-            modalClass: "GetAuditCharts"
+            modalClass: "GetAuditReport"
         });
 
         $('.checklistClause').click(function () {
@@ -242,40 +245,75 @@
             //            }
             //        }
             //    );
+            //swal("Good job!", "You clicked the button!", "success");
 
-            Swal.fire(
-                {
-                    title: app.localize('GiveTheCancellationReason'),
-                    input: "text",
-                    inputAttributes:
-                    {
-                        required: true,
+            swal({
+                title: app.localize('CancellationReason'),
+                content: {
+                    element: "input",
+                    attributes: {
+                        placeholder: "Reason...",
+                        type: "text",
                         id: "reason",
-                        autocapitalize: "off"
-                    },
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    showLoaderOnConfirm: true,
-                    preConfirm: function preConfirm(login) {
-                        if (document.getElementById('reason').value) {
-                            _internalAuditSchedulesService.createOrEdit({
-                                id: internalAuditPlan,
-                                cancelReason: $("#reason").val()
-                            }).done(function () {
-                                //  getInternalAuditPlans(true);
-                                abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                window.location = "/App/InternalAuditSchedules";
-
-                            });
-                        } else {
-                            Swal.showValidationMessage(app.localize('GiveTheReason'))
-                        }
-
-                    },
-                    allowOutsideClick: function allowOutsideClick() {
-                        return !Swal.isLoading();
+                        required: "required"
                     }
+                }, button: {
+                    text: "Save",
+                    closeModal: false,
+                    closeOnClickOutside: false,
+                },
+            })
+                .then(reason => {
+                    debugger;
+                    if (!reason) {
+                        return swal(app.localize('GiveTheReason'));
+                    }
+                    else {
+                        _internalAuditSchedulesService.createOrEdit({
+                            id: internalAuditPlan,
+                            cancelReason: reason
+                        }).done(function () {
+                            //  getInternalAuditPlans(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            window.location = "/App/InternalAuditSchedules";
+
+                        });
+                    }
+                    //  fetch(`https://itunes.apple.com/search?term=${name}&entity=movie`);
                 })
+            //Swal.fire(
+            //    {
+            //        title: app.localize('CancellationReason'),
+            //        input: "text",
+            //        inputAttributes:
+            //        {
+            //            required: true,
+            //            id: "reason",
+            //            autocapitalize: "off"
+            //        },
+            //        showCancelButton: true,
+            //        confirmButtonText: "Save",
+            //        showLoaderOnConfirm: true,
+            //        preConfirm: function preConfirm(login) {
+            //            if (document.getElementById('reason').value) {
+            //                _internalAuditSchedulesService.createOrEdit({
+            //                    id: internalAuditPlan,
+            //                    cancelReason: $("#reason").val()
+            //                }).done(function () {
+            //                    //  getInternalAuditPlans(true);
+            //                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+            //                    window.location = "/App/InternalAuditSchedules";
+
+            //                });
+            //            } else {
+            //                Swal.showValidationMessage(app.localize('GiveTheReason'))
+            //            }
+
+            //        },
+            //        allowOutsideClick: function allowOutsideClick() {
+            //            return !Swal.isLoading();
+            //        }
+            //    })
             //.then(function (result) {
             //    if (result.value)
             //    {

@@ -35,15 +35,15 @@
                 return;
             }
             debugger;
-            var MemberedOrganizationUnits = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
-            var MemberedAuditCriteria = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+            //var MemberedOrganizationUnits = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
+            //var MemberedAuditCriteria = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 
-            $("#MemberedOrganizationUnits :selected").each(function () {
-                MemberedOrganizationUnits.push(this.value);
-            });
-            $("#MemberedAuditCriteria :selected").each(function () {
-                MemberedAuditCriteria.push(this.value);
-            });
+            //$("#MemberedOrganizationUnits :selected").each(function () {
+            //    MemberedOrganizationUnits.push(this.value);
+            //});
+            //$("#MemberedAuditCriteria :selected").each(function () {
+            //    MemberedAuditCriteria.push(this.value);
+            //});
             //             var items = $("select#boxvie option");
 
             //$.each(items, function (index, elem) {
@@ -56,8 +56,8 @@
             internalAuditSchedule.Date = $("#InternalAuditSchedule_Date").val(),
                 internalAuditSchedule.Id = $("#InternalAuditSchedule_Id").val(),
                 internalAuditSchedule.AuditTypeId = $("#InternalAuditSchedule_AuditTypeId").val(),
-                internalAuditSchedule.MemberedOrganizationUnits = MemberedOrganizationUnits,
-                internalAuditSchedule.MemberedAuditCriteria = MemberedAuditCriteria,
+                //   internalAuditSchedule.MemberedOrganizationUnits = MemberedOrganizationUnits,
+                //   internalAuditSchedule.MemberedAuditCriteria = MemberedAuditCriteria,
                 abp.ui.setBusy();
             _internalAuditSchedulesService.createOrEdit(
                 internalAuditSchedule

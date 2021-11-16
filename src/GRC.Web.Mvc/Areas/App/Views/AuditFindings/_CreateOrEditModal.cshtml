@@ -32,8 +32,11 @@
                             {
                                 <input type="hidden" name="id" value="@Model.AuditFinding.Id" />
                             }
-                            <input type="hidden" name="checklistQuestionId" value="@Model.AuditFinding.ChecklistQuestionId" />
-                            <input type="hidden" name="internalAuditPlanId" value="@Model.AuditFinding.InternalAuditPlanId" />
+                            
+                            <input type="hidden" id="isReportRefresh" name="isReportRefresh" value="@Model.isReportRefresh" />
+
+                            <input type="hidden" id="checklistQuestionId" name="checklistQuestionId" value="@Model.AuditFinding.ChecklistQuestionId" />
+                            <input type="hidden" id="internalAuditPlanId" name="internalAuditPlanId" value="@Model.AuditFinding.InternalAuditPlanId" />
 
 
 

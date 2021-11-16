@@ -53,6 +53,7 @@ using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json.Serialization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption;
+using Abp.Timing;
 
 namespace GRC.Web.Startup
 {
@@ -81,6 +82,8 @@ namespace GRC.Web.Startup
 
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
+            Clock.Provider = ClockProviders.Local;
+
             // Add services used for the workflows runtime.
             //services.AddElsa(elsa => elsa.AddEntityFrameworkStores<MySqlContext>(options => options.UseMySql(_appConfiguration.GetConnectionString("Default"))));
             //services.AddHttpActivities(options => options.Bind(_appConfiguration.GetSection("Elsa:Http")));

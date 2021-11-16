@@ -12,7 +12,9 @@ namespace GRC.InternalAudit
 		
 
 		public virtual int InternalAuditActivityId { get; set; }
-		
+		[ForeignKey("InternalAuditActivityId")]
+		public InternalAuditActivity InternalAuditActivityFk { get; set; }
+
 		public virtual long AuditorId { get; set; }
 		
 

@@ -210,6 +210,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.BySubClause
             }
             else
             {
+                ViewBag.IsClause = false;
 
             }
             ViewData["PieChart3"] = chart;

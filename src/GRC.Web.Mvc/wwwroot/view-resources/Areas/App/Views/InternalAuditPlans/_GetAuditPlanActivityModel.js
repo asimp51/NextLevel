@@ -347,7 +347,7 @@
                     return;
                 }
                 debugger;
-                $('#Activity_InternalAuditScheduleId').val($('#InternalAuditPlan_InternalAuditScheduleId').val())
+                //$('#Activity_InternalAuditScheduleId').val()
                 var MemberedActivityAuditor = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
                 var MemberedActivityAuditTeam = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 
@@ -360,10 +360,14 @@
                 debugger;
                 var internalAuditActivity = _$internalAuditActivityInformationForm.serializeFormToObject();
                 internalAuditActivity.InternalAuditPlanId = $("#internalAuditPlanIdFilter").val();
+                internalAuditActivity.InternalAuditScheduleId = $('#InternalAuditPlan_InternalAuditScheduleId').val()
+                var internalauditplan = $("#internalAuditPlanIdFilter").val();
                 //    $("#InternalAuditActivity_Description").val(CKEDITOR.instances.InternalAuditActivity_Description.getData());
                 internalAuditActivity.Description = $("#InternalAuditActivity_Description").val();
 
                 internalAuditActivity.StartT = $("#InternalAuditActivity_StartTime").val();
+                internalAuditActivity.isFinished = $("#isFinished").val();
+
                 internalAuditActivity.EndT = $("#InternalAuditActivity_EndTime").val();
                 internalAuditActivity.MemberedActivityAuditor = MemberedActivityAuditor;
                 internalAuditActivity.MemberedActivityAuditTeam = MemberedActivityAuditTeam;
@@ -376,7 +380,10 @@
                 ).done(function (data) {
                     abp.notify.success(app.localize('SavedSuccessfully'));
                     //  _modalManager.close();
-                 //   abp.event.trigger('app.createOrEditInternalAuditActivityModalSaved');
+                //   abp.event.trigger('app.createOrEditInternalAuditActivityModalSaved');
+                    abp.event.trigger('app.CheckSendNotified', { planId: internalauditplan });
+
+                   // abp.event.trigger('app.PlanNotified');
                     if (typeof (successCallback) === 'function') {
                         debugger;
                         successCallback();
@@ -385,6 +392,31 @@
                     _modalManager.setBusy(false);
                 });
             }
+
+
+            abp.event.on('app.CheckSendNotified', function (pid) {
+
+                abp.ui.setBusy();
+                //   e.preventDefault()
+
+                $.ajax({
+                    url: abp.appPath + "App/InternalAuditActivities/GetSendNotified",
+                    type: 'POST',
+                    datatype: 'html',
+                    data: { auditPlanid: pid.planId },
+                    success: function (data) {
+                        abp.ui.clearBusy();
+                        if (data.result) {
+                            debugger;
+                            $("#Planviewer").show();
+                        }
+                      
+                    }
+                });
+
+
+            });
+
 
             abp.event.on('app.UpdateActivity', function (pid) {
 
@@ -436,7 +468,6 @@
             });
 
             abp.event.on('app.Updateplan', function (data) {
-
                 abp.ui.setBusy();
                 //   e.preventDefault()
 
@@ -770,7 +801,7 @@
                         targets: 0,
                         data: "internalAuditActivity.startTime",
                         name: "startTime",
-                        format: 'HH:mm A'
+                        format: 'HH:mm'
                         //render: function (startTime) {
                         //    debugger;
                         //    if (startTime) {
@@ -784,7 +815,7 @@
                         targets: 1,
                         data: "internalAuditActivity.endTime",
                         name: "endTime",
-                        format: 'HH:mm A'
+                        format: 'HH:mm'
                         //render: function (endTime) {
                         //    if (endTime) {
                         //        return moment(endTime).format('hh:mm');
@@ -797,7 +828,7 @@
                         targets: 2,
                         data: "internalAuditActivity.dayDate",
                         name: "dayDate",
-                        //visible:false,
+                        visible:false,
                         render: function (dayDate) {
                             if (dayDate) {
                                 return moment(dayDate).format('MMMM Do YYYY');
@@ -821,8 +852,8 @@
                         //                      return '\
                         //	<div class="dropdown action-button">\
                         //                           <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
-                        //                       <li display="'+ _permissions.edit + '"><a class="js-edit" data-template-id=' + full.internalAuditActivity.id + '>' + app.localize('Edit') + '</a></li>\
-                        //                         <li display="'+ _permissions.delete + '"><a class="js-delete" data-template-id=' + full.internalAuditActivity.id + '>' + app.localize('Delete') + '</a></li>\
+                        //                       <li display="'+ _permissions.edit + '"><a  onclick="editInternalAuditActivity(' + full.internalAuditActivity.id, full.internalAuditActivity.internalAuditPlanId + ')">' + app.localize('Edit') + '</a></li>\
+                        //                         <li display="'+ _permissions.delete + '"><a onclick="deleteInternalAuditActivity(' + full.internalAuditActivity + ')">' + app.localize('Delete') + '</a></li>\
                         //                        </ul >\
                         //                    <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
                         //                    <i class="fa fa-cog"></i> Actions <span class="caret"></span>\

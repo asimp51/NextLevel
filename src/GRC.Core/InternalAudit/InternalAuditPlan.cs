@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.Collections.Generic;
 
 namespace GRC.InternalAudit
 {
@@ -21,6 +22,11 @@ namespace GRC.InternalAudit
 		public int? TotalActivities { get; set; }
 
 		public int? Progress { get; set; }
+
+		public virtual List<InternalAuditActivity> InternalAuditActivities { get; set; }
+		public virtual List<InternalAuditPlanAuditor> InternalAuditPlanAuditors { get; set; }
+
+		public virtual List<InternalAuditPlanAuditTeam> InternalAuditPlanAuditTeams { get; set; }
 
 	}
 }

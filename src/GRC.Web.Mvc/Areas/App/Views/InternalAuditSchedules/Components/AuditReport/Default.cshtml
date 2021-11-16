@@ -10,9 +10,12 @@
     int MainCount= MainClause.Count;
     int auditPlanId= ViewBag.auditPlanId ;
     int scheduleId = AuditDetail.InternalAuditSchedule.Id;
+    IEnumerable<dynamic> finding = ViewBag.finding;
+    int Type=ViewBag.Type ;
     var finding1 = ViewBag.finding1;
     var finding2 = ViewBag.finding2;
-
+    var finding3 = ViewBag.finding3;
+    var finding4 = ViewBag.finding4;
     //Chart pieChart = (Chart)ViewData["PieChart"];
     int i = 0;
 }
@@ -262,19 +265,133 @@
                             <div class="panel-content">
                                 @foreach (var itm1 in itm.Question)
                                 {
-                                    if(itm1.Compliant == 1)
+                                    if (itm1.Compliant == 1)
                                     {
-                                    <div class="panel-tag2">
-                                        @itm1.Question
-                                    </div>
-                                    <p class="ml-3">@Html.Raw(itm1.Description)</p>
+
+                                        <div class="panel-tag2">
+                                            @itm1.Question
+                                            @*@if (finding.Where(c=> c.afQid==itm1.QuestionId).Count() >0)
+                    {*@
+                                            <a href="javascript:void(0);" id="@itm1.QuestionId" data-Question="@itm.SubCaluse" class="btn btn-danger btn-xs btn-icon waves-effect waves-themed ml-2 add">
+                                                <i class="fal fa-plus"></i>
+                                            </a>
+
+                                            @*}*@
+                                        </div>
+                                        <div id="P@(itm1.QuestionId)" class="mt-3">
+                                            @Html.Raw(itm1.Description)
+                                        </div>
+                                        <script>
+
+                                    var Statement = document.getElementById('P@(itm1.QuestionId)');
+                                    Statement.setAttribute('contenteditable', true);
+
+                                    var Statement1 = CKEDITOR.inline('P@(itm1.QuestionId)', function(event1) {
+                                        var editor = event1.editor,
+                                            element = editor.element;
+
+                                        //var request = jQuery.ajax({
+                                        //    url: "/admin/cms-pages/inline-update",
+                                        //    type: "POST",
+                                        //    data: {
+                                        //        content: data,
+                                        //        content_id: content_id,
+                                        //        tpl: tpl
+                                        //    },
+                                        //    dataType: "html"
+                                        //});
+
+
+                                        editor.config.toolbarGroups = [
+                                           { name: 'basicstyles', groups:['basicstyles', 'cleanup'] },
+                        { name: 'paragraph', groups:['list', 'indent', 'blocks', 'align', 'bidi', 'paragraph'] },
+                        { name: 'styles', groups:['styles'] },
+                        { name: 'document', groups:['mode', 'document', 'doctools'] },
+                        { name: 'insert', groups:['insert'] },
+                        { name: 'ckwebspeech' },
+                        { name: 'clipboard', groups:['clipboard', 'undo'] },
+                        { name: 'editing', groups:['find', 'selection', 'spellchecker', 'editing'] },
+                        { name: 'colors', groups:['colors'] },
+                        '/',
+                        '/',
+                        '/',
+                        { name: 'forms', groups:['forms'] },
+                        '/',
+                        { name: 'links', groups:['links'] },
+                        '/',
+                        { name: 'tools', groups:['tools'] },
+                        { name: 'others', groups:['others'] },
+                        { name: 'about', groups:['about'] }
+                    ];
+                                    });
+
+                                        </script>
+
                                     }
-                            else
-                            {
-                            <div class="panel-tag1">
-                                @itm1.Question
-                            </div>
-                            }
+                                    else if (itm1.Compliant == 2)
+                                    {
+                                        <div class="panel-tag1">
+                                            @itm1.Question
+                                            @if (finding.Where(c => c.afQid == itm1.QuestionId).Count() > 0)
+                                            {
+                                                int id = finding.Where(c => c.afQid == itm1.QuestionId).FirstOrDefault().afId;
+                                                <a href="javascript:void(0);" id="@id" class="btn btn-success btn-xs btn-icon waves-effect waves-themed ml-2 del">
+                                                    <i class="fal fa-trash"></i>
+                                                </a>
+                                            }
+
+                                        </div>
+                                        <div id="P@(itm1.QuestionId)" class="mt-3">
+                                            @Html.Raw(itm1.Description)
+                                        </div>
+                                        <script>
+
+                                    var Statement = document.getElementById('P@(itm1.QuestionId)');
+                                    Statement.setAttribute('contenteditable', true);
+
+                                    var Statement1 = CKEDITOR.inline('P@(itm1.QuestionId)', function(event1) {
+                                        var editor = event1.editor,
+                                            element = editor.element;
+
+                                        //var request = jQuery.ajax({
+                                        //    url: "/admin/cms-pages/inline-update",
+                                        //    type: "POST",
+                                        //    data: {
+                                        //        content: data,
+                                        //        content_id: content_id,
+                                        //        tpl: tpl
+                                        //    },
+                                        //    dataType: "html"
+                                        //});
+
+
+                                        editor.config.toolbarGroups = [
+                                           { name: 'basicstyles', groups:['basicstyles', 'cleanup'] },
+                        { name: 'paragraph', groups:['list', 'indent', 'blocks', 'align', 'bidi', 'paragraph'] },
+                        { name: 'styles', groups:['styles'] },
+                        { name: 'document', groups:['mode', 'document', 'doctools'] },
+                        { name: 'insert', groups:['insert'] },
+                        { name: 'ckwebspeech' },
+                        { name: 'clipboard', groups:['clipboard', 'undo'] },
+                        { name: 'editing', groups:['find', 'selection', 'spellchecker', 'editing'] },
+                        { name: 'colors', groups:['colors'] },
+                        '/',
+                        '/',
+                        '/',
+                        { name: 'forms', groups:['forms'] },
+                        '/',
+                        { name: 'links', groups:['links'] },
+                        '/',
+                        { name: 'tools', groups:['tools'] },
+                        { name: 'others', groups:['others'] },
+                        { name: 'about', groups:['about'] }
+                    ];
+                                    });
+
+                                        </script>
+
+                                    }
+
                                 }
 
 
@@ -298,11 +415,11 @@
                                 <th>@L("Requirement")</th>
                                 <th>@L("Finding")</th>
                                 <th>@L("Evidence")</th>
-                                <th>@L("FilePath")</th>
+                                <th>@L("File")</th>
                                 <th>@L("Classification")</th>
-                                <th>@L("ChecklistQuestionQuestion")</th>
-                                <th>@L("OrganizationProcessOrganizationProcessName")</th>
-                                <th>@L("OrganizationUnitDisplayName")</th>
+                                <th>@L("Question")</th>
+                                <th>@L("OrganizationProcess")</th>
+                                <th>@L("Deparment")</th>
                             </tr>
                         </thead>
                     </table>
@@ -768,12 +885,14 @@
 
     })
 
+
+        
 </script>
 <script>
                     (function () {
                         $(function () {
 
-                            var _$auditFindingsTable = $('#AuditFindingsTable');
+        var _$auditFindingsTable = $('#AuditFindingsTable');
                             var _auditFindingsService = abp.services.app.auditFindings;
 
                             $('.date-picker').datetimepicker({
@@ -787,16 +906,26 @@
                                 'delete': abp.auth.hasPermission('Pages.AuditFindings.Delete')
                             };
 
-                            var _createOrEditModal = new app.ModalManager({
+                            $(".del").on('click', function (event, state) {
+                                deleteAuditFinding(this.id);
+
+                            });
+                            $(".add").on('click', function (event, state) {
+                                var Question =$("#"+this.id).attr("data-Question")
+                                _createReportModal1.open({ planId: @auditPlanId, qId: this.id, SubClauseText: Question,isReportRefresh:1});
+                            });
+
+                            var _createReportModal1 = new app.ModalManager({
                                 viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
                                 scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_CreateOrEditModal.js',
                                 modalClass: 'CreateOrEditAuditFindingModal'
                             });
 
-                            var _viewAuditFindingModal = new app.ModalManager({
-                                viewUrl: abp.appPath + 'App/AuditFindings/ViewauditFindingModal',
-                                modalClass: 'ViewAuditFindingModal'
-                            });
+                            
+                            //var _viewAuditFindingModal = new app.ModalManager({
+                            //    viewUrl: abp.appPath + 'App/AuditFindings/ViewauditFindingModal',
+                            //    modalClass: 'ViewAuditFindingModal'
+                            //});
 
 
 
@@ -845,12 +974,12 @@
                                             cssClass: 'btn btn-brand dropdown-toggle',
                                             text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                                             items: [
-                                                {
-                                                    text: app.localize('View'),
-                                                    action: function (data) {
-                                                        _viewAuditFindingModal.open({ id: data.record.auditFinding.id });
-                                                    }
-                                                },
+                                                //{
+                                                //    text: app.localize('View'),
+                                                //    action: function (data) {
+                                                //        _viewAuditFindingModal.open({ id: data.record.auditFinding.id });
+                                                //    }
+                                                //},
                                                 {
                                                     text: app.localize('Edit'),
                                                     visible: function () {
@@ -866,7 +995,7 @@
                                                         return _permissions.delete;
                                                     },
                                                     action: function (data) {
-                                                        deleteAuditFinding(data.record.auditFinding);
+                                                        deleteAuditFinding(data.record.auditFinding.id);
                                                     }
                                                 }]
                                         }
@@ -931,7 +1060,7 @@
                                     function (isConfirmed) {
                                         if (isConfirmed) {
                                             _auditFindingsService.delete({
-                                                id: auditFinding.id
+                                                id: auditFinding
                                             }).done(function () {
                                                 getAuditFindings(true);
                                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
@@ -994,6 +1123,8 @@
                                     getAuditFindings();
                                 }
                             });
+
+
                         });
                     })();
 </script>

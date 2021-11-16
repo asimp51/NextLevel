@@ -18,6 +18,8 @@ namespace GRC.InternalAudit.Dtos
 		public DateTime DayDate { get; set; }
 		public  bool? IsFinished { get; set; }
 
+		public virtual List<InternalAuditActivityAuditorDto> InternalAuditActivityAuditors { get; set; }
 
+		public virtual List<InternalAuditActivityAuditTeamDto> InternalAuditActivityAuditTeams { get; set; }
 	}
 }

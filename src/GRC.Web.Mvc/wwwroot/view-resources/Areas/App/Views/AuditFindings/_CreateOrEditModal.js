@@ -19,7 +19,11 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_AuditFindingOrganizationUnitLookupTableModal.js',
             modalClass: 'OrganizationUnitLookupTableModal'
         });
-
+        var _createReportModal = new app.XLModalManager({
+            viewUrl: abp.appPath + "App/InternalAuditSchedules/GetReport",
+            //  scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InernalAuditSchedule/_GetAuditPlanChecklistModel.js",
+            modalClass: "GetAuditCharts"
+        });
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
@@ -104,8 +108,10 @@
 				auditFinding
 			 ).done(function () {
                abp.notify.info(app.localize('SavedSuccessfully'));
-               _modalManager.close();
-               abp.event.trigger('app.createOrEditAuditFindingModalSaved');
+                 _modalManager.close();
+                 debugger;
+                 abp.event.trigger('app.RegenerateReport', { auditPlanid: $("#internalAuditPlanId").val(), Ischart: 3, Type: 1 });
+                
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

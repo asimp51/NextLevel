@@ -113,11 +113,13 @@ namespace GRC.InternalAudit
 			//else{
 			//	await Update(input);
 			//}
+			if (input.Id == null)
+			{
+				var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
+				internalAuditSchedule.Status = 2;
+				await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule);
+			}
 			
-			var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
-			internalAuditSchedule.Status = 2;
-
-			await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule);
 			input.StartTime= DateTime.ParseExact(input.StartT, "HH:mm", CultureInfo.InvariantCulture).TimeOfDay;
 			input.EndTime = DateTime.ParseExact(input.EndT, "HH:mm", CultureInfo.InvariantCulture).TimeOfDay;
 
@@ -134,52 +136,55 @@ namespace GRC.InternalAudit
             {
 				var activity = (from a in _internalAuditActivityRepository.GetAll()
 								where a.DayDate == input.DayDate
-								select a).ToList();
-				foreach(var itm in activity)
-                {
-					var AuditActivity = await _internalAuditActivityRepository.FirstOrDefaultAsync((int)itm.Id);
+								select a).ToList().LastOrDefault();
+				//foreach(var itm in activity)
+    //            {
+					var AuditActivity = await _internalAuditActivityRepository.FirstOrDefaultAsync((int)activity.Id);
 					AuditActivity.IsFinished = true;
 					await _internalAuditActivityRepository.InsertOrUpdateAsync(AuditActivity);
-				}
-				var internalAuditPlan = await _internalAuditPlanRepository.FirstOrDefaultAsync(input.InternalAuditPlanId);
-				int diff = (internalAuditPlan.EndDate.Date - internalAuditPlan.StartDate.Date).Days;
-				diff= diff + 1;
-				var activities = (from a in await _internalAuditActivityRepository.GetAllListAsync()
-								  where a.InternalAuditPlanId == input.InternalAuditPlanId
-								  select a).ToList();
-				var group = activities.GroupBy(c => new { c.DayDate, c.IsFinished }).Select(group => new
-				{
-					Date = group.Key.DayDate,
-					IsFinish = group.Key.IsFinished,
-					Count = group.Count()
-				});
-				if( diff==group.Count())
-                {
-					var internalAuditSchedule1 = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
-					internalAuditSchedule1.Status = 3;
+				//}
 
-					await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule1);
-					var auditor = (from ia in _internalAuditPlanAuditorRepository.GetAll()
-								   where ia.InternalAuditPlanId == input.InternalAuditPlanId
-								   select ia.AuditorId).ToList();
-					var auditteam = (from ia in _internalAuditPlanAuditTeamRepository.GetAll()
-								   where ia.InternalAuditPlanId == input.InternalAuditPlanId
-								   select ia.AuditTeamId).ToList();
-					foreach (var itm1 in auditor)
-					{
-						var user = await UserManager.GetUserByIdAsync(itm1);
-						//await _userEmailer.(
-						await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+				// This is commented by asim in 11/11/2021 beacuse it is now handle by a send notification button
 
-					}
-					foreach (var itm2 in auditteam)
-					{
-						var user = await UserManager.GetUserByIdAsync(itm2);
-						//await _userEmailer.(
-						await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+				////var internalAuditPlan = await _internalAuditPlanRepository.FirstOrDefaultAsync(input.InternalAuditPlanId);
+				////int diff = (internalAuditPlan.EndDate.Date - internalAuditPlan.StartDate.Date).Days;
+				////diff= diff + 1;
+				////var activities = (from a in await _internalAuditActivityRepository.GetAllListAsync()
+				////				  where a.InternalAuditPlanId == input.InternalAuditPlanId
+				////				  select a).ToList();
+				////var group = activities.GroupBy(c => new { c.DayDate, c.IsFinished }).Select(group => new
+				////{
+				////	Date = group.Key.DayDate,
+				////	IsFinish = group.Key.IsFinished,
+				////	Count = group.Count()
+				////});
+				////if( diff==group.Count())
+    ////            {
+				////	var internalAuditSchedule1 = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
+				////	internalAuditSchedule1.Status = 3;
 
-					}
-				}
+				////	await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule1);
+				////	var auditor = (from ia in _internalAuditPlanAuditorRepository.GetAll()
+				////				   where ia.InternalAuditPlanId == input.InternalAuditPlanId
+				////				   select ia.AuditorId).ToList();
+				////	var auditteam = (from ia in _internalAuditPlanAuditTeamRepository.GetAll()
+				////				   where ia.InternalAuditPlanId == input.InternalAuditPlanId
+				////				   select ia.AuditTeamId).ToList();
+				////	foreach (var itm1 in auditor)
+				////	{
+				////		var user = await UserManager.GetUserByIdAsync(itm1);
+				////		//await _userEmailer.(
+				////		await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+
+				////	}
+				////	foreach (var itm2 in auditteam)
+				////	{
+				////		var user = await UserManager.GetUserByIdAsync(itm2);
+				////		//await _userEmailer.(
+				////		await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+
+				////	}
+			//	}
 			}
 
 

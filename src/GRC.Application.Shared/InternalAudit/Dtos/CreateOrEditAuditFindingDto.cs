@@ -37,7 +37,8 @@ namespace GRC.InternalAudit.Dtos
 		 
 		 		 public long? OrganizationUnitId { get; set; }
 
-		
+		public int? isReportRefresh { get; set; }
+
 
 		public List<SelectListItem> ClassificationList { get; private set; } = new List<SelectListItem>
 	{

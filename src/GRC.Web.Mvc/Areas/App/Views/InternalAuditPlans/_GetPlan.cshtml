@@ -1,0 +1,258 @@
+﻿@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.InternalAudit.Dtos
+
+@model IList<InternalAuditPlanDto>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ViewPlan")))
+<div class="modal-body">
+    @if (Model.Count() > 0)
+    {
+        foreach (var itm in Model)
+        {
+            <div data-size="A4" class="templateMRM">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="d-flex align-items-center mb-5">
+                            <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
+                                <img src="@itm.GetLogoUrl(ApplicationPath, "")" width="150" height="55" alt="ThinkISO">
+                                <small class="text-muted mb-0 fs-xs">
+                                </small>
+                                <!-- barcode demo only -->
+                            </h2>
+                        </div>
+                        <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0">
+                            @L("AuditPlan")
+
+                        </h3>
+                        @*<div class="text-dark fw-700 h1 mb-g keep-print-font">
+                                # 1
+                            </div>*@
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 d-flex">
+                        <div class="table-responsive">
+                            <table class="table table-clean table-sm align-self-end">
+                                <tbody>
+                                    @*<tr>
+                                        <td>
+                                            <strong>  @L("Objective"):</strong>
+                                        </td>
+                                        <td>
+                                            @itm.ManagementReview.Objective
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <strong>  @L("MeetingType"):</strong>
+                                        </td>
+                                        <td>
+                                            @itm.ManagementReview.MeetingType
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <strong>@L("Department"):</strong>
+                                        </td>
+                                        <td>
+                                            @itm.ManagementReview.OrganizationUnit
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <strong>   @L("MeetingDate"):</strong>
+                                        </td>
+                                        <td>
+                                            @itm.ManagementReview.StartTime.ToString("dd/MM/yyyy")
+
+                                        </td>
+                                    </tr>*@
+                                    <tr>
+                                        <td>
+                                            <strong>   @L("StartDate"):</strong>
+                                        </td>
+                                        <td>
+                                            @itm.StartDate.ToString("dd/MM/yyyy")
+
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <strong>   @L("EndDate"):</strong>
+                                        </td>
+                                        <td>
+                                            @itm.EndDate.ToString("dd/MM/yyyy")
+                                        </td>
+                                    </tr>
+                                  
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    @*<div class="col-sm-4 ml-sm-auto">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-clean text-right">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <strong>@L("MeetinglocationOrMeetinglink"):</strong>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>
+                                                    @Model.MeetingLocation
+                                                </strong>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                222 Rocky Way
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                30000 Bedrock, Cobblestone County
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                +555 7 123-5555
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                fred@slaterockgravel.bed
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                Attn: Fred Flintstone
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>*@
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="table-responsive">
+                            <table class="table mt-5">
+                                <thead class="bg-primary-500">
+                                    <tr>
+                                        <th class=""> @L("StartTime") </th>
+                                        <th class=""> @L("EndTime") </th>
+                                        <th class=""> @L("Description") </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        var group = itm.InternalAuditActivities.GroupBy(c => new { c.DayDate });
+
+                                    }
+                                    @foreach (var itmg in group)
+                                    {
+                                    <tr class="group"><td colspan="3" class="bg-primary-700">@itmg.Key.DayDate.ToString("dddd, dd MMMM yyyy") </td></tr>
+                                        foreach (var itma in itmg)
+                                        {
+                                    <tr>
+                                        <td class=""><strong>@itma.StartTime.ToString(@"hh\:mm")</strong></td>
+                                        <td class=""><strong>@itma.EndTime.ToString(@"hh\:mm")</strong></td>
+                                        <td class=""><strong>@itma.Description</strong></td>
+                                    </tr>
+                                        }
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                @*<div class="row">
+                    <div class="col-md-2">
+                        <label for="ManagementReview_StartTime"><strong> @L("Invitees"):</strong></label>
+                    </div>
+                    <div class="col-md-10">
+                        @foreach (var itma in itm.Participant)
+                        {
+                            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itma.Id + "&profilePictureId=" + @itma.ProfilePictureId;
+
+                            <a href="#" class="btn-m-s">
+
+                                <img src="@profilePicture" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name
+                            </a>
+                        }
+
+                    </div>
+
+                </div>*@
+
+
+                @*<div class="row">
+                    <div class="col-sm-12">
+                        <div class="table-responsive">
+                            <table class="table mt-5">
+                                <thead class="bg-primary-500">
+                                    <tr>
+                                        <th class=""> @L("Thismeetingwillcoverthefollowingkeytopics") : @L("MeetingMinutes")</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var itma in itm.Minutes)
+                                    {
+                                        <tr>
+                                            <td class=""><strong>@itma.Notes</strong></td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>*@
+
+
+
+                <!--<div class="row">
+                <div class="col-sm-12">
+
+                    <div class="sigPad" id="smoothed" style="width:404px;">
+                        <ul class="sigNav" style="display: block;">
+                            <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
+                            <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
+                        </ul>
+                        <div class="sig sigWrapper current" style="height: auto; display: block;">
+                            <div class="typed" style="display: none;"></div>
+                            <canvas class="pad" width="400" height="150"></canvas>
+                            <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                        </div>
+                    </div>
+                </div>-->
+                @*<pre class="brush:xml;"><form method="post" action="" class="sigPad">
+                                        <label for="name">Type your name</label>
+                                        <input type="text" name="name" id="name" class="name">
+                                        <p class="typeItDesc">Review your signature</p>
+                                        <p class="drawItDesc">Draw your signature</p>
+                                        <ul class="sigNav">
+                                        <li class="typeIt"><a href="#type-it" class="current">Type It</a></li>
+                                        <li class="drawIt"><a href="#draw-it">Draw It</a></li>
+                                        <li class="clearButton"><a href="#clear">Clear</a></li>
+                      </ul>
+                                        <div class="sig sigWrapper">
+                                        <div class="typed"></div>
+                                        <canvas class="pad" width="198" height="55"></canvas>
+                                        <input type="hidden" name="output" class="output">
+                      </div>
+                                        <button type="submit">I accept the terms of this agreement.</button>
+                    </form></pre>*@
+
+
+                <!--</div>-->
+
+            </div>
+        }
+    }
+</div>

@@ -20,6 +20,8 @@ using GRC.Dto;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
 using GRC.Web.Session;
+using System.Dynamic;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
 {
@@ -73,6 +75,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
         {
             List<string> data1 = new List<string>();
             List<AuditReport> Ar = new List<AuditReport>();
+            ViewBag.Type = Type;
 
             var internalAuditSchedules = (from o in await _internalAuditScheduleRepository.GetAllListAsync()
                                          join ia in await _internalAuditPlanRepository.GetAllListAsync() on o.Id equals ia.InternalAuditScheduleId into ps1
@@ -140,7 +143,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                              join aq in await _auditQuestionRepository.GetAllListAsync() on ql.Id equals aq.QuestionId into ps3
                              from aq in ps3.DefaultIfEmpty()
                              where acl.InternalAuditPlanId == auditPlanId
-                             group new { cm, sl, aq } by new { checklistsubId = sl.Id, description = aq == null ? null : aq.Description, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause, Finding = aq == null ? null : aq.FindingId } into grp
+                             group new { cm, sl, aq } by new { checklistsubId = sl.Id, description = aq == null ? null : aq.Description, questionId = ql.Id, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause, Finding = aq == null ? null : aq.FindingId } into grp
                              orderby grp.Key.checklistsubId
                              select new
                              {
@@ -149,6 +152,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                                  Id = grp.Key.checllistid,
                                  Description = grp.Key.description,
                                  Question = grp.Key.question,
+                                 QuestionId= grp.Key.questionId,
                                  finding = grp.Key.Finding,
                                  SubName = grp.Key.checklistsub,
                                  SubId = grp.Key.checklistsubId
@@ -197,6 +201,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
 
                         Q1.Question = itm1.Question;
                         Q1.Description = itm1.Description;
+                        Q1.QuestionId = itm1.QuestionId;
+
                         Q1.Compliant = itm1.finding == null ? 0 : itm1.finding;
                         count += itm1.Count;
 
@@ -217,16 +223,25 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                     Ar.Add(Ars);
                 }
 
-                var finding = (from f in await _auditFindingRepository.GetAllListAsync()
+                IEnumerable<dynamic> finding = (from f in await _auditFindingRepository.GetAllListAsync()
                                where f.InternalAuditPlanId == auditPlanId
-                               group new { f.Classification } by new { classification = f.Classification } into grp
+                               group new { f } by new {
+                                   classification = f.Classification, 
+                                   afId=f.Id,
+                                   afQid=f.ChecklistQuestionId
+                               } into grp
                                select new
                                {
                                    Count=grp.Count(),
+                                   afId = grp.Key.afId,
+                                   afQid = grp.Key.afQid,
                                    classification = grp.Key.classification
-                               }).ToList();
-                ViewBag.finding1 = finding[0].Count;
-                ViewBag.finding2 = finding[1].Count;
+                               }).AsEnumerable().Select(c => c.ToExpando());
+                ViewBag.finding = finding;
+                ViewBag.finding1 = finding.Where(c => c.classification == 1).Count();
+                ViewBag.finding2 = finding.Where(c => c.classification == 2).Count();
+                ViewBag.finding3 = finding.Where(c => c.classification == 3).Count();
+                ViewBag.finding4 = finding.Where(c => c.classification == 4).Count();
 
             }
             else
@@ -242,7 +257,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                              from aq in ps3.DefaultIfEmpty()
 
                              where acl.InternalAuditPlanId == auditPlanId
-                             group new { cm, sl, aq } by new { checklistsubId = sl.Id, description = aq == null ? null : aq.Description, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause, Finding = aq == null ? null : aq.FindingId } into grp
+                             group new { cm, sl, aq } by new { checklistsubId = sl.Id, description = aq == null ? null : aq.Description, questionId = ql.Id, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause, Finding = aq == null ? null : aq.FindingId } into grp
                              orderby grp.Key.checklistsubId
                              select new
                              {
@@ -251,6 +266,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                                  Id = grp.Key.checllistid,
                                  Description = grp.Key.description,
                                  Question = grp.Key.question,
+                                 QuestionId = grp.Key.questionId,
                                  finding = grp.Key.Finding,
                                  SubName = grp.Key.checklistsub,
                                  SubId = grp.Key.checklistsubId
@@ -299,6 +315,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
 
                         Q1.Question = itm1.Question;
                         Q1.Description = itm1.Description;
+                        Q1.QuestionId = itm1.QuestionId;
                         Q1.Compliant = itm1.finding == null ? 0 : itm1.finding;
                         count += itm1.Count;
 
@@ -321,14 +338,25 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
 
                 var finding = (from f in await _auditFindingRepository.GetAllListAsync()
                                where f.InternalAuditPlanId == auditPlanId
-                               group new { f.Classification } by new { classification = f.Classification } into grp
+                               group new { f } by new
+                               {
+                                   classification = f.Classification,
+                                   afId = f.Id,
+                                   afQid = f.ChecklistQuestionId
+                               } into grp
                                select new
                                {
                                    Count = grp.Count(),
+                                   afId = grp.Key.afId,
+                                   afQid = grp.Key.afQid,
                                    classification = grp.Key.classification
                                }).ToList();
-                ViewBag.finding1 = finding[0].Count;
-                ViewBag.finding2 = finding[1].Count;
+               
+                ViewBag.finding = finding;
+                ViewBag.finding1 = finding.Where(c => c.classification == 1).Count();
+                ViewBag.finding2 = finding.Where(c => c.classification == 2).Count();
+                ViewBag.finding3 = finding.Where(c => c.classification == 3).Count();
+                ViewBag.finding4 = finding.Where(c => c.classification == 4).Count();
             }
 
             //  var data1 = (from acl in await _internalAuditPlanChecklistRepository.GetAllListAsync()
@@ -389,6 +417,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
         {
             public int? Compliant { get; set; }
             public string Question { get; set; }
+            public int? QuestionId { get; set; }
+
             public string Description { get; set; }
 
         }
@@ -463,5 +493,17 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
         //    return html;
         //}
     }
-  
+
+
+    public static class Extensions
+    {
+        public static ExpandoObject ToExpando(this object anonymousObject)
+        {
+            IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(anonymousObject);
+            IDictionary<string, object> expando = new ExpandoObject();
+            foreach (var item in anonymousDictionary)
+                expando.Add(item);
+            return (ExpandoObject)expando;
+        }
+    }
 }

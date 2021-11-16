@@ -22,7 +22,7 @@
 
                 <label class="form-label" for="InternalAuditActivity_StartTime">@L("ActivityStartTime")</label>
                 <div class="input-group">
-                    <input class="form-control" id="InternalAuditActivity_StartTime" type="text" name="StartDate" value="@Model.InternalAuditActivity.StartTime" />
+                    <input class="form-control" id="InternalAuditActivity_StartTime" type="text" name="startDate" value="@Model.InternalAuditActivity.StartTime" />
                     <span class="input-group-addon"><i class="fa fa-clock-o"></i></span>
                 </div>
 
@@ -30,14 +30,14 @@
             <div class="form-group">
                 <label class="form-label" for="InternalAuditActivity_EndTime">@L("ActivityEndTime")</label>
                 <div class="input-group">
-                    <input class="form-control" id="InternalAuditActivity_EndTime" type="text" name="EndDate" value="@Model.InternalAuditActivity.EndTime" />
+                    <input class="form-control" id="InternalAuditActivity_EndTime" type="text" name="endDate" value="@Model.InternalAuditActivity.EndTime" />
                     <span class="input-group-addon"><i class="fa fa-clock-o"></i></span>
                 </div>
             </div>
             <div class="form-group">
                 <label class="form-label" for="InternalAuditPlan_EndDate">@L("AuditTeam")</label>
 
-                <select id="MemberedActivityAuditTeam" class="form-control" multiple data-live-search="true">
+                <select id="MemberedActivityAuditTeam" name="MemberedActivityAuditTeam[]" class="form-control" multiple data-live-search="true">
                     @foreach (var flag in Model.AuditTeam)
                     {
                         long id = flag.Id;

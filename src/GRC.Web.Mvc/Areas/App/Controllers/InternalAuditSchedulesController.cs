@@ -210,11 +210,11 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 		[HttpPost]
-		public async Task<ViewComponentResult> GetNewChart(int? PlanId,int? id)
+		public async Task<ViewComponentResult> GetNewChart(int? PlanId,int? id,int Type)
 		{
 
 
-			return ViewComponent("BySubClause", new { auditPlanId= PlanId, ClauseId= id });
+			return ViewComponent("BySubClause", new { auditPlanId= PlanId, ClauseId= id,Type= Type });
 		}
 	}
 }

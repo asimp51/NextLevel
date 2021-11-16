@@ -16,96 +16,103 @@
 
         <input type="hidden" Id="InternalAuditSchedule_AuditTypeId" name="InternalAuditSchedule_AuditTypeId" value="@Model.AuditType" />
         <div class="form-row">
-            <div class="col-md-2" style="padding-top:85px">
-                <label style="font-size:120%;font-weight:700" class="form-label mb-4" for="ManagementReview_StartTime">@L("TentativeAuditDate")<span class="text-danger">*</span></label>
-                <div id="InternalAuditSchedule_Date" class="date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" class="date-picker"></div>
-
-                @*<input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />*@
-
-            </div>
-            <div class="col-md-1"></div>
-            <div class="col-md-4">
-                <label class="form-label" for="ManagementReview_StartTime"></label>
-                <select id="MemberedOrganizationUnits" class="dual-listbox" multiple
-                        data-available-title="@L("Department")"
-                        data-selected-title="@L("SelectedDepartment")"
-                        data-add="<i class='flaticon2-next'></i>"
-                        data-remove="<i class='flaticon2-back'></i>"
-                        data-add-all="<i class='flaticon2-fast-next'></i>"
-                        data-remove-all="<i class='flaticon2-fast-back'></i>">
-                    @foreach (var flag in Model.AllOrganizationUnits)
-                    {
-                        long selected = 0;
-                        @if (Model.IsEditMode)
-                        {
-                            if (Model.MemberedOrganizationUnits.Contains(flag.Id))
-                            {
-                                <option value="@flag.Id" selected="@selected.ToString().ToLower()">@flag.DisplayName</option>
-                            }
-                            else
-                            {
-                                <option value="@flag.Id">@flag.DisplayName</option>
-
-                            }
-
-                        }
-                        else
-                        {
-                            <option value="@flag.Id">@flag.DisplayName</option>
-
-                        }
-                    }
-                </select>
-
-
-            </div>
-
-            <div class="col-md-4">
-                <label class="form-label" for="ManagementReview_StartTime"></label>
-                <select id="MemberedAuditCriteria" class="dual-listbox" multiple
-                        data-available-title="@L("AuditCriteria")"
-                        data-selected-title="@L("SelectedAuditCriteria")"
-                        data-add="<i class='flaticon2-next'></i>"
-                        data-remove="<i class='flaticon2-back'></i>"
-                        data-add-all="<i class='flaticon2-fast-next'></i>"
-                        data-remove-all="<i class='flaticon2-fast-back'></i>">
-                    @foreach (var flag in Model.AuditCriteria)
-                    {
-                        @if (Model.IsEditMode)
-                        {
-                            if (Model.MemberedAuditCriteria.Contains(flag.Id))
-                            {
-                                <option value="@flag.Id" selected="@flag.Id.ToString().ToLower()">@flag.DisplayName</option>
-                            }
-                            else
-                            {
-                                <option value="@flag.Id">@flag.DisplayName</option>
-
-                            }
-
-                        }
-                        else
-                        {
-                            <option value="@flag.Id">@flag.DisplayName</option>
-                        }
-                    }
-                </select>
-
+            <div class="col-md-3">
+                <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")</label>
+                <input class="form-control" id="InternalAuditSchedule_AuditCode" placeholder="Audit Code" required value="@Model.InternalAuditSchedule.AuditCode" type="text" name="auditCode" />
 
             </div>
         </div>
+            <div class="form-row">
+                <div class="col-md-2" style="padding-top:85px">
+                    <label style="font-size:120%;font-weight:700" class="form-label mb-4" for="ManagementReview_StartTime">@L("TentativeAuditDate")<span class="text-danger">*</span></label>
+                    <div id="InternalAuditSchedule_Date" class="date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" class="date-picker"></div>
 
-        <div class="panel-content float-right mt-3">
-            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-            @*@if (!Model.IsEditMode)
+                    @*<input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" data-dateformat="dd/mm/yy" placeholder="Tentative Audit Date" name="InternalAuditSchedule_Date" value="@Model.InternalAuditSchedule.Date" />*@
+
+                </div>
+                <div class="col-md-1"></div>
+                <div class="col-md-4">
+                    <label class="form-label" for="ManagementReview_StartTime"></label>
+                    <select id="MemberedOrganizationUnits" name="MemberedOrganizationUnits[]" class="dual-listbox" multiple
+                            data-available-title="@L("Department")"
+                            data-selected-title="@L("SelectedDepartment")"
+                            data-add="<i class='flaticon2-next'></i>"
+                            data-remove="<i class='flaticon2-back'></i>"
+                            data-add-all="<i class='flaticon2-fast-next'></i>"
+                            data-remove-all="<i class='flaticon2-fast-back'></i>">
+                        @foreach (var flag in Model.AllOrganizationUnits)
+                        {
+                            long selected = 0;
+                            @if (Model.IsEditMode)
+                            {
+                                if (Model.MemberedOrganizationUnits.Contains(flag.Id))
+                                {
+                                    <option value="@flag.Id" selected="@selected.ToString().ToLower()">@flag.DisplayName</option>
+                                }
+                                else
+                                {
+                                    <option value="@flag.Id">@flag.DisplayName</option>
+
+                                }
+
+                            }
+                            else
+                            {
+                                <option value="@flag.Id">@flag.DisplayName</option>
+
+                            }
+                        }
+                    </select>
+
+
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="ManagementReview_StartTime"></label>
+                    <select id="MemberedAuditCriteria" name="MemberedAuditCriteria[]" class="dual-listbox" multiple
+                            data-available-title="@L("AuditCriteria")"
+                            data-selected-title="@L("SelectedAuditCriteria")"
+                            data-add="<i class='flaticon2-next'></i>"
+                            data-remove="<i class='flaticon2-back'></i>"
+                            data-add-all="<i class='flaticon2-fast-next'></i>"
+                            data-remove-all="<i class='flaticon2-fast-back'></i>">
+                        @foreach (var flag in Model.AuditCriteria)
+                        {
+                            @if (Model.IsEditMode)
+                            {
+                                if (Model.MemberedAuditCriteria.Contains(flag.Id))
+                                {
+                                    <option value="@flag.Id" selected="@flag.Id.ToString().ToLower()">@flag.DisplayName</option>
+                                }
+                                else
+                                {
+                                    <option value="@flag.Id">@flag.DisplayName</option>
+
+                                }
+
+                            }
+                            else
+                            {
+                                <option value="@flag.Id">@flag.DisplayName</option>
+                            }
+                        }
+                    </select>
+
+
+                </div>
+            </div>
+
+            <div class="panel-content float-right mt-3">
+                <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                @*@if (!Model.IsEditMode)
             {
                 <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
             }
             <button type="button" class="btn btn-default" onclick="window.history.back();">Back</button>*@
 
-        </div>
+            </div>
 
-    </div>
+        </div>
 
     
 </div>
@@ -115,7 +122,7 @@
 <div class="tab-pane fade @(((Model.IsEditMode || Model.AuditType==4 || Model.AuditType==5 || Model.AuditType==6)) ? "active show" : "")" id="internalAudit" role="tabpanel" aria-labelledby="internalAudit-tab">
 
 
-    <div class="kt-portlet__body my-5">
+    <div class="kt-portlet__body">
         @if (Model.IsEditMode)
         {
             <input type="hidden" id="InternalAuditSchedule_Id" name="InternalAuditSchedule_Id" value="@Model.InternalAuditSchedule.Id" />
@@ -129,9 +136,16 @@
         {
             <div class="form-row">
                 <div class="col-md-4 mb-3">
+                    <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")</label>
+                    <input class="form-control" id="InternalAuditSchedule_AuditCode" placeholder="Audit Id" required value="@Model.InternalAuditSchedule.AuditCode" type="text" name="auditCode" />
+
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="col-md-4 mb-3">
                     <label class="form-label mb-2"> @L("OrganizationName") </label>
                     <div class="input-group">
-                        <textarea rows="1" type="text" id="InternalAuditSchedule_OrganizationName" class="form-control" placeholder="Organization Name" name="InternalAuditSchedule_organizationName" value="@Model.InternalAuditSchedule.OrganizationName">@Model.InternalAuditSchedule.OrganizationName</textarea>
+                        <textarea rows="1" type="text" id="InternalAuditSchedule_OrganizationName" class="form-control" placeholder="Organization Name" name="organizationName" value="@Model.InternalAuditSchedule.OrganizationName">@Model.InternalAuditSchedule.OrganizationName</textarea>
                         <div class="input-group-append">
                             <span class="input-group-text fs-xl">
                                 <i class="fal fa-building"></i>
@@ -145,10 +159,17 @@
    {
     <div class="form-row">
         <div class="col-md-4 mb-3">
+            <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")</label>
+            <input class="form-control" id="InternalAuditSchedule_AuditCode" placeholder="Audit Code" required value="@Model.InternalAuditSchedule.AuditCode" type="text" name="auditCode" />
+
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="col-md-4 mb-3">
             <label class="form-label mb-2"> @L("SupplyChainName") </label>
             <div class="input-group">
 
-                <textarea type="text" rows="1" id="InternalAuditSchedule_SupplierName" class="form-control" placeholder="Supplier Name" name="InternalAuditSchedule_supplierName" value="@Model.InternalAuditSchedule.SupplierId">@Model.InternalAuditSchedule.SupplierId</textarea>
+                <textarea type="text" rows="1" id="InternalAuditSchedule_SupplierName" class="form-control" placeholder="Supplier Name" name="supplierName" value="@Model.InternalAuditSchedule.SupplierId">@Model.InternalAuditSchedule.SupplierId</textarea>
                 <div class="input-group-append">
                     <span class="input-group-text fs-xl">
                         <i class="fal fa-user"></i>
@@ -164,9 +185,16 @@ else
 {
     <div class="form-row">
         <div class="col-md-4 mb-3">
+            <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")</label>
+            <input class="form-control" id="InternalAuditSchedule_AuditCode" placeholder="Audit Code" required value="@Model.InternalAuditSchedule.AuditCode" type="text" name="auditCode" />
+
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="col-md-4 mb-3">
             <label class="form-label mb-2"> @L("CustomerName") </label>
             <div class="input-group">
-                <textarea type="text" rows="1" id="InternalAuditSchedule_CustomerName" class="form-control" placeholder="Customer Name" name="InternalAuditSchedule_customerName" value="@Model.InternalAuditSchedule.CustomerId">@Model.InternalAuditSchedule.CustomerId</textarea>
+                <textarea type="text" rows="1" id="InternalAuditSchedule_CustomerName" class="form-control" placeholder="Customer Name" name="customerName" value="@Model.InternalAuditSchedule.CustomerId">@Model.InternalAuditSchedule.CustomerId</textarea>
                 <div class="input-group-append">
                     <span class="input-group-text fs-xl">
                         <i class="fal fa-user"></i>
@@ -183,7 +211,7 @@ else
                 <label class="form-label mb-2"> @L("AuditPurpose") </label>
 
                 <div class="input-group">
-                    <textarea  id="InternalAuditSchedule_AuditPurpose" rows="1" placeholder="Audit Purpose" name="InternalAuditSchedule_auditPurpose" class="form-control">@Model.InternalAuditSchedule.AuditPurpose</textarea>
+                    <textarea id="InternalAuditSchedule_AuditPurpose" rows="1" placeholder="Audit Purpose" name="auditPurpose" class="form-control">@Model.InternalAuditSchedule.AuditPurpose</textarea>
 
                     <div class="input-group-append">
                         <span class="input-group-text fs-xl">
@@ -203,7 +231,7 @@ else
                     <label class="form-label mb-2"> @L("Location") </label>
 
                     <div class="input-group">
-                        <textarea rows="1" id="InternalAuditSchedule_auditLocation" placeholder="Audit Location" value="@Model.InternalAuditSchedule.AuditLocation" name="InternalAuditSchedule_auditLocation" class="form-control">@Model.InternalAuditSchedule.AuditLocation</textarea>
+                        <textarea rows="1" id="InternalAuditSchedule_auditLocation" placeholder="Audit Location" value="@Model.InternalAuditSchedule.AuditLocation" name="auditLocation" class="form-control">@Model.InternalAuditSchedule.AuditLocation</textarea>
 
                         <div class="input-group-append">
                             <span class="input-group-text">
@@ -231,7 +259,7 @@ else
             {
                 <div class="col-md-4">
                     <label class="form-label" for="ManagementReview_StartTime"></label>
-                    <select id="MemberedOrganizationUnits" class="dual-listbox" multiple
+                    <select id="MemberedOrganizationUnits" name="MemberedOrganizationUnits[]" class="dual-listbox" multiple
                             data-available-title="Department"
                             data-selected-title="Selected Department"
                             data-add="<i class='flaticon2-next'></i>"
@@ -268,7 +296,7 @@ else
 
             <div class="col-md-4">
                 <label class="form-label" for="ManagementReview_StartTime"></label>
-                <select id="MemberedAuditCriteria" class="dual-listbox" multiple
+                <select id="MemberedAuditCriteria" name="MemberedAuditCriteria[]" class="dual-listbox" multiple
                         data-available-title="Audit Criteria"
                         data-selected-title="Selected Audit Criteria"
                         data-add="<i class='flaticon2-next'></i>"
@@ -318,6 +346,14 @@ else
 </div>
 
     }
+
+
+
+
+
+
+
+
 
 <!--else
 {

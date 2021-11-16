@@ -287,6 +287,25 @@ namespace GRC.Web.Areas.App.Controllers
             return View(viewModel);
         }
 
+        public async Task<PartialViewResult> GetPlan(int id)
+        {
+
+            var data = ObjectMapper.Map<List<InternalAuditPlanDto>>(from cld in _internalAuditPlanRepository.GetAll()
+                           .Include(c=>c.InternalAuditPlanAuditors)
+                           .Include(c=>c.InternalAuditPlanAuditTeams)
+                           .Include(c => c.InternalAuditActivities)
+                           .ThenInclude(d => d.InternalAuditActivityAuditTeams)
+                           
+                        where cld.Id == id
+                        select cld).ToList();
+
+
+
+            return PartialView("_GetPlan", data.ToList());
+        }
+
+
+
         [HttpPost]
         public async Task<ViewComponentResult> GetDays(DateTime Startdate, DateTime Enddate, int planId = 0)
         {
@@ -390,6 +409,15 @@ namespace GRC.Web.Areas.App.Controllers
                         IC.TenantId = (int?)AbpSession.TenantId;
                     }
                     icId = await _internalAuditPlanChecklistRepository.InsertAndGetIdAsync(IC);
+                    var planSchid = (from a in _internalAuditPlanRepository.GetAll()
+                                     where a.Id == auditPlanId.Value
+                                     select a.InternalAuditScheduleId).FirstOrDefault();
+                    CreateOrEditInternalAuditScheduleDto auditS = new CreateOrEditInternalAuditScheduleDto
+                    {
+                        Id = planSchid,
+                        Status = 5
+                    };
+               var id= await _internalAuditSchedulesAppService.CreateOrEdit(auditS);
                 }
                 else
                 {
@@ -647,6 +675,15 @@ namespace GRC.Web.Areas.App.Controllers
                         IC.TenantId = (int?)AbpSession.TenantId;
                     }
                     icId = await _internalAuditPlanChecklistRepository.InsertAndGetIdAsync(IC);
+                    var planSchid = (from a in _internalAuditPlanRepository.GetAll()
+                                     where a.Id == auditPlanId.Value
+                                     select a.InternalAuditScheduleId).FirstOrDefault();
+                    CreateOrEditInternalAuditScheduleDto auditS = new CreateOrEditInternalAuditScheduleDto
+                    {
+                        Id = planSchid,
+                        Status = 5
+                    };
+                    var id = await _internalAuditSchedulesAppService.CreateOrEdit(auditS);
                 }
                 else
                 {
@@ -1010,7 +1047,7 @@ namespace GRC.Web.Areas.App.Controllers
                     AuditQuestion = AuditQ,
                     Question = getChecklistQuestionForEditOutput.Question,
                     QuestionId = getChecklistQuestionForEditOutput.Id,
-                    ChecklistSubClauseId = getChecklistQuestionForEditOutput.ChecklistSubClauseId,
+                    ChecklistSubClauseId = ChecklistSubClauseId,
                     InternalAuditPlanChecklistId= InternalAuditPlanChecklistId,
                     CLQ = CLQ,
                     AQ = AQ,
@@ -1026,7 +1063,7 @@ namespace GRC.Web.Areas.App.Controllers
                     AuditQuestion = AuditQ,
                     Question = getChecklistQuestionForEditOutput.Question,
                     QuestionId = getChecklistQuestionForEditOutput.Id,
-                    ChecklistSubClauseId = getChecklistQuestionForEditOutput.ChecklistSubClauseId,
+                    ChecklistSubClauseId = ChecklistSubClauseId,
                     InternalAuditPlanChecklistId= InternalAuditPlanChecklistId,
 
                     CLQ = CLQ,

@@ -261,14 +261,11 @@
                             </div>
                         </div>
                         <div class="panel-content float-right">
-                            @if (!Model.IsEditMode)
-                            {
-                                <button type="button" id="reportBtn" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("View")</button>
-                            }
-                            else if (!Model.ManagementReview.IsCompleted)
+                           
+                            @if (!Model.ManagementReview.IsCompleted)
                             {
                                 <input type="hidden" name="isCompleted" id="IsCompleted" />
-
+                                <button type="button" id="reportBtn" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("Report")</button>
                                 <button type="button" id="Notification" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-bell"></i> @L("SaveAndEnd")</button>
                                 <button type="button" id="ViewMinutes" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("ViewMinutes")</button>
                             }

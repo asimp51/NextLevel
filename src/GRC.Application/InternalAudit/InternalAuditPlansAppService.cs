@@ -132,17 +132,20 @@ namespace GRC.InternalAudit
 						await _internalAuditPlanAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
 				//	}
 				}
-				foreach (var item in input.MemberedAuditTeam)
+				if (input.MemberedAuditTeam != null)
 				{
-					//var AuditTeam = await _internalAuditPlanAuditTeamRepository.FirstOrDefaultAsync((int)item);
-					//if (AuditTeam == null)
-					//{
+					foreach (var item in input.MemberedAuditTeam)
+					{
+						//var AuditTeam = await _internalAuditPlanAuditTeamRepository.FirstOrDefaultAsync((int)item);
+						//if (AuditTeam == null)
+						//{
 						var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
 						InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
 						InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
 
 						await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
-				//	}
+						//	}
+					}
 				}
             }
             else

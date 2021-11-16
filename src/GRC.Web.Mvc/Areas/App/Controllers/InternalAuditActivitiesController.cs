@@ -26,8 +26,9 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<User, long> _userRepository;
         private readonly IRepository<InternalAuditActivityAuditor> _internalAuditActivityAuditorRepository;
         private readonly IRepository<InternalAuditActivityAuditTeam> _internalAuditActivityAuditTeamRepository;
-
-        public InternalAuditActivitiesController(IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<User, long> userRepository,IInternalAuditActivitiesAppService internalAuditActivitiesAppService, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository)
+        private readonly IRepository<InternalAuditActivity> _internalAuditActivityRepository;
+        private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
+        public InternalAuditActivitiesController(IRepository<InternalAuditPlan> internalAuditPlanRepository, IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<User, long> userRepository,IInternalAuditActivitiesAppService internalAuditActivitiesAppService, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository)
         {
             _internalAuditActivitiesAppService = internalAuditActivitiesAppService;
             _internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
@@ -35,6 +36,8 @@ namespace GRC.Web.Areas.App.Controllers
             _userRepository = userRepository;
             _internalAuditActivityAuditorRepository = internalAuditActivityAuditorRepository;
             _internalAuditActivityAuditTeamRepository = internalAuditActivityAuditTeamRepository;
+            _internalAuditActivityRepository = internalAuditActivityRepository;
+            _internalAuditPlanRepository = internalAuditPlanRepository;
         }
 
         public ActionResult Index()
@@ -81,6 +84,55 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.aSId = aSId;
 
             return PartialView("_GetAuditPlanActivityModel");
+        }
+
+        public async Task<JsonResult> GetSendNotified(int auditPlanid)
+        {
+            var internalAuditPlan = await _internalAuditPlanRepository.FirstOrDefaultAsync(auditPlanid);
+            int diff = (internalAuditPlan.EndDate.Date - internalAuditPlan.StartDate.Date).Days;
+            diff = diff + 1;
+            var activities = (from a in await _internalAuditActivityRepository.GetAllListAsync()
+                              where a.InternalAuditPlanId == auditPlanid && a.IsFinished==true
+                              select a).ToList();
+            //var group = activities.GroupBy(c => new { c.DayDate, c.IsFinished }).Select(group => new
+            //{
+            //    Date = group.Key.DayDate,
+            //    IsFinish = group.Any(f=>f.IsFinished==true),
+            //    Count = group.Count()
+            //});
+            bool IsCompleted = false;
+            if (diff == activities.Count)
+            {
+                IsCompleted = true;
+                //var internalAuditSchedule1 = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
+                //internalAuditSchedule1.Status = 3;
+
+                //await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule1);
+                //var auditor = (from ia in _internalAuditPlanAuditorRepository.GetAll()
+                //               where ia.InternalAuditPlanId == input.InternalAuditPlanId
+                //               select ia.AuditorId).ToList();
+                //var auditteam = (from ia in _internalAuditPlanAuditTeamRepository.GetAll()
+                //                 where ia.InternalAuditPlanId == input.InternalAuditPlanId
+                //                 select ia.AuditTeamId).ToList();
+                //foreach (var itm1 in auditor)
+                //{
+                //    var user = await UserManager.GetUserByIdAsync(itm1);
+                //    //await _userEmailer.(
+                //    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+
+                //}
+                //foreach (var itm2 in auditteam)
+                //{
+                //    var user = await UserManager.GetUserByIdAsync(itm2);
+                //    //await _userEmailer.(
+                //    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+
+                //}
+            }
+
+
+
+            return Json(IsCompleted);
         }
 
         public async Task<ViewComponentResult> GetAuditPlanActivityVC(int? id, int? auditPlanid, bool? isFinished, int? aSId)

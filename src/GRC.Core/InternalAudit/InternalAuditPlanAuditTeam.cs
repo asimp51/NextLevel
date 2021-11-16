@@ -12,7 +12,8 @@ namespace GRC.InternalAudit
 			
 
 		public virtual int InternalAuditPlanId { get; set; }
-		
+		[ForeignKey("InternalAuditPlanId")]
+		public InternalAuditPlan InternalAuditPlanFk { get; set; }
 		public virtual long AuditTeamId { get; set; }
 		
 

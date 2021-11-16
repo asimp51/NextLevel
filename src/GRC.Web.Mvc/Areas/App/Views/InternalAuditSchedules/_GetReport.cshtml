@@ -19,7 +19,7 @@
     int? Type = ViewBag.Type ;
 
 }
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AuditReport")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Ischart == 2 ? L("AuditReport") : L("AuditFiniding")))
 
 <div class="modal-body">
     <div class="panel-container show">
@@ -130,12 +130,12 @@
                                             cssClass: 'btn btn-brand dropdown-toggle',
                                             text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                                             items: [
-                                                {
-                                                    text: app.localize('View'),
-                                                    action: function (data) {
-                                                        _viewAuditFindingModal.open({ id: data.record.auditFinding.id });
-                                                    }
-                                                },
+                                                //{
+                                                //    text: app.localize('View'),
+                                                //    action: function (data) {
+                                                //        _viewAuditFindingModal.open({ id: data.record.auditFinding.id });
+                                                //    }
+                                                //},
                                                 {
                                                     text: app.localize('Edit'),
                                                     visible: function () {
@@ -210,6 +210,7 @@
                             }
 
                             function deleteAuditFinding(auditFinding) {
+                                debugger;
                                 abp.message.confirm(
                                     '',
                                     app.localize('AreYouSure'),

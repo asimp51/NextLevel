@@ -208,7 +208,7 @@
                             @foreach (var itma in itm.Minutes)
                             {
                                 <tr>
-                                    <td class=""><strong>@itma.Notes</strong></td>
+                                    <td class=""><strong>@Html.Raw(itma.Notes)</strong></td>
 
                                 </tr>
                             }

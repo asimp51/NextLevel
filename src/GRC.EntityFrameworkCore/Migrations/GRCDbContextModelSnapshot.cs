@@ -6062,6 +6062,8 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("InternalAuditPlanId");
+
                     b.HasIndex("TenantId");
 
                     b.ToTable("InternalAuditActivities");
@@ -6082,6 +6084,8 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("InternalAuditActivityId");
+
                     b.ToTable("InternalAuditActivityAuditTeams");
                 });
 
@@ -6099,6 +6103,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("InternalAuditActivityId");
 
                     b.ToTable("InternalAuditActivityAuditors");
                 });
@@ -6172,6 +6178,8 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("InternalAuditPlanId");
+
                     b.ToTable("InternalAuditPlanAuditTeams");
                 });
 
@@ -6190,6 +6198,8 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("InternalAuditPlanId");
+
                     b.ToTable("InternalAuditPlanAuditors");
                 });
 
@@ -6200,12 +6210,16 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("AuditCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("AuditLocation")
                         .HasColumnType("nvarchar(500)")
                         .HasMaxLength(500);
 
                     b.Property<string>("AuditPurpose")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasMaxLength(500);
 
                     b.Property<string>("AuditSummary")
                         .HasColumnType("nvarchar(max)");
@@ -10753,6 +10767,51 @@ namespace GRC.Migrations
                     b.HasOne("GRC.InternalAudit.ChecklistMaster", "ChecklistMasterFk")
                         .WithMany("ChecklistSubClauses")
                         .HasForeignKey("ChecklistMasterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.InternalAudit.InternalAuditActivity", b =>
+                {
+                    b.HasOne("GRC.InternalAudit.InternalAuditPlan", "InternalAuditPlanFk")
+                        .WithMany("InternalAuditActivities")
+                        .HasForeignKey("InternalAuditPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.InternalAudit.InternalAuditActivityAuditTeam", b =>
+                {
+                    b.HasOne("GRC.InternalAudit.InternalAuditActivity", "InternalAuditActivityFk")
+                        .WithMany("InternalAuditActivityAuditTeams")
+                        .HasForeignKey("InternalAuditActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.InternalAudit.InternalAuditActivityAuditor", b =>
+                {
+                    b.HasOne("GRC.InternalAudit.InternalAuditActivity", "InternalAuditActivityFk")
+                        .WithMany("InternalAuditActivityAuditors")
+                        .HasForeignKey("InternalAuditActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.InternalAudit.InternalAuditPlanAuditTeam", b =>
+                {
+                    b.HasOne("GRC.InternalAudit.InternalAuditPlan", "InternalAuditPlanFk")
+                        .WithMany("InternalAuditPlanAuditTeams")
+                        .HasForeignKey("InternalAuditPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.InternalAudit.InternalAuditPlanAuditor", b =>
+                {
+                    b.HasOne("GRC.InternalAudit.InternalAuditPlan", "InternalAuditPlanFk")
+                        .WithMany("InternalAuditPlanAuditors")
+                        .HasForeignKey("InternalAuditPlanId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

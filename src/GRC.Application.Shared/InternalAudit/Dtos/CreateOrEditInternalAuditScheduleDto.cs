@@ -47,10 +47,11 @@ namespace GRC.InternalAudit.Dtos
 		public virtual string Observation { get; set; }
 
 		public virtual string Objective { get; set; }
-		public List<string> MemberedOrganizationUnits { get; set; }
+		public List<long> MemberedOrganizationUnits { get; set; }
+		public virtual string AuditCode { get; set; }
 
 
-		public List<string> MemberedAuditCriteria { get; set; }
+		public List<int> MemberedAuditCriteria { get; set; }
 
 	}
 }

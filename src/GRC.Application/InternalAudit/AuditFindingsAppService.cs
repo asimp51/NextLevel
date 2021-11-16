@@ -187,7 +187,22 @@ namespace GRC.InternalAudit
 			var auditQuestion =  (from a in _auditQuestionRepository.GetAll()
 											where a.QuestionId == input.ChecklistQuestionId
 											select a).FirstOrDefault();
-			auditQuestion.ReportFinding= true;
+			if(input.isReportRefresh==1)
+            {
+				auditQuestion.FindingId = 2;
+				auditQuestion.ReportFinding = true;
+
+			}
+			else if(input.isReportRefresh == 2)
+            {
+				auditQuestion.FindingId = 1;
+				auditQuestion.ReportFinding = false;
+			}
+            else
+            {
+				auditQuestion.ReportFinding = true;
+
+			}
 			await _auditQuestionRepository.UpdateAsync(auditQuestion);
 			var auditFinding = ObjectMapper.Map<AuditFinding>(input);
 

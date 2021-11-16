@@ -162,7 +162,9 @@
                 //contentType: "application/json; charset=utf-8",
                 data: {
                     "id": 0,
-                    "ChecklistSubClauseId": data, //== 0 ? $("#typeId").val() : auditTypeId
+                    "ChecklistSubClauseId": data, //== 0 ? $("#typeId").val() : auditTypeId,
+                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
+
                    // "CLC": CLC
                 },
                 success: function (data) {
@@ -201,6 +203,8 @@
                 data: {
                     "id": 0,
                     "ChecklistSubClauseId": ChecklistSubClauseId, //== 0 ? $("#typeId").val() : auditTypeId
+                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
+
                 //    "ChecklistMasterClauseId": ChecklistMasterClauseId
                 },
                 success: function (data) {

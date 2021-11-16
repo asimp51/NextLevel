@@ -41,8 +41,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
             if (data1.Count != 0)
             {
                 var total = data1.Where(c => c.Finding == 1 || c.Finding == 2).Select(c => c.Count);
-                var f1count = (data1[0].Count * 100) / total.Sum();
-                var f2count = (data1[1].Count * 100) / total.Sum();
+                var f1count = Math.Round(((double)data1[0].Count * 100) / total.Sum());
+                var f2count = Math.Round(((double)data1[1].Count * 100) / total.Sum());
                 ViewBag.C = f1count;
                 ViewBag.N = f2count;
 
