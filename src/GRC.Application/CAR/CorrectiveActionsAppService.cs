@@ -407,7 +407,7 @@ namespace GRC.CAR
 		    if (output.CorrectiveAction.InternalAuditScheduleId != null)
             {
                 var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.InternalAuditScheduleId);
-                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AuditPurpose?.ToString();
+                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AuditCode?.ToString();
             }
 
 		    if (output.CorrectiveAction.ProductionOrganizationUnitId != null)
@@ -543,7 +543,7 @@ namespace GRC.CAR
 		    if (output.CorrectiveAction.InternalAuditScheduleId != null)
             {
                 var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.InternalAuditScheduleId);
-                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AuditPurpose?.ToString();
+                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AuditCode?.ToString();
             }
 
 		    if (output.CorrectiveAction.ProductionOrganizationUnitId != null)
@@ -1059,11 +1059,11 @@ namespace GRC.CAR
 			[AbpAuthorize(AppPermissions.Pages_CorrectiveActions)]
 			public async Task<List<CorrectiveActionInternalAuditScheduleLookupTableDto>> GetAllInternalAuditScheduleForTableDropdown()
 			{
-				return await _lookup_internalAuditScheduleRepository.GetAll()
+				return await _lookup_internalAuditScheduleRepository.GetAll().Where(c=>c.Status !=4 || c.Status==6)
 					.Select(internalAuditSchedule => new CorrectiveActionInternalAuditScheduleLookupTableDto
 					{
 						Id = internalAuditSchedule.Id,
-						DisplayName = internalAuditSchedule == null || internalAuditSchedule.AuditPurpose == null ? "" : internalAuditSchedule.AuditPurpose.ToString()
+						DisplayName = internalAuditSchedule == null || internalAuditSchedule.AuditCode == null ? "" : internalAuditSchedule.AuditCode.ToString()
 					}).ToListAsync();
 			}
 							

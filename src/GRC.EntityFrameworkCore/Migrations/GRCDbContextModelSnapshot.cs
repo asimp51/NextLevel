@@ -5859,6 +5859,8 @@ namespace GRC.Migrations
 
                     b.HasIndex("OrganizationUnitId");
 
+                    b.HasIndex("Standard");
+
                     b.HasIndex("TenantId");
 
                     b.ToTable("AuditFindings");
@@ -10727,6 +10729,10 @@ namespace GRC.Migrations
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
                         .HasForeignKey("OrganizationUnitId");
+
+                    b.HasOne("GRC.LookUps.LTAuditCriteria", "LTAuditCriteriaFk")
+                        .WithMany()
+                        .HasForeignKey("Standard");
                 });
 
             modelBuilder.Entity("GRC.InternalAudit.ChecklistMaster", b =>

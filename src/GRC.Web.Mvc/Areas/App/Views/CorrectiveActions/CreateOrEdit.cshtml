@@ -163,16 +163,16 @@
 
                                         <label class="col-md-1 col-form-label"> @L("NCCategoryId") </label>
                                         <div class="col-md-3">
-                                            @Html.DropDownList("ncCategoryId", new SelectList(Model.CategoryType, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.NCCategoryId.ToString() : "")), @L("SelectACategory"), new { @class = "form-control" })
+                                            @Html.DropDownList("ncCategoryId", new SelectList(Model.CategoryType, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.NCCategoryId.ToString() : "")), @L("SelectACategory"), new { @class = "form-control select2-multiple" })
                                         </div>
 
                                     </div>
 
                                     <div class="form-row cat1 ca" style="display:none">
                                         <div class="col-md-3 mb-3">
-                                            <label class="form-label"> @L("InternalAuditSchedule") </label>
+                                            <label class="form-label"> @L("InternalAudit") </label>
                                             <div class="form-group">
-                                                @Html.DropDownList("internalAuditScheduleId", new SelectList(Model.CorrectiveActionInternalAuditScheduleList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.InternalAuditScheduleId.ToString() : "")), @L("SelectAInternalAuditSchedule"), new { @class = "form-control" })
+                                                @Html.DropDownList("internalAuditScheduleId", new SelectList(Model.CorrectiveActionInternalAuditScheduleList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.InternalAuditScheduleId.ToString() : "")), @L("SelectAInternalAuditSchedule"), new { @class = "form-control select2-multiple" })
                                             </div>
                                         </div>
 
@@ -253,7 +253,7 @@
                                         <div class="col-md-3 mb-3">
                                             <label class="form-label"> @L("OrganizationUnit") </label>
                                             <div class="form-group">
-                                                @Html.DropDownList("productionOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ProductionOrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                                                @Html.DropDownList("productionOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ProductionOrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control select2-multiple" })
                                             </div>
                                         </div>
                                         <div class="col-md-3 mb-3">
@@ -423,7 +423,7 @@
                                         <div class="col-md-4 mb-3">
                                             <label class="form-label"> @L("DocumentManagement") </label>
                                             <div class="form-group">
-                                                @Html.DropDownList("documentManagementId", new SelectList(Model.CorrectiveActionDocumentManagementList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.DocumentManagementId.ToString() : "")), @L("SelectADocumentManagement"), new { @class = "form-control" })
+                                                @Html.DropDownList("documentManagementId", new SelectList(Model.CorrectiveActionDocumentManagementList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.DocumentManagementId.ToString() : "")), @L("SelectADocumentManagement"), new { @class = "form-control select2-multiple" })
                                             </div>
 
                                         </div>
@@ -566,7 +566,7 @@
 
                                                     <div class="row">
                                                         <div class="col-md-12">
-                                                            <div class="dropzone needsclick" id="myDropzone0">
+                                                            <div class="dropzone needsclick" id="myDropzone3">
                                                                 <div class="dz-message needsclick">
                                                                     <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
                                                                     <span class="text-uppercase">Drop files here or click to upload.</span>
@@ -679,11 +679,11 @@
                                                                         <div class="form-group position-relative">
                                                                             <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionDueDate" type="text" name="correctionDueDate" value="@Model.CorrectiveAction.CorrectionDueDate" />
                                                                         </div>
-                                                                        <label class="form-label"> @L("CorrectionStatus") </label>
+                                                                        @*<label class="form-label"> @L("CorrectionStatus") </label>
                                                                         <div class="form-group">
-                                                                            @Html.DropDownList("correctionStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control" })
+                                                                            @Html.DropDownList("correctionStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control select2-multiple" })
 
-                                                                        </div>
+                                                                        </div>*@
                                                                     </div>
                                                                 </div>
 
@@ -708,11 +708,11 @@
                                                                         <div class="form-group position-relative">
                                                                             <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionVerificationDueDate" type="text" name="correctionVerificationDueDate" value="@Model.CorrectiveAction.CorrectionVerificationDueDate" />
                                                                         </div>
-                                                                        <label class="form-label"> @L("CorrectionVerificationStatus") </label>
-                                                                        <div class="form-group">
-                                                                            @Html.DropDownList("correctionVerificationStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionVerificationStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control" })
+                                                                        @*<label class="form-label"> @L("CorrectionVerificationStatus") </label>
+                                                                            <div class="form-group">
+                                                                                @Html.DropDownList("correctionVerificationStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionVerificationStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control select2-multiple" })
 
-                                                                        </div>
+                                                                            </div>*@
                                                                     </div>
                                                                 </div>
 
@@ -738,11 +738,11 @@
                                                                         <div class="form-group position-relative">
                                                                             <input class="form-control m-input date-picker" id="CorrectiveAction_InvestigationDueDate" type="text" name="investigationDueDate" value="@Model.CorrectiveAction.InvestigationDueDate" />
                                                                         </div>
-                                                                        <label class="form-label"> @L("InvestigationStatus") </label>
-                                                                        <div class="form-group">
-                                                                            @Html.DropDownList("investigationStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.InvestigationStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control" })
+                                                                        @*<label class="form-label"> @L("InvestigationStatus") </label>
+                                                                            <div class="form-group">
+                                                                                @Html.DropDownList("investigationStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.InvestigationStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control select2-multiple" })
 
-                                                                        </div>
+                                                                            </div>*@
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -765,11 +765,11 @@
                                                                         <div class="form-group position-relative">
                                                                             <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndApproveDate" type="text" name="reviewAndApproveDate" value="@Model.CorrectiveAction.ReviewAndApproveDate" />
                                                                         </div>
-                                                                        <label class="form-label"> @L("ReviewAndApproveStatus") </label>
+                                                                        @*<label class="form-label"> @L("ReviewAndApproveStatus") </label>
                                                                         <div class="form-group">
-                                                                            @Html.DropDownList("reviewAndApproveStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApproveStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control" })
+                                                                            @Html.DropDownList("reviewAndApproveStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApproveStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control select2-multiple" })
 
-                                                                        </div>
+                                                                        </div>*@
                                                                     </div>
                                                                 </div>
 
@@ -793,11 +793,11 @@
                                                                     <div class="form-group position-relative">
                                                                         <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectiveDate" type="text" name="correctiveDate" value="@Model.CorrectiveAction.CorrectiveDate" />
                                                                     </div>
-                                                                    <label class="form-label"> @L("CorrectiveStatus") </label>
+                                                                    @*<label class="form-label"> @L("CorrectiveStatus") </label>
                                                                     <div class="form-group">
-                                                                        @Html.DropDownList("correctiveStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control" })
+                                                                        @Html.DropDownList("correctiveStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control select2-multiple" })
 
-                                                                    </div>
+                                                                    </div>*@
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -818,11 +818,11 @@
                                                                     <div class="form-group position-relative">
                                                                         <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndVerificationDate" type="text" name="reviewAndVerificationDate" value="@Model.CorrectiveAction.ReviewAndVerificationDate" />
                                                                     </div>
-                                                                    <label class="form-label"> @L("ReviewAndVerificationStatus") </label>
+                                                                    @*<label class="form-label"> @L("ReviewAndVerificationStatus") </label>
                                                                     <div class="form-group">
-                                                                        @Html.DropDownList("reviewAndVerificationStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerificationStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control" })
+                                                                        @Html.DropDownList("reviewAndVerificationStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerificationStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control select2-multiple" })
 
-                                                                    </div>
+                                                                    </div>*@
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -898,7 +898,7 @@
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group">
                                                 <label class="form-label" for="reassignUserId">@L("ReviewAndApproveBy")</label>
-                                                @Html.DropDownList("correctiveActionById", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveActionById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                @Html.DropDownList("correctiveActionById", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveActionById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
 
                                             </div>
 
@@ -1123,7 +1123,7 @@
                                         <div class="col-md-3">
                                             <div class="form-group">
                                                 <label class="form-label" for="CorrectiveAction_RCAMethod">@L("RCAMethod")</label>
-                                                @Html.DropDownList("rcaMethod", new SelectList(Model.Method, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.RCAMethod.ToString() : "")), @L("SelectAMethod"), new { @class = "form-control" })
+                                                @Html.DropDownList("rcaMethod", new SelectList(Model.Method, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.RCAMethod.ToString() : "")), @L("SelectAMethod"), new { @class = "form-control select2-multiple" })
 
                                             </div>
                                         </div>
@@ -1371,7 +1371,7 @@
                                         <div class="col-md-3">
                                             <div class="form-group">
                                                 <label for="CorrectiveAction_StaffSelection">@L("StaffSelection")</label>
-                                                @Html.DropDownList("staffSelection", new SelectList(Model.Staff, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.StaffSelection.ToString() : "")), @L("SelectAStaffSelectioMethod"), new { @class = "form-control" })
+                                                @Html.DropDownList("staffSelection", new SelectList(Model.Staff, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.StaffSelection.ToString() : "")), @L("SelectAStaffSelectioMethod"), new { @class = "form-control select2-multiple" })
 
                                             </div>
                                         </div>
@@ -1469,7 +1469,7 @@
                                                         <div class="col-md-4">
                                                             <div class="form-group">
                                                                 <label for="reviewAndApprovedById">@L("ActionReviewAndApproved")</label>
-                                                                @Html.DropDownList("reviewAndApprovedById", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApprovedById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                                @Html.DropDownList("reviewAndApprovedById", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApprovedById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-multiple" })
                                                             </div>
                                                         </div>
                                                         <div class="col-md-2">
@@ -1531,7 +1531,7 @@
                                                         <div class="col-md-4">
                                                             <div class="form-group">
                                                                 <label for="CorrectiveAction_CorrectiveActionId">@L("CorrectiveActionId")</label>
-                                                                @Html.DropDownList("correctiveActionId", new SelectList(Model.Implementation, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveActionId.ToString() : "")), @L("Select"), new { @class = "form-control" })
+                                                                @Html.DropDownList("correctiveActionId", new SelectList(Model.Implementation, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveActionId.ToString() : "")), @L("Select"), new { @class = "form-control select2-multiple" })
 
                                                             </div>
 
@@ -1554,7 +1554,7 @@
                                                             <div class="col-md-4">
                                                                 <div class="form-group mb-5">
                                                                     <label for="reviewAndApprovedById">@L("ActionReviewAndApproved")</label>
-                                                                    @Html.DropDownList("reviewAndApprovedById", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApprovedById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                                    @Html.DropDownList("reviewAndApprovedById", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApprovedById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                                                                 </div>
                                                                 <div class="form-group position-relative">
                                                                     <label for="CorrectiveAction_CorrectiveActionDate">@L("CorrectiveActionDate")</label>
@@ -1713,13 +1713,13 @@
                                                             <div class="col-md-4 sentback" style="display:none">
                                                                 <div class="form-group">
                                                                     <label for="sentbackUserId"></label>
-                                                                    @Html.DropDownList("sentbackUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.SentbackUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                                    @Html.DropDownList("sentbackUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.SentbackUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-4">
                                                                 <div class="form-group">
                                                                     <label class="form-label" for="actionVerfiedUserId">@L("ActionVerfied")</label>
-                                                                    @Html.DropDownList("actionVerfiedUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ActionVerfiedUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                                    @Html.DropDownList("actionVerfiedUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ActionVerfiedUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-2">

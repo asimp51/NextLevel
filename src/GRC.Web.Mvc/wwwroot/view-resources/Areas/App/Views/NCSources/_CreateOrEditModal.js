@@ -1,7 +1,7 @@
 ﻿(function ($) {
     app.modals.CreateOrEditNCSourceModal = function () {
 
-        var _ncSourcesService = abp.services.app.ncSources;
+        var _ncSourcesService = abp.services.app.nCSources;
 
         var _modalManager;
         var _$ncSourceInformationForm = null;

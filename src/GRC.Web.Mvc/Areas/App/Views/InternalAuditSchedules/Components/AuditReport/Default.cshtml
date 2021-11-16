@@ -418,8 +418,8 @@
                                 <th>@L("File")</th>
                                 <th>@L("Classification")</th>
                                 <th>@L("Question")</th>
-                                <th>@L("OrganizationProcess")</th>
-                                <th>@L("Deparment")</th>
+                                @*<th>@L("OrganizationProcess")</th>*@
+                                <th>@L("Department")</th>
                             </tr>
                         </thead>
                     </table>
@@ -905,9 +905,14 @@
                                 edit: abp.auth.hasPermission('Pages.AuditFindings.Edit'),
                                 'delete': abp.auth.hasPermission('Pages.AuditFindings.Delete')
                             };
+                            var _createOrEditModal = new app.ModalManager({
+                                viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
+                                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_CreateOrEditModal.js',
+                                modalClass: 'CreateOrEditAuditFindingModal'
+                            });
 
                             $(".del").on('click', function (event, state) {
-                                deleteAuditFinding(this.id);
+                                deleteAuditFinding(this.id,1);
 
                             });
                             $(".add").on('click', function (event, state) {
@@ -921,7 +926,7 @@
                                 modalClass: 'CreateOrEditAuditFindingModal'
                             });
 
-                            
+
                             //var _viewAuditFindingModal = new app.ModalManager({
                             //    viewUrl: abp.appPath + 'App/AuditFindings/ViewauditFindingModal',
                             //    modalClass: 'ViewAuditFindingModal'
@@ -937,10 +942,17 @@
                                 return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
                             }
 
-                            var dataTable = _$auditFindingsTable.DataTable({
+                                                        var dataTable = _$auditFindingsTable.DataTable({
                                 paging: true,
                                 serverSide: true,
                                 processing: true,
+                                responsive:true,
+                                createdRow: function (row, data, dataIndex) {
+
+                                    if (data.auditFinding.classification == 4) {
+                                        $(row).css('background-color',"#2196f3");
+                                    }
+                                },
                                 listAction: {
                                     ajaxFunction: _auditFindingsService.getAll,
                                     inputFilter: function () {
@@ -995,15 +1007,15 @@
                                                         return _permissions.delete;
                                                     },
                                                     action: function (data) {
-                                                        deleteAuditFinding(data.record.auditFinding.id);
+                                                        deleteAuditFinding(data.record.auditFinding);
                                                     }
                                                 }]
                                         }
                                     },
                                     {
                                         targets: 1,
-                                        data: "auditFinding.standard",
-                                        name: "standard"
+                                        data: "auditCriteriaName",
+                                        name: "lTAuditCriteriaFk.auditCriteriaName"
                                     },
                                     {
                                         targets: 2,
@@ -1028,7 +1040,40 @@
                                     {
                                         targets: 6,
                                         data: "auditFinding.classification",
-                                        name: "classification"
+                                        name: "classification",
+                                        render: (data, type, row, meta) => {
+                                            var classification = {
+                                                1:
+                                                {
+                                                    'title': 'Minor NC',
+                                                    'class': 'btn warning'
+                                                },
+                                                2:
+                                                {
+                                                    'title': 'Major NC',
+                                                    'class': 'badge-success'
+                                                },
+                                                3:
+                                                {
+                                                    'title': 'Observation',
+                                                    'class': 'badge-secondary'
+                                                },
+                                                4:
+                                                {
+                                                    'title': 'To be determined later',
+                                                    'class': 'bg-danger-100 text-white'
+                                                },
+
+
+                                            };
+                                            if (typeof classification[data] === 'undefined') {
+                                                return data;
+                                            }
+                                            return '<span>' + classification[data].title + '</span>';
+
+
+                                        }
+
                                     },
 
                                     {
@@ -1036,24 +1081,27 @@
                                         data: "checklistQuestionQuestion",
                                         name: "checklistQuestionFk.question"
                                     },
+                                    //{
+                                    //    targets: 8,
+                                    //    data: "organizationProcessOrganizationProcessName",
+                                    //    name: "organizationProcessFk.organizationProcessName"
+                                    //},
                                     {
                                         targets: 8,
-                                        data: "organizationProcessOrganizationProcessName",
-                                        name: "organizationProcessFk.organizationProcessName"
-                                    },
-                                    {
-                                        targets: 9,
                                         data: "organizationUnitDisplayName",
                                         name: "organizationUnitFk.displayName"
                                     }
                                 ]
+
                             });
+
+
 
                             function getAuditFindings() {
                                 dataTable.ajax.reload();
                             }
 
-                            function deleteAuditFinding(auditFinding) {
+                            function deleteAuditFinding(auditFinding,IsRefresh) {
                                 abp.message.confirm(
                                     '',
                                     app.localize('AreYouSure'),
@@ -1064,6 +1112,10 @@
                                             }).done(function () {
                                                 getAuditFindings(true);
                                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                if (IsRefresh == 1) {
+                                                    abp.event.trigger('app.RegenerateReport', { auditPlanid: $("#internalAuditPlanId").val(), Ischart: 3, Type: 1 });
+
+                                                }
                                             });
                                         }
                                     }

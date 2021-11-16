@@ -6,6 +6,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using GRC.LookUps;
 
 namespace GRC.InternalAudit
 {
@@ -16,7 +17,9 @@ namespace GRC.InternalAudit
 			
 
 		public virtual int? Standard { get; set; }
-		
+		[ForeignKey("Standard")]
+		public LTAuditCriteria LTAuditCriteriaFk { get; set; }
+
 		public virtual string Requirement { get; set; }
 		
 		public virtual string Finding { get; set; }

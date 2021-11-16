@@ -2,7 +2,7 @@
     $(function () {
 
         var _$ncSourcesTable = $('#NCSourcesTable');
-        var _ncSourcesService = abp.services.app.ncSources;
+        var _ncSourcesService = abp.services.app.nCSources;
 		
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,

@@ -19,7 +19,7 @@
     int? Type = ViewBag.Type ;
 
 }
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Ischart == 2 ? L("AuditReport") : L("AuditFiniding")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Ischart == 2 ?  L("AuditFiniding") : L("AuditReport")))
 
 <div class="modal-body">
     <div class="panel-container show">
@@ -27,7 +27,7 @@
             @if (Ischart == 1)
             {
                 <div id="pie1">
-                    @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = PlanId, IsList = false,Type= Type })
+                    @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = PlanId, IsList = false, Type = Type })
                 </div>
                 <div id="pie2">
                     @await Component.InvokeAsync(typeof(ByClauseViewComponent), new { auditPlanId = PlanId, Type = Type })
@@ -38,7 +38,7 @@
             }
             else if (Ischart == 2)
             {
-                <table id="AuditFindingsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                <table id="AuditFindingsTable" class="table table-bordered table-hover table-striped w-100">
                     <thead>
                         <tr>
                             <th>@L("Actions")</th>
@@ -46,11 +46,11 @@
                             <th>@L("Requirement")</th>
                             <th>@L("Finding")</th>
                             <th>@L("Evidence")</th>
-                            <th>@L("FilePath")</th>
+                            <th>@L("File")</th>
                             <th>@L("Classification")</th>
-                            <th>@L("ChecklistQuestionQuestion")</th>
-                            <th>@L("OrganizationProcessOrganizationProcessName")</th>
-                            <th>@L("OrganizationUnitDisplayName")</th>
+                            <th>@L("Question")</th>
+                            @*<th>@L("OrganizationProcess")</th>*@
+                            <th>@L("Department")</th>
                         </tr>
                     </thead>
                 </table>
@@ -97,6 +97,13 @@
                                 paging: true,
                                 serverSide: true,
                                 processing: true,
+                                responsive:true,
+                                createdRow: function (row, data, dataIndex) {
+                                  
+                                    if (data.auditFinding.classification == 4) {
+                                        $(row).css('background-color',"#2196f3");
+                                    }
+                                },
                                 listAction: {
                                     ajaxFunction: _auditFindingsService.getAll,
                                     inputFilter: function () {
@@ -158,8 +165,8 @@
                                     },
                                     {
                                         targets: 1,
-                                        data: "auditFinding.standard",
-                                        name: "standard"
+                                        data: "auditCriteriaName",
+                                        name: "lTAuditCriteriaFk.auditCriteriaName"
                                     },
                                     {
                                         targets: 2,
@@ -184,7 +191,41 @@
                                     {
                                         targets: 6,
                                         data: "auditFinding.classification",
-                                        name: "classification"
+                                        name: "classification",
+                                        render: (data, type, row, meta) => {
+                                            debugger;
+                                            var classification = {
+                                                1:
+                                                {
+                                                    'title': 'Minor NC',
+                                                    'class': 'btn warning'
+                                                },
+                                                2:
+                                                {
+                                                    'title': 'Major NC',
+                                                    'class': 'badge-success'
+                                                },
+                                                3:
+                                                {
+                                                    'title': 'Observation',
+                                                    'class': 'badge-secondary'
+                                                },
+                                                4:
+                                                {
+                                                    'title': 'To be determined later',
+                                                    'class': 'bg-danger-100 text-white'
+                                                },
+                                              
+
+                                            };
+                                            if (typeof classification[data] === 'undefined') {
+                                                return data;
+                                            }
+                                            return '<span>' + classification[data].title + '</span>';
+                                        
+
+                                        }
+
                                     },
 
                                     {
@@ -192,17 +233,18 @@
                                         data: "checklistQuestionQuestion",
                                         name: "checklistQuestionFk.question"
                                     },
+                                    //{
+                                    //    targets: 8,
+                                    //    data: "organizationProcessOrganizationProcessName",
+                                    //    name: "organizationProcessFk.organizationProcessName"
+                                    //},
                                     {
                                         targets: 8,
-                                        data: "organizationProcessOrganizationProcessName",
-                                        name: "organizationProcessFk.organizationProcessName"
-                                    },
-                                    {
-                                        targets: 9,
                                         data: "organizationUnitDisplayName",
                                         name: "organizationUnitFk.displayName"
                                     }
                                 ]
+                              
                             });
 
                             function getAuditFindings() {

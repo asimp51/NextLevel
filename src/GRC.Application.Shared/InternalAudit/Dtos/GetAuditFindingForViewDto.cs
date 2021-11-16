@@ -5,6 +5,8 @@
 		public AuditFindingDto AuditFinding { get; set; }
 
 		public string ChecklistQuestionQuestion { get; set;}
+		public string AuditCriteriaName { get; set; }
+
 
 		public string OrganizationProcessOrganizationProcessName { get; set;}
 
