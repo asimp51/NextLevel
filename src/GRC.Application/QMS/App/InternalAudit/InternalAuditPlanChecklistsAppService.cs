@@ -81,20 +81,21 @@ namespace GRC.QMS.App.InternalAudit
             return output;
         }
 
-        public async Task CreateOrEdit(CreateOrEditInternalAuditPlanChecklistDto input)
+        public async Task<int> CreateOrEdit(CreateOrEditInternalAuditPlanChecklistDto input)
         {
             if (input.Id == null)
             {
-                await Create(input);
+              return  await Create(input);
             }
             else
             {
                 await Update(input);
+                return input.Id.Value;
             }
         }
 
         [AbpAuthorize(AppPermissions.Pages_InternalAuditPlanChecklists_Create)]
-        protected virtual async Task Create(CreateOrEditInternalAuditPlanChecklistDto input)
+        protected virtual async Task<int> Create(CreateOrEditInternalAuditPlanChecklistDto input)
         {
             var internalAuditPlanChecklist = ObjectMapper.Map<InternalAuditPlanChecklist>(input);
 
@@ -105,7 +106,7 @@ namespace GRC.QMS.App.InternalAudit
             }
 
 
-            await _internalAuditPlanChecklistRepository.InsertAsync(internalAuditPlanChecklist);
+           return await _internalAuditPlanChecklistRepository.InsertAndGetIdAsync(internalAuditPlanChecklist);
         }
 
         [AbpAuthorize(AppPermissions.Pages_InternalAuditPlanChecklists_Edit)]

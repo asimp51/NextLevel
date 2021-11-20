@@ -12,8 +12,9 @@ namespace GRC.QMS.App.InternalAudit.Dtos
 		
 		
 		public int ChecklistId { get; set; }
-		
-		
+		public virtual int? Type { get; set; }
 
-    }
+
+
+	}
 }

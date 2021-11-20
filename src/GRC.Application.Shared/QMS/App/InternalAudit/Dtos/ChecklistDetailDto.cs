@@ -11,7 +11,7 @@ namespace GRC.QMS.App.InternalAudit.Dtos
 		public string ChecklistName { get; set; }
 
 		public string Description { get; set; }
-        public List<ChecklistMasterDto> ChecklistMasterList { get; set; }
+        public List<ChecklistMasterDto> ChecklistMasters { get; set; }
 
 
 

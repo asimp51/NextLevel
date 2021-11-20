@@ -279,7 +279,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             IFormFile file = Request.Form.Files[0];
             ChecklistDetailDto checkListDetail = new ChecklistDetailDto();
-            checkListDetail.ChecklistMasterList = new List<ChecklistMasterDto>();
+            checkListDetail.ChecklistMasters= new List<ChecklistMasterDto>();
             ////using (OLEDBConnection connection = new OleDbConnection(OledbConnectionString))
             ////{
             //    OleDbCommand command = new OleDbCommand("SELECT * FROM[Sheet1$]", connection);
@@ -401,8 +401,8 @@ namespace GRC.Web.Areas.App.Controllers
                                     ChecklistMasterDto ChecklistMasterSingle = new ChecklistMasterDto();
                                     ChecklistMasterSingle.MainClauseTitle = MainClause;
                                     ChecklistMasterSingle.ChecklistDetailId = Id;
-                                    checkListDetail.ChecklistMasterList.Add(ChecklistMasterSingle);
-                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClauses = new List<ChecklistSubClauseDto>();
+                                    checkListDetail.ChecklistMasters.Add(ChecklistMasterSingle);
+                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses = new List<ChecklistSubClauseDto>();
                                     k = -1;
                                 }
                             }
@@ -414,8 +414,8 @@ namespace GRC.Web.Areas.App.Controllers
                                     string SubClause = result.Tables[0].Rows[i]["Sub Clause"].ToString();
                                     ChecklistSubClauseDto ChecklistSubSingle = new ChecklistSubClauseDto();
                                     ChecklistSubSingle.SubClause = SubClause;
-                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClauses.Add(ChecklistSubSingle);
-                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClauses[k].ChecklistQuestions = new List<ChecklistQuestionDto>();
+                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses.Add(ChecklistSubSingle);
+                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions = new List<ChecklistQuestionDto>();
                                     l = -1;
                                 }
                             }
@@ -427,8 +427,8 @@ namespace GRC.Web.Areas.App.Controllers
                                     string Question = result.Tables[0].Rows[i]["Question"].ToString();
                                     ChecklistQuestionDto ChecklistQuestionSingle = new ChecklistQuestionDto();
                                     ChecklistQuestionSingle.Question = Question;
-                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClauses[k].ChecklistQuestions.Add(ChecklistQuestionSingle);
-                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses = new List<ChecklistQuestionOrganizationProcessDto>();
+                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions.Add(ChecklistQuestionSingle);
+                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses = new List<ChecklistQuestionOrganizationProcessDto>();
 
                                 }
                             }
@@ -442,7 +442,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                    where op.OrganizationProcessName == data
                                                    select op).FirstOrDefault();
                                     ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                             if (z == 6)
@@ -456,7 +456,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                    where op.OrganizationProcessName == data
                                                    select op).FirstOrDefault();
                                     ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                             if (z == 7)
@@ -470,7 +470,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                    where op.OrganizationProcessName == data
                                                    select op).FirstOrDefault();
                                     ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                             if (z == 8)
@@ -484,7 +484,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                    where op.OrganizationProcessName == data
                                                    select op).FirstOrDefault();
                                     ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                             if (z == 9)
@@ -498,7 +498,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                    where op.OrganizationProcessName == data
                                                    select op).FirstOrDefault();
                                     ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                             if (z == 10)
@@ -512,7 +512,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                    where op.OrganizationProcessName == data
                                                    select op).FirstOrDefault();
                                     ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                                    checkListDetail.ChecklistMasterList[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
                         }

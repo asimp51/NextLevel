@@ -1805,7 +1805,7 @@
 
     <text name="MeetingsStats">Meetings Stats</text>
     <text name="Planned">Planned</text>
-    <text name="AuditCode">Audit Id</text>
+    <text name="AuditCode">Audit ID</text>
 
     <text name="InPlanning">In Planning</text>
     <text name="InProgress">In Progress</text>
@@ -1814,8 +1814,10 @@
     <text name="Cancelled">Cancelled</text>
     <text name="Completed">Completed</text>
     <text name="Day">Day</text>
-    <text name="ActivityStartTime">Activity Start Time</text>
-    <text name="ActivityEndTime">Activity End Time</text>
+    <text name="StandardItems">Standard Items</text>
+
+    <text name="ActivityStartTime">Start Time</text>
+    <text name="ActivityEndTime">End Time</text>
     <text name="ActivityDescription">Activity Description</text>
     <text name="SaveAndAddAnotherActivity">Save And Add Another Activity</text>
     <text name="SaveAndFinish">Save And Finish</text>
@@ -1856,7 +1858,7 @@
     <text name="AuditPurpose">Audit purpose</text>
     <text name="CustomerId">Customer id</text>
     <text name="AuditPlan">Audit Plan</text>
-    <text name="Doyouwanttocancelthismeetingandnotifytoinvitees">Do you want to cancel this meeting and notify to invitees</text>
+    <text name="Doyouwanttocancelthismeetingandnotifytoinvitees">Do you want to cancel this meeting and notify to AuditCodeinvitees</text>
 
     <text name="SelectChecklist">Select Checklist</text>
     <text name="AuditPlanActivities">Audit plan activity</text>

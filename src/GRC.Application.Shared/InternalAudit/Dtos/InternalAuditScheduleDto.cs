@@ -33,9 +33,14 @@ namespace GRC.InternalAudit.Dtos
 		public virtual string Signature { get; set; }
 
 		public virtual string CancelReason { get; set; }
+
+		public virtual string AuditSummary { get; set; }
+
+		public virtual string Confidentiality { get; set; }
+		public virtual string Observation { get; set; }
+
+		public virtual string Objective { get; set; }
 		public virtual string AuditCode { get; set; }
-
-
 
 	}
 }

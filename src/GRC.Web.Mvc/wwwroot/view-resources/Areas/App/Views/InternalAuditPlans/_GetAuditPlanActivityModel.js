@@ -82,8 +82,8 @@
 
                 return $state;
             }
-
-
+            modal.find("#department").select2();
+            
             modal.find("#MemberedActivityAuditTeam").select2({
                 templateResult: formatState,
                 templateSelection: formatState1
@@ -92,7 +92,7 @@
 
             modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
-                format: "HH:mm",
+                format: "hh:mm a"
                
             });
 
@@ -381,7 +381,7 @@
                     abp.notify.success(app.localize('SavedSuccessfully'));
                     //  _modalManager.close();
                 //   abp.event.trigger('app.createOrEditInternalAuditActivityModalSaved');
-                    abp.event.trigger('app.CheckSendNotified', { planId: internalauditplan });
+                //    abp.event.trigger('app.CheckSendNotified', { planId: internalauditplan });
 
                    // abp.event.trigger('app.PlanNotified');
                     if (typeof (successCallback) === 'function') {
@@ -394,28 +394,28 @@
             }
 
 
-            abp.event.on('app.CheckSendNotified', function (pid) {
+            //abp.event.on('app.CheckSendNotified', function (pid) {
 
-                abp.ui.setBusy();
-                //   e.preventDefault()
+            //    abp.ui.setBusy();
+            //    //   e.preventDefault()
 
-                $.ajax({
-                    url: abp.appPath + "App/InternalAuditActivities/GetSendNotified",
-                    type: 'POST',
-                    datatype: 'html',
-                    data: { auditPlanid: pid.planId },
-                    success: function (data) {
-                        abp.ui.clearBusy();
-                        if (data.result) {
-                            debugger;
-                            $("#Planviewer").show();
-                        }
+            //    $.ajax({
+            //        url: abp.appPath + "App/InternalAuditActivities/GetSendNotified",
+            //        type: 'POST',
+            //        datatype: 'html',
+            //        data: { auditPlanid: pid.planId },
+            //        success: function (data) {
+            //            abp.ui.clearBusy();
+            //            if (data.result) {
+            //                debugger;
+            //                $("#Planviewer").show();
+            //            }
                       
-                    }
-                });
+            //        }
+            //    });
 
 
-            });
+            //});
 
 
             abp.event.on('app.UpdateActivity', function (pid) {
@@ -427,7 +427,7 @@
                     url: abp.appPath + "App/InternalAuditActivities/GetAuditPlanActivityVC",
                     type: 'POST',
                     datatype: 'html',
-                    data: { auditPlanid: pid.id },
+                    data: { auditPlanid: pid.id, aSId: $("#InternalAuditPlan_InternalAuditScheduleId").val()},
                     success: function (data) {
                         abp.ui.clearBusy();
 
@@ -440,10 +440,11 @@
                             templateSelection: formatState1
 
                         });
+                        $("#department").select2();
 
                         $('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').datetimepicker({
                             locale: abp.localization.currentLanguage.name,
-                            format: "HH:mm",
+                            format: "hh:mm a"
 
                         });
                     }
@@ -458,10 +459,11 @@
                 if (!e) var e = window.event
                 e.cancelBubble = true;
                 if (e.stopPropagation) e.stopPropagation()
+                $("#isFinished").val(false)
                 save(function () {
 
                     var id = $('#id').val()
-                    abp.event.trigger('app.UpdateActivity', { id: id });
+                    abp.event.trigger('app.UpdateActivity', { id: id, aSId: $("#InternalAuditPlan_InternalAuditScheduleId").val() });
                     getInternalAuditActivities();
 
                 });
@@ -486,7 +488,10 @@
                             locale: abp.localization.currentLanguage.name,
                             format: 'L',
                         });
-
+                        if ($("#Planview").val() == "0") {
+                            debugger;
+                            $("#Planviewer").show()
+                        }
                         //$('.add').click(function (e) {
                         //    if (!_$internalAuditPlanInformationForm.valid()) {
                         //        return;
@@ -558,10 +563,11 @@
                                 templateSelection: formatState1
 
                             });
+                            $("#department").select2();
 
                             $('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').datetimepicker({
                                 locale: abp.localization.currentLanguage.name,
-                                format: "HH:mm",
+                                format: "hh:mm a"
 
                             });
                           
@@ -786,7 +792,7 @@
                         if (last !== group) {
 
                             $(rows).eq(i).before(
-                                '<tr class="group"><td colspan="5" class="bg-primary-700">' + moment(group).format('MMMM Do YYYY') + '</td></tr>'
+                                '<tr class="group"><td colspan="6" class="bg-primary-700">' + moment(group).format('MMMM Do YYYY') + '</td></tr>'
                             );
 
                             last = group;
@@ -840,6 +846,16 @@
                         targets: 3,
                         data: "internalAuditActivity.description",
                         name: "description"
+                    },
+                    {
+                        targets: 4,
+                        data: "auditors",
+                        name: "auditors"
+                    },
+                    {
+                        targets: 5,
+                        data: "organizationUnit",
+                        name: "auditee"
                     },
                     {
                         width: 120,

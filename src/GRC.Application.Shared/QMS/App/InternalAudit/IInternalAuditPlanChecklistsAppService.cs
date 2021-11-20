@@ -16,7 +16,7 @@ namespace GRC.QMS.App.InternalAudit
 
 		Task<GetInternalAuditPlanChecklistForEditOutput> GetInternalAuditPlanChecklistForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditInternalAuditPlanChecklistDto input);
+		Task<int> CreateOrEdit(CreateOrEditInternalAuditPlanChecklistDto input);
 
 		Task Delete(EntityDto input);
 

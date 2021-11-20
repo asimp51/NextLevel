@@ -71,11 +71,12 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             _sessionCache = sessionCache;
             _auditFindingRepository = auditFindingRepository;
         }
-        public async Task<IViewComponentResult> InvokeAsync(int auditPlanId, int Type)
+        public async Task<IViewComponentResult> InvokeAsync(int auditPlanId, int Type,bool IsReport = false)
         {
             List<string> data1 = new List<string>();
             List<AuditReport> Ar = new List<AuditReport>();
             ViewBag.Type = Type;
+            ViewBag.IsReport = IsReport;
 
             var internalAuditSchedules = (from o in await _internalAuditScheduleRepository.GetAllListAsync()
                                          join ia in await _internalAuditPlanRepository.GetAllListAsync() on o.Id equals ia.InternalAuditScheduleId into ps1
@@ -109,7 +110,12 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                                                  Id = o.Id,
                                                  AuditTypeId = o.AuditTypeId,
                                                  Status = o.Status,
-                                                 CancelReason = o.CancelReason
+                                                 CancelReason = o.CancelReason,
+                                                 Confidentiality=o.Confidentiality,
+                                                 AuditSummary=o.AuditSummary,
+                                                 Objective=o.Objective,
+                                                 Observation=o.Observation,
+                                                 
                                              },
                                              //AuditCriteria = await _ltAuditCriteriaRepository.GetAllListAsync()//where(o1.Id == o3.Id) select o1.AuditCriteriaName).ToList(),
                                              //OrganizationUnits = GetCriteria(o.Id),

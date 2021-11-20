@@ -133,7 +133,7 @@ namespace GRC.QMS.App.InternalAudit
 					}
 					cIsd = await _checklistSubClauseRepository.InsertOrUpdateAndGetIdAsync(ChecklistSubClause);
 
-						for (int k = 0; k < input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestion.Count; k++)
+						for (int k = 0; k < input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions.Count; k++)
 						{
 
 							var ChecklistQuestion = ObjectMapper.Map<ChecklistQuestion>(input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k]);

@@ -10,11 +10,12 @@ namespace GRC.Web.Areas.App.Models.InternalAuditActivities
     {
        public CreateOrEditInternalAuditActivityDto InternalAuditActivity { get; set; }
 
-        public List<User> Auditor { get; set; }
+        public User Auditor { get; set; }
 
         public List<User> AuditTeam { get; set; }
+        public List<AuditActivityOrganizationUnitLookupTableDto> AuditActivityOrganizationUnitList { get; set; }
 
-        public List<long> MemberedPlanAuditor { get; set; }
+        public long? MemberedPlanAuditor { get; set; }
 
         public List<long> MemberedPlanAuditTeam { get; set; }
 

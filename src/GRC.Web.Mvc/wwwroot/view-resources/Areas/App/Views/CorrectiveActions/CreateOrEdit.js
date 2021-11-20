@@ -1,4 +1,6 @@
 ﻿(function () {
+    Dropzone.autoDiscover = false;
+    Dropzone.options.myDropzone = false;
     $(function () {
         var _correctiveActionsService = abp.services.app.correctiveActions;
 
@@ -6,7 +8,6 @@
         _$correctiveActionInformationForm.validate();
 
         function formatState(state) {
-            debugger;
             if (!state.id) {
                 return state.text;
             }
@@ -20,7 +21,6 @@
 
         }
         function formatState1(state) {
-            debugger;
             if (!state.id) {
                 return state.text;
             }
@@ -37,78 +37,110 @@
             return $state;
         }
 
-        $(".dropzone").dropzone({
-            url: "/App/CorrectiveActions/AddFile",
-            uploadMultiple: false,
-            autoProcessQueue: false,
-            paramName: "file",
-            parallelUploads: 1,
-            maxFiles: 10,
-            headers: {
-                "X-XSRF-TOKEN": abp.security.antiForgery.getToken()
-            },
-            // The setting up of the dropzone
-            init: function () {
-                myDropzone = this;
-                this.on("sending", function (file, xhr, formData) {
-                    if (!_$correctiveActionInformationForm.valid()) {
-                        return;
-                    }
+        const dropzones = []
+        $('.dropzone').each(function (i, el) {
+            const name = 'g_' + $(el).data('field')
+            var myDropzone = new Dropzone(el, {
+                url: "/App/CorrectiveActions/AddFile",
+                autoProcessQueue: false,
+                uploadMultiple: true,
+                parallelUploads: 10,
+                maxFiles: 10,
+                paramName: name,
+                addRemoveLinks: true,
+            })
+            dropzones.push(myDropzone)
+        })
 
-                    var MemberedEditor = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+        //var myDropzone = $("#myDropzone").dropzone({
+        //    url: "/App/CorrectiveActions/AddFile",
+        //    autoProcessQueue: false,
+        //    autoDiscover: false,
+        //    uploadMultiple: false,
+        //    parallelUploads: 5,
+        //    maxFiles: 10,
+        //    paramName: name,
+        //    addRemoveLinks: true,
+        //    chunking: true,
+        //    retryChunks: true,
+        //    parallelChunkUploads: true,
+        //    //   acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf",// use this to restrict file type
 
-                    $("#ViewAndChangeRights :selected").each(function () {
-                        MemberedEditor.push(this.value);
-                    });
+        //    //headers: {
+        //    //    "X-XSRF-TOKEN": abp.security.antiForgery.getToken()
+        //    //},
+        //    // The setting up of the dropzone
+        //    //    init: function () {
+        //    //        myDropzone = this;
+        //    //        this.on("sending", function (file, xhr, formData) {
+        //    //            if (!_$documentManagementInformationForm.valid()) {
+        //    //                return;
+        //    //            }
 
-                    var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+        //    //            var MemberedEditor = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 
-                    $.each(correctiveAction, function (key, el) {
-                        formData.append(key, el);
-                    });
-                    //var data = _$documentManagementInformationForm.serializeArray();
-                    //$.each(data, function (key, el) {
-                    //    formData.append(el.name, el.value);
-                    //});
-                    //formData.append("MemberedEditor", MemberedEditor);
-                    //formData.append("MemberedViewer", MemberedViewer);
-                    //formData.append("MemberedReviewer", MemberedReviewer);
+        //    //            $("#ViewAndChangeRights :selected").each(function () {
+        //    //                MemberedEditor.push(this.value);
+        //    //            });
+        //    //            var MemberedViewer = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 
-                    //formData.MemberedEditor = MemberedEditor;
-                    //formData.MemberedViewer = MemberedViewer;
-                    //formData.MemberedReviewer = MemberedReviewer;
-                    //var formData = new FormData($('#DocumentManagementInformationsForm')[0]);
+        //    //            $("#ViewRights :selected").each(function () {
+        //    //                MemberedViewer.push(this.value);
+        //    //            });
+        //    //            var MemberedReviewer = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+
+        //    //            $("#ReviewRights :selected").each(function () {
+        //    //                MemberedReviewer.push(this.value);
+        //    //            });
+        //    //            var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
+
+        //    //            $.each(documentManagement, function (key, el) {
+        //    //                formData.append(key, el);
+        //    //            });
+        //    //            //var data = _$documentManagementInformationForm.serializeArray();
+        //    //            //$.each(data, function (key, el) {
+        //    //            //    formData.append(el.name, el.value);
+        //    //            //});
+        //    //            //formData.append("MemberedEditor", MemberedEditor);
+        //    //            //formData.append("MemberedViewer", MemberedViewer);
+        //    //            //formData.append("MemberedReviewer", MemberedReviewer);
+
+        //    //            //formData.MemberedEditor = MemberedEditor;
+        //    //            //formData.MemberedViewer = MemberedViewer;
+        //    //            //formData.MemberedReviewer = MemberedReviewer;
+        //    //            //var formData = new FormData($('#DocumentManagementInformationsForm')[0]);
 
 
-                });
-                // First change the button to actually tell Dropzone to process the queue.
-                $("#CorrectiveActionInformationsForm").submit(function (e) {
-                    // Make sure that the form isn't actually being sent.
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (!_$correctiveActionInformationForm.valid()) {
-                        return;
-                    }
+        //    //        });
+        //    //        // First change the button to actually tell Dropzone to process the queue.
+        //    //        $("#DocumentManagementInformationsForm").submit(function (e) {
+        //    //            // Make sure that the form isn't actually being sent.
+        //    //            e.preventDefault();
+        //    //            e.stopPropagation();
+        //    //            if (!_$documentManagementInformationForm.valid()) {
+        //    //                return;
+        //    //            }
 
 
-                    myDropzone.processQueue();
-                });
-                // Listen to the sendingmultiple event. In this case, it's the sendingmultiple event instead
-                // of the sending event because uploadMultiple is set to true.
-                this.on("sendingmultiple", function () {
-                    // Gets triggered when the form is actually being sent.
-                    // Hide the success button or the complete form.
-                });
-                this.on("successmultiple", function (files, response) {
-                    // Gets triggered when the files have successfully been sent.
-                    // Redirect user or notify of success.
-                });
-                this.on("errormultiple", function (files, response) {
-                    // Gets triggered when there was an error sending the files.
-                    // Maybe show form again, and notify user of error
-                });
-            }
-        });
+        //    //            myDropzone.processQueue();
+        //    //        });
+        //    //        // Listen to the sendingmultiple event. In this case, it's the sendingmultiple event instead
+        //    //        // of the sending event because uploadMultiple is set to true.
+        //    //        this.on("sendingmultiple", function () {
+        //    //            // Gets triggered when the form is actually being sent.
+        //    //            // Hide the success button or the complete form.
+        //    //        });
+        //    //        this.on("successmultiple", function (files, response) {
+        //    //            // Gets triggered when the files have successfully been sent.
+        //    //            // Redirect user or notify of success.
+        //    //        });
+        //    //        this.on("errormultiple", function (files, response) {
+        //    //            // Gets triggered when there was an error sending the files.
+        //    //            // Maybe show form again, and notify user of error
+        //    //        });
+        //    //    }
+        //});
+
 
 
         //$("#ncSourceId").select2().on('select2:open', function (e) {
@@ -629,6 +661,93 @@
             _$correctiveActionInformationForm.find('input[name=organizationUnitId]').val('');
         });
 
+        $("#CorrectiveActionInformationsForm").submit(function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            debugger;
+            if (!_$correctiveActionInformationForm.valid()) {
+                return;
+            }
+
+            let Form = new FormData($('form[name=CorrectiveActionInformationsForm]')[0]);
+
+            dropzones.forEach(dropzone => {
+                debugger;
+                let { paramName } = dropzone.options
+                dropzone.files.forEach((file, i) => {
+                    debugger;
+
+                    Form.append(paramName + '[' + i + ']', file)
+                })
+            })
+
+
+
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/CorrectiveActions/AddFile",
+                datatype: 'Json',
+                data: Form,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                }
+            });
+
+            //var options = {
+            //    //beforeSerialize: function ($form, options) {
+
+            //    //},
+            //    beforeSubmit: function (formData, jqForm, options) {
+            //        // formData is an array; here we use $.param to convert it to a string to display it 
+            //        // but the form plugin does this for you automatically when it submits the data 
+            //        debugger;
+
+            //        var queryString = $.param(formData);
+
+            //        // jqForm is a jQuery object encapsulating the form element.  To access the 
+            //        // DOM element for the form do this: 
+            //        // var formElement = jqForm[0]; 
+            //        alert('About to submit: \n\n' + queryString);
+
+            //        //$.each(documentManagement, function (key, el) {
+            //        //    formData.append(key, el);
+            //        //});
+
+            //        //var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
+            //        //$.each(documentManagement, function (key, el) {
+            //        //    formData.append(key, el);
+            //        //});
+
+            //        // here we could return false to prevent the form from being submitted; 
+            //        // returning anything other than false will allow the form submit to continue 
+            //        return true;
+            //    },  // pre-submit callback 
+            //    data: { obj: documentManagement, Form: Form },
+            //    datatype: 'Json',
+            //    success: function (responseText, statusText, xhr, $form) {
+            //        // for normal html responses, the first argument to the success callback 
+            //        // is the XMLHttpRequest object's responseText property 
+
+            //        // if the ajaxSubmit method was passed an Options Object with the dataType 
+            //        // property set to 'xml' then the first argument to the success callback 
+            //        // is the XMLHttpRequest object's responseXML property 
+
+            //        // if the ajaxSubmit method was passed an Options Object with the dataType 
+            //        // property set to 'json' then the first argument to the success callback 
+            //        // is the json data object returned by the server 
+
+            //        abp.notify.info(app.localize('SavedSuccessfully'));
+            //    }  
+            //     }; 
+            //    // wrap it in a jQuery object and then invoke ajaxSubmit
+            //$(this).ajaxSubmit(options);
+
+            // !!! Important !!!
+            // always return false to prevent standard browser submit and page navigation
+            return false;
+        });
 
 
         function save(successCallback) {

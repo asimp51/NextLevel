@@ -135,14 +135,13 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(IsCompleted);
         }
 
-        public async Task<ViewComponentResult> GetAuditPlanActivityVC(int? id, int? auditPlanid, bool? isFinished, int? aSId)
+        public async Task<ViewComponentResult> GetAuditPlanActivityVC(int? id, int? auditPlanid, int? aSId)
         {
             ViewBag.ActivityId = id;
             ViewBag.PlanId = auditPlanid;
-            ViewBag.isFinished = isFinished;
             ViewBag.aSId = aSId;
 
-            return ViewComponent("AddEditActivity", new { id=id, auditPlanid= auditPlanid, isFinished= isFinished, aSId= aSId });
+            return ViewComponent("AddEditActivity", new { id=id, auditPlanid= auditPlanid, aSId= aSId });
         }
 
 

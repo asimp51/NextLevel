@@ -25,6 +25,8 @@ namespace GRC.Authorization.Users
         public List<UserOrganizationUnit> OrganizationUnits { get; set; }
 
         //Can add application specific user properties here
+        public string Signature { get; set; }
+
 
         public virtual int? DesignationId { get; set; }
         public virtual long? ManagerId { get; set; }

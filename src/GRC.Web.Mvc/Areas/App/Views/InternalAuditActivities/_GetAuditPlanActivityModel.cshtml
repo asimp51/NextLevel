@@ -68,7 +68,7 @@
                         </div>
                         <div class="card-body" id="addeditActivity">
 
-                            @await Component.InvokeAsync("AddEditActivity", new { id = ActivityId, auditPlanid = PlanId })
+                            @await Component.InvokeAsync("AddEditActivity", new { id = ActivityId, auditPlanid = PlanId,aSiD= aSId })
 
                         </div>
                     </div>
@@ -101,6 +101,8 @@
                                         <th>@L("EndTime")</th>
                                         <th>@L("DayStart")</th>
                                         <th>@L("Description")</th>
+                                        <th>@L("Auditors")</th>
+                                        <th>@L("Auditee")</th>
                                         <th>@L("Actions")</th>
 
                                     </tr>

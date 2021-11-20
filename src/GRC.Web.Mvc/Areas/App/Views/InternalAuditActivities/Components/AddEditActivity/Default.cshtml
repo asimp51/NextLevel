@@ -17,23 +17,30 @@
     <div class="form-row">
 
 
-        <div class="col-md-3">
+        <div class="col-md-4">
             <div class="form-group">
-
-                <label class="form-label" for="InternalAuditActivity_StartTime">@L("ActivityStartTime")</label>
-                <div class="input-group">
-                    <input class="form-control" id="InternalAuditActivity_StartTime" type="text" name="startDate" value="@Model.InternalAuditActivity.StartTime" />
-                    <span class="input-group-addon"><i class="fa fa-clock-o"></i></span>
+                <div class="row">
+                    <div class="col-6">
+                        <label class="form-label" for="InternalAuditActivity_StartTime">@L("ActivityStartTime")</label>
+                        <div class="input-group">
+                            <input class="form-control" id="InternalAuditActivity_StartTime" type="text" required name="startDate" value="@Model.InternalAuditActivity.StartTime" />
+                            <span class="input-group-addon"><i class="fa fa-clock-o"></i></span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label" for="InternalAuditActivity_EndTime">@L("ActivityEndTime")</label>
+                            <div class="input-group">
+                                <input class="form-control" id="InternalAuditActivity_EndTime" type="text" required name="endDate" value="@Model.InternalAuditActivity.EndTime" />
+                                <span class="input-group-addon"><i class="fa fa-clock-o"></i></span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+              
 
             </div>
-            <div class="form-group">
-                <label class="form-label" for="InternalAuditActivity_EndTime">@L("ActivityEndTime")</label>
-                <div class="input-group">
-                    <input class="form-control" id="InternalAuditActivity_EndTime" type="text" name="endDate" value="@Model.InternalAuditActivity.EndTime" />
-                    <span class="input-group-addon"><i class="fa fa-clock-o"></i></span>
-                </div>
-            </div>
+            
             <div class="form-group">
                 <label class="form-label" for="InternalAuditPlan_EndDate">@L("AuditTeam")</label>
 
@@ -54,19 +61,25 @@
                     }
                 </select>
             </div>
+            <div class="form-group">
+                <label class="form-label" for="ManagementReview_Department">@L("Department")<span class="text-danger">*</span></label>
+                @Html.DropDownList("department", new SelectList(Model.AuditActivityOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.InternalAuditActivity.Department.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+
+            </div>
+
         </div>
-        <div class="col-md-9 mt-1">
+        <div class="col-md-8 mt-1">
             <label class="form-label" for="InternalAuditActivity_Description">@L("ActivityDescription")</label>
             <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 bg-faded">
                 <textarea rows="6" class="form-control rounded-top border-bottom-left-radius-0 border-bottom-right-radius-0 border" id="InternalAuditActivity_Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.InternalAuditActivity.Description</textarea>
 
 
                 <div class="d-flex align-items-center py-2 px-2 bg-white border border-top-0 rounded-bottom">
-                    <div class="dropdown d-inline-block dropleft show">
-                        <a href="#" class="btn btn-primary btn-sm ml-auto ml-sm-3 waves-effect waves-themed" data-toggle="dropdown" aria-expanded="false" title="More options">
-                            <i class="fal fa-ellipsis-v"></i>
-                        </a>
-                        <div class="dropdown-menu" style="position: absolute; will-change: top, left; top: 0px; left: -162px;" x-placement="left-start">
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-primary dropdown-toggle bg-trans-gradient waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            @L("StandardItems")
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-animated" style="">
                             <a class="dropdown-item optiontime" href="javascript:void(0);" id="1">
                                 <i class="fal fa-pizza-slice"></i>
                                 Lunch Break
@@ -97,21 +110,29 @@
                             </a>
                         </div>
                     </div>
+                    @*<div class="dropdown d-inline-block dropleft show">
+            <a href="#" class="btn btn-primary btn-sm ml-auto ml-sm-3 waves-effect waves-themed" data-toggle="dropdown" aria-expanded="false" title="More options">
+                <i class="fal fa-ellipsis-v"></i>
+            </a>
+            <div class="dropdown-menu" style="position: absolute; will-change: top, left; top: 0px; left: -162px;" x-placement="left-start">
+               
+            </div>
+        </div>*@
 
                     @*<button type="button" class="btn btn-icon fs-lg waves-effect waves-themed">
-                            <i class="fal fa-microphone"></i>
-                        </button>*@
+            <i class="fal fa-microphone"></i>
+        </button>*@
                     @*<div class="custom-control custom-checkbox custom-control-inline ml-auto hidden-sm-down">
-                            <input type="checkbox" class="custom-control-input" id="defaultInline1">
-                            <label class="custom-control-label" for="defaultInline1">Press <strong>ENTER</strong> to send</label>
-                        </div>*@
+            <input type="checkbox" class="custom-control-input" id="defaultInline1">
+            <label class="custom-control-label" for="defaultInline1">Press <strong>ENTER</strong> to send</label>
+        </div>*@
                     <button type="button" id="saveBtnA" class="btn btn-primary btn-sm ml-auto ml-sm-3 waves-effect waves-themed"><i class="fa fa-save"></i> @L("SaveAndAddAnotherActivity")</button>
 
                     <button type="button" id="saveAndFinish" class="btn btn-primary btn-sm ml-auto ml-sm-3 waves-effect waves-themed"><i class="fa fa-save"></i> @L("SaveAndFinish")</button>
 
                     @*<button class="btn btn-primary btn-sm ml-auto ml-sm-0 waves-effect waves-themed">
-                            Reply
-                        </button>*@
+            Reply
+        </button>*@
                 </div>
             </div>
             @*    <div class="input-group">

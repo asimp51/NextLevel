@@ -9,7 +9,11 @@
         $.validator.setDefaults({
             ignore: ":hidden:not('textarea,select')" // validate all hidden select elements
         });
-
+        debugger;
+        if ($("#Planview").val() == "0") {
+            debugger;
+            $("#Planviewer").show()
+        }
 
         _$internalAuditPlanInformationForm.validate({
             errorPlacement: function (error, element) {
@@ -44,7 +48,7 @@
             }
             else {
                 ($("div[name='" + id + "invalid-feedback']")).hide()
-                _createModal.open({ id: null, auditPlanid: $("#id").val() });
+                _createModal.open({ id: null, auditPlanid: $("#id").val(), aSId: $("#InternalAuditPlan_InternalAuditScheduleId").val() });
                 $("#hfInternalAuditPlanActivity_DayDate").val("")
                 $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "InternalAuditPlanActivity_DayDate']").val())
             }
@@ -138,7 +142,7 @@
         });
 
         $('#InternalAuditPlan_EndDate').on("dp.change", function (e) {
-            $('#InternalAuditPlan_StartDate').data("DateTimePicker").maxDate(e.date);
+            // $('#InternalAuditPlan_StartDate').data("DateTimePicker").maxDate(e.date);
         });
         $('#kt_repeater_1').repeater({
             initEmpty: false,
@@ -205,7 +209,16 @@
 
 
         //$("#MemberedAuditCriteria,#MemberedOrganizationUnits,#MemberedAuditTeam,#MemberedAuditor").selectpicker()
+        var _ViewPlanModal = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/InternalAuditPlans/GetPlan',
+            // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+            modalClass: 'GetPlanModal'
+        });
 
+        $('#ViewPlan').click(function () {
+            _ViewPlanModal.open({ id: $("#id").val() });
+
+        });
 
 
         function save(successCallback) {
@@ -274,7 +287,7 @@
                                     url: abp.appPath + "App/InternalAuditPlans/GetDays",
                                     type: 'POST',
                                     datatype: 'html',
-                                    data: { Startdate: startdate, Enddate: enddate },
+                                    data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
                                     success: function (data) {
                                         abp.ui.clearBusy();
 
@@ -483,8 +496,28 @@
                         _internalAuditActivitiesService.delete({
                             id: internalAuditActivity
                         }).done(function () {
-                            getInternalAuditActivities(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            $.ajax({
+                                url: abp.appPath + "App/InternalAuditPlans/GetDays",
+                                type: 'POST',
+                                datatype: 'html',
+                                data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
+                                success: function (data) {
+                                    abp.ui.clearBusy();
+
+                                    $("#planActivities").html("");
+                                    $("#planActivities").html(data);
+                                    $('.date-picker').datetimepicker({
+                                        locale: abp.localization.currentLanguage.name,
+                                        format: 'L',
+                                    });
+                                    save(function () {
+                                        //  window.location = "/App/InternalAuditPlans";
+                                    });
+                                }
+
+                            });
+
                         });
                     }
                 }

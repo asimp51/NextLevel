@@ -77,14 +77,14 @@ namespace GRC.InternalAudit
 									 from ia in ps1.DefaultIfEmpty()
 									 join iac in _internalAuditPlanChecklistRepository.GetAll() on ia.Id equals iac.InternalAuditPlanId into ps2
 									 from iac in ps2.DefaultIfEmpty()
-									 let Department = from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+									 let Department = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
 														  join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
 														  where o.Id == o1.InternalAuditScheduleId
-														  select o2.DisplayName
-										 let Criteria = from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+														  select o2.DisplayName).ToList()
+										 let Criteria = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
 														join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
 														where o.Id == o1.InternalAuditScheduleId
-														select o2.AuditCriteriaName
+														select o2.AuditCriteriaName).ToList()
 														// join o1 in _internalAuditScheduleDepartmentRepository.GetAll() on o.Id equals o1.InternalAuditScheduleId
 														//join o2 in _internalAuditScheduleAuditCriteriaRepository.GetAll() on o.Id equals o2.InternalAuditScheduleId
 										 let InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia)

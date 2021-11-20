@@ -29,6 +29,7 @@ using GRC.QMS.InternalAudit.Question;
 using GRC.Authorization.Roles;
 using Newtonsoft.Json;
 using Microsoft.EntityFrameworkCore;
+using Abp.Domain.Uow;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -52,6 +53,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<User, long> _userRepository;
         private readonly IRepository<UserRole, long> _userRoleRepository;
         private readonly IRepository<Role> _roleRepository;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
         private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
         private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
@@ -67,7 +69,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
         private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
 
-        public InternalAuditPlansController(IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<AuditQuestion> auditQuestionRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ManagementSystemType> managementSystemTypeRepository,IRepository<ChecklistMaster> checklistMastersRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository)
+        public InternalAuditPlansController(IUnitOfWorkManager unitOfWorkManager,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<AuditQuestion> auditQuestionRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ManagementSystemType> managementSystemTypeRepository,IRepository<ChecklistMaster> checklistMastersRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository)
         {
             _internalAuditPlansAppService = internalAuditPlansAppService;
             _internalAuditPlanRepository = internalAuditPlanRepository;
@@ -93,6 +95,7 @@ namespace GRC.Web.Areas.App.Controllers
             _roleRepository = roleRepository;
             _checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
             _organizationProcessRepository = organizationProcessRepository;
+            _unitOfWorkManager = unitOfWorkManager;
         }
 
         public async Task<IActionResult> Index()
@@ -382,16 +385,10 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         #region Checklist By Clause
-        public async Task<ActionResult> InternalAuditPlanChecklist(int? auditPlanId,int? checklistId,int? auditscheduleId, bool isthere=false)
+       public async Task<ActionResult> InternalAuditPlanChecklist(int? auditPlanId,int? checklistId,int? auditscheduleId, bool isthere=false)
         {
             
-            List<ChecklistMasterDto> ChecklistMaster = null;
-            List<ChecklistQuestionDto> ChecklistQuestion = null;
-            ChecklistQuestionDto ChecklistQuestionSingle = null;
-            CreateOrEditChecklistDetailDto ChecklistDetail = null;
-
-            List<ChecklistSubClauseDto> ChecklistSubClause = null;
-            ChecklistSubClauseDto ChecklistSubClauseSingle = null;
+        
             int icId = 0;
             if(!isthere)
             {
@@ -408,7 +405,16 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         IC.TenantId = (int?)AbpSession.TenantId;
                     }
-                    icId = await _internalAuditPlanChecklistRepository.InsertAndGetIdAsync(IC);
+                    using (var unitOfWork = _unitOfWorkManager.Begin())
+                    {
+
+                        icId = await _internalAuditPlanChecklistRepository.InsertAndGetIdAsync(IC);
+                        await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                        unitOfWork.Complete();
+                    }
+                    
+
                     var planSchid = (from a in _internalAuditPlanRepository.GetAll()
                                      where a.Id == auditPlanId.Value
                                      select a.InternalAuditScheduleId).FirstOrDefault();
@@ -666,15 +672,23 @@ namespace GRC.Web.Areas.App.Controllers
                 if (AuditCheck == null)
                 {
                     var IC = new InternalAuditPlanChecklist();
-                    IC.InternalAuditPlanId = auditPlanId.Value;
                     IC.ChecklistId = checklistId.Value;
+                    IC.InternalAuditPlanId = auditPlanId.Value;
                     IC.Type = 2;
-
                     if (AbpSession.TenantId != null)
                     {
                         IC.TenantId = (int?)AbpSession.TenantId;
                     }
-                    icId = await _internalAuditPlanChecklistRepository.InsertAndGetIdAsync(IC);
+                    using (var unitOfWork = _unitOfWorkManager.Begin())
+                    {
+
+                        icId = await _internalAuditPlanChecklistRepository.InsertAndGetIdAsync(IC);
+                        await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                        unitOfWork.Complete();
+                    }
+
+
                     var planSchid = (from a in _internalAuditPlanRepository.GetAll()
                                      where a.Id == auditPlanId.Value
                                      select a.InternalAuditScheduleId).FirstOrDefault();
@@ -696,6 +710,9 @@ namespace GRC.Web.Areas.App.Controllers
                         where acId.InternalAuditPlanId == auditPlanId
                         select acId.Id).FirstOrDefault();
             }
+
+            
+
             //var data = _checklistDetailRepository.GetAll()
             //              .Include(c => c.ChecklistMasters)
             //              .ThenInclude(d => d.ChecklistSubClauses)
@@ -732,16 +749,16 @@ namespace GRC.Web.Areas.App.Controllers
             //        ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion.AddRange(ChecklistQuestion);
             //    }
             //}
-            var OP = (from op in await _organizationProcessRepository.GetAllListAsync()
-                      join clqp in await _checklistQuestionOrganizationProcessRepository.GetAllListAsync() on op.Id equals clqp.OrganizationProcessId into ps3
+            var OP = (from op in _organizationProcessRepository.GetAll()
+                      join clqp in  _checklistQuestionOrganizationProcessRepository.GetAll() on op.Id equals clqp.OrganizationProcessId into ps3
                       from clqp in ps3.DefaultIfEmpty()
-                      join ql in await _checklistQuestionRepository.GetAllListAsync() on clqp.ChecklistQuestionId equals ql.Id into ps4
+                      join ql in  _checklistQuestionRepository.GetAll() on clqp.ChecklistQuestionId equals ql.Id into ps4
                       from ql in ps4.DefaultIfEmpty()
-                      join sl in await _checklistSubClauseRepository.GetAllListAsync() on ql.ChecklistSubClauseId equals sl.Id into ps2
+                      join sl in  _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id into ps2
                       from sl in ps2.DefaultIfEmpty()
-                      join cm in await _checklistMastersRepository.GetAllListAsync() on sl.ChecklistMasterId equals cm.Id into ps1
+                      join cm in  _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id into ps1
                       from cm in ps1.DefaultIfEmpty()
-                      join cl in await _internalAuditPlanChecklistRepository.GetAllListAsync() on cm.ChecklistDetailId equals cl.ChecklistId into ps5
+                      join cl in  _internalAuditPlanChecklistRepository.GetAll() on cm.ChecklistDetailId equals cl.ChecklistId into ps5
                       from cl in ps5.DefaultIfEmpty()
                       where cl.InternalAuditPlanId == auditPlanId
                       group new { cm, sl, clqp,op } by new {planchecklistId= cl.Id,checklistid = cm.ChecklistDetailId,checkquesId=ql.Id,organizationP=op.OrganizationProcessName, organiId = op.Id, checklistsubId = sl.Id,question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause } into grp

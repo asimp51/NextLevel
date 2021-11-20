@@ -17,7 +17,7 @@
         <input type="hidden" Id="InternalAuditSchedule_AuditTypeId" name="InternalAuditSchedule_AuditTypeId" value="@Model.AuditType" />
         <div class="form-row">
             <div class="col-md-3">
-                <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")</label>
+                <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")*</label>
                 <input class="form-control" id="InternalAuditSchedule_AuditCode" placeholder="Audit Code" required value="@Model.InternalAuditSchedule.AuditCode" type="text" name="auditCode" />
 
             </div>
@@ -104,11 +104,13 @@
 
             <div class="panel-content float-right mt-3">
                 <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                <button type="button" class="btn btn-info float-right mr-1" onclick="window.history.back();">Cancel</button>
+
                 @*@if (!Model.IsEditMode)
-            {
-                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-            }
-            <button type="button" class="btn btn-default" onclick="window.history.back();">Back</button>*@
+        {
+            <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+        }
+        <button type="button" class="btn btn-default" onclick="window.history.back();">Back</button>*@
 
             </div>
 
@@ -136,7 +138,7 @@
         {
             <div class="form-row">
                 <div class="col-md-4 mb-3">
-                    <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")</label>
+                    <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")*</label>
                     <input class="form-control" id="InternalAuditSchedule_AuditCode" placeholder="Audit Id" required value="@Model.InternalAuditSchedule.AuditCode" type="text" name="auditCode" />
 
                 </div>
@@ -159,14 +161,14 @@
    {
     <div class="form-row">
         <div class="col-md-4 mb-3">
-            <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")</label>
+            <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")*</label>
             <input class="form-control" id="InternalAuditSchedule_AuditCode" placeholder="Audit Code" required value="@Model.InternalAuditSchedule.AuditCode" type="text" name="auditCode" />
 
         </div>
     </div>
     <div class="form-row">
         <div class="col-md-4 mb-3">
-            <label class="form-label mb-2"> @L("SupplyChainName") </label>
+            <label class="form-label mb-2"> @L("SupplierName") </label>
             <div class="input-group">
 
                 <textarea type="text" rows="1" id="InternalAuditSchedule_SupplierName" class="form-control" placeholder="Supplier Name" name="supplierName" value="@Model.InternalAuditSchedule.SupplierId">@Model.InternalAuditSchedule.SupplierId</textarea>
@@ -185,7 +187,7 @@ else
 {
     <div class="form-row">
         <div class="col-md-4 mb-3">
-            <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")</label>
+            <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")*</label>
             <input class="form-control" id="InternalAuditSchedule_AuditCode" placeholder="Audit Code" required value="@Model.InternalAuditSchedule.AuditCode" type="text" name="auditCode" />
 
         </div>
@@ -223,7 +225,7 @@ else
             </div>
         </div>
 
-        @if (ViewBag.AuditType == 6)
+        @if (ViewBag.AuditType == 4)
         {
             <div class="form-row">
 
@@ -255,7 +257,7 @@ else
 
             </div>
             <div class="col-md-1"></div>
-            @if (ViewBag.AuditType != 6)
+            @if (ViewBag.AuditType != 4)
             {
                 <div class="col-md-4">
                     <label class="form-label" for="ManagementReview_StartTime"></label>
@@ -331,11 +333,13 @@ else
 
         <div class="panel-content float-right mt-3">
             <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+            <button type="button" class="btn btn-info float-right mr-1" onclick="window.history.back();">Cancel</button>
+
             @*@if (!Model.IsEditMode)
-            {
-                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-            }
-            <button type="button" class="btn btn-default" onclick="window.history.back();">Back</button>*@
+        {
+            <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+        }
+        <button type="button" class="btn btn-default" onclick="window.history.back();">Back</button>*@
 
         </div>
     </div>

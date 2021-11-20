@@ -168,22 +168,28 @@ namespace GRC.InternalAudit
                 {
                     _internalAuditPlanAuditTeamRepository.Delete(item);
                 }
-                foreach (var item in input.MemberedAuditor)
-                {
-                    var InternalAuditPlanAuditor = new InternalAuditPlanAuditor();
-                    InternalAuditPlanAuditor.InternalAuditPlanId = id;
-                    InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
+				if (input.MemberedAuditor != null)
+				{
+					foreach (var item in input.MemberedAuditor)
+					{
+						var InternalAuditPlanAuditor = new InternalAuditPlanAuditor();
+						InternalAuditPlanAuditor.InternalAuditPlanId = id;
+						InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
 
-                    await _internalAuditPlanAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
-                }
-                foreach (var item in input.MemberedAuditTeam)
-                {
-                    var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
-                    InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
-                    InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
+						await _internalAuditPlanAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
+					}
+				}
+				if (input.MemberedAuditTeam != null)
+				{
+					foreach (var item in input.MemberedAuditTeam)
+					{
+						var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
+						InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
+						InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
 
-                    await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
-                }
+						await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
+					}
+				}
             }
 
             return id;

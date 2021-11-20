@@ -25,29 +25,18 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.DayActivity
         }
 
 
-        public async Task<IViewComponentResult> InvokeAsync(DateTime Startdate, DateTime Enddate,int planId=0,bool IsFooter=false)
+        public async Task<IViewComponentResult> InvokeAsync(DateTime Startdate, DateTime Enddate,int planId=0)
         {
-            if (!IsFooter)
-            {
+           
                 var viewModel = ObjectMapper.Map<List<InternalAuditActivityDto>>((from a in await _internalAuditActivityRepository.GetAllListAsync()
                                                                                   where a.InternalAuditPlanId == planId
                                                                                   select a).ToList());
                 int diff = (Enddate.Date - Startdate.Date).Days;
 
                 ViewBag.TotalActivities = diff + 1;
-                ViewBag.IsFooter = IsFooter;
 
                 return View(viewModel.ToList());
-            }
-            else
-            {
-                ViewBag.TotalActivities = 0;
-                ViewBag.IsFooter = IsFooter;
-
-                return View(new List<InternalAuditActivityDto>());
-
-            }
-
+           
 
         }
     //    public class LambdaEqualityComparer<TSource, TDest> :

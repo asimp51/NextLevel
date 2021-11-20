@@ -16,6 +16,7 @@ using System.Globalization;
 using GRC.Authorization.Users;
 using GRC.Notifications;
 using Abp.Notifications;
+using Abp.Organizations;
 
 namespace GRC.InternalAudit
 {
@@ -32,8 +33,11 @@ namespace GRC.InternalAudit
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
 		private readonly UserManager _userManager;
+		private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+		private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
+		private readonly IRepository<User, long> _userRepository;
 
-		public InternalAuditActivitiesAppService(UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository ) 
+		public InternalAuditActivitiesAppService(IRepository<User, long> userRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository ) 
 		  {
 			_internalAuditActivityRepository = internalAuditActivityRepository;
 			_internalAuditActivityAuditorRepository = internalAuditActivityAuditorRepository;
@@ -42,9 +46,12 @@ namespace GRC.InternalAudit
 			_internalAuditScheduleRepository = internalAuditScheduleRepository;
 			_internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
 			_internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
+			_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 			_userEmailer = userEmailer;
 			_appNotifier = appNotifier;
 			_userManager = userManager;
+			_internalAuditScheduleDepartmentsRepository = internalAuditScheduleDepartmentsRepository;
+			_userRepository = userRepository;
 		}
 
 		 public async Task<PagedResultDto<GetInternalAuditActivityForViewDto>> GetAll(GetAllInternalAuditActivitiesInput input)
@@ -66,7 +73,16 @@ namespace GRC.InternalAudit
 
 			var internalAuditActivities = from o in pagedAndFilteredInternalAuditActivities
 										  where o.InternalAuditPlanId==input.InternalAuditPlanIdFilter
-                         select new GetInternalAuditActivityForViewDto() {
+
+										  join o2 in _lookup_organizationUnitRepository.GetAll() on (long)o.Department equals o2.Id into j2
+										  from s2 in j2.DefaultIfEmpty()
+
+										  let Auditor = (from u in _userRepository.GetAll()
+														 join o1 in _internalAuditActivityAuditTeamRepository.GetAll() on u.Id equals o1.AuditTeamId
+														 where o1.InternalAuditActivityId == o.Id
+														 select u.FullName).ToList()
+
+										  select new GetInternalAuditActivityForViewDto() {
 							InternalAuditActivity = new InternalAuditActivityDto
 							{
                                 StartTime = o.StartTime,
@@ -75,8 +91,13 @@ namespace GRC.InternalAudit
                                 InternalAuditPlanId = o.InternalAuditPlanId,
                                 Id = o.Id,
 								DayDate=o.DayDate
-							}
-						};
+								
+							},
+				             OrganizationUnit = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
+
+							 Auditors = string.Join(", ", Auditor),
+
+										  };
 
             var totalCount = await filteredInternalAuditActivities.CountAsync();
 
@@ -120,8 +141,8 @@ namespace GRC.InternalAudit
 				await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule);
 			}
 			
-			input.StartTime= DateTime.ParseExact(input.StartT, "HH:mm", CultureInfo.InvariantCulture).TimeOfDay;
-			input.EndTime = DateTime.ParseExact(input.EndT, "HH:mm", CultureInfo.InvariantCulture).TimeOfDay;
+			input.StartTime= DateTime.ParseExact(input.StartT, "hh:mm tt", CultureInfo.InvariantCulture).TimeOfDay;
+			input.EndTime = DateTime.ParseExact(input.EndT, "hh:mm tt", CultureInfo.InvariantCulture).TimeOfDay;
 
 			var internalAuditActivity = ObjectMapper.Map<InternalAuditActivity>(input);
 
@@ -285,6 +306,21 @@ namespace GRC.InternalAudit
 			{
 				await _internalAuditActivityRepository.DeleteAsync(itm.Id);
 			}
+		}
+
+		public async Task<List<AuditActivityOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown(int? id)
+		{
+			(from o in _internalAuditScheduleDepartmentsRepository.GetAll()
+			 where o.InternalAuditScheduleId == id
+			 select o.OrganizationUnitId).ToList();
+			return await(from o in _internalAuditScheduleDepartmentsRepository.GetAll()
+				 join  ou in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals ou.Id
+				 where o.InternalAuditScheduleId == id.Value
+				 select new AuditActivityOrganizationUnitLookupTableDto
+				{
+					Id = ou.Id,
+					DisplayName = ou.DisplayName  == null ? "" : ou.DisplayName.ToString()
+				}).ToListAsync();
 		}
 	}
 }

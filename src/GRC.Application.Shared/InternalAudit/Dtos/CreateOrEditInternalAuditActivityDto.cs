@@ -19,6 +19,7 @@ namespace GRC.InternalAudit.Dtos
 
 		public string StartT { get; set; }
 
+		public virtual int? Department { get; set; }
 
 		public string EndT { get; set; }
 

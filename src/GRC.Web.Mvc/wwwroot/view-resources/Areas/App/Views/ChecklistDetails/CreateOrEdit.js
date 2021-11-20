@@ -167,38 +167,38 @@
             if (!_$checklistDetailInformationForm.valid()) {
                 return;
             }
-            ChecklistMasterList = [];
+            ChecklistMasters = [];
 
             var checklistDetail = _$checklistDetailInformationForm.serializeFormToObject();
             for (i in checklistDetail.Repeated0) {
                 var json = {};
                 json["MainClauseTitle"] = checklistDetail.Repeated0[i].MainClauseTitle || '';
-                ChecklistMasterList.push(json);
+                ChecklistMasters.push(json);
                 ChecklistSubClause = [];
 
                 for (j in checklistDetail.Repeated0[i].Repeated1) {
                     var json1 = {};
                     json1["SubClause"] = checklistDetail.Repeated0[i].Repeated1[j].ClauseNo || '';
                     ChecklistSubClause.push(json1);
-                    ChecklistMasterList[i].ChecklistSubClause = ChecklistSubClause;
+                    ChecklistMasters[i].ChecklistSubClauses = ChecklistSubClause;
                     ChecklistQuestion = [];
 
                     for (k in checklistDetail.Repeated0[i].Repeated1[j].Repeated2) {
                         var json2 = {};
                         json2["Question"] = checklistDetail.Repeated0[i].Repeated1[j].Repeated2[k].Question || '';
                         ChecklistQuestion.push(json2);
-                        ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion = ChecklistQuestion;
+                        ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions = ChecklistQuestion;
                         SelectedChecklistQuestionOrganizationProcess = [];
                         for (l in checklistDetail.Repeated0[i].Repeated1[j].Repeated2[k].OrganizationProcess) {
                             var json3 = {};
                             json3["OrganizationProcessId"] = checklistDetail.Repeated0[i].Repeated1[j].Repeated2[k].OrganizationProcess[l] || '';
                             SelectedChecklistQuestionOrganizationProcess.push(json3);
-                            ChecklistMasterList[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess = SelectedChecklistQuestionOrganizationProcess;
+                            ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses = SelectedChecklistQuestionOrganizationProcess;
                         }
                     }
                 }
             }
-            checklistDetail.ChecklistMasterList = ChecklistMasterList,
+            checklistDetail.ChecklistMasters = ChecklistMasters,
                 abp.ui.setBusy();
             _checklistDetailsService.createOrEdit(
                 checklistDetail

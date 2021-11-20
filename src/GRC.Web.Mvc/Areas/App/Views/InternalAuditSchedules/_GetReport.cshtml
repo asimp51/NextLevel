@@ -17,6 +17,8 @@
     int? PlanId = ViewBag.Id;
     int Ischart = ViewBag.Ischart;
     int? Type = ViewBag.Type ;
+    bool IsReport = ViewBag.IsReport;
+
 
 }
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Ischart == 2 ?  L("AuditFiniding") : L("AuditReport")))
@@ -101,7 +103,7 @@
                                 createdRow: function (row, data, dataIndex) {
                                   
                                     if (data.auditFinding.classification == 4) {
-                                        $(row).css('background-color',"#2196f3");
+                                        $(row).css('background-color',"#ffc241");
                                     }
                                 },
                                 listAction: {
@@ -328,7 +330,7 @@
             }
             else if (Ischart == 3)
             {
-                @await Component.InvokeAsync(typeof(AuditReportViewComponent), new { auditPlanId = PlanId, Type = Type })
+                @await Component.InvokeAsync(typeof(AuditReportViewComponent), new { auditPlanId = PlanId, Type = Type,IsReport = IsReport })
 
             }
         </div>

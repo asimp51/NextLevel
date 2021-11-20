@@ -20,6 +20,10 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Abp.Authorization.Users;
+using GRC.Authorization.Roles;
+using GRC.Notifications;
+using Abp.Notifications;
 
 namespace GRC.CAR
 {
@@ -33,9 +37,12 @@ namespace GRC.CAR
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 private readonly IRepository<DocumentManagement,int> _lookup_documentManagementRepository;
 		 private readonly IRepository<User,long> _lookup_userRepository;
-		 
+        private readonly IRepository<UserRole, long> _userRoleRepository;
+        private readonly IRepository<Role> _roleRepository;
+        private readonly IUserEmailer _userEmailer;
+        private readonly IAppNotifier _appNotifier;
 
-		  public CorrectiveActionsAppService(IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
+        public CorrectiveActionsAppService(IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
 		  {
 			_correctiveActionRepository = correctiveActionRepository;
 			_correctiveActionsExcelExporter = correctiveActionsExcelExporter;
@@ -44,8 +51,11 @@ namespace GRC.CAR
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 		_lookup_documentManagementRepository = lookup_documentManagementRepository;
 		_lookup_userRepository = lookup_userRepository;
-		
-		  }
+            _userRoleRepository = userRoleRepository;
+            _userEmailer = userEmailer;
+            _appNotifier=appNotifier;
+            _roleRepository = roleRepository;
+          }
 
 		 public async Task<PagedResultDto<GetCorrectiveActionForViewDto>> GetAll(GetAllCorrectiveActionsInput input)
          {
@@ -688,6 +698,19 @@ namespace GRC.CAR
 		
 
            var Id= await _correctiveActionRepository.InsertAndGetIdAsync(correctiveAction);
+           var MR = (from u in _lookup_userRepository.GetAllList()
+                       join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
+                       join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+                       where r.Name == "Management Representative"
+                  select u).ToList();
+            foreach (var itm in MR)
+            {
+                var user = await UserManager.GetUserByIdAsync(itm.Id);
+                //await _userEmailer.(
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+
+            }
+
             return Id;
          }
 

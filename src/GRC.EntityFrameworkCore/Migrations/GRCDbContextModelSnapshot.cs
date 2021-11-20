@@ -1611,6 +1611,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("SignInTokenExpireTimeUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Signature")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("Status")
                         .HasColumnType("int");
 
@@ -6033,6 +6036,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime>("DayDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("Department")
+                        .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(500)")

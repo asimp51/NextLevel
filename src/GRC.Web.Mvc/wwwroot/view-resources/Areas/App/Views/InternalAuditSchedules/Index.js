@@ -32,7 +32,7 @@
         });
         abp.event.on('app.RegenerateReport', function (data) {
             debugger;
-            _createReportModal.reopen({ auditPlanid: data.auditPlanid, Ischart: data.Ischart, Type: data.Type });
+            _createReportModal.reopen({ auditPlanid: data.auditPlanid, Ischart: data.Ischart, Type: data.Type, IsReport: data.IsReport });
         });
         var _createReportModal1 = new app.RightModalManager({
             viewUrl: abp.appPath + "App/InternalAuditSchedules/GetReport",

@@ -19,7 +19,8 @@ namespace GRC.InternalAudit
 		
 		[StringLength(InternalAuditActivityConsts.MaxDescriptionLength, MinimumLength = InternalAuditActivityConsts.MinDescriptionLength)]
 		public virtual string Description { get; set; }
-		
+		public virtual int? Department { get; set; }
+
 		public virtual int InternalAuditPlanId { get; set; }
 		[ForeignKey("InternalAuditPlanId")]
 		public InternalAuditPlan InternalAuditPlanFk { get; set; }

@@ -236,7 +236,7 @@
     <!-- begin::Chat Bar -->
     @if (isChatEnabled)
     {
-        @await Html.PartialAsync("~/Areas/App/Views/Layout/_ChatBar.cshtml")
+        @*@await Html.PartialAsync("~/Areas/App/Views/Layout/_ChatBar.cshtml")*@
     }
     <!-- end::Chat Bar -->
     <!-- begin::Theme Selection Panel -->
@@ -989,7 +989,7 @@
 
     @if (isChatEnabled)
     {
-        <script src="@(ApplicationPath)view-resources/Areas/App/Views/Layout/_ChatBar.js" asp-append-version="true"></script>
+        @*<script src="@(ApplicationPath)view-resources/Areas/App/Views/Layout/_ChatBar.js" asp-append-version="true"></script>*@
         <script src="@(ApplicationPath)Common/Scripts/Chat/chat.signalr.js" asp-append-version="true"></script>
     }
     @if (await SettingManager.GetSettingValueAsync<bool>(AppSettings.UserManagement.SessionTimeOut.IsEnabled) && AbpSession.UserId.HasValue)
