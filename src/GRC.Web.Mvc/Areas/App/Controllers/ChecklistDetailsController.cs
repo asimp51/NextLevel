@@ -352,6 +352,7 @@ namespace GRC.Web.Areas.App.Controllers
                     int j = -1;
                     int k = -1;
                     int l = -1;
+                    int ColumnCount = result.Tables[0].Columns.Count;
                     for (int i = 0; i < 1; i++)
                     {
                         for (int jw = 5; jw < result.Tables[0].Columns.Count; jw++)
@@ -389,7 +390,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         }
 
-                        for (int z = 2; z < 11; z++)
+                        for (int z = 2; z < ColumnCount; z++)
                         {
 
                             if (z == 2)
@@ -432,7 +433,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                                 }
                             }
-                            if (z == 5)
+                            if (z > 4 && z < ColumnCount)
                             {
                                 if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
                                 {
@@ -445,76 +446,76 @@ namespace GRC.Web.Areas.App.Controllers
                                     checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
                                 }
                             }
-                            if (z == 6)
-                            {
-                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                                {
-                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+                            //if (z == 6)
+                            //{
+                            //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                            //    {
+                            //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    var data = result.Tables[0].Columns[z].ColumnName;
-                                    var isExist = (from op in _organizationProcessRepository.GetAll()
-                                                   where op.OrganizationProcessName == data
-                                                   select op).FirstOrDefault();
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
-                                }
-                            }
-                            if (z == 7)
-                            {
-                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                                {
-                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+                            //        var data = result.Tables[0].Columns[z].ColumnName;
+                            //        var isExist = (from op in _organizationProcessRepository.GetAll()
+                            //                       where op.OrganizationProcessName == data
+                            //                       select op).FirstOrDefault();
+                            //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
+                            //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+                            //    }
+                            //}
+                            //if (z == 7)
+                            //{
+                            //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                            //    {
+                            //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    var data = result.Tables[0].Columns[z].ColumnName;
-                                    var isExist = (from op in _organizationProcessRepository.GetAll()
-                                                   where op.OrganizationProcessName == data
-                                                   select op).FirstOrDefault();
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
-                                }
-                            }
-                            if (z == 8)
-                            {
-                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                                {
-                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+                            //        var data = result.Tables[0].Columns[z].ColumnName;
+                            //        var isExist = (from op in _organizationProcessRepository.GetAll()
+                            //                       where op.OrganizationProcessName == data
+                            //                       select op).FirstOrDefault();
+                            //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
+                            //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+                            //    }
+                            //}
+                            //if (z == 8)
+                            //{
+                            //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                            //    {
+                            //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    var data = result.Tables[0].Columns[z].ColumnName;
-                                    var isExist = (from op in _organizationProcessRepository.GetAll()
-                                                   where op.OrganizationProcessName == data
-                                                   select op).FirstOrDefault();
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
-                                }
-                            }
-                            if (z == 9)
-                            {
-                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                                {
-                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+                            //        var data = result.Tables[0].Columns[z].ColumnName;
+                            //        var isExist = (from op in _organizationProcessRepository.GetAll()
+                            //                       where op.OrganizationProcessName == data
+                            //                       select op).FirstOrDefault();
+                            //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
+                            //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+                            //    }
+                            //}
+                            //if (z == 9)
+                            //{
+                            //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                            //    {
+                            //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    var data = result.Tables[0].Columns[z].ColumnName;
-                                    var isExist = (from op in _organizationProcessRepository.GetAll()
-                                                   where op.OrganizationProcessName == data
-                                                   select op).FirstOrDefault();
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
-                                }
-                            }
-                            if (z == 10)
-                            {
-                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                                {
-                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+                            //        var data = result.Tables[0].Columns[z].ColumnName;
+                            //        var isExist = (from op in _organizationProcessRepository.GetAll()
+                            //                       where op.OrganizationProcessName == data
+                            //                       select op).FirstOrDefault();
+                            //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
+                            //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+                            //    }
+                            //}
+                            //if (z == 10)
+                            //{
+                            //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+                            //    {
+                            //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
 
-                                    var data = result.Tables[0].Columns[z].ColumnName;
-                                    var isExist = (from op in _organizationProcessRepository.GetAll()
-                                                   where op.OrganizationProcessName == data
-                                                   select op).FirstOrDefault();
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
-                                }
-                            }
+                            //        var data = result.Tables[0].Columns[z].ColumnName;
+                            //        var isExist = (from op in _organizationProcessRepository.GetAll()
+                            //                       where op.OrganizationProcessName == data
+                            //                       select op).FirstOrDefault();
+                            //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
+                            //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+                            //    }
+                            //}
                         }
 
 
