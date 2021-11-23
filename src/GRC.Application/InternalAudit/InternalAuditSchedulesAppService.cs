@@ -195,23 +195,28 @@ namespace GRC.InternalAudit
 				internalAuditSchedule.TenantId = (int?)AbpSession.TenantId;
 			}
 			int Id = await _internalAuditScheduleRepository.InsertAndGetIdAsync(internalAuditSchedule);
-
-			foreach (var item in input.MemberedOrganizationUnits)
+			if (input.MemberedOrganizationUnits != null)
 			{
-				var internalAuditScheduleDepartment = new InternalAuditScheduleDepartments();
+				foreach (var item in input.MemberedOrganizationUnits)
+				{
+					var internalAuditScheduleDepartment = new InternalAuditScheduleDepartments();
 
-				internalAuditScheduleDepartment.InternalAuditScheduleId = Id;
-				internalAuditScheduleDepartment.OrganizationUnitId = Convert.ToInt64(item);
+					internalAuditScheduleDepartment.InternalAuditScheduleId = Id;
+					internalAuditScheduleDepartment.OrganizationUnitId = Convert.ToInt64(item);
 
-				await _internalAuditScheduleDepartmentsRepository.InsertAsync(internalAuditScheduleDepartment);
+					await _internalAuditScheduleDepartmentsRepository.InsertAsync(internalAuditScheduleDepartment);
+				}
 			}
-			foreach (var item in input.MemberedAuditCriteria)
+			if (input.MemberedAuditCriteria != null)
 			{
-				var internalAuditScheduleAuditCriteria = new InternalAuditScheduleAuditCriterias();
-				internalAuditScheduleAuditCriteria.InternalAuditScheduleId = Id;
-				internalAuditScheduleAuditCriteria.LTAuditCriteriaId = Convert.ToInt32(item);
+				foreach (var item in input.MemberedAuditCriteria)
+				{
+					var internalAuditScheduleAuditCriteria = new InternalAuditScheduleAuditCriterias();
+					internalAuditScheduleAuditCriteria.InternalAuditScheduleId = Id;
+					internalAuditScheduleAuditCriteria.LTAuditCriteriaId = Convert.ToInt32(item);
 
-				await _internalAuditScheduleAuditCriteriasRepository.InsertAsync(internalAuditScheduleAuditCriteria);
+					await _internalAuditScheduleAuditCriteriasRepository.InsertAsync(internalAuditScheduleAuditCriteria);
+				}
 			}
 			return Id;
 		}

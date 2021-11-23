@@ -447,6 +447,8 @@
                             format: "hh:mm a"
 
                         });
+                        getInternalAuditActivities();
+
                     }
                 });
 
@@ -464,7 +466,6 @@
 
                     var id = $('#id').val()
                     abp.event.trigger('app.UpdateActivity', { id: id, aSId: $("#InternalAuditPlan_InternalAuditScheduleId").val() });
-                    getInternalAuditActivities();
 
                 });
             });
@@ -580,7 +581,7 @@
 
             $('#saveAndNewBtnA').click(function () {
                 save(function () {
-                    getInternalAuditActivities()
+                  //  getInternalAuditActivities()
                     if (!$('input[name=id]').val()) {//if it is create page
                         clearForm();
                     }

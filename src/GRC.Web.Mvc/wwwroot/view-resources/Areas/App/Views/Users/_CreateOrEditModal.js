@@ -1,4 +1,5 @@
-﻿(function ($) {
+﻿
+(function ($) {
     app.modals.CreateOrEditUserModal = function () {
 
         var _userService = abp.services.app.user;
@@ -7,7 +8,10 @@
         var _$userInformationForm = null;
         var _passwordComplexityHelper = new app.PasswordComplexityHelper();
         var _organizationTree;
-
+        debugger;
+        var sig = $('#Sign').val();
+      //  $('.sigPad').signaturePad({ displayOnly: true }).regenerate(sig)
+        var instance = $('.sigPad').signaturePad();
         function _findAssignedRoleNames() {
             var assignedRoleNames = [];
 
@@ -26,7 +30,7 @@
             _modalManager = modalManager;
 
             _organizationTree = new OrganizationTree();
-            _organizationTree.init(_modalManager.getModal().find('.organization-tree'),{
+            _organizationTree.init(_modalManager.getModal().find('.organization-tree'), {
                 cascadeSelectEnabled: false
             });
 
@@ -51,7 +55,9 @@
                     }
                 }
             });
-
+            $('#Name,#Surname').focusout(function () {
+                $('#Sign').val($('#Name').val()+ " "+ $('#Surname').val())
+            });
             _modalManager.getModal()
                 .find('.user-role-checkbox-list input[type=checkbox]')
                 .change(function () {
@@ -67,6 +73,8 @@
             }
 
             var assignedRoleNames = _findAssignedRoleNames();
+            $("#Signature").val(instance.getSignatureImage());
+            debugger;
             var user = _$userInformationForm.serializeFormToObject();
 
             if (user.SetRandomPassword) {

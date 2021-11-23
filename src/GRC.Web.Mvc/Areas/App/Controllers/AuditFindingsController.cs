@@ -53,7 +53,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_AuditFindings_Create, AppPermissions.Pages_AuditFindings_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int isReportRefresh, int? id, int qId, string SubClauseText, int AuditScheduleId,int  ChecklistType,bool Isview, int? planId=0)
+        public async Task<PartialViewResult> CreateOrEditModal(int isReportRefresh, int? id, int qId, string SubClauseText, int AuditScheduleId,int  ChecklistType,int OrganizationProcessId,bool Isview, int? planId=0)
         {
             GetAuditFindingForEditOutput getAuditFindingForEditOutput;
 
@@ -72,7 +72,7 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         InternalAuditPlanId = planId,
                         ChecklistQuestionId = qId,
-                      
+                        OrganizationProcessId= OrganizationProcessId,
                         Requirement = SubClauseText
                     }
                 };
@@ -149,7 +149,7 @@ namespace GRC.Web.Areas.App.Controllers
 					AuditFindingChecklistQuestionList = await _auditFindingsAppService.GetAllChecklistQuestionForTableDropdown(),
 					AuditFindingOrganizationProcessList = await _auditFindingsAppService.GetAllOrganizationProcessForTableDropdown(),
 					AuditFindingOrganizationUnitList = await _auditFindingsAppService.GetAllOrganizationUnitForTableDropdown(),                
-			        isReportRefresh= isReportRefresh
+			        isReportRefresh= isReportRefresh,
             };
 
 				return PartialView("_CreateOrEditModal", viewModel);

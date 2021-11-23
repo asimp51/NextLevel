@@ -148,7 +148,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByClause
                                 ).ToList();
 
              
-                var data1 = OP.GroupBy(c => new {c.SubName, c.OrganizationProcess, c.Opid, c.planchecklistId,c.checkquesId }).ToList();
+                var data1 = OP.GroupBy(c => new {c.SubName, c.OrganizationProcess, c.Opid }).ToList();
 
                 List<OrganizationP> Ar = new List<OrganizationP>();
 

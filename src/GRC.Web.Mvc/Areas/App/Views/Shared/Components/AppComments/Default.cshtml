@@ -215,7 +215,7 @@ else
                 <!-- we wrap header title inside a span tag with utility padding -->
                 <div class="card-title">
                     <i class="fal fa-user-lock"></i>
-                    Collaboration
+                    @L("AuditorCollaboration")
                 </div>
             </div>
             <div class="card-body">
@@ -310,8 +310,7 @@ else
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 }
 
-@section Scripts
-{
+
     <script>
 
     var _applicationCommentsesService = abp.services.app.applicationCommentses;
@@ -350,7 +349,7 @@ else
             url: abp.appPath + 'App/Objectives/UpdateCommentVC',
             dataType: "html",
             // contentType: "application/json; charset=utf-8",
-            data: { MasterRecordId: data.MasterRecordId, ModuleId: data.MasterRecordId },
+            data: { MasterRecordId: data.MasterRecordId, ModuleId: data.ModuleId },
             success: function (data) {
                 debugger;
                 $(".custom-scroll").html("");
@@ -370,5 +369,5 @@ else
     }
 
     </script>
-}
+
     

@@ -197,6 +197,13 @@ namespace GRC.Web.Areas.App.Controllers
 		}
 
 
+		[HttpPost]
+		public async Task<ViewComponentResult> GetStatsVC()
+		{
+
+			return ViewComponent("AuditStats");
+		}
+
 		public async Task<ActionResult> ViewInternalAuditSchedule(int id)
         {
 			var getInternalAuditScheduleForViewDto = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForView(id);

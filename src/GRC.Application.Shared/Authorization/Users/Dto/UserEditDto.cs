@@ -37,6 +37,7 @@ namespace GRC.Authorization.Users.Dto
         [StringLength(AbpUserBase.MaxPlainPasswordLength)]
         [DisableAuditing]
         public string Password { get; set; }
+        public string Signature { get; set; }
 
         public bool IsActive { get; set; }
 

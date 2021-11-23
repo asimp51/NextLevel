@@ -213,7 +213,6 @@ namespace GRC.InternalAudit
 				auditQuestion.ReportFinding = true;
 
 			}
-			await _auditQuestionRepository.UpdateAsync(auditQuestion);
 			var auditFinding = ObjectMapper.Map<AuditFinding>(input);
 
 			
@@ -224,9 +223,11 @@ namespace GRC.InternalAudit
 		
 
             await _auditFindingRepository.InsertAsync(auditFinding);
-         }
+			await _auditQuestionRepository.UpdateAsync(auditQuestion);
 
-		 [AbpAuthorize(AppPermissions.Pages_AuditFindings_Edit)]
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_AuditFindings_Edit)]
 		 protected virtual async Task Update(CreateOrEditAuditFindingDto input)
          {
             var auditFinding = await _auditFindingRepository.FirstOrDefaultAsync((int)input.Id);

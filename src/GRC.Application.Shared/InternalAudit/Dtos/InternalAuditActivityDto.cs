@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Abp.Application.Services.Dto;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.InternalAudit.Dtos
 {
@@ -14,6 +15,11 @@ namespace GRC.InternalAudit.Dtos
 		public string Description { get; set; }
 
 		public int InternalAuditPlanId { get; set; }
+		public int Department { get; set; }
+		public string DepartmentName { get; set; }
+		public List<string>  TeamName { get; set; }
+
+		public List<UserListDto> TeamDetailName { get; set; }
 
 		public DateTime DayDate { get; set; }
 		public  bool? IsFinished { get; set; }

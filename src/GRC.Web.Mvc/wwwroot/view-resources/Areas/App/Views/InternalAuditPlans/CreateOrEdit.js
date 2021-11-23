@@ -214,12 +214,19 @@
             // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
             modalClass: 'GetPlanModal'
         });
+        var _NotificationModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/InternalAuditPlans/SendNotificaion',
+            // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+            modalClass: 'NotificationModal'
+        });
 
         $('#ViewPlan').click(function () {
             _ViewPlanModal.open({ id: $("#id").val() });
 
         });
-
+        $('#Notification').click(function () {
+            _NotificationModal.open({ id: $("#id").val() });
+        });
 
         function save(successCallback) {
             if (!_$internalAuditPlanInformationForm.valid()) {

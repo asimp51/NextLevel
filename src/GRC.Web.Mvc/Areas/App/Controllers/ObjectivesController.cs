@@ -168,10 +168,10 @@ namespace GRC.Web.Areas.App.Controllers
 			return ViewComponent("ObjectiveTeamListing", new { id = id });
 		}
 		[HttpPost]
-		public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId)
+		public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId,int? ModuleId)
 		{
 
-			return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = 2 });
+			return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId });
 		}
 		[HttpPost]
 		public async Task<ViewComponentResult> UpdateTodoVC(int? TaskId)

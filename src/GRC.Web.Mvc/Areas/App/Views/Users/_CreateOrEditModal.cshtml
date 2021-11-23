@@ -21,7 +21,7 @@
         </li>
         <li class="nav-item">
             <a href="#RolesTab" data-toggle="tab" role="tab" class="nav-link">
-                @L("Roles") (<span id="assigned-role-count" class="kt-badge kt-badge--success kt-badge--inline">@Model.AssignedRoleCount</span>)
+                @L("Roles") (<span id="assigned-role-count" class="">@Model.AssignedRoleCount</span>)
             </a>
         </li>
         <li class="nav-item">
@@ -37,7 +37,9 @@
                 @if (Model.IsEditMode)
                 {
                     <input type="hidden" name="Id" value="@Model.User.Id" />
+
                 }
+                <input type="hidden" name="signature" id="Signature" value="@Model.User.Signature" />
 
                 <div class="row">
                     <div class="col-sm-3 text-center margin-top-15 margin-bottom-15">
@@ -83,6 +85,46 @@
                     }
                 </div>
 
+                <div class="sigPad">
+                    <label for="name">@L("Signature")</label>
+                    <input type="text" name="sign" id="Sign" class="form-control">
+                    <p class="typeItDesc" style="display: block;">Review your signature</p>
+                    <p class="drawItDesc" style="display: none;">Draw your signature</p>
+                    <ul class="sigNav" style="display: block;">
+                        <li class="typeIt"><a href="#type-it" class="current">Type It</a></li>
+                        <li class="drawIt"><a href="#draw-it">Draw It</a></li>
+                        <li class="clearButton" style="display: none;"><a href="#clear">Clear</a></li>
+                    </ul>
+                    <div class="sig sigWrapper" style="display: block;">
+                        <div class="typed">@Model.User.Signature</div>
+                        <canvas class="pad" width="198" height="55"></canvas>
+                        <input type="hidden" name="output-2" class="output" value="">
+                    </div>
+                </div>
+                @*<div class="frame-wrap">
+            <div class="demo">
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="defaultUnchecked">
+                    <label class="custom-control-label" for="defaultUnchecked">Unchecked</label>
+                </div>
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="defaultChecked" checked="">
+                    <label class="custom-control-label" for="defaultChecked">Checked</label>
+                </div>
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="defaultIndeterminate" checked="">
+                    <label class="custom-control-label" for="defaultIndeterminate">Indeterminate</label>
+                </div>
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="defaultUncheckedDisabled" disabled="">
+                    <label class="custom-control-label" for="defaultUncheckedDisabled">Unchecked &amp; disabled</label>
+                </div>
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="defaultCheckedDisabled" checked="" disabled="">
+                    <label class="custom-control-label" for="defaultCheckedDisabled">Checked &amp; disabled</label>
+                </div>
+            </div>
+        </div>*@
                 <div class="kt-checkbox-list">
                     <label for="EditUser_SetRandomPassword" class="kt-checkbox">
                         <input id="EditUser_SetRandomPassword" type="checkbox" name="SetRandomPassword" value="true" @Html.Raw(Model.IsEditMode ? "" : "checked=\"checked\"") />
@@ -102,6 +144,7 @@
                     <input id="PasswordRepeat" type="password" name="PasswordRepeat" class="form-control auto-complete-off" readonly onfocus="this.removeAttribute('readonly');"
                            maxlength="@GRC.Authorization.Users.User.MaxPlainPasswordLength" equalto="#EditUser_Password" autocomplete="new-password">
                 </div>
+
 
                 <div class="kt-checkbox-list">
                     <label for="EditUser_ShouldChangePasswordOnNextLogin" class="kt-checkbox">

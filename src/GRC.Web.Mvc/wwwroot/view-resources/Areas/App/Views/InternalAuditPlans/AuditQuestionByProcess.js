@@ -147,7 +147,8 @@
                     "id": 0,
                     "OrganizationProcessId": OrganizationProcessId,
                     "ChecklistSubClauseId": ids[2], //== 0 ? $("#typeId").val() : auditTypeId
-                    "CLC": $("#CLC").val()
+                    "CLC": $("#CLC").val(),
+                   "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val()
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
@@ -187,6 +188,8 @@
                     "id": 0,
                     "OrganizationProcessId": OrganizationProcessId,
                     "ChecklistSubClauseId": ChecklistSubClauseId, //== 0 ? $("#typeId").val() : auditTypeId
+                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val()
+
                 },
                 success: function (data) {
                     abp.ui.clearBusy();

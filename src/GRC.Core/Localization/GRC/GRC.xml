@@ -570,7 +570,20 @@
     <text name="KeyResults">Key results</text>
     <text name="ViewandSave">View and Save</text>
     <text name="Quarter">Quarter</text>
+    <text name="Auditors">Auditors</text>
+    <text name="Auditee">Auditee</text>
+
+    <text name="AuditDashboard">Audit Dashboard</text>
+
+    <text name="TotalofmajorNCs">Total # of Major NCs</text>
+    <text name="TotalofminorNCs">Total # of Minor NCs</text>
+    <text name="ActiveAudit">Active Audits</text>
+    <text name="CompletedAudit">Completed Audits</text>
+    <text name="SupplierAudit">Supplier Audits</text>
+    <text name="CustomerExternalAudit">Customer / External Audits</text>
+
     <text name="ByDepartment">By Department</text>
+    <text name="ByAuditType">By Audit Type</text>
 
     <text name="GRC.ObjectiveManagement.Quarter">Quarter</text>
     <text name="QuartersHeaderInfo">Quarters header info</text>
@@ -1809,6 +1822,10 @@
 
     <text name="InPlanning">In Planning</text>
     <text name="InProgress">In Progress</text>
+    <text name="Compliant">Compliant</text>
+    <text name="AuditorCollaboration">Auditor Collaboration</text>
+
+    <text name="NonCompliant">Non Compliant</text>
 
     <text name="PlannedNotified">Audit Plan Notified</text>
     <text name="Cancelled">Cancelled</text>
