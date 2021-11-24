@@ -127,98 +127,40 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByClause
                           join cm in await _checklistMasterRepository.GetAllListAsync() on sl.ChecklistMasterId equals cm.Id
                           join cl in await _internalAuditPlanChecklistRepository.GetAllListAsync() on cm.ChecklistDetailId equals cl.ChecklistId 
                           where cl.InternalAuditPlanId == auditPlanId //&& aq.OrganizationProessId != null
-                          group new { cm, sl, clqp, op,aq } by new { planchecklistId = cl.Id, checklistid = cm.ChecklistDetailId, checkquesId = aq.QuestionId, organizationP = op.OrganizationProcessName, organizationPId=aq.OrganizationProessId, organiId = op.Id, checklistsubId = sl.Id, question = aq.Description, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause, Finding = aq == null ? null : aq.FindingId } into grp
-                          orderby grp.Key.organiId
+                          group new { op,aq } by new {  AQ = aq == null ? null : aq, organizationPId = op.Id, organizationP = op.OrganizationProcessName, } into grp
+                          orderby grp.Key.organizationPId
 
                           select new
                           {
-                              Count = grp.Count(),
-                              Name = grp.Key.checklistclause,
-                              Id = grp.Key.checllistid,
-                              planchecklistId = grp.Key.planchecklistId,
-                              checkquesId = grp.Key.checkquesId,
+                                                          
                               Opid = grp.Key.organizationPId,
                               OrganizationProcess = grp.Key.organizationP,
-                              Question = grp.Key.question,
-                              SubName = grp.Key.checklistsub,
-                              SubId = grp.Key.checklistsubId,
-                              finding = grp.Key.Finding
+                              AQ = grp.Key.AQ
 
                           }
                                 ).ToList();
 
-             
-                var data1 = OP.GroupBy(c => new {c.SubName, c.OrganizationProcess, c.Opid }).ToList();
+
+                var data1 = OP.GroupBy(c => new { c.OrganizationProcess, c.Opid }).ToList();
 
                 List<OrganizationP> Ar = new List<OrganizationP>();
 
                 List<string> Labeldata = new List<string>();
+                List<int> Labeldata1 = new List<int>();
 
-                //foreach (var itm in data1)
-                //{
+                Labeldata.AddRange(data1.Select(c=>c.Key.OrganizationProcess).ToList());
 
-                //    OrganizationP Ars = new OrganizationP();
-                //    List<Clauses> S = new List<Clauses>();
-                //    Labeldata.Add(itm.Key.OrganizationProcess);
-                //    Ars.ProcssName = itm.Key.OrganizationProcess;
-                //    Ars.ProcessId = itm.Key.Opid;
-                //    Ars.PlanchecklistId = itm.Key.planchecklistId;
-                //    var data11 = itm.GroupBy(c => new { c.SubName, c.SubId });
-
-                //    foreach (var itm1 in data11)
-                //    {
-                //        Clauses S1 = new Clauses();
-                //        List<Ques> Q3 = new List<Ques>();
-
-
-                //        S1.ClauseName = itm1.Key.SubName;
-                //        S1.ClauseId = itm1.Key.SubId;
-                //        S.Add(S1);
-                //        foreach (var itm2 in itm1)
-                //        {
-                //            Ques Q2 = new Ques();
-                //            Q2.QId = itm2.checkquesId.Value;
-                //            Q2.Question = itm2.Question;
-                //            Q3.Add(Q2);
-                //        }
-
-                //        S1.Questions = new List<Ques>();
-
-                //        S1.Questions.AddRange(Q3);
-
-                //    }
-                //    Ars.SubClause = new List<Clauses>();
-                //    Ars.SubClause.AddRange(S);
-                //    Ar.Add(Ars);
-                //}
-               var data20 = OP.GroupBy(c => c.OrganizationProcess).ToList();
+           
+                var data20 = OP.GroupBy(c => c.AQ).Where(c=>c.Key.FindingId==1 || c.Key.FindingId==2).Select(c=> new {  c.Key.OrganizationProessId,c.Key.FindingId }).ToList();
+               var data24 = data20.GroupBy( c=>c.OrganizationProessId).ToList();
 
                 var data21 = new List<double?>();
 
-                foreach (var itm in data20)
+                foreach (var itm in data24)
                 {
-                    int count = 0;
-                    int fcount = 0;
-                    Labeldata.Add(itm.Key);
-                    foreach (var itm1 in itm)
-                    {
-                        if (itm1.Opid != null)
-                        {
-                            count += itm1.Count;
-                            if (itm1.finding == 1)
-                            {
-                                fcount += itm1.Count;
-                            }
-                        }
-                    }
-                    if (count == 0)
-                    {
-                        data21.Add(count);
-                    }
-                    else
-                    {
-                        data21.Add((fcount * 100) / count);
-                    }
+                    var finding = itm.Where(c => c.FindingId == 1).Count();
+                        data21.Add((finding * 100) / itm.Count());
+                    
                 }
 
                 chart.Type = Enums.ChartType.Pie;
