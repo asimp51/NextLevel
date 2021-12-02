@@ -17,15 +17,18 @@
 
   <ItemGroup>
     <Compile Remove="FSMS\**" />
-    <Compile Remove="HSE\**" />
+    <Compile Remove="HSE\Master\**" />
+    <Compile Remove="HSE\Operations\**" />
     <Compile Remove="ISMS\**" />
     <Compile Remove="QMS\Master\**" />
     <EmbeddedResource Remove="FSMS\**" />
-    <EmbeddedResource Remove="HSE\**" />
+    <EmbeddedResource Remove="HSE\Master\**" />
+    <EmbeddedResource Remove="HSE\Operations\**" />
     <EmbeddedResource Remove="ISMS\**" />
     <EmbeddedResource Remove="QMS\Master\**" />
     <None Remove="FSMS\**" />
-    <None Remove="HSE\**" />
+    <None Remove="HSE\Master\**" />
+    <None Remove="HSE\Operations\**" />
     <None Remove="ISMS\**" />
     <None Remove="QMS\Master\**" />
   </ItemGroup>

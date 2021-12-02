@@ -12,18 +12,17 @@
     <form name="TenantChangeForm" role="form" novalidate class="form-validation kt-form kt-form--label-right">
 
         <div class="form-group row text-left mb-0">
-            <label class="col-4 col-form-label">@L("SwitchToTenant")</label>
+
+            @*<label class="col-4 col-form-label">@L("SwitchToTenant")</label>*@
             <div class="col">
-                <span class="kt-switch kt-switch--icon">
-                    <label>
-                        <input id="SwitchToTenant"
-                               name="SwitchToTenant"
-                               type="checkbox"
-                               @(string.IsNullOrEmpty(Model.TenancyName) ? "" : "checked='checked'")
-                               value="@(string.IsNullOrEmpty(Model.TenancyName) ? "false" : "true")">
-                        <span></span>
-                    </label>
-                </span>
+
+                <div class="custom-control custom-switch">
+
+                    <input id="SwitchToTenant" class="custom-control-input" type="checkbox" name="SwitchToTenant" @(string.IsNullOrEmpty(Model.TenancyName) ? "" : "checked='checked'")
+                           value="@(string.IsNullOrEmpty(Model.TenancyName) ? "false" : "true")">
+                    <label class="custom-control-label" for="SwitchToTenant">@L("SwitchToTenant")</label>
+
+                </div>
             </div>
         </div>
 

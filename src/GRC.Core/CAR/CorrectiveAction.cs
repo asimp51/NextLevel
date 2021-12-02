@@ -2,23 +2,8 @@
 using GRC.InternalAudit;
 using Abp.Organizations;
 using GRC.DocumentControl;
-using Abp.Organizations;
 using GRC.Authorization.Users;
-using Abp.Organizations;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
-using Abp.Organizations;
+
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -40,7 +25,8 @@ namespace GRC.CAR
 		public virtual int? CustomerId { get; set; }
 		
 		public virtual string CustomerRepresentative { get; set; }
-		
+		public int? FindingId { get; set; }
+
 		public virtual string CustomerContact { get; set; }
 		
 		public virtual string CustomerEmail { get; set; }
@@ -114,8 +100,10 @@ namespace GRC.CAR
 		public virtual string NCSignature { get; set; }
 
 		public virtual int? Status { get; set; }
+		public virtual string StatusName { get; set; }
 
-		public virtual string IsAccepted { get; set; }
+
+		public virtual int? IsAccepted { get; set; }
 		
 		public virtual string IsAcceptedReason { get; set; }
 		

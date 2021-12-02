@@ -285,24 +285,25 @@ namespace GRC.DocumentControl
                    + Path.GetExtension(fileName);
         }
         [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Create)]
-		 protected virtual async Task Create(CreateOrEditDocumentManagementDto input)
-         {
+        protected virtual async Task Create(CreateOrEditDocumentManagementDto input)
+        {
             int id = 0;
             var documentManagement = ObjectMapper.Map<DocumentManagement>(input);
-          
+
             if (AbpSession.TenantId != null)
-			{
-				documentManagement.TenantId = (int?) AbpSession.TenantId;
-			}
+            {
+                documentManagement.TenantId = (int?)AbpSession.TenantId;
+            }
             try
             {
-                 id = await _documentManagementRepository.InsertAndGetIdAsync(documentManagement);
+                id = await _documentManagementRepository.InsertAndGetIdAsync(documentManagement);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-               throw  ex;
+                throw ex;
             }
-           
+            if (input.ReviewRights != null)
+            {
                 foreach (var itm in input.ReviewRights)
                 {
                     DocumentManagementReviewer Reviewer = new DocumentManagementReviewer();
@@ -314,7 +315,9 @@ namespace GRC.DocumentControl
                     }
                     await _documentManagementReviewerRepository.InsertAsync(Reviewer);
                 }
-            
+            }
+            if (input.ViewAndChangeRights != null)
+            { 
                 foreach (var itm in input.ViewAndChangeRights)
                 {
                     DocumentChangeRight Changer = new DocumentChangeRight();
@@ -326,7 +329,9 @@ namespace GRC.DocumentControl
                     }
                     await _documentChangeRightRepository.InsertAsync(Changer);
                 }
-           
+        }
+            if (input.ViewAndChangeRights != null)
+            {
                 foreach (var itm in input.viewRights)
                 {
                     DocumentViewRight Viewer = new DocumentViewRight();
@@ -337,7 +342,8 @@ namespace GRC.DocumentControl
                         Viewer.TenantId = (int?)AbpSession.TenantId;
                     }
                     await _documentViewRightRepository.InsertAsync(Viewer);
-                
+
+                }
             }
         }
 

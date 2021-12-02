@@ -350,14 +350,16 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                                    afId = f.Id,
                                    afQid = f.ChecklistQuestionId
                                } into grp
-                               select new
-                               {
+                               select new 
+                              {
                                    Count = grp.Count(),
                                    afId = grp.Key.afId,
                                    afQid = grp.Key.afQid,
                                    classification = grp.Key.classification
                                }).ToList();
-               
+
+              //  dynamic o = new ExpandoObject();
+              //  o.finding = finding;
                 ViewBag.finding = finding;
                 ViewBag.finding1 = finding.Where(c => c.classification == 1).Count();
                 ViewBag.finding2 = finding.Where(c => c.classification == 2).Count();

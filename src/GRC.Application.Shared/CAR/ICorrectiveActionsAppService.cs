@@ -52,7 +52,9 @@ namespace GRC.CAR
 		
 		Task<List<CorrectiveActionDocumentManagementLookupTableDto>> GetAllDocumentManagementForTableDropdown();
 		
-		Task<List<CorrectiveActionUserLookupTableDto>> GetAllUserForTableDropdown();
-		
-    }
+		Task<List<dynamic>> GetAllUserForTableDropdown();
+		Task<List<CorrectiveActionUserLookupTableDto>> GetAllFindingDropdown(int id);
+
+
+	}
 }

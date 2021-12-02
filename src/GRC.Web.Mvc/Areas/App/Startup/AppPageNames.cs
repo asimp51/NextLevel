@@ -4,6 +4,11 @@
     {
         public static class Common
         {
+            public const string HSESubs = "HSE.HSESubs";
+            public const string HSEMains = "HSE.HSEMains";
+            public const string HSESites = "HSE.HSESites";
+            public const string HSECategories = "HSE.HSECategories";
+            public const string FiveWhies = "CAR.FiveWhies";
             public const string DocumentActivities = "DocumentControl.DocumentActivities";
             public const string DocumentProcesses = "DocumentControl.DocumentProcesses";
             public const string TaskPriorities = "MRM.TaskPriorities";
@@ -248,6 +253,9 @@
             public const string RecordManagement = "Record Management";
             public const string ObjectiveManagement = "Objective Management";
             public const string ManagementReview = "Management Review";
+            public const string QHSE = "QHSE";
+            public const string QHSESetup = "QHSESetup";
+
             public const string CalibrationManagement = "Calibration Management";
             // public const string AuditManagement = "Audit Management";
             // public const string AuditManagement = "Audit Management";

@@ -1,0 +1,20 @@
+﻿using Abp.Application.Services.Dto;
+using System;
+
+namespace GRC.HSE.Dtos
+{
+    public class GetAllHSECategoriesForExcelInput
+    {
+		public string Filter { get; set; }
+
+		public string NameFilter { get; set; }
+
+		public int? MaxTypeFilter { get; set; }
+		public int? MinTypeFilter { get; set; }
+
+		public string UnitFilter { get; set; }
+
+
+
+    }
+}

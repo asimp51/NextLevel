@@ -24,7 +24,12 @@ namespace GRC.MRM
 		public virtual int TaskPriority { get; set; }
 		
 		public virtual string FilePath { get; set; }
-		
+
+		public virtual string FileExtension { get; set; }
+
+		public virtual string FileName { get; set; }
+
+		public virtual int? FileSize { get; set; }
 		public virtual string TaskTitle { get; set; }
 
 		public virtual string Color { get; set; }

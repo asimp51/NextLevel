@@ -17,7 +17,12 @@ namespace GRC.ObjectiveManagement
 		public virtual string Comments { get; set; }
 		
 		public virtual string FilePath { get; set; }
-		
+		public virtual string FileExtension { get; set; }
+
+		public virtual string FileName { get; set; }
+
+		public virtual int? FileSize { get; set; }
+
 		public virtual DateTime NextFollowUpDate { get; set; }
 		
 		public virtual long CommentedBy { get; set; }

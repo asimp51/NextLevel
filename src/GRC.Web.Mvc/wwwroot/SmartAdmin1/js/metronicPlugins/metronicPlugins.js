@@ -2118,3 +2118,310 @@ var KTWizard = function(elementId, options) {
     return the;
 };
 
+
+
+var KTAppInboxCompose = function() {
+    var e;
+    return {
+        init: function() {
+            null !== (e = document.querySelector("#kt_inbox_compose")) && (KTAppInboxLib.initEditor(e, "kt_inbox_compose_editor"), KTAppInboxLib.initAttachments(document.querySelector("#kt_inbox_compose_attachments")), KTAppInboxLib.initForm(document.querySelector("#kt_inbox_compose_form")), KTUtil.on(e, '[data-inbox="dismiss"]', "click", (function(t) {
+                swal.fire({
+                    text: "Are you sure to discard this message ?",
+                    type: "danger",
+                    buttonsStyling: !1,
+                    confirmButtonText: "Discard draft",
+                    confirmButtonClass: "btn btn-danger",
+                    showCancelButton: !0,
+                    cancelButtonText: "Cancel",
+                    cancelButtonClass: "btn btn-light-primary"
+                }).then((function(t) {
+                    new bootstrap.Modal(e).hide()
+                }))
+            })))
+        }
+    }
+}();
+KTUtil.onDOMContentLoaded((function() {
+    KTAppInboxCompose.init()
+}));
+var KTAppInboxLib = {
+    initEditor: function(e, t) {
+        ! function(e, t) {
+            if (e) {
+                var n = new Quill("#" + t, {
+                        modules: {
+                            toolbar: {}
+                        },
+                        placeholder: "Type message...",
+                        theme: "snow"
+                    }),
+                    i = e.querySelector(".ql-toolbar");
+                n = e.querySelector(".ql-editor"), i && KTUtil.addClass(i, "px-5 border-top-0 border-start-0 border-end-0"), n && KTUtil.addClass(n, "px-8")
+            }
+        }(e, t)
+    },
+    initForm: function(e) {
+        ! function(e) {
+            if (e) {
+                var t = e.querySelector("[name=compose_to]"),
+                    n = (new Tagify(t, {
+                        delimiters: ", ",
+                        maxTags: 10,
+                        blacklist: ["fuck", "shit", "pussy"],
+                        keepInvalidTags: !0,
+                        whitelist: [{
+                            value: "Chris Muller",
+                            email: "chris.muller@wix.com",
+                            initials: "",
+                            initialsState: "",
+                            pic: "./assets/media/avatars/150-2.jpg",
+                            class: "tagify__tag--primary"
+                        }, {
+                            value: "Nick Bold",
+                            email: "nick.seo@gmail.com",
+                            initials: "SS",
+                            initialsState: "warning",
+                            pic: ""
+                        }, {
+                            value: "Alon Silko",
+                            email: "alon@keenthemes.com",
+                            initials: "",
+                            initialsState: "",
+                            pic: "./assets/media/avatars/150-4.jpg"
+                        }, {
+                            value: "Sam Seanic",
+                            email: "sam.senic@loop.com",
+                            initials: "",
+                            initialsState: "",
+                            pic: "./assets/media/avatars/150-5.jpg"
+                        }, {
+                            value: "Sara Loran",
+                            email: "sara.loran@tilda.com",
+                            initials: "",
+                            initialsState: "",
+                            pic: "./assets/media/avatars/150-1.jpg"
+                        }, {
+                            value: "Eric Davok",
+                            email: "davok@mix.com",
+                            initials: "",
+                            initialsState: "",
+                            pic: "./assets/media/avatars/150-7.jpg"
+                        }, {
+                            value: "Sam Seanic",
+                            email: "sam.senic@loop.com",
+                            initials: "",
+                            initialsState: "",
+                            pic: "./assets/media/avatars/150-5.jpg"
+                        }, {
+                            value: "Lina Nilson",
+                            email: "lina.nilson@loop.com",
+                            initials: "LN",
+                            initialsState: "danger",
+                            pic: "./assets/media/avatars/150-10.jpg"
+                        }],
+                        templates: {
+                            dropdownItem: function(e) {
+                                try {
+                                    var t = "";
+                                    return t += '<div class="tagify__dropdown__item">', t += '   <div class="d-flex align-items-center">', t += '       <span class="symbol sumbol-' + (e.initialsState ? e.initialsState : "") + ' me-2">', t += '           <span class="symbol-label" style="background-image: url(\'' + (e.pic ? e.pic : "") + "')\">" + (e.initials ? e.initials : "") + "</span>", t += "       </span>", t += '       <div class="d-flex flex-column">', t += '           <a href="#" class="text-gray-800 text-hover-primary fw-bold">' + (e.value ? e.value : "") + "</a>", t += '           <span class="text-muted fw-bold">' + (e.email ? e.email : "") + "</span>", t += "       </div>", t += "   </div>", t += "</div>"
+                                } catch (e) {}
+                            }
+                        },
+                        transformTag: function(e) {
+                            e.class = "tagify__tag tagify__tag--primary"
+                        },
+                        dropdown: {
+                            classname: "color-blue",
+                            enabled: 1,
+                            maxItems: 5
+                        }
+                    }), e.querySelector("[name=compose_cc]")),
+                    i = (new Tagify(n, {
+                        delimiters: ", ",
+                        maxTags: 10,
+                        blacklist: ["fuck", "shit", "pussy"],
+                        keepInvalidTags: !0,
+                        whitelist: [{
+                            value: "Chris Muller",
+                            email: "chris.muller@wix.com",
+                            initials: "",
+                            initialsState: "",
+                            pic: "./assets/media/avatars/150-2.jpg",
+                            class: "tagify__tag--primary"
+                        }, {
+                            value: "Nick Bold",
+                            email: "nick.seo@gmail.com",
+                            initials: "SS",
+                            initialsState: "warning",
+                            pic: ""
+                        }, {
+                            value: "Alon Silko",
+                            email: "alon@keenthemes.com",
+                            initials: "",
+                            initialsState: "",
+                            pic: "./assets/media/avatars/150-4.jpg"
+                        }, {
+                            value: "Sam Seanic",
+                            email: "sam.senic@loop.com",
+                            initials: "",
+                            initialsState: "",
+                            pic: "./assets/media/avatars/150-5.jpg"
+                        }, {
+                            value: "Sara Loran",
+                            email: "sara.loran@tilda.com",
+                            initials: "",
+                            initialsState: "",
+                            pic: "./assets/media/avatars/150-1.jpg"
+                        }, {
+                            value: "Eric Davok",
+                            email: "davok@mix.com",
+                            initials: "",
+                            initialsState: "",
+                            pic: "./assets/media/avatars/150-7.jpg"
+                        }, {
+                            value: "Sam Seanic",
+                            email: "sam.senic@loop.com",
+                            initials: "",
+                            initialsState: "",
+                            pic: "./assets/media/avatars/150-5.jpg"
+                        }, {
+                            value: "Lina Nilson",
+                            email: "lina.nilson@loop.com",
+                            initials: "LN",
+                            initialsState: "danger",
+                            pic: "./assets/media/avatars/150-10.jpg"
+                        }],
+                        templates: {
+                            dropdownItem: function(e) {
+                                try {
+                                    var t = "";
+                                    return t += '<div class="tagify__dropdown__item">', t += '   <div class="d-flex align-items-center">', t += '       <span class="symbol sumbol-' + (e.initialsState ? e.initialsState : "") + ' me-2">', t += '           <span class="symbol-label" style="background-image: url(\'' + (e.pic ? e.pic : "") + "')\">" + (e.initials ? e.initials : "") + "</span>", t += "       </span>", t += '       <div class="d-flex flex-column">', t += '           <a href="#" class="text-gray-800 text-hover-primary fw-bold">' + (e.value ? e.value : "") + "</a>", t += '           <span class="text-muted fw-bold">' + (e.email ? e.email : "") + "</span>", t += "       </div>", t += "   </div>", t += "</div>"
+                                } catch (e) {}
+                            }
+                        },
+                        transformTag: function(e) {
+                            e.class = "tagify__tag tagify__tag--primary"
+                        },
+                        dropdown: {
+                            classname: "color-blue",
+                            enabled: 1,
+                            maxItems: 5
+                        }
+                    }), e.querySelector("[name=compose_bcc]"));
+                new Tagify(i, {
+                    delimiters: ", ",
+                    maxTags: 10,
+                    blacklist: ["fuck", "shit", "pussy"],
+                    keepInvalidTags: !0,
+                    whitelist: [{
+                        value: "Chris Muller",
+                        email: "chris.muller@wix.com",
+                        initials: "",
+                        initialsState: "",
+                        pic: "./assets/media/avatars/150-2.jpg",
+                        class: "tagify__tag--primary"
+                    }, {
+                        value: "Nick Bold",
+                        email: "nick.seo@gmail.com",
+                        initials: "SS",
+                        initialsState: "warning",
+                        pic: ""
+                    }, {
+                        value: "Alon Silko",
+                        email: "alon@keenthemes.com",
+                        initials: "",
+                        initialsState: "",
+                        pic: "./assets/media/avatars/150-4.jpg"
+                    }, {
+                        value: "Sam Seanic",
+                        email: "sam.senic@loop.com",
+                        initials: "",
+                        initialsState: "",
+                        pic: "./assets/media/avatars/150-5.jpg"
+                    }, {
+                        value: "Sara Loran",
+                        email: "sara.loran@tilda.com",
+                        initials: "",
+                        initialsState: "",
+                        pic: "./assets/media/avatars/150-1.jpg"
+                    }, {
+                        value: "Eric Davok",
+                        email: "davok@mix.com",
+                        initials: "",
+                        initialsState: "",
+                        pic: "./assets/media/avatars/150-7.jpg"
+                    }, {
+                        value: "Sam Seanic",
+                        email: "sam.senic@loop.com",
+                        initials: "",
+                        initialsState: "",
+                        pic: "./assets/media/avatars/150-5.jpg"
+                    }, {
+                        value: "Lina Nilson",
+                        email: "lina.nilson@loop.com",
+                        initials: "LN",
+                        initialsState: "danger",
+                        pic: "./assets/media/avatars/150-10.jpg"
+                    }],
+                    templates: {
+                        dropdownItem: function(e) {
+                            try {
+                                var t = "";
+                                return t += '<div class="tagify__dropdown__item">', t += '   <div class="d-flex align-items-center">', t += '       <span class="symbol sumbol-' + (e.initialsState ? e.initialsState : "") + ' me-2">', t += '           <span class="symbol-label" style="background-image: url(\'' + (e.pic ? e.pic : "") + "')\">" + (e.initials ? e.initials : "") + "</span>", t += "       </span>", t += '       <div class="d-flex flex-column">', t += '           <a href="#" class="text-gray-800 text-hover-primary fw-bold">' + (e.value ? e.value : "") + "</a>", t += '           <span class="text-muted fw-bold">' + (e.email ? e.email : "") + "</span>", t += "       </div>", t += "   </div>", t += "</div>"
+                            } catch (e) {}
+                        }
+                    },
+                    transformTag: function(e) {
+                        e.class = "tagify__tag tagify__tag--primary"
+                    },
+                    dropdown: {
+                        classname: "color-blue",
+                        enabled: 1,
+                        maxItems: 5
+                    }
+                }), KTUtil.on(e, '[data-inbox="cc-show"]', "click", (function(t) {
+                    var n = e.querySelector(".inbox-to-cc");
+                    KTUtil.removeClass(n, "d-none"), KTUtil.addClass(n, "d-flex"), e.querySelector("[name=compose_cc]").focus()
+                })), KTUtil.on(e, '[data-inbox="cc-hide"]', "click", (function(t) {
+                    var n = e.querySelector(".inbox-to-cc");
+                    KTUtil.removeClass(n, "d-flex"), KTUtil.addClass(n, "d-none")
+                })), KTUtil.on(e, '[data-inbox="bcc-show"]', "click", (function(t) {
+                    var n = e.querySelector(".inbox-to-bcc");
+                    KTUtil.removeClass(n, "d-none"), KTUtil.addClass(n, "d-flex"), e.querySelector("[name=compose_bcc]").focus()
+                })), KTUtil.on(e, '[data-inbox="bcc-hide"]', "click", (function(t) {
+                    var n = e.querySelector(".inbox-to-bcc");
+                    KTUtil.removeClass(n, "d-flex"), KTUtil.addClass(n, "d-none")
+                }))
+            }
+        }(e)
+    },
+    initAttachments: function(e) {
+        ! function(e) {
+            var t = "#" + e.getAttribute("id"),
+                n = e.querySelector(".dropzone-item");
+            n.id = "";
+            var i = n.parentNode.innerHTML;
+            n.parentNode.innerHTML = "";
+            var a = new Dropzone(t, {
+                url: "https://keenthemes.com/scripts/void.php",
+                parallelUploads: 20,
+                maxFilesize: 1,
+                previewTemplate: i,
+                previewsContainer: t + " .dropzone-items",
+                clickable: t + "_select"
+            });
+            a.on("addedfile", (function(e) {
+                document.querySelector(t + " .dropzone-item").style.display = ""
+            })), a.on("totaluploadprogress", (function(e) {
+                document.querySelector(t + " .progress-bar").style.width = e + "%"
+            })), a.on("sending", (function(e) {
+                document.querySelector(t + " .progress-bar").style.opacity = "1"
+            })), a.on("complete", (function(e) {
+                var n = t + " .dz-complete";
+                setTimeout((function() {
+                    document.querySelector(n + " .progress-bar, " + n + " .progress").style.opacity = 0
+                }), 300)
+            }))
+        }(e)
+    }
+};

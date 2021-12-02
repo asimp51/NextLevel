@@ -1,6 +1,75 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="FileName">File name</text>
+    <text name="FileExtension">File extension</text>
+    <text name="FileSize">File size</text>
+    <text name="HSESub">H s e sub</text>
+
+    <text name="GRC.HSE.HSESub">HSESub</text>
+    <text name="HSEMainId">H s e main id</text>
+    <text name="HSESubsHeaderInfo">H s e subs header info</text>
+    <text name="CreateNewHSESub">Create new h s e sub</text>
+    <text name="EditHSESub">Edit h s e sub</text>
+    <text name="DeleteHSESub">Delete h s e sub</text>
+    <text name="HSESubs">H s e subs</text>
+    <text name="HSECategoryName">H s e category name</text>
+    <text name="PickHSECategory">Pick h s e category</text>
+    <text name="HSESiteSiteName">Site Name</text>
+    <text name="PickHSESite">Pick h s e site</text>
+    <text name="HSEMain">H s e main</text>
+    <text name="GRC.HSE.HSEMain">HSEMain</text>
+    <text name="ReportingPeriod">Reporting Period</text>
+    <text name="HSEMainsHeaderInfo">H s e mains header info</text>
+    <text name="CreateNewHSEMain">Create New HSE Data</text>
+    <text name="EditHSEMain">Edit h s e main</text>
+    <text name="DeleteHSEMain">Delete h s e main</text>
+    <text name="HSEMains">HSE Data Reporting</text>
+    <text name="ReportingPeriodRange">Reporting period range</text>
+    <text name="HSESite">HSE Site</text>
+    <text name="GRC.HSE.HSESite">HSE Site</text>
+    <text name="SiteName">Site name</text>
+    <text name="HSESitesHeaderInfo">H s e sites header info</text>
+    <text name="CreateNewHSESite">Create New HSE Site</text>
+    <text name="EditHSESite">Edit h s e site</text>
+    <text name="DeleteHSESite">Delete h s e site</text>
+    <text name="HSESites">HSE Sites</text>
+    <text name="HSE">HSE</text>
+    <text name="HSECategory">H s e category</text>
+    <text name="GRC.HSE.HSECategory">HSECategory</text>
+    <text name="Type">Type</text>
+    <text name="HSEData">HSE Data</text>
+    <text name="HSEStats">HSE Stats</text>
+    <text name="EditHSEData">Edit HSE Data</text>
+    <text name="CreateNewHSEData">Create New HSE Data</text>
+
+    <text name="HSEDashboard">HSE Dashboard</text>
+
+    <text name="CategoryName">Category Name</text>
+
+    <text name="Leading">Leading</text>
+    <text name="Lagging">Lagging</text>
+
+    <text name="HSECategoriesHeaderInfo">H s e categories header info</text>
+    <text name="CreateNewHSECategory">Create New HSE Category</text>
+    <text name="EditHSECategory">Edit h s e category</text>
+    <text name="DeleteHSECategory">Delete h s e category</text>
+    <text name="HSECategories">HSE Categories</text>
+    <text name="FiveWhy">Five why</text>
+    <text name="GRC.CAR.FiveWhy">FiveWhy</text>
+    <text name="FiveWhiesHeaderInfo">Five whies header info</text>
+    <text name="CreateNewFiveWhy">Create new five why</text>
+    <text name="EditFiveWhy">Edit five why</text>
+    <text name="DeleteFiveWhy">Delete five why</text>
+    <text name="FiveWhies">Five whies</text>
+    <text name="5Why">5 why</text>
+    <text name="GRC.CAR.5Why">5Why</text>
+    <text name="Questions">Questions</text>
+    <text name="5WhiesHeaderInfo">5 whies header info</text>
+    <text name="CreateNew5Why">Create new 5 why</text>
+    <text name="Edit5Why">Edit 5 why</text>
+    <text name="Delete5Why">Delete 5 why</text>
+    <text name="5Whies">5 whies</text>
+
     <text name="DocumentProcessProcessName">Document process process name</text>
     <text name="PickDocumentProcess">Pick document process</text>
 
@@ -162,6 +231,8 @@
     <text name="NotIsAccepted">Not is accepted</text>
     <text name="IsAcceptedReason">Reason for rejection</text>
     <text name="IsReassign">Is reassign</text>
+    <text name="Reassign">Re-Assign</text>
+
     <text name="NotIsReassign">Not is reassign</text>
     <text name="MRSignature">M r signature</text>
     <text name="CorrectionDueDate">Correction due date</text>
@@ -688,7 +759,6 @@
     <text name="DueDateRange">Due date range</text>
     <text name="Inspection">Inspection</text>
     <text name="GRC.Inspection.IncidentCategory">IncidentCategory</text>
-    <text name="CategoryName">Category name</text>
     <text name="IncidentCategoriesHeaderInfo">Incident categories header info</text>
     <text name="CreateNewIncidentCategory">Create new incident category</text>
     <text name="EditIncidentCategory">Edit incident category</text>
@@ -1679,6 +1749,8 @@
     <text name="ChecklistMaster">Checklist Master</text>
     <text name="GRC.InternalAudit.ChecklistMaster">ChecklistMaster</text>
     <text name="MainClauseTitle">Main clause title</text>
+    <text name="MainClause">Main Clause</text>
+
     <text name="ChecklistTitle">Checklist title</text>
     <text name="ChecklistMastersHeaderInfo">Checklist masters header info</text>
     <text name="CreateNewChecklistMaster">Create new checklist master</text>
@@ -1920,7 +1992,7 @@
     <text name="CreateNewLTAuditCriteria">Create audit criteria</text>
     <text name="EditLTAuditCriteria">Edit audit criteria</text>
     <text name="DeleteLTAuditCriteria">Delete audit criteria</text>
-    <text name="LTAuditCriterias">Audit criterias</text>
+    <text name="LTAuditCriterias">Audit Criteria</text>
     <text name="LTAuditTypeAuditTypeName">Audit type name</text>
     <text name="PickLTAuditType">Pick audit type</text>
     <text name="LTAuditType">Audit type</text>
@@ -3207,6 +3279,7 @@
         <text name="AuditReport">Audit Report</text>
 
     <text name="HSEPlanning">HSE Planning</text>
+
     <text name="AspectImpactAssessment">Aspect Impact Assessment</text>
     <text name="HazardandRiskAssessment">Hazard and Risk Assessment</text>
     <text name="AspectReassessment">Aspect Reassessment</text>

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data;
 using System.Threading.Tasks;
 using Abp.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -27,6 +28,15 @@ using Microsoft.Office.Interop.Excel;
 using System.Data.OleDb;
 using Abp.Domain.Uow;
 using Microsoft.EntityFrameworkCore;
+using ClosedXML.Excel;
+using GRC.Authorization.Users;
+using GRC.MultiTenancy;
+using Microsoft.Extensions.Hosting;
+using Abp.Runtime.Session;
+using NPOI.HSSF.UserModel;
+using NPOI.XSSF.UserModel;
+using NPOI.SS.UserModel;
+using System.Text;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -48,7 +58,11 @@ namespace GRC.Web.Areas.App.Controllers
 
         private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
         private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
-        public ChecklistDetailsController(IUnitOfWorkManager unitOfWorkManager,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IChecklistDetailsAppService checklistDetailsAppService,IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IChecklistMastersAppService checklistMastersAppService)
+
+        private readonly UserManager _userManager;
+        private readonly TenantManager _tenantManager;
+        private readonly IHostEnvironment _env;
+        public ChecklistDetailsController(IHostEnvironment env,TenantManager tenantManager,UserManager userManager,IUnitOfWorkManager unitOfWorkManager,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IChecklistDetailsAppService checklistDetailsAppService,IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IChecklistMastersAppService checklistMastersAppService)
         {
             _unitOfWorkManager = unitOfWorkManager;
             _checklistDetailsAppService = checklistDetailsAppService;
@@ -61,6 +75,9 @@ namespace GRC.Web.Areas.App.Controllers
             _checklistQuestionRepository = checklistQuestionRepository;
             _checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
             _internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
+            _env = env;
+            _userManager = userManager;
+            _tenantManager = tenantManager;
         }
 
         public ActionResult Index()
@@ -77,22 +94,22 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetChecklistDetailForEditOutput getChecklistDetailForEditOutput = new GetChecklistDetailForEditOutput();
-            ChecklistDetailDto ChecklistDetail = null;
-
-            List<ChecklistMasterDto> ChecklistMaster = null;
-            List<ChecklistQuestionDto> ChecklistQuestion = null;
+          
             ChecklistMasterDto ChecklistMasterSingle = new ChecklistMasterDto();
 
-            List<ChecklistSubClauseDto> ChecklistSubClause = null;
-            List<ChecklistQuestionOrganizationProcessDto> SelectedChecklistQuestionOrganizationProcess = null;
-            List<int> ChecklistQuestionOrganizationProcess = null;
+        
             List<OrganizationProcessDto> OrganizationProcess = null;
             if (TempData["checklistDetail"] != null)
             {
-                getChecklistDetailForEditOutput.ChecklistDetail = new CreateOrEditChecklistDetailDto();
-                getChecklistDetailForEditOutput.ChecklistDetail= JsonConvert.DeserializeObject<CreateOrEditChecklistDetailDto>(TempData["checklistDetail"].ToString());
-             //   OrganizationProcess = _organizationProcessRepository.GetAllList();
-               
+                // ViewBag.Data = JsonConvert.DeserializeObject<System.Data.DataTable>(TempData["checklistDetail"].ToString());
+                ViewBag.Data = JsonConvert.DeserializeObject<string>(TempData["checklistDetail"].ToString());
+
+                ViewBag.FilePath = JsonConvert.DeserializeObject<string>(TempData["FilePath"].ToString());
+
+                   getChecklistDetailForEditOutput.ChecklistDetail = new CreateOrEditChecklistDetailDto();
+                //   getChecklistDetailForEditOutput.ChecklistDetail= JsonConvert.DeserializeObject<CreateOrEditChecklistDetailDto>(TempData["checklistDetail"].ToString());
+                //   OrganizationProcess = _organizationProcessRepository.GetAllList();
+
             }
             else if (id.HasValue){
                 getChecklistDetailForEditOutput.ChecklistDetail = new CreateOrEditChecklistDetailDto();
@@ -273,258 +290,453 @@ namespace GRC.Web.Areas.App.Controllers
 
         [HttpPost]
         [UnitOfWork]
-        public async Task<JsonResult>  UploadExcelFile()
+        public async Task<JsonResult> UploadExcelFile(IFormFile postedFile)
         {
 
+            ////////////////////// AjaxBased ///////////////////////////////
+            var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
 
-            IFormFile file = Request.Form.Files[0];
-            ChecklistDetailDto checkListDetail = new ChecklistDetailDto();
-            checkListDetail.ChecklistMasters= new List<ChecklistMasterDto>();
-            ////using (OLEDBConnection connection = new OleDbConnection(OledbConnectionString))
-            ////{
-            //    OleDbCommand command = new OleDbCommand("SELECT * FROM[Sheet1$]", connection);
-            //    OleDbDataAdapter dataAdapter = new OleDbDataAdapter();
-            //    dataAdapter.SelectCommand = command;
-            //    DataSet dataSet = new DataSet();
-            //    dataAdapter.Fill(dataSet);
+            string tenant = "Think ISO";
 
-            //    DataTable dataTable = dataSet.Tables[0];
-            //    int cols = dataTable.Columns.Count;
+            if (AbpSession.TenantId != null)
+            {
+                tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+            }
 
-            //    foreach (DataRow row in dataTable.Rows)
+            string filePath = string.Empty;
+            string DirPath = "/Clients/" + tenant + "/" + Username + "/Files/Checklists/";
+            string fileName = string.Empty;
+
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + Username + "\\Files\\Checklists");
+            if (!Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+            var file = Request.Form.Files.First();
+            StringBuilder sb = new StringBuilder();
+
+            if (file.Length > 0)
+            {
+                var uniqueFileName = GetUniqueFileName(file.FileName);
+                filePath = Path.Combine(dir, uniqueFileName);
+                string fileExt = Path.GetExtension(filePath);
+                ISheet sheet;
+
+                TempData["FilePath"] = JsonConvert.SerializeObject(DirPath + uniqueFileName);
+
+                fileName = Path.GetFileNameWithoutExtension(file.FileName);
+                
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                    
+                {
+                    
+                    file.CopyTo(stream);
+                    
+                    stream.Position = 0;
+                    
+                    if (fileExt == ".xls")
+                        
+                    {
+
+                       HSSFWorkbook hssfwb = new HSSFWorkbook(stream); //This will read the Excel 97-2000 formats  
+                        
+                        sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook  
+                        hssfwb.MissingCellPolicy = MissingCellPolicy.CREATE_NULL_AS_BLANK;
+
+                    }
+
+                    else
+                        
+                    {
+                        
+                        XSSFWorkbook hssfwb = new XSSFWorkbook(stream); //This will read 2007 Excel format  
+                        
+                        sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook   
+                        hssfwb.MissingCellPolicy = MissingCellPolicy.CREATE_NULL_AS_BLANK;
+                    }
+                    
+                    IRow headerRow = sheet.GetRow(0); //Get Header Row
+                    
+                    int cellCount = headerRow.LastCellNum;
+                    
+                    sb.Append("<table id='checklist' class='table table-bordered'><tr>");
+                    
+                    for (int j = 0; j < cellCount; j++)
+                        
+                    {
+                        
+                        NPOI.SS.UserModel.ICell cell = headerRow.GetCell(j);
+                        
+                        if (cell == null || string.IsNullOrWhiteSpace(cell.ToString())) continue;
+                        
+                        sb.Append("<th>" + cell.ToString() + "</th>");
+                        
+                    }
+                    
+                    sb.Append("</tr>");
+                    
+                    sb.AppendLine("<tr>");
+                    
+                    for (int i = (sheet.FirstRowNum + 1); i <= sheet.LastRowNum; i++) //Read Excel File
+                        
+                    {
+                       
+
+                        IRow row = sheet.GetRow(i);
+                        
+                        if (row == null) continue;
+                        
+                        if (row.Cells.All(d => d.CellType == CellType.Blank)) continue;
+                        for (int colNumber = 0; colNumber < cellCount; colNumber++)
+                        {
+                            ICell cell = row.GetCell(colNumber, MissingCellPolicy.CREATE_NULL_AS_BLANK);
+                            sb.Append("<td contenteditable='true'>" + cell.ToString() + "</td>");
+                        }
+
+                        //for (int j = row.FirstCellNum; j < cellCount; j++)
+
+                        //{
+
+                        //    if (row.GetCell(j) != null)
+
+                        //        sb.Append("<td>" + row.GetCell(j).ToString() + "</td>");
+
+                        //}
+
+                        sb.AppendLine("</tr>");
+                        
+                    }
+                    
+                    sb.Append("</table>");
+                    
+                }
+                
+            }
+
+            System.IO.File.Delete(filePath);
+
+
+            //////////////////  // this is working code////////////////////////
+
+            //System.Data.DataTable dt = new System.Data.DataTable();
+            //using (XLWorkbook workBook = new XLWorkbook(filePath))
+            //{
+            //    IXLWorksheet workSheet = workBook.Worksheet(1);
+            //    bool firstRow = true;
+            //    int j = 0;
+            //    foreach (IXLRow row in workSheet.Rows())
             //    {
-            //        for (int i = 0; i < cols; i)
+            //        if (firstRow)
             //        {
-            //            object val = row[i];
-            //            // Do something usefull
+            //            foreach (IXLCell cell in row.Cells())
+            //            {
+            //                if (!String.IsNullOrWhiteSpace(cell.Value.ToString()))
+            //                {
+            //                    dt.Columns.Add(cell.Value.ToString());
+            //                    j++;
+            //                }
+            //                else
+            //                {
+            //                    break;
+            //                }
+            //            }
+            //            firstRow = false;
+            //        }
+            //        else
+            //        {
+            //            dt.Rows.Add();
+            //            int i = 0;
+            //            foreach (IXLCell cell in row.Cells())
+            //            {
+            //                if (i < j)
+            //                {
+            //                    dt.Rows[dt.Rows.Count - 1][i] = cell.Value.ToString();
+            //                    i++;
+            //                }
+
+            //            }
             //        }
             //    }
             //}
-            if (file.Length > 0)
-            {
-                //string sFileExtension = Path.GetExtension(file.FileName).ToLower();
-                //string newPath = Path(file.FileName).ToLower();
+            //  TempData["checklistDetail"] = JsonConvert.SerializeObject(checkListDetail);
 
-                ////ISheet sheet;
-                //string fullPath = Path.Combine(newPath, file.FileName);
-                System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
-                using (var stream = new MemoryStream())
-                {
-                    file.CopyTo(stream);
-                    stream.Position = 0;
+            ////////////////////////////////////////////////////////////////////////////////////
+            TempData["checklistDetail"] = JsonConvert.SerializeObject(sb.ToString());
+            
+           //     var uniqueFileName = GetUniqueFileName(file.FileName);
 
-                    //if (sFileExtension == ".xls")
-                    //{
-                    //    HSSFWorkbook hssfwb = new HSSFWorkbook(stream); //This will read the Excel 97-2000 formats  
-                    //    sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook  
-                    //}
-                    //else
-                    //{
-                    //    XSSFWorkbook hssfwb = new XSSFWorkbook(stream); //This will read 2007 Excel format  
-                    //    sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook   
-                    //}
+           // filePath = Path.Combine(dir, uniqueFileName);
+           // fileName = Path.GetFileNameWithoutExtension(postedFile.FileName);
+           // using (FileStream stream = new FileStream(filePath, FileMode.Create))
+           // {
+           //     postedFile.CopyTo(stream);
+           // }
+           //System.Data.DataTable  dt = new System.Data.DataTable();
+           // using (XLWorkbook workBook = new XLWorkbook(filePath))
+           // {
+           //     IXLWorksheet workSheet = workBook.Worksheet(1);
+           //     bool firstRow = true;
+           //     foreach (IXLRow row in workSheet.Rows())
+           //     {
+           //         if (firstRow)
+           //         {
+           //             foreach (IXLCell cell in row.Cells())
+           //             {
+           //                 dt.Columns.Add(cell.Value.ToString());
+           //             }
+           //             firstRow = false;
+           //         }
+           //         else
+           //         {
+           //             dt.Rows.Add();
+           //             int i = 0;
+           //             foreach (IXLCell cell in row.Cells())
+           //             {
+           //                 dt.Rows[dt.Rows.Count - 1][i] = cell.Value.ToString();
+           //                 i++;
+           //             }
+           //         }
+           //     }
+           // }
+           // //  TempData["checklistDetail"] = JsonConvert.SerializeObject(checkListDetail);
+           // TempData["checklistDetail"] = JsonConvert.SerializeObject(dt);
+            //ChecklistDetailDto checkListDetail = new ChecklistDetailDto();
+            //checkListDetail.ChecklistMasters= new List<ChecklistMasterDto>();
 
-                    // We return the interface, so that
-                    IExcelDataReader reader = null;
+            //if (postedFile.Length > 0)
+            //{
+            //    XLWorkbook Workbook;
+            //    try//incase if the file is corrupt
+            //                {
+            //        Workbook = new XLWorkbook(file.FileName);
+            //    }
+            //     catch (Exception ex)
+            //    {
+            //      throw  ex;
+            //    }
+            //    //string sFileExtension = Path.GetExtension(file.FileName).ToLower();
+            //    //string newPath = Path(file.FileName).ToLower();
 
+            //    ////ISheet sheet;
+            //    //string fullPath = Path.Combine(newPath, file.FileName);
+            //    System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+            //    using (var stream = new MemoryStream())
+            //    {
+            //        file.CopyTo(stream);
+            //        stream.Position = 0;
 
-                    if (file.FileName.EndsWith(".xls"))
-                    {
-                        reader = ExcelReaderFactory.CreateBinaryReader(stream);
-                    }
-                    else
-                    {
-                        reader = ExcelReaderFactory.CreateOpenXmlReader(stream);
-                    }
+            //        //if (sFileExtension == ".xls")
+            //        //{
+            //        //    HSSFWorkbook hssfwb = new HSSFWorkbook(stream); //This will read the Excel 97-2000 formats  
+            //        //    sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook  
+            //        //}
+            //        //else
+            //        //{
+            //        //    XSSFWorkbook hssfwb = new XSSFWorkbook(stream); //This will read 2007 Excel format  
+            //        //    sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook   
+            //        //}
 
-
-
-                    var result = reader.AsDataSet(new ExcelDataSetConfiguration()
-                    {
-                        ConfigureDataTable = (_) => new ExcelDataTableConfiguration()
-                        {
-                            UseHeaderRow = true
-                        }
-                    });
-                   
-                    int Count = result.Tables[0].Rows.Count;
-                    int Id = 0;
-                    int j = -1;
-                    int k = -1;
-                    int l = -1;
-                    int ColumnCount = result.Tables[0].Columns.Count;
-                    for (int i = 0; i < 1; i++)
-                    {
-                        for (int jw = 5; jw < result.Tables[0].Columns.Count; jw++)
-                        {
-                            var data = result.Tables[0].Columns[jw].ColumnName;
-                            var isExist = (from op in _organizationProcessRepository.GetAll()
-                                           where op.OrganizationProcessName == data
-                                           select op).FirstOrDefault();
-                            if (isExist == null)
-                            {
-                                OrganizationProcess organizationProcess = new OrganizationProcess();
-                                organizationProcess.OrganizationProcessName = data;
-                                if (AbpSession.TenantId != null)
-                                {
-                                    organizationProcess.TenantId = (int?)AbpSession.TenantId;
-                                }
-                              await  _organizationProcessRepository.InsertAsync(organizationProcess);
-                                await CurrentUnitOfWork.SaveChangesAsync();
-                            }
-
-                        }
-                    }
-                        for (int i = 0; i < result.Tables[0].Rows.Count; i++)
-                    {
-                        if (result.Tables[0].Rows[i]["Title"].ToString() != "")
-                        {
-                            string Title = result.Tables[0].Rows[i]["Title"].ToString();
-                            string Description = result.Tables[0].Rows[i]["Description"].ToString();
-                            //  ChecklistDetail mng = new ChecklistDetail();
-                            checkListDetail.ChecklistName = Title;
-                            checkListDetail.Description = Description;
-
-                          //  Id = _checklistDetailRepository.InsertOrUpdateAndGetId(mng);
+            //        // We return the interface, so that
+            //        IExcelDataReader reader = null;
 
 
-                        }
-
-                        for (int z = 2; z < ColumnCount; z++)
-                        {
-
-                            if (z == 2)
-                            {
-                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                                {
-                                    j++;
-                                    string MainClause = result.Tables[0].Rows[i].ItemArray[z].ToString();
-                                    ChecklistMasterDto ChecklistMasterSingle = new ChecklistMasterDto();
-                                    ChecklistMasterSingle.MainClauseTitle = MainClause;
-                                    ChecklistMasterSingle.ChecklistDetailId = Id;
-                                    checkListDetail.ChecklistMasters.Add(ChecklistMasterSingle);
-                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses = new List<ChecklistSubClauseDto>();
-                                    k = -1;
-                                }
-                            }
-                            if (z == 3)
-                            {
-                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                                {
-                                    k++;
-                                    string SubClause = result.Tables[0].Rows[i]["Sub Clause"].ToString();
-                                    ChecklistSubClauseDto ChecklistSubSingle = new ChecklistSubClauseDto();
-                                    ChecklistSubSingle.SubClause = SubClause;
-                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses.Add(ChecklistSubSingle);
-                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions = new List<ChecklistQuestionDto>();
-                                    l = -1;
-                                }
-                            }
-                            if (z == 4)
-                            {
-                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                                {
-                                    l++;
-                                    string Question = result.Tables[0].Rows[i]["Question"].ToString();
-                                    ChecklistQuestionDto ChecklistQuestionSingle = new ChecklistQuestionDto();
-                                    ChecklistQuestionSingle.Question = Question;
-                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions.Add(ChecklistQuestionSingle);
-                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses = new List<ChecklistQuestionOrganizationProcessDto>();
-
-                                }
-                            }
-                            if (z > 4 && z < ColumnCount)
-                            {
-                                if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                                {
-                                    ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
-                                    var data = result.Tables[0].Columns[z].ColumnName;
-                                    var isExist = (from op in _organizationProcessRepository.GetAll()
-                                                   where op.OrganizationProcessName == data
-                                                   select op).FirstOrDefault();
-                                    ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                                    checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
-                                }
-                            }
-                            //if (z == 6)
-                            //{
-                            //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                            //    {
-                            //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
-
-                            //        var data = result.Tables[0].Columns[z].ColumnName;
-                            //        var isExist = (from op in _organizationProcessRepository.GetAll()
-                            //                       where op.OrganizationProcessName == data
-                            //                       select op).FirstOrDefault();
-                            //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                            //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
-                            //    }
-                            //}
-                            //if (z == 7)
-                            //{
-                            //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                            //    {
-                            //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
-
-                            //        var data = result.Tables[0].Columns[z].ColumnName;
-                            //        var isExist = (from op in _organizationProcessRepository.GetAll()
-                            //                       where op.OrganizationProcessName == data
-                            //                       select op).FirstOrDefault();
-                            //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                            //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
-                            //    }
-                            //}
-                            //if (z == 8)
-                            //{
-                            //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                            //    {
-                            //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
-
-                            //        var data = result.Tables[0].Columns[z].ColumnName;
-                            //        var isExist = (from op in _organizationProcessRepository.GetAll()
-                            //                       where op.OrganizationProcessName == data
-                            //                       select op).FirstOrDefault();
-                            //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                            //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
-                            //    }
-                            //}
-                            //if (z == 9)
-                            //{
-                            //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                            //    {
-                            //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
-
-                            //        var data = result.Tables[0].Columns[z].ColumnName;
-                            //        var isExist = (from op in _organizationProcessRepository.GetAll()
-                            //                       where op.OrganizationProcessName == data
-                            //                       select op).FirstOrDefault();
-                            //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                            //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
-                            //    }
-                            //}
-                            //if (z == 10)
-                            //{
-                            //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
-                            //    {
-                            //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
-
-                            //        var data = result.Tables[0].Columns[z].ColumnName;
-                            //        var isExist = (from op in _organizationProcessRepository.GetAll()
-                            //                       where op.OrganizationProcessName == data
-                            //                       select op).FirstOrDefault();
-                            //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
-                            //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
-                            //    }
-                            //}
-                        }
+            //        if (file.FileName.EndsWith(".xls"))
+            //        {
+            //            reader = ExcelReaderFactory.CreateBinaryReader(stream);
+            //        }
+            //        else
+            //        {
+            //            reader = ExcelReaderFactory.CreateOpenXmlReader(stream);
+            //        }
 
 
 
-                    }
-                }
+            //        var result = reader.AsDataSet(new ExcelDataSetConfiguration()
+            //        {
+            //            ConfigureDataTable = (_) => new ExcelDataTableConfiguration()
+            //            {
+            //                UseHeaderRow = true
+            //            }
+            //        });
 
-                TempData["checklistDetail"] = JsonConvert.SerializeObject(checkListDetail);
-            }
+            //        int Count = result.Tables[0].Rows.Count;
+            //        int Id = 0;
+            //        int j = -1;
+            //        int k = -1;
+            //        int l = -1;
+            //        int ColumnCount = result.Tables[0].Columns.Count;
+            //        for (int i = 0; i < 1; i++)
+            //        {
+            //            for (int jw = 5; jw < result.Tables[0].Columns.Count; jw++)
+            //            {
+            //                var data = result.Tables[0].Columns[jw].ColumnName;
+            //                var isExist = (from op in _organizationProcessRepository.GetAll()
+            //                               where op.OrganizationProcessName == data
+            //                               select op).FirstOrDefault();
+            //                if (isExist == null)
+            //                {
+            //                    OrganizationProcess organizationProcess = new OrganizationProcess();
+            //                    organizationProcess.OrganizationProcessName = data;
+            //                    if (AbpSession.TenantId != null)
+            //                    {
+            //                        organizationProcess.TenantId = (int?)AbpSession.TenantId;
+            //                    }
+            //                  await  _organizationProcessRepository.InsertAsync(organizationProcess);
+            //                    await CurrentUnitOfWork.SaveChangesAsync();
+            //                }
+
+            //            }
+            //        }
+            //            for (int i = 0; i < result.Tables[0].Rows.Count; i++)
+            //        {
+            //            if (result.Tables[0].Rows[i]["Title"].ToString() != "")
+            //            {
+            //                string Title = result.Tables[0].Rows[i]["Title"].ToString();
+            //                string Description = result.Tables[0].Rows[i]["Description"].ToString();
+            //                //  ChecklistDetail mng = new ChecklistDetail();
+            //                checkListDetail.ChecklistName = Title;
+            //                checkListDetail.Description = Description;
+
+            //              //  Id = _checklistDetailRepository.InsertOrUpdateAndGetId(mng);
+
+
+            //            }
+
+            //            for (int z = 2; z < ColumnCount; z++)
+            //            {
+
+            //                if (z == 2)
+            //                {
+            //                    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+            //                    {
+            //                        j++;
+            //                        string MainClause = result.Tables[0].Rows[i].ItemArray[z].ToString();
+            //                        ChecklistMasterDto ChecklistMasterSingle = new ChecklistMasterDto();
+            //                        ChecklistMasterSingle.MainClauseTitle = MainClause;
+            //                        ChecklistMasterSingle.ChecklistDetailId = Id;
+            //                        checkListDetail.ChecklistMasters.Add(ChecklistMasterSingle);
+            //                        checkListDetail.ChecklistMasters[j].ChecklistSubClauses = new List<ChecklistSubClauseDto>();
+            //                        k = -1;
+            //                    }
+            //                }
+            //                if (z == 3)
+            //                {
+            //                    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+            //                    {
+            //                        k++;
+            //                        string SubClause = result.Tables[0].Rows[i]["Sub Clause"].ToString();
+            //                        ChecklistSubClauseDto ChecklistSubSingle = new ChecklistSubClauseDto();
+            //                        ChecklistSubSingle.SubClause = SubClause;
+            //                        checkListDetail.ChecklistMasters[j].ChecklistSubClauses.Add(ChecklistSubSingle);
+            //                        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions = new List<ChecklistQuestionDto>();
+            //                        l = -1;
+            //                    }
+            //                }
+            //                if (z == 4)
+            //                {
+            //                    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+            //                    {
+            //                        l++;
+            //                        string Question = result.Tables[0].Rows[i]["Question"].ToString();
+            //                        ChecklistQuestionDto ChecklistQuestionSingle = new ChecklistQuestionDto();
+            //                        ChecklistQuestionSingle.Question = Question;
+            //                        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions.Add(ChecklistQuestionSingle);
+            //                        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses = new List<ChecklistQuestionOrganizationProcessDto>();
+
+            //                    }
+            //                }
+            //                if (z > 4 && z < ColumnCount)
+            //                {
+            //                    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+            //                    {
+            //                        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+            //                        var data = result.Tables[0].Columns[z].ColumnName;
+            //                        var isExist = (from op in _organizationProcessRepository.GetAll()
+            //                                       where op.OrganizationProcessName == data
+            //                                       select op).FirstOrDefault();
+            //                        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
+            //                        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+            //                    }
+            //                }
+            //                //if (z == 6)
+            //                //{
+            //                //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+            //                //    {
+            //                //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+
+            //                //        var data = result.Tables[0].Columns[z].ColumnName;
+            //                //        var isExist = (from op in _organizationProcessRepository.GetAll()
+            //                //                       where op.OrganizationProcessName == data
+            //                //                       select op).FirstOrDefault();
+            //                //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
+            //                //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+            //                //    }
+            //                //}
+            //                //if (z == 7)
+            //                //{
+            //                //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+            //                //    {
+            //                //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+
+            //                //        var data = result.Tables[0].Columns[z].ColumnName;
+            //                //        var isExist = (from op in _organizationProcessRepository.GetAll()
+            //                //                       where op.OrganizationProcessName == data
+            //                //                       select op).FirstOrDefault();
+            //                //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
+            //                //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+            //                //    }
+            //                //}
+            //                //if (z == 8)
+            //                //{
+            //                //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+            //                //    {
+            //                //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+
+            //                //        var data = result.Tables[0].Columns[z].ColumnName;
+            //                //        var isExist = (from op in _organizationProcessRepository.GetAll()
+            //                //                       where op.OrganizationProcessName == data
+            //                //                       select op).FirstOrDefault();
+            //                //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
+            //                //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+            //                //    }
+            //                //}
+            //                //if (z == 9)
+            //                //{
+            //                //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+            //                //    {
+            //                //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+
+            //                //        var data = result.Tables[0].Columns[z].ColumnName;
+            //                //        var isExist = (from op in _organizationProcessRepository.GetAll()
+            //                //                       where op.OrganizationProcessName == data
+            //                //                       select op).FirstOrDefault();
+            //                //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
+            //                //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+            //                //    }
+            //                //}
+            //                //if (z == 10)
+            //                //{
+            //                //    if (result.Tables[0].Rows[i].ItemArray[z].ToString() != "")
+            //                //    {
+            //                //        ChecklistQuestionOrganizationProcessDto ChecklistQuestionOrganizationProcessSingle = new ChecklistQuestionOrganizationProcessDto();
+
+            //                //        var data = result.Tables[0].Columns[z].ColumnName;
+            //                //        var isExist = (from op in _organizationProcessRepository.GetAll()
+            //                //                       where op.OrganizationProcessName == data
+            //                //                       select op).FirstOrDefault();
+            //                //        ChecklistQuestionOrganizationProcessSingle.OrganizationProcessId = isExist.Id;
+            //                //        checkListDetail.ChecklistMasters[j].ChecklistSubClauses[k].ChecklistQuestions[l].ChecklistQuestionOrganizationProcesses.Add(ChecklistQuestionOrganizationProcessSingle);
+            //                //    }
+            //                //}
+            //            }
+
+
+
+            //        }
+            //    }
+
+            //    TempData["checklistDetail"] = JsonConvert.SerializeObject(checkListDetail);
+            //}
 
 
             return Json(true);
@@ -541,6 +753,14 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
+        private string GetUniqueFileName(string fileName)
+        {
+            fileName = Path.GetFileName(fileName);
+            return Path.GetFileNameWithoutExtension(fileName)
+                   + "_"
+                   + Guid.NewGuid().ToString().Substring(0, 4)
+                   + Path.GetExtension(fileName);
+        }
 
     }
 }

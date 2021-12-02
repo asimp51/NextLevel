@@ -19,6 +19,10 @@ namespace GRC.QMS.App.InternalAudit
 		
 		[Required]
 		public virtual string Description { get; set; }
+		public virtual bool IsProcess { get; set; }
+		public virtual bool IsClause { get; set; }
+
+		public virtual string FilePath { get; set; }
 
 		public virtual List<ChecklistMaster> ChecklistMasters { get; set; }
 

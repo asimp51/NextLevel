@@ -24,6 +24,14 @@ namespace GRC.InternalAudit
 		public virtual string CustomerName { get; set; }
 
 		public virtual int? Status { get; set; }
+		public virtual string StatusName { get; set; }
+		public virtual string FilePath { get; set; }
+
+		public virtual string FileExtension { get; set; }
+
+		public virtual string FileName { get; set; }
+
+		public virtual int? FileSize { get; set; }
 
 		public virtual DateTime Date { get; set; }
 		

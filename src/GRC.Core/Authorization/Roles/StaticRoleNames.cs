@@ -17,6 +17,7 @@
             public const string Auditor = "Auditor";
             public const string Trainer = "Trainer";
             public const string Investigator = "Investigator";
+            public const string HSEGroup = "HSE Group";
 
         }
     }

@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace GRC.CAR.Dtos
 {
-    public class CreateOrEditCorrectiveActionDto : EntityDto<int?>
+    public class CreateOrEditCorrectiveActionDto : AuditedEntityDto<int?>
     {
 
 		public int? NCCategoryId { get; set; }
@@ -14,6 +14,7 @@ namespace GRC.CAR.Dtos
 		public string CustomerName { get; set; }
 
 		public virtual int? Status { get; set; }
+		public virtual string StatusName { get; set; }
 
 		public int? CustomerId { get; set; }
 		
@@ -129,7 +130,7 @@ namespace GRC.CAR.Dtos
 		public string NCSignature { get; set; }
 		
 		
-		public string IsAccepted { get; set; }
+		public int? IsAccepted { get; set; }
 		
 		
 		public string IsAcceptedReason { get; set; }
@@ -258,8 +259,9 @@ namespace GRC.CAR.Dtos
 		 public int? NCSourceId { get; set; }
 		 
 		 		 public int? InternalAuditScheduleId { get; set; }
-		 
-		 		 public long? ProductionOrganizationUnitId { get; set; }
+		public int? FindingId { get; set; }
+
+		public long? ProductionOrganizationUnitId { get; set; }
 		 
 		 		 public int? DocumentManagementId { get; set; }
 		 

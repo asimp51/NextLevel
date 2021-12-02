@@ -30,6 +30,44 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var hseSubs = pages.CreateChildPermission(AppPermissions.Pages_HSESubs, L("HSESubs"));
+            hseSubs.CreateChildPermission(AppPermissions.Pages_HSESubs_Create, L("CreateNewHSESub"));
+            hseSubs.CreateChildPermission(AppPermissions.Pages_HSESubs_Edit, L("EditHSESub"));
+            hseSubs.CreateChildPermission(AppPermissions.Pages_HSESubs_Delete, L("DeleteHSESub"));
+
+
+
+            var hseMains = pages.CreateChildPermission(AppPermissions.Pages_HSEMains, L("HSEMains"));
+            hseMains.CreateChildPermission(AppPermissions.Pages_HSEMains_Create, L("CreateNewHSEMain"));
+            hseMains.CreateChildPermission(AppPermissions.Pages_HSEMains_Edit, L("EditHSEMain"));
+            hseMains.CreateChildPermission(AppPermissions.Pages_HSEMains_Delete, L("DeleteHSEMain"));
+
+
+
+            var hseSites = pages.CreateChildPermission(AppPermissions.Pages_HSESites, L("HSESites"));
+            hseSites.CreateChildPermission(AppPermissions.Pages_HSESites_Create, L("CreateNewHSESite"));
+            hseSites.CreateChildPermission(AppPermissions.Pages_HSESites_Edit, L("EditHSESite"));
+            hseSites.CreateChildPermission(AppPermissions.Pages_HSESites_Delete, L("DeleteHSESite"));
+
+
+
+            var hseCategories = pages.CreateChildPermission(AppPermissions.Pages_HSECategories, L("HSECategories"));
+            hseCategories.CreateChildPermission(AppPermissions.Pages_HSECategories_Create, L("CreateNewHSECategory"));
+            hseCategories.CreateChildPermission(AppPermissions.Pages_HSECategories_Edit, L("EditHSECategory"));
+            hseCategories.CreateChildPermission(AppPermissions.Pages_HSECategories_Delete, L("DeleteHSECategory"));
+
+
+
+            var fiveWhies = pages.CreateChildPermission(AppPermissions.Pages_FiveWhies, L("FiveWhies"));
+            fiveWhies.CreateChildPermission(AppPermissions.Pages_FiveWhies_Create, L("CreateNewFiveWhy"));
+            fiveWhies.CreateChildPermission(AppPermissions.Pages_FiveWhies_Edit, L("EditFiveWhy"));
+            fiveWhies.CreateChildPermission(AppPermissions.Pages_FiveWhies_Delete, L("DeleteFiveWhy"));
+
+
+
+
+
+
             var documentActivities = pages.CreateChildPermission(AppPermissions.Pages_DocumentActivities, L("DocumentActivities"));
             documentActivities.CreateChildPermission(AppPermissions.Pages_DocumentActivities_Create, L("CreateNewDocumentActivity"));
             documentActivities.CreateChildPermission(AppPermissions.Pages_DocumentActivities_Edit, L("EditDocumentActivity"));

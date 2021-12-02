@@ -25,7 +25,12 @@ namespace GRC.Improvement
 		public virtual string Title { get; set; }
 		
 		public virtual string FilePath { get; set; }
-		
+		public virtual string FileExtension { get; set; }
+
+		public virtual string FileName { get; set; }
+
+		public virtual int? FileSize { get; set; }
+
 		public virtual string Description { get; set; }
 		
 		public virtual int? Status { get; set; }

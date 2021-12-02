@@ -29,7 +29,12 @@ namespace GRC.DocumentControl
 		public virtual string DocumentFreeStyle { get; set; }
 		
 		public virtual string FilePath { get; set; }
-		
+		public virtual string FileExtension { get; set; }
+
+		public virtual string FileName { get; set; }
+
+		public virtual int? FileSize { get; set; }
+
 		public virtual string RecordLocation { get; set; }
 		
 		public virtual DateTime? Retention { get; set; }

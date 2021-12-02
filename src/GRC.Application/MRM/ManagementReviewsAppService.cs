@@ -121,7 +121,7 @@ namespace GRC.MRM
 											CompletedDate = o.CompletedDate,
 											IsCommunicated = o.IsCommunicated,
 											Progress = o.Progress,
-											Status = o.Status,
+											Status = o.Status.Value,
 											ReminderTime = o.ReminderTime,
 											Id = o.Id
 										},

@@ -15,6 +15,9 @@ using Microsoft.Extensions.Hosting;
 using System.Linq;
 using System.IO;
 using Abp.Runtime.Session;
+using Abp.Domain.Repositories;
+using GRC.InternalAudit;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -29,17 +32,22 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly UserManager _userManager;
 		private readonly TenantManager _tenantManager;
 		private readonly IHostEnvironment _env;
+        private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
+        private readonly IRepository<AuditFinding> _auditFindingRepository;
+        private readonly IRepository<CorrectiveActionFile> _correctiveActionFileRepository;
 
-		public CorrectiveActionsController(ICorrectiveActionFilesAppService correctiveActionFilesAppService,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService,IProposedActionCommunicatesAppService proposedActionCommunicatesAppService,ICorrectiveActionsAppService correctiveActionsAppService)
+        public CorrectiveActionsController(IRepository<CorrectiveActionFile> correctiveActionFileRepository,IRepository<AuditFinding> auditFindingRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,ICorrectiveActionFilesAppService correctiveActionFilesAppService,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService,IProposedActionCommunicatesAppService proposedActionCommunicatesAppService,ICorrectiveActionsAppService correctiveActionsAppService)
         {
             _correctiveActionsAppService = correctiveActionsAppService;
 			_proposedActionCommunicatesAppService = proposedActionCommunicatesAppService;
 			_rcaProposedPersonsAppService = rcaProposedPersonsAppService;
 			_env = env;
-			_userManager = userManager;
+            _internalAuditPlanRepository = internalAuditPlanRepository;
+            _userManager = userManager;
 			_tenantManager = tenantManager;
             _correctiveActionFilesAppService = correctiveActionFilesAppService;
-
+            _auditFindingRepository = auditFindingRepository;
+            _correctiveActionFileRepository = correctiveActionFileRepository;
         }
 
         public ActionResult Index()
@@ -71,8 +79,11 @@ namespace GRC.Web.Areas.App.Controllers
 					getCorrectiveActionForEditOutput = await _correctiveActionsAppService.GetCorrectiveActionForEdit(new EntityDto { Id = (int) id });
 				}
 				else {
-					getCorrectiveActionForEditOutput = new GetCorrectiveActionForEditOutput{
-						CorrectiveAction = new CreateOrEditCorrectiveActionDto()
+                getCorrectiveActionForEditOutput = new GetCorrectiveActionForEditOutput {
+                    CorrectiveAction = new CreateOrEditCorrectiveActionDto
+                    {
+                        StatusName = Status.ModuleStatusNames.CAR.WaitingForApproval
+                        }
 					};
 				getCorrectiveActionForEditOutput.CorrectiveAction.ProductionDate = DateTime.Now;
 				getCorrectiveActionForEditOutput.CorrectiveAction.DateOfService = DateTime.Now;
@@ -177,6 +188,48 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(model);
         }
+        public async Task<JsonResult> GetAllFindingDropdown(int id)
+        {
+            var InterauditId = (from a in _internalAuditPlanRepository.GetAll()
+                                where a.InternalAuditScheduleId == id
+                                select a.Id).FirstOrDefault();
+            var model = await _correctiveActionsAppService.GetAllFindingDropdown(InterauditId);
+
+            return Json(model);
+        }
+        public async Task<JsonResult> GetAllFindingData(int id)
+        {
+            var data = (from a in await _auditFindingRepository.GetAllListAsync()
+                                where a.Id == id
+                                select a).FirstOrDefault();
+
+            return Json(data);
+        }
+
+        public ActionResult GetAttachments(int? id)
+        {
+            var data = (from caf in _correctiveActionFileRepository.GetAll()
+                        where caf.CorrectiveActionId == id
+                        select caf).ToList();
+            //Get the images list from repository
+            var attachmentsList = new List<AttachmentsModel>();
+            foreach(var itm in data)
+            {
+                attachmentsList.Add(new AttachmentsModel
+                {
+                    AttachmentID = itm.Id,
+                    FileName = itm.FileName,
+                    FileSize = itm.FileSize,
+                    FileExtention = itm.FileExtension,
+                    FilePath = itm.FilePath,
+                });
+       
+            }
+            
+   
+
+            return Json(attachmentsList);
+        }
 
         [HttpPost]
         public async Task<ActionResult> AddFile(CreateOrEditCorrectiveActionDto obj)
@@ -208,22 +261,26 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             string filePath = string.Empty;
-            string DirPath = "/Clients/" + tenant + "/" + Username + "/Files";
+            string DirPath = "/Clients/" + tenant + "/" + Username + "/Files/CAR/"+id;
             string DirPathWithFileName = string.Empty;
             string fileName = string.Empty;
             string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + "test" + "\\" + Username, "Files");
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + "test" + "\\" + Username, "Files\\CAR\\"+id);
 
             if (Request.Form.Files.Count > 0)
             {
                 CreateOrEditCorrectiveActionFileDto CorectiveFile = new CreateOrEditCorrectiveActionFileDto();
                 CorectiveFile.CorrectiveActionId = (int)id;
-                CorectiveFile.Status = obj.Status;
+                CorectiveFile.StatusName = obj.StatusName;
 
                 var file = Request.Form.Files.First();
                 var uniqueFileName = GetUniqueFileName(file.FileName);
-                CorectiveFile.FilePath = DirPath;
+              
+                CorectiveFile.FilePath = DirPath+ uniqueFileName;
                 DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+                CorectiveFile.FileName = Path.GetFileName(DirPathWithFileName);
+                CorectiveFile.FileExtension = Path.GetExtension(DirPathWithFileName); 
+                CorectiveFile.FileSize = (int)new System.IO.FileInfo(DirPathWithFileName).Length; 
                 if (!Directory.Exists(dir))
                 {
                     Directory.CreateDirectory(dir);
@@ -235,7 +292,7 @@ namespace GRC.Web.Areas.App.Controllers
                 await _correctiveActionFilesAppService.CreateOrEdit(CorectiveFile);
             }
 
-            return View();
+            return Json(true);
         }
 
         private string GetUniqueFileName(string fileName)
@@ -247,6 +304,16 @@ namespace GRC.Web.Areas.App.Controllers
                    + Path.GetExtension(fileName);
         }
 
+
+    }
+    public class AttachmentsModel
+    {
+        public long AttachmentID { get; set; }
+        public string FileName { get; set; }
+        public string FilePath { get; set; }
+        public string FileExtention { get; set; }
+
+        public int? FileSize { get; set; }
 
     }
 }

@@ -1,0 +1,55 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.HSECategories
+@model CreateOrEditHSECategoryModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditHSECategory")) : L("CreateNewHSECategory")))
+
+<div class="modal-body">
+        <div id="HSECategoryInformationsTab">
+            <form name="HSECategoryInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.HSECategory.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label class="form-label" for="HSECategory_Name">@L("CatogoryName")</label>
+									<input class="form-control" id="HSECategory_Name" value="@Model.HSECategory.Name" type="text" name="name"     />
+								</div>
+					
+                                <div class="form-group">
+                                    @*@L("Type")*@
+                                    <div class="form-check-inline ml-auto">
+                                        <div class="custom-control custom-radio">
+                                            <input type="radio" id="customRadio13" value="1" name="type" @Html.Raw(Model.HSECategory.Type == 1 ? "checked=\"checked\"" : "") class="custom-control-input">
+                                            <label class="custom-control-label form-label" for="customRadio13">@L("Leading")</label>
+                                        </div>
+                                    </div>
+                                    <div class="form-check-inline">
+                                        <div class="custom-control custom-radio">
+                                            <input type="radio" id="customRadio14" value="2" name="type" @Html.Raw(Model.HSECategory.Type == 2 ? "checked=\"checked\"" : "") class="custom-control-input">
+                                            <label class="custom-control-label form-label" for="customRadio14">@L("Lagging")</label>
+                                        </div>
+                                    </div>
+                                    @*<label for="HSECategory_Type">@L("Type")</label>
+
+        <input class="form-control m-input" id="HSECategory_Type" value="@Model.HSECategory.Type?.ToString(CultureInfo.InvariantCulture)" type="number" name="type" />*@
+                                </div>
+					
+								<div class="form-group">
+									<label class="form-label" for="HSECategory_Unit">@L("Unit")</label>
+									<input class="form-control" id="HSECategory_Unit" value="@Model.HSECategory.Unit" type="text" name="unit"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

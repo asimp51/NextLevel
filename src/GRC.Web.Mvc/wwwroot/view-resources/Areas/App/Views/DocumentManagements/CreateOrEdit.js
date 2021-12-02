@@ -935,6 +935,7 @@
                 contentType: false,
                 success: function (response) {
                     abp.notify.info(app.localize('SavedSuccessfully'));
+                    window.location = "/App/DocumentManagements";
                 }
             });
 

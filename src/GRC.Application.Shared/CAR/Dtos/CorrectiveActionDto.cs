@@ -86,7 +86,7 @@ namespace GRC.CAR.Dtos
 
 		public string NCSignature { get; set; }
 
-		public string IsAccepted { get; set; }
+		public int? IsAccepted { get; set; }
 
 		public string IsAcceptedReason { get; set; }
 

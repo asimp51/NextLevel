@@ -4,8 +4,6 @@ using GRC.InternalAudit;
 using Abp.Organizations;
 using GRC.DocumentControl;
 using GRC.Authorization.Users;
-
-
 using System;
 using System.Linq;
 using System.Linq.Dynamic.Core;
@@ -24,6 +22,8 @@ using Abp.Authorization.Users;
 using GRC.Authorization.Roles;
 using GRC.Notifications;
 using Abp.Notifications;
+using GRC.EntityFrameworkCore.StoreProcedure;
+using GRC.StoreProcedure;
 
 namespace GRC.CAR
 {
@@ -31,7 +31,9 @@ namespace GRC.CAR
     public class CorrectiveActionsAppService : GRCAppServiceBase, ICorrectiveActionsAppService
     {
 		 private readonly IRepository<CorrectiveAction> _correctiveActionRepository;
-		 private readonly ICorrectiveActionsExcelExporter _correctiveActionsExcelExporter;
+        private readonly IRepository<AuditFinding> _auditFindingRepository;
+
+        private readonly ICorrectiveActionsExcelExporter _correctiveActionsExcelExporter;
 		 private readonly IRepository<NCSource,int> _lookup_ncSourceRepository;
 		 private readonly IRepository<InternalAuditSchedule,int> _lookup_internalAuditScheduleRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
@@ -39,12 +41,16 @@ namespace GRC.CAR
 		 private readonly IRepository<User,long> _lookup_userRepository;
         private readonly IRepository<UserRole, long> _userRoleRepository;
         private readonly IRepository<Role> _roleRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
+
         private readonly IUserEmailer _userEmailer;
         private readonly IAppNotifier _appNotifier;
+        private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
 
-        public CorrectiveActionsAppService(IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
+        public CorrectiveActionsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
 		  {
-			_correctiveActionRepository = correctiveActionRepository;
+            _auditFindingRepository = auditFindingRepository;
+            _correctiveActionRepository = correctiveActionRepository;
 			_correctiveActionsExcelExporter = correctiveActionsExcelExporter;
 			_lookup_ncSourceRepository = lookup_ncSourceRepository;
 		_lookup_internalAuditScheduleRepository = lookup_internalAuditScheduleRepository;
@@ -55,6 +61,8 @@ namespace GRC.CAR
             _userEmailer = userEmailer;
             _appNotifier=appNotifier;
             _roleRepository = roleRepository;
+            _userOrganizationUnitRepository = userOrganizationUnitRepository;
+            _storeProcedureRepository = storeProcedureRepository;
           }
 
 		 public async Task<PagedResultDto<GetCorrectiveActionForViewDto>> GetAll(GetAllCorrectiveActionsInput input)
@@ -695,7 +703,6 @@ namespace GRC.CAR
 			{
 				correctiveAction.TenantId = (int?) AbpSession.TenantId;
 			}
-		
 
            var Id= await _correctiveActionRepository.InsertAndGetIdAsync(correctiveAction);
            var MR = (from u in _lookup_userRepository.GetAllList()
@@ -718,7 +725,61 @@ namespace GRC.CAR
 		 protected virtual async Task<int> Update(CreateOrEditCorrectiveActionDto input)
          {
             var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync((int)input.Id);
-             ObjectMapper.Map(input, correctiveAction);
+            if (input.IsAccepted == 2 && input.FindingId != null && input.StatusName==Status.ModuleStatusNames.CAR.WaitingForApproval)
+            {
+                var finding = (from af in _auditFindingRepository.GetAll()
+                               where af.Id == input.FindingId
+                               select af).FirstOrDefault();
+                finding.StatusName= Status.ModuleStatusNames.Finding.Close;
+                await _auditFindingRepository.UpdateAsync(finding);
+                           
+                    var user = await UserManager.GetUserByIdAsync(correctiveAction.CreatorUserId.Value);
+                    //await _userEmailer.(
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+                  correctiveAction.StatusName = Status.ModuleStatusNames.CAR.Rejected;
+
+
+            }
+            else if(input.IsAccepted == 1 && input.StatusName == Status.ModuleStatusNames.CAR.WaitingForApproval)
+            {
+                correctiveAction.StatusName = Status.ModuleStatusNames.CAR.ReviewedAndAssigned;
+                var user = await UserManager.GetUserByIdAsync(correctiveAction.CorrectionAssignedTo.Value);
+                //await _userEmailer.(
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+                var user1 = await UserManager.GetUserByIdAsync(correctiveAction.CorrectionVerificationUserID.Value);
+                //await _userEmailer.(
+                await _appNotifier.SendMessageAsync(user1.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+                var user2 = await UserManager.GetUserByIdAsync(correctiveAction.InvestigationUserId.Value);
+                //await _userEmailer.(
+                await _appNotifier.SendMessageAsync(user2.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+                var user3 = await UserManager.GetUserByIdAsync(correctiveAction.ReviewAndApproveUserId.Value);
+                //await _userEmailer.(
+                await _appNotifier.SendMessageAsync(user3.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+                var user4 = await UserManager.GetUserByIdAsync(correctiveAction.CorrectiveUserId.Value);
+                //await _userEmailer.(
+                await _appNotifier.SendMessageAsync(user4.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+                var user5 = await UserManager.GetUserByIdAsync(correctiveAction.ReviewAndVerficationUserId.Value);
+                //await _userEmailer.(
+                await _appNotifier.SendMessageAsync(user5.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+
+
+            }
+            else if(input.IsAccepted == 3 && input.StatusName == Status.ModuleStatusNames.CAR.WaitingForApproval)
+            {
+                var user = await UserManager.GetUserByIdAsync(correctiveAction.ReassignUserId.Value);
+                //await _userEmailer.(
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+            }
+
+            else if (input.StatusName == Status.ModuleStatusNames.CAR.ReviewedAndAssigned && input.CorrectionActionTakekById!=null && input.ReviewAndVerificationUserId==null)
+            {
+                correctiveAction.StatusName = Status.ModuleStatusNames.CAR.ContainmentVerification;
+
+                var user = await UserManager.GetUserByIdAsync(correctiveAction.ReassignUserId.Value);
+                //await _userEmailer.(
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+            }
+            ObjectMapper.Map(input, correctiveAction);
             return (int)input.Id;
          }
 
@@ -804,7 +865,7 @@ namespace GRC.CAR
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NCSubjectFilter),  e => e.NCSubject == input.NCSubjectFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NCDescriptionFilter),  e => e.NCDescription == input.NCDescriptionFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NCSignatureFilter),  e => e.NCSignature == input.NCSignatureFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IsAcceptedFilter),  e => (input.IsAcceptedFilter == e.IsAccepted) )
+						//.WhereIf(!string.IsNullOrWhiteSpace(input.IsAcceptedFilter),  e => (input.IsAcceptedFilter == e.IsAccepted) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.IsAcceptedReasonFilter),  e => e.IsAcceptedReason == input.IsAcceptedReasonFilter)
 						.WhereIf(input.IsReassignFilter > -1,  e => (input.IsReassignFilter == 1 && e.IsReassign) || (input.IsReassignFilter == 0 && !e.IsReassign) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.MRSignatureFilter),  e => e.MRSignature == input.MRSignatureFilter)
@@ -1113,15 +1174,23 @@ namespace GRC.CAR
 			}
 							
 			[AbpAuthorize(AppPermissions.Pages_CorrectiveActions)]
-			public async Task<List<CorrectiveActionUserLookupTableDto>> GetAllUserForTableDropdown()
+			public async Task<List<dynamic>> GetAllUserForTableDropdown()
 			{
-				return await _lookup_userRepository.GetAll()
-					.Select(user => new CorrectiveActionUserLookupTableDto
-					{
-						Id = user.Id,
-						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
-					}).ToListAsync();
-			}
-							
+            return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", null);
+           
+
+            }
+
+        public async Task<List<CorrectiveActionUserLookupTableDto>> GetAllFindingDropdown(int id)
+        {
+            return await _auditFindingRepository.GetAll().Where(c=>c.InternalAuditPlanId== id)
+                .Select(user => new CorrectiveActionUserLookupTableDto
+                {
+                    Id = user.Id,
+                    DisplayName = user == null || user.Finding == null ? "" : user.Finding.ToString()
+                }).ToListAsync();
+        }
+
+
     }
 }

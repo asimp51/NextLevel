@@ -39,6 +39,7 @@
 
         const dropzones = []
         $('.dropzone').each(function (i, el) {
+            debugger;
             const name = 'g_' + $(el).data('field')
             var myDropzone = new Dropzone(el, {
                 url: "/App/CorrectiveActions/AddFile",
@@ -48,6 +49,53 @@
                 maxFiles: 10,
                 paramName: name,
                 addRemoveLinks: true,
+                init: function () {
+                    debugger;
+                    var thisDropzone = this;
+
+                    //Call the action method to load the images from the server
+                    $.getJSON(abp.appPath + "App/CorrectiveActions/GetAttachments/?id=" + $("#id").val()).done(function (data) {
+                        if (data.result != '') {
+                            debugger;
+                            $.each(data.result, function (index, item) {
+                                //// Create the mock file:
+                                var mockFile = {
+                                    name: item.fileName,
+                                    size: item.fileSize,
+                                };
+
+                                // Call the default addedfile event handler
+                                thisDropzone.emit("addedfile", mockFile);
+
+                                // And optionally show the thumbnail of the file:
+                                thisDropzone.emit("thumbnail", mockFile, item.filePath);
+                                // the following line already exists
+                                if (this.options.addRemoveLinks) {
+
+                                    /* NEW PART */
+                                    file._openLink = Dropzone.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
+                                    file._openLink.addEventListener("click", function (e) {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        window.open(abp.appPath + item.filePath);
+                                    });
+                                }
+                                /* END OF NEW PART */
+
+                                // the following lines already exist
+                                //        file._removeLink = Dropzone.createElement("<a class=\"dz-remove\" href=\"javascript:undefined;\">" + this.options.dictRemoveFile + "</a>");
+                                //       file._removeLink.addEventListener("click", function (e) {
+                                // If you use the maxFiles option, make sure you adjust it to the
+                                // correct amount:
+                                //var existingFileCount = 1; // The number of files already uploaded
+                                //myDropzone.options.maxFiles = myDropzone.options.maxFiles - existingFileCount;
+                            });
+                        }
+                    });
+                }
+
+
+
             })
             dropzones.push(myDropzone)
         })
@@ -691,7 +739,10 @@
                 processData: false,
                 contentType: false,
                 success: function (response) {
+                    debugger;
                     abp.notify.info(app.localize('SavedSuccessfully'));
+                    window.location = "/App/CorrectiveActions";
+
                 }
             });
 
@@ -875,10 +926,99 @@
         });
 
 
+        $("#internalAuditScheduleId").change(function () {
+            var Finding = $('#FindingId');
+            $('#finding').show();
+            var id = $(this).val(); // Use $(this) so you don't traverse the DOM again
+
+            $.ajax({
+                dataType: "json",
+                type: "GET",
+                url: abp.appPath + "App/CorrectiveActions/GetAllFindingDropdown",
+                data: { id: id },
+                async: false,
+                success: function (data) {
+                    Finding.html("");
+
+                    var s = '<option value="-1">Please Select</option>';
+
+                    $.each(data.result, function (i, value) {
+                        s += '<option value="' + value.id + '">' + value.displayName + '</option>';
+
+                    });
+                    Finding.html(s);
+                }
+            });
+        });
 
 
+        $("#FindingId").change(function () {
+            var id = $(this).val(); // Use $(this) so you don't traverse the DOM again
 
+            $.ajax({
+                dataType: "json",
+                type: "GET",
+                url: abp.appPath + "App/CorrectiveActions/GetAllFindingData",
+                data: { id: id },
+                async: false,
+                success: function (data) {
+                    $("#CorrectiveAction_NCSubject").val(data.result.finding);
+                    $("#CorrectiveAction_NCDescription").val(data.result.evidence)
 
+                }
+            });
+        });
+
+        $('#proposedPersons').select2({
+            templateResult: formatState,
+            templateSelection: formatState1
+            //    multiple: true,
+            //    placeholder: "Select uSER...",
+            ////    data: FRUIT_GROUPS,
+            //    query: function (options) {
+            //        var selectedIds = options.element.select2('val');
+            //        var selectableGroups = $.map(this.data, function (group) {
+            //            var areChildrenAllSelected = true;
+            //            $.each(group.children, function (i, child) {
+            //                if (selectedIds.indexOf(child.id) < 0) {
+            //                    areChildrenAllSelected = false;
+            //                    return false; // Short-circuit $.each()
+            //                }
+            //            });
+            //            return !areChildrenAllSelected ? group : null;
+            //        });
+            //        options.callback({ results: selectableGroups });
+            //    }
+        })
+        $(document).on("click", ".select2-results__group", function () {
+
+            var groupName = $(this).html()
+            var options = $('#proposedPersons option');
+
+            $.each(options, function (key, value) {
+
+                if ($(value)[0].parentElement.label.indexOf(groupName) >= 0) {
+                    $(value).prop("selected", "selected");
+                }
+
+            });
+
+            $("#proposedPersons").trigger("change");
+            $("#proposedPersons").select2('close');
+
+        });
+        //.on('select2-selecting', function (e) {
+        //    debugger;
+        //    var $select = $(this);
+        //    if (e.val == undefined) {
+        //        e.preventDefault();
+        //        var childIds = $.map(e.choice.children, function (child) {
+        //            return child.id;
+        //        });
+        //        $select.select2('val', $select.select2('val').concat(childIds));
+        //        $select.select2('close');
+        //    }
+        //});
 
     });
 })();

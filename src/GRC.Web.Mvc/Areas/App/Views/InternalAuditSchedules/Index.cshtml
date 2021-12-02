@@ -130,7 +130,7 @@
                                 <a class="dropdown-item" href="#">Create Appointment</a>
                                 <a class="dropdown-item" href="#">Block User</a>
                             </div>*@
-                                                            <span class="fs-sm mb-3">@((itm.InternalAuditSchedule.AuditTypeId==1 || itm.InternalAuditSchedule.AuditTypeId==2 ||itm.InternalAuditSchedule.AuditTypeId==3 ||itm.InternalAuditSchedule.AuditTypeId==4 ||itm.InternalAuditSchedule.AuditTypeId==5) ? itm.OrganizationUnit : itm.InternalAuditSchedule.AuditLocation)</span>
+                                                            <span class="fs-sm mb-3">@((itm.InternalAuditSchedule.AuditTypeId==1 || itm.InternalAuditSchedule.AuditTypeId==2 ||itm.InternalAuditSchedule.AuditTypeId==3 ||itm.InternalAuditSchedule.AuditTypeId==6 ||itm.InternalAuditSchedule.AuditTypeId==5) ? itm.OrganizationUnit : itm.InternalAuditSchedule.AuditLocation)</span>
                                                             @if (itm.InternalAuditPlan != null && itm.InternalAuditSchedule.Status.Value == 5)
                                                                     {
                                                             @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = itm.InternalAuditPlan.Id, IsList = true })

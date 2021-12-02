@@ -407,7 +407,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             }
             await _documentManagementsAppService.CreateOrEdit(obj);
-            return View();
+            return Json(true);
         }
 
         public async Task<PartialViewResult> DraftDoc(CreateOrEditDocumentManagementDto obj)

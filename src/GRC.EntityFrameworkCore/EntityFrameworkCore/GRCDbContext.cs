@@ -1,4 +1,5 @@
-﻿using GRC.MOC;
+﻿using GRC.HSE;
+using GRC.MOC;
 using GRC.CAR;
 using GRC.Test;
 using GRC.RiskManagement;
@@ -54,6 +55,18 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<HSESub> HSESubs { get; set; }
+
+        public virtual DbSet<HSEMain> HSEMains { get; set; }
+
+        public virtual DbSet<HSESite> HSESites { get; set; }
+
+        public virtual DbSet<HSECategory> HSECategories { get; set; }
+
+        public virtual DbSet<FiveWhy> FiveWhies { get; set; }
+
+
+
         public virtual DbSet<DocumentActivity> DocumentActivities { get; set; }
 
         public virtual DbSet<DocumentProcess> DocumentProcesses { get; set; }
@@ -697,7 +710,35 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<DocumentActivity>(d =>
+           
+          
+
+
+           
+           
+           
+           
+            modelBuilder.Entity<HSESub>(h =>
+            {
+                h.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<HSEMain>(h =>
+            {
+                h.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<HSESite>(h =>
+            {
+                h.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<HSECategory>(h =>
+            {
+                h.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<FiveWhy>(f =>
+            {
+                f.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<DocumentActivity>(d =>
             {
                 d.HasIndex(e => new { e.TenantId });
             });

@@ -7,5 +7,8 @@ namespace GRC.CAR.Dtos
 		public long Id { get; set; }
 
 		public string DisplayName { get; set; }
+        public int Count { get; set; }
+
+        public string Optgrp { get; set; }
     }
 }

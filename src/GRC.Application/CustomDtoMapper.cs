@@ -1,4 +1,6 @@
-﻿using GRC.MOC.Dtos;
+﻿using GRC.HSE.Dtos;
+using GRC.HSE;
+using GRC.MOC.Dtos;
 using GRC.MOC;
 using GRC.CAR.Dtos;
 using GRC.CAR;
@@ -113,6 +115,18 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditHSESubDto, HSESub>().ReverseMap();
+            configuration.CreateMap<HSESubDto, HSESub>().ReverseMap();
+            configuration.CreateMap<CreateOrEditHSEMainDto, HSEMain>().ReverseMap();
+            configuration.CreateMap<HSEMainDto, HSEMain>().ReverseMap();
+            configuration.CreateMap<CreateOrEditHSESiteDto, HSESite>().ReverseMap();
+            configuration.CreateMap<HSESiteDto, HSESite>().ReverseMap();
+            configuration.CreateMap<CreateOrEditHSECategoryDto, HSECategory>().ReverseMap();
+            configuration.CreateMap<HSECategoryDto, HSECategory>().ReverseMap();
+            configuration.CreateMap<CreateOrEditFiveWhyDto, FiveWhy>().ReverseMap();
+            configuration.CreateMap<FiveWhyDto, FiveWhy>().ReverseMap();
+         
+            
             configuration.CreateMap<CreateOrEditDocumentActivityDto, DocumentActivity>().ReverseMap();
             configuration.CreateMap<DocumentActivityDto, DocumentActivity>().ReverseMap();
             configuration.CreateMap<CreateOrEditDocumentProcessDto, DocumentProcess>().ReverseMap();

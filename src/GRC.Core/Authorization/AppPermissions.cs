@@ -6,6 +6,36 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_HSESubs = "Pages.HSESubs";
+        public const string Pages_HSESubs_Create = "Pages.HSESubs.Create";
+        public const string Pages_HSESubs_Edit = "Pages.HSESubs.Edit";
+        public const string Pages_HSESubs_Delete = "Pages.HSESubs.Delete";
+
+        public const string Pages_HSEMains = "Pages.HSEMains";
+        public const string Pages_HSEMains_Create = "Pages.HSEMains.Create";
+        public const string Pages_HSEMains_Edit = "Pages.HSEMains.Edit";
+        public const string Pages_HSEMains_Delete = "Pages.HSEMains.Delete";
+
+        public const string Pages_HSESites = "Pages.HSESites";
+        public const string Pages_HSESites_Create = "Pages.HSESites.Create";
+        public const string Pages_HSESites_Edit = "Pages.HSESites.Edit";
+        public const string Pages_HSESites_Delete = "Pages.HSESites.Delete";
+
+        public const string Pages_HSECategories = "Pages.HSECategories";
+        public const string Pages_HSECategories_Create = "Pages.HSECategories.Create";
+        public const string Pages_HSECategories_Edit = "Pages.HSECategories.Edit";
+        public const string Pages_HSECategories_Delete = "Pages.HSECategories.Delete";
+
+        public const string Pages_FiveWhies = "Pages.FiveWhies";
+        public const string Pages_FiveWhies_Create = "Pages.FiveWhies.Create";
+        public const string Pages_FiveWhies_Edit = "Pages.FiveWhies.Edit";
+        public const string Pages_FiveWhies_Delete = "Pages.FiveWhies.Delete";
+
+        public const string Pages_5Whies = "Pages.5Whies";
+        public const string Pages_5Whies_Create = "Pages.5Whies.Create";
+        public const string Pages_5Whies_Edit = "Pages.5Whies.Edit";
+        public const string Pages_5Whies_Delete = "Pages.5Whies.Delete";
+
         public const string Pages_DocumentActivities = "Pages.DocumentActivities";
         public const string Pages_DocumentActivities_Create = "Pages.DocumentActivities.Create";
         public const string Pages_DocumentActivities_Edit = "Pages.DocumentActivities.Edit";

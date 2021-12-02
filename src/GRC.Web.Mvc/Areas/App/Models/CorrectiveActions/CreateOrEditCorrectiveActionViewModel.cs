@@ -81,7 +81,7 @@ public List<CorrectiveActionOrganizationUnitLookupTableDto> CorrectiveActionOrga
 
 public List<CorrectiveActionDocumentManagementLookupTableDto> CorrectiveActionDocumentManagementList { get; set;}
 
-public List<CorrectiveActionUserLookupTableDto> CorrectiveActionUserList { get; set;}
+public List<dynamic> CorrectiveActionUserList { get; set;}
 
 		public List<SelectListItem> CategoryType { get; private set; } = new List<SelectListItem>
 	{

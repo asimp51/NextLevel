@@ -71,7 +71,7 @@
                 </div>
             </div>
             <div class="panel-container show">
-                <div class="panel-content p-0">
+                <div class="panel-content">
                     <form name="ManagementReviewInformationsForm" class="needs-validation" novalidate="">
                         <div style="display:none" name="templateMRM" id="templateMRM"></div>
                         @if (Model.IsEditMode)
@@ -85,7 +85,6 @@
                         <input type="hidden" id="agendaNoteId" />
                         <input type="hidden" id="Signature" name="signature" value="@Model.ManagementReview.Signature" />
 
-                        <div class="panel-content">
                             <div class="form-row">
 
                                 <div class="col-md-6 mb-3">
@@ -259,7 +258,6 @@
                                     }*@
                                 </div>
                             </div>
-                        </div>
                         <div class="panel-content float-right">
                            
                             @if (!Model.ManagementReview.IsCompleted)

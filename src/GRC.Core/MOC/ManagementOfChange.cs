@@ -16,7 +16,14 @@ namespace GRC.MOC
 			
 
 		public virtual int? ChangeType { get; set; }
-		
+		public virtual string FilePath { get; set; }
+
+		public virtual string FileExtension { get; set; }
+
+		public virtual string FileName { get; set; }
+
+		public virtual int? FileSize { get; set; }
+
 		public virtual int? ChangeSource { get; set; }
 		
 		public virtual string OtherChange { get; set; }

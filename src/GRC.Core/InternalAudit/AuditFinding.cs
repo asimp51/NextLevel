@@ -23,11 +23,18 @@ namespace GRC.InternalAudit
 		public virtual string Requirement { get; set; }
 		
 		public virtual string Finding { get; set; }
-		
+		public virtual string StatusName { get; set; }
+		public virtual int? Status { get; set; }
+
 		public virtual string Evidence { get; set; }
 		
 		public virtual string FilePath { get; set; }
-		
+		public virtual string FileExtension { get; set; }
+
+		public virtual string FileName { get; set; }
+
+		public virtual int? FileSize { get; set; }
+
 		public virtual int? Classification { get; set; }
 		
 		public virtual int? InternalAuditPlanId { get; set; }

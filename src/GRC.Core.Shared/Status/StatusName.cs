@@ -5,39 +5,60 @@ using System.Text;
 
 namespace GRC.Status
 {
-   public enum ModuleSection
-        {
-        //[AbpDisplayName(MyConsts.LocalizationSourceName, "OrderByOptions.Default")]
-        //Default,
-        //[AbpDisplayName(MyConsts.LocalizationSourceName, "OrderByOptions.PriceLowToHigh")]
-        //PriceLowToHigh,
-        //[AbpDisplayName(MyConsts.LocalizationSourceName, "OrderByOptions.PriceHighToLow")]
-        //PriceHighToLow,
-        //[AbpDisplayName(MyConsts.LocalizationSourceName, "OrderByOptions.MostRecent")]
-        //MostRecent
-            ManagementReview = 1,
-            Objective = 2,
-            KeyResult = 3,
-            Improvement=4,
-            Document=6,
-            Checklist=5
-    }
+   
 
-    public enum AuditStatus
+    public static class ModuleStatusNames
     {
-     //   [AbpDisplayName(..LocalizationSourceName, "OrderByOptions.Default")]
-        //Default,
-        //[AbpDisplayName(MyConsts.LocalizationSourceName, "OrderByOptions.PriceLowToHigh")]
-        //PriceLowToHigh,
-        //[AbpDisplayName(MyConsts.LocalizationSourceName, "OrderByOptions.PriceHighToLow")]
-        //PriceHighToLow,
-        //[AbpDisplayName(MyConsts.LocalizationSourceName, "OrderByOptions.MostRecent")]
-        //MostRecent
-        New = 1,
-        InProgress = 2,
-        Cancelled = 3,
-       
+        public static class Audit
+        {
+            public const string New = "New";
+            public const string InPlanning = "In Planning";
+            public const string PlannedNotified = "Planned Notified";
+            public const string Cancelled = "Cancelled";
+            public const string InProgress = "In Progress";
+            public const string Completed = "Completed";
+            public const string Reported = "Reported";
+
+
+        }
+
+        public static class Finding
+        {
+            public const string Open = "Open";
+            public const string Close = "Close";
+           
+
+
+        }
+
+        public static class CAR
+        {
+            public const string WaitingForApproval = "Waiting For Approval";
+            public const string ReviewedAndAssigned = "Reviewed And Assigned";
+            public const string Reassigned = "Reassigned";
+            public const string Rejected = "Rejected";
+
+            public const string Containment = "Containment";
+            public const string ContainmentVerification = "Containment Verification";
+            public const string Investigation = "Investigation";
+            public const string ApprovalOfProposedAction = "Approval Of Proposed Action";
+            public const string CorrectiveActionImplementation = "Corrective Action(s) Implementation";
+            public const string Verification = "Verification";
+
+        }
+
+        public static class ChatModuleName
+        {
+        public const string ManagementReview = "Management Review";
+        public const string Objective = "Objective";
+        public const string KeyResult = "KeyResult";
+        public const string Improvement = "Improvement";
+        public const string Document = "Document";
+        public const string Checklist = "Checklist";
+
 
     }
+
+}
 
 }

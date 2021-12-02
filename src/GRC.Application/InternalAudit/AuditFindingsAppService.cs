@@ -220,7 +220,7 @@ namespace GRC.InternalAudit
 			{
 				auditFinding.TenantId = (int?) AbpSession.TenantId;
 			}
-		
+			auditFinding.StatusName = Status.ModuleStatusNames.Finding.Open;
 
             await _auditFindingRepository.InsertAsync(auditFinding);
 			await _auditQuestionRepository.UpdateAsync(auditQuestion);
