@@ -43,7 +43,14 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-		public ActionResult Setup()
+        [HttpPost]
+        public async Task<ViewComponentResult> GetStatsVC()
+        {
+
+            return ViewComponent("HSEStats");
+        }
+
+        public ActionResult Setup()
 		{
 
 			var model = new HSEMainsViewModel

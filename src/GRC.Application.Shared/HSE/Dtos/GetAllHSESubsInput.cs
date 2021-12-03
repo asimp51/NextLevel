@@ -10,7 +10,7 @@ namespace GRC.HSE.Dtos
 		public int? MaxHSEMainIdFilter { get; set; }
 		public int? MinHSEMainIdFilter { get; set; }
 
-		public string UnitFilter { get; set; }
+		public int? UnitFilter { get; set; }
 
 
 		 public string HSECategoryNameFilter { get; set; }

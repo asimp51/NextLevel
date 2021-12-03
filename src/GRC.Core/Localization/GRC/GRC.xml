@@ -26,6 +26,9 @@
     <text name="HSEMains">HSE Data Reporting</text>
     <text name="ReportingPeriodRange">Reporting period range</text>
     <text name="HSESite">HSE Site</text>
+    <text name="LeadingIndicatorYTD">Leading Indicator YTD</text>
+    <text name="LaggingIndicatorYTD">Lagging Indicator YTD</text>
+
     <text name="GRC.HSE.HSESite">HSE Site</text>
     <text name="SiteName">Site name</text>
     <text name="HSESitesHeaderInfo">H s e sites header info</text>

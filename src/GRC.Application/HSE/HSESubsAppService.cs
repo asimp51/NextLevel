@@ -41,10 +41,10 @@ namespace GRC.HSE
 			
 			var filteredHSESubs = _hseSubRepository.GetAll()
 						.Include( e => e.HSECategoryFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Unit.Contains(input.Filter))
+						//.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Unit.Contains(input.Filter))
 						.WhereIf(input.MinHSEMainIdFilter != null, e => e.HSEMainId >= input.MinHSEMainIdFilter)
 						.WhereIf(input.MaxHSEMainIdFilter != null, e => e.HSEMainId <= input.MaxHSEMainIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UnitFilter),  e => e.Unit == input.UnitFilter)
+						.WhereIf(input.UnitFilter != null,  e => e.Unit == input.UnitFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.HSECategoryNameFilter), e => e.HSECategoryFk != null && e.HSECategoryFk.Name == input.HSECategoryNameFilter);
 
 			var pagedAndFilteredHSESubs = filteredHSESubs
@@ -142,36 +142,36 @@ namespace GRC.HSE
             await _hseSubRepository.DeleteAsync(input.Id);
          } 
 
-		public async Task<FileDto> GetHSESubsToExcel(GetAllHSESubsForExcelInput input)
-         {
+		//public async Task<FileDto> GetHSESubsToExcel(GetAllHSESubsForExcelInput input)
+  //       {
 			
-			var filteredHSESubs = _hseSubRepository.GetAll()
-						.Include( e => e.HSECategoryFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Unit.Contains(input.Filter))
-						.WhereIf(input.MinHSEMainIdFilter != null, e => e.HSEMainId >= input.MinHSEMainIdFilter)
-						.WhereIf(input.MaxHSEMainIdFilter != null, e => e.HSEMainId <= input.MaxHSEMainIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UnitFilter),  e => e.Unit == input.UnitFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.HSECategoryNameFilter), e => e.HSECategoryFk != null && e.HSECategoryFk.Name == input.HSECategoryNameFilter);
+		//	var filteredHSESubs = _hseSubRepository.GetAll()
+		//				.Include( e => e.HSECategoryFk)
+		//				.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Unit.Contains(input.Filter))
+		//				.WhereIf(input.MinHSEMainIdFilter != null, e => e.HSEMainId >= input.MinHSEMainIdFilter)
+		//				.WhereIf(input.MaxHSEMainIdFilter != null, e => e.HSEMainId <= input.MaxHSEMainIdFilter)
+		//				.WhereIf(!string.IsNullOrWhiteSpace(input.UnitFilter),  e => e.Unit == input.UnitFilter)
+		//				.WhereIf(!string.IsNullOrWhiteSpace(input.HSECategoryNameFilter), e => e.HSECategoryFk != null && e.HSECategoryFk.Name == input.HSECategoryNameFilter);
 
-			var query = (from o in filteredHSESubs
-                         join o1 in _lookup_hseCategoryRepository.GetAll() on o.HSECategoryId equals o1.Id into j1
-                         from s1 in j1.DefaultIfEmpty()
+		//	var query = (from o in filteredHSESubs
+  //                       join o1 in _lookup_hseCategoryRepository.GetAll() on o.HSECategoryId equals o1.Id into j1
+  //                       from s1 in j1.DefaultIfEmpty()
                          
-                         select new GetHSESubForViewDto() { 
-							HSESub = new HSESubDto
-							{
-                                HSEMainId = o.HSEMainId,
-                                Unit = o.Unit,
-                                Id = o.Id
-							},
-                         	HSECategoryName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
-						 });
+  //                       select new GetHSESubForViewDto() { 
+		//					HSESub = new HSESubDto
+		//					{
+  //                              HSEMainId = o.HSEMainId,
+  //                              Unit = o.Unit,
+  //                              Id = o.Id
+		//					},
+  //                       	HSECategoryName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+		//				 });
 
 
-            var hseSubListDtos = await query.ToListAsync();
+  //          var hseSubListDtos = await query.ToListAsync();
 
-            return _hseSubsExcelExporter.ExportToFile(hseSubListDtos);
-         }
+  //          return _hseSubsExcelExporter.ExportToFile(hseSubListDtos);
+  //       }
 
 
 			[AbpAuthorize(AppPermissions.Pages_HSESubs)]

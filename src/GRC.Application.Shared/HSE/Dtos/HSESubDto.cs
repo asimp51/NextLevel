@@ -8,10 +8,10 @@ namespace GRC.HSE.Dtos
     {
 		public int? HSEMainId { get; set; }
 
-		public string Unit { get; set; }
+		public  int? Unit { get; set; }
 
 
-		 public int? HSECategoryId { get; set; }
+		public int? HSECategoryId { get; set; }
 
 		 
     }

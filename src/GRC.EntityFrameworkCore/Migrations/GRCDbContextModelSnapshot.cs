@@ -3688,8 +3688,8 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Unit")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("Unit")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

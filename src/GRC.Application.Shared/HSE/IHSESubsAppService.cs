@@ -21,7 +21,7 @@ namespace GRC.HSE
 
 		Task Delete(EntityDto input);
 
-		Task<FileDto> GetHSESubsToExcel(GetAllHSESubsForExcelInput input);
+		//Task<FileDto> GetHSESubsToExcel(GetAllHSESubsForExcelInput input);
 
 		
 		Task<List<HSESubHSECategoryLookupTableDto>> GetAllHSECategoryForTableDropdown();

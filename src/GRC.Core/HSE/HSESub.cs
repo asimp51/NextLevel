@@ -15,7 +15,7 @@ namespace GRC.HSE
 
 		public virtual int? HSEMainId { get; set; }
 		
-		public virtual string Unit { get; set; }
+		public virtual int? Unit { get; set; }
 		
 
 		public virtual int? HSECategoryId { get; set; }
