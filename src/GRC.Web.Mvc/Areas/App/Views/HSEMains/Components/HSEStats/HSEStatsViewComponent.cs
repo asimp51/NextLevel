@@ -161,6 +161,10 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                         {
                             data.Add(YTD);
                         }
+                        else
+                        {
+                            data.Add(0);
+                        }
                     }
                     //var dataset = new ChartLabelData
                     //{
@@ -173,6 +177,7 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                     //dataset.data = data.ToArray();
                     BarDataset dataset = new BarDataset()
                     {
+                        
                         Type = Enums.ChartType.HorizontalBar,
                         Label = itm.Key,
                         Data = new List<double?>(data.ToArray()),
@@ -195,7 +200,42 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                 //datalist.Datasets = new[] { data2 };
             }
 
-          
+            //var options = new Options
+            //{
+            //    Scales = new Scales()
+            //};
+
+            //var scales = new Scales
+            //{
+            //    YAxes = new List<Scale>
+            //    {
+            //        new CartesianScale
+            //        {
+            //            Ticks = new CartesianLinearTick
+            //            {
+            //                BeginAtZero = true
+            //            }
+            //        }
+            //    },
+            //    XAxes = new List<Scale>
+            //    {
+            //        new BarScale
+            //        {
+            //            BarPercentage = 0.5,
+            //            BarThickness = 6,
+            //            MaxBarThickness = 8,
+            //            MinBarLength = 2,
+            //            GridLines = new GridLine()
+            //            {
+            //                OffsetGridLines = true
+            //            }
+            //        }
+            //    }
+            //};
+
+            //options.Scales = scales;
+
+            //chart.Options = options;
             chart.Data = datalist;
 
 

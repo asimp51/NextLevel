@@ -140,6 +140,13 @@ public List<dynamic> CorrectiveActionUserList { get; set;}
 	};
 
 
+		public List<SelectListItem> Source { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "Internal" },
+		new SelectListItem { Value = "2", Text = "External" },
+		
+
+	};
 		public bool IsEditMode => CorrectiveAction.Id.HasValue;
     }
 }
