@@ -14,6 +14,7 @@ using Abp.Domain.Repositories;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using Newtonsoft.Json;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -24,12 +25,14 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IHSEMainsAppService _hseMainsAppService;
         private readonly IRepository<HSECategory> _hseCategoryRepository;
         private readonly IRepository<HSESub> _hseSubRepository;
+        private readonly IRepository<HSESite> _hseSiteRepository;
 
-        public HSEMainsController(IRepository<HSESub> hseSubRepository,IRepository<HSECategory> hseCategoryRepository,IHSEMainsAppService hseMainsAppService)
+        public HSEMainsController(IRepository<HSESite> hseSiteRepository,IRepository<HSESub> hseSubRepository,IRepository<HSECategory> hseCategoryRepository,IHSEMainsAppService hseMainsAppService)
         {
             _hseMainsAppService = hseMainsAppService;
             _hseCategoryRepository = hseCategoryRepository;
             _hseSubRepository = hseSubRepository;
+            _hseSiteRepository = hseSiteRepository;
         }
 
         public ActionResult Index()
@@ -39,17 +42,36 @@ namespace GRC.Web.Areas.App.Controllers
 				FilterText = ""
 			};
 
+            ViewBag.SiteDDL=  _hseSiteRepository.GetAll()
+                .Select(site => new HSESubHSECategoryLookupTableDto
+                {
+                    Id = site.Id,
+                    DisplayName = site == null || site.SiteName == null ? "" : site.SiteName.ToString()
+                }).ToList();
+
+            ViewBag.CategoryDDL = _hseCategoryRepository.GetAll()
+                .Select(category => new HSESubHSECategoryLookupTableDto
+                {
+                    Id = category.Id,
+                    DisplayName = category == null || category.Name == null ? "" : category.Name.ToString()
+                }).ToList();
             return View(model);
         }
 
 
         [HttpPost]
-        public async Task<ViewComponentResult> GetStatsVC()
+        public async Task<PartialViewResult> SelectIcon()
         {
 
-            return ViewComponent("HSEStats");
+            return PartialView("_SelectIcon");
         }
 
+        [HttpPost]
+        public async Task<ViewComponentResult> GetStatsVC(DateTime? startDate, DateTime? endDate, List<int?> sites, List<int?> categories)
+        {
+
+            return ViewComponent("HSEStats", new { startDate = startDate, endDate = endDate, sites = sites, categories= categories });
+        }
         public ActionResult Setup()
 		{
 

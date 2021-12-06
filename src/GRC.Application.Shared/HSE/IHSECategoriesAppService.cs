@@ -21,7 +21,8 @@ namespace GRC.HSE
 		Task Delete(EntityDto input);
 
 		Task<FileDto> GetHSECategoriesToExcel(GetAllHSECategoriesForExcelInput input);
+        Task<object> UpdateCategory(CreateOrEditHSECategoryDto input);
 
-		
+
     }
 }

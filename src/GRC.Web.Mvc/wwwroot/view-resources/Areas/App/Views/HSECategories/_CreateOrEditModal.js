@@ -21,13 +21,15 @@
             _$hseCategoryInformationForm.validate();
         };
 
-		  
+
+     
+
 
         this.save = function () {
             if (!_$hseCategoryInformationForm.valid()) {
                 return;
             }
-
+            debugger;
             var hseCategory = _$hseCategoryInformationForm.serializeFormToObject();
 			
 			 _modalManager.setBusy(true);

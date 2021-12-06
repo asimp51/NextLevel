@@ -36,11 +36,13 @@ namespace GRC.HSE
          {
 			
 			var filteredHSECategories = _hseCategoryRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter) || e.Unit.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter) || e.Unit.Contains(input.Filter) || e.Fonticon.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter),  e => e.Name == input.NameFilter)
 						.WhereIf(input.MinTypeFilter != null, e => e.Type >= input.MinTypeFilter)
 						.WhereIf(input.MaxTypeFilter != null, e => e.Type <= input.MaxTypeFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UnitFilter),  e => e.Unit == input.UnitFilter);
+			//	.WhereIf(!string.IsNullOrWhiteSpace(input.FonticonFilter),  e => e.Fonticon == input.FonticonFilter)
+			//	.WhereIf(input.IsShowFilter > -1,  e => (input.IsShowFilter == 1 && e.IsShow) || (input.IsShowFilter == 0 && !e.IsShow) )
 
 			var pagedAndFilteredHSECategories = filteredHSECategories
                 .OrderBy(input.Sorting ?? "id asc")
@@ -53,6 +55,8 @@ namespace GRC.HSE
                                 Name = o.Name,
                                 Type = o.Type,
                                 Unit = o.Unit,
+                                Fonticon = o.Fonticon,
+                                IsShow = o.IsShow,
                                 Id = o.Id
 							}
 						};
@@ -116,7 +120,13 @@ namespace GRC.HSE
              ObjectMapper.Map(input, hseCategory);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_HSECategories_Delete)]
+		public async Task<object> UpdateCategory(CreateOrEditHSECategoryDto input)
+		{
+			var hseCategory = await _hseCategoryRepository.FirstOrDefaultAsync((int)input.Id);
+			hseCategory.IsShow = input.IsShow;
+			return await _hseCategoryRepository.InsertOrUpdateAsync(hseCategory);
+		}
+		[AbpAuthorize(AppPermissions.Pages_HSECategories_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _hseCategoryRepository.DeleteAsync(input.Id);
@@ -126,11 +136,13 @@ namespace GRC.HSE
          {
 			
 			var filteredHSECategories = _hseCategoryRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter) || e.Unit.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter) || e.Unit.Contains(input.Filter) || e.Fonticon.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter),  e => e.Name == input.NameFilter)
 						.WhereIf(input.MinTypeFilter != null, e => e.Type >= input.MinTypeFilter)
 						.WhereIf(input.MaxTypeFilter != null, e => e.Type <= input.MaxTypeFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UnitFilter),  e => e.Unit == input.UnitFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UnitFilter),  e => e.Unit == input.UnitFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.FonticonFilter),  e => e.Fonticon == input.FonticonFilter)
+						.WhereIf(input.IsShowFilter > -1,  e => (input.IsShowFilter == 1 && e.IsShow) || (input.IsShowFilter == 0 && !e.IsShow) );
 
 			var query = (from o in filteredHSECategories
                          select new GetHSECategoryForViewDto() { 
@@ -139,6 +151,8 @@ namespace GRC.HSE
                                 Name = o.Name,
                                 Type = o.Type,
                                 Unit = o.Unit,
+                                Fonticon = o.Fonticon,
+                                IsShow = o.IsShow,
                                 Id = o.Id
 							}
 						 });

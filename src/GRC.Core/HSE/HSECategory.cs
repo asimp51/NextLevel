@@ -18,6 +18,10 @@ namespace GRC.HSE
 		
 		public virtual string Unit { get; set; }
 		
+		public virtual string Fonticon { get; set; }
+		
+		public virtual bool IsShow { get; set; }
+		
 
     }
 }

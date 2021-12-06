@@ -14,6 +14,10 @@ namespace GRC.HSE.Dtos
 
 		public string UnitFilter { get; set; }
 
+		public string FonticonFilter { get; set; }
+
+		public int IsShowFilter { get; set; }
+
 
 
     }

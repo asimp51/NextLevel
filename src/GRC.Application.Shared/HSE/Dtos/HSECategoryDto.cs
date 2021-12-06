@@ -12,6 +12,10 @@ namespace GRC.HSE.Dtos
 
 		public string Unit { get; set; }
 
+		public string Fonticon { get; set; }
+
+		public bool IsShow { get; set; }
+
 
 
     }

@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="FileName">File name</text>
+  <texts>    <text name="Fonticon">Icon</text>
+    <text name="ClickIcon">Click the button to select icon</text>
+
+    <text name="IsShow">Switch to show this category data on the Dashboard</text>
+    <text name="NotIsShow">Not is show</text>
+    <text name="FileName">File name</text>
     <text name="FileExtension">File extension</text>
     <text name="FileSize">File size</text>
     <text name="HSESub">H s e sub</text>
@@ -18,6 +23,8 @@
     <text name="PickHSESite">Pick h s e site</text>
     <text name="HSEMain">H s e main</text>
     <text name="GRC.HSE.HSEMain">HSEMain</text>
+    <text name="YTDHSEData">YTD HSE Data</text>
+
     <text name="ReportingPeriod">Reporting Period</text>
     <text name="HSEMainsHeaderInfo">H s e mains header info</text>
     <text name="CreateNewHSEMain">Create New HSE Data</text>

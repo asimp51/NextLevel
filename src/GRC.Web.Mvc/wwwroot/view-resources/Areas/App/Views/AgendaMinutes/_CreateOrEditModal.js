@@ -706,19 +706,19 @@
             debugger;
             UpdateMRMProgress(id);
         });
-        abp.event.on('app.UpdateAssign', function (id, AssignTask) {
+        abp.event.on('app.UpdateAssign', function (data) {
             debugger;
-            UpdateIsAssign(id, AssignTask);
+            UpdateIsAssign(data);
         });
 
 
-        function UpdateIsAssign(itm, AssignTask) {
+        function UpdateIsAssign(data) {
             debugger;
 
             _agendaMinutesService.UpdateTask({
 
-                id:itm,
-                isAssign: AssignTask
+                id:data.id,
+                isAssign: data.AssignTask
             }).done(function (data) {
                 //debugger;
                 ////  abp.notify.info(app.localize('SavedSuccessfully'));

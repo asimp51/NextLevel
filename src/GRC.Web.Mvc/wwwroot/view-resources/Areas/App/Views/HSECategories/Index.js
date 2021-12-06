@@ -48,7 +48,9 @@
 					nameFilter: $('#NameFilterId').val(),
 					minTypeFilter: $('#MinTypeFilterId').val(),
 					maxTypeFilter: $('#MaxTypeFilterId').val(),
-					unitFilter: $('#UnitFilterId').val()
+					unitFilter: $('#UnitFilterId').val(),
+					fonticonFilter: $('#FonticonFilterId').val(),
+					isShowFilter: $('#IsShowFilterId').val()
                     };
                 }
             },
@@ -104,6 +106,23 @@
 						targets: 3,
 						 data: "hseCategory.unit",
 						 name: "unit"   
+					},
+					{
+						targets: 4,
+						 data: "hseCategory.fonticon",
+						 name: "fonticon"   
+					},
+					{
+						targets: 5,
+						 data: "hseCategory.isShow",
+						 name: "isShow"  ,
+						render: function (isShow) {
+							if (isShow) {
+								return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+							}
+							return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+					}
+			 
 					}
             ]
         });
@@ -152,7 +171,9 @@
 					nameFilter: $('#NameFilterId').val(),
 					minTypeFilter: $('#MinTypeFilterId').val(),
 					maxTypeFilter: $('#MaxTypeFilterId').val(),
-					unitFilter: $('#UnitFilterId').val()
+					unitFilter: $('#UnitFilterId').val(),
+					fonticonFilter: $('#FonticonFilterId').val(),
+					isShowFilter: $('#IsShowFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

@@ -335,7 +335,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
 
             var options = new Options
             {
-                Scales = new Scales()
+                Scales = new Scales(),
             };
 
             var scales = new Scales

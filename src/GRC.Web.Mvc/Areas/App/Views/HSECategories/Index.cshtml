@@ -78,6 +78,20 @@
 									<input type="text" class="form-control" name="unitFilter" id="UnitFilterId">
 								</div>
                             </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="FonticonFilterId">@L("Fonticon")</label>
+									<input type="text" class="form-control" name="fonticonFilter" id="FonticonFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<label for="IsShowFilterId">@L("IsShow")</label>
+								<select class="form-control" name="IsShowFilter" id="IsShowFilterId">
+									<option value="-1">@L("All")</option>
+									<option value="0">@L("False")</option>
+									<option value="1">@L("True")</option>
+								</select>
+                            </div>
                 </div>
                 <div class="row mb-4">
                     <div class="col-xl-12">
@@ -93,6 +107,8 @@
 								<th>@L("Name")</th>
 								<th>@L("Type")</th>
 								<th>@L("Unit")</th>
+								<th>@L("Fonticon")</th>
+								<th>@L("IsShow")</th>
                         </tr>
                     </thead>
                 </table>

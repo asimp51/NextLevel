@@ -1,6 +1,7 @@
 ﻿@using GRC.Authorization
 @using GRC.Web.Areas.App.Models.HSEMains
 @using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
 @model HSEMainsViewModel
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.HSEMains;
@@ -52,33 +53,80 @@
         <div class="panel-content">
             <div class="border px-3 pt-3 pb-0 rounded">
                 <ul class="nav nav-pills" role="tablist">
-                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("HSEData")</a></li>
-                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("HSEStats")</a></li>
+                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("HSEStats")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("HSEData")</a></li>
                     @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>Time</a></li>*@
                 </ul>
                 <div class="tab-content py-3">
-                    <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
-                        @*<div class="panel-hdr">
-                                <h2>
-                                    @L("InternalAuditSchedules")
-                                </h2>
-                                <div class="panel-toolbar">
+                    <div class="tab-pane fade active show" id="js_pill_border_icon-2" role="tabpanel">
+                        <div class="row mb-4">
+
+
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="MinReportingPeriodFilterId">@L("ReportingPeriodRange")</label>
+                                    <div class="input-group">
+                                        <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinReportingPeriodFilterId">
+                                        <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                        <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxReportingPeriodFilterId">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="HSESiteSiteNameFilterId">@L("HSESite")</label>
+                                    @Html.DropDownList("hseSiteNameFilter[]", new SelectList(ViewBag.SiteDDL, "Id", "DisplayName"), new { @class = "form-control select2", @id = "HSESiteNameFilterId", @multiple = "multiple" })
 
                                 </div>
-                            </div>*@
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="HSESiteSiteNameFilterId">@L("HSECategories") </label>
+                                    @Html.DropDownList("hseCategoryNameFilter[]", new SelectList(ViewBag.CategoryDDL, "Id", "DisplayName"), new { @class = "form-control select2", @id = "HSECategoryNameFilterId", @multiple = "multiple" })
+
+                                    @*<input type="text" class="form-control" name="hseCategoryNameFilter[]" id="HSECategoryNameFilterId">*@
+                                </div>
+                            </div>
+                            <div class="col-md-2 mt-4">
+                                <div class="form-group align-items-center">
+                                    <div class="input-group">
+                                        <button id="GetHSEStatsButton" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
+                                            <span class="flaticon-search-1 mr-1"></span>
+                                            Search
+                                        </button>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                       
+                        <div id="statViewC">
+                            @await Component.InvokeAsync(typeof(HSEStatsViewComponent))
+
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-1" role="tabpanel">
+                        @*<div class="panel-hdr">
+                <h2>
+                    @L("InternalAuditSchedules")
+                </h2>
+                <div class="panel-toolbar">
+
+                </div>
+            </div>*@
 
                         <div class="row">
                             <div class="col-lg-12">
                                 <div id="panel-1" class="panel">
                                     @*<div class="panel-hdr">
-                                            <h2>
-                                                Example <span class="fw-300"><i>Table</i></span>
-                                            </h2>
+                            <h2>
+                                Example <span class="fw-300"><i>Table</i></span>
+                            </h2>
 
-                                        </div>*@
+                        </div>*@
                                     <div class="panel-container show">
                                         <div class="panel-content">
-                                            <div class="kt-form">
+                                            @*<div class="kt-form">
                                                 <div class="row align-items-center mb-4">
                                                     <div class="col-xl-12">
                                                         <div class="form-group align-items-center">
@@ -119,10 +167,10 @@
                                                     <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
                                                     <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
                                                 </div>
-                                            </div>
+                                            </div>*@
                                             <!-- datatable start -->
 
-                                            <table id="HSEMainsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                                            <table id="HSEMainsTable" class="table table-bordered table-hover table-striped w-100 dt-responsive">
                                                 <thead>
                                                     <tr>
                                                         <th>@L("Actions")</th>
@@ -141,9 +189,7 @@
                         </div>
 
                     </div>
-                    <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
-                   
-                    </div>
+
                 </div>
             </div>
         </div>

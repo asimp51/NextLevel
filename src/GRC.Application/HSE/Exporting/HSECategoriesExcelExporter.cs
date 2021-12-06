@@ -37,14 +37,18 @@ namespace GRC.HSE.Exporting
                         sheet,
                         L("Name"),
                         L("Type"),
-                        L("Unit")
+                        L("Unit"),
+                        L("Fonticon"),
+                        L("IsShow")
                         );
 
                     AddObjects(
                         sheet, 2, hseCategories,
                         _ => _.HSECategory.Name,
                         _ => _.HSECategory.Type,
-                        _ => _.HSECategory.Unit
+                        _ => _.HSECategory.Unit,
+                        _ => _.HSECategory.Fonticon,
+                        _ => _.HSECategory.IsShow
                         );
 
 					

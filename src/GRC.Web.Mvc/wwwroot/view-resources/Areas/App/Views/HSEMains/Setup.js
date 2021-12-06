@@ -33,6 +33,22 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
+        $(document).on("click", ".geticon", function () {
+
+
+            _createOrEditModalI.open();
+
+        });
+        abp.event.on('app.closeIconModal', function () {
+            _createOrEditModalI.close();
+        });
+
+        var _createOrEditModalI = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/HSEMains/SelectIcon',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/HSEMains/Icon.js',
+            modalClass: 'SelectIcon'
+        });
+
         var dataTable = _$hseCategoriesTable.DataTable({
             paging: true,
             serverSide: true,
@@ -123,9 +139,114 @@
                     targets: 3,
                     data: "hseCategory.unit",
                     name: "unit"
+                },
+                {
+                    targets: 4,
+                    data: "hseCategory.fonticon",
+                    name: "fonticon",
+                    render: (data, type, row, meta) => {
+                        return ` <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center mb-g">
+                            <a href="#" class="rounded bg-white p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" >
+                                <div class="rounded-top color-fusion-300 w-100 bg-primary-300">
+                                    <div class="rounded-top d-flex align-items-center justify-content-center w-100 pt-3 pb-3 pr-2 pl-2 fa-2x hover-bg">
+                                        <i class='${data}'></i>
+                                    </div>
+                                </div>
+
+                            </a>
+                        </div>`
+
+                    }
+                },
+                {
+                    targets: 5,
+                    data: "hseCategory.isShow",
+                    name: "isShow",
+                    render: (data, type, row, meta) => {
+                        if (data) {
+                            return `  <div class="custom-control custom-switch">
+            <input id='${row.hseCategory.id}' class="custom-control-input" value="false" type="checkbox" name="isShow1" checked=\"checked\")>
+
+            <label class="custom-control-label" for='${row.hseCategory.id}'></label>
+        </div>`
+                        }
+                        else {
+                            return `  <div class="custom-control custom-switch">
+            <input id='${row.hseCategory.id}' class="custom-control-input" value="false" type="checkbox" name="isShow1" )>
+
+            <label class="custom-control-label" for='${row.hseCategory.id}'></label>
+        </div>`
+                        }
+
+
+                    }
+                    //render: function (isShow) {
+                    //    if (isShow) {
+                    //        return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+                    //    }
+                    //    return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+                    //}
                 }
             ]
         });
+
+        $(document).on('change', "input[name='isShow']", function (event, state) {
+
+            if (event.target.checked) {
+
+                $("input[name='isShow']").val(true);
+
+            }
+            else {
+
+                $("input[name='isShow']").val(false);
+
+            }
+        })
+        $(document).on('change', "input[name='isShow1']", function (event, state) {
+            var id = this.id
+            if (event.target.checked) {
+
+                abp.event.trigger('app.UpdateCategory', {
+                    id: id,
+                    IsShow: true
+                });
+
+            }
+            else {
+
+                abp.event.trigger('app.UpdateCategory', {
+                    id: id,
+                    IsShow: false,
+                });
+            }
+        })
+
+
+        abp.event.on('app.UpdateCategory', function (data) {
+            UpdateCategory(data);
+        });
+
+
+        function UpdateCategory(data) {
+
+            _hseCategoriesService.updateCategory({
+
+                id: data.id,
+                isShow: data.IsShow
+            }).done(function (data) {
+                getHSECategories(true);
+
+                //debugger;
+                ////  abp.notify.info(app.localize('SavedSuccessfully'));
+                ////$("#P" + data.id).attr("data-percent", data.progress.toString());
+                //$("#S" + data.id).html(data.progress)
+                //$("#P" + data.id).data('easyPieChart').update(data.progress);
+
+
+            })
+
+        }
 
         function getHSECategories() {
             dataTable.ajax.reload();
