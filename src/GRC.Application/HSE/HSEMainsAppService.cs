@@ -61,7 +61,8 @@ namespace GRC.HSE
 							HSEMain = new HSEMainDto
 							{
                                 ReportingPeriod = o.ReportingPeriod,
-                                Id = o.Id
+                                Id = o.Id,
+								ReportingPeriodEnd=o.ReportingPeriodEnd
 							},
                          	HSESiteSiteName = s1 == null || s1.SiteName == null ? "" : s1.SiteName.ToString()
 						};

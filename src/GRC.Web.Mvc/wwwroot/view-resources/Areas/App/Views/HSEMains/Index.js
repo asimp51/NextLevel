@@ -15,9 +15,12 @@
             'delete': abp.auth.hasPermission('Pages.HSEMains.Delete')
         };
 
-        $("#HSESiteNameFilterId,#HSECategoryNameFilterId").select2();
 
         var _viewHSEMainModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/HSEMains/Filter',
+            modalClass: 'FilterStats'
+        });
+        var _searchHSEMainModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/HSEMains/ViewhseMainModal',
             modalClass: 'ViewHSEMainModal'
         });
@@ -64,12 +67,7 @@
 
 
 
-        var getDateFilter = function (element) {
-            if (element.data("DateTimePicker").date() == null) {
-                return null;
-            }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
-        }
+
 
         var dataTable = _$hseMainsTable.DataTable({
             paging: true,
@@ -80,50 +78,70 @@
                 inputFilter: function () {
                     return {
                         filter: $('#HSEMainsTableFilter').val(),
-                        minReportingPeriodFilter: getDateFilter($('#MinReportingPeriodFilterId')),
-                        maxReportingPeriodFilter: getDateFilter($('#MaxReportingPeriodFilterId')),
+                        //   minReportingPeriodFilter: getDateFilter($('#MinReportingPeriodFilterId')),
+                        //   maxReportingPeriodFilter: getDateFilter($('#MaxReportingPeriodFilterId')),
                         hseSiteSiteNameFilter: $('#HSESiteSiteNameFilterId').val()
                     };
                 }
             },
             columnDefs: [
+                //{
+                //    width: 120,
+                //    targets: 0,
+                //    data: null,
+                //    orderable: false,
+                //    autoWidth: false,
+                //    defaultContent: '',
+                //    rowAction: {
+                //        cssClass: 'btn btn-brand dropdown-toggle',
+                //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                //        items: [
+                //            {
+                //                text: app.localize('View'),
+                //                action: function (data) {
+                //                    window.location = "/App/HSEMains/ViewHSEMain/" + data.record.hseMain.id;
+                //                }
+                //            },
+                //            {
+                //                text: app.localize('Edit'),
+                //                visible: function () {
+                //                    return _permissions.edit;
+                //                },
+                //                action: function (data) {
+                //                    window.location = "/App/HSEMains/CreateOrEdit/" + data.record.hseMain.id;
+                //                }
+                //            },
+                //            {
+                //                text: app.localize('Delete'),
+                //                visible: function () {
+                //                    return _permissions.delete;
+                //                },
+                //                action: function (data) {
+                //                    deleteHSEMain(data.record.hseMain);
+                //                }
+                //            }]
+                //    }
+                //},
                 {
-                    width: 120,
                     targets: 0,
-                    data: null,
+                    title: 'Actions',
                     orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    window.location = "/App/HSEMains/ViewHSEMain/" + data.record.hseMain.id;
-                                }
-                            },
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    window.location = "/App/HSEMains/CreateOrEdit/" + data.record.hseMain.id;
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteHSEMain(data.record.hseMain);
-                                }
-                            }]
+                    render: function (data, type, full, meta) {
+
+                        return `
+                            <div class='d-flex demo'>
+                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.hseMain.id}">
+                                 <i class=\"fal fa-trash\"></i>
+                             </a>
+                            <a  class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1 editdata' href='/App/HSEMains/CreateOrEdit/${full.hseMain.id}' title='Edit'>
+                                 <i class=\"fal fa-edit\"></i>
+                            </a>
+                                              
+                        </div>`;
+
                     }
                 },
+
                 {
                     targets: 1,
                     data: "hseMain.reportingPeriod",
@@ -138,6 +156,18 @@
                 },
                 {
                     targets: 2,
+                    data: "hseMain.reportingPeriodEnd",
+                    name: "reportingPeriodEnd",
+                    render: function (reportingPeriod) {
+                        if (reportingPeriod) {
+                            return moment(reportingPeriod).format('L');
+                        }
+                        return "";
+                    }
+
+                },
+                {
+                    targets: 3,
                     data: "hseSiteSiteName",
                     name: "hseSiteFk.siteName"
                 }
@@ -148,6 +178,11 @@
             dataTable.ajax.reload();
         }
 
+        $(document).on('click', '.deletedata', function () {
+            var userId = $(this).attr("data-id");
+
+            deleteHSEMain(userId);
+        });
         function deleteHSEMain(hseMain) {
             abp.message.confirm(
                 '',
@@ -155,7 +190,7 @@
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _hseMainsService.delete({
-                            id: hseMain.id
+                            id: hseMain
                         }).done(function () {
                             getHSEMains(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
@@ -203,17 +238,34 @@
             });
 
         };
-
         $('#GetHSEStatsButton').click(function () {
+
+            _viewHSEMainModal.open();
+
+        });
+        $(document).on('click', '#SearchHSEStatsButton,#RefreshHSEStatsButton', function () {
             debugger
             var startdate = $("#MinReportingPeriodFilterId").val();
             var enddate = $("#MaxReportingPeriodFilterId").val();
             var sites = $("#HSESiteNameFilterId").val();
             var categories = $("#HSECategoryNameFilterId").val();
+            _viewHSEMainModal.close();
             abp.event.trigger('app.UpdateStatVC', { startDate: startdate, endDate: enddate, sites: sites, categories: categories });
 
         });
+        //$('#MinReportingPeriodFilterId,#MaxReportingPeriodFilterId').focusout(function () {
+        //    var html;
+        //    if ($("#MinReportingPeriodFilterId").val() != "") {
 
+        //    }
+        //    if ($("#MaxReportingPeriodFilterId").val() != "") {
+
+        //    }
+        //});
+        //$('#HSESiteNameFilterId,#HSECategoryNameFilterId').change(function () {
+
+
+        //});
 
         $('#ExportToExcelButton').click(function () {
             _hseMainsService

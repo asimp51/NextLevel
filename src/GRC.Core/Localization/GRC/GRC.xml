@@ -1,9 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
   <texts>    <text name="Fonticon">Icon</text>
-    <text name="ClickIcon">Click the button to select icon</text>
+    <text name="ClickIcon">Click to select icon</text>
 
-    <text name="IsShow">Switch to show this category data on the Dashboard</text>
+    <text name="IsShow">Add data to Dashboard</text>
     <text name="NotIsShow">Not is show</text>
     <text name="FileName">File name</text>
     <text name="FileExtension">File extension</text>
@@ -11,6 +11,12 @@
     <text name="HSESub">H s e sub</text>
 
     <text name="GRC.HSE.HSESub">HSESub</text>
+    <text name="AddToFavorite">Add To Favorite</text>
+    <text name="Favorite">Favorite</text>
+    <text name="YourFilterCriteria">Your filter criteria</text>
+
+    <text name="YouCannotAddMoreThan6ToFavorite">You cannot add more than 6 category into favorite</text>
+
     <text name="HSEMainId">H s e main id</text>
     <text name="HSESubsHeaderInfo">H s e subs header info</text>
     <text name="CreateNewHSESub">Create new h s e sub</text>
@@ -24,19 +30,26 @@
     <text name="HSEMain">H s e main</text>
     <text name="GRC.HSE.HSEMain">HSEMain</text>
     <text name="YTDHSEData">YTD HSE Data</text>
+    <text name="YTDCompanyWideHSEData">YTD Company-Wide HSE Data</text>
 
-    <text name="ReportingPeriod">Reporting Period</text>
+    <text name="StartReportingPeriod">Start Reporting Period</text>
+    <text name="EndReportingPeriod">End Reporting Period</text>
+
     <text name="HSEMainsHeaderInfo">H s e mains header info</text>
     <text name="CreateNewHSEMain">Create New HSE Data</text>
     <text name="EditHSEMain">Edit h s e main</text>
     <text name="DeleteHSEMain">Delete h s e main</text>
     <text name="HSEMains">HSE Data Reporting</text>
     <text name="ReportingPeriodRange">Reporting period range</text>
+    <text name="ReportingPeriod">Reporting Period</text>
+
     <text name="HSESite">HSE Site</text>
     <text name="LeadingIndicatorYTD">Leading Indicator YTD</text>
     <text name="LaggingIndicatorYTD">Lagging Indicator YTD</text>
 
     <text name="GRC.HSE.HSESite">HSE Site</text>
+    <text name="Filter">Data Filter</text>
+
     <text name="SiteName">Site name</text>
     <text name="HSESitesHeaderInfo">H s e sites header info</text>
     <text name="CreateNewHSESite">Create New HSE Site</text>
@@ -48,9 +61,9 @@
     <text name="GRC.HSE.HSECategory">HSECategory</text>
     <text name="Type">Type</text>
     <text name="HSEData">HSE Data</text>
-    <text name="HSEStats">HSE Stats</text>
+    <text name="HSEStats">HSE Analytics</text>
     <text name="EditHSEData">Edit HSE Data</text>
-    <text name="CreateNewHSEData">Create New HSE Data</text>
+    <text name="CreateNewHSEData">Report HSE Data</text>
 
     <text name="HSEDashboard">HSE Dashboard</text>
 
@@ -72,6 +85,8 @@
     <text name="DeleteFiveWhy">Delete five why</text>
     <text name="FiveWhies">Five whies</text>
     <text name="5Why">5 why</text>
+    <text name="CARList">CAR List</text>
+
     <text name="GRC.CAR.5Why">5Why</text>
     <text name="Questions">Questions</text>
     <text name="5WhiesHeaderInfo">5 whies header info</text>
@@ -535,7 +550,7 @@
     <text name="RequiredResouses">Required resouses</text>
     <text name="GoalName">Goal name</text>
     <text name="PickGoal">Pick goal</text>
-    <text name="Goal">Goal</text>
+    <text name="Goal">Goal /Target</text>
     <text name="GRC.LookUps.Goal">Goal</text>
     <text name="GoalsHeaderInfo">Goals header info</text>
     <text name="CreateNewGoal">Create new goal</text>
@@ -622,6 +637,9 @@
     <text name="DeleteTblTeam">Delete tbl team</text>
     <text name="TblTeams">Tbl teams</text>
     <text name="FromDate">From date</text>
+    <text name="From">From</text>
+    <text name="To">To</text>
+
     <text name="ToDate">To date</text>
     <text name="Customtimeline">Custom Timeline</text>
     <text name="Quarterly">Quarterly</text>
@@ -716,7 +734,7 @@
     <text name="NotIsCompleted">Not is completed</text>
     <text name="OrganizationUnitDisplayName">Organization unit display name</text>
     <text name="PickOrganizationUnit">Pick organization unit</text>
-    <text name="LTMonitoringFrequencyFrequencyName">L t monitoring frequency frequency name</text>
+    <text name="LTMonitoringFrequencyFrequencyName">Monitoring frequency</text>
     <text name="PickLTMonitoringFrequency">Pick l t monitoring frequency</text>
     <text name="AuditQuestion">Audit question</text>
     <text name="GRC.Question.AuditQuestion">AuditQuestion</text>
@@ -1537,7 +1555,7 @@
     <text name="Objectives">Objectives</text>
     <text name="LTMonitoringFrequency">L t monitoring frequency</text>
     <text name="GRC.LookUps.LTMonitoringFrequency">LTMonitoringFrequency</text>
-    <text name="FrequencyName">Frequency name</text>
+    <text name="Frequency">Frequency</text>
     <text name="LTMonitoringFrequenciesHeaderInfo">L t monitoring frequencies header info</text>
     <text name="CreateNewLTMonitoringFrequency">Create new l t monitoring frequency</text>
     <text name="EditLTMonitoringFrequency">Edit l t monitoring frequency</text>
@@ -1820,7 +1838,7 @@
     <text name="EditDocumentType">Edit document type</text>
     <text name="DeleteDocumentType">Delete document type</text>
     <text name="DocumentTypes">Document types</text>
-    <text name="EndDate">End date</text>
+    <text name="EndDate">End Date</text>
     <text name="EndDateRange">End date range</text>
     <text name="InternalAuditActivityAuditTeam">Internal audit activity audit team</text>
     <text name="GRC.InternalAudit.InternalAuditActivityAuditTeam">InternalAuditActivityAuditTeam</text>
@@ -1873,7 +1891,7 @@
     <text name="DeleteInternalAuditPlanAuditor">Delete internal audit plan auditor</text>
     <text name="InternalAuditPlanAuditors">Internal audit plan auditors</text>
     <text name="GRC.InternalAudit.InternalAuditPlan">InternalAuditPlan</text>
-    <text name="StartDate">Start date</text>
+    <text name="StartDate">Start Date</text>
     <text name="Setup">Setup</text>
 
     <text name="InternalAuditPlansHeaderInfo">Internal audit plans header info</text>

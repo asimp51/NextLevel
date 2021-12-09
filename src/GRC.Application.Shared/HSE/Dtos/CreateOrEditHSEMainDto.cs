@@ -10,9 +10,10 @@ namespace GRC.HSE.Dtos
     {
 
 		public DateTime? ReportingPeriod { get; set; }
-		
-		
-		 public int? HSESiteId { get; set; }
+		public DateTime? ReportingPeriodEnd { get; set; }
+
+
+		public int? HSESiteId { get; set; }
 
 		public List<HSESubDto> HSESubList { get; set; }
 

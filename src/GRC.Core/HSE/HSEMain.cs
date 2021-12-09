@@ -14,7 +14,8 @@ namespace GRC.HSE
 			
 
 		public virtual DateTime? ReportingPeriod { get; set; }
-		
+		public virtual DateTime? ReportingPeriodEnd { get; set; }
+
 
 		public virtual int? HSESiteId { get; set; }
 		

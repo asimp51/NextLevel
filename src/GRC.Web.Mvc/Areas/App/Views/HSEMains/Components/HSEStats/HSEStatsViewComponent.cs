@@ -54,7 +54,7 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
             _hseMainRepository = hseMainRepository;
             _hseSiteRepository = hseSiteRepository;
         }
-        public async Task<IViewComponentResult> InvokeAsync(DateTime? startDate,DateTime? endDate, List<int?> sites, List<int?> categories)
+        public async Task<IViewComponentResult> InvokeAsync(DateTime? startDate,DateTime? endDate, List<int?> sites, List<int?> categories,bool IsFavorite=false)
         {
            
             Chart chart = new Chart();
@@ -69,6 +69,7 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
 
 
             chart.Type = Enums.ChartType.HorizontalBar;
+            chart1.Type = Enums.ChartType.Line;
 
             //var HSEData = (from acl in await _hseSubRepository.GetAllListAsync()
             //               join ind in await _hseCategoryRepository.GetAllListAsync() on acl.HSECategoryId equals ind.Id into ps4
@@ -88,10 +89,10 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
             //                   //Site=bGroup.FirstOrDefault().hm.HSESiteFk.SiteName,
             //               }).AsQueryable();
             var HSEData = (from hm in await _hseMainRepository.GetAllListAsync()
-                           join acl in await _hseSubRepository.GetAllListAsync() on hm.Id equals acl.HSEMainId
-                           join ind in await _hseCategoryRepository.GetAllListAsync() on acl.HSECategoryId equals ind.Id into ps4
-                           from ind in ps4.DefaultIfEmpty()
-                           group new { acl, ind, hm } by new { Type = (ind.Type == 1 ? "Leading" : "Lagging"), Name = ind.Name,Date=hm.ReportingPeriod,Site=hm.HSESiteId } into bGroup
+                           join hs in await _hseSubRepository.GetAllListAsync() on hm.Id equals hs.HSEMainId
+                           join hc in await _hseCategoryRepository.GetAllListAsync() on hs.HSECategoryId equals hc.Id into ps4
+                           from hc in ps4.DefaultIfEmpty()
+                           group new { hs, hc, hm } by new { Type = (hc.Type == 1 ? "Leading" : "Lagging"), Name = hc.Name,Date=hm.ReportingPeriod,Site=hm.HSESiteId } into bGroup
                            //    where (startDate!=null && endDate!=null) ?  <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
                            //    orderby bGroup.Key vcxz
                            select new
@@ -99,13 +100,24 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                                Count = bGroup.Count(),
                                Type = bGroup.Key.Type,
                                Name = bGroup.Key.Name,
-                               Unit = bGroup.Sum(c => c.acl.Unit),
-                               Id  = bGroup.FirstOrDefault().ind.Id,
-                               IsShow = bGroup.FirstOrDefault().ind.IsShow,
-                               Icon = bGroup.FirstOrDefault().ind.Fonticon,
+                               Unit = bGroup.Sum(c => c.hs.Unit),
+                               Id  = bGroup.FirstOrDefault().hc.Id,
+                               IsShow = bGroup.FirstOrDefault().hc.IsShow,
+                               Fav = bGroup.FirstOrDefault().hc.Favorite,
+                               Icon = bGroup.FirstOrDefault().hc.Fonticon,
                                Date = bGroup.Key.Date,
                                Site= bGroup.Key.Site,
                            }).AsQueryable();
+            if (IsFavorite)
+            {
+                var HSEFav = HSEData.GroupBy(c => new { c.Fav,c.Name,c.Icon }).Select(c => new {Icon=c.Key.Icon, Name=c.Key.Name,Fav=c.Key.Fav, Unit = c.Sum(c => c.Unit) }).Where(c=>c.Fav==true).AsEnumerable().Select(c => c.ToExpando());// HSEData.Where(c => c.Fav==true).AsEnumerable().Select(c => c.ToExpando());
+                ViewBag.Fav = HSEFav;
+
+            }
+            else
+            {
+                ViewBag.Fav = 0;
+            }
             if (startDate != null)
             {
                 HSEData = HSEData.Where(c => c.Date >= startDate).AsQueryable();
@@ -137,19 +149,38 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
             //}
             if (HSEData.Count() != 0)
             {
-                var HSEGroupByType = HSEData.GroupBy(c => new { c.Type, c.Name, c.Icon, c.IsShow }).Select(c => new { c.Key.Type, c.Key.Name, c.Key.Icon, c.Key.IsShow, Unit = c.Sum(c => c.Unit) }).ToList();//.AsEnumerable().Select(c => c.ToExpando());
+                var HSEGroupByType = HSEData.GroupBy(c => new { c.Type, c.Name, c.Icon, c.IsShow}).Select(c => new { c.Key.Type, c.Key.Name, c.Key.Icon, c.Key.IsShow, Unit = c.Sum(c => c.Unit)}).ToList();//.AsEnumerable().Select(c => c.ToExpando());
                 ViewBag.Data = HSEGroupByType.AsEnumerable().Select(c => c.ToExpando());
                 datalist.Labels = new List<string>();
                 datalist.Datasets = new List<Dataset>();
+                datalist1.Datasets = new List<Dataset>();
+                var HSEGroupByDate= HSEData.GroupBy(c => new { c.Type, c.Date }).Select(c => new { c.Key.Type, c.Key.Date ,Unit = c.Sum(c => c.Unit) }).ToList();
                 foreach (var itm in HSEGroupByType)
                 {
                     datalist.Labels.Add(itm.Name);
                 }
-                var data2 = new List<ChartLabelData>();
-                var type = HSEGroupByType.GroupBy(c => c.Type);
-                chartData.labels = datalist.Labels.ToArray();
+              //  var data2 = new List<ChartLabelData>();
+                var type = HSEGroupByType.GroupBy(c => c.Type).ToList();
+                var name = HSEData.GroupBy(c => c.Name).ToList();
+                var HSEGroupByName= HSEData.GroupBy(c => new { c.Name, c.Date }).Select(c => new { c.Key.Name, c.Key.Date, Unit = c.FirstOrDefault().Unit }).ToList();
 
-                int i = 0;
+                // chartData.labels = datalist.Labels.ToArray();
+                var labelsm = new List<KeyValuePair<int, string>> {
+                    new KeyValuePair<int,string>(1,"January"),
+                    new KeyValuePair<int,string>(2,"February"),
+                    new KeyValuePair<int,string>(3,"March"),
+                    new KeyValuePair<int,string>(4,"April"),
+                    new KeyValuePair<int,string>(5,"May"),
+                    new KeyValuePair<int,string>(6,"June"),
+                    new KeyValuePair<int,string>(7,"July"),
+                    new KeyValuePair<int,string>(8,"August"),
+                    new KeyValuePair<int,string>(9,"September"),
+                    new KeyValuePair<int,string>(10,"October"),
+                    new KeyValuePair<int,string>(11,"November"),
+                    new KeyValuePair<int,string>(12,"December")
+                };
+                datalist1.Labels = new List<string>() { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+
                 foreach (var itm in type)
                 {
                     var data = new List<double?>();
@@ -166,87 +197,243 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                             data.Add(0);
                         }
                     }
-                    //var dataset = new ChartLabelData
-                    //{
-                    //    backgroundColor = "rgb("+Convert.ToByte(r.Next(0, 256))+","+Convert.ToByte(r.Next(0, 256))+","+Convert.ToByte(r.Next(0, 256))+")",
-                    //    borderColor = "rgb(" + Convert.ToByte(r.Next(0, 256)) + "," + Convert.ToByte(r.Next(0, 256)) + "," + Convert.ToByte(r.Next(0, 256)) + ")",
-                    //    pointBackgroundColor = "rgb(" + Convert.ToByte(r.Next(0, 256)) + "," + Convert.ToByte(r.Next(0, 256)) + "," + Convert.ToByte(r.Next(0, 256)) + ")",
-                    //    pointBorderWidth = "1",
-                    //    label = itm.Key,
-                    //};
-                    //dataset.data = data.ToArray();
-                    BarDataset dataset = new BarDataset()
+                    if (itm.Key == "Leading")
                     {
-                        
-                        Type = Enums.ChartType.HorizontalBar,
-                        Label = itm.Key,
-                        Data = new List<double?>(data.ToArray()),
-                        BackgroundColor = new List<ChartColor>
+                        BarDataset dataset = new BarDataset()
+                        {
+
+                            Type = Enums.ChartType.HorizontalBar,
+                            Label = itm.Key,
+                            Data = new List<double?>(data.ToArray()),
+                            BackgroundColor = new List<ChartColor>
                     {
-                        ChartColor.FromRgba(Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), 0.2),
+                        ChartColor.FromHexString("#ffc241"),
 
                     },
-                        BorderColor = new List<ChartColor>
+                            //    BorderColor = new List<ChartColor>
+                            //{
+                            //    ChartColor.FromRgb(255,194, 65),
+
+                            //},
+                       //     BorderWidth = new List<int>() { 1 }
+                        };
+                        datalist.Datasets.Add(dataset);
+
+                    }
+                    else
                     {
-                        ChartColor.FromRgb(Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256))),
+                        BarDataset dataset = new BarDataset()
+                        {
+
+                            Type = Enums.ChartType.HorizontalBar,
+                            Label = itm.Key,
+                            Data = new List<double?>(data.ToArray()),
+                            BackgroundColor = new List<ChartColor>
+                    {
+                        ChartColor.FromHexString("#505050"),
 
                     },
-                        BorderWidth = new List<int>() { 1 }
-                    };
-                    datalist.Datasets.Add(dataset);
-                   // data2.Add(dataset);
+                            //    BorderColor = new List<ChartColor>
+                            //{
+                            //    ChartColor.FromRgb(255,194, 65),
+
+                            //},
+                            //     BorderWidth = new List<int>() { 1 }
+                        };
+                        datalist.Datasets.Add(dataset);
+
+                    }
+
+                  
+                    // data2.Add(dataset);
                 }
-              //  chartData.dataSets = data2.ToArray() ;
+                //  chartData.dataSets = data2.ToArray() ;
                 //datalist.Datasets = new[] { data2 };
+
+                foreach (var itm in name)
+                {
+                    var data1 = new List<double?>();
+
+                    foreach (var itmr in labelsm)
+                    {
+                        var YTD = HSEGroupByName.Where(c => c.Name == itm.Key && c.Date.Value.Month == itmr.Key).Select(c => c.Unit).FirstOrDefault();
+                        if (YTD != null)
+                        {
+                            data1.Add(YTD);
+                        }
+                        else
+                        {
+                            data1.Add(0);
+                        }
+                    }
+                    DataLabels dataLabels = new DataLabels()
+                    {
+                        Color = ChartColor.FromHexString("#36A2EB"),
+                        Formatter = "function(value, context) { return context.dataIndex + ': ' + Math.round(value*100) + '%' }"
+                    };
+                    LineDataset dataset1 = new LineDataset()
+                    {
+
+                        Type = Enums.ChartType.Line,
+                        Label = itm.Key,
+                        Data = new List<double?>(data1.ToArray()),
+                        PluginDynamic = new Dictionary<string, object>() { { "dataLabels", new { align = "start" } } },
+                        Fill = "false",
+
+                        //    BackgroundColor = new List<ChartColor>
+                        //{
+                        //    ChartColor.FromHexString("#ffc241"),
+
+                        //},
+                        //    BorderColor = new List<ChartColor>
+                        //{
+                        //    ChartColor.FromRgb(255,194, 65),
+
+                        //},
+                        //     BorderWidth = new List<int>() { 1 }
+                    };
+                    datalist1.Datasets.Add(dataset1);
+
+                    //if (itm.Key == "Leading")
+                    //{
+                    //    BarDataset dataset1 = new BarDataset()
+                    //    {
+
+                    //        Type = Enums.ChartType.HorizontalBar,
+                    //        Label = itm.Key,
+                    //        Data = new List<double?>(data1.ToArray()),
+                    //        BackgroundColor = new List<ChartColor>
+                    //{
+                    //    ChartColor.FromHexString("#ffc241"),
+
+                    //},
+                    //        //    BorderColor = new List<ChartColor>
+                    //        //{
+                    //        //    ChartColor.FromRgb(255,194, 65),
+
+                    //        //},
+                    //        //     BorderWidth = new List<int>() { 1 }
+                    //    };
+                    //    datalist1.Datasets.Add(dataset1);
+
+                    //}
+                    //else
+                    //{
+                    //    BarDataset dataset1 = new BarDataset()
+                    //    {
+
+                    //        Type = Enums.ChartType.HorizontalBar,
+                    //        Label = itm.Key,
+                    //        Data = new List<double?>(data1.ToArray()),
+                    //        BackgroundColor = new List<ChartColor>
+                    //{
+                    //    ChartColor.FromHexString("#505050"),
+
+                    //},
+                    //        //    BorderColor = new List<ChartColor>
+                    //        //{
+                    //        //    ChartColor.FromRgb(255,194, 65),
+
+                    //        //},
+                    //        //     BorderWidth = new List<int>() { 1 }
+                    //    };
+                    //    datalist1.Datasets.Add(dataset1);
+
+                    //}
+                    // data2.Add(dataset);
+                }
             }
 
-            //var options = new Options
-            //{
-            //    Scales = new Scales()
-            //};
+            var options = new Options
+            {
+                Scales = new Scales(),
 
-            //var scales = new Scales
-            //{
-            //    YAxes = new List<Scale>
-            //    {
-            //        new CartesianScale
-            //        {
-            //            Ticks = new CartesianLinearTick
-            //            {
-            //                BeginAtZero = true
-            //            }
-            //        }
-            //    },
-            //    XAxes = new List<Scale>
-            //    {
-            //        new BarScale
-            //        {
-            //            BarPercentage = 0.5,
-            //            BarThickness = 6,
-            //            MaxBarThickness = 8,
-            //            MinBarLength = 2,
-            //            GridLines = new GridLine()
-            //            {
-            //                OffsetGridLines = true
-            //            }
-            //        }
-            //    }
-            //};
+               // PluginDynamic = new Dictionary<string, object>()
+        };
+            chart1.Options.PluginDynamic = new Dictionary<string, object>();
+            // plugins:[ChartDataLabels]
+            chart1.PluginDynamic = new Dictionary<string, object>();
+            chart1.PluginDynamic.Add("plugins", new { scheme = "brewer.YlOrRd3" });
 
-            //options.Scales = scales;
+            //chart1.Options.PluginDynamic.Add("plugins", new { scheme = "brewer.YlOrRd3" , plugins= "[ChartDataLabels]" });
+           
+            chart1.Options.PluginDynamic.Add("plugins", new { colorschemes = new { scheme = "brewer.Paired12" }});
 
-            //chart.Options = options;
+            //  chart1.Options.PluginDynamic = new Dictionary<string, object>() { { "plugins",new { dataLabels=new { align= "start"} } } };
+            // options.PluginDynamic.Add("plugins", new { scheme = "brewer.YlOrRd3" });
+            var scales = new Scales
+            {
+
+                YAxes = new List<Scale>
+                {
+                    new CartesianScale
+                    {
+                        Ticks = new CartesianLinearTick
+                        {
+                            BeginAtZero = true
+                        },
+
+                        GridLines=new GridLine
+                        {
+                            Display=false
+                        }
+                    },
+                    
+                },
+                XAxes = new List<Scale>
+                {
+
+                    //new BarScale
+                    // {
+                    //     BarPercentage = 0.5,
+                    //     BarThickness = 6,
+                    //     MaxBarThickness = 8,
+                    //     MinBarLength = 2,
+                    //     GridLines = new GridLine()
+                    //     {
+                    //         OffsetGridLines = true
+                    //     }
+                    // },
+                    new CartesianScale
+                    {
+                        Ticks = new CartesianLinearTick
+                        {
+                            BeginAtZero = true
+                        },
+                          GridLines=new GridLine
+                        {
+                            Display=true
+                        }
+                    }
+                
+                }
+            };
+
+            options.Scales = scales;
+
+            chart.Options = options;
+            //chart1.Options = options;
+
             chart.Data = datalist;
-
+            chart1.Data = datalist1;
+            
 
             //HSEData.AsEnumerable().Select(c => c.ToExpando());
 
             ViewData["BarChart"] = chart;
-            ViewBag.ChartData = chartData;
+            ViewData["BarChart1"] = chart1;
+
+           ViewBag.Favorite = IsFavorite;
             return await Task.FromResult((IViewComponentResult)View());
         }
-       
 
+        public class DataLabels
+        {
+            [JsonConverter(typeof(PlainJsonStringConverter))]
+            public string Formatter { get; set; }
+
+            public ChartColor Color { get; set; }
+        }
     }
     public static class Extensions
     {

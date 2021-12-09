@@ -23,6 +23,7 @@ namespace GRC.HSE
 		Task<FileDto> GetHSECategoriesToExcel(GetAllHSECategoriesForExcelInput input);
         Task<object> UpdateCategory(CreateOrEditHSECategoryDto input);
 
+        Task<object> UpdateCategory1(CreateOrEditHSECategoryDto input);
 
     }
 }

@@ -21,8 +21,13 @@ namespace GRC.HSE.Dtos
 		
 		
 		public bool IsShow { get; set; }
-		
-		
 
-    }
+		public  bool Favorite { get; set; }
+
+		public  bool Reminder { get; set; }
+		public  int? Frequency { get; set; }
+		public  int? Impact { get; set; }
+		public  int? Goal { get; set; }
+
+	}
 }

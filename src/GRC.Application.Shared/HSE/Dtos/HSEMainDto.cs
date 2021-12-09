@@ -11,6 +11,7 @@ namespace GRC.HSE.Dtos
 
 		 public int? HSESiteId { get; set; }
 
-		 
+        public  DateTime? ReportingPeriodEnd { get; set; }
+
     }
 }

@@ -142,6 +142,88 @@
                 },
                 {
                     targets: 4,
+                    data: "hseCategory.goal",
+                    name: "goal"
+                },
+                {
+                    targets: 5,
+                    data: "hseCategory.frequency",
+                    name: "frequency",
+                    render: (data, type, row, meta) => {
+                        var Frequency = {
+                            1:
+                            {
+                                'title': 'Daily',
+                                'class': 'badge-warning'
+                            },
+                            2:
+                            {
+                                'title': 'Weekly',
+                                'class': 'badge-success'
+                            },
+                            3:
+                            {
+                                'title': 'Fortnighty',
+                                'class': 'badge-warning'
+                            },
+                            4:
+                            {
+                                'title': 'Monthly',
+                                'class': 'badge-success'
+                            },
+                            5:
+                            {
+                                'title': 'Quarterly',
+                                'class': 'badge-warning'
+                            },
+                            6:
+                            {
+                                'title': 'Yearly',
+                                'class': 'badge-success'
+                            },
+
+                        };
+                        if (typeof Frequency[data] === 'undefined') {
+                            return data;
+                        }
+                        return '<span>' + Frequency[data].title + '</span>';
+
+
+                    }
+                },
+                //{
+                //    targets: 6,
+                //    data: "hseCategory.impact",
+                //    name: "impact",
+                //    render: (data, type, row, meta) => {
+                //        var Impact = {
+                //            1:
+                //            {
+                //                'title': 'Postive',
+                //                'class': 'badge-warning'
+                //            },
+                //            2:
+                //            {
+                //                'title': 'Negative',
+                //                'class': 'badge-success'
+                //            },
+                //            3:
+                //            {
+                //                'title': 'No Impact',
+                //                'class': 'badge-success'
+                //            },
+
+                //        };
+                //        if (typeof Impact[data] === 'undefined') {
+                //            return data;
+                //        }
+                //        return '<span>' + Impact[data].title + '</span>';
+
+
+                //    }
+                //},
+                {
+                    targets: 6,
                     data: "hseCategory.fonticon",
                     name: "fonticon",
                     render: (data, type, row, meta) => {
@@ -159,22 +241,51 @@
                     }
                 },
                 {
-                    targets: 5,
+                    targets: 7,
                     data: "hseCategory.isShow",
                     name: "isShow",
                     render: (data, type, row, meta) => {
                         if (data) {
                             return `  <div class="custom-control custom-switch">
-            <input id='${row.hseCategory.id}' class="custom-control-input" value="false" type="checkbox" name="isShow1" checked=\"checked\")>
+            <input id='s${row.hseCategory.id}' class="custom-control-input" value="false" type="checkbox" name="isShow1" checked=\"checked\")>
 
-            <label class="custom-control-label" for='${row.hseCategory.id}'></label>
+            <label class="custom-control-label" for='s${row.hseCategory.id}'></label>
         </div>`
                         }
                         else {
                             return `  <div class="custom-control custom-switch">
-            <input id='${row.hseCategory.id}' class="custom-control-input" value="false" type="checkbox" name="isShow1" )>
+            <input id='s${row.hseCategory.id}' class="custom-control-input" value="false" type="checkbox" name="isShow1" )>
 
-            <label class="custom-control-label" for='${row.hseCategory.id}'></label>
+            <label class="custom-control-label" for='s${row.hseCategory.id}'></label>
+        </div>`
+                        }
+
+
+                    }
+                    //render: function (isShow) {
+                    //    if (isShow) {
+                    //        return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+                    //    }
+                    //    return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+                    //}
+                },
+                {
+                    targets: 8,
+                    data: "hseCategory.favorite",
+                    name: "favorite",
+                    render: (data, type, row, meta) => {
+                        if (data) {
+                            return `  <div class="custom-control custom-switch">
+            <input id='f${row.hseCategory.id}' class="custom-control-input" value="false" type="checkbox" name="favorite1" checked=\"checked\")>
+
+            <label class="custom-control-label" for='f${row.hseCategory.id}'></label>
+        </div>`
+                        }
+                        else {
+                            return `  <div class="custom-control custom-switch">
+            <input id='f${row.hseCategory.id}' class="custom-control-input" value="false" type="checkbox" name="favorite1" )>
+
+            <label class="custom-control-label" for='f${row.hseCategory.id}'></label>
         </div>`
                         }
 
@@ -187,6 +298,7 @@
                     //    return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
                     //}
                 }
+
             ]
         });
 
@@ -205,6 +317,7 @@
         })
         $(document).on('change', "input[name='isShow1']", function (event, state) {
             var id = this.id
+            id = id.substring(1);
             if (event.target.checked) {
 
                 abp.event.trigger('app.UpdateCategory', {
@@ -239,6 +352,56 @@
 
                 //debugger;
                 ////  abp.notify.info(app.localize('SavedSuccessfully'));
+                ////$("#P" + data.id).attr("data-percent", data.progress.toString());
+                //$("#S" + data.id).html(data.progress)
+                //$("#P" + data.id).data('easyPieChart').update(data.progress);
+
+
+            })
+
+        }
+
+
+
+
+        $(document).on('change', "input[name='favorite1']", function (event, state) {
+            var id = this.id
+            id = id.substring(1);
+            if (event.target.checked) {
+
+                abp.event.trigger('app.UpdateCategory1', {
+                    id: id,
+                    Favorite: true
+                });
+
+            }
+            else {
+
+                abp.event.trigger('app.UpdateCategory1', {
+                    id: id,
+                    Favorite: false,
+                });
+            }
+        })
+
+
+        abp.event.on('app.UpdateCategory1', function (data) {
+            UpdateCategory1(data);
+        });
+
+
+        function UpdateCategory1(data) {
+
+            _hseCategoriesService.updateCategory1({
+
+                id: data.id,
+                favorite: data.Favorite
+            }).done(function (data) {
+                debugger;
+                getHSECategories(true);
+
+                //debugger;
+                abp.notify.warn(app.localize(data.Message));
                 ////$("#P" + data.id).attr("data-percent", data.progress.toString());
                 //$("#S" + data.id).html(data.progress)
                 //$("#P" + data.id).data('easyPieChart').update(data.progress);

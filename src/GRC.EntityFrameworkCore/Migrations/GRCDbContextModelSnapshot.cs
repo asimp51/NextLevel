@@ -3515,8 +3515,20 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("Favorite")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Fonticon")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Frequency")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Goal")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Impact")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -3532,6 +3544,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Reminder")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
@@ -3581,6 +3596,9 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("ReportingPeriod")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ReportingPeriodEnd")
                         .HasColumnType("datetime2");
 
                     b.Property<int?>("TenantId")

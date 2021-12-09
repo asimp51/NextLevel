@@ -102,7 +102,7 @@
                                     <div class="form-row mb-3">
                                         <label class="col-md-1 col-form-label"> @L("NCSource") </label>
                                         <div class="col-md-3">
-                                            @Html.DropDownList("ncSourceId", new SelectList(Model.Source, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.NCSourceId.ToString() : "")), @L("SelectANCSource"), new { @class = "form-control select2-multiple" })
+                                            @Html.DropDownList("ncSourceId", new SelectList(Model.Source, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.NCSourceId.ToString() : "")), @L("SelectANCSource"), new { @class = "form-control select2-multiple" })
                                         </div>
 
 

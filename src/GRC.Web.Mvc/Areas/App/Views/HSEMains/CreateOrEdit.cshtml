@@ -37,7 +37,7 @@
         <h1 class="subheader-title">
             <i class="subheader-icon fal fa-users-class"></i>@L("HSEData")
             <small>
-                @(Model.IsEditMode ? (L("EditHSEData")) : L("CreateNewHSEData"))
+                @L("CreateNewHSEData"))
             </small>
         </h1>
         @*<div class="subheader-block d-lg-flex align-items-center">
@@ -74,7 +74,7 @@
                     </div>*@
                 <div class="panel-hdr">
                     <h2>
-                        @L("HSEData") <span class="fw-300">@*<i>Table</i>*@</span>
+                        @L("ReportingPeriod") <span class="fw-300">@*<i>Table</i>*@</span>
                     </h2>
                     <div class="panel-toolbar">
 
@@ -98,30 +98,34 @@
 
                                 <div class="form-row">
 
-                                    <div class="col-md-3 mb-3">
+                                    <div class="col-md-2 ">
                                         <div class="form-group position-relative">
-                                            <label class="form-label" for="HSEMain_ReportingPeriod">@L("ReportingPeriod")</label>
-                                            <input class="form-control m-input date-picker" id="HSEMain_ReportingPeriod" type="text" name="reportingPeriod" value="@Model.HSEMain.ReportingPeriod" />
+                                            <label class="form-label" for="HSEMain_ReportingPeriod">@L("From")</label>
+                                            <input class="form-control m-input date-picker" required id="HSEMain_ReportingPeriod" type="text" name="reportingPeriod" value="@Model.HSEMain.ReportingPeriod" />
                                         </div>
                                     </div>
-                                    <div class="col-md-3 mb-3">
+                                    <div class="col-md-2">
+                                        <div class="form-group position-relative">
+                                            <label class="form-label" for="HSEMain_ReportingPeriod">@L("To")</label>
+                                            <input class="form-control m-input date-picker" required id="HSEMain_ReportingPeriodEnd" type="text" name="reportingPeriodEnd" value="@Model.HSEMain.ReportingPeriodEnd" />
+                                        </div>
+                                    </div>
+                                   
+                                </div>
+
+                                <div class="form-row">
+
+                                    <div class="col-md-4 mb-3">
                                         <div class="form-group">
                                             <label class="form-label" for="hseSiteId">@L("HSESite")</label>
-                                            @Html.DropDownList("hseSiteId", new SelectList(Model.HSEMainHSESiteList, "Id", "DisplayName", (Model.IsEditMode ? Model.HSEMain.HSESiteId.ToString() : "")), @L("PleaseSlect"), new { @class = "form-control" })
+                                            @Html.DropDownList("hseSiteId", new SelectList(Model.HSEMainHSESiteList, "Id", "DisplayName", (Model.IsEditMode ? Model.HSEMain.HSESiteId.ToString() : "")), @L("PleaseSlect"), new { @class = "form-control", @required = "required" })
                                         </div>
                                     </div>
                                 </div>
 
+                                <div class="form-row mt-6"id="HSESUB">
+                                       
 
-                                <div class="form-row">
-                                    <div class="col-md-6 mb-3">
-                                        <div id="HSESUB">
-
-
-
-                                        </div>
-
-                                    </div>
                                 </div>
                             </div>
 

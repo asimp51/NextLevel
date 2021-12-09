@@ -14,7 +14,7 @@
 
 <div class="subheader">
     <h1 class="subheader-title">
-        <i class="subheader-icon fal fa-chart-area"></i>@L("HSEDashboard") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
+        <i class="subheader-icon fal fa-monitor-heart-rate"></i>@L("HSEDashboard") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
     </h1>
     @*<div class="subheader-block d-lg-flex align-items-center">
             <div class="d-inline-flex flex-column justify-content-center mr-3">
@@ -39,13 +39,13 @@
             <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
         </div>*@
 </div>
+@await Component.InvokeAsync(typeof(HSEStatsViewComponent),new { IsFavorite=true})
 
 <div class="row">
-    <input type="hidden" id="clType">
     <div class="col-lg-12">
         @if (IsGranted(AppPermissions.Pages_HSEMains_Create))
         {
-            <a href="\App\HSEMains\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewHSEMain")</a>
+            <a href="\App\HSEMains\CreateOrEdit" class="text-primary float-right"><i class="fa fa-plus"></i> @L("CreateNewHSEData")</a>
         }
     </div>
 </div>
@@ -60,122 +60,126 @@
                 </ul>
                 <div class="tab-content py-3">
                     <div class="tab-pane fade active show" id="js_pill_border_icon-2" role="tabpanel">
-                        <div class="row mb-4">
-
-
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label for="MinReportingPeriodFilterId">@L("ReportingPeriodRange")</label>
-                                    <div class="input-group">
-                                        <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinReportingPeriodFilterId">
-                                        <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
-                                        <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxReportingPeriodFilterId">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label for="HSESiteSiteNameFilterId">@L("HSESite")</label>
-                                    @Html.DropDownList("hseSiteNameFilter[]", new SelectList(ViewBag.SiteDDL, "Id", "DisplayName"), new { @class = "form-control select2", @id = "HSESiteNameFilterId", @multiple = "multiple" })
-
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label for="HSESiteSiteNameFilterId">@L("HSECategories") </label>
-                                    @Html.DropDownList("hseCategoryNameFilter[]", new SelectList(ViewBag.CategoryDDL, "Id", "DisplayName"), new { @class = "form-control select2", @id = "HSECategoryNameFilterId", @multiple = "multiple" })
-
-                                    @*<input type="text" class="form-control" name="hseCategoryNameFilter[]" id="HSECategoryNameFilterId">*@
-                                </div>
-                            </div>
-                            <div class="col-md-2 mt-4">
-                                <div class="form-group align-items-center">
-                                    <div class="input-group">
-                                        <button id="GetHSEStatsButton" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
-                                            <span class="flaticon-search-1 mr-1"></span>
-                                            Search
+                        <table align="center" class="radio-btn">
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <button id="GetHSEStatsButton" type="button" class="btn btn-sm btn-warning waves-effect waves-themed">
+                                            <span class="fal fa-filter mr-1"></span>
+                                            @L("Filter")
                                         </button>
-                                        
+                                    </td>
+                                    <td>
+                                        <button id="RefreshHSEStatsButton" type="button" class="btn btn-sm btn-secondary waves-effect waves-themed">
+                                            <span class="fal fa-redo mr-1"></span>
+                                            @L("Refresh")
+                                        </button>
+                                    </td>
+
+
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="alert alert-primary alert-dismissible mt-4" >
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">
+                                    <i class="fal fa-times"></i>
+                                </span>
+                            </button>
+                            <div class="d-flex flex-start w-100">
+                                <div class="mr-2">
+                                    <span class="icon-stack icon-stack-lg">
+                                        <i class="base-4 icon-stack-3x color-primary-400"></i>
+                                        <i class="base-4 icon-stack-2x color-primary-600 opacity-70"></i>
+                                        <i class="fal fa-search icon-stack-1x text-white opacity-90"></i>
+                                    </span>
+                                </div>
+                                <div class="d-flex flex-fill">
+                                    <div class="flex-fill">
+                                        <span class="h5">@L("YourFilterCriteria")</span>
+
                                     </div>
                                 </div>
                             </div>
                         </div>
-                       
-                        <div id="statViewC">
+
+
+                        <div id="statViewC" class="mt-4">
                             @await Component.InvokeAsync(typeof(HSEStatsViewComponent))
 
                         </div>
                     </div>
                     <div class="tab-pane fade" id="js_pill_border_icon-1" role="tabpanel">
                         @*<div class="panel-hdr">
-                <h2>
-                    @L("InternalAuditSchedules")
-                </h2>
-                <div class="panel-toolbar">
+                                <h2>
+                                    @L("InternalAuditSchedules")
+                                </h2>
+                                <div class="panel-toolbar">
 
-                </div>
-            </div>*@
+                                </div>
+                            </div>*@
 
                         <div class="row">
                             <div class="col-lg-12">
                                 <div id="panel-1" class="panel">
                                     @*<div class="panel-hdr">
-                            <h2>
-                                Example <span class="fw-300"><i>Table</i></span>
-                            </h2>
+                                            <h2>
+                                                Example <span class="fw-300"><i>Table</i></span>
+                                            </h2>
 
-                        </div>*@
+                                        </div>*@
                                     <div class="panel-container show">
                                         <div class="panel-content">
                                             @*<div class="kt-form">
-                                                <div class="row align-items-center mb-4">
-                                                    <div class="col-xl-12">
-                                                        <div class="form-group align-items-center">
-                                                            <div class="input-group">
-                                                                <input type="text" id="HSEMainsTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
-                                                                <span class="input-group-btn">
-                                                                    <button id="GetHSEMainsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
-                                                                </span>
+                                                    <div class="row align-items-center mb-4">
+                                                        <div class="col-xl-12">
+                                                            <div class="form-group align-items-center">
+                                                                <div class="input-group">
+                                                                    <input type="text" id="HSEMainsTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                                    <span class="input-group-btn">
+                                                                        <button id="GetHSEMainsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                                                    </span>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
-                                                <div class="col-md-12">
-                                                    <div class="kt-separator kt-separator--border-dashed"></div>
-                                                </div>
+                                                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                                                    <div class="col-md-12">
+                                                        <div class="kt-separator kt-separator--border-dashed"></div>
+                                                    </div>
 
-                                                <div class="col-md-3">
-                                                    <div class="form-group">
-                                                        <label for="MinReportingPeriodFilterId">@L("ReportingPeriodRange")</label>
-                                                        <div class="input-group">
-                                                            <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinReportingPeriodFilterId">
-                                                            <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
-                                                            <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxReportingPeriodFilterId">
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <label for="MinReportingPeriodFilterId">@L("ReportingPeriodRange")</label>
+                                                            <div class="input-group">
+                                                                <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinReportingPeriodFilterId">
+                                                                <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                                                <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxReportingPeriodFilterId">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <label for="HSESiteSiteNameFilterId">(@L("HSESite")) @L("SiteName")</label>
+                                                            <input type="text" class="form-control" name="hseSiteSiteNameFilter" id="HSESiteSiteNameFilterId">
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-3">
-                                                    <div class="form-group">
-                                                        <label for="HSESiteSiteNameFilterId">(@L("HSESite")) @L("SiteName")</label>
-                                                        <input type="text" class="form-control" name="hseSiteSiteNameFilter" id="HSESiteSiteNameFilterId">
+                                                <div class="row mb-4">
+                                                    <div class="col-xl-12">
+                                                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
                                                     </div>
-                                                </div>
-                                            </div>
-                                            <div class="row mb-4">
-                                                <div class="col-xl-12">
-                                                    <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-                                                    <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
-                                                </div>
-                                            </div>*@
+                                                </div>*@
                                             <!-- datatable start -->
 
                                             <table id="HSEMainsTable" class="table table-bordered table-hover table-striped w-100 dt-responsive">
                                                 <thead>
                                                     <tr>
                                                         <th>@L("Actions")</th>
-                                                        <th>@L("ReportingPeriod")</th>
+                                                        <th>@L("StartReportingPeriod")</th>
+                                                        <th>@L("EndReportingPeriod")</th>
                                                         <th>@L("HSESiteSiteName")</th>
                                                     </tr>
                                                 </thead>

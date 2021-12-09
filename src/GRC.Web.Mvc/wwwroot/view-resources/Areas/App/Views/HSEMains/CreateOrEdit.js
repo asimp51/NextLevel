@@ -92,19 +92,46 @@
                 }
             });
         });
+
+        abp.event.on('app.LoadCategory', function () {
+            LoadCategory();
+        });
+
+
+        function LoadCategory() {
+            var id = $("#id").val();
+            var startdate = $("#HSEMain_ReportingPeriod").val();
+            var enddate = $("#HSEMain_ReportingPeriodEnd").val();
+            var site = $("#hseSiteId").val();
+            $.ajax({
+                dataType: "html",
+                type: "post",
+                url: abp.appPath + "App/HSEMains/AddCategories",
+                data: { id: id, startdate: startdate, enddate: enddate, site: site },
+                async: false,
+                success: function (data) {
+                    $("#HSESUB").html("");
+                    $("#HSESUB").html(data);
+                }
+            });
+
+        }
+
+
+        $('#HSEMain_ReportingPeriod,#HSEMain_ReportingPeriodEnd').focusout(function () {
+            abp.event.trigger('app.LoadCategory');
+
+        });
+        $('#hseSiteId').change(function () {
+
+
+            abp.event.trigger('app.LoadCategory');
+
+        });
     });
 })();
 
 $(document).ready(function () {
-    $.ajax({
-        dataType: "html",
-        type: "post",
-        url: abp.appPath + "App/HSEMains/AddCategories",
-        data: { id: $("#id").val() },
-        async: false,
-        success: function (data) {
-            $("#HSESUB").html("");
-            $("#HSESUB").html(data);
-        }
-    });
+    abp.event.trigger('app.LoadCategory');
+
 });

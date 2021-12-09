@@ -15,6 +15,7 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Abp.UI;
 
 namespace GRC.HSE
 {
@@ -57,7 +58,11 @@ namespace GRC.HSE
                                 Unit = o.Unit,
                                 Fonticon = o.Fonticon,
                                 IsShow = o.IsShow,
-                                Id = o.Id
+                                Id = o.Id,
+								Favorite=o.Favorite,
+								Impact=o.Impact,
+								Frequency=o.Frequency,
+								Goal=o.Goal
 							}
 						};
 
@@ -90,13 +95,23 @@ namespace GRC.HSE
 
 		 public async Task CreateOrEdit(CreateOrEditHSECategoryDto input)
          {
-            if(input.Id == null){
-				await Create(input);
+			var FavCount = await _hseCategoryRepository.GetAll().Where(c => c.Favorite == true).CountAsync();
+			if (FavCount < 6 || input.Id!=null)
+			{
+				if (input.Id == null)
+				{
+					await Create(input);
+				}
+				else
+				{
+					await Update(input);
+				}
 			}
-			else{
-				await Update(input);
+            else
+            {
+				throw new UserFriendlyException(L("YouCannotAddMoreThan6ToFavorite"));
 			}
-         }
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_HSECategories_Create)]
 		 protected virtual async Task Create(CreateOrEditHSECategoryDto input)
@@ -125,6 +140,20 @@ namespace GRC.HSE
 			var hseCategory = await _hseCategoryRepository.FirstOrDefaultAsync((int)input.Id);
 			hseCategory.IsShow = input.IsShow;
 			return await _hseCategoryRepository.InsertOrUpdateAsync(hseCategory);
+		}
+		public async Task<object> UpdateCategory1(CreateOrEditHSECategoryDto input)
+		{
+			var hseCategory = await _hseCategoryRepository.FirstOrDefaultAsync((int)input.Id);
+			var FavCount = await _hseCategoryRepository.GetAll().Where(c => c.Favorite == true).CountAsync();
+			if (FavCount < 6)
+			{
+				hseCategory.Favorite = input.Favorite;
+				return await _hseCategoryRepository.InsertOrUpdateAsync(hseCategory);
+			}
+			else
+			{
+				return  new UserFriendlyException(L("YouCannotAddMoreThan6ToFavorite"));
+			}
 		}
 		[AbpAuthorize(AppPermissions.Pages_HSECategories_Delete)]
          public async Task Delete(EntityDto input)

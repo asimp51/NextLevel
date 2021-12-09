@@ -21,7 +21,17 @@ namespace GRC.HSE
 		public virtual string Fonticon { get; set; }
 		
 		public virtual bool IsShow { get; set; }
-		
 
-    }
+		public virtual bool Favorite { get; set; }
+
+		public virtual bool Reminder { get; set; }
+		public virtual int? Frequency { get; set; }
+		public virtual int? Impact { get; set; }
+		public virtual int? Goal { get; set; }
+
+
+
+
+
+	}
 }
