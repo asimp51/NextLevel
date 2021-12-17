@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_IncidentCategories_Create, AppPermissions.Pages_IncidentCategories_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_IncidentCategories_Create, AppPermissions.Pages_IncidentCategories_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetIncidentCategoryForEditOutput getIncidentCategoryForEditOutput;
 
@@ -47,16 +48,16 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
 
-				var viewModel = new CreateOrEditIncidentCategoryViewModel()
+				var viewModel = new CreateOrEditIncidentCategoryModalViewModel()
 				{
 					IncidentCategory = getIncidentCategoryForEditOutput.IncidentCategory,                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewIncidentCategory(int id)
+        public async Task<PartialViewResult> ViewIncidentCategoryModal(int id)
         {
 			var getIncidentCategoryForViewDto = await _incidentCategoriesAppService.GetIncidentCategoryForView(id);
 
@@ -65,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentCategory = getIncidentCategoryForViewDto.IncidentCategory
             };
 
-            return View(model);
+            return PartialView("_ViewIncidentCategoryModal", model);
         }
 
 

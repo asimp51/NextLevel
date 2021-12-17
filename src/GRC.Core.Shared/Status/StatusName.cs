@@ -9,56 +9,56 @@ namespace GRC.Status
 
     public static class ModuleStatusNames
     {
-        public static class Audit
+        public enum Audit
         {
-            public const string New = "New";
-            public const string InPlanning = "In Planning";
-            public const string PlannedNotified = "Planned Notified";
-            public const string Cancelled = "Cancelled";
-            public const string InProgress = "In Progress";
-            public const string Completed = "Completed";
-            public const string Reported = "Reported";
-
+              New = 1,
+             InPlanning = 2,
+             PlannedNotified = 3,
+             Cancelled = 4,
+             InProgress = 5,
+             Completed = 6,
+             Reported = 7
 
         }
 
-        public static class Finding
+        public enum Finding
         {
-            public const string Open = "Open";
-            public const string Close = "Close";
+             Open = 1,
+             Close = 2
            
 
 
         }
 
-        public static class CAR
+        public enum CAR
         {
-            public const string WaitingForApproval = "Waiting For Approval";
-            public const string ReviewedAndAssigned = "Reviewed And Assigned";
-            public const string Reassigned = "Reassigned";
-            public const string Rejected = "Rejected";
+            WaitingForApproval = 1,
+            ReviewedAndAssigned = 2,
+            Reassigned = 3,
+            Rejected = 3,
 
-            public const string Containment = "Containment";
-            public const string ContainmentVerification = "Containment Verification";
-            public const string Investigation = "Investigation";
-            public const string ApprovalOfProposedAction = "Approval Of Proposed Action";
-            public const string CorrectiveActionImplementation = "Corrective Action(s) Implementation";
-            public const string Verification = "Verification";
+            Containment =4,
+            ContainmentVerification =5,
+            Investigation = 6,
+            ApprovalOfProposedAction = 7,
+            CorrectiveActionImplementation = 8,
+            Verification = 9,
 
         }
 
-        public static class ChatModuleName
+        public enum ChatModuleName
         {
-        public const string ManagementReview = "Management Review";
-        public const string Objective = "Objective";
-        public const string KeyResult = "KeyResult";
-        public const string Improvement = "Improvement";
-        public const string Document = "Document";
-        public const string Checklist = "Checklist";
+        ManagementReview = 1,
+        Objective = 2,
+        KeyResult = 3,
+        Improvement = 4,
+        Document = 5,
+        Checklist = 6,
+        Incident = 7,
 
+
+        }
 
     }
-
-}
 
 }

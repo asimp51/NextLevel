@@ -1,4 +1,6 @@
-﻿using GRC.HSE.Dtos;
+﻿using GRC.Inpection.Dtos;
+using GRC.Inpection;
+using GRC.HSE.Dtos;
 using GRC.HSE;
 using GRC.MOC.Dtos;
 using GRC.MOC;
@@ -115,6 +117,12 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditIncidentTreatmentDto, IncidentTreatment>().ReverseMap();
+            configuration.CreateMap<IncidentTreatmentDto, IncidentTreatment>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentAnalysisDto, IncidentAnalysis>().ReverseMap();
+            configuration.CreateMap<IncidentAnalysisDto, IncidentAnalysis>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentSubCategoryDto, IncidentSubCategory>().ReverseMap();
+            configuration.CreateMap<IncidentSubCategoryDto, IncidentSubCategory>().ReverseMap();
             configuration.CreateMap<CreateOrEditHSESubDto, HSESub>().ReverseMap();
             configuration.CreateMap<HSESubDto, HSESub>().ReverseMap();
             configuration.CreateMap<CreateOrEditHSEMainDto, HSEMain>().ReverseMap();
@@ -125,8 +133,9 @@ namespace GRC
             configuration.CreateMap<HSECategoryDto, HSECategory>().ReverseMap();
             configuration.CreateMap<CreateOrEditFiveWhyDto, FiveWhy>().ReverseMap();
             configuration.CreateMap<FiveWhyDto, FiveWhy>().ReverseMap();
-         
-            
+            configuration.CreateMap<FiveWhyDto, dynamic>().ReverseMap();
+
+
             configuration.CreateMap<CreateOrEditDocumentActivityDto, DocumentActivity>().ReverseMap();
             configuration.CreateMap<DocumentActivityDto, DocumentActivity>().ReverseMap();
             configuration.CreateMap<CreateOrEditDocumentProcessDto, DocumentProcess>().ReverseMap();

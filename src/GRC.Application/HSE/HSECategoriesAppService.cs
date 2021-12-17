@@ -145,7 +145,7 @@ namespace GRC.HSE
 		{
 			var hseCategory = await _hseCategoryRepository.FirstOrDefaultAsync((int)input.Id);
 			var FavCount = await _hseCategoryRepository.GetAll().Where(c => c.Favorite == true).CountAsync();
-			if (FavCount < 6)
+			if (FavCount < 6 ||  hseCategory.Favorite==true)
 			{
 				hseCategory.Favorite = input.Favorite;
 				return await _hseCategoryRepository.InsertOrUpdateAsync(hseCategory);

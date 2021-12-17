@@ -4,7 +4,7 @@ using Abp.Extensions;
 
 namespace GRC.Web.Areas.App.Models.IncidentCategories
 {
-    public class CreateOrEditIncidentCategoryViewModel
+    public class CreateOrEditIncidentCategoryModalViewModel
     {
        public CreateOrEditIncidentCategoryDto IncidentCategory { get; set; }
 

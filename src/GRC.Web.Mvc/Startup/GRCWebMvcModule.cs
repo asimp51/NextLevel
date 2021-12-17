@@ -33,13 +33,18 @@ namespace GRC.Web.Startup
         public override void PreInitialize()
         {
             Configuration.Modules.AbpWebCommon().MultiTenancy.DomainFormat = _appConfiguration["App:WebSiteRootAddress"] ?? "https://localhost:44302/";
-            Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
+            //   Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
+            Configuration.Modules.AbpWebCommon().SendAllExceptionsToClients = true;
             Configuration.Navigation.Providers.Add<AppNavigationProvider>();
         }
 
         public override void Initialize()
         {
             IocManager.RegisterAssemblyByConvention(typeof(GRCWebMvcModule).GetAssembly());
+            IocManager.Register(typeof(WebEssentials.AspNetCore.Pwa.PwaController), DependencyLifeStyle.Transient);
+
+            //Register(typeof(Elsa.Dashboard.Areas.Elsa.Controllers.HomeController).GetAssembly());
+
             //Register(typeof(Elsa.Dashboard.Areas.Elsa.Controllers.HomeController).GetAssembly());
             //Register(typeof(Elsa.WorkflowDesigner.ViewComponents.WorkflowDesignerViewComponent).GetAssembly());
         }

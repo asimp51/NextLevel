@@ -8,787 +8,536 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.Incidents;
 }
-
 @section Scripts
 {
-    <script src="https://cdn.quilljs.com/1.0.0/quill.js"></script>
     <script abp-src="/view-resources/Areas/App/Views/Incidents/CreateOrEdit.js" asp-append-version="true"></script>
-
 }
-@section Styles
-{
-    <link href="~/assets/css/style.bundle8414.css" rel="stylesheet">
-    <link href="https://cdn.quilljs.com/1.0.0/quill.snow.css" rel="stylesheet">
-
-}
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 
-    <div class="kt-subheader kt-grid__item">
-        <div class="@(await GetContainerClass())">
-            <div class="kt-subheader__main">
-                <h3 class="kt-subheader__title">
-                    <span>@(Model.IsEditMode ? (L("EditIncident")) : L("CreateNewIncident"))</span>
-                </h3>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <div class="kt-subheader__breadcrumbs">
-                    <a href="/App/Incidents" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("Incidents")</a>
-                    <span class="kt-subheader__breadcrumbs-separator"></span>
-                    <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
-                        @(Model.IsEditMode ? (L("Edit")) : L("Create"))
-                    </a>
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-users-class"></i>@L("Incidents")
+    <small>
+        @(Model.IsEditMode ? (L("EditIncident")) : L("CreateNewIncident"))
+    </small>
+    </h1>
+    @*<div class="subheader-block d-lg-flex align-items-center">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>EXPENSES</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-primary-500">
+                    $47,000
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>MY PROFITS</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>*@
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    @L("Incidents") <span class="fw-300">@*<i>Table</i>*@</span>
+                </h2>
+                <div class="panel-toolbar">
+
+                </div>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div id="IncidentInformationsTab">
+                        @if (Model.IsEditMode)
+                        {
+                            <input type="hidden" name="id" value="@Model.Incident.Id" />
+                        }
+                   
+                                            <div class="row">
+                                                <div class="col-lg-8 col-md-12 col-sm-12">
+                                                    @*<div class="form-group">
+            <label for="assignee">@L("User")</label>
+            @Html.DropDownList("assignee", new SelectList(Model.IncidentUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.Assignee.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+        </div>*@
+                                                    <div class="form-row">
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label for="incidentCategoryId">@L("IncidentCategory")</label>
+                                                                @Html.DropDownList("incidentCategoryId", new SelectList(Model.IncidentIncidentCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentCategoryId.ToString() : "")), @L("SelectAIncidentCategory"), new { @class = "form-control", @required = "required" })
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label for="incidentSubCategoryId">@L("IncidentSubCategory")</label>
+                                                                @Html.DropDownList("incidentSubCategoryId", new SelectList(Model.IncidentIncidentSubCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentSubCategoryId.ToString() : "")), @L("SelectAIncidentSubCategory"), new { @class = "form-control" })
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-row">
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label for="reportedById">@L("reportedBy")</label>
+                                                                @Html.DropDownList("reportedById", new SelectList(Model.IncidentUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.ReportedById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label for="incidentSubCategoryId">@L("IncidentSubCategory")</label>
+                                                                @Html.DropDownList("incidentSubCategoryId", new SelectList(Model.IncidentIncidentSubCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentSubCategoryId.ToString() : "")), @L("SelectAIncidentSubCategory"), new { @class = "form-control" })
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+
+                                                    <div class="form-row">
+                                                        <div class="col-md-4">
+                                                            @*<div class="form-group">
+                    <label for="reportedById">@L("reportedBy")</label>
+                    @Html.DropDownList("reportedById", new SelectList(Model.IncidentUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.ReportedById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                </div>*@
+                                                            <div class="form-group">
+                                                                <label for="Incident_NameReportedby">@L("NameReportedby")</label>
+                                                                <input class="form-control" id="Incident_NameReportedby" value="@Model.Incident.NameReportedby" type="text" name="nameReportedby" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label for="incidentTreatmentId">@L("IncidentTreatment")</label>
+                                                                @Html.DropDownList("incidentTreatmentId", new SelectList(Model.IncidentIncidentTreatmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentTreatmentId.ToString() : "")), @L("SelectAIncidentTreatment"), new { @class = "form-control" })
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label for="employeeId">@L("User")</label>
+                                                        @Html.DropDownList("employeeId", new SelectList(Model.IncidentUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.EmployeeId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                                    </div>
+
+
+
+
+
+
+
+                                                    @*<div class="form-group">
+            <label for="Incident_Priority">@L("Priority")</label>
+            <input class="form-control m-input" id="Incident_Priority" value="@Model.Incident.Priority.ToString(CultureInfo.InvariantCulture)" type="number" name="priority" />
+        </div>
+
+        <div class="form-group">
+            <label for="Incident_Status">@L("Status")</label>
+            <input class="form-control m-input" id="Incident_Status" value="@Model.Incident.Status.ToString(CultureInfo.InvariantCulture)" type="number" name="status" />
+        </div>
+
+        <div class="form-group position-relative">
+            <label for="Incident_DueDate">@L("DueDate")</label>
+            <input class="form-control m-input date-picker" id="Incident_DueDate" type="text" name="dueDate" value="@Model.Incident.DueDate" />
+        </div>*@
+
+                                                    @*<div class="form-group">
+            <label for="Incident_IncidentName">@L("IncidentName")</label>
+            <input class="form-control" id="Incident_IncidentName" value="@Model.Incident.IncidentName" type="text" name="incidentName" required />
+        </div>*@
+
+                                                    <div class="form-group">
+                                                        <label for="Incident_IncidentDescription">@L("IncidentDescription")</label>
+                                                        <input class="form-control" id="Incident_IncidentDescription" value="@Model.Incident.IncidentDescription" type="text" name="incidentDescription" />
+                                                    </div>
+
+
+
+                                                    <div class="form-group">
+                                                        <label for="Incident_Location">@L("Location")</label>
+                                                        <input class="form-control" id="Incident_Location" value="@Model.Incident.Location" type="text" name="location" />
+                                                    </div>
+                                                    <a class="btn btn-secondary close-button" onclick="getLocation()">Get Location</a>
+                                                    <div class="form-group" id="location">
+
+                                                    </div>
+                                                    <input type="hidden" name="latitude" id="Latitude" value="@Model.Incident.Latitude" />
+                                                    <input type="hidden" name="longitude" id="Longitude" value="@Model.Incident.Longitude" />
+                                                    @*<div class="form-group">
+            <label for="Incident_Latitude">@L("Latitude")</label>
+            <input class="form-control" id="Incident_Latitude" value="@Model.Incident.Latitude" type="text" name="latitude" />
+        </div>
+
+        <div class="form-group">
+            <label for="Incident_Longitude">@L("Longitude")</label>
+            <input class="form-control" id="Incident_Longitude" value="@Model.Incident.Longitude" type="text" name="longitude" />
+        </div>*@
+
+                                                    <div class="form-group position-relative">
+                                                        <label for="Incident_IncidentDate">@L("IncidentDate")</label>
+                                                        <input class="form-control m-input date-picker" id="Incident_IncidentDate" type="text" name="incidentDate" value="@Model.Incident.IncidentDate" />
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label for="Incident_Shift">@L("Shift")</label>
+                                                        <input class="form-control" id="Incident_Shift" value="@Model.Incident.Shift" type="text" name="shift" />
+                                                    </div>
+
+                                                    <div class="kt-checkbox-list">
+                                                        <label for="Incident_IsEmployee" class="kt-checkbox">
+                                                            <input id="Incident_IsEmployee" type="checkbox" name="isEmployee" value="true" @Html.Raw(Model.Incident.IsEmployee ? "checked=\"checked\"" : "") />
+                                                            @L("IsEmployee")
+                                                            <span></span>
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label for="Incident_EmployeeName">@L("EmployeeName")</label>
+                                                        <input class="form-control" id="Incident_EmployeeName" value="@Model.Incident.EmployeeName" type="text" name="employeeName" />
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label for="Incident_DetailInformation">@L("DetailInformation")</label>
+                                                        <input class="form-control" id="Incident_DetailInformation" value="@Model.Incident.DetailInformation" type="text" name="detailInformation" />
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4 col-md-12 col-sm-12">
+                                                    <div class="img-box">
+                                                        <div class="checkbox-wrapper">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="checkbox-wrapper checkbox-wrapper1">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="checkbox-wrapper checkbox-wrapper2">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="clearfix"></div>
+
+                                                        <div class="checkbox-wrapper">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="checkbox-wrapper checkbox-wrapper1">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="checkbox-wrapper checkbox-wrapper2">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="clearfix"></div>
+
+
+
+                                                        <div class="checkbox-wrapper">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="checkbox-wrapper checkbox-wrapper1">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="checkbox-wrapper checkbox-wrapper2">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="clearfix"></div>
+
+
+                                                        <div class="checkbox-wrapper checkbox-wrapper-left">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="clearfix"></div>
+
+
+                                                        <div class="checkbox-wrapper checkbox-wrapper-left">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="clearfix"></div>
+
+
+                                                        <div class="checkbox-wrapper checkbox-wrapper-left">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="clearfix"></div>
+
+
+                                                        <div class="checkbox-wrapper checkbox-wrapper-left">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="clearfix"></div>
+
+
+                                                        <div class="checkbox-wrapper checkbox-wrapper-left">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
+                                                            <label class="check-box">
+                                                                <b>Two</b>
+                                                                <input type="checkbox">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                        </div>
+
+
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                            
+
+
+                    </div>
                 </div>
             </div>
         </div>
+
     </div>
+</div>
+
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 
-    <div class="row">
-        <div class="col-lg-1 col-xl-1">
-
-        </div>
-        <div class="col-lg-10 col-xl-10">
-            <form name="IncidentInformationsForm" role="form" novalidate class="form-validation">
-                <div class="accordion accordion-solid accordion-toggle-plus" id="accordionExample6">
-
-                    <div class="card">
-                        <div class="card-header" id="headingOne6">
-                            <div class="card-title" data-toggle="collapse" data-target="#collapseOne6" aria-expanded="true">
-                                <i class="flaticon-pie-chart-1"></i>Incident
+                    <div class="kt-subheader kt-grid__item">
+                      <div class="@(await GetContainerClass())">
+                        <div class="kt-subheader__main">
+                            <h3 class="kt-subheader__title">
+                                <span>@(Model.IsEditMode ? (L("EditIncident")) : L("CreateNewIncident"))</span>
+                            </h3>
+                            <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                            <div class="kt-subheader__breadcrumbs">
+                                <a href="/App/Incidents" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("Incidents")</a>
+                                <span class="kt-subheader__breadcrumbs-separator"></span>
+                                <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                                   @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                                </a>
                             </div>
                         </div>
-                        <div id="collapseOne6" class="collapse show" data-parent="#accordionExample6" style="">
-                            <div class="card-body">
-                                <div class="kt-form">
-                                    <div id="ExternalIssueInformationsTab">
-                                        @if (Model.IsEditMode)
-                                        {
-                                            <input type="hidden" name="id" value="@Model.Incident.Id" />
-                                        }
-
-                                        <div class="row">
-                                            <div class="col-lg-6">
-
-
-                                                <!--begin::Card-->
-                                                <div class="card-body">
-                                                    <div class="form-group">
-                                                        <label>Full Name:</label>
-                                                        <input type="file" accept="image/*;capture=camera">
-                                                        <span class="form-text text-muted">Please enter your full name</span>
-                                                    </div>
-                                                    <div class="separator separator-dashed my-5"></div>
-                                                    <div class="form-group">
-                                                        <label>Email address:</label>
-                                                        <input type="email" class="form-control" placeholder="Enter email">
-                                                        <span class="form-text text-muted">We'll never share your email with anyone else</span>
-                                                    </div>
-                                                    <div class="separator separator-dashed my-5"></div>
-                                                    <div class="form-group">
-                                                        <label>Subscription</label>
-                                                        <div class="input-group">
-                                                            <div class="input-group-prepend">
-                                                                <span class="input-group-text">$</span>
-                                                            </div>
-                                                            <input type="text" class="form-control" placeholder="99.9">
-                                                        </div>
-                                                    </div>
-                                                    <div class="separator separator-dashed my-5"></div>
-                                                    <div class="form-group">
-                                                        <label>Communication:</label>
-                                                        <div class="checkbox-list">
-                                                            <label class="checkbox">
-                                                                <input type="checkbox">
-                                                                <span></span>Email
-                                                            </label>
-                                                            <label class="checkbox">
-                                                                <input type="checkbox">
-                                                                <span></span>SMS
-                                                            </label>
-                                                            <label class="checkbox">
-                                                                <input type="checkbox">
-                                                                <span></span>Phone
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                    <!--begin: Code-->
-                                                    <div class="example-code mt-10">
-                                                        <ul class="example-nav nav nav-tabs nav-bold nav-tabs-line nav-tabs-line-2x">
-                                                            <li class="nav-item">
-                                                                <a class="nav-link active" data-toggle="tab" href="#example_code_html_2">HTML</a>
-                                                            </li>
-                                                        </ul>
-                                                        <div class="tab-content">
-                                                            <div class="tab-pane active" id="example_code_html_2" role="tabpanel">
-                                                                <div class="example-highlight">
-                                                                    <pre style="height:400px" class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>form<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card-body<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>form-group<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span><span class="token punctuation">&gt;</span></span>Full Name:<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>email<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>form-control<span class="token punctuation">"</span></span> <span class="token attr-name">placeholder</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Enter full name<span class="token punctuation">"</span></span><span class="token punctuation">/&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>form-text text-muted<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Please enter your full name<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>separator separator-dashed my-5<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>form-group<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span><span class="token punctuation">&gt;</span></span>Email address:<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>email<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>form-control<span class="token punctuation">"</span></span> <span class="token attr-name">placeholder</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Enter email<span class="token punctuation">"</span></span><span class="token punctuation">/&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>form-text text-muted<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>We'll never share your email with anyone else<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>separator separator-dashed my-5<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>form-group<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span><span class="token punctuation">&gt;</span></span>Subscription<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>input-group<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>input-group-prepend<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>input-group-text<span class="token punctuation">"</span></span> <span class="token punctuation">&gt;</span></span>$<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>form-control<span class="token punctuation">"</span></span> <span class="token attr-name">placeholder</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>99.9<span class="token punctuation">"</span></span><span class="token punctuation">/&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>separator separator-dashed my-5<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>form-group<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span><span class="token punctuation">&gt;</span></span>Communication:<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox-list<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span><span class="token punctuation">/&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-     Email
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span><span class="token punctuation">/&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-     SMS
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span><span class="token punctuation">/&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-     Phone
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card-footer<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>reset<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn btn-primary mr-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Submit<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>reset<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn btn-secondary<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Cancel<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>form</span><span class="token punctuation">&gt;</span></span></code></pre>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <!--end: Code-->
-                                                </div><div class="card card-custom gutter-b example-hover">
-
-                                                    <div class="card-body">
-
-
-
-
-                                                    </div>
-                                                </div>
-                                                <!--end::Card-->
-                                            </div>
-
-
-                                            <div class="col-lg-6">
-
-
-                                                <!--begin::Card-->
-                                                <div class="card card-custom gutter-b example-hover">
-
-                                                    <div class="card-body">
-                                                        <!--begin::Example-->
-                                                        <div class="example example-basic">
-                                                            <div class="example-preview">
-                                                                <!--begin::Timeline-->
-                                                                <div class="timeline timeline-3">
-                                                                    <div class="timeline-items">
-                                                                        <div class="timeline-item">
-                                                                            <div class="timeline-media">
-                                                                                <img alt="Pic" src="/metronic/theme/html/demo1/dist/assets/media/users/300_25.jpg">
-                                                                            </div>
-                                                                            <div class="timeline-content">
-                                                                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                                                                    <div class="mr-2">
-                                                                                        <a href="#" class="text-dark-75 text-hover-primary font-weight-bold">New order has been placed</a>
-                                                                                        <span class="text-muted ml-2">Today</span>
-                                                                                        <span class="label label-light-success font-weight-bolder label-inline ml-2">new</span>
-                                                                                    </div>
-                                                                                    <div class="dropdown ml-2" data-toggle="tooltip" title="" data-placement="left" data-original-title="Quick actions">
-                                                                                        <a href="#" class="btn btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                                                            <i class="ki ki-more-hor font-size-lg text-primary"></i>
-                                                                                        </a>
-                                                                                        <div class="dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right">
-                                                                                            <!--begin::Navigation-->
-                                                                                            <ul class="navi navi-hover">
-                                                                                                <li class="navi-header font-weight-bold py-4">
-                                                                                                    <span class="font-size-lg">Choose Label:</span>
-                                                                                                    <i class="flaticon2-information icon-md text-muted" data-toggle="tooltip" data-placement="right" title="" data-original-title="Click to learn more..."></i>
-                                                                                                </li>
-                                                                                                <li class="navi-separator mb-3 opacity-70"></li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-success">Customer</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-danger">Partner</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-warning">Suplier</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-primary">Member</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-dark">Staff</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-separator mt-3 opacity-70"></li>
-                                                                                                <li class="navi-footer py-4">
-                                                                                                    <a class="btn btn-clean font-weight-bold btn-sm" href="#">
-                                                                                                        <i class="ki ki-plus icon-sm"></i>Add new
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                            </ul>
-                                                                                            <!--end::Navigation-->
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <p class="p-0">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto.</p>
-                                                                            </div>
-                                                                        </div>
-                                                                        <div class="timeline-item">
-                                                                            <div class="timeline-media">
-                                                                                <i class="flaticon2-shield text-danger"></i>
-                                                                            </div>
-                                                                            <div class="timeline-content">
-                                                                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                                                                    <div class="mr-2">
-                                                                                        <a href="#" class="text-dark-75 text-hover-primary font-weight-bold">Member has sent a request.</a>
-                                                                                        <span class="text-muted ml-2">8:30PM 20 June</span>
-                                                                                        <span class="label label-light-danger font-weight-bolder label-inline ml-2">pending</span>
-                                                                                    </div>
-                                                                                    <div class="dropdown ml-2" data-toggle="tooltip" title="" data-placement="left" data-original-title="Quick actions">
-                                                                                        <a href="#" class="btn btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                                                            <i class="ki ki-more-hor font-size-lg text-primary"></i>
-                                                                                        </a>
-                                                                                        <div class="dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right">
-                                                                                            <!--begin::Navigation-->
-                                                                                            <ul class="navi navi-hover">
-                                                                                                <li class="navi-header font-weight-bold py-4">
-                                                                                                    <span class="font-size-lg">Choose Label:</span>
-                                                                                                    <i class="flaticon2-information icon-md text-muted" data-toggle="tooltip" data-placement="right" title="" data-original-title="Click to learn more..."></i>
-                                                                                                </li>
-                                                                                                <li class="navi-separator mb-3 opacity-70"></li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-success">Customer</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-danger">Partner</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-warning">Suplier</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-primary">Member</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-dark">Staff</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-separator mt-3 opacity-70"></li>
-                                                                                                <li class="navi-footer py-4">
-                                                                                                    <a class="btn btn-clean font-weight-bold btn-sm" href="#">
-                                                                                                        <i class="ki ki-plus icon-sm"></i>Add new
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                            </ul>
-                                                                                            <!--end::Navigation-->
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <p class="p-0">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto.</p>
-                                                                            </div>
-                                                                        </div>
-                                                                        <div class="timeline-item">
-                                                                            <div class="timeline-media">
-                                                                                <i class="flaticon2-layers text-warning"></i>
-                                                                            </div>
-                                                                            <div class="timeline-content">
-                                                                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                                                                    <div class="mr-2">
-                                                                                        <a href="#" class="text-dark-75 text-hover-primary font-weight-bold">System deployment has been completed.</a>
-                                                                                        <span class="text-muted ml-2">11:00AM 30 June</span>
-                                                                                        <span class="label label-light-warning font-weight-bolder label-inline ml-2">done</span>
-                                                                                    </div>
-                                                                                    <div class="dropdown ml-2" data-toggle="tooltip" title="" data-placement="left" data-original-title="Quick actions">
-                                                                                        <a href="#" class="btn btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                                                            <i class="ki ki-more-hor font-size-lg text-primary"></i>
-                                                                                        </a>
-                                                                                        <div class="dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right" style="">
-                                                                                            <!--begin::Navigation-->
-                                                                                            <ul class="navi navi-hover">
-                                                                                                <li class="navi-header font-weight-bold py-4">
-                                                                                                    <span class="font-size-lg">Choose Label:</span>
-                                                                                                    <i class="flaticon2-information icon-md text-muted" data-toggle="tooltip" data-placement="right" title="" data-original-title="Click to learn more..."></i>
-                                                                                                </li>
-                                                                                                <li class="navi-separator mb-3 opacity-70"></li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-success">Customer</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-danger">Partner</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-warning">Suplier</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-primary">Member</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-dark">Staff</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-separator mt-3 opacity-70"></li>
-                                                                                                <li class="navi-footer py-4">
-                                                                                                    <a class="btn btn-clean font-weight-bold btn-sm" href="#">
-                                                                                                        <i class="ki ki-plus icon-sm"></i>Add new
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                            </ul>
-                                                                                            <!--end::Navigation-->
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <p class="p-0">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto.</p>
-                                                                            </div>
-                                                                        </div>
-                                                                        <div class="timeline-item">
-                                                                            <div class="timeline-media">
-                                                                                <i class="flaticon2-notification fl text-primary"></i>
-                                                                            </div>
-                                                                            <div class="timeline-content">
-                                                                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                                                                    <div class="mr-2">
-                                                                                        <a href="#" class="text-dark-75 text-hover-primary font-weight-bold">Database backup has been completed.</a>
-                                                                                        <span class="text-muted ml-2">2 months ago</span>
-                                                                                        <span class="label label-light-primary font-weight-bolder label-inline ml-2">delivered</span>
-                                                                                    </div>
-                                                                                    <div class="dropdown ml-2" data-toggle="tooltip" title="" data-placement="left" data-original-title="Quick actions">
-                                                                                        <a href="#" class="btn btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                                                            <i class="ki ki-more-hor font-size-lg text-primary"></i>
-                                                                                        </a>
-                                                                                        <div class="dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right">
-                                                                                            <!--begin::Navigation-->
-                                                                                            <ul class="navi navi-hover">
-                                                                                                <li class="navi-header font-weight-bold py-4">
-                                                                                                    <span class="font-size-lg">Choose Label:</span>
-                                                                                                    <i class="flaticon2-information icon-md text-muted" data-toggle="tooltip" data-placement="right" title="" data-original-title="Click to learn more..."></i>
-                                                                                                </li>
-                                                                                                <li class="navi-separator mb-3 opacity-70"></li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-success">Customer</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-danger">Partner</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-warning">Suplier</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-primary">Member</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-item">
-                                                                                                    <a href="#" class="navi-link">
-                                                                                                        <span class="navi-text">
-                                                                                                            <span class="label label-xl label-inline label-light-dark">Staff</span>
-                                                                                                        </span>
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                                <li class="navi-separator mt-3 opacity-70"></li>
-                                                                                                <li class="navi-footer py-4">
-                                                                                                    <a class="btn btn-clean font-weight-bold btn-sm" href="#">
-                                                                                                        <i class="ki ki-plus icon-sm"></i>Add new
-                                                                                                    </a>
-                                                                                                </li>
-                                                                                            </ul>
-                                                                                            <!--end::Navigation-->
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <p class="p-0">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto.</p>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <!--end::Timeline-->
-                                                            </div>
-                                                        </div>
-                                                        <!--end::Example-->
-                                                        <!--begin::Code example-->
-                                                        <div class="example example-compact mt-5">
-                                                            <div class="example-tools">
-                                                                <span class="example-toggle" data-toggle="tooltip" title="" data-original-title="View code"></span>
-                                                                <span class="example-copy" data-toggle="tooltip" title="" data-original-title="Copy code"></span>
-                                                            </div>
-                                                            <div class="example-code">
-                                                                <div class="example-highlight">
-                                                                    <pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline timeline-3<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-items<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-item<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-media<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">alt</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Pic<span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>&lt;?php echo Page::getMediaPath();?&gt;users/300_25.jpg<span class="token punctuation">"</span></span><span class="token punctuation">/&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-content<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>d-flex align-items-center justify-content-between mb-3<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>mr-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>#<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-dark-75 text-hover-primary font-weight-bold<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                            New order has been placed
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-muted ml-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                            Today
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>label label-light-success font-weight-bolder label-inline ml-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>new<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>dropdown ml-2<span class="token punctuation">"</span></span> <span class="token attr-name">data-toggle</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tooltip<span class="token punctuation">"</span></span> <span class="token attr-name">title</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Quick actions<span class="token punctuation">"</span></span> <span class="token attr-name">data-placement</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>left<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>#<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn btn-hover-light-primary btn-sm btn-icon<span class="token punctuation">"</span></span> <span class="token attr-name">data-toggle</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>dropdown<span class="token punctuation">"</span></span> <span class="token attr-name">aria-haspopup</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>true<span class="token punctuation">"</span></span> <span class="token attr-name">aria-expanded</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>false<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>i</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>ki ki-more-hor font-size-lg text-primary<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>i</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                            ...
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>p-0<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                    ...
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-item<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-media<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>i</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>flaticon2-shield text-danger<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>i</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-content<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>d-flex align-items-center justify-content-between mb-3<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>mr-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>#<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-dark-75 text-hover-primary font-weight-bold<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                            Member has sent a request.
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-muted ml-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                            8:30PM 20 June
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>label label-light-danger font-weight-bolder label-inline ml-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>pending<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>dropdown ml-2<span class="token punctuation">"</span></span> <span class="token attr-name">data-toggle</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tooltip<span class="token punctuation">"</span></span> <span class="token attr-name">title</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Quick actions<span class="token punctuation">"</span></span> <span class="token attr-name">data-placement</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>left<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>#<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn btn-hover-light-primary btn-sm btn-icon<span class="token punctuation">"</span></span> <span class="token attr-name">data-toggle</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>dropdown<span class="token punctuation">"</span></span> <span class="token attr-name">aria-haspopup</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>true<span class="token punctuation">"</span></span> <span class="token attr-name">aria-expanded</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>false<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>i</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>ki ki-more-hor font-size-lg text-primary<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>i</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                            ...
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>p-0<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                    ...
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-item<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-media<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>i</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>flaticon2-layers text-warning<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>i</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-content<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>d-flex align-items-center justify-content-between mb-3<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>mr-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>#<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-dark-75 text-hover-primary font-weight-bold<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                            System deployment has been completed.
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-muted ml-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                            11:00AM 30 June
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>label label-light-warning font-weight-bolder label-inline ml-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>done<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>dropdown ml-2<span class="token punctuation">"</span></span> <span class="token attr-name">data-toggle</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tooltip<span class="token punctuation">"</span></span> <span class="token attr-name">title</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Quick actions<span class="token punctuation">"</span></span> <span class="token attr-name">data-placement</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>left<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>#<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn btn-hover-light-primary btn-sm btn-icon<span class="token punctuation">"</span></span> <span class="token attr-name">data-toggle</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>dropdown<span class="token punctuation">"</span></span> <span class="token attr-name">aria-haspopup</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>true<span class="token punctuation">"</span></span> <span class="token attr-name">aria-expanded</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>false<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>i</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>ki ki-more-hor font-size-lg text-primary<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>i</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                            ...
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>p-0<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                    ...
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-item<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-media<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>i</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>flaticon2-notification fl text-primary<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>i</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>timeline-content<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>d-flex align-items-center justify-content-between mb-3<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>mr-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>#<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-dark-75 text-hover-primary font-weight-bold<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                            Database backup has been completed.
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-muted ml-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                            2 months ago
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>label label-light-primary font-weight-bolder label-inline ml-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>delivered<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>dropdown ml-2<span class="token punctuation">"</span></span> <span class="token attr-name">data-toggle</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tooltip<span class="token punctuation">"</span></span> <span class="token attr-name">title</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Quick actions<span class="token punctuation">"</span></span> <span class="token attr-name">data-placement</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>left<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>#<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn btn-hover-light-primary btn-sm btn-icon<span class="token punctuation">"</span></span> <span class="token attr-name">data-toggle</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>dropdown<span class="token punctuation">"</span></span> <span class="token attr-name">aria-haspopup</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>true<span class="token punctuation">"</span></span> <span class="token attr-name">aria-expanded</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>false<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>i</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>ki ki-more-hor font-size-lg text-primary<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>i</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                            ...
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>p-0<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
-                    ...
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-                                                                    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
-<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <!--end::Code example-->
-                                                    </div>
-                                                </div>
-                                                <!--end::Card-->
-
-                                                <div class="card card-custom gutter-b">
-                                                    <!--begin::Body-->
-                                                    <div class="card-body">
-                                                        <!--begin::Top-->
-                                                        <div class="d-flex align-items-center">
-                                                            <!--begin::Symbol-->
-                                                            <div class="symbol symbol-40 symbol-light-success mr-5">
-                                                                <span class="symbol-label">
-                                                                    <img src="/metronic/theme/html/demo1/dist/assets/media/svg/avatars/007-boy-2.svg" class="h-75 align-self-end" alt="">
-                                                                </span>
-                                                            </div>
-                                                            <!--end::Symbol-->
-                                                            <!--begin::Description-->
-                                                            <span class="text-muted font-weight-bold font-size-lg">What’s on your mind, Jerry?</span>
-                                                            <!--end::Description-->
-                                                        </div>
-                                                        <!--end::Top-->
-                                                        <!--begin::Form-->
-                                                        <form id="kt_forms_widget_2_form" class="pt-10 ql-quil ql-quil-plain">
-                                                            <!--begin::Editor-->
-                                                            <div id="kt_forms_widget_2_editor" class="ql-container ql-snow"><div class="ql-editor" data-gramm="false" contenteditable="true" data-placeholder="Type message..."><p><br></p><p><br></p></div><div class="ql-clipboard" contenteditable="true" tabindex="-1"></div><div class="ql-tooltip ql-hidden"><a class="ql-preview" rel="noopener noreferrer" target="_blank" href="about:blank"></a><input type="text" data-formula="e=mc^2" data-link="https://quilljs.com" data-video="Embed URL"><a class="ql-action"></a><a class="ql-remove"></a></div></div>
-                                                            <!--end::Editor-->
-                                                            <div class="border-top my-5"></div>
-                                                            <!--begin::Toolbar-->
-                                                            <div id="kt_forms_widget_2_editor_toolbar" class="ql-toolbar d-flex align-items-center justify-content-between ql-snow">
-                                                                <div class="mr-2">
-                                                                    <span class="ql-formats ml-0">
-                                                                        <span class="ql-size w-75px ql-picker"><span class="ql-picker-label" tabindex="0" role="button" aria-expanded="false" aria-controls="ql-picker-options-0" data-label="Normal"><svg viewBox="0 0 18 18"> <polygon class="ql-stroke" points="7 11 9 13 11 11 7 11"></polygon> <polygon class="ql-stroke" points="7 7 9 5 11 7 7 7"></polygon> </svg></span><span class="ql-picker-options" aria-hidden="true" tabindex="-1" id="ql-picker-options-0"><span tabindex="0" role="button" class="ql-picker-item" data-value="10px" data-label="Small"></span><span tabindex="0" role="button" class="ql-picker-item" data-label="Normal"></span><span tabindex="0" role="button" class="ql-picker-item" data-value="18px" data-label="Large"></span><span tabindex="0" role="button" class="ql-picker-item" data-value="32px" data-label="Huge"></span></span></span><select class="ql-size w-75px" style="display: none;">
-                                                                            <option value="10px">Small</option>
-                                                                            <option selected="selected">Normal</option>
-                                                                            <option value="18px">Large</option>
-                                                                            <option value="32px">Huge</option>
-                                                                        </select>
-                                                                    </span>
-                                                                    <span class="ql-formats">
-                                                                        <button class="ql-bold" type="button"><svg viewBox="0 0 18 18"> <path class="ql-stroke" d="M5,4H9.5A2.5,2.5,0,0,1,12,6.5v0A2.5,2.5,0,0,1,9.5,9H5A0,0,0,0,1,5,9V4A0,0,0,0,1,5,4Z"></path> <path class="ql-stroke" d="M5,9h5.5A2.5,2.5,0,0,1,13,11.5v0A2.5,2.5,0,0,1,10.5,14H5a0,0,0,0,1,0,0V9A0,0,0,0,1,5,9Z"></path> </svg></button>
-                                                                        <button class="ql-italic" type="button"><svg viewBox="0 0 18 18"> <line class="ql-stroke" x1="7" x2="13" y1="4" y2="4"></line> <line class="ql-stroke" x1="5" x2="11" y1="14" y2="14"></line> <line class="ql-stroke" x1="8" x2="10" y1="14" y2="4"></line> </svg></button>
-                                                                        <button class="ql-underline" type="button"><svg viewBox="0 0 18 18"> <path class="ql-stroke" d="M5,3V9a4.012,4.012,0,0,0,4,4H9a4.012,4.012,0,0,0,4-4V3"></path> <rect class="ql-fill" height="1" rx="0.5" ry="0.5" width="12" x="3" y="15"></rect> </svg></button>
-                                                                        <button class="ql-strike" type="button"><svg viewBox="0 0 18 18"> <line class="ql-stroke ql-thin" x1="15.5" x2="2.5" y1="8.5" y2="9.5"></line> <path class="ql-fill" d="M9.007,8C6.542,7.791,6,7.519,6,6.5,6,5.792,7.283,5,9,5c1.571,0,2.765.679,2.969,1.309a1,1,0,0,0,1.9-.617C13.356,4.106,11.354,3,9,3,6.2,3,4,4.538,4,6.5a3.2,3.2,0,0,0,.5,1.843Z"></path> <path class="ql-fill" d="M8.984,10C11.457,10.208,12,10.479,12,11.5c0,0.708-1.283,1.5-3,1.5-1.571,0-2.765-.679-2.969-1.309a1,1,0,1,0-1.9.617C4.644,13.894,6.646,15,9,15c2.8,0,5-1.538,5-3.5a3.2,3.2,0,0,0-.5-1.843Z"></path> </svg></button>
-                                                                        <button class="ql-image" type="button"><svg viewBox="0 0 18 18"> <rect class="ql-stroke" height="10" width="12" x="3" y="4"></rect> <circle class="ql-fill" cx="6" cy="7" r="1"></circle> <polyline class="ql-even ql-fill" points="5 12 5 11 7 9 8 10 11 7 13 9 13 12 5 12"></polyline> </svg></button>
-                                                                        <button class="ql-link" type="button"><svg viewBox="0 0 18 18"> <line class="ql-stroke" x1="7" x2="11" y1="7" y2="11"></line> <path class="ql-even ql-stroke" d="M8.9,4.577a3.476,3.476,0,0,1,.36,4.679A3.476,3.476,0,0,1,4.577,8.9C3.185,7.5,2.035,6.4,4.217,4.217S7.5,3.185,8.9,4.577Z"></path> <path class="ql-even ql-stroke" d="M13.423,9.1a3.476,3.476,0,0,0-4.679-.36,3.476,3.476,0,0,0,.36,4.679c1.392,1.392,2.5,2.542,4.679.36S14.815,10.5,13.423,9.1Z"></path> </svg></button>
-                                                                        <button class="ql-clean" type="button"><svg class="" viewBox="0 0 18 18"> <line class="ql-stroke" x1="5" x2="13" y1="3" y2="3"></line> <line class="ql-stroke" x1="6" x2="9.35" y1="12" y2="3"></line> <line class="ql-stroke" x1="11" x2="15" y1="11" y2="15"></line> <line class="ql-stroke" x1="15" x2="11" y1="11" y2="15"></line> <rect class="ql-fill" height="1" rx="0.5" ry="0.5" width="7" x="2" y="14"></rect> </svg></button>
-                                                                    </span>
-                                                                </div>
-                                                                <div class="">
-                                                                    <span class="btn btn-icon btn-sm btn-hover-icon-primary">
-                                                                        <i class="flaticon2-clip-symbol icon-ms"></i>
-                                                                    </span>
-                                                                    <span class="btn btn-icon btn-sm btn-hover-icon-primary">
-                                                                        <i class="flaticon2-pin icon-ms"></i>
-                                                                    </span>
-                                                                </div>
-                                                                <input type="file" accept="image/png, image/gif, image/jpeg, image/bmp, image/x-icon" class="ql-image">
-                                                            </div>
-                                                            <!--end::Toolbar-->
-                                                        </form>
-                                                        <!--end::Form-->
-                                                    </div>
-                                                    <!--end::Body-->
-                                                </div>
-
-
-
-
-                                            </div>
-                                        </div>
-                                        <div class="kt-portlet__foot">
-                                            <div class="row align-items-center">
-                                                <div class="col-lg-12">
-                                                    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                      </div>
                     </div>
-                </div>
-            </form>
-        </div>
-    </div>
 
 
-
-
-
-    @*<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-            <div class="kt-portlet kt-portlet--mobile">
-                <form name="IncidentInformationsForm" role="form" novalidate class="form-validation">
-                    <div class="kt-portlet__body">
-                        <div class="kt-form">
-                            <div id="IncidentInformationsTab">
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <div class="kt-portlet kt-portlet--mobile">
+            <form name="IncidentInformationsForm" role="form" novalidate class="form-validation">
+                <div class="kt-portlet__body">
+                    <div class="kt-form">
+                         <div id="IncidentInformationsTab">
                                 @if (Model.IsEditMode)
                                 {
                                     <input type="hidden" name="id" value="@Model.Incident.Id" />
                                 }
 
 
-                                <div class="form-group">
-                                    <label for="assignee">@L("User")</label>
-                                    @Html.DropDownList("assignee", new SelectList(Model.IncidentUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.Assignee.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="incidentCategoryId">@L("IncidentCategory")</label>
-                                    @Html.DropDownList("incidentCategoryId", new SelectList(Model.IncidentIncidentCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentCategoryId.ToString() : "")), @L("SelectAIncidentCategory"), new { @class = "form-control", @required = "required" })
-                                </div>
-
-
-
-                                <div class="form-group">
-                                    <label for="Incident_Priority">@L("Priority")</label>
-                                    <input class="form-control m-input" id="Incident_Priority" value="@Model.Incident.Priority.ToString(CultureInfo.InvariantCulture)" type="number" name="priority" />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="Incident_Status">@L("Status")</label>
-                                    <input class="form-control m-input" id="Incident_Status" value="@Model.Incident.Status.ToString(CultureInfo.InvariantCulture)" type="number" name="status" />
-                                </div>
-
-                                <div class="form-group position-relative">
-                                    <label for="Incident_DueDate">@L("DueDate")</label>
-                                    <input class="form-control m-input date-picker" id="Incident_DueDate" type="text" name="dueDate" value="@Model.Incident.DueDate" />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="Incident_IncidentName">@L("IncidentName")</label>
-                                    <input class="form-control" id="Incident_IncidentName" value="@Model.Incident.IncidentName" type="text" name="incidentName" required />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="Incident_IncidentDescription">@L("IncidentDescription")</label>
-                                    <input class="form-control" id="Incident_IncidentDescription" value="@Model.Incident.IncidentDescription" type="text" name="incidentDescription" />
-                                </div>
-
+                            <div class="form-group">
+                                <label for="assignee">@L("User")</label>
+                                @Html.DropDownList("assignee", new SelectList(Model.IncidentUserList,"Id","DisplayName", (Model.IsEditMode ? Model.Incident.Assignee.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"  , @required="required" })
                             </div>
+
+                            <div class="form-group">
+                                <label for="incidentCategoryId">@L("IncidentCategory")</label>
+                                @Html.DropDownList("incidentCategoryId", new SelectList(Model.IncidentIncidentCategoryList,"Id","DisplayName", (Model.IsEditMode ? Model.Incident.IncidentCategoryId.ToString() : "")),@L("SelectAIncidentCategory"), new { @class = "form-control"  , @required="required" })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="incidentSubCategoryId">@L("IncidentSubCategory")</label>
+                                @Html.DropDownList("incidentSubCategoryId", new SelectList(Model.IncidentIncidentSubCategoryList,"Id","DisplayName", (Model.IsEditMode ? Model.Incident.IncidentSubCategoryId.ToString() : "")),@L("SelectAIncidentSubCategory"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reportedById">@L("User")</label>
+                                @Html.DropDownList("reportedById", new SelectList(Model.IncidentUserList,"Id","DisplayName", (Model.IsEditMode ? Model.Incident.ReportedById.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="employeeId">@L("User")</label>
+                                @Html.DropDownList("employeeId", new SelectList(Model.IncidentUserList,"Id","DisplayName", (Model.IsEditMode ? Model.Incident.EmployeeId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="incidentAnalysisId">@L("IncidentAnalysis")</label>
+                                @Html.DropDownList("incidentAnalysisId", new SelectList(Model.IncidentIncidentAnalysisList,"Id","DisplayName", (Model.IsEditMode ? Model.Incident.IncidentAnalysisId.ToString() : "")),@L("SelectAIncidentAnalysis"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="incidentTreatmentId">@L("IncidentTreatment")</label>
+                                @Html.DropDownList("incidentTreatmentId", new SelectList(Model.IncidentIncidentTreatmentList,"Id","DisplayName", (Model.IsEditMode ? Model.Incident.IncidentTreatmentId.ToString() : "")),@L("SelectAIncidentTreatment"), new { @class = "form-control"   })
+                            </div>
+
+
+
+                                    <div class="form-group">
+                                        <label for="Incident_Priority">@L("Priority")</label>
+                                        <input class="form-control m-input" id="Incident_Priority" value="@Model.Incident.Priority.ToString(CultureInfo.InvariantCulture)" type="number" name="priority"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Incident_Status">@L("Status")</label>
+                                        <input class="form-control m-input" id="Incident_Status" value="@Model.Incident.Status.ToString(CultureInfo.InvariantCulture)" type="number" name="status"  />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="Incident_DueDate">@L("DueDate")</label>
+                                        <input class="form-control m-input date-picker" id="Incident_DueDate" type="text" name="dueDate" value="@Model.Incident.DueDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Incident_IncidentName">@L("IncidentName")</label>
+                                        <input class="form-control" id="Incident_IncidentName" value="@Model.Incident.IncidentName" type="text" name="incidentName"  required    />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Incident_IncidentDescription">@L("IncidentDescription")</label>
+                                        <input class="form-control" id="Incident_IncidentDescription" value="@Model.Incident.IncidentDescription" type="text" name="incidentDescription"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Incident_NameReportedby">@L("NameReportedby")</label>
+                                        <input class="form-control" id="Incident_NameReportedby" value="@Model.Incident.NameReportedby" type="text" name="nameReportedby"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Incident_Location">@L("Location")</label>
+                                        <input class="form-control" id="Incident_Location" value="@Model.Incident.Location" type="text" name="location"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Incident_Latitude">@L("Latitude")</label>
+                                        <input class="form-control" id="Incident_Latitude" value="@Model.Incident.Latitude" type="text" name="latitude"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Incident_Longitude">@L("Longitude")</label>
+                                        <input class="form-control" id="Incident_Longitude" value="@Model.Incident.Longitude" type="text" name="longitude"     />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="Incident_IncidentDate">@L("IncidentDate")</label>
+                                        <input class="form-control m-input date-picker" id="Incident_IncidentDate" type="text" name="incidentDate" value="@Model.Incident.IncidentDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Incident_Shift">@L("Shift")</label>
+                                        <input class="form-control" id="Incident_Shift" value="@Model.Incident.Shift" type="text" name="shift"     />
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="Incident_IsEmployee" class="kt-checkbox">
+                                            <input id="Incident_IsEmployee" type="checkbox" name="isEmployee" value="true" @Html.Raw(Model.Incident.IsEmployee ?"checked=\"checked\"":"") />
+                                            @L("IsEmployee")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Incident_EmployeeName">@L("EmployeeName")</label>
+                                        <input class="form-control" id="Incident_EmployeeName" value="@Model.Incident.EmployeeName" type="text" name="employeeName"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Incident_DetailInformation">@L("DetailInformation")</label>
+                                        <input class="form-control" id="Incident_DetailInformation" value="@Model.Incident.DetailInformation" type="text" name="detailInformation"     />
+                                    </div>
+
                         </div>
                     </div>
-                    <div class="kt-portlet__foot">
-                        <div class="row align-items-center">
-                            <div class="col-lg-12">
-                                <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                                @if (!Model.IsEditMode)
-                                {
-                                    <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-                                }
-                            </div>
+                </div>
+                <div class="kt-portlet__foot">
+                    <div class="row align-items-center">
+                        <div class="col-lg-12">
+                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                            @if (!Model.IsEditMode)
+                            {
+                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                            }
                         </div>
                     </div>
-                </form>
-            </div>
-        </div>*@
-</div>
+                </div>
+             </form>
+        </div>
+      </div>
+    </div>*@

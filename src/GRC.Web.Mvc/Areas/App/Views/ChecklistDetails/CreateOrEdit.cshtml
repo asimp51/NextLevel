@@ -47,10 +47,10 @@
                         <div class="frame-wrap">
 
                             <div class="custom-control custom-checkbox custom-control-inline">
-                                <input type="checkbox" name="isProcess" class="custom-control-input" id="IsProcess" @Html.Raw(Model.ChecklistDetail.IsProcess ? "checked=\"checked\"" : "")>
+                                <input type="checkbox" name="isProcess" value="true" class="custom-control-input" id="IsProcess" @Html.Raw(Model.ChecklistDetail.IsProcess ? "checked=\"checked\"" : "")>
                                 <label class="custom-control-label" for="IsProcess">@L("ByProcess")</label>
                             </div><div class="custom-control custom-checkbox custom-control-inline">
-                                <input type="checkbox" name="isClause" class="custom-control-input" id="IsClause" @Html.Raw(Model.ChecklistDetail.IsClause ? "checked=\"checked\"" : "")>
+                                <input type="checkbox" name="isClause" class="custom-control-input" value="true"  id="IsClause" @Html.Raw(Model.ChecklistDetail.IsClause ? "checked=\"checked\"" : "")>
                                 <label class="custom-control-label" for="IsClause">@L("ByClause")</label>
                             </div>
 

@@ -16,6 +16,54 @@ namespace GRC.Web.Areas.App.Startup
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fal fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
 //.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.IncidentCategories,
+//                        L("IncidentCategories"),
+//                        url: "App/IncidentCategories",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCategories)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.IncidentTreatments,
+//                        L("IncidentTreatments"),
+//                        url: "App/IncidentTreatments",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentTreatments)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.IncidentAnalysises,
+//                        L("IncidentAnalysises"),
+//                        url: "App/IncidentAnalysises",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentAnalysises)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.Incidents,
+//                        L("Incidents"),
+//                        url: "App/Incidents",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.IncidentSubCategories,
+//                        L("IncidentSubCategories"),
+//                        url: "App/IncidentSubCategories",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentSubCategories)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.IncidentCategories,
+//                        L("IncidentCategories"),
+//                        url: "App/IncidentCategories",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCategories)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.HSECategories,
 //                        L("HSECategories"),
 //                        url: "App/HSECategories",
@@ -1125,9 +1173,9 @@ namespace GRC.Web.Areas.App.Startup
                          //   .AddItem(new MenuItemDefinition(AppPageNames.Application.ExternalDocuments, L("ExternalDocuments"), url: "App/DocumentManagements", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))
                          //   .AddItem(new MenuItemDefinition(AppPageNames.Application.Manuals, L("Manuals"), url: "App/DocumentManagements", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods))))
 
-                         //            .AddItem(new MenuItemDefinition(AppPageNames.Application.NonConformance, L("NonConformance"), icon: "fas fa-bug")
-                         //          .AddItem(new MenuItemDefinition(AppPageNames.Application.NonConformance, L("NonConformance"), url: "App/ContextOfOrganization", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))
-                         //        .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents,L("Incidents"),url: "App/Incidents", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents))))
+                                   .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("IncidentManagement"), icon: "fas fa-exclamation-circle")
+                                   .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("Dashboard"), url: "App/Incidents", icon: "fas fa-exclamation", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents)))
+                                 .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentsSetup, L("Setup"),url: "App/Incidents/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents))))
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalAudit, L("AuditManagement"), icon: "fas fa-eye", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules))
 

@@ -35,12 +35,20 @@ namespace GRC.Inspection.Exporting
 
                     AddHeader(
                         sheet,
-                        L("CategoryName")
+                        L("CategoryName"),
+                        L("Fonticon"),
+                        L("IsShow"),
+                        L("Favorite"),
+                        L("LinkedImage")
                         );
 
                     AddObjects(
                         sheet, 2, incidentCategories,
-                        _ => _.IncidentCategory.CategoryName
+                        _ => _.IncidentCategory.CategoryName,
+                        _ => _.IncidentCategory.Fonticon,
+                        _ => _.IncidentCategory.IsShow,
+                        _ => _.IncidentCategory.Favorite,
+                        _ => _.IncidentCategory.LinkedImage
                         );
 
 					

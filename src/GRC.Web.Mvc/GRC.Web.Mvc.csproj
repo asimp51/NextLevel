@@ -301,6 +301,7 @@
     <PackageReference Include="Syncfusion.Presentation.Net.Core" Version="19.1.0.69" />
     <PackageReference Include="Syncfusion.XlsIO.Net.Core" Version="19.1.0.69" />
     <PackageReference Include="System.Data.OleDb" Version="5.0.0" />
+    <PackageReference Include="WebEssentials.AspNetCore.PWA" Version="1.0.65" />
   </ItemGroup>
 
   <ItemGroup>

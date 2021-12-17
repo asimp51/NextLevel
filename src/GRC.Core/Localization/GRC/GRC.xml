@@ -1,6 +1,48 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Fonticon">Icon</text>
+  <texts>    <text name="NotFavorite">Not favorite</text>
+    <text name="Shift">Shift</text>
+    <text name="IncidentManagement">Incident Management</text>
+
+    <text name="DetailInformation">Detail information</text>
+    <text name="IncidentAnalysisName">Incident analysis name</text>
+    <text name="PickIncidentAnalysis">Pick incident analysis</text>
+    <text name="IncidentTreatmentName">Incident treatment name</text>
+    <text name="PickIncidentTreatment">Pick incident treatment</text>
+    <text name="IncidentTreatment">Incident treatment</text>
+    <text name="GRC.Inspection.IncidentTreatment">IncidentTreatment</text>
+    <text name="IncidentTreatmentsHeaderInfo">Incident treatments header info</text>
+    <text name="CreateNewIncidentTreatment">Create new incident treatment</text>
+    <text name="EditIncidentTreatment">Edit incident treatment</text>
+    <text name="DeleteIncidentTreatment">Delete incident treatment</text>
+    <text name="IncidentTreatments">Incident treatments</text>
+    <text name="Inpection">Inpection</text>
+    <text name="IncidentAnalysis">Incident analysis</text>
+    <text name="GRC.Inpection.IncidentAnalysis">IncidentAnalysis</text>
+    <text name="FontIcon">Font icon</text>
+    <text name="IncidentAnalysisesHeaderInfo">Incident analysises header info</text>
+    <text name="CreateNewIncidentAnalysis">Create new incident analysis</text>
+    <text name="EditIncidentAnalysis">Edit incident analysis</text>
+    <text name="DeleteIncidentAnalysis">Delete incident analysis</text>
+    <text name="IncidentAnalysises">Incident analysises</text>
+    <text name="NameReportedby">Name reportedby</text>
+    <text name="IncidentDate">Incident date</text>
+    <text name="shift">shift</text>
+    <text name="IsEmployee">Is employee</text>
+    <text name="NotIsEmployee">Not is employee</text>
+    <text name="EmployeeName">Employee name</text>
+    <text name="IncidentSubCategoryName">Incident sub category name</text>
+    <text name="PickIncidentSubCategory">Pick incident sub category</text>
+    <text name="IncidentDateRange">Incident date range</text>
+    <text name="GRC.Inspection.IncidentSubCategory">IncidentSubCategory</text>
+    <text name="IncidentSubCategoriesHeaderInfo">Incident sub categories header info</text>
+    <text name="CreateNewIncidentSubCategory">Create new incident sub category</text>
+    <text name="EditIncidentSubCategory">Edit incident sub category</text>
+    <text name="DeleteIncidentSubCategory">Delete incident sub category</text>
+    <text name="IncidentSubCategories">Incident sub categories</text>
+    <text name="LinkedImage">Linked image</text>
+    <text name="NotLinkedImage">Not linked image</text>
+    <text name="Fonticon">Icon</text>
     <text name="ClickIcon">Click to select icon</text>
 
     <text name="IsShow">Add data to Dashboard</text>
@@ -777,8 +819,11 @@
     <text name="GRC.Inspection.Incident">Incident</text>
     <text name="Priority">Priority</text>
     <text name="DueDate">Due date</text>
+    <text name="IncidentStats">Incident Stats</text>
+    <text name="IncidentData">Incident Data</text>
+
     <text name="IncidentsHeaderInfo">Incidents header info</text>
-    <text name="CreateNewIncident">Create new incident</text>
+    <text name="CreateNewIncident">Report Incident</text>
     <text name="EditIncident">Edit incident</text>
     <text name="DeleteIncident">Delete incident</text>
     <text name="Incidents">Incidents</text>
@@ -868,6 +913,12 @@
     <text name="GRC.InternalAudit.ChecklistDetail">ChecklistDetail</text>
     <text name="DescriptionIsRequired">Description is required</text>
     <text name="ByAudit">By Audit</text>
+    <text name="AuditStats">Audit Stats</text>
+    <text name="YearlyAuditPlan">Yearly Audit Plan</text>
+    <text name="TotalNoOfAuditors">Total No Of Auditors</text>
+    <text name="NoOfAudits">No Of Audits</text>
+    <text name="NoOfFindings">No Of Findings</text>
+
     <text name="BySubClause">By Sub Clause</text>
 
     <text name="ChecklistName">Checklist Name</text>
@@ -1682,6 +1733,9 @@
     <text name="ManagementReviewAgendas">Management review agendas</text>
     <text name="GRC.MRM.ManagementReview">ManagementReview</text>
     <text name="MeetingType">Meeting Type</text>
+    <text name="Problem">Problem</text>
+    <text name="WhyThisHappend">Why This Happend</text>
+
     <text name="SelectACategory">Select a Category</text>
     <text name="ProblemIdentification">Problem Identification - Please thoroughly describe the problem and include all relevant objective evidence(s)</text>
    

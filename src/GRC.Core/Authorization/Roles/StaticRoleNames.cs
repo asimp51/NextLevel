@@ -18,6 +18,8 @@
             public const string Trainer = "Trainer";
             public const string Investigator = "Investigator";
             public const string HSEGroup = "HSE Group";
+            public const string IncidentCrisisTeam = "Crisis Management Team";
+
 
         }
     }

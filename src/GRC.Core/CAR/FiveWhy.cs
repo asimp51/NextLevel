@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.ComponentModel;
 
 namespace GRC.CAR
 {
@@ -13,8 +14,8 @@ namespace GRC.CAR
 			
 
 		public virtual string Question { get; set; }
-		
-		public virtual int ParentId { get; set; }
+		[DefaultValue(0)]
+		public virtual int? ParentId { get; set; }
 		
 		public virtual string Code { get; set; }
 		

@@ -136,6 +136,7 @@ namespace GRC.Web.Startup
 
             services.AddMemoryCache();
             services.AddDataProtection();
+            services.AddProgressiveWebApp();
        //.UseCryptographicAlgorithms(new AuthenticatedEncryptionSettings()
        //{
        //    EncryptionAlgorithm = EncryptionAlgorithm.AES_256_GCM,

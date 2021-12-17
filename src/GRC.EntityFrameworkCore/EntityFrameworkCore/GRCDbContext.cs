@@ -1,4 +1,5 @@
-﻿using GRC.HSE;
+﻿using GRC.Inpection;
+using GRC.HSE;
 using GRC.MOC;
 using GRC.CAR;
 using GRC.Test;
@@ -55,6 +56,12 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<IncidentTreatment> IncidentTreatments { get; set; }
+
+        public virtual DbSet<IncidentAnalysis> IncidentAnalysises { get; set; }
+
+        public virtual DbSet<IncidentSubCategory> IncidentSubCategories { get; set; }
+
         public virtual DbSet<HSESub> HSESubs { get; set; }
 
         public virtual DbSet<HSEMain> HSEMains { get; set; }
@@ -718,7 +725,22 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<HSESub>(h =>
+           
+           
+           
+            modelBuilder.Entity<IncidentTreatment>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentAnalysis>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentSubCategory>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<HSESub>(h =>
             {
                 h.HasIndex(e => new { e.TenantId });
             });

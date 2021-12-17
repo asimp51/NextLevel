@@ -15,6 +15,14 @@ namespace GRC.Inspection
 		[Required]
 		public virtual string CategoryName { get; set; }
 		
+		public virtual string Fonticon { get; set; }
+		
+		public virtual bool IsShow { get; set; }
+		
+		public virtual bool Favorite { get; set; }
+		
+		public virtual bool LinkedImage { get; set; }
+		
 
     }
 }

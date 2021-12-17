@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.IncidentCategories.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/IncidentCategories/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentCategories/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditIncidentCategoryModal'
+        });       
 
 		 var _viewIncidentCategoryModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/IncidentCategories/ViewincidentCategoryModal',
@@ -41,7 +45,11 @@
                 inputFilter: function () {
                     return {
 					filter: $('#IncidentCategoriesTableFilter').val(),
-					categoryNameFilter: $('#CategoryNameFilterId').val()
+					categoryNameFilter: $('#CategoryNameFilterId').val(),
+					fonticonFilter: $('#FonticonFilterId').val(),
+					isShowFilter: $('#IsShowFilterId').val(),
+					favoriteFilter: $('#FavoriteFilterId').val(),
+					linkedImageFilter: $('#LinkedImageFilterId').val()
                     };
                 }
             },
@@ -60,7 +68,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/IncidentCategories/ViewIncidentCategory/" + data.record.incidentCategory.id;
+                                    _viewIncidentCategoryModal.open({ id: data.record.incidentCategory.id });
                                 }
                         },
 						{
@@ -69,7 +77,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/IncidentCategories/CreateOrEdit/" + data.record.incidentCategory.id;                                
+                            _createOrEditModal.open({ id: data.record.incidentCategory.id });                                
                             }
                         }, 
 						{
@@ -87,6 +95,47 @@
 						targets: 1,
 						 data: "incidentCategory.categoryName",
 						 name: "categoryName"   
+					},
+					{
+						targets: 2,
+						 data: "incidentCategory.fonticon",
+						 name: "fonticon"   
+					},
+					{
+						targets: 3,
+						 data: "incidentCategory.isShow",
+						 name: "isShow"  ,
+						render: function (isShow) {
+							if (isShow) {
+								return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+							}
+							return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+					}
+			 
+					},
+					{
+						targets: 4,
+						 data: "incidentCategory.favorite",
+						 name: "favorite"  ,
+						render: function (favorite) {
+							if (favorite) {
+								return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+							}
+							return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+					}
+			 
+					},
+					{
+						targets: 5,
+						 data: "incidentCategory.linkedImage",
+						 name: "linkedImage"  ,
+						render: function (linkedImage) {
+							if (linkedImage) {
+								return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+							}
+							return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+					}
+			 
 					}
             ]
         });
@@ -124,13 +173,19 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewIncidentCategoryButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _incidentCategoriesService
                 .getIncidentCategoriesToExcel({
 				filter : $('#IncidentCategoriesTableFilter').val(),
-					categoryNameFilter: $('#CategoryNameFilterId').val()
+					categoryNameFilter: $('#CategoryNameFilterId').val(),
+					fonticonFilter: $('#FonticonFilterId').val(),
+					isShowFilter: $('#IsShowFilterId').val(),
+					favoriteFilter: $('#FavoriteFilterId').val(),
+					linkedImageFilter: $('#LinkedImageFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

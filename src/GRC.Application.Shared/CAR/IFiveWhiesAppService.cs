@@ -16,7 +16,7 @@ namespace GRC.CAR
 
 		Task<GetFiveWhyForEditOutput> GetFiveWhyForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditFiveWhyDto input);
+		Task<object> CreateOrEdit(CreateOrEditFiveWhyDto input);
 
 		Task Delete(EntityDto input);
 

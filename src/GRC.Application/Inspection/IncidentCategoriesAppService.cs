@@ -36,8 +36,12 @@ namespace GRC.Inspection
          {
 			
 			var filteredIncidentCategories = _incidentCategoryRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.CategoryName.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.CategoryNameFilter),  e => e.CategoryName == input.CategoryNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.CategoryName.Contains(input.Filter) || e.Fonticon.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.CategoryNameFilter),  e => e.CategoryName == input.CategoryNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.FonticonFilter),  e => e.Fonticon == input.FonticonFilter)
+						.WhereIf(input.IsShowFilter > -1,  e => (input.IsShowFilter == 1 && e.IsShow) || (input.IsShowFilter == 0 && !e.IsShow) )
+						.WhereIf(input.FavoriteFilter > -1,  e => (input.FavoriteFilter == 1 && e.Favorite) || (input.FavoriteFilter == 0 && !e.Favorite) )
+						.WhereIf(input.LinkedImageFilter > -1,  e => (input.LinkedImageFilter == 1 && e.LinkedImage) || (input.LinkedImageFilter == 0 && !e.LinkedImage) );
 
 			var pagedAndFilteredIncidentCategories = filteredIncidentCategories
                 .OrderBy(input.Sorting ?? "id asc")
@@ -48,6 +52,10 @@ namespace GRC.Inspection
 							IncidentCategory = new IncidentCategoryDto
 							{
                                 CategoryName = o.CategoryName,
+                                Fonticon = o.Fonticon,
+                                IsShow = o.IsShow,
+                                Favorite = o.Favorite,
+                                LinkedImage = o.LinkedImage,
                                 Id = o.Id
 							}
 						};
@@ -121,14 +129,22 @@ namespace GRC.Inspection
          {
 			
 			var filteredIncidentCategories = _incidentCategoryRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.CategoryName.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.CategoryNameFilter),  e => e.CategoryName == input.CategoryNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.CategoryName.Contains(input.Filter) || e.Fonticon.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.CategoryNameFilter),  e => e.CategoryName == input.CategoryNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.FonticonFilter),  e => e.Fonticon == input.FonticonFilter)
+						.WhereIf(input.IsShowFilter > -1,  e => (input.IsShowFilter == 1 && e.IsShow) || (input.IsShowFilter == 0 && !e.IsShow) )
+						.WhereIf(input.FavoriteFilter > -1,  e => (input.FavoriteFilter == 1 && e.Favorite) || (input.FavoriteFilter == 0 && !e.Favorite) )
+						.WhereIf(input.LinkedImageFilter > -1,  e => (input.LinkedImageFilter == 1 && e.LinkedImage) || (input.LinkedImageFilter == 0 && !e.LinkedImage) );
 
 			var query = (from o in filteredIncidentCategories
                          select new GetIncidentCategoryForViewDto() { 
 							IncidentCategory = new IncidentCategoryDto
 							{
                                 CategoryName = o.CategoryName,
+                                Fonticon = o.Fonticon,
+                                IsShow = o.IsShow,
+                                Favorite = o.Favorite,
+                                LinkedImage = o.LinkedImage,
                                 Id = o.Id
 							}
 						 });

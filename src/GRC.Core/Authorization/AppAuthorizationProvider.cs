@@ -30,6 +30,27 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var incidentTreatments = pages.CreateChildPermission(AppPermissions.Pages_IncidentTreatments, L("IncidentTreatments"));
+            incidentTreatments.CreateChildPermission(AppPermissions.Pages_IncidentTreatments_Create, L("CreateNewIncidentTreatment"));
+            incidentTreatments.CreateChildPermission(AppPermissions.Pages_IncidentTreatments_Edit, L("EditIncidentTreatment"));
+            incidentTreatments.CreateChildPermission(AppPermissions.Pages_IncidentTreatments_Delete, L("DeleteIncidentTreatment"));
+
+
+
+            var incidentAnalysises = pages.CreateChildPermission(AppPermissions.Pages_IncidentAnalysises, L("IncidentAnalysises"));
+            incidentAnalysises.CreateChildPermission(AppPermissions.Pages_IncidentAnalysises_Create, L("CreateNewIncidentAnalysis"));
+            incidentAnalysises.CreateChildPermission(AppPermissions.Pages_IncidentAnalysises_Edit, L("EditIncidentAnalysis"));
+            incidentAnalysises.CreateChildPermission(AppPermissions.Pages_IncidentAnalysises_Delete, L("DeleteIncidentAnalysis"));
+
+
+
+            var incidentSubCategories = pages.CreateChildPermission(AppPermissions.Pages_IncidentSubCategories, L("IncidentSubCategories"));
+            incidentSubCategories.CreateChildPermission(AppPermissions.Pages_IncidentSubCategories_Create, L("CreateNewIncidentSubCategory"));
+            incidentSubCategories.CreateChildPermission(AppPermissions.Pages_IncidentSubCategories_Edit, L("EditIncidentSubCategory"));
+            incidentSubCategories.CreateChildPermission(AppPermissions.Pages_IncidentSubCategories_Delete, L("DeleteIncidentSubCategory"));
+
+
+
             var hseSubs = pages.CreateChildPermission(AppPermissions.Pages_HSESubs, L("HSESubs"));
             hseSubs.CreateChildPermission(AppPermissions.Pages_HSESubs_Create, L("CreateNewHSESub"));
             hseSubs.CreateChildPermission(AppPermissions.Pages_HSESubs_Edit, L("EditHSESub"));

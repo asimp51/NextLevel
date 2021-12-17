@@ -54,17 +54,23 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
             _hseMainRepository = hseMainRepository;
             _hseSiteRepository = hseSiteRepository;
         }
-        public async Task<IViewComponentResult> InvokeAsync(DateTime? startDate,DateTime? endDate, List<int?> sites, List<int?> categories,bool IsFavorite=false)
+        public async Task<IViewComponentResult> InvokeAsync(DateTime? startDate, DateTime? endDate, List<int?> sites, List<int?> categories, bool IsFavorite = false)
         {
-           
+
             Chart chart = new Chart();
             Data datalist = new Data();
             Chart chart1 = new Chart();
             Data datalist1 = new Data();
+            datalist.Labels = new List<string>();
+            datalist.Datasets = new List<Dataset>();
+            datalist1.Datasets = new List<Dataset>();
             var chartData = new ChartDataStructure();
+            ViewBag.Data = 0;
+            datalist1.Labels = new List<string>() { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
 
             Random r = new Random();
-            
+            ViewBag.Fav = 0;
+
             var labels = new List<KeyValuePair<long, string>>();
 
 
@@ -92,7 +98,7 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                            join hs in await _hseSubRepository.GetAllListAsync() on hm.Id equals hs.HSEMainId
                            join hc in await _hseCategoryRepository.GetAllListAsync() on hs.HSECategoryId equals hc.Id into ps4
                            from hc in ps4.DefaultIfEmpty()
-                           group new { hs, hc, hm } by new { Type = (hc.Type == 1 ? "Leading" : "Lagging"), Name = hc.Name,Date=hm.ReportingPeriod,Site=hm.HSESiteId } into bGroup
+                           group new { hs, hc, hm } by new { Type = (hc.Type == 1 ? "Leading" : "Lagging"), Name = hc.Name, Date = hm.ReportingPeriod, Site = hm.HSESiteId } into bGroup
                            //    where (startDate!=null && endDate!=null) ?  <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
                            //    orderby bGroup.Key vcxz
                            select new
@@ -101,23 +107,22 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                                Type = bGroup.Key.Type,
                                Name = bGroup.Key.Name,
                                Unit = bGroup.Sum(c => c.hs.Unit),
-                               Id  = bGroup.FirstOrDefault().hc.Id,
+                               Id = bGroup.FirstOrDefault().hc.Id,
                                IsShow = bGroup.FirstOrDefault().hc.IsShow,
                                Fav = bGroup.FirstOrDefault().hc.Favorite,
                                Icon = bGroup.FirstOrDefault().hc.Fonticon,
                                Date = bGroup.Key.Date,
-                               Site= bGroup.Key.Site,
+                               Site = bGroup.Key.Site,
                            }).AsQueryable();
             if (IsFavorite)
             {
-                var HSEFav = HSEData.GroupBy(c => new { c.Fav,c.Name,c.Icon }).Select(c => new {Icon=c.Key.Icon, Name=c.Key.Name,Fav=c.Key.Fav, Unit = c.Sum(c => c.Unit) }).Where(c=>c.Fav==true).AsEnumerable().Select(c => c.ToExpando());// HSEData.Where(c => c.Fav==true).AsEnumerable().Select(c => c.ToExpando());
+                var HSEFav = HSEData.GroupBy(c => new { c.Fav, c.Name, c.Icon }).Select(c => new { Icon = c.Key.Icon, Name = c.Key.Name, Fav = c.Key.Fav, Unit = c.Sum(c => c.Unit) }).Where(c => c.Fav == true).AsEnumerable().Select(c => c.ToExpando());// HSEData.Where(c => c.Fav==true).AsEnumerable().Select(c => c.ToExpando());
                 ViewBag.Fav = HSEFav;
 
             }
             else
             {
-                ViewBag.Fav = 0;
-            }
+            
             if (startDate != null)
             {
                 HSEData = HSEData.Where(c => c.Date >= startDate).AsQueryable();
@@ -132,12 +137,12 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
             //    HSEData = HSEData.Where(c => c.Date >= startDate && c.Date <= endDate);
 
             //}
-            if (sites !=null && sites.Count() > 0)
+            if (sites != null && sites.Count() > 0)
             {
                 HSEData = HSEData.Where(c => sites.Contains(c.Site)).AsQueryable();
 
             }
-            if (categories!=null && categories.Count() > 0)
+            if (categories != null && categories.Count() > 0)
             {
                 HSEData = HSEData.Where(c => categories.Contains(c.Id)).AsQueryable();
 
@@ -149,20 +154,18 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
             //}
             if (HSEData.Count() != 0)
             {
-                var HSEGroupByType = HSEData.GroupBy(c => new { c.Type, c.Name, c.Icon, c.IsShow}).Select(c => new { c.Key.Type, c.Key.Name, c.Key.Icon, c.Key.IsShow, Unit = c.Sum(c => c.Unit)}).ToList();//.AsEnumerable().Select(c => c.ToExpando());
+                var HSEGroupByType = HSEData.GroupBy(c => new { c.Type, c.Name, c.Icon, c.IsShow }).Select(c => new { c.Key.Type, c.Key.Name, c.Key.Icon, c.Key.IsShow, Unit = c.Sum(c => c.Unit) }).ToList();//.AsEnumerable().Select(c => c.ToExpando());
                 ViewBag.Data = HSEGroupByType.AsEnumerable().Select(c => c.ToExpando());
-                datalist.Labels = new List<string>();
-                datalist.Datasets = new List<Dataset>();
-                datalist1.Datasets = new List<Dataset>();
-                var HSEGroupByDate= HSEData.GroupBy(c => new { c.Type, c.Date }).Select(c => new { c.Key.Type, c.Key.Date ,Unit = c.Sum(c => c.Unit) }).ToList();
+
+                var HSEGroupByDate = HSEData.GroupBy(c => new { c.Type, c.Date }).Select(c => new { c.Key.Type, c.Key.Date, Unit = c.Sum(c => c.Unit) }).ToList();
                 foreach (var itm in HSEGroupByType)
                 {
                     datalist.Labels.Add(itm.Name);
                 }
-              //  var data2 = new List<ChartLabelData>();
+                //  var data2 = new List<ChartLabelData>();
                 var type = HSEGroupByType.GroupBy(c => c.Type).ToList();
                 var name = HSEData.GroupBy(c => c.Name).ToList();
-                var HSEGroupByName= HSEData.GroupBy(c => new { c.Name, c.Date }).Select(c => new { c.Key.Name, c.Key.Date, Unit = c.FirstOrDefault().Unit }).ToList();
+                var HSEGroupByName = HSEData.GroupBy(c => new { c.Name, c.Date }).Select(c => new { c.Key.Name, c.Key.Date, Unit = c.FirstOrDefault().Unit }).ToList();
 
                 // chartData.labels = datalist.Labels.ToArray();
                 var labelsm = new List<KeyValuePair<int, string>> {
@@ -179,7 +182,6 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                     new KeyValuePair<int,string>(11,"November"),
                     new KeyValuePair<int,string>(12,"December")
                 };
-                datalist1.Labels = new List<string>() { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
 
                 foreach (var itm in type)
                 {
@@ -215,7 +217,7 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                             //    ChartColor.FromRgb(255,194, 65),
 
                             //},
-                       //     BorderWidth = new List<int>() { 1 }
+                            //     BorderWidth = new List<int>() { 1 }
                         };
                         datalist.Datasets.Add(dataset);
 
@@ -244,7 +246,7 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
 
                     }
 
-                  
+
                     // data2.Add(dataset);
                 }
                 //  chartData.dataSets = data2.ToArray() ;
@@ -348,16 +350,16 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
             {
                 Scales = new Scales(),
 
-               // PluginDynamic = new Dictionary<string, object>()
-        };
+                // PluginDynamic = new Dictionary<string, object>()
+            };
             chart1.Options.PluginDynamic = new Dictionary<string, object>();
             // plugins:[ChartDataLabels]
             chart1.PluginDynamic = new Dictionary<string, object>();
             chart1.PluginDynamic.Add("plugins", new { scheme = "brewer.YlOrRd3" });
 
             //chart1.Options.PluginDynamic.Add("plugins", new { scheme = "brewer.YlOrRd3" , plugins= "[ChartDataLabels]" });
-           
-            chart1.Options.PluginDynamic.Add("plugins", new { colorschemes = new { scheme = "brewer.Paired12" }});
+
+            chart1.Options.PluginDynamic.Add("plugins", new { colorschemes = new { scheme = "brewer.Paired12" } });
 
             //  chart1.Options.PluginDynamic = new Dictionary<string, object>() { { "plugins",new { dataLabels=new { align= "start"} } } };
             // options.PluginDynamic.Add("plugins", new { scheme = "brewer.YlOrRd3" });
@@ -378,7 +380,7 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                             Display=false
                         }
                     },
-                    
+
                 },
                 XAxes = new List<Scale>
                 {
@@ -405,7 +407,7 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                             Display=true
                         }
                     }
-                
+
                 }
             };
 
@@ -416,7 +418,7 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
 
             chart.Data = datalist;
             chart1.Data = datalist1;
-            
+        }
 
             //HSEData.AsEnumerable().Select(c => c.ToExpando());
 

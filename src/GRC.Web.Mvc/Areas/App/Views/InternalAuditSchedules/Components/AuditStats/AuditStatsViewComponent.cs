@@ -25,7 +25,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Abp.Authorization.Users;
 using GRC.Authorization.Roles;
 
-namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
+namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
 {
     public class AuditStatsViewComponent : GRCViewComponent
     {
@@ -78,7 +78,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             _auditFindingRepository = auditFindingRepository;
 
         }
-        public async Task<IViewComponentResult> InvokeAsync()
+        public async Task<IViewComponentResult> InvokeAsync(DateTime? startDate, DateTime? endDate, List<int?> sites, List<int?> categories, bool IsFavorite = false)
         {
             ViewBag.Major = 0;
             ViewBag.Minor = 0;
@@ -90,7 +90,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             ViewBag.Operational = 0;
             ViewBag.Financial = 0;
             ViewBag.External = 0;
-            Chart chart = new Chart();
+            ViewBag.Favorite = false;
+           Chart chart = new Chart();
             Data datalist = new Data();
             Chart chart1 = new Chart();
             Data datalist1 = new Data();
@@ -102,165 +103,172 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             int[] Typeid = { 1,2,3,4,5,6};
             int[] Classificationid = { 1, 2};
             var labels = new List<KeyValuePair<long, string>>();
-
-                      
-
-
-            var DepartmentData = (from acl in await _internalAuditScheduleRepository.GetAllListAsync()
-                             join ind in await _internalAuditScheduleDepartmentsRepository.GetAllListAsync() on acl.Id equals ind.InternalAuditScheduleId into ps4
-                             from ind in ps4.DefaultIfEmpty()
-                             join ou in await _organizationUnitRepository.GetAllListAsync() on ind == null ? 0 : ind.OrganizationUnitId equals ou.Id into ps5
-                             from ou in ps5.DefaultIfEmpty()
-                             group new { acl, ou } by new {  acl.AuditTypeId, Depatments = ou == null ? null : ou } into bGroup
-                             // where acl.CreationTime <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
-                             //    orderby bGroup.Key
-                             select new
-                             {
-                                 Count = bGroup.Count(),
-                                 Type = bGroup.Key.AuditTypeId,
-                                 Department = bGroup.Key.Depatments
-                             }).ToList();
-            DepartmentData = DepartmentData.Where(c => c.Department != null).ToList();
-            if (DepartmentData.Count != 0)
+            if (IsFavorite)
             {
-                chart1.Type = Enums.ChartType.Bar;
-                 dpt = DepartmentData.GroupBy(c => c.Department.DisplayName).Select(c => c.Key).ToList();
-                var dptid= DepartmentData.GroupBy(c =>  c.Department).ToList();
-                foreach(var itm in  dptid)
-                {
-                    labels.Add(new KeyValuePair<long, string>(itm.Key.Id, itm.Key.DisplayName));
-                  
-                }
+                ViewBag.Favorite = IsFavorite;
 
-                datalist1.Labels = new List<string>(dpt);
-                datalist1.Datasets = new List<Dataset>();
-                foreach (var itm in Typeid)
-                {
-                    var data = new List<double?>();
+            }
+            else
+            {
 
-                    foreach (var itmr in labels)
+
+
+
+                var DepartmentData = (from acl in await _internalAuditScheduleRepository.GetAllListAsync()
+                                      join ind in await _internalAuditScheduleDepartmentsRepository.GetAllListAsync() on acl.Id equals ind.InternalAuditScheduleId into ps4
+                                      from ind in ps4.DefaultIfEmpty()
+                                      join ou in await _organizationUnitRepository.GetAllListAsync() on ind == null ? 0 : ind.OrganizationUnitId equals ou.Id into ps5
+                                      from ou in ps5.DefaultIfEmpty()
+                                      group new { acl, ou } by new { acl.AuditTypeId, Depatments = ou == null ? null : ou } into bGroup
+                                      // where acl.CreationTime <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
+                                      //    orderby bGroup.Key
+                                      select new
+                                      {
+                                          Count = bGroup.Count(),
+                                          Type = bGroup.Key.AuditTypeId,
+                                          Department = bGroup.Key.Depatments
+                                      }).ToList();
+                DepartmentData = DepartmentData.Where(c => c.Department != null).ToList();
+                if (DepartmentData.Count != 0)
+                {
+                    chart1.Type = Enums.ChartType.Bar;
+                    dpt = DepartmentData.GroupBy(c => c.Department.DisplayName).Select(c => c.Key).ToList();
+                    var dptid = DepartmentData.GroupBy(c => c.Department).ToList();
+                    foreach (var itm in dptid)
                     {
-                        var month = DepartmentData.Where(c => c.Department.Id == itmr.Key && c.Type == itm).FirstOrDefault();
-                        if (month != null)
-                        {
-                            var totalData = DepartmentData.Where(c => c.Department.Id == itmr.Key && c.Type == itm).FirstOrDefault().Count;
-                            data.Add(totalData);
-                        }
-                        else
-                        {
-                            data.Add(0);
-                        }
+                        labels.Add(new KeyValuePair<long, string>(itm.Key.Id, itm.Key.DisplayName));
 
-                      
                     }
-                       
-                    BarDataset dataset = new BarDataset()
-                    {
 
-                        Label = itm == 1 ? "Internal Audit" : itm == 2 ? "Operational Audit" : itm == 3 ? "Financial Audit" : itm == 4 ? "Supply Chain Audit" : itm == 5 ? "Customer Audit" : "External Audit",
-                        Data = new List<double?>(data.ToArray()),
-                        BackgroundColor = new List<ChartColor>
+                    datalist1.Labels = new List<string>(dpt);
+                    datalist1.Datasets = new List<Dataset>();
+                    foreach (var itm in Typeid)
+                    {
+                        var data = new List<double?>();
+
+                        foreach (var itmr in labels)
+                        {
+                            var month = DepartmentData.Where(c => c.Department.Id == itmr.Key && c.Type == itm).FirstOrDefault();
+                            if (month != null)
+                            {
+                                var totalData = DepartmentData.Where(c => c.Department.Id == itmr.Key && c.Type == itm).FirstOrDefault().Count;
+                                data.Add(totalData);
+                            }
+                            else
+                            {
+                                data.Add(0);
+                            }
+
+
+                        }
+
+                        BarDataset dataset = new BarDataset()
+                        {
+
+                            Label = itm == 1 ? "Internal Audit" : itm == 2 ? "Operational Audit" : itm == 3 ? "Financial Audit" : itm == 4 ? "Supply Chain Audit" : itm == 5 ? "Customer Audit" : "External Audit",
+                            Data = new List<double?>(data.ToArray()),
+                            BackgroundColor = new List<ChartColor>
                 {
                     ChartColor.FromRgba(Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), 0.2),
 
                 },
-                        BorderColor = new List<ChartColor>
+                            BorderColor = new List<ChartColor>
                 {
                     ChartColor.FromRgb(Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256))),
 
                 },
-                        BorderWidth = new List<int>() { 1 }
-                    };
-                    datalist1.Datasets.Add(dataset);
-
-                }
-
-                 
-            }
-
-
-            var Classification = (from acl in await _auditFindingRepository.GetAllListAsync()
-                                  where acl.CreationTime <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
-                                  group new { acl } by new { Classification = acl.Classification, Finding = acl } into bGroup
-                                  select new
-                                  {
-                                      Count = bGroup.Count(),
-                                      Classifi = bGroup.Key.Classification,
-                                      Finding = bGroup.Key.Finding
-                                  }).ToList();
-            if (Classification.Count != 0)
-            {
-                ViewBag.Major = Classification.Where(c => c.Classifi == 1).Select(c => c.Count).Count();
-                ViewBag.Minor = Classification.Where(c => c.Classifi == 2).Select(c => c.Count).Count();
-                datalist2.Labels = new List<string>(dpt);
-                datalist2.Datasets = new List<Dataset>();
-                foreach (var itm in Classificationid)
-                {
-                    var data = new List<double?>();
-
-                    foreach (var itmr in labels)
-                    {
-                        var month = Classification.Where(c => c.Finding.OrganizationUnitId == itmr.Key && c.Classifi == itm).FirstOrDefault();
-                        if (month != null)
-                        {
-                            var totalData = Classification.Where(c => c.Finding.OrganizationUnitId == itmr.Key && c.Classifi == itm).Count();
-                            data.Add(totalData);
-                        }
-                        else
-                        {
-                            data.Add(0);
-                        }
-
+                            BorderWidth = new List<int>() { 1 }
+                        };
+                        datalist1.Datasets.Add(dataset);
 
                     }
 
-                    BarDataset dataset = new BarDataset()
-                    {
 
-                        Label = itm == 1 ? "Major NCs" :  "Minor NCs",
-                        Data = new List<double?>(data.ToArray()),
-                        BackgroundColor = new List<ChartColor>
+                }
+
+
+                var Classification = (from acl in await _auditFindingRepository.GetAllListAsync()
+                                      where acl.CreationTime <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
+                                      group new { acl } by new { Classification = acl.Classification, Finding = acl } into bGroup
+                                      select new
+                                      {
+                                          Count = bGroup.Count(),
+                                          Classifi = bGroup.Key.Classification,
+                                          Finding = bGroup.Key.Finding
+                                      }).ToList();
+                if (Classification.Count != 0)
+                {
+                    ViewBag.Major = Classification.Where(c => c.Classifi == 1).Select(c => c.Count).Count();
+                    ViewBag.Minor = Classification.Where(c => c.Classifi == 2).Select(c => c.Count).Count();
+                    datalist2.Labels = new List<string>(dpt);
+                    datalist2.Datasets = new List<Dataset>();
+                    foreach (var itm in Classificationid)
+                    {
+                        var data = new List<double?>();
+
+                        foreach (var itmr in labels)
+                        {
+                            var month = Classification.Where(c => c.Finding.OrganizationUnitId == itmr.Key && c.Classifi == itm).FirstOrDefault();
+                            if (month != null)
+                            {
+                                var totalData = Classification.Where(c => c.Finding.OrganizationUnitId == itmr.Key && c.Classifi == itm).Count();
+                                data.Add(totalData);
+                            }
+                            else
+                            {
+                                data.Add(0);
+                            }
+
+
+                        }
+
+                        BarDataset dataset = new BarDataset()
+                        {
+
+                            Label = itm == 1 ? "Major NCs" : "Minor NCs",
+                            Data = new List<double?>(data.ToArray()),
+                            BackgroundColor = new List<ChartColor>
                 {
                     ChartColor.FromRgba(Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), 0.2),
 
                 },
-                        BorderColor = new List<ChartColor>
+                            BorderColor = new List<ChartColor>
                 {
                     ChartColor.FromRgb(Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256))),
 
                 },
-                        BorderWidth = new List<int>() { 1 }
-                    };
-                    datalist2.Datasets.Add(dataset);
+                            BorderWidth = new List<int>() { 1 }
+                        };
+                        datalist2.Datasets.Add(dataset);
 
+                    }
                 }
-            }
-            //var aDdata = AuditData.GroupBy(c => c.Department).Where(c=>c.Key!="").Select(c=>c.Key).Distinct().ToList();
-            var AuditData = (from acl in await _internalAuditScheduleRepository.GetAllListAsync()
-                                 // where acl.CreationTime <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
-                             group acl by new { acl.Status, acl.AuditTypeId, acl.Date.Month } into bGroup
-                             //    orderby bGroup.Key
-                             select new
-                             {
-                                 Count = bGroup.Count(),
-                                 Status = bGroup.Key.Status,
-                                 Type = bGroup.Key.AuditTypeId,
-                                 Month = bGroup.Key.Month
-                             }).ToList();
-            if (AuditData.Count != 0)
-            {
-                ViewBag.Active = AuditData.Where(c => c.Status != 6).Select(c => c.Count).Count();
-                ViewBag.Completed = AuditData.Where(c => c.Status == 6).Select(c => c.Count).Count();
-                ViewBag.Supplier = AuditData.Where(c => c.Type == 4).Select(c => c.Count).Count();
-                ViewBag.Customer = AuditData.Where(c => c.Type == 5 || c.Type == 6).Select(c => c.Count).Count();
-                ViewBag.Internal = AuditData.Where(c => c.Type == 1).Select(c => c.Count).Count();
-                ViewBag.Operational = AuditData.Where(c => c.Type == 2).Select(c => c.Count).Count();
-                ViewBag.Financial = AuditData.Where(c => c.Type == 3).Select(c => c.Count).Count();
-                ViewBag.External = AuditData.Where(c => c.Type == 6).Select(c => c.Count).Count();
-           
-                chart.Type = Enums.ChartType.Bar;
-                             
-                var labelsm = new List<KeyValuePair<int, string>> {
+                //var aDdata = AuditData.GroupBy(c => c.Department).Where(c=>c.Key!="").Select(c=>c.Key).Distinct().ToList();
+                var AuditData = (from acl in await _internalAuditScheduleRepository.GetAllListAsync()
+                                     // where acl.CreationTime <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
+                                 group acl by new { acl.Status, acl.AuditTypeId, acl.Date.Month } into bGroup
+                                 //    orderby bGroup.Key
+                                 select new
+                                 {
+                                     Count = bGroup.Count(),
+                                     Status = bGroup.Key.Status,
+                                     Type = bGroup.Key.AuditTypeId,
+                                     Month = bGroup.Key.Month
+                                 }).ToList();
+                if (AuditData.Count != 0)
+                {
+                    ViewBag.Active = AuditData.Where(c => c.Status != 6).Select(c => c.Count).Count();
+                    ViewBag.Completed = AuditData.Where(c => c.Status == 6).Select(c => c.Count).Count();
+                    ViewBag.Supplier = AuditData.Where(c => c.Type == 4).Select(c => c.Count).Count();
+                    ViewBag.Customer = AuditData.Where(c => c.Type == 5 || c.Type == 6).Select(c => c.Count).Count();
+                    ViewBag.Internal = AuditData.Where(c => c.Type == 1).Select(c => c.Count).Count();
+                    ViewBag.Operational = AuditData.Where(c => c.Type == 2).Select(c => c.Count).Count();
+                    ViewBag.Financial = AuditData.Where(c => c.Type == 3).Select(c => c.Count).Count();
+                    ViewBag.External = AuditData.Where(c => c.Type == 6).Select(c => c.Count).Count();
+
+                    chart.Type = Enums.ChartType.Bar;
+
+                    var labelsm = new List<KeyValuePair<int, string>> {
                     new KeyValuePair<int,string>(1,"January"),
                     new KeyValuePair<int,string>(2,"February"),
                     new KeyValuePair<int,string>(3,"March"),
@@ -274,35 +282,35 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                     new KeyValuePair<int,string>(11,"November"),
                     new KeyValuePair<int,string>(12,"December")
                 };
-                datalist.Labels = new List<string>() { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
-              
+                    datalist.Labels = new List<string>() { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
 
-                datalist.Datasets = new List<Dataset>();
-               
-                
 
-                int j = 1;
-                foreach (var itmt in Type)
-                {
-                    var data = new List<double?>();
+                    datalist.Datasets = new List<Dataset>();
 
-                    foreach (var itm in labelsm)
+
+
+                    int j = 1;
+                    foreach (var itmt in Type)
                     {
+                        var data = new List<double?>();
+
+                        foreach (var itm in labelsm)
+                        {
 
 
-                        var month = AuditData.Where(x => x.Month == itm.Key && x.Type == j).FirstOrDefault();
-                        if (month != null)
-                        {
-                            var totalData = AuditData.Where(x => x.Month == itm.Key && x.Type == j).FirstOrDefault().Count;
-                            data.Add(totalData);
+                            var month = AuditData.Where(x => x.Month == itm.Key && x.Type == j).FirstOrDefault();
+                            if (month != null)
+                            {
+                                var totalData = AuditData.Where(x => x.Month == itm.Key && x.Type == j).FirstOrDefault().Count;
+                                data.Add(totalData);
+                            }
+                            else
+                            {
+                                data.Add(0);
+                            }
+
                         }
-                        else
-                        {
-                            data.Add(0);
-                        }
-                        
-                    }
-                 
+
                         BarDataset dataset = new BarDataset()
                         {
                             Label = itmt,
@@ -321,12 +329,12 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                         };
                         datalist.Datasets.Add(dataset);
 
-                           j++;          
+                        j++;
+                    }
+
+
                 }
-
-
             }
-
 
             chart.Data = datalist;
             chart1.Data = datalist1;

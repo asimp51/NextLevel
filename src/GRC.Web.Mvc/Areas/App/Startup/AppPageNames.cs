@@ -4,6 +4,9 @@
     {
         public static class Common
         {
+            public const string IncidentTreatments = "Inspection.IncidentTreatments";
+            public const string IncidentAnalysises = "Inpection.IncidentAnalysises";
+            public const string IncidentSubCategories = "Inspection.IncidentSubCategories";
             public const string HSESubs = "HSE.HSESubs";
             public const string HSEMains = "HSE.HSEMains";
             public const string HSESites = "HSE.HSESites";

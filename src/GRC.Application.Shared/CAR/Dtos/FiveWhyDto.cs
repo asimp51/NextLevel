@@ -1,5 +1,7 @@
 ﻿
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Abp.Application.Services.Dto;
 
 namespace GRC.CAR.Dtos
@@ -8,13 +10,14 @@ namespace GRC.CAR.Dtos
     {
 		public string Question { get; set; }
 
-		public int ParentId { get; set; }
+		public int? ParentId { get; set; }
 
 		public string Code { get; set; }
 
 		public string Color { get; set; }
 
+		//public List<FiveWhyDto> Whys { get; set; }
 
 
-    }
+	}
 }

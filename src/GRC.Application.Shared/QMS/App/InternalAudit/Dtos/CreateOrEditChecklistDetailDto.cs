@@ -20,6 +20,7 @@ namespace GRC.QMS.App.InternalAudit.Dtos
 
 		public virtual bool IsProcess { get; set; }
 		public virtual bool IsClause { get; set; }
+		public List<OrganizationProcessDto> OrganizationProcesses { get; set; }
 
 		public List<ChecklistMasterDto> ChecklistMasters { get; set; }
 

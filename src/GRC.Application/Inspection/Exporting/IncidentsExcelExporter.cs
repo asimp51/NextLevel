@@ -40,8 +40,22 @@ namespace GRC.Inspection.Exporting
                         L("DueDate"),
                         L("IncidentName"),
                         L("IncidentDescription"),
+                        L("NameReportedby"),
+                        L("Location"),
+                        L("Latitude"),
+                        L("Longitude"),
+                        L("IncidentDate"),
+                        L("Shift"),
+                        L("IsEmployee"),
+                        L("EmployeeName"),
+                        L("DetailInformation"),
                         (L("User")) + L("Name"),
-                        (L("IncidentCategory")) + L("CategoryName")
+                        (L("IncidentCategory")) + L("CategoryName"),
+                        (L("IncidentSubCategory")) + L("Name"),
+                        (L("User")) + L("Name"),
+                        (L("User")) + L("Name"),
+                        (L("IncidentAnalysis")) + L("Name"),
+                        (L("IncidentTreatment")) + L("Name")
                         );
 
                     AddObjects(
@@ -51,8 +65,22 @@ namespace GRC.Inspection.Exporting
                         _ => _timeZoneConverter.Convert(_.Incident.DueDate, _abpSession.TenantId, _abpSession.GetUserId()),
                         _ => _.Incident.IncidentName,
                         _ => _.Incident.IncidentDescription,
+                        _ => _.Incident.NameReportedby,
+                        _ => _.Incident.Location,
+                        _ => _.Incident.Latitude,
+                        _ => _.Incident.Longitude,
+                        _ => _timeZoneConverter.Convert(_.Incident.IncidentDate, _abpSession.TenantId, _abpSession.GetUserId()),
+                        _ => _.Incident.Shift,
+                        _ => _.Incident.IsEmployee,
+                        _ => _.Incident.EmployeeName,
+                        _ => _.Incident.DetailInformation,
                         _ => _.UserName,
-                        _ => _.IncidentCategoryCategoryName
+                        _ => _.IncidentCategoryCategoryName,
+                        _ => _.IncidentSubCategoryName,
+                        _ => _.UserName2,
+                        _ => _.UserName3,
+                        _ => _.IncidentAnalysisName,
+                        _ => _.IncidentTreatmentName
                         );
 
 					
@@ -60,7 +88,11 @@ namespace GRC.Inspection.Exporting
                     {
                         SetCellDataFormat(sheet.GetRow(i).Cells[3], "yyyy-mm-dd");
                     }
-                    sheet.AutoSizeColumn(3);
+                    sheet.AutoSizeColumn(3);for (var i = 1; i <= incidents.Count; i++)
+                    {
+                        SetCellDataFormat(sheet.GetRow(i).Cells[10], "yyyy-mm-dd");
+                    }
+                    sheet.AutoSizeColumn(10);
                 });
         }
     }

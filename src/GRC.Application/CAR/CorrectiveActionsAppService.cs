@@ -725,24 +725,24 @@ namespace GRC.CAR
 		 protected virtual async Task<int> Update(CreateOrEditCorrectiveActionDto input)
          {
             var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync((int)input.Id);
-            if (input.IsAccepted == 2 && input.FindingId != null && input.StatusName==Status.ModuleStatusNames.CAR.WaitingForApproval)
+            if (input.IsAccepted == 2 && input.FindingId != null && input.Status==(int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
             {
                 var finding = (from af in _auditFindingRepository.GetAll()
                                where af.Id == input.FindingId
                                select af).FirstOrDefault();
-                finding.StatusName= Status.ModuleStatusNames.Finding.Close;
+                finding.Status= (int?)Status.ModuleStatusNames.Finding.Close;
                 await _auditFindingRepository.UpdateAsync(finding);
                            
                     var user = await UserManager.GetUserByIdAsync(correctiveAction.CreatorUserId.Value);
                     //await _userEmailer.(
                     await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
-                  correctiveAction.StatusName = Status.ModuleStatusNames.CAR.Rejected;
+                  correctiveAction.Status = (int?)Status.ModuleStatusNames.CAR.Rejected;
 
 
             }
-            else if(input.IsAccepted == 1 && input.StatusName == Status.ModuleStatusNames.CAR.WaitingForApproval)
+            else if(input.IsAccepted == 1 && input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
             {
-                correctiveAction.StatusName = Status.ModuleStatusNames.CAR.ReviewedAndAssigned;
+                correctiveAction.Status = (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned;
                 var user = await UserManager.GetUserByIdAsync(correctiveAction.CorrectionAssignedTo.Value);
                 //await _userEmailer.(
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
@@ -764,16 +764,16 @@ namespace GRC.CAR
 
 
             }
-            else if(input.IsAccepted == 3 && input.StatusName == Status.ModuleStatusNames.CAR.WaitingForApproval)
+            else if(input.IsAccepted == 3 && input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
             {
                 var user = await UserManager.GetUserByIdAsync(correctiveAction.ReassignUserId.Value);
                 //await _userEmailer.(
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
             }
 
-            else if (input.StatusName == Status.ModuleStatusNames.CAR.ReviewedAndAssigned && input.CorrectionActionTakekById!=null && input.ReviewAndVerificationUserId==null)
+            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned && input.CorrectionActionTakekById!=null && input.ReviewAndVerificationUserId==null)
             {
-                correctiveAction.StatusName = Status.ModuleStatusNames.CAR.ContainmentVerification;
+                correctiveAction.Status = (int?)Status.ModuleStatusNames.CAR.ContainmentVerification;
 
                 var user = await UserManager.GetUserByIdAsync(correctiveAction.ReassignUserId.Value);
                 //await _userEmailer.(

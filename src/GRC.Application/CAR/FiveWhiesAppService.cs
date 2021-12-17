@@ -86,18 +86,19 @@ namespace GRC.CAR
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditFiveWhyDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditFiveWhyDto input)
          {
             if(input.Id == null){
-				await Create(input);
+			return	await Create(input);
 			}
 			else{
 				await Update(input);
+				return input.Id;
 			}
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_FiveWhies_Create)]
-		 protected virtual async Task Create(CreateOrEditFiveWhyDto input)
+		 protected virtual async Task<int> Create(CreateOrEditFiveWhyDto input)
          {
             var fiveWhy = ObjectMapper.Map<FiveWhy>(input);
 
@@ -108,14 +109,38 @@ namespace GRC.CAR
 			}
 		
 
-            await _fiveWhyRepository.InsertAsync(fiveWhy);
+           var Id= await _fiveWhyRepository.InsertAndGetIdAsync(fiveWhy);
+			foreach(var itm in input.Whys)
+            {
+				var fiveWhy1 = ObjectMapper.Map<FiveWhy>(itm);
+				fiveWhy1.ParentId = Id;
+
+				if (AbpSession.TenantId != null)
+				{
+					fiveWhy1.TenantId = (int?)AbpSession.TenantId;
+				}
+				await _fiveWhyRepository.InsertAsync(fiveWhy1);
+			}
+			return Id;
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_FiveWhies_Edit)]
 		 protected virtual async Task Update(CreateOrEditFiveWhyDto input)
          {
             var fiveWhy = await _fiveWhyRepository.FirstOrDefaultAsync((int)input.Id);
-             ObjectMapper.Map(input, fiveWhy);
+			//input.ParentId = fiveWhy.ParentId;
+			foreach (var itm in input.Whys)
+			{
+				var fiveWhy1 = ObjectMapper.Map<FiveWhy>(itm);
+				fiveWhy1.ParentId = input.Id;
+
+				if (AbpSession.TenantId != null)
+				{
+					fiveWhy1.TenantId = (int?)AbpSession.TenantId;
+				}
+				await _fiveWhyRepository.InsertAsync(fiveWhy1);
+			}
+			ObjectMapper.Map(input, fiveWhy);
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_FiveWhies_Delete)]

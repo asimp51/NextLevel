@@ -6,6 +6,11 @@ using GRC.Inspection.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
 
 
 namespace GRC.Inspection
@@ -28,6 +33,12 @@ namespace GRC.Inspection
 		Task<List<IncidentUserLookupTableDto>> GetAllUserForTableDropdown();
 		
 		Task<List<IncidentIncidentCategoryLookupTableDto>> GetAllIncidentCategoryForTableDropdown();
+		
+		Task<List<IncidentIncidentSubCategoryLookupTableDto>> GetAllIncidentSubCategoryForTableDropdown();
+		
+		Task<List<IncidentIncidentAnalysisLookupTableDto>> GetAllIncidentAnalysisForTableDropdown();
+		
+		Task<List<IncidentIncidentTreatmentLookupTableDto>> GetAllIncidentTreatmentForTableDropdown();
 		
     }
 }

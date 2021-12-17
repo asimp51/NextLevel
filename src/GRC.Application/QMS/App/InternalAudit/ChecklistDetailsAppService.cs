@@ -16,6 +16,7 @@ using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GRC.InternalAudit;
+using Abp.Domain.Uow;
 
 namespace GRC.QMS.App.InternalAudit
 {
@@ -28,8 +29,9 @@ namespace GRC.QMS.App.InternalAudit
 		private readonly IRepository<ChecklistSubClause> _checklistSubClauseRepository;
 		private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
 		private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
+		private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
 
-		public ChecklistDetailsAppService(IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMasterRepository, IRepository<ChecklistDetail> checklistDetailRepository, IChecklistDetailsExcelExporter checklistDetailsExcelExporter ) 
+		public ChecklistDetailsAppService(IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMasterRepository, IRepository<ChecklistDetail> checklistDetailRepository, IChecklistDetailsExcelExporter checklistDetailsExcelExporter ) 
 		  {
 			_checklistDetailRepository = checklistDetailRepository;
 			_checklistDetailsExcelExporter = checklistDetailsExcelExporter;
@@ -37,7 +39,7 @@ namespace GRC.QMS.App.InternalAudit
 			_checklistSubClauseRepository = checklistSubClauseRepository;
 			_checklistQuestionRepository = checklistQuestionRepository;
 			_checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
-
+			_organizationProcessRepository = organizationProcessRepository;
 		}
 
 		 public async Task<PagedResultDto<GetChecklistDetailForViewDto>> GetAll(GetAllChecklistDetailsInput input)
@@ -88,20 +90,38 @@ namespace GRC.QMS.App.InternalAudit
 			
             return output;
          }
-
-		 public async Task CreateOrEdit(CreateOrEditChecklistDetailDto input)
+		[UnitOfWork]
+		public async Task CreateOrEdit(CreateOrEditChecklistDetailDto input)
          {
 			int cldId = 0;
 			int clmId = 0;
 			int cIsd = 0;
 			int cIq = 0;
-
-			//if (input.Id == null)
-			//{
-				var checklistdetails = new ChecklistDetailDto
+			foreach(var itm in input.OrganizationProcesses)
+			{ 
+			var isExist = (from op in _organizationProcessRepository.GetAll()
+                           where op.OrganizationProcessName == itm.OrganizationProcessName
+                           select op).FirstOrDefault();
+				if (isExist == null)
+				{
+					OrganizationProcess organizationProcess = new OrganizationProcess();
+					organizationProcess.OrganizationProcessName = itm.OrganizationProcessName;
+					if (AbpSession.TenantId != null)
+					{
+						organizationProcess.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _organizationProcessRepository.InsertAsync(organizationProcess);
+					await CurrentUnitOfWork.SaveChangesAsync();
+				}
+                //if (input.Id == null)
+                //{
+                var checklistdetails = new ChecklistDetailDto
 				{
 					ChecklistName = input.ChecklistName,
 					Description = input.Description,
+				IsClause=input.IsClause,
+				IsProcess=input.IsProcess,
+				FilePath=input.FilePath
 					
 				};
 				

@@ -8,6 +8,14 @@ namespace GRC.Inspection.Dtos
     {
 		public string CategoryName { get; set; }
 
+		public string Fonticon { get; set; }
+
+		public bool IsShow { get; set; }
+
+		public bool Favorite { get; set; }
+
+		public bool LinkedImage { get; set; }
+
 
 
     }

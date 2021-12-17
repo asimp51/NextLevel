@@ -1766,15 +1766,15 @@
                             </div>
 
                             <!-- end tab content -->
-                            @if(Model.CorrectiveAction.StatusName== GRC.Status.ModuleStatusNames.CAR.WaitingForApproval || Model.CorrectiveAction.CreatorUserId ==AbpSession.UserId || (Model.CorrectiveAction.ReassignUserId !=null && Model.CorrectiveAction.ReassignUserId == AbpSession.UserId)
-                        || (Model.CorrectiveAction.CorrectionAssignedTo != null && Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.StatusName == GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
-                        || (Model.CorrectiveAction.CorrectionVerificationUserID != null && Model.CorrectiveAction.CorrectionVerificationUserID == AbpSession.UserId && Model.CorrectiveAction.StatusName == GRC.Status.ModuleStatusNames.CAR.Containment)
-                        || (Model.CorrectiveAction.InvestigationUserId != null && Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.StatusName == GRC.Status.ModuleStatusNames.CAR.ContainmentVerification)
-                        || (Model.CorrectiveAction.ReviewAndApproveUserId != null && Model.CorrectiveAction.ReviewAndApproveUserId == AbpSession.UserId && Model.CorrectiveAction.StatusName == GRC.Status.ModuleStatusNames.CAR.Investigation)
-                        || (Model.CorrectiveAction.CorrectiveUserId != null && Model.CorrectiveAction.CorrectiveUserId == AbpSession.UserId && Model.CorrectiveAction.StatusName == GRC.Status.ModuleStatusNames.CAR.ApprovalOfProposedAction)
-                        || (Model.CorrectiveAction.ReviewAndVerficationUserId != null && Model.CorrectiveAction.ReviewAndVerficationUserId == AbpSession.UserId && Model.CorrectiveAction.StatusName == GRC.Status.ModuleStatusNames.CAR.Verification)
+                            @if(Model.CorrectiveAction.Status== (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval || Model.CorrectiveAction.CreatorUserId ==AbpSession.UserId || (Model.CorrectiveAction.ReassignUserId !=null && Model.CorrectiveAction.ReassignUserId == AbpSession.UserId)
+                       || (Model.CorrectiveAction.CorrectionAssignedTo != null && Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
+                       || (Model.CorrectiveAction.CorrectionVerificationUserID != null && Model.CorrectiveAction.CorrectionVerificationUserID == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Containment)
+                       || (Model.CorrectiveAction.InvestigationUserId != null && Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ContainmentVerification)
+                       || (Model.CorrectiveAction.ReviewAndApproveUserId != null && Model.CorrectiveAction.ReviewAndApproveUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Investigation)
+                       || (Model.CorrectiveAction.CorrectiveUserId != null && Model.CorrectiveAction.CorrectiveUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ApprovalOfProposedAction)
+                       || (Model.CorrectiveAction.ReviewAndVerficationUserId != null && Model.CorrectiveAction.ReviewAndVerficationUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Verification)
 
-                        )
+                       )
                             {
                                 <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
                                     <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Save and Notify</button>

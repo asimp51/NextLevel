@@ -82,7 +82,7 @@ namespace GRC.Web.Areas.App.Controllers
                 getCorrectiveActionForEditOutput = new GetCorrectiveActionForEditOutput {
                     CorrectiveAction = new CreateOrEditCorrectiveActionDto
                     {
-                        StatusName = Status.ModuleStatusNames.CAR.WaitingForApproval
+                        Status = (int?)Status.ModuleStatusNames.CAR.WaitingForApproval
                         }
 					};
 				getCorrectiveActionForEditOutput.CorrectiveAction.ProductionDate = DateTime.Now;

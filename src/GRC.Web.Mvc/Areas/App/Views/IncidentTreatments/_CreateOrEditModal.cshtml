@@ -1,0 +1,41 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.IncidentTreatments
+@model CreateOrEditIncidentTreatmentModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditIncidentTreatment")) : L("CreateNewIncidentTreatment")))
+
+<div class="modal-body">
+        <div id="IncidentTreatmentInformationsTab">
+            <form name="IncidentTreatmentInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.IncidentTreatment.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="IncidentTreatment_Name">@L("Name")</label>
+									<input class="form-control" id="IncidentTreatment_Name" value="@Model.IncidentTreatment.Name" type="text" name="name"     />
+								</div>
+					
+								@*<div class="form-group">
+									<label for="IncidentTreatment_Description">@L("Description")</label>
+									<input class="form-control" id="IncidentTreatment_Description" value="@Model.IncidentTreatment.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentTreatment_FontIcon">@L("FontIcon")</label>
+									<input class="form-control" id="IncidentTreatment_FontIcon" value="@Model.IncidentTreatment.FontIcon" type="text" name="fontIcon"     />
+								</div>*@
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -282,9 +282,9 @@ namespace GRC.Web.Areas.App.Controllers
                 var HSEFilterData = HSEData.GroupBy(c => new { c.Name, c.Type }).Select(c => new { c.Key.Name, c.Key.Type,Unit=c.FirstOrDefault().Unit, UnitSum = c.Sum(c => c.UnitSum), c.FirstOrDefault().Id }).ToList();
 
                 html += "<div class='col-md-6'><table id='checklist' class='table table-bordered table-sm'>";
-                html += "<thead class='bg-primary-500'><tr><th>Leading Indicators</th><th>Data Entry</th><th>YTD</th></tr></thead>";
+                html += "<thead class='bg-primary-500'><tr><th>Leading Indicators</th><th>Data Entry</th></tr></thead>";
                 html1 += "<div class='col-md-6'><table id='checklist1' class='table table-bordered table-sm'>";
-                html1 += "<thead class='bg-primary-500'><tr><th>Lagging Indicators</th><th>Data Entry</th><th>YTD</th></tr></thead>";
+                html1 += "<thead class='bg-primary-500'><tr><th>Lagging Indicators</th><th>Data Entry</th></tr></thead>";
 
                 //   sb.Append("<div class='col-md-6'><table id='checklist1' class='table table-bordered table-sm'>");
 
