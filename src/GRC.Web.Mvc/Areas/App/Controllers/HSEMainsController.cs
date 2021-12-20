@@ -142,11 +142,12 @@ namespace GRC.Web.Areas.App.Controllers
             if (id == null)
             {
                
-                var HSEData = (from hm in await _hseMainRepository.GetAllListAsync()
-                               join hs in await _hseSubRepository.GetAllListAsync() on hm.Id equals hs.HSEMainId
-                               join hc in await _hseCategoryRepository.GetAllListAsync() on hs.HSECategoryId equals hc.Id into ps4
-                               from hc in ps4.DefaultIfEmpty()
-                               group new { hs, hc, hm } by new { Type = (hc.Type == 1 ? "Leading" : "Lagging"), Name = hc.Name, StartDate = hm.ReportingPeriod, EndDate = hm.ReportingPeriodEnd, Site = hm.HSESiteId } into bGroup
+                var HSEData = (from hc in await _hseCategoryRepository.GetAllListAsync()
+                               join hs in await _hseSubRepository.GetAllListAsync() on hc.Id equals hs.HSECategoryId into ps3
+                               from hs in ps3.DefaultIfEmpty()
+                               join hm in await _hseMainRepository.GetAllListAsync() on hs == null ? 0 : hs.HSEMainId equals hm.Id into ps4
+                               from hm in ps4.DefaultIfEmpty()
+                               group new { hs, hc, hm } by new { Type = (hc.Type == 1 ? "Leading" : "Lagging"), Name = hc.Name, StartDate = hm == null ? null : hm.ReportingPeriod, EndDate = hm == null ? null : hm.ReportingPeriodEnd, Site = hm == null ? null : hm.HSESiteId } into bGroup
                                //    where (startDate!=null && endDate!=null) ?  <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
                                //    orderby bGroup.Key vcxz
                                select new
@@ -154,7 +155,7 @@ namespace GRC.Web.Areas.App.Controllers
                                    Count = bGroup.Count(),
                                    Type = bGroup.Key.Type,
                                    Name = bGroup.Key.Name,
-                                   UnitSum = bGroup.Sum(c => c.hs.Unit),
+                                   UnitSum = bGroup.Sum(c => c.hs==null ? 0 :c.hs.Unit),
                                    Id = bGroup.FirstOrDefault().hc.Id,
                                    IsShow = bGroup.FirstOrDefault().hc.IsShow,
                                    Icon = bGroup.FirstOrDefault().hc.Fonticon,
@@ -182,9 +183,9 @@ namespace GRC.Web.Areas.App.Controllers
 
                 //}
                var HSEFilterData= HSEData.GroupBy(c=>new { c.Name,c.Type}).Select(c=>new {c.Key.Name,c.Key.Type, Unit = c.Sum(c => c.UnitSum), c.FirstOrDefault().Id }).ToList();
-                html += "<div class='col-md-6'><table id='checklist' class='table table-bordered table-sm'>";
+                html += "<div class='col-md-4'><table id='checklist' class='table table-bordered table-sm'>";
                 html += "<thead class='bg-primary-500'><tr><th>Leading Indicators</th><th>Data Entry</th><th>YTD</th></tr></thead>";
-                html1 += "<div class='col-md-6'><table id='checklist1' class='table table-bordered table-sm'>";
+                html1 += "<div class='col-md-1'></div><div class='col-md-4'><table id='checklist1' class='table table-bordered table-sm'>";
                 html1 += "<thead class='bg-primary-500'><tr><th>Lagging Indicators</th><th>Data Entry</th><th>YTD</th></tr></thead>";
 
                 //   sb.Append("<div class='col-md-6'><table id='checklist1' class='table table-bordered table-sm'>");

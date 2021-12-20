@@ -176,9 +176,8 @@ namespace GRC.Web.Areas.App.Controllers
 				return View(viewModel);
 			}
 
-        [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditActivities_Create, AppPermissions.Pages_InternalAuditActivities_Edit)]
         [IgnoreAntiforgeryToken]
-        public async Task<ActionResult> GetAuditPlanChecklistModel(int? auditPlanid)
+        public PartialViewResult GetAuditPlanChecklistModel(int? auditPlanid,int? InternalAuditSchedule)
         {
             //var checkIC= (from ic in _internalAuditPlanChecklistRepository.GetAll()
             //           where ic.InternalAuditPlanId == auditPlanid
@@ -189,6 +188,7 @@ namespace GRC.Web.Areas.App.Controllers
             //}
             //else
             //{
+               ViewBag.InternalAuditSchedule = InternalAuditSchedule  ; 
                 ViewBag.AuditPlanId = auditPlanid;
                 return PartialView("_GetAuditPlanChecklistModel");
            // }
@@ -366,13 +366,44 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         
                         NPOI.SS.UserModel.ICell cell = headerRow.GetCell(j);
-                        
+                        List<int> Orpr = new List<int>();
                         if (cell == null || string.IsNullOrWhiteSpace(cell.ToString())) continue;
-                        
-                        sb.Append("<th>" + cell.ToString() + "</th>");
-                        
+                        if (j > 4)
+                        {
+                            var isExist = (from op in _organizationProcessRepository.GetAll()
+                                           where op.OrganizationProcessName == cell.ToString()
+                                           select op).FirstOrDefault();
+                            if (isExist == null)
+                            {
+                                OrganizationProcess organizationProcess = new OrganizationProcess();
+                                organizationProcess.OrganizationProcessName = cell.ToString();
+                                if (AbpSession.TenantId != null)
+                                {
+                                    organizationProcess.TenantId = (int?)AbpSession.TenantId;
+                                }
+                                var id = await _organizationProcessRepository.InsertAndGetIdAsync(organizationProcess);
+                                await CurrentUnitOfWork.SaveChangesAsync();
+                                Orpr.Add(id);
+                                sb.Append("<th id='j-" + j + "' data-id='" + id + "'>" + cell.ToString() + "</th>");
+
+                            }
+                            else
+                            {
+
+                                Orpr.Add(isExist.Id);
+
+                                sb.Append("<th id='j-" + j + "' data-id='" + isExist.Id + "'>" + cell.ToString() + "</th>");
+                            }
+                        }
+                        else
+                        {
+
+                            sb.Append("<th>" + cell.ToString() + "</th>");
+                        }
+
+
                     }
-                    
+
                     sb.Append("</tr>");
                     
                     sb.AppendLine("<tr>");
@@ -390,6 +421,7 @@ namespace GRC.Web.Areas.App.Controllers
                         for (int colNumber = 0; colNumber < cellCount; colNumber++)
                         {
                             ICell cell = row.GetCell(colNumber, MissingCellPolicy.CREATE_NULL_AS_BLANK);
+
                             sb.Append("<td contenteditable='true'>" + cell.ToString() + "</td>");
                         }
 

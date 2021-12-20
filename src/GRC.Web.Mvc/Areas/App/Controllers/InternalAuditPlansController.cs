@@ -106,7 +106,7 @@ namespace GRC.Web.Areas.App.Controllers
             _internalAuditActivityRepository = internalAuditActivityRepository;
         }
 
-        public async Task<IActionResult> Index()
+        public ActionResult Index()
         {
             //         var model = new InternalAuditPlansViewModel
             //{
@@ -368,11 +368,17 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 
-        public async Task<ViewComponentResult> SendNotification(int id)
+        public async Task<ActionResult> SendNotification(int id)
         {
 
-            return ViewComponent("SendNotification", new { MasterRecordId = id ,ModuleId=7 }) ;
-
+            var data = (from s in _internalAuditScheduleRepository.GetAll()
+                        join p in _internalAuditPlanRepository.GetAll() on s.Id equals p.InternalAuditScheduleId
+                        where p.Id == id
+                        select s).FirstOrDefault();
+            data.Status = (int)GRC.Status.ModuleStatusNames.Audit.PlannedNotified;
+            await _internalAuditScheduleRepository.UpdateAsync(data);
+            //  return ViewComponent("SendNotification", new { MasterRecordId = id ,ModuleId=GRC.Status.ModuleStatusNames.ChatModuleName.InternalAuditPlan }) ;
+            return Json(true);
         }
 
 
@@ -408,7 +414,7 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(model);
         }
 
-        public async Task<JsonResult> IsFinish(int AuditTypeId,bool IsProcess)
+        public JsonResult IsFinish(int AuditTypeId,bool IsProcess)
         {
             int CLQ = 0;
             int AQ = 0;
@@ -476,21 +482,20 @@ namespace GRC.Web.Areas.App.Controllers
                     {
 
                         icId = await _internalAuditPlanChecklistRepository.InsertAndGetIdAsync(IC);
+                        
+                        CreateOrEditInternalAuditScheduleDto auditS = new CreateOrEditInternalAuditScheduleDto
+                        {
+                            Id = auditscheduleId,
+                            Status = (int?)GRC.Status.ModuleStatusNames.Audit.InProgress
+                        };
+                        var id = await _internalAuditSchedulesAppService.CreateOrEdit(auditS);
                         await _unitOfWorkManager.Current.SaveChangesAsync();
 
                         unitOfWork.Complete();
                     }
                     
 
-                    var planSchid = (from a in _internalAuditPlanRepository.GetAll()
-                                     where a.Id == auditPlanId.Value
-                                     select a.InternalAuditScheduleId).FirstOrDefault();
-                    CreateOrEditInternalAuditScheduleDto auditS = new CreateOrEditInternalAuditScheduleDto
-                    {
-                        Id = planSchid,
-                        Status = 5
-                    };
-               var id= await _internalAuditSchedulesAppService.CreateOrEdit(auditS);
+                  
                 }
                 else
                 {
@@ -718,18 +723,11 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<ActionResult> InternalAuditPlanChecklistByProcess(int? auditPlanId, int? checklistId, int? auditscheduleId, bool isthere = false)
         {
 
-            List<ChecklistMasterDto> ChecklistMaster = null;
             List<ChecklistQuestionDto> ChecklistQuestion = new List<ChecklistQuestionDto>();
             List<ChecklistQuestionDto> ChecklistQuestions = new List<ChecklistQuestionDto>();
-
-            ChecklistQuestionDto ChecklistQuestionSingle = null;
-            ManagementSystemTypeDto ManagementSystemType = new ManagementSystemTypeDto();
             CreateOrEditChecklistDetailDto ChecklistDetail = null;
-
-            List<ChecklistSubClauseDto> ChecklistSubClause = null;
             List<ChecklistSubClauseDto> ChecklistSubClauses = new List<ChecklistSubClauseDto>();
 
-            ChecklistSubClauseDto ChecklistSubClauseSingle = null;
             int icId = 0;
             if (!isthere)
             {
@@ -750,21 +748,20 @@ namespace GRC.Web.Areas.App.Controllers
                     {
 
                         icId = await _internalAuditPlanChecklistRepository.InsertAndGetIdAsync(IC);
+                        
+                        CreateOrEditInternalAuditScheduleDto auditS = new CreateOrEditInternalAuditScheduleDto
+                        {
+                            Id = auditscheduleId,
+                            Status = (int?)GRC.Status.ModuleStatusNames.Audit.InProgress
+                        };
+                        var id = await _internalAuditSchedulesAppService.CreateOrEdit(auditS);
                         await _unitOfWorkManager.Current.SaveChangesAsync();
 
                         unitOfWork.Complete();
                     }
 
 
-                    var planSchid = (from a in _internalAuditPlanRepository.GetAll()
-                                     where a.Id == auditPlanId.Value
-                                     select a.InternalAuditScheduleId).FirstOrDefault();
-                    CreateOrEditInternalAuditScheduleDto auditS = new CreateOrEditInternalAuditScheduleDto
-                    {
-                        Id = planSchid,
-                        Status = 5
-                    };
-                    var id = await _internalAuditSchedulesAppService.CreateOrEdit(auditS);
+
                 }
                 else
                 {
@@ -942,7 +939,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<PartialViewResult> AddEditQuestionByProcess(int id, int OrganizationProcessId, int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
+        public PartialViewResult AddEditQuestionByProcess(int id, int OrganizationProcessId, int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
         {
             ChecklistQuestion getChecklistQuestionForEditOutput = null;
             int CLQ = 0;

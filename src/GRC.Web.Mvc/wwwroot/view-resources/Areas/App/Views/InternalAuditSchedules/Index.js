@@ -48,7 +48,9 @@
         $('.checklistClause').click(function () {
             debugger;
             $("#clType").val(1);
-            var id = $(this)[0].id.split("-");
+            var id = $(this).id;
+            var Sid = $(this).data("id");
+
             if (id == "") {
                 abp.notify.info(app.localize('AuditplanOrChecklistNotExist'));
 
@@ -78,17 +80,17 @@
                     async: false,
                     //contentType: "application/json; charset=utf-8",
                     data: {
-                        "auditTypeId": id[0]
+                        "auditTypeId": id
                     },
                     success: function (data) {
                         debugger;
                         abp.ui.clearBusy()
                         if (data.result != null) {
-                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId + "&auditscheduleId=" + id[1];
+                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId + "&auditscheduleId=" + Sid;
 
                         }
                         else {
-                            _createChecklistModal.open({ auditPlanid: id[0] });
+                            _createChecklistModal.open({ auditPlanid: id, InternalAuditSchedule: Sid });
 
                         }
                         // Dual Listbox
@@ -130,7 +132,9 @@
             debugger;
             $("#clType").val(2);
 
-            var id = $(this)[0].id.split("-");
+            var id = $(this).id;
+            var Sid = $(this).data("id");
+
             if (id == "") {
                 abp.notify.info(app.localize('AuditplanOrChecklistNotExist'));
 
@@ -160,17 +164,17 @@
                     async: false,
                     //contentType: "application/json; charset=utf-8",
                     data: {
-                        "auditTypeId": id[0]
+                        "auditTypeId": id
                     },
                     success: function (data) {
                         debugger;
                         abp.ui.clearBusy()
                         if (data.result != null) {
-                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId + "&auditscheduleId=" + id[1];
+                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId + "&auditscheduleId=" + Sid;
 
                         }
                         else {
-                            _createChecklistModal.open({ auditPlanid: id[0] });
+                            _createChecklistModal.open({ auditPlanid: id, InternalAuditSchedule: Sid });
 
                         }
                         // Dual Listbox

@@ -39,18 +39,17 @@
 </tr>`;
         $('.table-add').on('click', 'i', () => {
             const $clone = $tableID.find('tbody tr').last().clone(true).removeClass('hide table-line');
-            if ($tableID.find('tbody tr').length === 0)
-            {
+            if ($tableID.find('tbody tr').length === 0) {
                 $('tbody').append(newTr);
             }
             $tableID.find('table').append($clone);
-    });
-    $tableID.on('click', '.table-remove', function () { $(this).parents('tr').detach(); });
-    $tableID.on('click', '.table-up', function () {
-        const $row = $(this).parents('tr');
-        if($row.index() === 0) { return; } $row.prev().before($row.get(0));
-    });
-        $tableID.on('click','.table-down', function () {
+        });
+        $tableID.on('click', '.table-remove', function () { $(this).parents('tr').detach(); });
+        $tableID.on('click', '.table-up', function () {
+            const $row = $(this).parents('tr');
+            if ($row.index() === 0) { return; } $row.prev().before($row.get(0));
+        });
+        $tableID.on('click', '.table-down', function () {
             const $row = $(this).parents('tr');
             $row.next().after($row.get(0));
         }); // A few jQuery helpers for exporting only jQuery.fn.pop = [].pop;
@@ -63,12 +62,12 @@
             $rows.each(function () {
                 const $td = $(this).find('td'); const h = {}; // Use the headers from earlier to name our hash keys 
                 headers.forEach((header, i) => {
-            h[header] =
-            $td.eq(i).text();
-        }); data.push(h);
-    }); // Output the result
-    $EXPORT.text(JSON.stringify(data));
-});
+                    h[header] =
+                        $td.eq(i).text();
+                }); data.push(h);
+            }); // Output the result
+            $EXPORT.text(JSON.stringify(data));
+        });
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -217,53 +216,113 @@
                 return;
             }
             ChecklistMasters = [];
-
+            debugger;
             var checklistDetail = _$checklistDetailInformationForm.serializeFormToObject();
             var table = document.getElementById('checklist');
-            var rows = table.getElementsByTagName('tr');
-            for (var i = 1; i < rows.length; i++) {
+            var rowCount = $("#checklist tr").length;
+            var colCount = $("#checklist tr th").length;
+            var OrProcess = []
+            var a = -1;
+            var b = -1;
+            var c = -1;
+            var d = 0;
+            //for (var i = 0; i < 1; i++)
+            //        {
+            //              for (var jw = 5; jw < colCount; jw++)
+            //              {
+            //                  var OrProcessjson = {}
 
-                rows[i].i = i;
-                rows[i].onclick = function () {
+            //                  OrProcessjson["OrganizationProcessName"] = table.rows[i].cells[jw].innerHTML;
+            //                  OrProcess.push(OrProcessjson);
 
-                    ocb = table.rows[this.i].cells[0].innerHTML;
-                    area = table.rows[this.i].cells[1].innerHTML;
-                    name = table.rows[this.i].cells[2].innerHTML;
-                    cell = table.rows[this.i].cells[3].innerHTML;
-                    nick = table.rows[this.i].cells[4].innerHTML;
-                    alert('ocb: ' + ocb + ' area: ' + area + ' name: ' + name + ' cell: ' + cell + ' nick: ' + nick);
-                };
-            }
-            for (i in checklistDetail.Repeated0) {
-                var json = {};
-                json["MainClauseTitle"] = checklistDetail.Repeated0[i].MainClauseTitle || '';
-                ChecklistMasters.push(json);
-                ChecklistSubClause = [];
+            //               }
+            //          }
+            var jsonCL = {};
+            //  json["MainClauseTitle"] = checklistDetail.Repeated0[i].MainClauseTitle || '';
 
-                for (j in checklistDetail.Repeated0[i].Repeated1) {
-                    var json1 = {};
-                    json1["SubClause"] = checklistDetail.Repeated0[i].Repeated1[j].ClauseNo || '';
-                    ChecklistSubClause.push(json1);
-                    ChecklistMasters[i].ChecklistSubClauses = ChecklistSubClause;
-                    ChecklistQuestion = [];
+            for (var i = 1; i < rowCount; i++) {
 
-                    for (k in checklistDetail.Repeated0[i].Repeated1[j].Repeated2) {
-                        var json2 = {};
-                        json2["Question"] = checklistDetail.Repeated0[i].Repeated1[j].Repeated2[k].Question || '';
-                        ChecklistQuestion.push(json2);
-                        ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions = ChecklistQuestion;
-                        SelectedChecklistQuestionOrganizationProcess = [];
-                        for (l in checklistDetail.Repeated0[i].Repeated1[j].Repeated2[k].OrganizationProcess) {
-                            var json3 = {};
-                            json3["OrganizationProcessId"] = checklistDetail.Repeated0[i].Repeated1[j].Repeated2[k].OrganizationProcess[l] || '';
-                            SelectedChecklistQuestionOrganizationProcess.push(json3);
-                            ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses = SelectedChecklistQuestionOrganizationProcess;
+                if (table.rows[i].cells[0].innerHTML != "") {
+                    checklistDetail.ChecklistName = table.rows[i].cells[0].innerHTML;
+                    checklistDetail.Description = table.rows[i].cells[1].innerHTML;
+                }
+                for (var w = 2; w < colCount; w++) {
+                    if (w == 2) {
+                        if (table.rows[i].cells[w].innerHTML != "") {
+                            a++;
+                            var jsonCM = {};
+                            jsonCM["MainClauseTitle"] = table.rows[i].cells[w].innerHTML;
+                            ChecklistMasters.push(jsonCM);
+                            ChecklistSubClause = [];
+                            b = -1;
                         }
                     }
+                    if (w == 3) {
+                        if (table.rows[i].cells[w].innerHTML != "") {
+                            b++;
+                            var jsonSC = {};
+                            jsonSC["SubClause"] = table.rows[i].cells[w].innerHTML;
+                            ChecklistSubClause.push(jsonSC);
+                            ChecklistMasters[a].ChecklistSubClauses = ChecklistSubClause;
+                            ChecklistQuestion = [];
+                            c = -1
+                        }
+                    }
+                    if (w == 4) {
+                        if (table.rows[i].cells[w].innerHTML != "") {
+                            c++;
+                            var jsonQ = {};
+                            jsonQ["Question"] = table.rows[i].cells[w].innerHTML;
+                            ChecklistQuestion.push(jsonQ);
+                            ChecklistMasters[a].ChecklistSubClauses[b].ChecklistQuestions = ChecklistQuestion;
+                            SelectedChecklistQuestionOrganizationProcess = [];
+                        }
+                    }
+                    if (w > 4 && w < colCount) {
+                        // if (table.rows[i].cells[w].innerHTML != "") {
+                        var jsonOP = {};
+                        debugger
+                        jsonOP["OrganizationProcessId"] = $("#j-" + w).data("id");
+                        jsonOP["OrganizationProcessName"] = table.rows[0].cells[w].innerHTML;
+
+                        SelectedChecklistQuestionOrganizationProcess.push(jsonOP);
+                        ChecklistMasters[a].ChecklistSubClauses[b].ChecklistQuestions[c].ChecklistQuestionOrganizationProcesses = SelectedChecklistQuestionOrganizationProcess;
+                        // }
+                    }
+
                 }
             }
-            checklistDetail.ChecklistMasters = ChecklistMasters,
-                abp.ui.setBusy();
+            //for (i in checklistDetail.Repeated0) {
+            //    var json = {};
+            //    json["MainClauseTitle"] = checklistDetail.Repeated0[i].MainClauseTitle || '';
+            //    ChecklistMasters.push(json);
+            //    ChecklistSubClause = [];
+
+            //    for (j in checklistDetail.Repeated0[i].Repeated1) {
+            //        var json1 = {};
+            //        json1["SubClause"] = checklistDetail.Repeated0[i].Repeated1[j].ClauseNo || '';
+            //        ChecklistSubClause.push(json1);
+            //        ChecklistMasters[i].ChecklistSubClauses = ChecklistSubClause;
+            //        ChecklistQuestion = [];
+
+            //        for (k in checklistDetail.Repeated0[i].Repeated1[j].Repeated2) {
+            //            var json2 = {};
+            //            json2["Question"] = checklistDetail.Repeated0[i].Repeated1[j].Repeated2[k].Question || '';
+            //            ChecklistQuestion.push(json2);
+            //            ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions = ChecklistQuestion;
+            //            SelectedChecklistQuestionOrganizationProcess = [];
+            //            for (l in checklistDetail.Repeated0[i].Repeated1[j].Repeated2[k].OrganizationProcess) {
+            //                var json3 = {};
+            //                json3["OrganizationProcessId"] = checklistDetail.Repeated0[i].Repeated1[j].Repeated2[k].OrganizationProcess[l] || '';
+            //                SelectedChecklistQuestionOrganizationProcess.push(json3);
+            //                ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses = SelectedChecklistQuestionOrganizationProcess;
+            //            }
+            //        }
+            //    }
+            //}
+            checklistDetail.ChecklistMasters = ChecklistMasters;
+            checklistDetail.OrganizationProcesses = OrProcess;
+            abp.ui.setBusy();
             _checklistDetailsService.createOrEdit(
                 checklistDetail
             ).done(function () {
@@ -284,7 +343,7 @@
 
         $('#saveBtn').click(function () {
             save(function () {
-                window.location = "/App/ChecklistDetails";
+                window.location = "/App/InternalAuditSchedules/Setup";
             });
         });
 

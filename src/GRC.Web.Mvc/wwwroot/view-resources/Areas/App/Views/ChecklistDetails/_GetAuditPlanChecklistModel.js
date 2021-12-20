@@ -1,14 +1,13 @@
-﻿var dataTable;
-var clType = $("#clType").val();
+﻿
 (function ($) {
     app.modals.SelectAuditPlanChecklist = function () {
         var _checklistDetailsService = abp.services.app.checklistDetails;
         var link;
-
+        var dataTable;
+        var clType = $("#clType").val();
         var _modalManager;
         this.init = function (modalManager) {
             _modalManager = modalManager;
-
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
@@ -25,7 +24,7 @@ var clType = $("#clType").val();
                 ajax: function (data, callback, settings) {
                     debugger
 
-                    var filter = modal.find('#TblBranchContactsSearchForm').serializeFormToObject(true);
+                    var filter = { filter: clType  };
                     filter.maxResultCount = data.length;
                     filter.skipCount = data.start;
                     abp.ui.setBusy(_$checklistDetailsTable);
@@ -113,14 +112,15 @@ var clType = $("#clType").val();
 
             modal.find(':button:contains("Save")').click(function () {
                 auditPlanId = modal.find("#auditPlanId").val();
+                auditscheduleId = modal.find("#InternalAuditScheduleCLId").val();
                 checklistId = modal.find("input[name='chkName']:checked").val();
                 debugger;
               
                 if (clType == "1") {
-                    link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
+                    link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
                 }
                 else {
-                    link = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId;
+                    link = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
 
                 }
                 window.location = link;
@@ -155,4 +155,4 @@ var clType = $("#clType").val();
         
      
     };
-})();
+})(jQuery);

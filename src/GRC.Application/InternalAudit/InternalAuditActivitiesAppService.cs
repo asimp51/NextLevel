@@ -90,7 +90,8 @@ namespace GRC.InternalAudit
                                 Description = o.Description,
                                 InternalAuditPlanId = o.InternalAuditPlanId,
                                 Id = o.Id,
-								DayDate=o.DayDate
+								DayDate=o.DayDate,
+								Department=o.Department
 								
 							},
 				             OrganizationUnit = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),

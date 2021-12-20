@@ -6,31 +6,35 @@
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("SelectChecklist")))
 
-@{ 
-    @if(ViewBag.AuditPlanId != null)
+@{
+    @if (ViewBag.AuditPlanId != null)
     {
         <input type="hidden" id="auditPlanId" value="@ViewBag.AuditPlanId" />
     }
-  }
+    @if (ViewBag.InternalAuditSchedule != null)
+    {
+        <input type="hidden" id="InternalAuditScheduleCLId" value="@ViewBag.InternalAuditSchedule" />
+    }
+}
 <div class="modal-body">
-   
-        <div>
-            <div style="margin-top: 10px;">
-                <table id="ChecklistDetailsTable" class="table table-bordered table-hover table-striped w-100">
-                    <thead>
-                        <tr>
-                            <th></th>
-                            <th>@L("ChecklistName")</th>
-                            <th>@L("ChecklistDescription")</th>
+
+    <div>
+        <div style="margin-top: 10px;">
+            <table id="ChecklistDetailsTable" class="table table-bordered table-hover table-striped w-100">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>@L("ChecklistName")</th>
+                        <th>@L("ChecklistDescription")</th>
 
 
-                        </tr>
-                    </thead>
-                </table>
-            </div>
-
+                    </tr>
+                </thead>
+            </table>
         </div>
-    
+
+    </div>
+
 </div>
 
 

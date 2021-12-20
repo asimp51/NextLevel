@@ -15,7 +15,7 @@ namespace GRC.InternalAudit.Dtos
 		public string Description { get; set; }
 
 		public int InternalAuditPlanId { get; set; }
-		public int Department { get; set; }
+		public int? Department { get; set; }
 		public string DepartmentName { get; set; }
 		public List<string>  TeamName { get; set; }
 

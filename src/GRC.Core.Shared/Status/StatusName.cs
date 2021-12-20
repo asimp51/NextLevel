@@ -55,6 +55,7 @@ namespace GRC.Status
         Document = 5,
         Checklist = 6,
         Incident = 7,
+        InternalAuditPlan = 8,
 
 
         }

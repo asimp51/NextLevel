@@ -215,7 +215,7 @@
             modalClass: 'GetPlanModal'
         });
         var _NotificationModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/InternalAuditPlans/SendNotificaion',
+            viewUrl: abp.appPath + 'App/InternalAuditPlans/SendNotification',
             // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
             modalClass: 'NotificationModal'
         });
@@ -225,7 +225,20 @@
 
         });
         $('#Notification').click(function () {
-            _NotificationModal.open({ id: $("#id").val() });
+            $.ajax({
+                url: abp.appPath + "App/InternalAuditPlans/SendNotification",
+                type: 'POST',
+                datatype: 'json',
+                data: { id: $("#id").val() },
+                success: function (data) {
+                    abp.ui.clearBusy();
+
+                    window.location = "/App/InternalAuditSchedules";
+
+                }
+
+            });
+            //  _NotificationModal.open({ id: $("#id").val() });
         });
 
         function save(successCallback) {

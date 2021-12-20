@@ -248,18 +248,18 @@
                                                                         <div data-toggle="tooltip" data-placement="auto" title="" data-original-title="@L("Checklist")" class="dropdown-menu" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 37px; left: 0px;">
                                                                             @if (itm.InternalAuditPlanChecklist != null && itm.InternalAuditPlanChecklist.Type == 1)
                                                                             {
-                                                                                <a class="dropdown-item checklistClause" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString()+"-"+itm.InternalAuditSchedule.Id)">@L("ByClause")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>
+                                                                                <a class="dropdown-item checklistClause" href="#" data-id="@itm.InternalAuditSchedule.Id" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByClause")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>
 
                                                                             }
                                                                             else if (itm.InternalAuditPlanChecklist != null && itm.InternalAuditPlanChecklist.Type == 2)
                                                                             {
-                                                                                <a class="dropdown-item checklistProcess" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString()+"-"+itm.InternalAuditSchedule.Id)">@L("ByProcess")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>
+                                                                                <a class="dropdown-item checklistProcess" href="#" data-id="@itm.InternalAuditSchedule.Id" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByProcess")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>
 
                                                                             }
                                                                             else
                                                                             {
-                                                                                <a class="dropdown-item checklistClause" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByClause")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>
-                                                                                <a class="dropdown-item checklistProcess" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByProcess")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>
+                                                                                <a class="dropdown-item checklistClause" href="#" data-id="@itm.InternalAuditSchedule.Id" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByClause")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>
+                                                                                <a class="dropdown-item checklistProcess" href="#" data-id="@itm.InternalAuditSchedule.Id" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByProcess")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>
 
                                                                             }
                                                                         </div>

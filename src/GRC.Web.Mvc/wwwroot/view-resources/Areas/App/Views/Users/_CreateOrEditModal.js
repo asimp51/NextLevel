@@ -8,10 +8,7 @@
         var _$userInformationForm = null;
         var _passwordComplexityHelper = new app.PasswordComplexityHelper();
         var _organizationTree;
-        debugger;
-        var sig = $('#Sign').val();
       //  $('.sigPad').signaturePad({ displayOnly: true }).regenerate(sig)
-        var instance = $('.sigPad').signaturePad();
         function _findAssignedRoleNames() {
             var assignedRoleNames = [];
 
@@ -65,16 +62,25 @@
                 });
 
             _modalManager.getModal().find('[data-toggle=tooltip]').tooltip();
+            
         };
-
+    
+       
         this.save = function () {
             if (!_$userInformationForm.valid()) {
                 return;
             }
 
             var assignedRoleNames = _findAssignedRoleNames();
-            $("#Signature").val(instance.getSignatureImage());
-            debugger;
+           
+            if ($('.sigPad').signaturePad().getSignatureString().length == 0) {
+                $("#Signature").val($('#Sign').val())
+            }
+            else {
+                $("#Signature").val($('.sigPad').signaturePad().getSignatureString());
+
+            }
+
             var user = _$userInformationForm.serializeFormToObject();
 
             if (user.SetRandomPassword) {

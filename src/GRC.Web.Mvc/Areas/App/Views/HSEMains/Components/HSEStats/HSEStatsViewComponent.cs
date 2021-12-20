@@ -65,7 +65,7 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
             datalist.Datasets = new List<Dataset>();
             datalist1.Datasets = new List<Dataset>();
             var chartData = new ChartDataStructure();
-            ViewBag.Data = 0;
+            ViewBag.Data = null;
             datalist1.Labels = new List<string>() { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
 
             Random r = new Random();
@@ -94,11 +94,12 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
             //                   //Date = bGroup.ToList().,
             //                   //Site=bGroup.FirstOrDefault().hm.HSESiteFk.SiteName,
             //               }).AsQueryable();
-            var HSEData = (from hm in await _hseMainRepository.GetAllListAsync()
-                           join hs in await _hseSubRepository.GetAllListAsync() on hm.Id equals hs.HSEMainId
-                           join hc in await _hseCategoryRepository.GetAllListAsync() on hs.HSECategoryId equals hc.Id into ps4
-                           from hc in ps4.DefaultIfEmpty()
-                           group new { hs, hc, hm } by new { Type = (hc.Type == 1 ? "Leading" : "Lagging"), Name = hc.Name, Date = hm.ReportingPeriod, Site = hm.HSESiteId } into bGroup
+            var HSEData = (from hc in await _hseCategoryRepository.GetAllListAsync()
+                           join hs in await _hseSubRepository.GetAllListAsync() on hc.Id equals hs.HSECategoryId into ps3
+                           from hs in ps3.DefaultIfEmpty()
+                           join hm in await _hseMainRepository.GetAllListAsync() on hs == null ? 0 : hs.HSEMainId equals hm.Id into ps4
+                           from hm in ps4.DefaultIfEmpty()
+                           group new { hs, hc, hm } by new { Type = (hc.Type == 1 ? "Leading" : "Lagging"), Name = hc.Name, Date = hm == null ? null : hm.ReportingPeriod, Site = hm == null ? null : hm.HSESiteId } into bGroup
                            //    where (startDate!=null && endDate!=null) ?  <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
                            //    orderby bGroup.Key vcxz
                            select new
@@ -106,7 +107,7 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                                Count = bGroup.Count(),
                                Type = bGroup.Key.Type,
                                Name = bGroup.Key.Name,
-                               Unit = bGroup.Sum(c => c.hs.Unit),
+                               Unit = bGroup.Sum(c => c.hs==null ? 0 :c.hs.Unit),
                                Id = bGroup.FirstOrDefault().hc.Id,
                                IsShow = bGroup.FirstOrDefault().hc.IsShow,
                                Fav = bGroup.FirstOrDefault().hc.Favorite,
@@ -154,10 +155,10 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
             //}
             if (HSEData.Count() != 0)
             {
-                var HSEGroupByType = HSEData.GroupBy(c => new { c.Type, c.Name, c.Icon, c.IsShow }).Select(c => new { c.Key.Type, c.Key.Name, c.Key.Icon, c.Key.IsShow, Unit = c.Sum(c => c.Unit) }).ToList();//.AsEnumerable().Select(c => c.ToExpando());
+                var HSEGroupByType = HSEData.GroupBy(c => new { c.Type, c.Name, c.Icon, c.IsShow }).Select(c => new { c.Key.Type, c.Key.Name, c.Key.Icon, c.Key.IsShow, Unit = c.Sum(c => c.Unit) }).Where(c => c.Unit != 0).ToList();//.AsEnumerable().Select(c => c.ToExpando());
                 ViewBag.Data = HSEGroupByType.AsEnumerable().Select(c => c.ToExpando());
 
-                var HSEGroupByDate = HSEData.GroupBy(c => new { c.Type, c.Date }).Select(c => new { c.Key.Type, c.Key.Date, Unit = c.Sum(c => c.Unit) }).ToList();
+                var HSEGroupByDate = HSEData.GroupBy(c => new { c.Type, c.Date }).Select(c => new { c.Key.Type, c.Key.Date, Unit = c.Sum(c => c.Unit) }).Where(c=>c.Date!=null).ToList();
                 foreach (var itm in HSEGroupByType)
                 {
                     datalist.Labels.Add(itm.Name);
@@ -165,7 +166,7 @@ namespace GRC.Web.Areas.App.Views.HSEMains.Components.HSEStats
                 //  var data2 = new List<ChartLabelData>();
                 var type = HSEGroupByType.GroupBy(c => c.Type).ToList();
                 var name = HSEData.GroupBy(c => c.Name).ToList();
-                var HSEGroupByName = HSEData.GroupBy(c => new { c.Name, c.Date }).Select(c => new { c.Key.Name, c.Key.Date, Unit = c.FirstOrDefault().Unit }).ToList();
+                var HSEGroupByName = HSEData.GroupBy(c => new { c.Name, c.Date }).Select(c => new { c.Key.Name, c.Key.Date, Unit = c.FirstOrDefault().Unit }).Where(c=>c.Date!=null).ToList();
 
                 // chartData.labels = datalist.Labels.ToArray();
                 var labelsm = new List<KeyValuePair<int, string>> {

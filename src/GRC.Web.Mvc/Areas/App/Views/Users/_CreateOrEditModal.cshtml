@@ -5,10 +5,20 @@
 @using GRC.Authorization.Users
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.Users
+@using Newtonsoft.Json;
+
 @model CreateOrEditUserModalViewModel
 
 <script>
     window.passwordComplexitySetting = @Html.Raw(Model.PasswordComplexitySetting.ToJsonString(indented: true));
+    //if ($("#Signature").val() != "") {
+    //            $('.sigPad').signaturePad({
+    //                displayOnly: true
+    //            }).regenerate($("#Signature").val());
+    //        }
+    //        else {
+    //            $('.sigPad').signaturePad();
+    //        }
 </script>
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditUser") + ": " + Model.User.UserName) : L("CreateNewUser")))
 
@@ -39,6 +49,8 @@
                     <input type="hidden" name="Id" value="@Model.User.Id" />
 
                 }
+                @*<input type="hidden" name="IsEdit" id="IsEdit" value="@Model.IsEditMode" />*@
+
                 <input type="hidden" name="signature" id="Signature" value="@Model.User.Signature" />
 
                 <div class="row">
@@ -84,23 +96,63 @@
                         <span class="form-text text-muted">@L("CanNotChangeAdminUserName")</span>
                     }
                 </div>
-
-                <div class="sigPad">
-                    <label for="name">@L("Signature")</label>
-                    <input type="text" name="sign" id="Sign" class="form-control">
-                    <p class="typeItDesc" style="display: block;">Review your signature</p>
-                    <p class="drawItDesc" style="display: none;">Draw your signature</p>
-                    <ul class="sigNav" style="display: block;">
-                        <li class="typeIt"><a href="#type-it" class="current">Type It</a></li>
-                        <li class="drawIt"><a href="#draw-it">Draw It</a></li>
-                        <li class="clearButton" style="display: none;"><a href="#clear">Clear</a></li>
-                    </ul>
-                    <div class="sig sigWrapper" style="display: block;">
-                        <div class="typed">@Model.User.Signature</div>
-                        <canvas class="pad" width="198" height="55"></canvas>
-                        <input type="hidden" name="output-2" class="output" value="">
+                @if (Model.IsEditMode && Model.User.Signature != null)
+                {
+                    if (Model.User.Signature != null && Model.User.Signature.Contains(Model.User.Name))
+                    {
+                        <div class="sigPad signed">
+                            <div class="sigWrapper">
+                                <div class="typed">@Model.User.Signature</div>
+                                <canvas class="pad" width="200" height="55"></canvas>
+                            </div>
+                            <p>@Model.User.Name @Model.User.Surname<br>@*July 1, 1867*@</p>
+                        </div>
+                        <script>
+                            $('.sigPad').signaturePad({ displayOnly: true });
+                        </script>
+                    }
+                    else
+                    {
+                        <div class="sigPad signed">
+                            <div class="sigWrapper">
+                                <div class="typed">@Model.User.Signature</div>
+                                <canvas class="pad" width="200" height="55"></canvas>
+                            </div>
+                            <p>@Model.User.Name @Model.User.Surname<br>@*July 1, 1867*@</p>
+                        </div>
+                        //{
+                        //    var jso = JsonConvert.SerializeObject(Model.User.Signature);
+                        //}
+                        <script>
+                            $('.sigPad').signaturePad({
+                        displayOnly: true
+                            }).regenerate(@Html.Raw(Model.User.Signature));
+                        </script>
+                    }
+                }
+                else
+                {
+                    <div class="sigPad">
+                        <label for="name">@L("Signature")</label>
+                        <input type="text" name="sign" id="Sign" class="form-control">
+                        <p class="typeItDesc" style="display: block;">Review your signature</p>
+                        <p class="drawItDesc" style="display: none;">Draw your signature</p>
+                        <ul class="sigNav" style="display: block;">
+                            <li class="typeIt"><a href="#type-it" class="current">Type It</a></li>
+                            <li class="drawIt"><a href="#draw-it">Draw It</a></li>
+                            <li class="clearButton" style="display: none;"><a href="#clear">Clear</a></li>
+                        </ul>
+                        <div class="sig sigWrapper" style="display: block;">
+                            <div class="typed"></div>
+                            <canvas class="pad" width="198" height="55"></canvas>
+                            <input type="hidden" name="output-2" class="output" value="">
+                        </div>
                     </div>
-                </div>
+                    <script>
+                        $('.sigPad').signaturePad();
+                    </script>
+
+                }
                 @*<div class="frame-wrap">
             <div class="demo">
                 <div class="custom-control custom-checkbox">
