@@ -306,6 +306,7 @@
 
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="Areas\App\Views\Shared\NewFolder\" />
     <Folder Include="wwwroot\SmartAdmin1\js\dependency\NewFolder\" />
   </ItemGroup>
 

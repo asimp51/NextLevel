@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.CAR
 {
-	[AbpAuthorize(AppPermissions.Pages_FiveWhies)]
     public class FiveWhiesAppService : GRCAppServiceBase, IFiveWhiesAppService
     {
 		 private readonly IRepository<FiveWhy> _fiveWhyRepository;
@@ -76,7 +75,6 @@ namespace GRC.CAR
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_FiveWhies_Edit)]
 		 public async Task<GetFiveWhyForEditOutput> GetFiveWhyForEdit(EntityDto input)
          {
             var fiveWhy = await _fiveWhyRepository.FirstOrDefaultAsync(input.Id);
@@ -97,7 +95,6 @@ namespace GRC.CAR
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_FiveWhies_Create)]
 		 protected virtual async Task<int> Create(CreateOrEditFiveWhyDto input)
          {
             var fiveWhy = ObjectMapper.Map<FiveWhy>(input);
@@ -124,7 +121,6 @@ namespace GRC.CAR
 			return Id;
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_FiveWhies_Edit)]
 		 protected virtual async Task Update(CreateOrEditFiveWhyDto input)
          {
             var fiveWhy = await _fiveWhyRepository.FirstOrDefaultAsync((int)input.Id);
@@ -143,7 +139,6 @@ namespace GRC.CAR
 			ObjectMapper.Map(input, fiveWhy);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_FiveWhies_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _fiveWhyRepository.DeleteAsync(input.Id);

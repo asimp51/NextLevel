@@ -8,87 +8,186 @@
 
     var data = ViewBag.data;
 }
+<style type="text/css">
+
+    .window {
+        font-weight: bold;
+        cursor: pointer;
+        border: 1px solid #346789;
+        box-shadow: 2px 2px 10px #aaa;
+        -o-box-shadow: 2px 2px 10px #aaa;
+        -webkit-box-shadow: 2px 2px 10px #aaa;
+        -moz-box-shadow: 2px 2px 10px #aaa;
+        -moz-border-radius: 0.5em;
+        border-radius: 0.5em;
+        /*
+            opacity:0.8;
+            filter:alpha(opacity=80);
+            */
+        width: 10em;
+        height: auto;
+        padding: 0.5em 0em;
+        text-align: center;
+        z-index: 20;
+        position: absolute;
+        background-color: #eeeeef;
+        color: black;
+        font-family: helvetica;
+        font-size: 0.9em;
+        word-wrap: break-word;
+    }
+
+        .window:hover {
+            box-shadow: 2px 2px 10px #444;
+            -o-box-shadow: 2px 2px 10px #444;
+            -webkit-box-shadow: 2px 2px 10px #444;
+            -moz-box-shadow: 2px 2px 10px #444;
+            /*
+            opacity:0.6;
+            filter:alpha(opacity=60);
+            */
+        }
+
+    /*
+        .window > div {
+            margin-top: 19%;
+            margin-bottom: 19%;
+        }
+        */
+
+    .hidden {
+        display: none;
+    }
+
+    .collapser {
+        cursor: pointer;
+        border: 1px dotted gray;
+        z-index: 21;
+    }
+
+    .errorWindow {
+        border: 2px solid red;
+    }
+
+    #treemain {
+        height: 500px;
+        width: 100%;
+        position: relative;
+        overflow: auto;
+    }
+</style>
 <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/demo/jsplumb-1.7.10.js" asp-append-version="true"></script>
 <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/jsplumb-tree.js" asp-append-version="true"></script>
 
-<div id="treemain">
+<div class="card border mb-g">
+    <!-- notice the additions of utility paddings and display properties on .card-header -->
+    <!--<div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">-->
+    <!-- we wrap header title inside a span tag with utility padding -->
+    <!--<div class="card-title">
+            <i class="fal fa-file-alt"></i>
+            Attach Evidence
+        </div>
+
+    </div>-->
+    <div class="card-body">
+
+        @*<div class="panel-tag">
+                Please Describe
+            </div>*@
+        <label class="form-label"> @L("5WhysAnalysis") </label>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div id="treemain">
 
 
-    @*<div id='node_1' class='window hidden' data-id='1' data-myid='76' data-parent='' data-first-child='2' data-next-sibling=''>this is test</div>
-    <div id='node_2' class='window hidden' data-id='2' data-myid='77' data-parent='1' data-first-child='5' data-next-sibling='3'>Y1 this is test this is test this is test</div>
-    <div id='node_3' class='window hidden' data-id='3' data-myid='78' data-parent='1' data-first-child='' data-next-sibling='4'>Y2 this is test this is test this is test</div>
-    <div id='node_4' class='window hidden' data-id='4' data-myid='79' data-parent='1' data-first-child='' data-next-sibling=''>Y3 this is test this is test this is test</div>
-    <div id='node_5' class='window hidden' data-id='5' data-myid='80' data-parent='2' data-first-child='7' data-next-sibling='6'>Y1.1 this is test this is test this is test</div>
-    <div id='node_6' class='window hidden' data-id='6' data-myid='81' data-parent='2' data-first-child='' data-next-sibling=''>Y1.2 this is test this is test this is test</div>
-    <div id='node_7' class='window hidden' data-id='7' data-myid='82' data-parent='5' data-first-child='' data-next-sibling=''>Y1.1.1 this is test this is test this is test</div>*@
-    @Html.Raw(data)
-   
+                    @*<div id='node_1' class='window hidden' data-id='1' data-myid='76' data-parent='' data-first-child='2' data-next-sibling=''>this is test</div>
+        <div id='node_2' class='window hidden' data-id='2' data-myid='77' data-parent='1' data-first-child='5' data-next-sibling='3'>Y1 this is test this is test this is test</div>
+        <div id='node_3' class='window hidden' data-id='3' data-myid='78' data-parent='1' data-first-child='' data-next-sibling='4'>Y2 this is test this is test this is test</div>
+        <div id='node_4' class='window hidden' data-id='4' data-myid='79' data-parent='1' data-first-child='' data-next-sibling=''>Y3 this is test this is test this is test</div>
+        <div id='node_5' class='window hidden' data-id='5' data-myid='80' data-parent='2' data-first-child='7' data-next-sibling='6'>Y1.1 this is test this is test this is test</div>
+        <div id='node_6' class='window hidden' data-id='6' data-myid='81' data-parent='2' data-first-child='' data-next-sibling=''>Y1.2 this is test this is test this is test</div>
+        <div id='node_7' class='window hidden' data-id='7' data-myid='82' data-parent='5' data-first-child='' data-next-sibling=''>Y1.1.1 this is test this is test this is test</div>*@
 
+                    @Html.Raw(data)
+
+
+                </div>
+            </div>
+
+
+        </div>
+
+
+
+    </div>
 </div>
 
-    <script type="text/javascript">
-        jsPlumb.ready(function () {
 
-            // connection lines style
-            var connectorPaintStyle = {
-                lineWidth: 3,
-                strokeStyle: "#4F81BE",
-                joinstyle: "round"
-            };
 
-            var pdef = {
-                // disable dragging
-                DragOptions: null,
-                // the tree container
-                Container: "treemain"
-            };
-            var plumb = jsPlumb.getInstance(pdef);
+<script type="text/javascript">
+    jsPlumb.ready(function () {
 
-            // all sizes are in pixels
-            var opts = {
-                prefix: 'node_',
-                // left margin of the root node
-                baseLeft: 24,
-                // top margin of the root node
-                baseTop: 24,
-                // node width
-                nodeWidth: 100,
-                // horizontal margin between nodes
-                hSpace: 36,
-                // vertical margin between nodes
-                vSpace: 10,
-                imgPlus: '/lib/jsPlumbTree-master/jsPlumbTree-master/demo/tree_expand.png',
-                imgMinus: '/lib/jsPlumbTree-master/jsPlumbTree-master/demo/tree_collapse.png',
-                // queste non sono tutte in pixel
-                sourceAnchor: [1, 0.5, 1, 0, 10, 0],
-                targetAnchor: "LeftMiddle",
-                sourceEndpoint: {
-                    endpoint: ["Image", { url: "/lib/jsPlumbTree-master/jsPlumbTree-master/demo/tree_collapse.png" }],
-                    cssClass: "collapser",
-                    isSource: true,
-                    connector: ["Flowchart", { stub: [40, 60], gap: [10, 0], cornerRadius: 5, alwaysRespectStubs: false }],
-                    connectorStyle: connectorPaintStyle,
-                    enabled: false,
-                    maxConnections: -1,
-                    dragOptions: null
-                },
-                targetEndpoint: {
-                    endpoint: "Blank",
-                    maxConnections: -1,
-                    dropOptions: null,
-                    enabled: false,
-                    isTarget: true
-                },
-                connectFunc: function (tree, node) {
-                    var cid = node.data('id');
-                    console.log('Connecting node ' + cid);
-                }
-            };
-            var tree = jQuery.jsPlumbTree(plumb, opts);
-            tree.init();
-            window.treemain = tree;
-        });
-    </script>
+        // connection lines style
+        var connectorPaintStyle = {
+            lineWidth: 3,
+            strokeStyle: "#4F81BE",
+            joinstyle: "round"
+        };
+
+        var pdef = {
+            // disable dragging
+            DragOptions: null,
+            // the tree container
+            Container: "treemain"
+        };
+        var plumb = jsPlumb.getInstance(pdef);
+
+        // all sizes are in pixels
+        var opts = {
+            prefix: 'node_',
+            // left margin of the root node
+            baseLeft: 24,
+            // top margin of the root node
+            baseTop: 24,
+            // node width
+            nodeWidth: 100,
+            // horizontal margin between nodes
+            hSpace: 36,
+            // vertical margin between nodes
+            vSpace: 10,
+            imgPlus: '/lib/jsPlumbTree-master/jsPlumbTree-master/demo/tree_expand.png',
+            imgMinus: '/lib/jsPlumbTree-master/jsPlumbTree-master/demo/tree_collapse.png',
+            // queste non sono tutte in pixel
+            sourceAnchor: [1, 0.5, 1, 0, 10, 0],
+            targetAnchor: "LeftMiddle",
+            sourceEndpoint: {
+                endpoint: ["Image", { url: "/lib/jsPlumbTree-master/jsPlumbTree-master/demo/tree_collapse.png" }],
+                cssClass: "collapser",
+                isSource: true,
+                connector: ["Flowchart", { stub: [40, 60], gap: [10, 0], cornerRadius: 5, alwaysRespectStubs: false }],
+                connectorStyle: connectorPaintStyle,
+                enabled: false,
+                maxConnections: -1,
+                dragOptions: null
+            },
+            targetEndpoint: {
+                endpoint: "Blank",
+                maxConnections: -1,
+                dropOptions: null,
+                enabled: false,
+                isTarget: true
+            },
+            connectFunc: function (tree, node) {
+                var cid = node.data('id');
+                console.log('Connecting node ' + cid);
+            }
+        };
+        var tree = jQuery.jsPlumbTree(plumb, opts);
+        tree.init();
+        window.treemain = tree;
+    });
+</script>
 
 
 

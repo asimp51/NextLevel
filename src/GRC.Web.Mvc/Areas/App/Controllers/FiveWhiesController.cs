@@ -21,7 +21,6 @@ using System.Text;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_FiveWhies)]
     public class FiveWhiesController : GRCControllerBase
     {
         private readonly IFiveWhiesAppService _fiveWhiesAppService;
@@ -46,7 +45,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_FiveWhies_Create, AppPermissions.Pages_FiveWhies_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetFiveWhyForEditOutput getFiveWhyForEditOutput;
@@ -110,15 +108,15 @@ namespace GRC.Web.Areas.App.Controllers
                         
                         j++;
                     }
-                    if (k==1)
-                    {
-                        var firstchild = SP.Where(c => c.Key == itm1.Id).FirstOrDefault();
-                        if (firstchild != null)
+                   // if (k==1)
+                   // {
+                        var firstchild1 = SP.Where(c => c.Key == itm1.Id).FirstOrDefault();
+                        if (firstchild1 != null)
                         {
-                            childid = firstchild.FirstOrDefault().RowNo.ToString();
+                            childid = firstchild1.FirstOrDefault().RowNo.ToString();
                         }
-                        k++;
-                    }
+                  //      k++;
+                 //   }
                     
                         var Subchild = SP.Where(c => c.Key == itm1.ParentId).FirstOrDefault();
                     var rt = Subchild.Where(c => c.Id > itm1.Id).FirstOrDefault();

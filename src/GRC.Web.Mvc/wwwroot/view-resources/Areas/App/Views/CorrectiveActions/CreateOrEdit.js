@@ -54,44 +54,46 @@
                     var thisDropzone = this;
 
                     //Call the action method to load the images from the server
-                    $.getJSON(abp.appPath + "App/CorrectiveActions/GetAttachments/?id=" + $("#id").val()).done(function (data) {
-                        if (data.result != '') {
-                            debugger;
-                            $.each(data.result, function (index, item) {
-                                //// Create the mock file:
-                                var mockFile = {
-                                    name: item.fileName,
-                                    size: item.fileSize,
-                                };
+                    if ($("#id").val() != "") {
+                        $.getJSON(abp.appPath + "App/CorrectiveActions/GetAttachments/?id=" + $("#id").val()).done(function (data) {
+                            if (data.result != '') {
+                                debugger;
+                                $.each(data.result, function (index, item) {
+                                    //// Create the mock file:
+                                    var mockFile = {
+                                        name: item.fileName,
+                                        size: item.fileSize,
+                                    };
 
-                                // Call the default addedfile event handler
-                                thisDropzone.emit("addedfile", mockFile);
+                                    // Call the default addedfile event handler
+                                    thisDropzone.emit("addedfile", mockFile);
 
-                                // And optionally show the thumbnail of the file:
-                                thisDropzone.emit("thumbnail", mockFile, item.filePath);
-                                // the following line already exists
-                                if (this.options.addRemoveLinks) {
+                                    // And optionally show the thumbnail of the file:
+                                    thisDropzone.emit("thumbnail", mockFile, item.filePath);
+                                    // the following line already exists
+                                    if (this.options.addRemoveLinks) {
 
-                                    /* NEW PART */
-                                    file._openLink = Dropzone.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
-                                    file._openLink.addEventListener("click", function (e) {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        window.open(abp.appPath + item.filePath);
-                                    });
-                                }
-                                /* END OF NEW PART */
+                                        /* NEW PART */
+                                        file._openLink = Dropzone.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
+                                        file._openLink.addEventListener("click", function (e) {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            window.open(abp.appPath + item.filePath);
+                                        });
+                                    }
+                                    /* END OF NEW PART */
 
-                                // the following lines already exist
-                                //        file._removeLink = Dropzone.createElement("<a class=\"dz-remove\" href=\"javascript:undefined;\">" + this.options.dictRemoveFile + "</a>");
-                                //       file._removeLink.addEventListener("click", function (e) {
-                                // If you use the maxFiles option, make sure you adjust it to the
-                                // correct amount:
-                                //var existingFileCount = 1; // The number of files already uploaded
-                                //myDropzone.options.maxFiles = myDropzone.options.maxFiles - existingFileCount;
-                            });
-                        }
-                    });
+                                    // the following lines already exist
+                                    //        file._removeLink = Dropzone.createElement("<a class=\"dz-remove\" href=\"javascript:undefined;\">" + this.options.dictRemoveFile + "</a>");
+                                    //       file._removeLink.addEventListener("click", function (e) {
+                                    // If you use the maxFiles option, make sure you adjust it to the
+                                    // correct amount:
+                                    //var existingFileCount = 1; // The number of files already uploaded
+                                    //myDropzone.options.maxFiles = myDropzone.options.maxFiles - existingFileCount;
+                                });
+                            }
+                        });
+                    }
                 }
 
 
@@ -199,9 +201,10 @@
 
         $(".select2-multiple").select2().on('select2:open', function (e) {
             // var data = e.params.data;
-
-            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
-            $(".select2-results:not(:has(a))").append('<a id="' + this.id + '"style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+            debugger;
+            if (this.id != "ncSourceId" && this.id != "ncCategoryId")
+                //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+                $(".select2-results:not(:has(a))").append('<a id="' + this.id + '"style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
         })
 
         $(".select2-employee").select2({
@@ -225,6 +228,19 @@
                 $(".Reassign").hide();
             }
         });
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/FiveWhies/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FiveWhies/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditFiveWhyModal'
+        });
+        $("#rcaMethod").change(function () {
+            var id = this.value;
+            if (id == "1") {
+                _createOrEditModal.open();
+            }
+
+        });
+
         $('input:radio[name="isConclusion"]').on('change', function (e) {
             var id = this.value;
             if (id == 2) {
@@ -1021,7 +1037,7 @@
         //});
 
     });
-})();
+})(jQuery);
 
 ////(function (root, factory) {
 ////    var plugin = 'infiniteTabs';
