@@ -8,7 +8,7 @@
             locale: abp.localization.currentLanguage.name,
             format: 'L'
         });
-
+        debugger;
         var _permissions = {
             create: abp.auth.hasPermission('Pages.FiveWhies.Create'),
             edit: abp.auth.hasPermission('Pages.FiveWhies.Edit'),

@@ -4,7 +4,7 @@ using Abp.Application.Services.Dto;
 
 namespace GRC.CAR.Dtos
 {
-    public class CorrectiveActionDto : EntityDto
+    public class CorrectiveActionDto : AuditedEntityDto
     {
 		public int? NCCategoryId { get; set; }
 

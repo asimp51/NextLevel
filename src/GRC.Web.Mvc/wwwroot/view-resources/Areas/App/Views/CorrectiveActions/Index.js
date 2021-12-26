@@ -217,7 +217,29 @@
 				{
 					targets: 1,
 					data: "correctiveAction.ncCategoryId",
-					name: "ncCategoryId"
+					name: "ncCategoryId",
+					render: (data, type, row, meta) => {
+						var Category = {
+							1:
+							{
+								'title': 'Internal',
+								'class': 'badge-warning'
+							},
+							2:
+							{
+								'title': 'External',
+								'class': 'badge-success'
+							},
+
+						};
+						if (typeof Category[data] === 'undefined') {
+							return data;
+						}
+						return '<span>' + Category[data].title + '</span>';
+
+
+					}
+
 				},
 				//{
 				//	targets: 2,

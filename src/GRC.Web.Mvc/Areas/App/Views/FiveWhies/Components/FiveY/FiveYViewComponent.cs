@@ -23,15 +23,16 @@ namespace GRC.Web.Areas.App.Views.FiveWhies.Components.FiveY
         }
 
 
-        public async Task<IViewComponentResult> InvokeAsync(int? id, bool isEdit)
+        public async Task<IViewComponentResult> InvokeAsync(int? id, bool isEdit,int? Type)
         {
 
             ViewBag.FiveY=new List<FiveWhyDto>() ;
             ViewBag.BackFiveY = new FiveWhyDto();
-           
-               
-            
-                if (isEdit)
+            ViewBag.Type = Type;
+
+
+
+            if (isEdit)
             {
                 ViewBag.BackFiveY = ObjectMapper.Map<FiveWhyDto>((from p in await _fiveWhyRepository.GetAllListAsync()
                                                                   where p.Id == id

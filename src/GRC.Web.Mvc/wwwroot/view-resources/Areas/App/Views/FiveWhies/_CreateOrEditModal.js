@@ -103,18 +103,18 @@
             });
 
         };
-        abp.event.on('app.GetFiveWhy', function () {
-            getFiveWhyTable();
+        abp.event.on('app.GetFiveWhy', function (data) {
+            getFiveWhyTable(data);
         });
 
-        function getFiveWhyTable() {
+        function getFiveWhyTable(data) {
             debugger;
 
             $.ajax({
                 dataType: "html",
                 type: "post",
                 url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
-                data: { id: $("#ParentLeadid").val() },
+                data: { id: $("#ParentLeadid").val(), Type: data.Type },
                 async: false,
                 success: function (data) {
                     debugger;
@@ -245,8 +245,9 @@
         $(document).on('click', ".addWhy", function (event) {
             event.stopImmediatePropagation();
             var id = this.id.split('-');
+            debugger;
             $("#FiveWhy_Question").val($("#Question" + id[0]).val());
-            $("#id").val(id[0]);
+            $("#Wid").val(id[0]);
             $("#Parentid").val(id[1]);
 
             $("#button-addon2").show();
@@ -257,7 +258,7 @@
             if (!_$fiveWhyInformationForm.valid()) {
                 return;
             }
-
+            debugger;
             var fiveWhy = _$fiveWhyInformationForm.serializeFormToObject();
             Whys = [];
             for (i in fiveWhy.Repeated) {
@@ -277,11 +278,11 @@
                  debugger;
                abp.notify.info(app.localize('SavedSuccessfully'));
               // _modalManager.close();
-                 if ($("#id").val() == "") {
+                 if ($("#Wid").val() == "") {
                      $("#ParentLeadid").val(data);
                  }
                  abp.event.trigger('app.createOrEditFiveWhy', { Id: data }); 
-                 abp.event.trigger('app.GetFiveWhy');
+                 abp.event.trigger('app.GetFiveWhy', { Type: $("#rcaMethod").val() });
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

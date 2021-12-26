@@ -131,7 +131,11 @@ namespace GRC.Web.Startup
                 //    options.JsonSerializerOptions.Converters.Add(new MyCustomJsonConverter());
                 //})
                 
-                .AddNewtonsoftJson(option=>option.SerializerSettings.PreserveReferencesHandling=Newtonsoft.Json.PreserveReferencesHandling.Objects)
+                .AddNewtonsoftJson(option=> {
+                    option.SerializerSettings.PreserveReferencesHandling = Newtonsoft.Json.PreserveReferencesHandling.Objects;
+                    option.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
+
+                    })
                 .AddSessionStateTempDataProvider();
 
             services.AddMemoryCache();

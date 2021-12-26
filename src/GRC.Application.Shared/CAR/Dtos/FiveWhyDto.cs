@@ -13,7 +13,10 @@ namespace GRC.CAR.Dtos
 		public int? ParentId { get; set; }
 
 		public string Code { get; set; }
+		public int RowNo { get; set; }
+		public int Why { get; set; }
 
+		public string Hierarchy { get; set; }
 		public string Color { get; set; }
 
 		//public List<FiveWhyDto> Whys { get; set; }

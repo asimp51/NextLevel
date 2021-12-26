@@ -133,7 +133,7 @@ namespace GRC
             configuration.CreateMap<HSECategoryDto, HSECategory>().ReverseMap();
             configuration.CreateMap<CreateOrEditFiveWhyDto, FiveWhy>().ReverseMap();
             configuration.CreateMap<FiveWhyDto, FiveWhy>().ReverseMap();
-            configuration.CreateMap<FiveWhyDto, dynamic>().ReverseMap();
+            configuration.CreateMap<dynamic, FiveWhyDto>().ReverseMap();
 
 
             configuration.CreateMap<CreateOrEditDocumentActivityDto, DocumentActivity>().ReverseMap();

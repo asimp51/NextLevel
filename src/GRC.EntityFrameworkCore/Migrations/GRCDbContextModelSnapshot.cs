@@ -2139,7 +2139,9 @@ namespace GRC.Migrations
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("Code")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasColumnType("nvarchar(95)")
+                        .HasMaxLength(95);
 
                     b.Property<string>("Color")
                         .HasColumnType("nvarchar(max)");
@@ -2175,6 +2177,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
 
                     b.HasIndex("TenantId");
 
@@ -11031,6 +11035,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.CAR.CorrectiveAction", "CorrectiveActionFk")
                         .WithMany()
                         .HasForeignKey("CorrectiveActionId");
+                });
+
+            modelBuilder.Entity("GRC.CAR.FiveWhy", b =>
+                {
+                    b.HasOne("GRC.CAR.FiveWhy", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId");
                 });
 
             modelBuilder.Entity("GRC.CAR.ProposedActionCommunicate", b =>

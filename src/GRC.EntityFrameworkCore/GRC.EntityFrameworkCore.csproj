@@ -24,6 +24,8 @@
     <Compile Remove="Migrations\20200808094712_AddDADtables.Designer.cs" />
     <Compile Remove="Migrations\20210915220904_updateFkinAllChecklisttable.cs" />
     <Compile Remove="Migrations\20210915220904_updateFkinAllChecklisttable.Designer.cs" />
+    <Compile Remove="Migrations\20211223103512_updateFive5likeOUAgain.cs" />
+    <Compile Remove="Migrations\20211223103512_updateFive5likeOUAgain.Designer.cs" />
   </ItemGroup>
   
   <ItemGroup>

@@ -703,20 +703,21 @@ namespace GRC.CAR
 			{
 				correctiveAction.TenantId = (int?) AbpSession.TenantId;
 			}
-
-           var Id= await _correctiveActionRepository.InsertAndGetIdAsync(correctiveAction);
-           var MR = (from u in _lookup_userRepository.GetAllList()
-                       join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
-                       join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-                       where r.Name == "Management Representative"
-                  select u).ToList();
-            foreach (var itm in MR)
-            {
-                var user = await UserManager.GetUserByIdAsync(itm.Id);
+            var MR = (from u in _lookup_userRepository.GetAllList()
+                      join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
+                      join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+                      where r.Name == "Management Representative"
+                      select u).FirstOrDefault();
+            correctiveAction.MRSignature = MR.Id.ToString();
+            var Id= await _correctiveActionRepository.InsertAndGetIdAsync(correctiveAction);
+       
+         //   foreach (var itm in MR)
+          //  {
+                var user = await UserManager.GetUserByIdAsync(MR.Id);
                 //await _userEmailer.(
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
 
-            }
+         //   }
 
             return Id;
          }
@@ -1180,6 +1181,15 @@ namespace GRC.CAR
            
 
             }
+        public async Task<List<CorrectiveActionUserLookupTableDto>> GetAllUserWithoutForTableDropdown()
+        {
+            return await _lookup_userRepository.GetAll()
+                .Select(user => new CorrectiveActionUserLookupTableDto
+                {
+                    Id = user.Id,
+                    DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+                }).ToListAsync();
+        }
 
         public async Task<List<CorrectiveActionUserLookupTableDto>> GetAllFindingDropdown(int id)
         {

@@ -17,6 +17,8 @@ using System.Dynamic;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using System.Linq;
 using System.Text;
+using Newtonsoft.Json;
+using System.Collections.ObjectModel;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -45,7 +47,7 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			public async Task<PartialViewResult> CreateOrEditModal(int? id)
+			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? Type)
 			{
 				GetFiveWhyForEditOutput getFiveWhyForEditOutput;
 
@@ -62,8 +64,9 @@ namespace GRC.Web.Areas.App.Controllers
 				{
 					FiveWhy = getFiveWhyForEditOutput.FiveWhy,                
 				};
+            ViewBag.Type = Type;
 
-				return PartialView("_CreateOrEditModal", viewModel);
+                return PartialView("_CreateOrEditModal", viewModel);
 			}
 
 
@@ -74,75 +77,98 @@ namespace GRC.Web.Areas.App.Controllers
             return ViewComponent("FiveY", new {id=id,isEdit= isEdit});
         }
 
-        public async Task<ActionResult> ViewFiveWhy(int id)
+        public async Task<ActionResult> ViewFiveWhy(int id, int? Type)
         {
             StringBuilder sb = new StringBuilder();
             string html = string.Empty;
             string html1 = string.Empty;
-
-            var parameters = new SqlParameter[] {
+            if (Type == 1)
+            {
+                var parameters = new SqlParameter[] {
                 new  SqlParameter("@WhyId", id)
             };
-            var SPdata = ObjectMapper.Map<List<dynamic>>(await _storeProcedureRepository.GetStoreProcedureService("GetFiveWhys", parameters));
-            // ViewBag.data = ObjectMapper.Map<List<FiveWhyDto>>(SPdata.ToList();
-            var SP= SPdata.GroupBy(c => c.ParentId).ToList();
-            var data = SPdata.GroupBy(c => new { c.ParentId, c.RowNo, c.Id }).ToList();
-      
-             foreach (var itm in SP)
-            {
-                int k = 1;
-                int j = 1;
-                string parentid = string.Empty;
+                var SPdata = ObjectMapper.Map<List<dynamic>>(await _storeProcedureRepository.GetStoreProcedureService("GetFiveWhys", parameters));
+                // ViewBag.data = ObjectMapper.Map<List<FiveWhyDto>>(SPdata.ToList();
+                var SP = SPdata.GroupBy(c => c.ParentId).ToList();
+               // var Child = SPdata.Where(c=>c.ParentId !=null).ToList();
 
-                foreach (var itm1 in itm)
+                var data = SPdata.GroupBy(c => new { c.ParentId, c.RowNo, c.Id }).ToList();
+                int k = 1;
+                foreach (var itm in SP)
                 {
-                    string childid = string.Empty;
-                    string siblingid = string.Empty;
-                    if (j == 1 && itm.FirstOrDefault().ParentId!=0)
+                    int j = 1;
+                    string parentid = string.Empty;
+
+                    foreach (var itm1 in itm)
                     {
-                        var firstchild = data.Where(c => c.Key.Id == itm1.ParentId).FirstOrDefault();
-                        if (firstchild != null)
+                        string childid = string.Empty;
+                        string siblingid = string.Empty;
+                        if (j == 1 && itm.FirstOrDefault().RowNo != 1)
                         {
-                            parentid = firstchild.FirstOrDefault().RowNo.ToString(); ;
+                            var firstchild = data.Where(c => c.Key.Id == itm1.ParentId).FirstOrDefault();
+                            if (firstchild != null)
+                            {
+                                parentid = firstchild.FirstOrDefault().RowNo.ToString();
+                            }
+
+                            j++;
                         }
+                         if (k==1)
+                         {
                         
-                        j++;
-                    }
-                   // if (k==1)
-                   // {
-                        var firstchild1 = SP.Where(c => c.Key == itm1.Id).FirstOrDefault();
-                        if (firstchild1 != null)
+                            childid = "2";
+                        
+                             k++;
+                          }
+                        else
                         {
-                            childid = firstchild1.FirstOrDefault().RowNo.ToString();
+                            if (itm.FirstOrDefault().RowNo != 1)
+                            {
+                                var firstchild1 = SPdata.Where(c =>c.ParentId== itm1.Id).FirstOrDefault();
+                                if (firstchild1 != null)
+                                {
+                                    childid = firstchild1.RowNo.ToString();
+                                }
+                            }
                         }
-                  //      k++;
-                 //   }
-                    
+
                         var Subchild = SP.Where(c => c.Key == itm1.ParentId).FirstOrDefault();
-                    var rt = Subchild.Where(c => c.Id > itm1.Id).FirstOrDefault();
-                    if (rt != null)
-                    {
-                        siblingid = rt.RowNo.ToString();
+                        var rt = Subchild.Where(c => c.Id > itm1.Id).FirstOrDefault();
+                        if (rt != null)
+                        {
+                            siblingid = rt.RowNo.ToString();
+                        }
+                        html += "<div id='node_" + itm1.RowNo + "' class='window hidden mynode'" +
+                 "data-id='" + itm1.RowNo + "'" +
+                 "data-myid='" + itm1.Id + "'" +
+              "data-parent='" + parentid + "'" +
+              "data-first-child='" + childid + "'" +
+              "data-next-sibling='" + siblingid + "'> " +
+               itm1.Question +
+                 "</div>";
                     }
-                     html += "<div id='node_" + itm1.RowNo + "' class='window hidden mynode'" +
-              "data-id='" + itm1.RowNo + "'" +
-              "data-myid='" + itm1.Id + "'" +
-           "data-parent='" + parentid + "'" +
-           "data-first-child='" + childid + "'" +
-           "data-next-sibling='" + siblingid + "'> " +
-            itm1.Question +
-              "</div>";
+
                 }
-         
-         }
-            
-            ViewBag.data = html;
-          
+                ViewBag.data = html;
+                ViewBag.Type = 1;
+
+            }
+            else
+            {
+                
+                var fw = await _fiveWhyRepository.GetAllListAsync();
+                var SP =  GetProblemHierachy(fw.AsEnumerable(), null);
+
+
+                ViewBag.data = JsonConvert.SerializeObject(SP.FirstOrDefault(), Formatting.Indented);
+                ViewBag.Type = 2;
+
+            }
+
 
             return PartialView("_ViewFiveWhy");
         }
-
-
+       
         public async Task<PartialViewResult> ViewFiveWhyModal(int id)
         {
 			var getFiveWhyForViewDto = await _fiveWhiesAppService.GetFiveWhyForView(id);
@@ -154,7 +180,84 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_ViewFiveWhyModal", model);
         }
+        public IEnumerable<Parent> GetProblemHierachy(IEnumerable<FiveWhy> allEmployees, FiveWhy parentEmployee)
+        {
+            int? parentEmployeeId = null;
+
+            if (parentEmployee != null)
+                parentEmployeeId = parentEmployee.Id;
+
+            var childEmployees = allEmployees.Where(e => e.ParentId == parentEmployeeId);
+
+            Collection<Parent> hierarchy = new Collection<Parent>();
+
+            foreach (var emp in childEmployees)
+                hierarchy.Add(new Parent() { name = emp.Question, children = GetProblemHierachy(allEmployees, emp) });
+
+            return hierarchy;
+        }
+        public class Parent
+        {
+          
+
+            public string name { get; set; }
+            public IEnumerable<Parent> children { get; set; }
+
+        }
 
     }
 
-}
+    public class HierarchyNode<T> where T : class
+    {
+        public T Entity { get; set; }
+        public IEnumerable<HierarchyNode<T>> ChildNodes { get; set; }
+        public int Depth { get; set; }
+    }
+
+    public static class LinqExtensionMethods
+    {
+        private static System.Collections.Generic.IEnumerable<HierarchyNode<TEntity>> CreateHierarchy<TEntity, TProperty>
+          (IEnumerable<TEntity> allItems, TEntity parentItem,
+          Func<TEntity, TProperty> idProperty, Func<TEntity, TProperty> parentIdProperty, int depth) where TEntity : class
+        {
+            IEnumerable<TEntity> childs;
+
+            if (parentItem == null)
+                childs = allItems.Where(i => parentIdProperty(i).Equals(default(TProperty)));
+            else
+                childs = allItems.Where(i => parentIdProperty(i).Equals(idProperty(parentItem)));
+
+            if (childs.Count() > 0)
+            {
+                depth++;
+
+                foreach (var item in childs)
+                    yield return new HierarchyNode<TEntity>()
+                    {
+                        Entity = item,
+                        ChildNodes = CreateHierarchy<TEntity, TProperty>
+                      (allItems, item, idProperty, parentIdProperty, depth),
+                        Depth = depth
+                    };
+            }
+        }
+
+        /// <summary>
+        /// LINQ IEnumerable AsHierachy() extension method
+        /// </summary>
+        /// <typeparam name="TEntity">Entity class</typeparam>
+        /// <typeparam name="TProperty">Property of entity class</typeparam>
+        /// <param name="allItems">Flat collection of entities</param>
+        /// <param name="idProperty">Reference to Id/Key of entity</param>
+        /// <param name="parentIdProperty">Reference to parent Id/Key</param>
+        /// <returns>Hierarchical structure of entities</returns>
+        public static System.Collections.Generic.IEnumerable<HierarchyNode<TEntity>> AsHierarchy<TEntity, TProperty>
+          (this IEnumerable<TEntity> allItems, Func<TEntity, TProperty> idProperty, Func<TEntity, TProperty> parentIdProperty)
+          where TEntity : class
+        {
+            return CreateHierarchy(allItems, default(TEntity), idProperty, parentIdProperty, 0);
+        }
+    }
+ }
+
+

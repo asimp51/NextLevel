@@ -1,4 +1,15 @@
-﻿(function () {
+﻿////function ConvertToImage() {
+
+////    //    html2canvas($('[id*=dvTable]')[0], {
+////    //        onrendered: function (canvas) {
+////    //            var base64 = canvas.toDataURL();
+////    //            $("[id*=hfImageData]").val(base64);
+////    //            $('form').submit();
+////    //        }
+////    //    });
+////}
+
+(function ($) {
     Dropzone.autoDiscover = false;
     Dropzone.options.myDropzone = false;
     $(function () {
@@ -39,7 +50,6 @@
 
         const dropzones = []
         $('.dropzone').each(function (i, el) {
-            debugger;
             const name = 'g_' + $(el).data('field')
             var myDropzone = new Dropzone(el, {
                 url: "/App/CorrectiveActions/AddFile",
@@ -50,7 +60,6 @@
                 paramName: name,
                 addRemoveLinks: true,
                 init: function () {
-                    debugger;
                     var thisDropzone = this;
 
                     //Call the action method to load the images from the server
@@ -71,11 +80,11 @@
                                     // And optionally show the thumbnail of the file:
                                     thisDropzone.emit("thumbnail", mockFile, item.filePath);
                                     // the following line already exists
-                                    if (this.options.addRemoveLinks) {
+                                    if (thisDropzone.options.addRemoveLinks) {
 
                                         /* NEW PART */
-                                        file._openLink = Dropzone.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
-                                        file._openLink.addEventListener("click", function (e) {
+                                        mockFile._openLink = el.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
+                                        mockFile._openLink.addEventListener("click", function (e) {
                                             e.preventDefault();
                                             e.stopPropagation();
                                             window.open(abp.appPath + item.filePath);
@@ -101,6 +110,9 @@
             })
             dropzones.push(myDropzone)
         })
+
+
+
 
         //var myDropzone = $("#myDropzone").dropzone({
         //    url: "/App/CorrectiveActions/AddFile",
@@ -233,7 +245,9 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FiveWhies/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditFiveWhyModal'
         });
-        $("#rcaMethod").change(function () {
+        $("#rcaMethod").change(function (event) {
+            event.stopImmediatePropagation();
+
             var id = this.value;
             if (id == "1") {
                 _createOrEditModal.open();
@@ -266,121 +280,6 @@
             maxFilesize: 20, // MB
             acceptedFiles: "image/*"
         };
-        var instance = $('.sigPad').signaturePad({
-            drawOnly: true,
-            validateFields: true,
-            // The class applied to the new error Html element
-            errorClass: 'error',
-            // The error message displayed on invalid submission
-            errorMessage: 'Please enter your name',
-            // The error message displayed when drawOnly and no signature is drawn
-            errorMessageDraw: 'Please sign the document',
-
-            // executed before the form is validated
-            onBeforeValidate: function (context, settings) {
-                //  do something
-            },
-
-            // executed when the form is invalid
-            onFormError: function (errors, context, settings) {
-                //  do something
-            },
-
-            // executed every time the user draws a new segment in their signature
-            onDraw: function () {
-                //  do something
-            },
-
-            // executed whenever the user completes their drawing segment
-            onDrawEnd: function () {
-                //  do something
-            },
-
-
-
-
-            //     // What action should be highlighted first: typeIt or drawIt
-            //     defaultAction: 'typeIt',
-
-            //     // Initialize canvas for signature display only; ignore buttons and inputs
-            //     displayOnly: false,
-
-            //     // Whether the to allow a typed signature or not
-            //     drawOnly: false,
-
-            //     // Selector for selecting the canvas element
-            //     canvas: 'canvas,'
-
-            //// Parts of the signature form that require Javascript (hidden by default)
-            //     sig: '.sig',
-
-            //     // The TypeIt/DrawIt navigation (hidden by default)
-            //     sigNav: '.sigNav',
-
-            //     // The colour fill for the background of the canvas; or transparent
-            //     bgColour: '#ffffff',
-
-            //     // Colour of the drawing ink
-            //     penColour: '#145394',
-
-            //     // Thickness of the pen
-            //     penWidth: 2,
-
-            //     // Determines how the end points of each line are drawn (values: 'butt', 'round', 'square')
-            //     penCap: 'round',
-
-            //     // Colour of the signature line
-            //     lineColour: '#ccc',
-
-            //     // Thickness of the signature line
-            //     lineWidth: 2,
-
-            //     // Margin on right and left of signature line
-            //     lineMargin: 5,
-
-            //     // Distance to draw the line from the top
-            //     lineTop: 35,
-
-            //     // The input field for typing a name
-            //     name: '.name',
-
-            //     // The Html element to accept the printed name
-            //     typed: '.typed',
-
-            //     // Button for clearing the canvas
-            //     clear: '.clearButton',
-
-            //     // Button to trigger name typing actions (current by default)
-            //     typeIt: '.typeIt a',
-
-            //     // Button to trigger name drawing actions
-            //     drawIt: '.drawIt a',
-
-            //     // The description for TypeIt actions
-            //     typeItDesc: '.typeItDesc',
-
-            //     // The description for DrawIt actions (hidden by default)
-            //     drawItDesc: '.drawItDesc',
-
-            //     // The hidden input field for remembering line coordinates
-            //     output: '.output',
-
-            //     // The class used to mark items as being currently active
-            //     currentClass: 'current',
-
-            // Whether the name, draw fields should be vali<a href="https://www.jqueryscript.net/time-clock/">date</a>d
-            validateFields: true,
-
-            // The class applied to the new error Html element
-            errorClass: 'error',
-
-            // The error message displayed on invalid submission
-            errorMessage: 'Please enter your name',
-
-            // The error message displayed when drawOnly and no signature is drawn
-            errorMessageDraw: 'Please sign the document'
-
-        })
 
 
         var _CorrectiveActionncSourceLookupTableModal = new app.ModalManager({
@@ -724,6 +623,37 @@
             _$correctiveActionInformationForm.find('input[name=organizationUnitDisplayName4]').val('');
             _$correctiveActionInformationForm.find('input[name=organizationUnitId]').val('');
         });
+        $(document).on('click', '.getsignature', function () {
+            debugger;
+            abp.event.trigger('app.GetSignature', { Id: this.id });
+
+        });
+
+        abp.event.on('app.GetSignature', function (data) {
+            GetSignature(data);
+        });
+
+        function GetSignature(data) {
+            debugger;
+            var id = data.Id;
+            abp.ui.setBusy();
+
+            $.ajax({
+                url: abp.appPath + "App/CorrectiveActions/GetSignature",
+                type: 'POST',
+                datatype: 'html',
+                //data: { startDate: data.startDate, endDate: data.endDate, sites: data.sites, categories: data.categories },
+                success: function (data) {
+                    abp.ui.clearBusy();
+
+                    $("#mySig" + id).html("");
+                    $("#mySig" + id).html(data);
+
+                }
+
+            });
+
+        };
 
         $("#CorrectiveActionInformationsForm").submit(function (e) {
             e.preventDefault();
@@ -732,7 +662,12 @@
             if (!_$correctiveActionInformationForm.valid()) {
                 return;
             }
-
+            if ($("#rcaMethod").val() == "1") {
+                html2canvas(document.querySelector("#WhysTables")).then(canvas => {
+                    var base64 = canvas.toDataURL();
+                    // alert(base64)
+                });
+            }
             let Form = new FormData($('form[name=CorrectiveActionInformationsForm]')[0]);
 
             dropzones.forEach(dropzone => {
@@ -744,7 +679,6 @@
                     Form.append(paramName + '[' + i + ']', file)
                 })
             })
-
 
 
             $.ajax({
@@ -1038,6 +972,13 @@
 
     });
 })(jQuery);
+$(document).ready(function () {
+    var id = $("#ncCategoryId").val();
+    $(".ca").hide();
+
+    $(".cat" + id).show();
+
+});
 
 ////(function (root, factory) {
 ////    var plugin = 'infiniteTabs';

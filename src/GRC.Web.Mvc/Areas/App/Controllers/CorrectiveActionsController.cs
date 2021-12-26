@@ -18,6 +18,7 @@ using Abp.Runtime.Session;
 using Abp.Domain.Repositories;
 using GRC.InternalAudit;
 using System.Collections.Generic;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -100,35 +101,36 @@ namespace GRC.Web.Areas.App.Controllers
 				getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionDate = DateTime.Now;
 				}
 
-				var viewModel = new CreateOrEditCorrectiveActionViewModel()
-				{
-					CorrectiveAction = getCorrectiveActionForEditOutput.CorrectiveAction,
-					NCSourceName = getCorrectiveActionForEditOutput.NCSourceName,
-					InternalAuditScheduleAuditPurpose = getCorrectiveActionForEditOutput.InternalAuditScheduleAuditPurpose,
-					OrganizationUnitDisplayName = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName,
-					DocumentManagementDocumentName = getCorrectiveActionForEditOutput.DocumentManagementDocumentName,
-					OrganizationUnitDisplayName2 = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName2,
-					UserName = getCorrectiveActionForEditOutput.UserName,
-					OrganizationUnitDisplayName3 = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName3,
-					UserName2 = getCorrectiveActionForEditOutput.UserName2,
-					UserName3 = getCorrectiveActionForEditOutput.UserName3,
-					UserName4 = getCorrectiveActionForEditOutput.UserName4,
-					UserName5 = getCorrectiveActionForEditOutput.UserName5,
-					UserName6 = getCorrectiveActionForEditOutput.UserName6,
-					UserName7 = getCorrectiveActionForEditOutput.UserName7,
-					UserName8 = getCorrectiveActionForEditOutput.UserName8,
-					UserName9 = getCorrectiveActionForEditOutput.UserName9,
-					UserName10 = getCorrectiveActionForEditOutput.UserName10,
-					UserName11 = getCorrectiveActionForEditOutput.UserName11,
-					UserName12 = getCorrectiveActionForEditOutput.UserName12,
-					UserName13 = getCorrectiveActionForEditOutput.UserName13,
-					UserName14 = getCorrectiveActionForEditOutput.UserName14,
-					OrganizationUnitDisplayName4 = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName4,
-					CorrectiveActionNCSourceList = await _correctiveActionsAppService.GetAllNCSourceForTableDropdown(),
-					CorrectiveActionInternalAuditScheduleList = await _correctiveActionsAppService.GetAllInternalAuditScheduleForTableDropdown(),
-					CorrectiveActionOrganizationUnitList = await _correctiveActionsAppService.GetAllOrganizationUnitForTableDropdown(),
-					CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
-					CorrectiveActionUserList = await _correctiveActionsAppService.GetAllUserForTableDropdown(),                
+            var viewModel = new CreateOrEditCorrectiveActionViewModel()
+            {
+                CorrectiveAction = getCorrectiveActionForEditOutput.CorrectiveAction,
+                NCSourceName = getCorrectiveActionForEditOutput.NCSourceName,
+                InternalAuditScheduleAuditPurpose = getCorrectiveActionForEditOutput.InternalAuditScheduleAuditPurpose,
+                OrganizationUnitDisplayName = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName,
+                DocumentManagementDocumentName = getCorrectiveActionForEditOutput.DocumentManagementDocumentName,
+                OrganizationUnitDisplayName2 = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName2,
+                UserName = getCorrectiveActionForEditOutput.UserName,
+                OrganizationUnitDisplayName3 = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName3,
+                UserName2 = getCorrectiveActionForEditOutput.UserName2,
+                UserName3 = getCorrectiveActionForEditOutput.UserName3,
+                UserName4 = getCorrectiveActionForEditOutput.UserName4,
+                UserName5 = getCorrectiveActionForEditOutput.UserName5,
+                UserName6 = getCorrectiveActionForEditOutput.UserName6,
+                UserName7 = getCorrectiveActionForEditOutput.UserName7,
+                UserName8 = getCorrectiveActionForEditOutput.UserName8,
+                UserName9 = getCorrectiveActionForEditOutput.UserName9,
+                UserName10 = getCorrectiveActionForEditOutput.UserName10,
+                UserName11 = getCorrectiveActionForEditOutput.UserName11,
+                UserName12 = getCorrectiveActionForEditOutput.UserName12,
+                UserName13 = getCorrectiveActionForEditOutput.UserName13,
+                UserName14 = getCorrectiveActionForEditOutput.UserName14,
+                OrganizationUnitDisplayName4 = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName4,
+                CorrectiveActionNCSourceList = await _correctiveActionsAppService.GetAllNCSourceForTableDropdown(),
+                CorrectiveActionInternalAuditScheduleList = await _correctiveActionsAppService.GetAllInternalAuditScheduleForTableDropdown(),
+                CorrectiveActionOrganizationUnitList = await _correctiveActionsAppService.GetAllOrganizationUnitForTableDropdown(),
+                CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
+                CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
+                    CorrectiveActionUserList = await _correctiveActionsAppService.GetAllUserForTableDropdown(),                
 				};
 
 				return View(viewModel);
@@ -197,6 +199,8 @@ namespace GRC.Web.Areas.App.Controllers
 
             return Json(model);
         }
+
+        
         public async Task<JsonResult> GetAllFindingData(int id)
         {
             var data = (from a in await _auditFindingRepository.GetAllListAsync()
@@ -204,6 +208,12 @@ namespace GRC.Web.Areas.App.Controllers
                                 select a).FirstOrDefault();
 
             return Json(data);
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> GetSignature()
+        {
+
+            return ViewComponent("UserSignature");
         }
 
         public ActionResult GetAttachments(int? id)
@@ -261,17 +271,18 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             string filePath = string.Empty;
-            string DirPath = "/Clients/" + tenant + "/" + Username + "/Files/CAR/"+id;
+            string DirPath = "/Clients/" + tenant + "/" + Username + "/Files/CAR/"+id+"/";
             string DirPathWithFileName = string.Empty;
             string fileName = string.Empty;
             string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + "test" + "\\" + Username, "Files\\CAR\\"+id);
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant +  "\\" + Username, "Files\\CAR\\"+id);
 
             if (Request.Form.Files.Count > 0)
             {
                 CreateOrEditCorrectiveActionFileDto CorectiveFile = new CreateOrEditCorrectiveActionFileDto();
                 CorectiveFile.CorrectiveActionId = (int)id;
                 CorectiveFile.StatusName = obj.StatusName;
+                CorectiveFile.Status = obj.Status;
 
                 var file = Request.Form.Files.First();
                 var uniqueFileName = GetUniqueFileName(file.FileName);
@@ -280,15 +291,16 @@ namespace GRC.Web.Areas.App.Controllers
                 DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
                 CorectiveFile.FileName = Path.GetFileName(DirPathWithFileName);
                 CorectiveFile.FileExtension = Path.GetExtension(DirPathWithFileName); 
-                CorectiveFile.FileSize = (int)new System.IO.FileInfo(DirPathWithFileName).Length; 
                 if (!Directory.Exists(dir))
                 {
                     Directory.CreateDirectory(dir);
                 }
                 filePath = Path.Combine(dir, uniqueFileName);
-                fileName = Path.GetFileNameWithoutExtension(file.FileName);
-                fileExt = Path.GetExtension(file.FileName);
+              //  fileName = Path.GetFileNameWithoutExtension(file.FileName);
+              //  fileExt = Path.GetExtension(file.FileName);
                 await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+                CorectiveFile.FileSize = (int)new System.IO.FileInfo(filePath).Length;
+
                 await _correctiveActionFilesAppService.CreateOrEdit(CorectiveFile);
             }
 

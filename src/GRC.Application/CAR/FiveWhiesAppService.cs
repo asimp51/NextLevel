@@ -15,6 +15,7 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Abp.Linq;
 
 namespace GRC.CAR
 {
@@ -22,9 +23,14 @@ namespace GRC.CAR
     {
 		 private readonly IRepository<FiveWhy> _fiveWhyRepository;
 		 private readonly IFiveWhiesExcelExporter _fiveWhiesExcelExporter;
-		 
+		public IAsyncQueryableExecuter AsyncQueryableExecuter
+		{
+			get;
+			set;
+		}
 
-		  public FiveWhiesAppService(IRepository<FiveWhy> fiveWhyRepository, IFiveWhiesExcelExporter fiveWhiesExcelExporter ) 
+
+		public FiveWhiesAppService(IRepository<FiveWhy> fiveWhyRepository, IFiveWhiesExcelExporter fiveWhiesExcelExporter ) 
 		  {
 			_fiveWhyRepository = fiveWhyRepository;
 			_fiveWhiesExcelExporter = fiveWhiesExcelExporter;
@@ -97,16 +103,23 @@ namespace GRC.CAR
 
 		 protected virtual async Task<int> Create(CreateOrEditFiveWhyDto input)
          {
-            var fiveWhy = ObjectMapper.Map<FiveWhy>(input);
+           // var fiveWhy = ObjectMapper.Map<FiveWhy>(input);
 
 			
-			if (AbpSession.TenantId != null)
-			{
-				fiveWhy.TenantId = (int?) AbpSession.TenantId;
-			}
-		
+			//if (AbpSession.TenantId != null)
+			//{
+			//	fiveWhy.TenantId = (int?) AbpSession.TenantId;
+			//}
+			//      if(input.ParentId==null)
+			//         {
+			//	fiveWhy.ParentId = 0;
 
-           var Id= await _fiveWhyRepository.InsertAndGetIdAsync(fiveWhy);
+			//}
+			var fiveWhy = new FiveWhy(AbpSession.TenantId, input.Question, input.ParentId);
+			fiveWhy.Code = await GetNextChildCodeAsync(fiveWhy.ParentId);
+			var Id = await _fiveWhyRepository.InsertAndGetIdAsync(fiveWhy);
+			await CurrentUnitOfWork.SaveChangesAsync();
+		//	var Id= await _fiveWhyRepository.InsertAndGetIdAsync(fiveWhy);
 			foreach(var itm in input.Whys)
             {
 				var fiveWhy1 = ObjectMapper.Map<FiveWhy>(itm);
@@ -116,7 +129,10 @@ namespace GRC.CAR
 				{
 					fiveWhy1.TenantId = (int?)AbpSession.TenantId;
 				}
+				fiveWhy1.Code = await GetNextChildCodeAsync(fiveWhy1.ParentId);
 				await _fiveWhyRepository.InsertAsync(fiveWhy1);
+				await CurrentUnitOfWork.SaveChangesAsync();
+
 			}
 			return Id;
          }
@@ -124,6 +140,8 @@ namespace GRC.CAR
 		 protected virtual async Task Update(CreateOrEditFiveWhyDto input)
          {
             var fiveWhy = await _fiveWhyRepository.FirstOrDefaultAsync((int)input.Id);
+			fiveWhy.Question = input.Question;
+
 			//input.ParentId = fiveWhy.ParentId;
 			foreach (var itm in input.Whys)
 			{
@@ -134,12 +152,86 @@ namespace GRC.CAR
 				{
 					fiveWhy1.TenantId = (int?)AbpSession.TenantId;
 				}
-				await _fiveWhyRepository.InsertAsync(fiveWhy1);
-			}
-			ObjectMapper.Map(input, fiveWhy);
-         }
+				fiveWhy1.Code = await GetNextChildCodeAsync(fiveWhy1.ParentId);
 
-         public async Task Delete(EntityDto input)
+				await _fiveWhyRepository.InsertAsync(fiveWhy1);
+				await CurrentUnitOfWork.SaveChangesAsync();
+
+			}
+			await _fiveWhyRepository.UpdateAsync(fiveWhy);
+			await CurrentUnitOfWork.SaveChangesAsync();
+
+		}
+
+		public virtual async Task<string> GetNextChildCodeAsync(int? parentId)
+		{
+			FiveWhy fiveWhy = await GetLastChildOrNullAsync(parentId);
+			if (fiveWhy == null)
+			{
+				string parentCode = (!parentId.HasValue) ? null : (await GetCodeAsync(parentId.Value));
+				return FiveWhy.AppendCode(parentCode, FiveWhy.CreateCode(1));
+			}
+
+			return FiveWhy.CalculateNextCode(fiveWhy.Code);
+		}
+
+		public virtual string GetNextChildCode(int? parentId)
+		{
+			FiveWhy lastChildOrNull = GetLastChildOrNull(parentId);
+			if (lastChildOrNull == null)
+			{
+				return FiveWhy.AppendCode(parentId.HasValue ? GetCode(parentId.Value) : null, FiveWhy.CreateCode(1));
+			}
+
+			return FiveWhy.CalculateNextCode(lastChildOrNull.Code);
+		}
+
+		public virtual async Task<FiveWhy> GetLastChildOrNullAsync(int? parentId)
+		{
+			IOrderedQueryable<FiveWhy> queryable = from ou in _fiveWhyRepository.GetAll()
+															where ou.ParentId == parentId
+															orderby ou.Code descending
+															select ou;
+			return await AsyncQueryableExecuter.FirstOrDefaultAsync(queryable);
+		}
+
+		public virtual FiveWhy GetLastChildOrNull(int? parentId)
+		{
+			return (from ou in _fiveWhyRepository.GetAll()
+					where ou.ParentId == parentId
+					orderby ou.Code descending
+					select ou).FirstOrDefault();
+		}
+
+		public virtual async Task<string> GetCodeAsync(int id)
+		{
+			return (await _fiveWhyRepository.GetAsync(id)).Code;
+		}
+
+		public virtual string GetCode(int id)
+		{
+			return _fiveWhyRepository.Get(id).Code;
+		}
+
+
+		//protected virtual async Task ValidateOrganizationUnitAsync(FiveWhy fiveWhy)
+		//{
+		//	if ((await FindChildrenAsync(fiveWhy.ParentId)).Where((FiveWhy ou) => ou.Id != fiveWhy.Id).ToList().Any((FiveWhy ou) => ou.Question == fiveWhy.Question))
+		//	{
+		//		throw new UserFriendlyException(L("OrganizationUnitDuplicateDisplayNameWarning", fiveWhy.Question));
+		//	}
+		//}
+
+		//protected virtual void ValidateOrganizationUnit(OrganizationUnit organizationUnit)
+		//{
+		//	if ((from ou in FindChildren(organizationUnit.ParentId)
+		//		 where ou.Id != organizationUnit.Id
+		//		 select ou).ToList().Any((OrganizationUnit ou) => ou.DisplayName == organizationUnit.DisplayName))
+		//	{
+		//		throw new UserFriendlyException(L("OrganizationUnitDuplicateDisplayNameWarning", organizationUnit.DisplayName));
+		//	}
+		//}
+		public async Task Delete(EntityDto input)
          {
             await _fiveWhyRepository.DeleteAsync(input.Id);
          } 

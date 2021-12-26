@@ -6,25 +6,30 @@
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditFiveWhy")) : L("CreateNewFiveWhy")))
 
+@{
+    var Type = ViewBag.Type;
+ }
 <div class="modal-body">
         <div id="FiveWhyInformationsTab">
             <form name="FiveWhyInformationsForm" role="form" novalidate class="form-validation">
 
                 @if (Model.IsEditMode)
                 {
-                    <input type="hidden" name="id" id="id" value="@Model.FiveWhy.Id" />
+                    <input type="hidden" name="id" id="Wid" value="@Model.FiveWhy.Id" />
+
                     <input type="hidden" id="ParentLeadid" value="@Model.FiveWhy.Id" />
 
                 }
                 else
                 {
-                    <input type="hidden" name="id" id="id" value="" />
+                    <input type="hidden" name="id" id="Wid" value="" />
                     <input type="hidden" id="ParentLeadid" value="" />
 
                 }
 
 
                 <input type="hidden" id="Parentid" name="parentId" value="" />
+                <input type="hidden" id="Type"  value="@Type" />
 
 
                 <div class="form-group">
@@ -40,7 +45,7 @@
                 <div id="5Whys">
 
 
-                    @await Component.InvokeAsync("FiveY", new { id = Model.FiveWhy.Id, isEdit = Model.IsEditMode})
+                    @await Component.InvokeAsync("FiveY", new { id = Model.FiveWhy.Id, isEdit = Model.IsEditMode ,Type= @Type})
 
 
 

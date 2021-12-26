@@ -35,7 +35,7 @@ namespace GRC.Status
             WaitingForApproval = 1,
             ReviewedAndAssigned = 2,
             Reassigned = 3,
-            Rejected = 3,
+            Rejected = 10,
 
             Containment =4,
             ContainmentVerification =5,
