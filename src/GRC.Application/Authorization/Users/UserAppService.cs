@@ -29,6 +29,7 @@ using GRC.Dto;
 using GRC.Notifications;
 using GRC.Url;
 using GRC.Organizations.Dto;
+using GRC.LookUps;
 
 namespace GRC.Authorization.Users
 {
@@ -54,6 +55,7 @@ namespace GRC.Authorization.Users
         private readonly UserManager _userManager;
         private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
         private readonly IRepository<OrganizationUnitRole, long> _organizationUnitRoleRepository;
+        private readonly IRepository<LTDesignation> _ltDesignationRepository;
 
         public UserAppService(
             RoleManager roleManager,
@@ -72,7 +74,8 @@ namespace GRC.Authorization.Users
             IRoleManagementConfig roleManagementConfig,
             UserManager userManager,
             IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,
-            IRepository<OrganizationUnitRole, long> organizationUnitRoleRepository)
+            IRepository<OrganizationUnitRole, long> organizationUnitRoleRepository,
+            IRepository<LTDesignation> ltDesignationRepository)
         {
             _roleManager = roleManager;
             _userEmailer = userEmailer;
@@ -91,7 +94,7 @@ namespace GRC.Authorization.Users
             _userOrganizationUnitRepository = userOrganizationUnitRepository;
             _organizationUnitRoleRepository = organizationUnitRoleRepository;
             _roleRepository = roleRepository;
-
+            _ltDesignationRepository = ltDesignationRepository;
             AppUrlService = NullAppUrlService.Instance;
         }
 
@@ -408,6 +411,15 @@ namespace GRC.Authorization.Users
             }
         }
 
+        public async Task<List<DesignationLookupTableDto>> GetAllDesignationForTableDropdown()
+        {
+            return await _ltDesignationRepository.GetAll()
+                .Select(designation => new DesignationLookupTableDto
+                {
+                    Id = designation.Id,
+                    DisplayName = designation == null || designation.DesignationTitle == null ? "" : designation.DesignationTitle.ToString()
+                }).ToListAsync();
+        }
         private IQueryable<User> GetUsersFilteredQuery(IGetUsersInput input)
         {
             var query = UserManager.Users

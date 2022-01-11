@@ -13,7 +13,7 @@
             var assignedRoleNames = [];
 
             _modalManager.getModal()
-                .find('.user-role-checkbox-list input[type=checkbox]')
+                .find('.demo input[type=checkbox]')
                 .each(function () {
                     if ($(this).is(':checked') && !$(this).is(':disabled')) {
                         assignedRoleNames.push($(this).attr('name'));

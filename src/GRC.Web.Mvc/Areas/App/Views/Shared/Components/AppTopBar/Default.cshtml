@@ -20,8 +20,8 @@
     <!-- we need this logo when user switches to nav-function-top -->
     <div class="page-logo">
         <a href="#" class="page-logo-link press-scale-down d-flex align-items-center position-relative" data-toggle="modal" data-target="#modal-shortcut">
-            <img src="@Url.Action("GetProfilePicture", "Profile", new {area = string.Empty})?t=@Clock.Now.Ticks.ToString()" alt="Think ISO" aria-roledescription="logo">
-            <span class="page-logo-text mr-1">Think ISO</span>
+            <img src="@Url.Action("GetProfilePicture", "Profile", new {area = string.Empty})?t=@Clock.Now.Ticks.ToString()" alt="Think Prox" aria-roledescription="logo">
+            <span class="page-logo-text mr-1">Think Prox</span>
             <span class="position-absolute text-white opacity-50 small pos-top pos-right mr-2 mt-n2"></span>
             <i class="fal fa-angle-down d-inline-block ml-1 fs-lg color-primary-300"></i>
         </a>
@@ -623,7 +623,7 @@
                     <div class="d-flex flex-row align-items-center mt-1 mb-1 color-white">
                         @if (Model.IsImpersonatedLogin)
                         {
-                            <i class="fa fa-reply kt--font-danger"></i>
+                            <i class="fa fa-reply kt--font-danger mr-1"></i>
                         }
                         <span class="mr-2">
                             <img src="@Url.Action("GetProfilePicture", "Profile", new {area = string.Empty})?t=@Clock.Now.Ticks.ToString()" class="rounded-circle profile-image" alt="@Model.">

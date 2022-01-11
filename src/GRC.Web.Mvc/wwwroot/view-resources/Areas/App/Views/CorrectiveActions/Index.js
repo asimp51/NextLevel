@@ -222,12 +222,62 @@
 						var Category = {
 							1:
 							{
-								'title': 'Internal',
+								'title': 'Audit Finding',
 								'class': 'badge-warning'
 							},
 							2:
 							{
-								'title': 'External',
+								'title': 'Customer Complaint',
+								'class': 'badge-success'
+							},
+							3:
+							{
+								'title': 'Process Issue/ Failure',
+								'class': 'badge-warning'
+							},
+							4:
+							{
+								'title': 'Product Quality Issue/ Failure',
+								'class': 'badge-success'
+							},
+							5:
+							{
+								'title': 'Design Issue',
+								'class': 'badge-warning'
+							},
+							6:
+							{
+								'title': 'Service/ Delivery Issue/ failure',
+								'class': 'badge-success'
+							},
+							7:
+							{
+								'title': 'Legal/ Compliance Issue',
+								'class': 'badge-warning'
+							},
+							8:
+							{
+								'title': 'Supply Chain Issue',
+								'class': 'badge-success'
+							},
+							9:
+							{
+								'title': 'Documentation Issue',
+								'class': 'badge-warning'
+							},
+							10:
+							{
+								'title': 'Equipment Issue/ Failure',
+								'class': 'badge-success'
+							},
+							11:
+							{
+								'title': 'HSE - Health, Safety and Environmental Issue',
+								'class': 'badge-warning'
+							},
+							12:
+							{
+								'title': 'HR Related (Workplace Issue)',
 								'class': 'badge-success'
 							},
 

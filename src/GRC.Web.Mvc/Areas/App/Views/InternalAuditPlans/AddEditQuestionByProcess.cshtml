@@ -32,8 +32,8 @@
                         <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
                         <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId1" value="@Model.ChecklistSubClauseId" />
                         <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" value="@Model.InternalAuditPlanChecklistId" />
-                        <input type="hidden" id="CLC" value="1" />
-                        <input type="hidden" id="CLQ" value="@Model.CLQ" />
+                        <input type="hidden" id="CLC" value="" />
+                        <input type="hidden" id="CLQ" value="" />
                         <input type="hidden" name="creatorUserId" id="creatorUserId" value="@Model.AuditQuestion.CreatorUserId" />
                         <input type="hidden" name="lastModifierUserId" id="lastModifierUserId" value="@Model.AuditQuestion.LastModifierUserId" />
                         <input type="hidden" id="OrganizationProessId1" name="organizationProessId" value="@Model.OrganizationProessId" />
@@ -106,14 +106,16 @@
                             </div>
                         }
 
-                        <div class="button-row d-flex mt-4">
-                            <button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">@L("Previous")</button>
-                            <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Save" id="btnNext">@L("Next")</button>
+                    <div class="button-row d-flex mt-4">
+                        @await Component.InvokeAsync("GetPrevAndNextProcess", new { Id = @Model.QuestionId, ChecklistSubClauseId = @Model.ChecklistSubClauseId , OrganizationProcessId= @Model.OrganizationProessId })
 
-                            <button class="btn btn-success" type="button" title="Save" id="btnNext" style="display:none">Save</button>
+                        @*<button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">@L("Previous")</button>
+        <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Save" id="btnNext">@L("Next")</button>
+
+        <button class="btn btn-success" type="button" title="Save" id="btnNext" style="display:none">Save</button>*@
 
 
-                        </div>
+                    </div>
 
 
                     </form>
@@ -171,6 +173,7 @@
     $(function () {
         var _auditQuestionsService = abp.services.app.auditQuestions;
         var _auditFindingsService = abp.services.app.auditFindings;
+        var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
 
                 var _$auditQuestionInformationForm = $('form[name=AuditQuestionInformationsForm]');
                 _$auditQuestionInformationForm.validate();
@@ -241,9 +244,10 @@
         });
 
         $("button[name = 'isfinish']").click(function (e) {
+            var Id = this.id;
             if (!e) var e = window.event
             e.cancelBubble = true;
-            if (e.stopPropagation) e.stopPropagation()
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation()
             abp.ui.setBusy();
             $.ajax({
                 type: "POST",
@@ -256,8 +260,26 @@
 
                 },
                 success: function (data) {
+                    debugger;
                     abp.ui.clearBusy();
-                    alert(data)
+                    var obj = JSON.parse(data);
+                    total = (parseInt(obj.result.clq) - parseInt(obj.result.aq));
+                    abp.message.confirm(
+                        '',
+                        app.localize('AreYouSureToFinish! ' + total + 'outof' + obj.result.clq + ' questionsarenotanswered'),
+                        function (isConfirmed) {
+                            if (isConfirmed) {
+                                _internalAuditSchedulesService.createOrEdit({
+
+                                    id: Id,
+                status: 6
+            }).done(function (data) {
+                abp.ui.clearBusy();
+                window.location = "/App/InternalAuditSchedules/";
+            })
+                            }
+                        }
+                    );
 
                 }
             });
@@ -275,7 +297,7 @@
                 });
             });
 
-        $("#btnNext").on('click',function () {
+        $(".js-btn-next").on('click',function () {
             debugger;
             var CLC = $("#CLC").val();
             var CLQ = $("#CLQ").val();
@@ -307,7 +329,7 @@
                     dataType: "html",
                     //contentType: "application/json; charset=utf-8",
                     data: {
-                        "id": $("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
+                        "id": this.id, //$("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
                         "OrganizationProcessId": $("#OrganizationProessId1").val(),
                         "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
                         "flow": "Next",
@@ -380,7 +402,7 @@
             _createOrEditModal.open({ id: this.id, planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId:OrganizationProcessId,Isview: true });
 
         });
-        $("#btnPrevious").on('click', function () {
+        $(".js-btn-prev").on('click', function () {
             debugger;
             debugger;
             var CLC = parseInt($("#CLC").val());
@@ -423,7 +445,7 @@
                     dataType: "html",
                     //contentType: "application/json; charset=utf-8",
                     data: {
-                        "id": $("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
+                        "id": this.id,//$("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
                         "OrganizationProcessId": $("#OrganizationProessId1").val(),
                         "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
                         "flow": "Previous",

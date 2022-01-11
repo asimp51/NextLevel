@@ -100,7 +100,8 @@
                 abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
                 return;
             }
-
+            
+          var isReport=  $('#isReportRefresh').val();
             var auditFinding = _$auditFindingInformationForm.serializeFormToObject();
 			
 			 _modalManager.setBusy(true);
@@ -110,8 +111,9 @@
                abp.notify.info(app.localize('SavedSuccessfully'));
                  _modalManager.close();
                  debugger;
-                 abp.event.trigger('app.RegenerateReport', { auditPlanid: $("#internalAuditPlanId").val(), Ischart: 3, Type: 1 });
-                
+                 if (isReport != 3) {
+                     abp.event.trigger('app.RegenerateReport', { auditPlanid: $("#internalAuditPlanId").val(), Ischart: 3, Type: 1 });
+                 }
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

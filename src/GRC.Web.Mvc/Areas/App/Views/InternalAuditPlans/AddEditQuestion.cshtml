@@ -31,8 +31,8 @@
                         <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
                         <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId1" value="@Model.ChecklistSubClauseId" />
                         <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" value="@Model.InternalAuditPlanChecklistId" />
-                        <input type="hidden" id="CLC" value="1" />
-                        <input type="hidden" id="CLQ" value="@Model.CLQ" />
+                        <input type="hidden" id="CLC" value="" />
+                        <input type="hidden" id="CLQ" value="" />
                         <input type="hidden" name="creatorUserId" id="creatorUserId" value="@Model.AuditQuestion.CreatorUserId" />
                         <input type="hidden" name="lastModifierUserId" id="lastModifierUserId" value="@Model.AuditQuestion.LastModifierUserId" />
 
@@ -43,23 +43,23 @@
                                 <div class="btn-group btn-group-toggle" data-toggle="buttons" role="group" aria-label="Vertical button group">
 
                                     <div role="group" aria-label="Group A" class="btn-group-vertical btn-group-toggle mr-2">
-                                        <label class="mb-3 btn btn-outline-success waves-effect waves-themed @(Model.AuditQuestion.FindingId == 1  ? ("active") : (""))">
+                                        <label class="nowrap mb-3 btn btn-outline-success waves-effect waves-themed @(Model.AuditQuestion.FindingId == 1  ? ("active") : (""))">
                                             <input required type="radio" name="findingId" value="1" @Html.Raw(Model.AuditQuestion.FindingId == 1 ? "checked=\"checked\"" : "")>
-                                            <i class="fal fa-thumbs-up"></i>     @L("Yes")
+                                            <i class="fal fa-thumbs-up mr-1"></i>     @L("Compliant")
                                         </label>
-                                        <label class="mb-3 btn btn-outline-danger waves-effect waves-themed @(Model.AuditQuestion.FindingId == 2  ? ("active") : (""))">
+                                        <label class="nowrap mb-3 btn btn-outline-danger waves-effect waves-themed @(Model.AuditQuestion.FindingId == 2  ? ("active") : (""))">
                                             <input required type="radio" name="findingId" value="2" @Html.Raw(Model.AuditQuestion.FindingId == 2 ? "checked=\"checked\"" : "")>
-                                            <i class="fal fa-thumbs-down"></i>   @L("No")
+                                            @L("NonCompliant")
                                         </label>
 
                                     </div>
                                     <div role="group" aria-label="Group B" class="btn-group-vertical btn-group-toggle mr-2">
-                                        <label class="mb-3 btn btn-outline-info @(Model.AuditQuestion.FindingId == 4  ? ("active") : (""))">
+                                        <label class="nowrap mb-3 btn btn-outline-info @(Model.AuditQuestion.FindingId == 4  ? ("active") : (""))">
                                             <input required type="radio" name="findingId" value="4" @Html.Raw(Model.AuditQuestion.FindingId == 4 ? "checked=\"checked\"" : "")>
                                             @L("NotApplicable")
 
                                         </label>
-                                        <label class="mb-3 btn btn-outline-warning @(Model.AuditQuestion.FindingId == 3  ? ("active") : (""))">
+                                        <label class="nowrap mb-3 btn btn-outline-warning @(Model.AuditQuestion.FindingId == 3  ? ("active") : (""))">
                                             <input required type="radio" name="findingId" value="3" @Html.Raw(Model.AuditQuestion.FindingId == 3 ? "checked=\"checked\"" : "")>
                                             @L("NotAudited")
                                         </label>
@@ -78,17 +78,17 @@
                         </div>
                         @if (Model.AuditQuestion.FindingId == 1 || Model.AuditQuestion.FindingId == 2)
                         {
-                    <div class="form-row mt-3" id="isFinding">
-                        <div class="custom-control custom-switch">
-                            <input type="checkbox" class="custom-control-input" @Html.Raw(Model.AuditQuestion.ReportFinding ? "value=\"true\"" : "false") name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
-                            <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
-                        </div>
-                        <div class="form-group ml-4" id="isviewFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "style=display:block" :"style=display:none")>
+                            <div class="form-row mt-3" id="isFinding">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" @Html.Raw(Model.AuditQuestion.ReportFinding ? "value=\"true\"" : "false") name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
+                                </div>
+                                <div class="form-group ml-4" id="isviewFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "style=display:block" : "style=display:none")>
 
-                            <a href="#" id="@Model.QuestionId" class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm findingview" ><i class="flaticon-eye"></i> </a>
-                        </div>
-                    </div>
-                            
+                                    <a href="#" id="@Model.QuestionId" class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm findingview"><i class="flaticon-eye"></i> </a>
+                                </div>
+                            </div>
+
                         }
                         else
                         {
@@ -101,10 +101,10 @@
                             </div>
                         }
                         <div class="button-row d-flex mt-4">
-                            <button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">@L("Previous")</button>
-                            <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Save" id="btnNext">@L("Next")</button>
+                            @await Component.InvokeAsync("GetPrevAndNextClause", new { Id = @Model.QuestionId, ChecklistSubClauseId = @Model.ChecklistSubClauseId })
 
-                            <button class="btn btn-success" type="button" title="Save" id="btnNext" style="display:none">Save</button>
+
+
 
 
                         </div>
@@ -246,9 +246,10 @@
         });
 
         $("button[name = 'isfinish']").click(function (e) {
+            var Id = this.id;
             if (!e) var e = window.event
             e.cancelBubble = true;
-            if (e.stopPropagation) e.stopPropagation()
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation()
             abp.ui.setBusy();
             $.ajax({
                 type: "POST",
@@ -258,11 +259,29 @@
                 data: {
                     "AuditTypeId": $("#InternalAuditPlanId").val(),//id == 0 ? $("#id").val() : id,
                     "IsProcess": false,
-                  
+
                 },
                 success: function (data) {
+                    debugger;
                     abp.ui.clearBusy();
-                 alert(data)
+                    var obj = JSON.parse(data);
+                    total = (parseInt(obj.result.clq) - parseInt(obj.result.aq));
+                    abp.message.confirm(
+                        '',
+                        app.localize('AreYouSureToFinish! ' + total + 'outof' + obj.result.clq + ' questionsarenotanswered'),
+                        function (isConfirmed) {
+                            if (isConfirmed) {
+                                _internalAuditSchedulesService.createOrEdit({
+
+                                    id: Id,
+                                    status: 6
+                                }).done(function (data) {
+                                    abp.ui.clearBusy();
+                                    window.location = "/App/InternalAuditSchedules/";
+                                })
+                            }
+                        }
+                    );
 
                 }
             });
@@ -278,7 +297,7 @@
             });
         });
 
-        $("#btnNext").on('click', function () {
+        $(".js-btn-next").on('click', function () {
             debugger;
             var CLC = $("#CLC").val();
             var CLQ = $("#CLQ").val();
@@ -307,7 +326,7 @@
                 dataType: "html",
                 //contentType: "application/json; charset=utf-8",
                 data: {
-                    "id": $("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
+                    "id": this.id,//$("#QuestionId").val(),
                     "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
                     "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
 
@@ -386,7 +405,7 @@
  
         });
 
-        $("#btnPrevious").on('click', function () {
+        $(".js-btn-prev").on('click', function () {
             debugger;
             var CLC = parseInt($("#CLC").val());
             var CLQ = parseInt($("#CLQ").val());
@@ -426,7 +445,7 @@
                 dataType: "html",
                 //contentType: "application/json; charset=utf-8",
                 data: {
-                    "id": $("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
+                    "id":this.id,// $("#QuestionId").val(),
                     "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
                     "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
                     "flow": "Previous",

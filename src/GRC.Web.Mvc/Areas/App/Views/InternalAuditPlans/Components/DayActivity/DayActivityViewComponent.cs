@@ -12,7 +12,7 @@ using PowerfulExtensions.Linq;
 
 
 
-namespace GRC.Web.Areas.App.Views.Objectives.Components.DayActivity
+namespace GRC.Web.Areas.App.Views.InternalAuditPlans.Components.DayActivity
 {
     public class DayActivityViewComponent : GRCViewComponent
     {

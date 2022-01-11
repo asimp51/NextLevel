@@ -1,0 +1,105 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.OrganizationalCharts
+@using GRC.Web.Areas.App.Startup
+@model OrganizationalChartsViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.OrganizationalCharts;
+}
+@section Scripts
+{
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/OrganizationalCharts/Index.js" asp-append-version="true"></script>
+}
+<style>
+    .google-visualization-orgchart-table tr td.google-visualization-orgchart-node {
+        width: 150px !important;
+    }
+
+</style>
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-sitemape"></i>@L("OrganizationalCharts") @ViewBag.tenant @*<span class="fw-300"> @L("TenantsHeaderInfo")</span>*@
+    </h1>
+    @*<div class="subheader-block d-lg-flex align-items-center">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>EXPENSES</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-primary-500">
+                    $47,000
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>MY PROFITS</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>*@
+
+</div>
+
+
+<div class="row">
+    <div class="col-lg-12">
+
+        <div id="panel-1" class="panel" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+
+            <div class="panel-container show">
+                <div class="panel-content" id="orgChart">
+                    @*@if (IsGranted(AppPermissions.Pages_OrganizationalCharts_Create))
+                        {
+                            <button id="CreateNewOrganizationalCharts" class="btn btn-primary btn-sm mr-3 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewOrganizationalChart")</button>
+
+                        }*@
+                    <div id="chart_div"></div>
+                    @*<div id="Anthony_chart_div" style="border: 1px solid #ccc"></div>*@
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+@*<script>
+    google.charts.load('current', { 'packages': ['corechart'] });
+
+    // Draw the pie chart for Sarah's pizza when Charts is loaded.
+    google.charts.setOnLoadCallback(drawAnthonyChart);
+    function drawAnthonyChart() {
+
+        // Create the data table for Anthony's pizza.
+        var data = new google.visualization.DataTable();
+        data.addColumn('string', 'Topping');
+        data.addColumn('number', 'Slices');
+        data.addRows([
+            ['Mushrooms', 2],
+            ['Onions', 2],
+            ['Olives', 2],
+            ['Zucchini', 0],
+            ['Pepperoni', 3]
+        ]);
+
+        // Set options for Anthony's pie chart.
+        var options = {
+            title: 'How Much Pizza Anthony Ate Last Night',
+            width: 400,
+            height: 300
+        };
+
+        // Instantiate and draw the chart for Anthony's pizza.
+        var chart = new google.visualization.PieChart(document.getElementById('Anthony_chart_div'));
+        chart.draw(data, options);
+    }
+</script>*@
+
+

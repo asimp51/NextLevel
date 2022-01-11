@@ -36,15 +36,13 @@ namespace GRC.Inspection.Exporting
                     AddHeader(
                         sheet,
                         L("Name"),
-                        L("Description"),
-                        L("FontIcon")
+                        L("Description")
                         );
 
                     AddObjects(
                         sheet, 2, incidentTreatments,
                         _ => _.IncidentTreatment.Name,
-                        _ => _.IncidentTreatment.Description,
-                        _ => _.IncidentTreatment.FontIcon
+                        _ => _.IncidentTreatment.Description
                         );
 
 					

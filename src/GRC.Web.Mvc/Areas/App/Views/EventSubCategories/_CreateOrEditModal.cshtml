@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.EventSubCategories
+@model CreateOrEditEventSubCategoryModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditEventSubCategory")) : L("CreateNewEventSubCategory")))
+
+<div class="modal-body">
+        <div id="EventSubCategoryInformationsTab">
+            <form name="EventSubCategoryInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.EventSubCategory.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="EventSubCategory_SubCategory">@L("SubCategory")</label>
+									<input class="form-control" id="EventSubCategory_SubCategory" value="@Model.EventSubCategory.SubCategory" type="text" name="subCategory"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="EventSubCategory_EventId">@L("EventId")</label>
+									<input class="form-control m-input" id="EventSubCategory_EventId" value="@Model.EventSubCategory.EventId?.ToString(CultureInfo.InvariantCulture)" type="number" name="eventId"  />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

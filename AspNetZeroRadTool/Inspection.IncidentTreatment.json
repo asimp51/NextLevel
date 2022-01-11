@@ -56,25 +56,6 @@
         "List": true,
         "CreateOrUpdate": true
       }
-    },
-    {
-      "Name": "FontIcon",
-      "Type": "string",
-      "MaxLength": -1,
-      "MinLength": -1,
-      "Range": {
-        "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
-      },
-      "Required": false,
-      "Nullable": false,
-      "Regex": "",
-      "UserInterface": {
-        "AdvancedFilter": true,
-        "List": true,
-        "CreateOrUpdate": true
-      }
     }
   ],
   "NavigationProperties": [],

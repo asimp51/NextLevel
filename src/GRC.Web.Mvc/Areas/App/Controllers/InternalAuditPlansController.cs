@@ -595,7 +595,9 @@ namespace GRC.Web.Areas.App.Controllers
             CreateOrEditAuditQuestionDto AuditQ = new CreateOrEditAuditQuestionDto();
             if (flow == "Next")
             {
-                getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id > id) ?? new ChecklistQuestion();
+                getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id == id) ?? new ChecklistQuestion();
+
+                //getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id > id) ?? new ChecklistQuestion();
                 //if (getChecklistQuestionForEditOutput.Id == 0)
                 //{
                 //    getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().FirstOrDefault(c => c.ChecklistSubClauseId > ChecklistSubClauseId) ?? new ChecklistQuestion();
@@ -608,7 +610,9 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else if (flow == "Previous")
             {
-                getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id < id).ToList().LastOrDefault() ?? new ChecklistQuestion();
+                getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id == id) ?? new ChecklistQuestion();
+
+                //getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id < id).ToList().LastOrDefault() ?? new ChecklistQuestion();
                 //if (getChecklistQuestionForEditOutput.Id == 0)
                 //{
                 //    getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId < ChecklistSubClauseId).ToList().LastOrDefault() ?? new ChecklistQuestion();
@@ -673,14 +677,14 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
 
-            if (flow == "Next")
-            {
-                CLC = CLC + 1;
-            }
-            else if (flow == "Previous")
-            {
-                CLC = CLC - 1;
-            }
+            //if (flow == "Next")
+            //{
+            //    CLC = CLC + 1;
+            //}
+            //else if (flow == "Previous")
+            //{
+            //    CLC = CLC - 1;
+            //}
 
 
             if (AuditQ != null)
@@ -694,7 +698,7 @@ namespace GRC.Web.Areas.App.Controllers
                     InternalAuditPlanChecklistId= InternalAuditPlanChecklistId,
                     //CLQ=CLQ,
                     //AQ=AQ,
-                    CLC = CLC
+                 //   CLC = CLC
                 };
                 return PartialView(model);
             }
@@ -716,6 +720,25 @@ namespace GRC.Web.Areas.App.Controllers
 
         }
 
+
+        [HttpPost]
+        public async Task<ViewComponentResult> AddEditQuestionClauseVC(int id, int ChecklistSubClauseId, int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
+        {
+
+            return ViewComponent("AddEditQuestionClause", new { id = id, ChecklistSubClauseId, ChecklistMasterClauseId, InternalAuditPlanChecklistId });
+
+
+        }
+
+
+        [HttpPost]
+        public async Task<ViewComponentResult> GetPrevAndNextClauseVC(int id, int ChecklistSubClauseId)
+        {
+
+            return ViewComponent("GetPrevAndNextClause", new { id = id, ChecklistSubClauseId});
+
+
+        }
         #endregion
 
 
@@ -957,7 +980,14 @@ namespace GRC.Web.Areas.App.Controllers
                                                      join clq in _checklistQuestionRepository.GetAll() on clr.ChecklistQuestionId equals clq.Id
                                                      join cls in _checklistSubClauseRepository.GetAll() on clq.ChecklistSubClauseId equals cls.Id
                                                      where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
-                                                     select clq).FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id > id) ?? new ChecklistQuestion();
+                                                     select clq).FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id == id) ?? new ChecklistQuestion();
+
+                // commented by asim on 12-30-2021 because change in next and prev logic
+                //(from clr in _checklistQuestionOrganizationProcessRepository.GetAll()
+                //                                 join clq in _checklistQuestionRepository.GetAll() on clr.ChecklistQuestionId equals clq.Id
+                //                                 join cls in _checklistSubClauseRepository.GetAll() on clq.ChecklistSubClauseId equals cls.Id
+                //                                 where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
+                //                                 select clq).FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id > id) ?? new ChecklistQuestion();
                 //if (getChecklistQuestionForEditOutput.Id == 0)
                 //{
                 //    getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().FirstOrDefault(c => c.ChecklistSubClauseId > ChecklistSubClauseId) ?? new ChecklistQuestion();
@@ -989,8 +1019,16 @@ namespace GRC.Web.Areas.App.Controllers
                                                      join clq in _checklistQuestionRepository.GetAll() on clr.ChecklistQuestionId equals clq.Id
                                                      join cls in _checklistSubClauseRepository.GetAll() on clq.ChecklistSubClauseId equals cls.Id
                                                      where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
-                                                     && clq.Id < id
-                                                     select clq).ToList().LastOrDefault() ?? new ChecklistQuestion();
+                                                     select clq).FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id == id) ?? new ChecklistQuestion();
+
+
+                // commented by asim on 12-30-2021 because change in next and prev logic
+                //(from clr in _checklistQuestionOrganizationProcessRepository.GetAll()
+                //                                 join clq in _checklistQuestionRepository.GetAll() on clr.ChecklistQuestionId equals clq.Id
+                //                                 join cls in _checklistSubClauseRepository.GetAll() on clq.ChecklistSubClauseId equals cls.Id
+                //                                 where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
+                //                                 && clq.Id < id
+                //                                 select clq).ToList().LastOrDefault() ?? new ChecklistQuestion();
                 //(from up in getChecklistQuestion
                 //                                     join clr in _checklistQuestionOrganizationProcessRepository.GetAll() on up.Id equals clr.ChecklistQuestionId
                 //                                     where up.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
@@ -1114,14 +1152,14 @@ namespace GRC.Web.Areas.App.Controllers
             //       select up).Count();
             //AQ = _auditQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.OrganizationProessId== OrganizationProcessId).Count();
 
-            if (flow == "Next")
-            {
-                CLC = CLC + 1;
-            }
-            else if (flow == "Previous")
-            {
-                CLC = CLC - 1;
-            }
+            //if (flow == "Next")
+            //{
+            //    CLC = CLC + 1;
+            //}
+            //else if (flow == "Previous")
+            //{
+            //    CLC = CLC - 1;
+            //}
 
 
             if (AuditQ != null)
@@ -1133,9 +1171,9 @@ namespace GRC.Web.Areas.App.Controllers
                     QuestionId = getChecklistQuestionForEditOutput.Id,
                     ChecklistSubClauseId = ChecklistSubClauseId,
                     InternalAuditPlanChecklistId= InternalAuditPlanChecklistId,
-                    CLQ = CLQ,
-                    AQ = AQ,
-                    CLC = CLC,
+                  //  CLQ = CLQ,
+                   // AQ = AQ,
+                  //  CLC = CLC,
                     OrganizationProessId = OrganizationProcessId
                 };
                 return PartialView(model);
@@ -1156,6 +1194,26 @@ namespace GRC.Web.Areas.App.Controllers
                 };
                 return PartialView(model);
             }
+
+        }
+
+
+        [HttpPost]
+        public async Task<ViewComponentResult> AddEditQuestionProcessVC(int id, int ChecklistSubClauseId, int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
+        {
+
+            return ViewComponent("AddEditQuestionClause", new { id = id, ChecklistSubClauseId, ChecklistMasterClauseId, InternalAuditPlanChecklistId });
+
+
+        }
+
+
+        [HttpPost]
+        public async Task<ViewComponentResult> GetPrevAndNextProcessVC(int id, int ChecklistSubClauseId, int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
+        {
+
+            return ViewComponent("GetPrevAndNextClause", new { id = id, ChecklistSubClauseId, ChecklistMasterClauseId, InternalAuditPlanChecklistId });
+
 
         }
 

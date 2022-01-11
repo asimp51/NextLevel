@@ -8,7 +8,7 @@ namespace GRC.LookUps.Dtos
     {
 		public string DesignationTitle { get; set; }
 
-		public int ParentId { get; set; }
+		public int? ParentId { get; set; }
 
 
 

@@ -284,12 +284,12 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             string filePath = string.Empty;
-            string DirPath = "/Clients/" + tenant + "/" + Username + "/Files";
+            string DirPath = "/Clients/" + tenant  + "/DocumentManagement";
             string DirPathWithFileName = string.Empty;
             string fileName = string.Empty;
             string fileNameWithExtension = string.Empty;
             string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + Username, "Files");
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant , "DocumentManagement");
 
             if (obj.DocumentTemplateType ==1)
             {

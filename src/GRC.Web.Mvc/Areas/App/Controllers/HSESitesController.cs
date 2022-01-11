@@ -94,12 +94,12 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             string filePath = string.Empty;
-            string DirPath = "/Clients/" + tenant + "/" + Username + "/Files/Sites";
+            string DirPath = "/Clients/" + tenant  + "/Sites";
             string DirPathWithFileName = string.Empty;
             string fileName = string.Empty;
             string fileNameWithExtension = string.Empty;
             string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + Username, "Files\\Sites");
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant , "Sites");
 
          
                 if (Request.Form.Files.Count > 0)

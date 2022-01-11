@@ -1,7 +1,7 @@
 ﻿(function ($) {
     app.modals.CreateOrEditLTDesignationModal = function () {
 
-        var _ltDesignationsService = abp.services.app.ltDesignations;
+        var _ltDesignationsService = abp.services.app.lTDesignations;
 
         var _modalManager;
         var _$ltDesignationInformationForm = null;

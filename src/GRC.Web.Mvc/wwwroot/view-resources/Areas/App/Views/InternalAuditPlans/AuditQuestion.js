@@ -225,27 +225,29 @@
         });
 
 
-        $(document).on('click', '.finishplan', function (e) { /*$("").click(function () {*/
-            debugger;
-            var data = this.id;
-             abp.ui.setBusy();
+        //$(document).on('click', '.finishplan', function (e) { /*$("").click(function () {*/
+        //    debugger;
+        //    e.stopImmediatePropagation();
 
-            _internalAuditSchedulesService.createOrEdit({
+        //    var data = this.id;
+        //     abp.ui.setBusy();
 
-                id: data,
-                status: 6
-            }).done(function (data) {
-                abp.ui.clearBusy();
-                window.location = "/App/InternalAuditSchedules/";
-            })
-        });
+        //    _internalAuditSchedulesService.createOrEdit({
+
+        //        id: data,
+        //        status: 6
+        //    }).done(function (data) {
+        //        abp.ui.clearBusy();
+        //        window.location = "/App/InternalAuditSchedules/";
+        //    })
+        //});
         var _createOrEditComment = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/InternalAuditSchedules/UpdateCommentVC',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/GetKR.js',
             modalClass: 'EditKeyResult'
         });
         $(document).on('click', '.plancomments', function (e) { /*$("").click(function () {*/
-            e.stopPropagation();
+            e.stopImmediatePropagation();
             var id = this.id;
             _createOrEditComment.open({ MasterRecordId: id });
         });

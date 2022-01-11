@@ -11,8 +11,6 @@ namespace GRC.Inspection.Dtos
 
 		public string DescriptionFilter { get; set; }
 
-		public string FontIconFilter { get; set; }
-
 
 
     }

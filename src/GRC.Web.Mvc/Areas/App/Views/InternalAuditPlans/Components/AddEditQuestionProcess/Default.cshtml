@@ -1,0 +1,59 @@
+﻿@using GRC.MultiTenancy
+@using GRC.Web.Areas.App.Startup
+@using PowerfulExtensions.Linq;
+
+@{
+    int AQ = ViewBag.AQ;
+    int CLQ = ViewBag.CLQ;
+    int CLC = ViewBag.CLC;
+    bool isOverall = ViewBag.Overall;
+
+}
+
+@if (isOverall)
+{
+    <div class="row fs-b fw-300">
+        <div class="col text-left">
+            Progress
+        </div>
+        <div class="col text-right">
+        </div>
+    </div>
+    <div class="progress progress-md mr-3 width-sm rounded bg-warning-200">
+        <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+    </div>
+}
+else
+{
+    <div class="panel-hdr">
+        <h2>
+            @*@L("Completionwith") <span class="fw-300"><i>:</i></span>
+                <sup>
+                    <span class="badge badge-warning ml-2">
+                        @((AQ*100)/CLQ)%
+                    </span>
+                </sup>*@
+        </h2>
+        <div class="progress progress-md mr-3 width-sm rounded bg-warning-200">
+            <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: @((AQ*100)/CLQ)%;" aria-valuenow="@((AQ*100)/CLQ)" aria-valuemin="0" aria-valuemax="100">@((AQ*100)/@CLQ)%</div>
+        </div>
+        <div class="panel-toolbar">
+            <h5 class="m-0">
+                <span class="badge badge-pill badge-danger fw-400 l-h-n">
+                    @CLC of @CLQ
+                </span>
+            </h5>
+        </div>
+
+    </div>
+}
+@*<small class="mb-1 d-block">Completion with: @((AQ*100)/CLQ)%</small>
+    <div class="progress progress-xs mb-3">
+        <div class="progress-bar" role="progressbar" style="width: @((AQ*100)/CLQ)%;" aria-valuenow="@((AQ*100)/CLQ)" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>*@
+<script>
+    debugger
+    $("#CLQ").val(@CLQ);
+        $("#CLC").val(@CLC);
+
+</script>

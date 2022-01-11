@@ -12,7 +12,7 @@ using PowerfulExtensions.Linq;
 
 
 
-namespace GRC.Web.Areas.App.Views.Objectives.Components.PlanNotified
+namespace GRC.Web.Areas.App.Views.InternalAuditPlans.Components.PlanNotified
 {
     public class PlanNotifiedViewComponent : GRCViewComponent
     {

@@ -8,7 +8,7 @@
 @model CreateOrEditDocumentManagementViewModel
 
 @{
-    ViewBag.CurrentPageName = AppPageNames.Common.DocumentManagements;
+    ViewBag.CurrentPageName = AppPageNames.Application.Documents;
 }
 @section Scripts
 {
@@ -17,7 +17,7 @@
     <script src="~/lib/drag-drop-image-uploader/dist/image-uploader.min.js" asp-append-version="true"></script>
     @*<script src="~/lib/editTable-master/jquery.edittable.js" asp-append-version="true"></script>*@
     <!--PDF-->
-    <script src="~/lib/officetohtml-master/pages/include/pdf/pdf.js" asp-append-version="true"></script>
+    <script src="~/lib/officetohtml-master/pages/include/pdf/pdf.js" id="pdffile" asp-append-version="true"></script>
     <!--Docs-->
     <script src="~/lib/officetohtml-master/pages/include/docx/jszip-utils.js" asp-append-version="true"></script>
     <script src="~/lib/officetohtml-master/pages/include/docx/mammoth.browser.min.js" asp-append-version="true"></script>
@@ -43,14 +43,13 @@
 
     <script abp-src="/view-resources/Areas/App/Views/DocumentManagements/CreateOrEdit.js" asp-append-version="true"></script>
     <script>
-        
-    $("#resolte-contaniner").officeToHtml({
-        url: '\\clients\\tp\\adilnazir\\files\\SampleChecklistsMaster_c336.xlsx',
-    pdfSetting: {
-    setLang: "",
-    setLangFilesPath: "" /*"include/pdf/lang/locale" - relative to app path*/
-    }
+          $("#resolte-contaniner").officeToHtml({
+        url:'@Model.DocumentManagement.FilePath',
     });
+    //$("#resolte-contaniner").officeToHtml({
+    //    url: '\\clients\\tp\\documentmanagement\\ASIM CV-converted.docx',
+  
+    //});
     </script>
 }
 
@@ -694,7 +693,6 @@
 
     </div>
 </div>
-
 
 
 

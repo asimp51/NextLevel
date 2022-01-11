@@ -11,7 +11,7 @@ using GRC.InternalAudit.Dtos;
 using PowerfulExtensions.Linq;
 using GRC.QMS.InternalAudit.Question;
 
-namespace GRC.Web.Areas.App.Views.Objectives.Components.ChecklistProgress
+namespace GRC.Web.Areas.App.Views.InternalAuditPlans.Components.ChecklistProgress
 {
     public class ChecklistProgressViewComponent : GRCViewComponent
     {

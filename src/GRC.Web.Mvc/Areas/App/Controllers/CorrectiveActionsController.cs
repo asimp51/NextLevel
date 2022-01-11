@@ -232,6 +232,7 @@ namespace GRC.Web.Areas.App.Controllers
                     FileSize = itm.FileSize,
                     FileExtention = itm.FileExtension,
                     FilePath = itm.FilePath,
+                    Status=itm.Status
                 });
        
             }
@@ -271,11 +272,11 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             string filePath = string.Empty;
-            string DirPath = "/Clients/" + tenant + "/" + Username + "/Files/CAR/"+id+"/";
+            string DirPath = "/Clients/" + tenant + "/CAR/"+id+"/";
             string DirPathWithFileName = string.Empty;
             string fileName = string.Empty;
             string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant +  "\\" + Username, "Files\\CAR\\"+id);
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant , "CAR\\"+id);
 
             if (Request.Form.Files.Count > 0)
             {
@@ -324,6 +325,7 @@ namespace GRC.Web.Areas.App.Controllers
         public string FileName { get; set; }
         public string FilePath { get; set; }
         public string FileExtention { get; set; }
+        public int? Status { get; set; }
 
         public int? FileSize { get; set; }
 

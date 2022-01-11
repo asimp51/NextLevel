@@ -65,6 +65,17 @@ namespace GRC.Authorization.Roles
                   StaticRoleNames.Tenants.Trainer,
                   MultiTenancySides.Tenant)
               );
+            roleManagementConfig.StaticRoles.Add(
+            new StaticRoleDefinition(
+                StaticRoleNames.Tenants.IncidentCrisisTeam,
+                MultiTenancySides.Tenant)
+            );
+            roleManagementConfig.StaticRoles.Add(
+            new StaticRoleDefinition(
+                StaticRoleNames.Tenants.HSEGroup,
+                MultiTenancySides.Tenant)
+            );
+         
         }
     }
 }

@@ -176,7 +176,10 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                     data31.Add(itm.Key);
                     foreach (var itm1 in itm)
                     {
-                        count += itm1.Count;
+                        if (itm1.finding == 1 || itm1.finding == 2)
+                        {
+                            count += itm1.Count;
+                        }
                         if (itm1.finding == 1)
                         {
                             fcount += itm1.Count;
@@ -210,7 +213,10 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                         Q1.QuestionId = itm1.QuestionId;
 
                         Q1.Compliant = itm1.finding == null ? 0 : itm1.finding;
-                        count += itm1.Count;
+                        if (itm1.finding == 1 || itm1.finding == 2)
+                        {
+                            count += itm1.Count;
+                        }
 
                         if (itm1.finding != null && itm1.finding == 1)
                         {
@@ -224,9 +230,13 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                     }
                     Ars.Question = new List<Percentage>();
                     Ars.Question.AddRange(Q);
-                    Ars.CPercentage = (f1count * 100) / count;
-                    Ars.NPercentage = (f2count * 100) / count;
+                    if (count != 0)
+                    {
+                        Ars.CPercentage = (f1count * 100) / count;
+                        Ars.NPercentage = (f2count * 100) / count;
+                   
                     Ar.Add(Ars);
+                    }
                 }
 
                 IEnumerable<dynamic> finding = (from f in await _auditFindingRepository.GetAllListAsync()
@@ -290,7 +300,10 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                     data31.Add(itm.Key);
                     foreach (var itm1 in itm)
                     {
-                        count += itm1.Count;
+                        if (itm1.finding == 1 || itm1.finding == 2)
+                        {
+                            count += itm1.Count;
+                        }
                         if (itm1.finding == 1)
                         {
                             fcount += itm1.Count;
@@ -323,8 +336,10 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                         Q1.Description = itm1.Description;
                         Q1.QuestionId = itm1.QuestionId;
                         Q1.Compliant = itm1.finding == null ? 0 : itm1.finding;
-                        count += itm1.Count;
-
+                        if (itm1.finding == 1 || itm1.finding == 2)
+                        {
+                            count += itm1.Count;
+                        }
                         if (itm1.finding != null && itm1.finding == 1)
                         {
                             f1count += itm1.Count;
@@ -337,12 +352,17 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                     }
                     Ars.Question = new List<Percentage>();
                     Ars.Question.AddRange(Q);
-                    Ars.CPercentage = (f1count * 100) / count;
-                    Ars.NPercentage = (f2count * 100) / count;
-                    Ar.Add(Ars);
+                    if (count != 0)
+                    {
+                        Ars.CPercentage = (f1count * 100) / count;
+                        Ars.NPercentage = (f2count * 100) / count;
+
+                        Ar.Add(Ars);
+                    }
+                    
                 }
 
-                var finding = (from f in await _auditFindingRepository.GetAllListAsync()
+                IEnumerable<dynamic> finding = (from f in await _auditFindingRepository.GetAllListAsync()
                                where f.InternalAuditPlanId == auditPlanId
                                group new { f } by new
                                {
@@ -356,7 +376,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                                    afId = grp.Key.afId,
                                    afQid = grp.Key.afQid,
                                    classification = grp.Key.classification
-                               }).ToList();
+                               }).AsEnumerable().Select(c=>c.ToExpando());
 
               //  dynamic o = new ExpandoObject();
               //  o.finding = finding;

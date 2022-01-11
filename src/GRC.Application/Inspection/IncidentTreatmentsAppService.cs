@@ -36,10 +36,9 @@ namespace GRC.Inspection
          {
 			
 			var filteredIncidentTreatments = _incidentTreatmentRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter) || e.Description.Contains(input.Filter) || e.FontIcon.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter) || e.Description.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter),  e => e.Name == input.NameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.FontIconFilter),  e => e.FontIcon == input.FontIconFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter);
 
 			var pagedAndFilteredIncidentTreatments = filteredIncidentTreatments
                 .OrderBy(input.Sorting ?? "id asc")
@@ -51,7 +50,6 @@ namespace GRC.Inspection
 							{
                                 Name = o.Name,
                                 Description = o.Description,
-                                FontIcon = o.FontIcon,
                                 Id = o.Id
 							}
 						};
@@ -125,10 +123,9 @@ namespace GRC.Inspection
          {
 			
 			var filteredIncidentTreatments = _incidentTreatmentRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter) || e.Description.Contains(input.Filter) || e.FontIcon.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter) || e.Description.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter),  e => e.Name == input.NameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.FontIconFilter),  e => e.FontIcon == input.FontIconFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter);
 
 			var query = (from o in filteredIncidentTreatments
                          select new GetIncidentTreatmentForViewDto() { 
@@ -136,7 +133,6 @@ namespace GRC.Inspection
 							{
                                 Name = o.Name,
                                 Description = o.Description,
-                                FontIcon = o.FontIcon,
                                 Id = o.Id
 							}
 						 });

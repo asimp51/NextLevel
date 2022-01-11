@@ -117,6 +117,38 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditOrganizationalChartDto, OrganizationalChart>().ReverseMap();
+            configuration.CreateMap<OrganizationalChartDto, OrganizationalChart>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentEstimatorDto, IncidentEstimator>().ReverseMap();
+            configuration.CreateMap<IncidentEstimatorDto, IncidentEstimator>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentOtherCostDto, IncidentOtherCost>().ReverseMap();
+            configuration.CreateMap<IncidentOtherCostDto, IncidentOtherCost>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidendSubCostDto, IncidendSubCost>().ReverseMap();
+            configuration.CreateMap<IncidendSubCostDto, IncidendSubCost>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentCostDto, IncidentCost>().ReverseMap();
+            configuration.CreateMap<IncidentCostDto, IncidentCost>().ReverseMap();
+            configuration.CreateMap<CreateOrEditCountryDto, Country>().ReverseMap();
+            configuration.CreateMap<CountryDto, Country>().ReverseMap();
+            configuration.CreateMap<CreateOrEditCurrencyDto, Currency>().ReverseMap();
+            configuration.CreateMap<CurrencyDto, Currency>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSuggestedChangeDto, SuggestedChange>().ReverseMap();
+            configuration.CreateMap<SuggestedChangeDto, SuggestedChange>().ReverseMap();
+            configuration.CreateMap<CreateOrEditPossibleCauseDto, PossibleCause>().ReverseMap();
+            configuration.CreateMap<PossibleCauseDto, PossibleCause>().ReverseMap();
+            configuration.CreateMap<CreateOrEditEnvironmentConditionDto, EnvironmentCondition>().ReverseMap();
+            configuration.CreateMap<EnvironmentConditionDto, EnvironmentCondition>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentClassificationDto, IncidentClassification>().ReverseMap();
+            configuration.CreateMap<IncidentClassificationDto, IncidentClassification>().ReverseMap();
+            configuration.CreateMap<CreateOrEditInjuryClassificationDto, InjuryClassification>().ReverseMap();
+            configuration.CreateMap<InjuryClassificationDto, InjuryClassification>().ReverseMap();
+            configuration.CreateMap<CreateOrEditBodyPartDto, BodyPart>().ReverseMap();
+            configuration.CreateMap<BodyPartDto, BodyPart>().ReverseMap();
+            configuration.CreateMap<CreateOrEditInjuryNatureDto, InjuryNature>().ReverseMap();
+            configuration.CreateMap<InjuryNatureDto, InjuryNature>().ReverseMap();
+            configuration.CreateMap<CreateOrEditEventSubCategoryDto, EventSubCategory>().ReverseMap();
+            configuration.CreateMap<EventSubCategoryDto, EventSubCategory>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentCostHeadDto, IncidentCostHead>().ReverseMap();
+            configuration.CreateMap<IncidentCostHeadDto, IncidentCostHead>().ReverseMap();
             configuration.CreateMap<CreateOrEditIncidentTreatmentDto, IncidentTreatment>().ReverseMap();
             configuration.CreateMap<IncidentTreatmentDto, IncidentTreatment>().ReverseMap();
             configuration.CreateMap<CreateOrEditIncidentAnalysisDto, IncidentAnalysis>().ReverseMap();

@@ -49,26 +49,26 @@ namespace GRC.InternalAudit
 
 		 public async Task<PagedResultDto<GetAuditFindingForViewDto>> GetAll(GetAllAuditFindingsInput input)
          {
-			
+
 			var filteredAuditFindings = _auditFindingRepository.GetAll()
-						.Include( e => e.ChecklistQuestionFk)
-						.Include( e => e.OrganizationProcessFk)
-						.Include( e => e.OrganizationUnitFk)
-						.Include(e=>e.LTAuditCriteriaFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Requirement.Contains(input.Filter) || e.Finding.Contains(input.Filter) || e.Evidence.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
-						.WhereIf(input.MinStandardFilter != null, e => e.Standard >= input.MinStandardFilter)
-						.WhereIf(input.MaxStandardFilter != null, e => e.Standard <= input.MaxStandardFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.RequirementFilter),  e => e.Requirement == input.RequirementFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.FindingFilter),  e => e.Finding == input.FindingFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.EvidenceFilter),  e => e.Evidence == input.EvidenceFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
-						.WhereIf(input.MinClassificationFilter != null, e => e.Classification >= input.MinClassificationFilter)
-						.WhereIf(input.MaxClassificationFilter != null, e => e.Classification <= input.MaxClassificationFilter)
-						.WhereIf(input.MinInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId == input.MinInternalAuditPlanIdFilter)
+						.Include(e => e.ChecklistQuestionFk)
+						.Include(e => e.OrganizationProcessFk)
+						.Include(e => e.OrganizationUnitFk)
+						.Include(e => e.LTAuditCriteriaFk)
+						//		.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Requirement.Contains(input.Filter) || e.Finding.Contains(input.Filter) || e.Evidence.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
+						//		.WhereIf(input.MinStandardFilter != null, e => e.Standard >= input.MinStandardFilter)
+						//		.WhereIf(input.MaxStandardFilter != null, e => e.Standard <= input.MaxStandardFilter)
+						//		.WhereIf(!string.IsNullOrWhiteSpace(input.RequirementFilter),  e => e.Requirement == input.RequirementFilter)
+						//		.WhereIf(!string.IsNullOrWhiteSpace(input.FindingFilter),  e => e.Finding == input.FindingFilter)
+						//		.WhereIf(!string.IsNullOrWhiteSpace(input.EvidenceFilter),  e => e.Evidence == input.EvidenceFilter)
+						//		.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
+						//		.WhereIf(input.MinClassificationFilter != null, e => e.Classification >= input.MinClassificationFilter)
+						//		.WhereIf(input.MaxClassificationFilter != null, e => e.Classification <= input.MaxClassificationFilter)
+						.WhereIf(input.MinInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId == input.MinInternalAuditPlanIdFilter);
 					//	.WhereIf(input.MaxInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId <= input.MaxInternalAuditPlanIdFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ChecklistQuestionQuestionFilter), e => e.ChecklistQuestionFk != null && e.ChecklistQuestionFk.Question == input.ChecklistQuestionQuestionFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationProcessOrganizationProcessNameFilter), e => e.OrganizationProcessFk != null && e.OrganizationProcessFk.OrganizationProcessName == input.OrganizationProcessOrganizationProcessNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+				//		.WhereIf(!string.IsNullOrWhiteSpace(input.ChecklistQuestionQuestionFilter), e => e.ChecklistQuestionFk != null && e.ChecklistQuestionFk.Question == input.ChecklistQuestionQuestionFilter)
+						//.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationProcessOrganizationProcessNameFilter), e => e.OrganizationProcessFk != null && e.OrganizationProcessFk.OrganizationProcessName == input.OrganizationProcessOrganizationProcessNameFilter)
+						//.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
 			var pagedAndFilteredAuditFindings = filteredAuditFindings
                 .OrderBy(input.Sorting ?? "id asc")
@@ -215,7 +215,11 @@ namespace GRC.InternalAudit
 			}
 			var auditFinding = ObjectMapper.Map<AuditFinding>(input);
 
-			
+			if(auditQuestion.OrganizationProessId!=null)
+            {
+				auditFinding.OrganizationProcessId = auditQuestion.OrganizationProessId;
+
+			}
 			if (AbpSession.TenantId != null)
 			{
 				auditFinding.TenantId = (int?) AbpSession.TenantId;

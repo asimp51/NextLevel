@@ -56,6 +56,38 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<OrganizationalChart> OrganizationalCharts { get; set; }
+
+        public virtual DbSet<IncidentEstimator> IncidentEstimators { get; set; }
+
+        public virtual DbSet<IncidentOtherCost> IncidentOtherCosts { get; set; }
+
+        public virtual DbSet<IncidendSubCost> IncidendSubCosts { get; set; }
+
+        public virtual DbSet<IncidentCost> IncidentCosts { get; set; }
+
+        public virtual DbSet<Country> Countries { get; set; }
+
+        public virtual DbSet<Currency> Currencies { get; set; }
+
+        public virtual DbSet<SuggestedChange> SuggestedChanges { get; set; }
+
+        public virtual DbSet<PossibleCause> PossibleCauses { get; set; }
+
+        public virtual DbSet<EnvironmentCondition> EnvironmentConditions { get; set; }
+
+        public virtual DbSet<IncidentClassification> IncidentClassifications { get; set; }
+
+        public virtual DbSet<InjuryClassification> InjuryClassifications { get; set; }
+
+        public virtual DbSet<BodyPart> BodyParts { get; set; }
+
+        public virtual DbSet<InjuryNature> InjuryNatures { get; set; }
+
+        public virtual DbSet<EventSubCategory> EventSubCategories { get; set; }
+
+        public virtual DbSet<IncidentCostHead> IncidentCostHeads { get; set; }
+
         public virtual DbSet<IncidentTreatment> IncidentTreatments { get; set; }
 
         public virtual DbSet<IncidentAnalysis> IncidentAnalysises { get; set; }
@@ -728,7 +760,87 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<IncidentTreatment>(i =>
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+            modelBuilder.Entity<OrganizationalChart>(o =>
+            {
+                o.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentEstimator>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentOtherCost>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidendSubCost>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentCost>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Country>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Currency>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<SuggestedChange>(s =>
+            {
+                s.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<PossibleCause>(p =>
+            {
+                p.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<EnvironmentCondition>(x =>
+            {
+                x.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentClassification>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InjuryClassification>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<BodyPart>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<InjuryNature>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<EventSubCategory>(x =>
+            {
+                x.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentCostHead>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentTreatment>(i =>
             {
                 i.HasIndex(e => new { e.TenantId });
             });

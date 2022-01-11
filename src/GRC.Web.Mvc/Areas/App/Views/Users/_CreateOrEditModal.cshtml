@@ -75,6 +75,10 @@
                             <label for="Surname">@L("Surname")</label>
                             <input id="Surname" type="text" name="Surname" class="form-control" value="@Model.User.Surname" required maxlength="@GRC.Authorization.Users.User.MaxSurnameLength">
                         </div>
+                        <div class="form-group">
+                            <label for="Surname">@L("Designation")</label>
+                            @Html.DropDownList("designationId", new SelectList(Model.DesignationList, "Id", "DisplayName", (Model.IsEditMode ? Model.User.DesignationId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
+                        </div>
                     </div>
                 </div>
 
@@ -153,37 +157,11 @@
                     </script>
 
                 }
-                @*<div class="frame-wrap">
-            <div class="demo">
-                <div class="custom-control custom-checkbox">
-                    <input type="checkbox" class="custom-control-input" id="defaultUnchecked">
-                    <label class="custom-control-label" for="defaultUnchecked">Unchecked</label>
+                <div class="custom-control custom-checkbox custom-control-inline mt-3">
+                    <input type="checkbox" value="true" name="SetRandomPassword" @Html.Raw(Model.IsEditMode ? "" : "checked=\"checked\"") class="custom-control-input" id="EditUser_SetRandomPassword" />
+                    <label class="custom-control-label" for="EditUser_SetRandomPassword">  @L("SetRandomPassword")</label>
                 </div>
-                <div class="custom-control custom-checkbox">
-                    <input type="checkbox" class="custom-control-input" id="defaultChecked" checked="">
-                    <label class="custom-control-label" for="defaultChecked">Checked</label>
-                </div>
-                <div class="custom-control custom-checkbox">
-                    <input type="checkbox" class="custom-control-input" id="defaultIndeterminate" checked="">
-                    <label class="custom-control-label" for="defaultIndeterminate">Indeterminate</label>
-                </div>
-                <div class="custom-control custom-checkbox">
-                    <input type="checkbox" class="custom-control-input" id="defaultUncheckedDisabled" disabled="">
-                    <label class="custom-control-label" for="defaultUncheckedDisabled">Unchecked &amp; disabled</label>
-                </div>
-                <div class="custom-control custom-checkbox">
-                    <input type="checkbox" class="custom-control-input" id="defaultCheckedDisabled" checked="" disabled="">
-                    <label class="custom-control-label" for="defaultCheckedDisabled">Checked &amp; disabled</label>
-                </div>
-            </div>
-        </div>*@
-                <div class="kt-checkbox-list">
-                    <label for="EditUser_SetRandomPassword" class="kt-checkbox">
-                        <input id="EditUser_SetRandomPassword" type="checkbox" name="SetRandomPassword" value="true" @Html.Raw(Model.IsEditMode ? "" : "checked=\"checked\"") />
-                        @L("SetRandomPassword")
-                        <span></span>
-                    </label>
-                </div>
+
 
                 <div class="form-group user-password" style="@(Model.IsEditMode ? "display:block" : "display:none")">
                     <label for="EditUser_Password">@L("Password")</label>
@@ -197,65 +175,67 @@
                            maxlength="@GRC.Authorization.Users.User.MaxPlainPasswordLength" equalto="#EditUser_Password" autocomplete="new-password">
                 </div>
 
-
-                <div class="kt-checkbox-list">
-                    <label for="EditUser_ShouldChangePasswordOnNextLogin" class="kt-checkbox">
-                        <input id="EditUser_ShouldChangePasswordOnNextLogin" type="checkbox" name="ShouldChangePasswordOnNextLogin" value="true" @Html.Raw(Model.User.ShouldChangePasswordOnNextLogin ? "checked=\"checked\"" : "")>
-                        @L("ShouldChangePasswordOnNextLogin")
-                        <span></span>
-                    </label>
-                    <label for="EditUser_SendActivationEmail" class="kt-checkbox">
-                        <input id="EditUser_SendActivationEmail" type="checkbox" name="SendActivationEmail" value="true" @Html.Raw(Model.IsEditMode ? "" : "checked=\"checked\"")>
-                        @L("SendActivationEmail")
-                        <span></span>
-                    </label>
-                    <label for="EditUser_IsActive" class="kt-checkbox">
-                        <input id="EditUser_IsActive" type="checkbox" name="IsActive" value="true" @Html.Raw(Model.User.IsActive ? "checked=\"checked\"" : "")>
-                        @L("Active")
-                        <span></span>
-                    </label>
+                <div class="frame-wrap">
+                    <div class="custom-control custom-checkbox custom-control-inline">
+                        <input class="custom-control-input" id="EditUser_ShouldChangePasswordOnNextLogin" type="checkbox" name="ShouldChangePasswordOnNextLogin" value="true" @Html.Raw(Model.User.ShouldChangePasswordOnNextLogin ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="EditUser_ShouldChangePasswordOnNextLogin">
+                            @L("ShouldChangePasswordOnNextLogin")
+                        </label>
+                    </div>
+                    <div class="custom-control custom-checkbox custom-control-inline">
+                        <input class="custom-control-input" id="EditUser_SendActivationEmail" type="checkbox" name="SendActivationEmail" value="true" @Html.Raw(Model.IsEditMode ? "" : "checked=\"checked\"")>
+                        <label class="custom-control-label" for="EditUser_SendActivationEmail"> @L("SendActivationEmail")</label>
+                    </div>
+                    <div class="custom-control custom-checkbox custom-control-inline">
+                        <input class="custom-control-input" id="EditUser_IsActive" type="checkbox" name="IsActive" value="true" @Html.Raw(Model.User.IsActive ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="EditUser_IsActive"> @L("Active")</label>
+                    </div>
                     @if (SettingManager.GetSettingValue<bool>(AbpZeroSettingNames.UserManagement.TwoFactorLogin.IsEnabled))
                     {
-                        <label for="EditUser_IsTwoFactorEnabled" class="kt-checkbox">
-                            <input id="EditUser_IsTwoFactorEnabled" type="checkbox" name="IsTwoFactorEnabled" value="true" @Html.Raw(Model.User.IsTwoFactorEnabled ? "checked=\"checked\"" : "")>
-                            @L("IsTwoFactorEnabled")
-                            <span></span>
-                        </label>
+                        <div class="custom-control custom-checkbox custom-control-inline">
+                            <input class="custom-control-input" id="EditUser_IsTwoFactorEnabled" type="checkbox" name="IsTwoFactorEnabled" value="true" @Html.Raw(Model.User.IsTwoFactorEnabled ? "checked=\"checked\"" : "")>
+                            <label class="custom-control-label" for="EditUser_IsTwoFactorEnabled">@L("IsTwoFactorEnabled")</label>
+                        </div>
                     }
                     @if (SettingManager.GetSettingValue<bool>(AbpZeroSettingNames.UserManagement.UserLockOut.IsEnabled))
                     {
-                        <label for="EditUser_IsLockoutEnabled" data-toggle="tooltip" title="@L("IsLockoutEnabled_Hint")" class="kt-checkbox">
-                            <input id="EditUser_IsLockoutEnabled" type="checkbox" name="IsLockoutEnabled" value="true" @Html.Raw(Model.User.IsLockoutEnabled ? "checked=\"checked\"" : "")>
-                            @L("IsLockoutEnabled")
-                            <span></span>
-                        </label>
+                        <div class="custom-control custom-checkbox custom-control-inline">
+                            <input class="custom-control-input" id="EditUser_IsLockoutEnabled" type="checkbox" name="IsLockoutEnabled" value="true" @Html.Raw(Model.User.IsLockoutEnabled ? "checked=\"checked\"" : "")>
+                            <label class="custom-control-label" for="EditUser_IsLockoutEnabled" data-toggle="tooltip" title="@L("IsLockoutEnabled_Hint")"> @L("IsLockoutEnabled")</label>
+                        </div>
                     }
                 </div>
+
+             
 
             </form>
         </div>
         <div class="tab-pane" id="RolesTab" role="tabpanel">
-            <div class="user-role-checkbox-list">
-                @foreach (var role in Model.Roles)
-                {
-                    <div class="kt-checkbox-list">
-                        <label for="EditUser_@(role.RoleName)" class="kt-checkbox">
-                            <input id="EditUser_@(role.RoleName)"
-                                   type="checkbox"
-                                   name="@(role.RoleName)"
-                                   value="true"
-                                   @Html.Raw(role.IsAssigned ? "checked=\"checked\"" : "")
-                                   @Html.Raw(role.InheritedFromOrganizationUnit ? "disabled=\"disabled\"" : "")>
-                            @role.RoleDisplayName
-                            @if (role.InheritedFromOrganizationUnit)
-                            {
-                                <small>(@L("RoleIsInheritedFromOrganizationUnit"))</small>
-                            }
-                            <span></span>
-                        </label>
-                    </div>
-                }
+            <div class="frame-wrap">
+                <div class="demo">
+                    @foreach (var role in Model.Roles)
+                    {
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" 
+                                   value="true" 
+                                   name="@(role.RoleName)" 
+                                   class="custom-control-input" id="EditUser_@(role.RoleName)"
+                                    @Html.Raw(role.IsAssigned ? "checked=\"checked\"" : "")
+                                    @Html.Raw(role.InheritedFromOrganizationUnit ? "disabled=\"disabled\"" : "")>
+                            <label class="custom-control-label" for="EditUser_@(role.RoleName)">
+                                @role.RoleDisplayName
+                                @if (role.InheritedFromOrganizationUnit)
+                                {
+                                    <small>(@L("RoleIsInheritedFromOrganizationUnit"))</small>
+                                }
+                            </label>
+                        </div>
+                    }
+
+                  
+                </div>
             </div>
+            
         </div>
         <div class="tab-pane" id="OrganizationUnitsTab" role="tabpanel">
             <div class="list-group">

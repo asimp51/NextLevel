@@ -1,8 +1,8 @@
 ﻿(function () {
     $(function () {
 
-        var _$incidentCategoriesTable = $('#IncidentCategoriesTable');
-        var _incidentCategoriesService = abp.services.app.incidentCategories;
+        var _$injuryNaturesTable = $('#InjuryNaturesTable');
+        var _injuryNaturesService = abp.services.app.injuryNatures;
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -10,437 +10,20 @@
         });
 
         var _permissions = {
-            create: abp.auth.hasPermission('Pages.IncidentCategories.Create'),
-            edit: abp.auth.hasPermission('Pages.IncidentCategories.Edit'),
-            'delete': abp.auth.hasPermission('Pages.IncidentCategories.Delete')
+            create: abp.auth.hasPermission('Pages.InjuryNatures.Create'),
+            edit: abp.auth.hasPermission('Pages.InjuryNatures.Edit'),
+            'delete': abp.auth.hasPermission('Pages.InjuryNatures.Delete')
         };
 
         var _createOrEditModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/IncidentCategories/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentCategories/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditIncidentCategoryModal'
+            viewUrl: abp.appPath + 'App/InjuryNatures/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/InjuryNatures/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditInjuryNatureModal'
         });
 
-        var _viewIncidentCategoryModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/IncidentCategories/ViewincidentCategoryModal',
-            modalClass: 'ViewIncidentCategoryModal'
-        });
-
-
-
-
-        var getDateFilter = function (element) {
-            if (element.data("DateTimePicker").date() == null) {
-                return null;
-            }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
-        }
-
-        var dataTable = _$incidentCategoriesTable.DataTable({
-            paging: true,
-            serverSide: true,
-            processing: true,
-            listAction: {
-                ajaxFunction: _incidentCategoriesService.getAll,
-                inputFilter: function () {
-                    return {
-                        filter: $('#IncidentCategoriesTableFilter').val(),
-                        categoryNameFilter: $('#CategoryNameFilterId').val(),
-                        fonticonFilter: $('#FonticonFilterId').val(),
-                        isShowFilter: $('#IsShowFilterId').val(),
-                        favoriteFilter: $('#FavoriteFilterId').val(),
-                        linkedImageFilter: $('#LinkedImageFilterId').val()
-                    };
-                }
-            },
-            columnDefs: [
-                {
-                    width: 120,
-                    targets: 0,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewIncidentCategoryModal.open({ id: data.record.incidentCategory.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.incidentCategory.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteIncidentCategory(data.record.incidentCategory);
-                                }
-                            }]
-                    }
-                },
-                {
-                    targets: 1,
-                    data: "incidentCategory.categoryName",
-                    name: "categoryName"
-                },
-                {
-                    targets: 2,
-                    data: "incidentCategory.fonticon",
-                    name: "fonticon",
-                    render: (data, type, row, meta) => {
-                        return ` <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center mb-g">
-                            <a href="#" class="rounded bg-white p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" >
-                                <div class="rounded-top color-fusion-300 w-100 bg-primary-300">
-                                    <div class="rounded-top d-flex align-items-center justify-content-center w-100 pt-3 pb-3 pr-2 pl-2 fa-2x hover-bg">
-                                        <i class='${data}'></i>
-                                    </div>
-                                </div>
-
-                            </a>
-                        </div>`
-
-                    }
-                },
-                {
-                    targets: 3,
-                    data: "incidentCategory.isShow",
-                    name: "isShow",
-                    render: (data, type, row, meta) => {
-                        if (data) {
-                            return `  <div class="custom-control custom-switch">
-            <input id='s${row.incidentCategory.id}' class="custom-control-input" value="false" type="checkbox" name="isShow1" checked=\"checked\")>
-
-            <label class="custom-control-label" for='s${row.incidentCategory.id}'></label>
-        </div>`
-                        }
-                        else {
-                            return `  <div class="custom-control custom-switch">
-            <input id='s${row.incidentCategory.id}' class="custom-control-input" value="false" type="checkbox" name="isShow1" )>
-
-            <label class="custom-control-label" for='s${row.incidentCategory.id}'></label>
-        </div>`
-                        }
-
-
-                    }
-                    //render: function (isShow) {
-                    //    if (isShow) {
-                    //        return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
-                    //    }
-                    //    return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
-                    //}
-                },
-                {
-                    targets: 4,
-                    data: "incidentCategory.favorite",
-                    name: "favorite",
-                    render: (data, type, row, meta) => {
-                        if (data) {
-                            return `  <div class="custom-control custom-switch">
-            <input id='f${row.incidentCategory.id}' class="custom-control-input" value="false" type="checkbox" name="favorite1" checked=\"checked\")>
-
-            <label class="custom-control-label" for='f${row.incidentCategory.id}'></label>
-        </div>`
-                        }
-                        else {
-                            return `  <div class="custom-control custom-switch">
-            <input id='f${row.incidentCategory.id}' class="custom-control-input" value="false" type="checkbox" name="favorite1" )>
-
-            <label class="custom-control-label" for='f${row.incidentCategory.id}'></label>
-        </div>`
-                        }
-
-
-                    }
-                    //render: function (isShow) {
-                    //    if (isShow) {
-                    //        return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
-                    //    }
-                    //    return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
-                    //}
-                },
-                {
-                    targets: 5,
-                    data: "incidentCategory.linkedImage",
-                    name: "linkedImage",
-                    render: (data, type, row, meta) => {
-                        if (data) {
-                            return `  <div class="custom-control custom-switch">
-            <input id='s${row.incidentCategory.id}' class="custom-control-input" value="false" type="checkbox" name="linkedImage1" checked=\"checked\")>
-
-            <label class="custom-control-label" for='s${row.incidentCategory.id}'></label>
-        </div>`
-                        }
-                        else {
-                            return `  <div class="custom-control custom-switch">
-            <input id='s${row.incidentCategory.id}' class="custom-control-input" value="false" type="checkbox" name="linkedImage1" )>
-
-            <label class="custom-control-label" for='s${row.incidentCategory.id}'></label>
-        </div>`
-                        }
-
-
-                    }
-
-                }
-            ]
-        });
-
-
-        abp.event.on('app.createOrEditIncidentCategoryModalSaved', function () {
-            getIncidentCategories();
-        });
-
-        function getIncidentCategories() {
-            dataTable.ajax.reload();
-        }
-
-        function deleteIncidentCategory(incidentCategory) {
-            abp.message.confirm(
-                '',
-                app.localize('AreYouSure'),
-                function (isConfirmed) {
-                    if (isConfirmed) {
-                        _incidentCategoriesService.delete({
-                            id: incidentCategory.id
-                        }).done(function () {
-                            getIncidentCategories(true);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                        });
-                    }
-                }
-            );
-        }
-
-        $('#ShowAdvancedFiltersSpan').click(function () {
-            $('#ShowAdvancedFiltersSpan').hide();
-            $('#HideAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideDown();
-        });
-
-        $('#HideAdvancedFiltersSpan').click(function () {
-            $('#HideAdvancedFiltersSpan').hide();
-            $('#ShowAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideUp();
-        });
-
-        $('#CreateNewIncidentCategoryButton').click(function () {
-            _createOrEditModal.open();
-        });
-
-        $('#ExportToExcelButton').click(function () {
-            _incidentCategoriesService
-                .getIncidentCategoriesToExcel({
-                    filter: $('#IncidentCategoriesTableFilter').val(),
-                    categoryNameFilter: $('#CategoryNameFilterId').val(),
-                    fonticonFilter: $('#FonticonFilterId').val(),
-                    isShowFilter: $('#IsShowFilterId').val(),
-                    favoriteFilter: $('#FavoriteFilterId').val(),
-                    linkedImageFilter: $('#LinkedImageFilterId').val()
-                })
-                .done(function (result) {
-                    app.downloadTempFile(result);
-                });
-        });
-
-
-
-        $('#GetIncidentCategoriesButton').click(function (e) {
-            e.preventDefault();
-            getIncidentCategories();
-        });
-
-        $(document).keypress(function (e) {
-            if (e.which === 13) {
-                getIncidentCategories();
-            }
-        });
-
-        $(document).on("click", ".geticon", function () {
-
-
-            _createOrEditModalI.open();
-
-        });
-        abp.event.on('app.closeIconModal', function () {
-            _createOrEditModalI.close();
-        });
-
-        var _createOrEditModalI = new app.XLModalManager({
-            viewUrl: abp.appPath + 'App/incidents/SelectIcon',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Incidents/Icon.js',
-            modalClass: 'SelectIcon'
-        });
-
-
-        $(document).on('change', "input[name='isShow']", function (event, state) {
-
-            if (event.target.checked) {
-
-                $("input[name='isShow']").val(true);
-
-            }
-            else {
-
-                $("input[name='isShow']").val(false);
-
-            }
-        })
-        $(document).on('change', "input[name='isShow1']", function (event, state) {
-            var id = this.id
-            id = id.substring(1);
-            if (event.target.checked) {
-
-                abp.event.trigger('app.UpdateCategory', {
-                    id: id,
-                    IsShow: true
-                });
-
-            }
-            else {
-
-                abp.event.trigger('app.UpdateCategory', {
-                    id: id,
-                    IsShow: false,
-                });
-            }
-        })
-
-
-        abp.event.on('app.UpdateCategory', function (data) {
-            UpdateCategory(data);
-        });
-
-
-        function UpdateCategory(data) {
-
-            _incidentCategoriesService.updateCategory({
-
-                id: data.id,
-                isShow: data.IsShow
-            }).done(function (data) {
-                getIncidentCategories(true);
-
-                //debugger;
-                ////  abp.notify.info(app.localize('SavedSuccessfully'));
-                ////$("#P" + data.id).attr("data-percent", data.progress.toString());
-                //$("#S" + data.id).html(data.progress)
-                //$("#P" + data.id).data('easyPieChart').update(data.progress);
-
-
-            })
-
-        }
-
-
-
-
-        $(document).on('change', "input[name='favorite1']", function (event, state) {
-            var id = this.id
-            id = id.substring(1);
-            if (event.target.checked) {
-
-                abp.event.trigger('app.UpdateCategory1', {
-                    id: id,
-                    Favorite: true
-                });
-
-            }
-            else {
-
-                abp.event.trigger('app.UpdateCategory1', {
-                    id: id,
-                    Favorite: false,
-                });
-            }
-        })
-
-
-        abp.event.on('app.UpdateCategory1', function (data) {
-            UpdateCategory1(data);
-        });
-
-
-        function UpdateCategory1(data) {
-
-            _incidentCategoriesService.updateCategory1({
-
-                id: data.id,
-                favorite: data.Favorite
-            }).done(function (data) {
-                debugger;
-                getIncidentCategories(true);
-
-                //debugger;
-                abp.notify.warn(app.localize(data.Message));
-                ////$("#P" + data.id).attr("data-percent", data.progress.toString());
-                //$("#S" + data.id).html(data.progress)
-                //$("#P" + data.id).data('easyPieChart').update(data.progress);
-
-
-            })
-
-        }
-
-
-
-
-
-
-
-        $('.js-thead-colors a').on('click', function () {
-            var theadColor = $(this).attr("data-bg");
-            console.log(theadColor);
-            $('#IncidentCategoriesTable thead').removeClassPrefix('bg-').addClass(theadColor);
-        });
-
-        $('.js-tbody-colors a').on('click', function () {
-            var theadColor = $(this).attr("data-bg");
-            console.log(theadColor);
-            $('#IncidentCategoriesTable').removeClassPrefix('bg-').addClass(theadColor);
-        });
-
-
-        /////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-
-        var _$incidentSubCategoriesTable = $('#IncidentSubCategoriesTable');
-        var _incidentSubCategoriesService = abp.services.app.incidentSubCategories;
-
-        $('.date-picker').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'L'
-        });
-
-        var _permissions = {
-            create: abp.auth.hasPermission('Pages.IncidentSubCategories.Create'),
-            edit: abp.auth.hasPermission('Pages.IncidentSubCategories.Edit'),
-            'delete': abp.auth.hasPermission('Pages.IncidentSubCategories.Delete')
-        };
-
-        var _createOrEditModalIS = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/IncidentSubCategories/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentSubCategories/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditIncidentSubCategoryModal'
-        });
-
-        var _viewIncidentSubCategoryModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/IncidentSubCategories/ViewincidentSubCategoryModal',
-            modalClass: 'ViewIncidentSubCategoryModal'
+        var _viewInjuryNatureModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/InjuryNatures/ViewinjuryNatureModal',
+            modalClass: 'ViewInjuryNatureModal'
         });
 
 
@@ -453,194 +36,16 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$incidentSubCategoriesTable.DataTable({
+        var dataTable = _$injuryNaturesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
             listAction: {
-                ajaxFunction: _incidentSubCategoriesService.getAll,
+                ajaxFunction: _injuryNaturesService.getAll,
                 inputFilter: function () {
                     return {
-                        filter: $('#IncidentSubCategoriesTableFilter').val(),
-                        nameFilter: $('#NameFilterId').val(),
-                        fonticonFilter: $('#FonticonFilterId').val(),
-                        incidentCategoryCategoryNameFilter: $('#IncidentCategoryCategoryNameFilterId').val()
-                    };
-                }
-            },
-            columnDefs: [
-                {
-                    width: 120,
-                    targets: 0,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewIncidentSubCategoryModal.open({ id: data.record.incidentSubCategory.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModalIS.open({ id: data.record.incidentSubCategory.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteIncidentSubCategory(data.record.incidentSubCategory);
-                                }
-                            }]
-                    }
-                },
-                {
-                    targets: 1,
-                    data: "incidentSubCategory.name",
-                    name: "name"
-                },
-                //{
-                //    targets: 2,
-                //    data: "incidentSubCategory.fonticon",
-                //    name: "fonticon"
-                //},
-                {
-                    targets: 2,
-                    data: "incidentCategoryCategoryName",
-                    name: "incidentCategoryFk.categoryName"
-                }
-            ]
-        });
-
-        function getIncidentSubCategories() {
-            dataTable.ajax.reload();
-        }
-
-        function deleteIncidentSubCategory(incidentSubCategory) {
-            abp.message.confirm(
-                '',
-                app.localize('AreYouSure'),
-                function (isConfirmed) {
-                    if (isConfirmed) {
-                        _incidentSubCategoriesService.delete({
-                            id: incidentSubCategory.id
-                        }).done(function () {
-                            getIncidentSubCategories(true);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                        });
-                    }
-                }
-            );
-        }
-
-        $('#ShowAdvancedFiltersSpan').click(function () {
-            $('#ShowAdvancedFiltersSpan').hide();
-            $('#HideAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideDown();
-        });
-
-        $('#HideAdvancedFiltersSpan').click(function () {
-            $('#HideAdvancedFiltersSpan').hide();
-            $('#ShowAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideUp();
-        });
-
-        $('#CreateNewIncidentSubCategoryButton').click(function () {
-            _createOrEditModalIS.open();
-        });
-
-        $('#ExportToExcelButton').click(function () {
-            _incidentSubCategoriesService
-                .getIncidentSubCategoriesToExcel({
-                    filter: $('#IncidentSubCategoriesTableFilter').val(),
-                    nameFilter: $('#NameFilterId').val(),
-                    fonticonFilter: $('#FonticonFilterId').val(),
-                    incidentCategoryCategoryNameFilter: $('#IncidentCategoryCategoryNameFilterId').val()
-                })
-                .done(function (result) {
-                    app.downloadTempFile(result);
-                });
-        });
-
-        abp.event.on('app.createOrEditIncidentSubCategoryModalSaved', function () {
-            getIncidentSubCategories();
-        });
-
-        $('#GetIncidentSubCategoriesButton').click(function (e) {
-            e.preventDefault();
-            getIncidentSubCategories();
-        });
-
-        $(document).keypress(function (e) {
-            if (e.which === 13) {
-                getIncidentSubCategories();
-            }
-        });
-
-
-
-
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-
-
-        var _$incidentAnalysisesTable = $('#IncidentAnalysisesTable');
-        var _incidentAnalysisesService = abp.services.app.incidentAnalysises;
-
-        $('.date-picker').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'L'
-        });
-
-        var _permissions = {
-            create: abp.auth.hasPermission('Pages.IncidentAnalysises.Create'),
-            edit: abp.auth.hasPermission('Pages.IncidentAnalysises.Edit'),
-            'delete': abp.auth.hasPermission('Pages.IncidentAnalysises.Delete')
-        };
-
-        var _createOrEditModalIA = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/IncidentAnalysises/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentAnalysises/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditIncidentAnalysisModal'
-        });
-
-        var _viewIncidentAnalysisModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/IncidentAnalysises/ViewincidentAnalysisModal',
-            modalClass: 'ViewIncidentAnalysisModal'
-        });
-
-
-
-
-        var getDateFilter = function (element) {
-            if (element.data("DateTimePicker").date() == null) {
-                return null;
-            }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
-        }
-
-        var dataTable = _$incidentAnalysisesTable.DataTable({
-            paging: true,
-            serverSide: true,
-            processing: true,
-            listAction: {
-                ajaxFunction: _incidentAnalysisesService.getAll,
-                inputFilter: function () {
-                    return {
-                        filter: $('#IncidentAnalysisesTableFilter').val(),
-                        nameFilter: $('#NameFilterId').val(),
-                        fontIconFilter: $('#FontIconFilterId').val(),
+                        filter: $('#InjuryNaturesTableFilter').val(),
+                        injuryNatureFilter: $('#InjuryNatureFilterId').val(),
                         descriptionFilter: $('#DescriptionFilterId').val()
                     };
                 }
@@ -660,7 +65,7 @@
                             {
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    _viewIncidentAnalysisModal.open({ id: data.record.incidentAnalysis.id });
+                                    _viewInjuryNatureModal.open({ id: data.record.injuryNature.id });
                                 }
                             },
                             {
@@ -669,7 +74,7 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    _createOrEditModalIA.open({ id: data.record.incidentAnalysis.id });
+                                    _createOrEditModal.open({ id: data.record.injuryNature.id });
                                 }
                             },
                             {
@@ -678,43 +83,38 @@
                                     return _permissions.delete;
                                 },
                                 action: function (data) {
-                                    deleteIncidentAnalysis(data.record.incidentAnalysis);
+                                    deleteInjuryNature(data.record.injuryNature);
                                 }
                             }]
                     }
                 },
                 {
                     targets: 1,
-                    data: "incidentAnalysis.name",
-                    name: "name"
+                    data: "injuryNature.injuryNatureName",
+                    name: "injuryNatureName"
                 },
-                //{
-                //    targets: 2,
-                //    data: "incidentAnalysis.fontIcon",
-                //    name: "fontIcon"
-                //},
-                //{
-                //    targets: 2,
-                //    data: "incidentAnalysis.description",
-                //    name: "description"
-                //}
+                {
+                    targets: 2,
+                    data: "injuryNature.description",
+                    name: "description"
+                }
             ]
         });
 
-        function getIncidentAnalysises() {
+        function getInjuryNatures() {
             dataTable.ajax.reload();
         }
 
-        function deleteIncidentAnalysis(incidentAnalysis) {
+        function deleteInjuryNature(injuryNature) {
             abp.message.confirm(
                 '',
                 app.localize('AreYouSure'),
                 function (isConfirmed) {
                     if (isConfirmed) {
-                        _incidentAnalysisesService.delete({
-                            id: incidentAnalysis.id
+                        _injuryNaturesService.delete({
+                            id: injuryNature.id
                         }).done(function () {
-                            getIncidentAnalysises(true);
+                            getInjuryNatures(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                         });
                     }
@@ -734,16 +134,15 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-        $('#CreateNewIncidentAnalysisButton').click(function () {
-            _createOrEditModalIA.open();
+        $('#CreateNewInjuryNatureButton').click(function () {
+            _createOrEditModal.open();
         });
 
         $('#ExportToExcelButton').click(function () {
-            _incidentAnalysisesService
-                .getIncidentAnalysisesToExcel({
-                    filter: $('#IncidentAnalysisesTableFilter').val(),
-                    nameFilter: $('#NameFilterId').val(),
-                    fontIconFilter: $('#FontIconFilterId').val(),
+            _injuryNaturesService
+                .getInjuryNaturesToExcel({
+                    filter: $('#InjuryNaturesTableFilter').val(),
+                    injuryNatureFilter: $('#InjuryNatureFilterId').val(),
                     descriptionFilter: $('#DescriptionFilterId').val()
                 })
                 .done(function (result) {
@@ -751,18 +150,188 @@
                 });
         });
 
-        abp.event.on('app.createOrEditIncidentAnalysisModalSaved', function () {
-            getIncidentAnalysises();
+        abp.event.on('app.createOrEditInjuryNatureModalSaved', function () {
+            getInjuryNatures();
         });
 
-        $('#GetIncidentAnalysisesButton').click(function (e) {
+        $('#GetInjuryNaturesButton').click(function (e) {
             e.preventDefault();
-            getIncidentAnalysises();
+            getInjuryNatures();
         });
 
         $(document).keypress(function (e) {
             if (e.which === 13) {
-                getIncidentAnalysises();
+                getInjuryNatures();
+            }
+        });
+
+
+        /////////////////////////////////////////////////////////////////////////////////////
+
+
+        var _$eventSubCategoriesTable = $('#EventSubCategoriesTable');
+        var _eventSubCategoriesService = abp.services.app.eventSubCategories;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.EventSubCategories.Create'),
+            edit: abp.auth.hasPermission('Pages.EventSubCategories.Edit'),
+            'delete': abp.auth.hasPermission('Pages.EventSubCategories.Delete')
+        };
+
+        var _createOrEditModal1 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/EventSubCategories/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/EventSubCategories/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditEventSubCategoryModal'
+        });
+
+        var _viewEventSubCategoryModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/EventSubCategories/VieweventSubCategoryModal',
+            modalClass: 'ViewEventSubCategoryModal'
+        });
+
+
+
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var dataTable = _$eventSubCategoriesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _eventSubCategoriesService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#EventSubCategoriesTableFilter').val(),
+                        subCategoryFilter: $('#SubCategoryFilterId').val(),
+                        minEventIdFilter: $('#MinEventIdFilterId').val(),
+                        maxEventIdFilter: $('#MaxEventIdFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    _viewEventSubCategoryModal.open({ id: data.record.eventSubCategory.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal1.open({ id: data.record.eventSubCategory.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteEventSubCategory(data.record.eventSubCategory);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "eventSubCategory.subCategory",
+                    name: "subCategory"
+                },
+                {
+                    targets: 2,
+                    data: "eventSubCategory.eventId",
+                    name: "eventId"
+                }
+            ]
+        });
+
+        function getEventSubCategories() {
+            dataTable.ajax.reload();
+        }
+
+        function deleteEventSubCategory(eventSubCategory) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _eventSubCategoriesService.delete({
+                            id: eventSubCategory.id
+                        }).done(function () {
+                            getEventSubCategories(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+        $('#CreateNewEventSubCategoryButton').click(function () {
+            _createOrEditModal1.open();
+        });
+
+        $('#ExportToExcelButton').click(function () {
+            _eventSubCategoriesService
+                .getEventSubCategoriesToExcel({
+                    filter: $('#EventSubCategoriesTableFilter').val(),
+                    subCategoryFilter: $('#SubCategoryFilterId').val(),
+                    minEventIdFilter: $('#MinEventIdFilterId').val(),
+                    maxEventIdFilter: $('#MaxEventIdFilterId').val()
+                })
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditEventSubCategoryModalSaved', function () {
+            getEventSubCategories();
+        });
+
+        $('#GetEventSubCategoriesButton').click(function (e) {
+            e.preventDefault();
+            getEventSubCategories();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getEventSubCategories();
             }
         });
 
@@ -770,6 +339,1006 @@
         //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
+        var _$incidentClassificationsTable = $('#IncidentClassificationsTable');
+        var _incidentClassificationsService = abp.services.app.incidentClassifications;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.IncidentClassifications.Create'),
+            edit: abp.auth.hasPermission('Pages.IncidentClassifications.Edit'),
+            'delete': abp.auth.hasPermission('Pages.IncidentClassifications.Delete')
+        };
+
+        var _createOrEditModal2 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/IncidentClassifications/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentClassifications/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditIncidentClassificationModal'
+        });
+
+        var _viewIncidentClassificationModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/IncidentClassifications/ViewincidentClassificationModal',
+            modalClass: 'ViewIncidentClassificationModal'
+        });
+
+
+
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var dataTable = _$incidentClassificationsTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _incidentClassificationsService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#IncidentClassificationsTableFilter').val(),
+                        nameFilter: $('#NameFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    _viewIncidentClassificationModal.open({ id: data.record.incidentClassification.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal2.open({ id: data.record.incidentClassification.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteIncidentClassification(data.record.incidentClassification);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "incidentClassification.name",
+                    name: "name"
+                },
+                {
+                    targets: 2,
+                    data: "incidentClassification.description",
+                    name: "description"
+                }
+            ]
+        });
+
+        function getIncidentClassifications() {
+            dataTable.ajax.reload();
+        }
+
+        function deleteIncidentClassification(incidentClassification) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _incidentClassificationsService.delete({
+                            id: incidentClassification.id
+                        }).done(function () {
+                            getIncidentClassifications(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+        $('#CreateNewIncidentClassificationButton').click(function () {
+            _createOrEditModal2.open();
+        });
+
+        $('#ExportToExcelButton').click(function () {
+            _incidentClassificationsService
+                .getIncidentClassificationsToExcel({
+                    filter: $('#IncidentClassificationsTableFilter').val(),
+                    nameFilter: $('#NameFilterId').val(),
+                    descriptionFilter: $('#DescriptionFilterId').val()
+                })
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditIncidentClassificationModalSaved', function () {
+            getIncidentClassifications();
+        });
+
+        $('#GetIncidentClassificationsButton').click(function (e) {
+            e.preventDefault();
+            getIncidentClassifications();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getIncidentClassifications();
+            }
+        });
+
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+        var _$injuryClassificationsTable = $('#InjuryClassificationsTable');
+        var _injuryClassificationsService = abp.services.app.injuryClassifications;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.InjuryClassifications.Create'),
+            edit: abp.auth.hasPermission('Pages.InjuryClassifications.Edit'),
+            'delete': abp.auth.hasPermission('Pages.InjuryClassifications.Delete')
+        };
+
+        var _createOrEditModal3 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/InjuryClassifications/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/InjuryClassifications/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditInjuryClassificationModal'
+        });
+
+        var _viewInjuryClassificationModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/InjuryClassifications/ViewinjuryClassificationModal',
+            modalClass: 'ViewInjuryClassificationModal'
+        });
+
+
+
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var dataTable = _$injuryClassificationsTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _injuryClassificationsService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#InjuryClassificationsTableFilter').val(),
+                        nameFilter: $('#NameFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    _viewInjuryClassificationModal.open({ id: data.record.injuryClassification.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal3.open({ id: data.record.injuryClassification.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteInjuryClassification(data.record.injuryClassification);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "injuryClassification.name",
+                    name: "name"
+                },
+                {
+                    targets: 2,
+                    data: "injuryClassification.description",
+                    name: "description"
+                }
+            ]
+        });
+
+        function getInjuryClassifications() {
+            dataTable.ajax.reload();
+        }
+
+        function deleteInjuryClassification(injuryClassification) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _injuryClassificationsService.delete({
+                            id: injuryClassification.id
+                        }).done(function () {
+                            getInjuryClassifications(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+        $('#CreateNewInjuryClassificationButton').click(function () {
+            _createOrEditModal3.open();
+        });
+
+        $('#ExportToExcelButton').click(function () {
+            _injuryClassificationsService
+                .getInjuryClassificationsToExcel({
+                    filter: $('#InjuryClassificationsTableFilter').val(),
+                    nameFilter: $('#NameFilterId').val(),
+                    descriptionFilter: $('#DescriptionFilterId').val()
+                })
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditInjuryClassificationModalSaved', function () {
+            getInjuryClassifications();
+        });
+
+        $('#GetInjuryClassificationsButton').click(function (e) {
+            e.preventDefault();
+            getInjuryClassifications();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getInjuryClassifications();
+            }
+        });
+
+
+
+        //////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+        var _$environmentConditionsTable = $('#EnvironmentConditionsTable');
+        var _environmentConditionsService = abp.services.app.environmentConditions;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.EnvironmentConditions.Create'),
+            edit: abp.auth.hasPermission('Pages.EnvironmentConditions.Edit'),
+            'delete': abp.auth.hasPermission('Pages.EnvironmentConditions.Delete')
+        };
+
+        var _createOrEditModal4 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/EnvironmentConditions/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/EnvironmentConditions/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditEnvironmentConditionModal'
+        });
+
+        var _viewEnvironmentConditionModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/EnvironmentConditions/ViewenvironmentConditionModal',
+            modalClass: 'ViewEnvironmentConditionModal'
+        });
+
+
+
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var dataTable = _$environmentConditionsTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _environmentConditionsService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#EnvironmentConditionsTableFilter').val(),
+                        nameFilter: $('#NameFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    _viewEnvironmentConditionModal.open({ id: data.record.environmentCondition.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal4.open({ id: data.record.environmentCondition.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteEnvironmentCondition(data.record.environmentCondition);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "environmentCondition.name",
+                    name: "name"
+                },
+                {
+                    targets: 2,
+                    data: "environmentCondition.description",
+                    name: "description"
+                }
+            ]
+        });
+
+        function getEnvironmentConditions() {
+            dataTable.ajax.reload();
+        }
+
+        function deleteEnvironmentCondition(environmentCondition) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _environmentConditionsService.delete({
+                            id: environmentCondition.id
+                        }).done(function () {
+                            getEnvironmentConditions(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+        $('#CreateNewEnvironmentConditionButton').click(function () {
+            _createOrEditModal4.open();
+        });
+
+        $('#ExportToExcelButton').click(function () {
+            _environmentConditionsService
+                .getEnvironmentConditionsToExcel({
+                    filter: $('#EnvironmentConditionsTableFilter').val(),
+                    nameFilter: $('#NameFilterId').val(),
+                    descriptionFilter: $('#DescriptionFilterId').val()
+                })
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditEnvironmentConditionModalSaved', function () {
+            getEnvironmentConditions();
+        });
+
+        $('#GetEnvironmentConditionsButton').click(function (e) {
+            e.preventDefault();
+            getEnvironmentConditions();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getEnvironmentConditions();
+            }
+        });
+
+
+
+        //////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        var _$bodyPartsTable = $('#BodyPartsTable');
+        var _bodyPartsService = abp.services.app.bodyParts;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.BodyParts.Create'),
+            edit: abp.auth.hasPermission('Pages.BodyParts.Edit'),
+            'delete': abp.auth.hasPermission('Pages.BodyParts.Delete')
+        };
+
+        var _createOrEditModal5 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/BodyParts/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BodyParts/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditBodyPartModal'
+        });
+
+        var _viewBodyPartModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/BodyParts/ViewbodyPartModal',
+            modalClass: 'ViewBodyPartModal'
+        });
+
+
+
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var dataTable = _$bodyPartsTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _bodyPartsService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#BodyPartsTableFilter').val(),
+                        bodyNameFilter: $('#BodyNameFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    _viewBodyPartModal.open({ id: data.record.bodyPart.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal5.open({ id: data.record.bodyPart.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteBodyPart(data.record.bodyPart);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "bodyPart.bodyName",
+                    name: "bodyName"
+                }
+            ]
+        });
+
+        function getBodyParts() {
+            dataTable.ajax.reload();
+        }
+
+        function deleteBodyPart(bodyPart) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _bodyPartsService.delete({
+                            id: bodyPart.id
+                        }).done(function () {
+                            getBodyParts(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+        $('#CreateNewBodyPartButton').click(function () {
+            _createOrEditModal5.open();
+        });
+
+        $('#ExportToExcelButton').click(function () {
+            _bodyPartsService
+                .getBodyPartsToExcel({
+                    filter: $('#BodyPartsTableFilter').val(),
+                    bodyNameFilter: $('#BodyNameFilterId').val()
+                })
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditBodyPartModalSaved', function () {
+            getBodyParts();
+        });
+
+        $('#GetBodyPartsButton').click(function (e) {
+            e.preventDefault();
+            getBodyParts();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getBodyParts();
+            }
+        });
+
+
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        var _$possibleCausesTable = $('#PossibleCausesTable');
+        var _possibleCausesService = abp.services.app.possibleCauses;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.PossibleCauses.Create'),
+            edit: abp.auth.hasPermission('Pages.PossibleCauses.Edit'),
+            'delete': abp.auth.hasPermission('Pages.PossibleCauses.Delete')
+        };
+
+        var _createOrEditModal6 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/PossibleCauses/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/PossibleCauses/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditPossibleCauseModal'
+        });
+
+        var _viewPossibleCauseModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/PossibleCauses/ViewpossibleCauseModal',
+            modalClass: 'ViewPossibleCauseModal'
+        });
+
+
+
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var dataTable = _$possibleCausesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _possibleCausesService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#PossibleCausesTableFilter').val(),
+                        nameFilter: $('#NameFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    _viewPossibleCauseModal.open({ id: data.record.possibleCause.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal6.open({ id: data.record.possibleCause.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deletePossibleCause(data.record.possibleCause);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "possibleCause.name",
+                    name: "name"
+                },
+                {
+                    targets: 2,
+                    data: "possibleCause.description",
+                    name: "description"
+                }
+            ]
+        });
+
+        function getPossibleCauses() {
+            dataTable.ajax.reload();
+        }
+
+        function deletePossibleCause(possibleCause) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _possibleCausesService.delete({
+                            id: possibleCause.id
+                        }).done(function () {
+                            getPossibleCauses(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+        $('#CreateNewPossibleCauseButton').click(function () {
+            _createOrEditModal6.open();
+        });
+
+        $('#ExportToExcelButton').click(function () {
+            _possibleCausesService
+                .getPossibleCausesToExcel({
+                    filter: $('#PossibleCausesTableFilter').val(),
+                    nameFilter: $('#NameFilterId').val(),
+                    descriptionFilter: $('#DescriptionFilterId').val()
+                })
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditPossibleCauseModalSaved', function () {
+            getPossibleCauses();
+        });
+
+        $('#GetPossibleCausesButton').click(function (e) {
+            e.preventDefault();
+            getPossibleCauses();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getPossibleCauses();
+            }
+        });
+
+        /////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+        var _$suggestedChangesTable = $('#SuggestedChangesTable');
+        var _suggestedChangesService = abp.services.app.suggestedChanges;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.SuggestedChanges.Create'),
+            edit: abp.auth.hasPermission('Pages.SuggestedChanges.Edit'),
+            'delete': abp.auth.hasPermission('Pages.SuggestedChanges.Delete')
+        };
+
+        var _createOrEditModal7 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/SuggestedChanges/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SuggestedChanges/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditSuggestedChangeModal'
+        });
+
+        var _viewSuggestedChangeModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/SuggestedChanges/ViewsuggestedChangeModal',
+            modalClass: 'ViewSuggestedChangeModal'
+        });
+
+
+
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var dataTable = _$suggestedChangesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _suggestedChangesService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#SuggestedChangesTableFilter').val(),
+                        nameFilter: $('#NameFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    _viewSuggestedChangeModal.open({ id: data.record.suggestedChange.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal7.open({ id: data.record.suggestedChange.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteSuggestedChange(data.record.suggestedChange);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "suggestedChange.name",
+                    name: "name"
+                },
+                {
+                    targets: 2,
+                    data: "suggestedChange.description",
+                    name: "description"
+                }
+            ]
+        });
+
+        function getSuggestedChanges() {
+            dataTable.ajax.reload();
+        }
+
+        function deleteSuggestedChange(suggestedChange) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _suggestedChangesService.delete({
+                            id: suggestedChange.id
+                        }).done(function () {
+                            getSuggestedChanges(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+        $('#CreateNewSuggestedChangeButton').click(function () {
+            _createOrEditModal7.open();
+        });
+
+        $('#ExportToExcelButton').click(function () {
+            _suggestedChangesService
+                .getSuggestedChangesToExcel({
+                    filter: $('#SuggestedChangesTableFilter').val(),
+                    nameFilter: $('#NameFilterId').val(),
+                    descriptionFilter: $('#DescriptionFilterId').val()
+                })
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditSuggestedChangeModalSaved', function () {
+            getSuggestedChanges();
+        });
+
+        $('#GetSuggestedChangesButton').click(function (e) {
+            e.preventDefault();
+            getSuggestedChanges();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getSuggestedChanges();
+            }
+        });
+
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
         var _$incidentTreatmentsTable = $('#IncidentTreatmentsTable');
         var _incidentTreatmentsService = abp.services.app.incidentTreatments;
@@ -785,7 +1354,7 @@
             'delete': abp.auth.hasPermission('Pages.IncidentTreatments.Delete')
         };
 
-        var _createOrEditModalIT = new app.ModalManager({
+        var _createOrEditModal8 = new app.ModalManager({
             viewUrl: abp.appPath + 'App/IncidentTreatments/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentTreatments/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditIncidentTreatmentModal'
@@ -816,8 +1385,7 @@
                     return {
                         filter: $('#IncidentTreatmentsTableFilter').val(),
                         nameFilter: $('#NameFilterId').val(),
-                        descriptionFilter: $('#DescriptionFilterId').val(),
-                        fontIconFilter: $('#FontIconFilterId').val()
+                        descriptionFilter: $('#DescriptionFilterId').val()
                     };
                 }
             },
@@ -845,7 +1413,7 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    _createOrEditModalIT.open({ id: data.record.incidentTreatment.id });
+                                    _createOrEditModal8.open({ id: data.record.incidentTreatment.id });
                                 }
                             },
                             {
@@ -864,16 +1432,11 @@
                     data: "incidentTreatment.name",
                     name: "name"
                 },
-                //{
-                //    targets: 2,
-                //    data: "incidentTreatment.description",
-                //    name: "description"
-                //},
-                //{
-                //    targets: 3,
-                //    data: "incidentTreatment.fontIcon",
-                //    name: "fontIcon"
-                //}
+                {
+                    targets: 2,
+                    data: "incidentTreatment.description",
+                    name: "description"
+                }
             ]
         });
 
@@ -911,7 +1474,7 @@
         });
 
         $('#CreateNewIncidentTreatmentButton').click(function () {
-            _createOrEditModalIT.open();
+            _createOrEditModal8.open();
         });
 
         $('#ExportToExcelButton').click(function () {
@@ -919,8 +1482,7 @@
                 .getIncidentTreatmentsToExcel({
                     filter: $('#IncidentTreatmentsTableFilter').val(),
                     nameFilter: $('#NameFilterId').val(),
-                    descriptionFilter: $('#DescriptionFilterId').val(),
-                    fontIconFilter: $('#FontIconFilterId').val()
+                    descriptionFilter: $('#DescriptionFilterId').val()
                 })
                 .done(function (result) {
                     app.downloadTempFile(result);
@@ -941,9 +1503,6 @@
                 getIncidentTreatments();
             }
         });
-
-
-
 
 
     });

@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.PossibleCauses
+@model CreateOrEditPossibleCauseModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditPossibleCause")) : L("CreateNewPossibleCause")))
+
+<div class="modal-body">
+        <div id="PossibleCauseInformationsTab">
+            <form name="PossibleCauseInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.PossibleCause.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="PossibleCause_Name">@L("Name")</label>
+									<input class="form-control" id="PossibleCause_Name" value="@Model.PossibleCause.Name" type="text" name="name"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="PossibleCause_Description">@L("Description")</label>
+									<input class="form-control" id="PossibleCause_Description" value="@Model.PossibleCause.Description" type="text" name="description"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -273,7 +273,7 @@ namespace GRC.InternalAudit
 			}
 			else
 			{
-
+				internalAuditSchedule.Status= (int?)GRC.Status.ModuleStatusNames.Audit.Completed;
 				Id = await _internalAuditScheduleRepository.InsertOrUpdateAndGetIdAsync(internalAuditSchedule);
 
 				//    var MOU = (from ou in _internalAuditScheduleDepartmentsRepository.GetAll()

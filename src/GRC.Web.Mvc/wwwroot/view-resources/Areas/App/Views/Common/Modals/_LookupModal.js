@@ -51,6 +51,8 @@
             _modalManager = modalManager;
             _options = $.extend(_options, _modalManager.getOptions().lookupOptions);
             _$table = _modalManager.getModal().find('.lookup-modal-table');
+            _$filterInput = _modalManager.getModal().find('.lookup-filter-text');
+            _$filterInput.val(_options.filterText);
 
             _dataTable = _$table.DataTable({
                 paging: true,
@@ -108,8 +110,7 @@
                     }
                 });
 
-            _$filterInput = _modalManager.getModal().find('.lookup-filter-text');
-            _$filterInput.val(_options.filterText);
+           
         };
     };
 

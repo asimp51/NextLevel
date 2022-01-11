@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.SuggestedChanges
+@model CreateOrEditSuggestedChangeModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSuggestedChange")) : L("CreateNewSuggestedChange")))
+
+<div class="modal-body">
+        <div id="SuggestedChangeInformationsTab">
+            <form name="SuggestedChangeInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.SuggestedChange.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="SuggestedChange_Name">@L("Name")</label>
+									<input class="form-control" id="SuggestedChange_Name" value="@Model.SuggestedChange.Name" type="text" name="name"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="SuggestedChange_Description">@L("Description")</label>
+									<input class="form-control" id="SuggestedChange_Description" value="@Model.SuggestedChange.Description" type="text" name="description"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

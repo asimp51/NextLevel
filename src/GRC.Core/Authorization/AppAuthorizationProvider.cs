@@ -30,6 +30,118 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var organizationalCharts = pages.CreateChildPermission(AppPermissions.Pages_OrganizationalCharts, L("OrganizationalCharts"));
+            organizationalCharts.CreateChildPermission(AppPermissions.Pages_OrganizationalCharts_Create, L("CreateNewOrganizationalChart"));
+            organizationalCharts.CreateChildPermission(AppPermissions.Pages_OrganizationalCharts_Edit, L("EditOrganizationalChart"));
+            organizationalCharts.CreateChildPermission(AppPermissions.Pages_OrganizationalCharts_Delete, L("DeleteOrganizationalChart"));
+
+
+
+            var incidentEstimators = pages.CreateChildPermission(AppPermissions.Pages_IncidentEstimators, L("IncidentEstimators"));
+            incidentEstimators.CreateChildPermission(AppPermissions.Pages_IncidentEstimators_Create, L("CreateNewIncidentEstimator"));
+            incidentEstimators.CreateChildPermission(AppPermissions.Pages_IncidentEstimators_Edit, L("EditIncidentEstimator"));
+            incidentEstimators.CreateChildPermission(AppPermissions.Pages_IncidentEstimators_Delete, L("DeleteIncidentEstimator"));
+
+
+
+            var incidentOtherCosts = pages.CreateChildPermission(AppPermissions.Pages_IncidentOtherCosts, L("IncidentOtherCosts"));
+            incidentOtherCosts.CreateChildPermission(AppPermissions.Pages_IncidentOtherCosts_Create, L("CreateNewIncidentOtherCost"));
+            incidentOtherCosts.CreateChildPermission(AppPermissions.Pages_IncidentOtherCosts_Edit, L("EditIncidentOtherCost"));
+            incidentOtherCosts.CreateChildPermission(AppPermissions.Pages_IncidentOtherCosts_Delete, L("DeleteIncidentOtherCost"));
+
+
+
+            var incidendSubCosts = pages.CreateChildPermission(AppPermissions.Pages_IncidendSubCosts, L("IncidendSubCosts"));
+            incidendSubCosts.CreateChildPermission(AppPermissions.Pages_IncidendSubCosts_Create, L("CreateNewIncidendSubCost"));
+            incidendSubCosts.CreateChildPermission(AppPermissions.Pages_IncidendSubCosts_Edit, L("EditIncidendSubCost"));
+            incidendSubCosts.CreateChildPermission(AppPermissions.Pages_IncidendSubCosts_Delete, L("DeleteIncidendSubCost"));
+
+
+
+            var incidentCosts = pages.CreateChildPermission(AppPermissions.Pages_IncidentCosts, L("IncidentCosts"));
+            incidentCosts.CreateChildPermission(AppPermissions.Pages_IncidentCosts_Create, L("CreateNewIncidentCost"));
+            incidentCosts.CreateChildPermission(AppPermissions.Pages_IncidentCosts_Edit, L("EditIncidentCost"));
+            incidentCosts.CreateChildPermission(AppPermissions.Pages_IncidentCosts_Delete, L("DeleteIncidentCost"));
+
+
+
+            var countries = pages.CreateChildPermission(AppPermissions.Pages_Countries, L("Countries"));
+            countries.CreateChildPermission(AppPermissions.Pages_Countries_Create, L("CreateNewCountry"));
+            countries.CreateChildPermission(AppPermissions.Pages_Countries_Edit, L("EditCountry"));
+            countries.CreateChildPermission(AppPermissions.Pages_Countries_Delete, L("DeleteCountry"));
+
+
+
+            var currencies = pages.CreateChildPermission(AppPermissions.Pages_Currencies, L("Currencies"));
+            currencies.CreateChildPermission(AppPermissions.Pages_Currencies_Create, L("CreateNewCurrency"));
+            currencies.CreateChildPermission(AppPermissions.Pages_Currencies_Edit, L("EditCurrency"));
+            currencies.CreateChildPermission(AppPermissions.Pages_Currencies_Delete, L("DeleteCurrency"));
+
+
+
+            var suggestedChanges = pages.CreateChildPermission(AppPermissions.Pages_SuggestedChanges, L("SuggestedChanges"));
+            suggestedChanges.CreateChildPermission(AppPermissions.Pages_SuggestedChanges_Create, L("CreateNewSuggestedChange"));
+            suggestedChanges.CreateChildPermission(AppPermissions.Pages_SuggestedChanges_Edit, L("EditSuggestedChange"));
+            suggestedChanges.CreateChildPermission(AppPermissions.Pages_SuggestedChanges_Delete, L("DeleteSuggestedChange"));
+
+
+
+            var possibleCauses = pages.CreateChildPermission(AppPermissions.Pages_PossibleCauses, L("PossibleCauses"));
+            possibleCauses.CreateChildPermission(AppPermissions.Pages_PossibleCauses_Create, L("CreateNewPossibleCause"));
+            possibleCauses.CreateChildPermission(AppPermissions.Pages_PossibleCauses_Edit, L("EditPossibleCause"));
+            possibleCauses.CreateChildPermission(AppPermissions.Pages_PossibleCauses_Delete, L("DeletePossibleCause"));
+
+
+
+            var environmentConditions = pages.CreateChildPermission(AppPermissions.Pages_EnvironmentConditions, L("EnvironmentConditions"));
+            environmentConditions.CreateChildPermission(AppPermissions.Pages_EnvironmentConditions_Create, L("CreateNewEnvironmentCondition"));
+            environmentConditions.CreateChildPermission(AppPermissions.Pages_EnvironmentConditions_Edit, L("EditEnvironmentCondition"));
+            environmentConditions.CreateChildPermission(AppPermissions.Pages_EnvironmentConditions_Delete, L("DeleteEnvironmentCondition"));
+
+
+
+            var incidentClassifications = pages.CreateChildPermission(AppPermissions.Pages_IncidentClassifications, L("IncidentClassifications"));
+            incidentClassifications.CreateChildPermission(AppPermissions.Pages_IncidentClassifications_Create, L("CreateNewIncidentClassification"));
+            incidentClassifications.CreateChildPermission(AppPermissions.Pages_IncidentClassifications_Edit, L("EditIncidentClassification"));
+            incidentClassifications.CreateChildPermission(AppPermissions.Pages_IncidentClassifications_Delete, L("DeleteIncidentClassification"));
+
+
+
+            var injuryClassifications = pages.CreateChildPermission(AppPermissions.Pages_InjuryClassifications, L("InjuryClassifications"));
+            injuryClassifications.CreateChildPermission(AppPermissions.Pages_InjuryClassifications_Create, L("CreateNewInjuryClassification"));
+            injuryClassifications.CreateChildPermission(AppPermissions.Pages_InjuryClassifications_Edit, L("EditInjuryClassification"));
+            injuryClassifications.CreateChildPermission(AppPermissions.Pages_InjuryClassifications_Delete, L("DeleteInjuryClassification"));
+
+
+
+            var bodyParts = pages.CreateChildPermission(AppPermissions.Pages_BodyParts, L("BodyParts"));
+            bodyParts.CreateChildPermission(AppPermissions.Pages_BodyParts_Create, L("CreateNewBodyPart"));
+            bodyParts.CreateChildPermission(AppPermissions.Pages_BodyParts_Edit, L("EditBodyPart"));
+            bodyParts.CreateChildPermission(AppPermissions.Pages_BodyParts_Delete, L("DeleteBodyPart"));
+
+
+
+            var injuryNatures = pages.CreateChildPermission(AppPermissions.Pages_InjuryNatures, L("InjuryNatures"));
+            injuryNatures.CreateChildPermission(AppPermissions.Pages_InjuryNatures_Create, L("CreateNewInjuryNature"));
+            injuryNatures.CreateChildPermission(AppPermissions.Pages_InjuryNatures_Edit, L("EditInjuryNature"));
+            injuryNatures.CreateChildPermission(AppPermissions.Pages_InjuryNatures_Delete, L("DeleteInjuryNature"));
+
+
+
+            var eventSubCategories = pages.CreateChildPermission(AppPermissions.Pages_EventSubCategories, L("EventSubCategories"));
+            eventSubCategories.CreateChildPermission(AppPermissions.Pages_EventSubCategories_Create, L("CreateNewEventSubCategory"));
+            eventSubCategories.CreateChildPermission(AppPermissions.Pages_EventSubCategories_Edit, L("EditEventSubCategory"));
+            eventSubCategories.CreateChildPermission(AppPermissions.Pages_EventSubCategories_Delete, L("DeleteEventSubCategory"));
+
+
+
+            var incidentCostHeads = pages.CreateChildPermission(AppPermissions.Pages_IncidentCostHeads, L("IncidentCostHeads"));
+            incidentCostHeads.CreateChildPermission(AppPermissions.Pages_IncidentCostHeads_Create, L("CreateNewIncidentCostHead"));
+            incidentCostHeads.CreateChildPermission(AppPermissions.Pages_IncidentCostHeads_Edit, L("EditIncidentCostHead"));
+            incidentCostHeads.CreateChildPermission(AppPermissions.Pages_IncidentCostHeads_Delete, L("DeleteIncidentCostHead"));
+
+
+
             var incidentTreatments = pages.CreateChildPermission(AppPermissions.Pages_IncidentTreatments, L("IncidentTreatments"));
             incidentTreatments.CreateChildPermission(AppPermissions.Pages_IncidentTreatments_Create, L("CreateNewIncidentTreatment"));
             incidentTreatments.CreateChildPermission(AppPermissions.Pages_IncidentTreatments_Edit, L("EditIncidentTreatment"));

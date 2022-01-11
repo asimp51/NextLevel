@@ -1,7 +1,148 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="NotFavorite">Not favorite</text>
+  <texts>    <text name="OrganizationalChart">Organizational Chart</text>
+    <text name="GRC.LookUps.OrganizationalChart">OrganizationalChart</text>
+    <text name="OrganizationalChartsHeaderInfo">Organizational charts header info</text>
+    <text name="CreateNewOrganizationalChart">Create organizational chart</text>
+    <text name="EditOrganizationalChart">Edit organizational chart</text>
+    <text name="DeleteOrganizationalChart">Delete organizational chart</text>
+    <text name="OrganizationalCharts">Organizational Chart</text>
+    <text name="IncidentEstimator">Incident estimator</text>
+    <text name="GRC.Inspection.IncidentEstimator">IncidentEstimator</text>
+    <text name="IncidentEstimatorsHeaderInfo">Incident estimators header info</text>
+    <text name="CreateNewIncidentEstimator">Create new incident estimator</text>
+    <text name="EditIncidentEstimator">Edit incident estimator</text>
+    <text name="DeleteIncidentEstimator">Delete incident estimator</text>
+    <text name="IncidentEstimators">Incident estimators</text>
+    <text name="IncidentOtherCost">Incident other cost</text>
+    <text name="GRC.Inspection.IncidentOtherCost">IncidentOtherCost</text>
+    <text name="Cost">Cost</text>
+    <text name="IncidentOtherCostsHeaderInfo">Incident other costs header info</text>
+    <text name="CreateNewIncidentOtherCost">Create new incident other cost</text>
+    <text name="EditIncidentOtherCost">Edit incident other cost</text>
+    <text name="DeleteIncidentOtherCost">Delete incident other cost</text>
+    <text name="IncidentOtherCosts">Incident other costs</text>
+    <text name="IncidendSubCost">Incidend sub cost</text>
+    <text name="GRC.Inspection.IncidendSubCost">IncidendSubCost</text>
+    <text name="Who">Who</text>
+    <text name="HowMany">How many</text>
+    <text name="HowLong">How long</text>
+    <text name="IncidendSubCostsHeaderInfo">Incidend sub costs header info</text>
+    <text name="CreateNewIncidendSubCost">Create new incidend sub cost</text>
+    <text name="EditIncidendSubCost">Edit incidend sub cost</text>
+    <text name="DeleteIncidendSubCost">Delete incidend sub cost</text>
+    <text name="IncidendSubCosts">Incidend sub costs</text>
+    <text name="IncidentCostHeadHeadName">Incident cost head head name</text>
+    <text name="PickIncidentCostHead">Pick incident cost head</text>
+    <text name="GRC.Inspection.IncidentCost">IncidentCost</text>
+    <text name="WorkerRate">Worker</text>
+    <text name="SupervisorRate">Supervisor</text>
+    <text name="ManagerRate">Manager</text>
+    <text name="ExecutiveManagement">Executive Management</text>
+    <text name="IncidentCostsHeaderInfo">Incident costs header info</text>
+    <text name="CreateNewIncidentCost">Create new incident cost</text>
+    <text name="EditIncidentCost">Edit incident cost</text>
+    <text name="DeleteIncidentCost">Delete incident cost</text>
+    <text name="IncidentCosts">Incident costs</text>
+    <text name="Countrycurrency_name">Currency Name</text>
+    <text name="PickCountry">Pick country</text>
+    <text name="GRC.LookUps.Country">Country</text>
+    <text name="IncidentCost">Incident Cost</text>
+    <text name="InvestigationCost">Investigation Cost</text>
+    <text name="DamageandReplacementCost">Damage and Replacement Cost</text>
+    <text name="LostProductivityCost">Lost Productivity Cost</text>
+    <text name="LegalCost">Legal / Other Cost</text>
+    <text name="name">name</text>
+
+    <text name="code">code</text>
+    <text name="dial_code">dial _code</text>
+    <text name="currency_name">currency _name</text>
+    <text name="currency_symbol">currency _symbol</text>
+    <text name="currency_code">currency _code</text>
+    <text name="CountriesHeaderInfo">Countries header info</text>
+    <text name="CreateNewCountry">Create new country</text>
+    <text name="EditCountry">Edit country</text>
+    <text name="DeleteCountry">Delete country</text>
+    <text name="Countries">Countries</text>
+    <text name="GRC.Inpection.Currency">Currency</text>
+    <text name="Symbol">Symbol</text>
+    <text name="CurrenciesHeaderInfo">Currencies header info</text>
+    <text name="CreateNewCurrency">Create new currency</text>
+    <text name="EditCurrency">Edit currency</text>
+    <text name="DeleteCurrency">Delete currency</text>
+    <text name="Currencies">Currencies</text>
+    <text name="SuggestedChange">Suggested change</text>
+    <text name="InjuryNatures">Nature Of Injury</text>
+    <text name="EventSubCategories">Event Sub Category</text>
+    <text name="IncidentClassifications">Incident Classification</text>
+    <text name="InjuryClassifications">Injury Classification</text>
+    <text name="EnvironmentConditions">Environment Condition</text>
+    <text name="BodyParts">Affected Body Parts</text>
+    <text name="PossibleCauses">Possible Causes</text>
+    <text name="SuggestedChanges">Suggested Changes For Prevention</text>
+    <text name="GRC.Inspection.SuggestedChange">SuggestedChange</text>
+    <text name="SuggestedChangesHeaderInfo">Suggested changes header info</text>
+    <text name="CreateNewSuggestedChange">Create new suggested change</text>
+    <text name="EditSuggestedChange">Edit suggested change</text>
+    <text name="DeleteSuggestedChange">Delete suggested change</text>
+    <text name="PossibleCause">Possible cause</text>
+    <text name="GRC.Inspection.PossibleCause">PossibleCause</text>
+    <text name="PossibleCausesHeaderInfo">Possible causes header info</text>
+    <text name="CreateNewPossibleCause">Create new possible cause</text>
+    <text name="EditPossibleCause">Edit possible cause</text>
+    <text name="DeletePossibleCause">Delete possible cause</text>
+    <text name="EnvironmentCondition">Environment condition</text>
+    <text name="GRC.Inspection.EnvironmentCondition">EnvironmentCondition</text>
+    <text name="EnvironmentConditionsHeaderInfo">Environment conditions header info</text>
+    <text name="CreateNewEnvironmentCondition">Create new environment condition</text>
+    <text name="EditEnvironmentCondition">Edit environment condition</text>
+    <text name="DeleteEnvironmentCondition">Delete environment condition</text>
+    <text name="IncidentClassification">Incident classification</text>
+    <text name="GRC.Inspection.IncidentClassification">IncidentClassification</text>
+    <text name="IncidentClassificationsHeaderInfo">Incident classifications header info</text>
+    <text name="CreateNewIncidentClassification">Create new incident classification</text>
+    <text name="EditIncidentClassification">Edit incident classification</text>
+    <text name="DeleteIncidentClassification">Delete incident classification</text>
+    <text name="InjuryClassification">Injury classification</text>
+    <text name="GRC.Inspection.InjuryClassification">InjuryClassification</text>
+    <text name="InjuryClassificationsHeaderInfo">Injury classifications header info</text>
+    <text name="CreateNewInjuryClassification">Create new injury classification</text>
+    <text name="EditInjuryClassification">Edit injury classification</text>
+    <text name="DeleteInjuryClassification">Delete injury classification</text>
+    <text name="BodyPart">Body part</text>
+    <text name="GRC.Inspection.BodyPart">BodyPart</text>
+    <text name="BodyName">Body name</text>
+    <text name="BodyPartsHeaderInfo">Body parts header info</text>
+    <text name="CreateNewBodyPart">Create new body part</text>
+    <text name="EditBodyPart">Edit body part</text>
+    <text name="DeleteBodyPart">Delete body part</text>
+    <text name="InjuryNature">Injury nature</text>
+    <text name="GRC.Inspection.InjuryNature">InjuryNature</text>
+    <text name="InjuryNaturesHeaderInfo">Injury natures header info</text>
+    <text name="CreateNewInjuryNature">Create new injury nature</text>
+    <text name="EditInjuryNature">Edit injury nature</text>
+    <text name="DeleteInjuryNature">Delete injury nature</text>
+    <text name="EventSubCategory">Event sub category</text>
+    <text name="GRC.Inspection.EventSubCategory">EventSubCategory</text>
+    <text name="SubCategory">Sub category</text>
+    <text name="EventId">Event id</text>
+    <text name="EventSubCategoriesHeaderInfo">Event sub categories header info</text>
+    <text name="CreateNewEventSubCategory">Create new event sub category</text>
+    <text name="EditEventSubCategory">Edit event sub category</text>
+    <text name="DeleteEventSubCategory">Delete event sub category</text>
+    <text name="IncidentCostHead">Incident cost head</text>
+    <text name="GRC.Inspection.IncidentCostHead">IncidentCostHead</text>
+    <text name="HeadName">Head name</text>
+    <text name="IncidentCostHeadsHeaderInfo">Incident cost heads header info</text>
+    <text name="CreateNewIncidentCostHead">Create new incident cost head</text>
+    <text name="EditIncidentCostHead">Edit incident cost head</text>
+    <text name="DeleteIncidentCostHead">Delete incident cost head</text>
+    <text name="IncidentCostHeads">Incident cost heads</text>
+    <text name="NotFavorite">Not favorite</text>
+    <text name="IncidentCostEstimator">Incident Cost Estimator</text>
     <text name="Shift">Shift</text>
+    <text name="SalaryWage">Salary / Wage Currency</text>
+
     <text name="IncidentManagement">Incident Management</text>
 
     <text name="DetailInformation">Detail information</text>
@@ -774,8 +915,8 @@
     <text name="NotIsNotify">Not is notify</text>
     <text name="IsCompleted">Is completed</text>
     <text name="NotIsCompleted">Not is completed</text>
-    <text name="OrganizationUnitDisplayName">Organization unit display name</text>
-    <text name="PickOrganizationUnit">Pick organization unit</text>
+    <text name="OrganizationUnitDisplayName">Department display name</text>
+    <text name="PickOrganizationUnit">Pick department</text>
     <text name="LTMonitoringFrequencyFrequencyName">Monitoring frequency</text>
     <text name="PickLTMonitoringFrequency">Pick l t monitoring frequency</text>
     <text name="AuditQuestion">Audit question</text>
@@ -1452,7 +1593,7 @@
     <text name="UserDesignations">User designations</text>
     <text name="LTDesignationDesignationTitle">L t designation designation title</text>
     <text name="PickLTDesignation">Pick l t designation</text>
-    <text name="PickUser">Pick user</text>
+    <text name="PickUser">Pick User</text>
     <text name="ParentId">Parent id</text>
     <text name="InternalIssueImpact">Internal issue impact</text>
     <text name="GRC.OrganizationContext.InternalIssueImpact">InternalIssueImpact</text>
@@ -1704,6 +1845,9 @@
     <text name="ActionVerifiedBy">Action verified by</text>
     <text name="Signhere">Click here to sign</text>
     <text name="Clear">Clear</text>
+    <text name="Effect">Effect</text>
+    <text name="Cause">Cause</text>
+
     <text name="CARInvestigationReason">Investigation / Primary reason(s) that the non-conformance occured</text>
 
     <text name="ActionTakenBy">Action taken by</text>
@@ -2032,11 +2176,16 @@
     <text name="Doyouwanttocancelthismeetingandnotifytoinvitees">Do you want to cancel this meeting and notify to AuditCodeinvitees</text>
 
     <text name="SelectChecklist">Select Checklist</text>
+    <text name="PleaseCompleteTheAudit">Please complete the audit</text>
+
     <text name="AuditPlanActivities">Audit plan activity</text>
 
     <text name="CreateAuditPlanActivityModal">Create audit plan activity</text>
 
+    <text name="AreYouSureToFinish">Are you sure to finish</text>
     <text name="AreYouSureToReplan">Are you sure to replan?</text>
+    <text name="outof">out of</text>
+    <text name="questionsarenotanswered">questions are not answered</text>
 
     <text name="AuditplanOrChecklistNotExist">Auditplan Or Checklist not exist</text>
 
@@ -2087,7 +2236,7 @@
     <text name="LTAuditTypes">Audit types</text>
     <text name="LTDesignation">Designation</text>
     <text name="GRC.LookUps.LTDesignation">Designation</text>
-    <text name="DesignationTitle">Designation title</text>
+    <text name="DesignationTitle">Designation</text>
     <text name="LTDesignationsHeaderInfo">Search</text>
     <text name="CreateNewLTDesignation">Create designation</text>
     <text name="EditLTDesignation">Edit designation</text>
@@ -2423,30 +2572,30 @@
     <text name="LookingForMpaVersion">Looking for Multi-Page Application Version?</text>
     <text name="LookingForSpaVersion">Looking for Single-Page Application Version?</text>
     <text name="ThisLanguageAlreadyExists">This language already exists!</text>
-    <text name="OrganizationUnitsHeaderInfo">Use organization units to organize users and entities</text>
-    <text name="OrganizationTree">Organization tree</text>
+    <text name="OrganizationUnitsHeaderInfo">Use Department to organize users and entities</text>
+    <text name="OrganizationTree">Deparment tree</text>
     <text name="Members">Members</text>
-    <text name="SelectAnOrganizationUnitToSeeMembers">Select an organization unit to see members.</text>
-    <text name="OrganizationUnitDeleteWarningMessage">Are you sure to delete organization unit {0}?</text>
+    <text name="SelectAnOrganizationUnitToSeeMembers">Select an department to see members.</text>
+    <text name="OrganizationUnitDeleteWarningMessage">Are you sure to delete department {0}?</text>
     <text name="AddSubUnit">Add sub-unit</text>
     <text name="AddMember">Add member</text>
     <text name="SuccessfullyAdded">Successfully added</text>
-    <text name="RemoveUserFromOuWarningMessage">Are you sure to remove user {0} from organization unit {1}?</text>
+    <text name="RemoveUserFromOuWarningMessage">Are you sure to remove user {0} from department {1}?</text>
     <text name="SuccessfullyRemoved">Successfully removed</text>
     <text name="SelectAnItem">Select an item</text>
-    <text name="NewOrganizationUnit">New organization unit</text>
+    <text name="NewOrganizationUnit">New department</text>
     <text name="SelectAUser">Select a user</text>
     <text name="Select">Select</text>
-    <text name="UserIsAlreadyInTheOrganizationUnit">This user is already in the organization unit!</text>
+    <text name="UserIsAlreadyInTheOrganizationUnit">This user is already in the department!</text>
     <text name="AddRootUnit">Add root unit</text>
     <text name="AddUser">Add user</text>
-    <text name="NoOrganizationUnitDefinedYet">No organization unit defined yet.</text>
+    <text name="NoOrganizationUnitDefinedYet">No department defined yet.</text>
     <text name="OrganizationUnitMoveConfirmMessage">Please confirm to move {0} to under {1}.</text>
     <text name="Root">Root</text>
     <text name="SuccessfullyMoved">Successfully moved.</text>
     <text name="AddedTime">Addition time</text>
     <text name="ManagingMembers">Managing members</text>
-    <text name="ManagingOrganizationTree">Managing organization tree</text>
+    <text name="ManagingOrganizationTree">Managing department tree</text>
     <text name="LoginForUsers">Login for users</text>
     <text name="LoginAsThisUser">Login as this user</text>
     <text name="BackToMyAccount">Back to my account</text>
@@ -2805,8 +2954,8 @@
     <text name="YourPhoneNumberIsNotVerified">Your phone number is not verified</text>
     <text name="WrongSmsVerificationCode">Wrong verification code!</text>
     <text name="SelectUsers">Select users</text>
-    <text name="OrganizationUnits">Organization Units</text>
-    <text name="YouCanManageUsersOrganizationUnitsFromOrganizationUnitsPage">You can manage User's organization units From Organization Units page.</text>
+    <text name="OrganizationUnits">Departments</text>
+    <text name="YouCanManageUsersOrganizationUnitsFromOrganizationUnitsPage">You can manage User's department From Departments page.</text>
     <text name="DemoUiComponents">Demo UI Components</text>
     <text name="DateAndTimePickers">Date and Time Pickers</text>
     <text name="FileUpload">File Upload</text>
@@ -2816,7 +2965,7 @@
     <text name="UploadedFile">Uploaded file</text>
     <text name="PostedData">Posted data</text>
     <text name="Remove">Remove</text>
-    <text name="OrganizationUnitNotFoundForThisUser">There is no Organization Unit For this user.</text>
+    <text name="OrganizationUnitNotFoundForThisUser">There is no Department For this user.</text>
     <text name="DemoUiComponents_Info">
       This page shows a few useful UI components those can be used in your application.
       Components in this page are implemented as full stack (includes the server side).
@@ -2916,7 +3065,7 @@
     <text name="Detail">Detail</text>
     <text name="CreatedAtByUser"><![CDATA[Created at <b>{0}</b> by <b>{1}</b>]]></text>
     <text name="GRC.MultiTenancy.Tenant">Tenant</text>
-    <text name="Abp.Organizations.OrganizationUnit">Organization unit</text>
+    <text name="Abp.Organizations.OrganizationUnit">Departments</text>
     <text name="Search">Search</text>
     <text name="Pin">Pin</text>
     <text name="TopMenu">Top menu</text>
@@ -3000,7 +3149,7 @@
     <text name="AddRole">Add role</text>
     <text name="SelectRoles">Select roles</text>
     <text name="SelectARole">Select a role</text>
-    <text name="SelectAnOrganizationUnitToSeeRoles">Select an organization unit to see roles</text>
+    <text name="SelectAnOrganizationUnitToSeeRoles">Select an department to see roles</text>
     <text name="RemoveRoleFromOuWarningMessage">Are you sure to remove role {0} from organization unit {1}?</text>
     <text name="ManagingRoles">Managing roles</text>
     <text name="UiCustomization_LayoutFixedContent">Fixed content (Desktop)</text>
@@ -3062,7 +3211,7 @@
     <text name="PerDay">Per day</text>
     <text name="PerWeek">Per week</text>
     <text name="ThereIsNoEditionToUpgrade">There is no edition to upgrade</text>
-    <text name="RoleIsInheritedFromOrganizationUnit">This role is inherited from one of users organizations</text>
+    <text name="RoleIsInheritedFromOrganizationUnit">This role is inherited from one of users departments</text>
     <text name="AddWidget">Add widget</text>
     <text name="AddPage">Add page</text>
     <text name="PageName">Page name</text>
@@ -3450,12 +3599,6 @@
     <text name="EmergencyResponseTeam">Emergency Response Team</text>
     <text name="WorkPermitStatus">Work Permit Status</text>
     
-
-
-
-
-
-
 
   </texts>
 </localizationDictionary>

@@ -1,0 +1,43 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.IncidentEstimators
+@model CreateOrEditIncidentEstimatorModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Model.IncidentCostHead.HeadName))
+
+<div class="modal-body">
+        <div id="IncidentEstimatorInformationsTab">
+            <form name="IncidentEstimatorInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.IncidentEstimator.Id" />
+                }
+
+
+
+
+                <input class="form-control" id="IncidentCostHead_HeadName" value="@Model.IncidentCostHead.HeadName" type="hidden" name="headName" />
+                <input class="form-control"  value="@Model.IncidentEstimator.Description" type="hidden" name="description" />
+
+
+
+                @if (Model.IsEditMode)
+
+                {
+                    @await Component.InvokeAsync("OtherCost", new { id = Model.IncidentEstimator.Id})
+                }
+                else
+                {
+                    @await Component.InvokeAsync("OtherCost")
+
+                }
+
+            
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

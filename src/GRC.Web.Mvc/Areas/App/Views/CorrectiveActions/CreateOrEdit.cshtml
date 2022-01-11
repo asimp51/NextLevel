@@ -92,7 +92,7 @@
                                 <input type="hidden" id="id" name="id" value="" />
 
                             }
-                            <input type="hidden" name="status" value="@Model.CorrectiveAction.Status" />
+                            <input type="hidden" name="status" id="Status" value="@Model.CorrectiveAction.Status" />
 
                             <div class="tab-content py-3 mt-4">
                                 <div class="tab-pane fade show active" id="js_pill_border_icon-1" role="tabpanel">
@@ -439,102 +439,98 @@
                                         </div>*@
 
 
-                                    <div class="form-row">
-                                        <div class="col-md-6">
-                                            <div class="card border mb-g">
-                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                                <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
-                                                    <!-- we wrap header title inside a span tag with utility padding -->
-                                                    <div class="card-title">
-                                                        <i class="fal fa-file-alt"></i>
-                                                        @L("ProblemIdentification")
-                                                    </div>
-
-                                                </div>
-                                                <div class="card-body">
-
-                                                    @*<div class="panel-tag">
-                                                            Please thoroughly describe the problem and include all relevant objective evidence(s)
-                                                        </div>*@
-
-                                                    <div class="row">
-                                                        <div class="col-md-12 mb-3">
-                                                            <div class="form-group">
-                                                                <label class="form-label" for="CorrectiveAction_NCSubject">@L("NCSubject")</label>
-                                                                <input class="form-control form-control-sm" id="CorrectiveAction_NCSubject" value="@Model.CorrectiveAction.NCSubject" type="text" name="ncSubject" />
-                                                            </div>
-                                                        </div>
-
-                                                        <div class="col-md-12">
-
-                                                            <div class="form-group">
-                                                                <label class="form-label" for="CorrectiveAction_NCDescription">@L("NCDescription")</label>
-                                                                <textarea rows="5" class="form-control" id="CorrectiveAction_NCDescription" value="@Model.CorrectiveAction.NCDescription" type="text" name="ncDescription">@Model.CorrectiveAction.NCDescription</textarea>
-                                                            </div>
-                                                        </div>
-
-
-                                                    </div>
-
-
-
-                                                </div>
-                                            </div>
-                                        </div>
-
-
-
-                                    </div>
-                                    <div class="form-row">
-                                        <div class="col-md-6">
-
-                                            <div class="card border mb-g">
-                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                                <!--<div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">-->
+                                <div class="form-row">
+                                    <div class="col-md-6">
+                                        <div class="card border mb-g">
+                                            <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                            <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
                                                 <!-- we wrap header title inside a span tag with utility padding -->
-                                                <!--<div class="card-title">
-                                                        <i class="fal fa-file-alt"></i>
-                                                        Attach Evidence
-                                                    </div>
+                                                <div class="card-title">
+                                                    <i class="fal fa-file-alt"></i>
+                                                    @L("ProblemIdentification")
+                                                </div>
 
-                                                </div>-->
-                                                <div class="card-body">
+                                            </div>
+                                            <div class="card-body">
 
-                                                    @*<div class="panel-tag">
-                                                            Please Describe
-                                                        </div>*@
-                                                    <label class="form-label"> @L("UploadEvidence") </label>
+                                                @*<div class="panel-tag">
+                        Please thoroughly describe the problem and include all relevant objective evidence(s)
+                    </div>*@
 
-                                                    <div class="row">
-                                                        <div class="col-md-12">
-                                                            <div class="dropzone needsclick" id="myDropzone3">
-                                                                <div class="dz-message needsclick">
-                                                                    <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                                    <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                                    <br>
-                                                                </div>
-                                                            </div>
+                                                <div class="row">
+                                                    <div class="col-md-12 mb-3">
+                                                        <div class="form-group">
+                                                            <label class="form-label" for="CorrectiveAction_NCSubject">@L("NCSubject")</label>
+                                                            <input class="form-control form-control-sm" id="CorrectiveAction_NCSubject" value="@Model.CorrectiveAction.NCSubject" type="text" name="ncSubject" />
                                                         </div>
-
-
                                                     </div>
 
+                                                    <div class="col-md-12">
+
+                                                        <div class="form-group">
+                                                            <label class="form-label" for="CorrectiveAction_NCDescription">@L("NCDescription")</label>
+                                                            <textarea rows="5" class="form-control" id="CorrectiveAction_NCDescription" value="@Model.CorrectiveAction.NCDescription" type="text" name="ncDescription">@Model.CorrectiveAction.NCDescription</textarea>
+                                                        </div>
+                                                    </div>
 
 
                                                 </div>
+
+
+
                                             </div>
-
                                         </div>
+                                    </div>
 
+                                    <div class="col-md-6">
+
+                                        <div class="card border mb-g">
+                                            <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                            <!--<div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">-->
+                                            <!-- we wrap header title inside a span tag with utility padding -->
+                                            <!--<div class="card-title">
+                    <i class="fal fa-file-alt"></i>
+                    Attach Evidence
+                </div>
+
+            </div>-->
+                                            <div class="card-body">
+
+                                                @*<div class="panel-tag">
+                        Please Describe
+                    </div>*@
+                                                <label class="form-label"> @L("UploadEvidence") </label>
+
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                        <div class="dropzone needsclick" id="myDropzone">
+                                                            <div class="dz-message needsclick">
+                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                <br>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+
+                                                </div>
+
+
+
+                                            </div>
+                                        </div>
 
                                     </div>
+
+
+                                </div>
                                     <div class="form-row mb-6">
-                                        <div class="col-md-5">
+                                        <div class="col-md-11">
 
 
 
                                         </div>
-                                        <div class="col-md-2">
+                                        <div class="col-md-1">
                                             @if (Model.IsEditMode)
                                             {
                                                 @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = (int?)Model.CorrectiveAction.CreatorUserId })
@@ -548,21 +544,7 @@
                                                 </button>
                                             }
                                         </div>
-                                        <div class="col-md-4">
-
-
-                                            @*<div class="sigPad" id="smoothed" style="width:354px;">
-                                                    <ul class="sigNav" style="display: block;">
-                                                        <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-                                                        <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-                                                    </ul>
-                                                    <div class="sig sigWrapper current" style="height: auto; display: block;">
-                                                        <div class="typed" style="display: none;"></div>
-                                                        <canvas class="pad" width="350" height="150"></canvas>
-                                                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-                                                    </div>
-                                                </div>*@
-                                        </div>
+                                        
                                     </div>
 
                                 </div>
@@ -866,7 +848,7 @@
                                     </div>
                                     <div class="form-row mb-3 ">
                                         <div class="col-md-6">
-                                            @if (Model.IsEditMode &&  Model.CorrectiveAction.Status==(int)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval)
+                                            @if (Model.IsEditMode && Model.CorrectiveAction.Status == (int)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval)
                                             {
                                                 @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = Convert.ToInt32(Model.CorrectiveAction.MRSignature) })
 
@@ -880,16 +862,16 @@
                                             }
 
                                             @*<div class="sigPad" id="smoothed" style="width:404px;">
-            <ul class="sigNav" style="display: block;">
-                <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-                <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-            </ul>
-            <div class="sig sigWrapper current" style="height: auto; display: block;">
-                <div class="typed" style="display: none;"></div>
-                <canvas class="pad" width="400" height="150"></canvas>
-                <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-            </div>
-        </div>*@
+                                                    <ul class="sigNav" style="display: block;">
+                                                        <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
+                                                        <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
+                                                    </ul>
+                                                    <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                                        <div class="typed" style="display: none;"></div>
+                                                        <canvas class="pad" width="400" height="150"></canvas>
+                                                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                                                    </div>
+                                                </div>*@
                                         </div>
                                     </div>
 
@@ -962,7 +944,7 @@
                                                     <div class="row">
                                                         <div class="col-md-12">
 
-                                                            <div class="dropzone needsclick" id="myDropzone">
+                                                            <div class="dropzone needsclick" id="myDropzone1">
                                                                 <div class="dz-message needsclick">
                                                                     <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
                                                                     <span class="text-uppercase">Drop files here or click to upload.</span>
@@ -1014,15 +996,15 @@
                                             }
 
                                             @*<div class="sigPad" id="smoothed" style="width:354px;">
-        <ul class="sigNav" style="display: block;">
-            <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-            <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-        </ul>
-        <div class="sig sigWrapper current" style="height: auto; display: block;">
-            <div class="typed" style="display: none;"></div>
-            <canvas class="pad" width="350" height="150"></canvas>
-            <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-        </div>*@
+                                                <ul class="sigNav" style="display: block;">
+                                                    <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
+                                                    <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
+                                                </ul>
+                                                <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                                    <div class="typed" style="display: none;"></div>
+                                                    <canvas class="pad" width="350" height="150"></canvas>
+                                                    <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                                                </div>*@
                                         </div>
                                     </div>
 
@@ -1075,15 +1057,15 @@
                                                             }
 
                                                             @*<div class="sigPad" id="smoothed" style="width:354px;">
-        <ul class="sigNav" style="display: block;">
-            <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-            <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-        </ul>
-        <div class="sig sigWrapper current" style="height: auto; display: block;">
-            <div class="typed" style="display: none;"></div>
-            <canvas class="pad" width="350" height="150"></canvas>
-            <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-        </div>*@
+                                                                <ul class="sigNav" style="display: block;">
+                                                                    <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
+                                                                    <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
+                                                                </ul>
+                                                                <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                                                    <div class="typed" style="display: none;"></div>
+                                                                    <canvas class="pad" width="350" height="150"></canvas>
+                                                                    <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                                                                </div>*@
                                                         </div>
 
 
@@ -1109,89 +1091,12 @@
                                             </div>
                                         </div>
                                     </div>
-
                                     <div class="form-row">
-
-
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <div class="card border mb-g">
-                                                    <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                                    <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
-                                                        <!-- we wrap header title inside a span tag with utility padding -->
-                                                        <div class="card-title">
-                                                            <i class="fal fa-file-alt"></i>
-                                                            @L("CARInvestigationReason")
-                                                        </div>
-
-                                                    </div>
-                                                    <div class="card-body">
-
-                                                        @*<div class="panel-tag">
-                                                                Describe the
-                                                            </div>*@
-
-
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="form-group">
-                                                                    <label class="form-label" for="CorrectiveAction_NCSubject">@L("InvestigationDescription")</label>
-                                                                    <textarea rows="6" class="form-control" id="CorrectiveAction_InvestigationDescription" value="@Model.CorrectiveAction.InvestigationDescription" type="text" name="investigationDescription">@Model.CorrectiveAction.InvestigationDescription</textarea>
-                                                                </div>
-                                                            </div>
-
-
-
-
-                                                        </div>
-
-
-                                                    </div>
-                                                </div>
-
-                                                <div class="card border mb-g">
-                                                    <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                                    <!--<div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">-->
-                                                    <!-- we wrap header title inside a span tag with utility padding -->
-                                                    <!--<div class="card-title">
-                                                            <i class="fal fa-file-alt"></i>
-                                                            Attach Evidence
-                                                        </div>
-
-                                                    </div>-->
-                                                    <div class="card-body">
-
-                                                        @*<div class="panel-tag">
-                                                                Please Describe
-                                                            </div>*@
-                                                        <label class="form-label"> @L("UploadEvidence") </label>
-
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="dropzone needsclick" id="myDropzone1">
-                                                                    <div class="dz-message needsclick">
-                                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                                        <br>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-
-                                                        </div>
-
-
-
-                                                    </div>
-                                                </div>
-
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
+                                        <div class="col-md-12">
                                             @if (Model.CorrectiveAction.RCAMethod == 1 || Model.CorrectiveAction.RCAMethod == 2)
                                             {
 
-                                                    @await Component.InvokeAsync(typeof(FiveYViewComponent), new { Type = Model.CorrectiveAction.RCAMethod  })
+                                                @await Component.InvokeAsync(typeof(FiveYViewComponent), new { Type = Model.CorrectiveAction.RCAMethod })
 
                                             }
 
@@ -1204,6 +1109,87 @@
 
 
                                         </div>
+                                    </div>
+
+                                    <div class="form-row">
+
+
+                                        <div class="col-md-6">
+                                            <div class="card border mb-g">
+                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                                    <!-- we wrap header title inside a span tag with utility padding -->
+                                                    <div class="card-title">
+                                                        <i class="fal fa-file-alt"></i>
+                                                        @L("CARInvestigationReason")
+                                                    </div>
+
+                                                </div>
+                                                <div class="card-body">
+
+                                                    @*<div class="panel-tag">
+                                                            Describe the
+                                                        </div>*@
+
+
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="CorrectiveAction_NCSubject">@L("InvestigationDescription")</label>
+                                                                <textarea rows="6" class="form-control" id="CorrectiveAction_InvestigationDescription" value="@Model.CorrectiveAction.InvestigationDescription" type="text" name="investigationDescription">@Model.CorrectiveAction.InvestigationDescription</textarea>
+                                                            </div>
+                                                        </div>
+
+
+
+
+                                                    </div>
+
+
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="card border mb-g">
+                                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                <!--<div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">-->
+                                                <!-- we wrap header title inside a span tag with utility padding -->
+                                                <!--<div class="card-title">
+                                                        <i class="fal fa-file-alt"></i>
+                                                        Attach Evidence
+                                                    </div>
+
+                                                </div>-->
+                                                <div class="card-body">
+
+                                                    @*<div class="panel-tag">
+                                                            Please Describe
+                                                        </div>*@
+                                                    <label class="form-label"> @L("UploadEvidence") </label>
+
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="dropzone needsclick" id="myDropzone2">
+                                                                <div class="dz-message needsclick">
+                                                                    <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                    <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                    <br>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+
+
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+
 
 
                                     </div>
@@ -1419,16 +1405,16 @@
                                                 </button>
                                             }
                                             @*<div class="sigPad" id="smoothed" style="width:404px;">
-            <ul class="sigNav" style="display: block;">
-                <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-                <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-            </ul>
-            <div class="sig sigWrapper current" style="height: auto; display: block;">
-                <div class="typed" style="display: none;"></div>
-                <canvas class="pad" width="400" height="150"></canvas>
-                <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-            </div>
-        </div>*@
+                                                    <ul class="sigNav" style="display: block;">
+                                                        <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
+                                                        <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
+                                                    </ul>
+                                                    <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                                        <div class="typed" style="display: none;"></div>
+                                                        <canvas class="pad" width="400" height="150"></canvas>
+                                                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                                                    </div>
+                                                </div>*@
                                         </div>
                                     </div>
 
@@ -1498,16 +1484,16 @@
                                                             }
 
                                                             @*<div class="sigPad" id="smoothed" style="width:354px;">
-            <ul class="sigNav" style="display: block;">
-                <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-                <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-            </ul>
-            <div class="sig sigWrapper current" style="height: auto; display: block;">
-                <div class="typed" style="display: none;"></div>
-                <canvas class="pad" width="350" height="150"></canvas>
-                <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-            </div>
-        </div>*@
+                                                                    <ul class="sigNav" style="display: block;">
+                                                                        <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
+                                                                        <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
+                                                                    </ul>
+                                                                    <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                                                        <div class="typed" style="display: none;"></div>
+                                                                        <canvas class="pad" width="350" height="150"></canvas>
+                                                                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                                                                    </div>
+                                                                </div>*@
                                                         </div>
                                                     </div>
 
@@ -1598,16 +1584,16 @@
                                                             }
 
                                                             @*<div class="sigPad" id="smoothed" style="width:354px;">
-            <ul class="sigNav" style="display: block;">
-                <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-                <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-            </ul>
-            <div class="sig sigWrapper current" style="height: auto; display: block;">
-                <div class="typed" style="display: none;"></div>
-                <canvas class="pad" width="350" height="150"></canvas>
-                <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-            </div>
-        </div>*@
+                                                                    <ul class="sigNav" style="display: block;">
+                                                                        <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
+                                                                        <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
+                                                                    </ul>
+                                                                    <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                                                        <div class="typed" style="display: none;"></div>
+                                                                        <canvas class="pad" width="350" height="150"></canvas>
+                                                                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                                                                    </div>
+                                                                </div>*@
                                                         </div>
 
                                                     </div>
@@ -1644,7 +1630,7 @@
 
                                                     <div class="row">
                                                         <div class="col-md-12">
-                                                            <div class="dropzone needsclick" id="myDropzone2">
+                                                            <div class="dropzone needsclick" id="myDropzone3">
                                                                 <div class="dz-message needsclick">
                                                                     <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
                                                                     <span class="text-uppercase">Drop files here or click to upload.</span>
@@ -1770,16 +1756,16 @@
                                                             }
 
                                                             @*<div class="sigPad" id="smoothed" style="width:354px;">
-            <ul class="sigNav" style="display: block;">
-                <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-                <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-            </ul>
-            <div class="sig sigWrapper current" style="height: auto; display: block;">
-                <div class="typed" style="display: none;"></div>
-                <canvas class="pad" width="350" height="150"></canvas>
-                <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-            </div>
-        </div>*@
+                                                                    <ul class="sigNav" style="display: block;">
+                                                                        <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
+                                                                        <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
+                                                                    </ul>
+                                                                    <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                                                        <div class="typed" style="display: none;"></div>
+                                                                        <canvas class="pad" width="350" height="150"></canvas>
+                                                                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                                                                    </div>
+                                                                </div>*@
                                                         </div>
                                                     </div>
 
@@ -1853,14 +1839,14 @@
 
                     </div>
                     @if (Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval || Model.CorrectiveAction.CreatorUserId == AbpSession.UserId || (Model.CorrectiveAction.ReassignUserId != null && Model.CorrectiveAction.ReassignUserId == AbpSession.UserId)
-           || (Model.CorrectiveAction.CorrectionAssignedTo != null && Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
-           || (Model.CorrectiveAction.CorrectionVerificationUserID != null && Model.CorrectiveAction.CorrectionVerificationUserID == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Containment)
-           || (Model.CorrectiveAction.InvestigationUserId != null && Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ContainmentVerification)
-           || (Model.CorrectiveAction.ReviewAndApproveUserId != null && Model.CorrectiveAction.ReviewAndApproveUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Investigation)
-           || (Model.CorrectiveAction.CorrectiveUserId != null && Model.CorrectiveAction.CorrectiveUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ApprovalOfProposedAction)
-           || (Model.CorrectiveAction.ReviewAndVerficationUserId != null && Model.CorrectiveAction.ReviewAndVerficationUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Verification)
+          || (Model.CorrectiveAction.CorrectionAssignedTo != null && Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
+          || (Model.CorrectiveAction.CorrectionVerificationUserID != null && Model.CorrectiveAction.CorrectionVerificationUserID == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Containment)
+          || (Model.CorrectiveAction.InvestigationUserId != null && Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ContainmentVerification)
+          || (Model.CorrectiveAction.ReviewAndApproveUserId != null && Model.CorrectiveAction.ReviewAndApproveUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Investigation)
+          || (Model.CorrectiveAction.CorrectiveUserId != null && Model.CorrectiveAction.CorrectiveUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ApprovalOfProposedAction)
+          || (Model.CorrectiveAction.ReviewAndVerficationUserId != null && Model.CorrectiveAction.ReviewAndVerficationUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Verification)
 
-           )
+          )
                     {
                         <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
                             <button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Save and Notify</button>
@@ -2473,6 +2459,8 @@
 
 @section Scripts
 {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.4.1/d3.min.js" charset="utf-8"></script>
+    <script src="~/lib/d3.fishbone/d3.fishbone.js" charset="utf-8" asp-append-version="true"></script>
     <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/demo/jsplumb-1.7.10.js" asp-append-version="true"></script>
     <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/jsplumb-tree.js" asp-append-version="true"></script>
     <script src="~/lib/html2canvas/html2canvas.js" asp-append-version="true"></script>

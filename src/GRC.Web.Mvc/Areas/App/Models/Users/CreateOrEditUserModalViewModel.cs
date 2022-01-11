@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using Abp.Authorization.Users;
 using Abp.AutoMapper;
 using GRC.Authorization.Users.Dto;
@@ -11,6 +12,7 @@ namespace GRC.Web.Areas.App.Models.Users
     public class CreateOrEditUserModalViewModel : GetUserForEditOutput, IOrganizationUnitsEditViewModel
     {
         public bool CanChangeUserName => User.UserName != AbpUserBase.AdminUserName;
+        public List<DesignationLookupTableDto> DesignationList { get; set; }
 
         public int AssignedRoleCount
         {

@@ -1,0 +1,46 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Currencies
+@model CreateOrEditCurrencyModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditCurrency")) : L("CreateNewCurrency")))
+
+<div class="modal-body">
+        <div id="CurrencyInformationsTab">
+            <form name="CurrencyInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.Currency.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="Currency_Country">@L("Country")</label>
+									<input class="form-control" id="Currency_Country" value="@Model.Currency.Country" type="text" name="country"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Currency_CurrencyName">@L("CurrencyName")</label>
+									<input class="form-control" id="Currency_CurrencyName" value="@Model.Currency.CurrencyName" type="text" name="currencyName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Currency_Code">@L("Code")</label>
+									<input class="form-control" id="Currency_Code" value="@Model.Currency.Code" type="text" name="code"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Currency_Symbol">@L("Symbol")</label>
+									<input class="form-control" id="Currency_Symbol" value="@Model.Currency.Symbol" type="text" name="symbol"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

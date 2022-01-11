@@ -48,7 +48,7 @@
         $('.checklistClause').click(function () {
             debugger;
             $("#clType").val(1);
-            var id = $(this).id;
+            var id = this.id;
             var Sid = $(this).data("id");
 
             if (id == "") {
@@ -132,7 +132,7 @@
             debugger;
             $("#clType").val(2);
 
-            var id = $(this).id;
+            var id = this.id;
             var Sid = $(this).data("id");
 
             if (id == "") {
@@ -195,8 +195,10 @@
             var id = this.id;
             var type = $(this).attr("data-type");
             //var status = ("#S" + id).val();
-            if (status == "1" || status == "2" || status == "3") {
-                abp.notify.info(app.localize('Itisdisabled'));
+            var status = $(this).attr("data-status");
+
+            if (status != "6") {
+                abp.notify.info(app.localize('PleaseCompleteTheAudit'));
 
                 return false;
             }
@@ -212,8 +214,10 @@
         $('.jsfinding').click(function () {
             debugger;
             var id = this.id;
-            if (status == "1" || status == "2" || status == "3") {
-                abp.notify.info(app.localize('Itisdisabled'));
+            var status = $(this).attr("data-status");
+
+            if (status != "6") {
+                abp.notify.info(app.localize('PleaseCompleteTheAudit'));
 
                 return false;
             }
@@ -230,19 +234,23 @@
             debugger;
             var id = this.id;
             var type = $(this).attr("data-type");
+            var status = $(this).attr("data-status");
 
-            if (status == "1" || status == "2" || status == "3") {
-                abp.notify.info(app.localize('Itisdisabled'));
+            if (status != "6") {
+                abp.notify.info(app.localize('PleaseCompleteTheAudit'));
 
                 return false;
             }
-            if (id != "") {
+            else {
                 _createReportModal.open({ auditPlanid: id, Ischart: 3, Type: type });
             }
-            else {
-                abp.notify.info(app.localize('NoPlanFound'));
+            //if (id != "") {
+            //    _createReportModal.open({ auditPlanid: id, Ischart: 3, Type: type });
+            //}
+            //else {
+            //    abp.notify.info(app.localize('NoPlanFound'));
 
-            }
+            //}
 
         });
 

@@ -16,8 +16,6 @@ namespace GRC.Inspection
 		
 		public virtual string Description { get; set; }
 		
-		public virtual string FontIcon { get; set; }
-		
 
     }
 }

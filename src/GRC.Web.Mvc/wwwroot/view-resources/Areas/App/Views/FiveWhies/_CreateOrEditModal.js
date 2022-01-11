@@ -136,7 +136,7 @@
                 dataType: "html",
                 type: "post",
                 url: abp.appPath + "App/FiveWhies/GetWhysVC",
-                data: { id: data, isEdit: true, leadId: $("#ParentLeadid").val()},
+                data: { id: data, isEdit: true, leadId: $("#ParentLeadid").val(), Type: $("#Type").val()},
                 async: false,
                 success: function (data) {
                     $("#5Whys").html("");

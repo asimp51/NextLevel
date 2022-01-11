@@ -46,8 +46,7 @@
                     return {
 					filter: $('#IncidentTreatmentsTableFilter').val(),
 					nameFilter: $('#NameFilterId').val(),
-					descriptionFilter: $('#DescriptionFilterId').val(),
-					fontIconFilter: $('#FontIconFilterId').val()
+					descriptionFilter: $('#DescriptionFilterId').val()
                     };
                 }
             },
@@ -98,11 +97,6 @@
 						targets: 2,
 						 data: "incidentTreatment.description",
 						 name: "description"   
-					},
-					{
-						targets: 3,
-						 data: "incidentTreatment.fontIcon",
-						 name: "fontIcon"   
 					}
             ]
         });
@@ -149,8 +143,7 @@
                 .getIncidentTreatmentsToExcel({
 				filter : $('#IncidentTreatmentsTableFilter').val(),
 					nameFilter: $('#NameFilterId').val(),
-					descriptionFilter: $('#DescriptionFilterId').val(),
-					fontIconFilter: $('#FontIconFilterId').val()
+					descriptionFilter: $('#DescriptionFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

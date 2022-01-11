@@ -71,10 +71,10 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [HttpPost]
-        public async Task<ViewComponentResult> GetWhysVC(int? id,bool isEdit)
+        public async Task<ViewComponentResult> GetWhysVC(int? id,bool isEdit,int? Type)
         {
 
-            return ViewComponent("FiveY", new {id=id,isEdit= isEdit});
+            return ViewComponent("FiveY", new {id=id,isEdit= isEdit, Type = Type });
         }
 
         public async Task<ActionResult> ViewFiveWhy(int id, int? Type)

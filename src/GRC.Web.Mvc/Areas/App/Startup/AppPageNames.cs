@@ -4,6 +4,22 @@
     {
         public static class Common
         {
+            public const string OrganizationalCharts = "LookUps.OrganizationalCharts";
+            public const string IncidentEstimators = "Inspection.IncidentEstimators";
+            public const string IncidentOtherCosts = "Inspection.IncidentOtherCosts";
+            public const string IncidendSubCosts = "Inspection.IncidendSubCosts";
+            public const string IncidentCosts = "Inspection.IncidentCosts";
+            public const string Countries = "LookUps.Countries";
+            public const string Currencies = "Inpection.Currencies";
+            public const string SuggestedChanges = "Inspection.SuggestedChanges";
+            public const string PossibleCauses = "Inspection.PossibleCauses";
+            public const string EnvironmentConditions = "Inspection.EnvironmentConditions";
+            public const string IncidentClassifications = "Inspection.IncidentClassifications";
+            public const string InjuryClassifications = "Inspection.InjuryClassifications";
+            public const string BodyParts = "Inspection.BodyParts";
+            public const string InjuryNatures = "Inspection.InjuryNatures";
+            public const string EventSubCategories = "Inspection.EventSubCategories";
+            public const string IncidentCostHeads = "Inspection.IncidentCostHeads";
             public const string IncidentTreatments = "Inspection.IncidentTreatments";
             public const string IncidentAnalysises = "Inpection.IncidentAnalysises";
             public const string IncidentSubCategories = "Inspection.IncidentSubCategories";
@@ -77,6 +93,7 @@
             public const string IncidentComments = "Inspection.IncidentComments";
             public const string Incidents = "Inspection.Incidents";
             public const string IncidentsSetup = "IncidentsSetup";
+            public const string IncidentCostSetup = "IncidentCostSetup";
 
             public const string IncidentCategories = "Inspection.IncidentCategories";
             public const string InterestedPartyIssues = "OrganizationContext.InterestedPartyIssues";

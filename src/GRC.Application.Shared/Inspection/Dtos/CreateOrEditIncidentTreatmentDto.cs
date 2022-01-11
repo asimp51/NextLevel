@@ -14,9 +14,6 @@ namespace GRC.Inspection.Dtos
 		public string Description { get; set; }
 		
 		
-		public string FontIcon { get; set; }
-		
-		
 
     }
 }

@@ -1,0 +1,56 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Countries
+@model CreateOrEditCountryModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditCountry")) : L("CreateNewCountry")))
+
+<div class="modal-body">
+        <div id="CountryInformationsTab">
+            <form name="CountryInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.Country.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="Country_name">@L("name")</label>
+									<input class="form-control" id="Country_name" value="@Model.Country.name" type="text" name="name"   maxlength="@GRC.LookUps.CountryConsts.MaxnameLength"  minlength="@GRC.LookUps.CountryConsts.MinnameLength"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Country_code">@L("code")</label>
+									<input class="form-control" id="Country_code" value="@Model.Country.code" type="text" name="code"   maxlength="@GRC.LookUps.CountryConsts.MaxcodeLength"  minlength="@GRC.LookUps.CountryConsts.MincodeLength"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Country_dial_code">@L("dial_code")</label>
+									<input class="form-control" id="Country_dial_code" value="@Model.Country.dial_code" type="text" name="dial_code"   maxlength="@GRC.LookUps.CountryConsts.Maxdial_codeLength"  minlength="@GRC.LookUps.CountryConsts.Mindial_codeLength"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Country_currency_name">@L("currency_name")</label>
+									<input class="form-control" id="Country_currency_name" value="@Model.Country.currency_name" type="text" name="currency_name"   maxlength="@GRC.LookUps.CountryConsts.Maxcurrency_nameLength"  minlength="@GRC.LookUps.CountryConsts.Mincurrency_nameLength"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Country_currency_symbol">@L("currency_symbol")</label>
+									<input class="form-control" id="Country_currency_symbol" value="@Model.Country.currency_symbol" type="text" name="currency_symbol"   maxlength="@GRC.LookUps.CountryConsts.Maxcurrency_symbolLength"  minlength="@GRC.LookUps.CountryConsts.Mincurrency_symbolLength"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Country_currency_code">@L("currency_code")</label>
+									<input class="form-control" id="Country_currency_code" value="@Model.Country.currency_code" type="text" name="currency_code"   maxlength="@GRC.LookUps.CountryConsts.Maxcurrency_codeLength"  minlength="@GRC.LookUps.CountryConsts.Mincurrency_codeLength"  />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

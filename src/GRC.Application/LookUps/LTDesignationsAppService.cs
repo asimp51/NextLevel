@@ -34,12 +34,10 @@ namespace GRC.LookUps
 
 		 public async Task<PagedResultDto<GetLTDesignationForViewDto>> GetAll(GetAllLTDesignationsInput input)
          {
-			
+
 			var filteredLTDesignations = _ltDesignationRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DesignationTitle.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DesignationTitleFilter),  e => e.DesignationTitle == input.DesignationTitleFilter)
-						.WhereIf(input.MinParentIdFilter != null, e => e.ParentId >= input.MinParentIdFilter)
-						.WhereIf(input.MaxParentIdFilter != null, e => e.ParentId <= input.MaxParentIdFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DesignationTitle.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DesignationTitleFilter), e => e.DesignationTitle == input.DesignationTitleFilter);
 
 			var pagedAndFilteredLTDesignations = filteredLTDesignations
                 .OrderBy(input.Sorting ?? "id asc")
@@ -50,7 +48,6 @@ namespace GRC.LookUps
 							LTDesignation = new LTDesignationDto
 							{
                                 DesignationTitle = o.DesignationTitle,
-                                ParentId = o.ParentId,
                                 Id = o.Id
 							}
 						};
@@ -122,19 +119,16 @@ namespace GRC.LookUps
 
 		public async Task<FileDto> GetLTDesignationsToExcel(GetAllLTDesignationsForExcelInput input)
          {
-			
+
 			var filteredLTDesignations = _ltDesignationRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DesignationTitle.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DesignationTitleFilter),  e => e.DesignationTitle == input.DesignationTitleFilter)
-						.WhereIf(input.MinParentIdFilter != null, e => e.ParentId >= input.MinParentIdFilter)
-						.WhereIf(input.MaxParentIdFilter != null, e => e.ParentId <= input.MaxParentIdFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DesignationTitle.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DesignationTitleFilter), e => e.DesignationTitle == input.DesignationTitleFilter);
 
 			var query = (from o in filteredLTDesignations
                          select new GetLTDesignationForViewDto() { 
 							LTDesignation = new LTDesignationDto
 							{
                                 DesignationTitle = o.DesignationTitle,
-                                ParentId = o.ParentId,
                                 Id = o.Id
 							}
 						 });

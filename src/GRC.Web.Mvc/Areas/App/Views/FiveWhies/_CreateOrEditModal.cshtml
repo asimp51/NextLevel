@@ -33,7 +33,7 @@
 
 
                 <div class="form-group">
-                    <label for="FiveWhy_Question">@L("Problem")</label>
+                    <label class="form-label" for="FiveWhy_Question">@(Type==1 ? (L("Problem")) : L("Effect"))</label>
                     <div class="input-group">
                         <input class="form-control" id="FiveWhy_Question" value="@Model.FiveWhy.Question" type="text" name="question" />
                         <div class="input-group-append">

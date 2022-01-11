@@ -2,7 +2,7 @@
     $(function () {
 
         var _$ltDesignationsTable = $('#LTDesignationsTable');
-        var _ltDesignationsService = abp.services.app.ltDesignations;
+        var _ltDesignationsService = abp.services.app.lTDesignations;
 		
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -94,11 +94,11 @@
 						 data: "ltDesignation.designationTitle",
 						 name: "designationTitle"   
 					},
-					{
-						targets: 2,
-						 data: "ltDesignation.parentId",
-						 name: "parentId"   
-					}
+					//{
+					//	targets: 2,
+					//	 data: "ltDesignation.parentId",
+					//	 name: "parentId"   
+					//}
             ]
         });
 

@@ -103,18 +103,9 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
             int[] Typeid = { 1,2,3,4,5,6};
             int[] Classificationid = { 1, 2};
             var labels = new List<KeyValuePair<long, string>>();
-            if (IsFavorite)
-            {
-                ViewBag.Favorite = IsFavorite;
+               ViewBag.Favorite = IsFavorite;
 
-            }
-            else
-            {
-
-
-
-
-                var DepartmentData = (from acl in await _internalAuditScheduleRepository.GetAllListAsync()
+                          var DepartmentData = (from acl in await _internalAuditScheduleRepository.GetAllListAsync()
                                       join ind in await _internalAuditScheduleDepartmentsRepository.GetAllListAsync() on acl.Id equals ind.InternalAuditScheduleId into ps4
                                       from ind in ps4.DefaultIfEmpty()
                                       join ou in await _organizationUnitRepository.GetAllListAsync() on ind == null ? 0 : ind.OrganizationUnitId equals ou.Id into ps5
@@ -198,8 +189,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
                                       }).ToList();
                 if (Classification.Count != 0)
                 {
-                    ViewBag.Major = Classification.Where(c => c.Classifi == 1).Select(c => c.Count).Count();
-                    ViewBag.Minor = Classification.Where(c => c.Classifi == 2).Select(c => c.Count).Count();
+                    ViewBag.Major = Classification.Where(c => c.Classifi == 1).Sum(c => c.Count);
+                    ViewBag.Minor = Classification.Where(c => c.Classifi == 2).Sum(c => c.Count);
                     datalist2.Labels = new List<string>(dpt);
                     datalist2.Datasets = new List<Dataset>();
                     foreach (var itm in Classificationid)
@@ -257,16 +248,16 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
                                  }).ToList();
                 if (AuditData.Count != 0)
                 {
-                    ViewBag.Active = AuditData.Where(c => c.Status != 6).Select(c => c.Count).Count();
-                    ViewBag.Completed = AuditData.Where(c => c.Status == 6).Select(c => c.Count).Count();
-                    ViewBag.Supplier = AuditData.Where(c => c.Type == 4).Select(c => c.Count).Count();
-                    ViewBag.Customer = AuditData.Where(c => c.Type == 5 || c.Type == 6).Select(c => c.Count).Count();
-                    ViewBag.Internal = AuditData.Where(c => c.Type == 1).Select(c => c.Count).Count();
-                    ViewBag.Operational = AuditData.Where(c => c.Type == 2).Select(c => c.Count).Count();
-                    ViewBag.Financial = AuditData.Where(c => c.Type == 3).Select(c => c.Count).Count();
-                    ViewBag.External = AuditData.Where(c => c.Type == 6).Select(c => c.Count).Count();
+                    ViewBag.Active = AuditData.Where(c => c.Status != 6).Sum(c => c.Count);
+                    ViewBag.Completed = AuditData.Where(c => c.Status == 6).Sum(c => c.Count);
+                ViewBag.Supplier = AuditData.Where(c => c.Type == 4).Sum(c => c.Count);
+                ViewBag.Customer = AuditData.Where(c => c.Type == 5 || c.Type == 6).Sum(c => c.Count);
+                ViewBag.Internal = AuditData.Where(c => c.Type == 1).Sum(c => c.Count);
+                ViewBag.Operational = AuditData.Where(c => c.Type == 2).Sum(c => c.Count);
+                ViewBag.Financial = AuditData.Where(c => c.Type == 3).Sum(c => c.Count);
+                ViewBag.External = AuditData.Where(c => c.Type == 6).Sum(c => c.Count);
 
-                    chart.Type = Enums.ChartType.Bar;
+                chart.Type = Enums.ChartType.Bar;
 
                     var labelsm = new List<KeyValuePair<int, string>> {
                     new KeyValuePair<int,string>(1,"January"),
@@ -334,7 +325,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
 
 
                 }
-            }
+            
 
             chart.Data = datalist;
             chart1.Data = datalist1;
