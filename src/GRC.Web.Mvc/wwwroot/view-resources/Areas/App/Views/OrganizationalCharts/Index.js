@@ -34,28 +34,14 @@
         $(document).on("click", '#CreateNewOrganizationalCharts', function () {
             _CreateOrganizationalChartModal.open();
         });
-
+        $(document).on("click", '.add', function () {
+            _CreateOrganizationalChartModal.open({ parentId: this.id });
+        });
 
 
         google.charts.load('current', { packages: ["orgchart"] });
         google.charts.setOnLoadCallback(drawChart);
-        var html = `<div class="card">
 
-                                    <div class="card-body">
-                                       <div class="d-flex flex-row pb-3 pt-2  border-top-0 border-left-0 border-right-0">
-                                            <div class="d-inline-block align-middle status status-success mr-3">
-                                                <span class="profile-image rounded-circle d-block" style="background-image:url('img/demo/avatars/avatar-admin.png'); background-size: cover;"></span>
-                                            </div>
-                                            <h5 class="mb-0 flex-1 text-dark fw-500">
-                                                Dr. Codex Lantern
-                                                <small class="m-0 l-h-n">
-                                                    Chief of Surgery
-                                                </small>
-                                            </h5>
-                                            
-                                        </div>
-                                    </div>
-                                </div>`;
 
 
         function drawChart() {
@@ -83,9 +69,36 @@
                             var designation = data.result[i].DesignationTitle.toString();
                             var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + user + "&profilePictureId=" + data.result[i].ProfilePictureId;
                             var parentId = data.result[i].ParentId != 0 ? data.result[i].ParentId.toString() : '';
+                            var html = `<div class="card-body">
+                                        <div class="d-flex flex-row pb-3 pt-2  border-top-0 border-left-0 border-right-0">
+                                            <div class="d-inline-block align-middle">
+                                                <span class="profile-image  d-block" style="background-image:url('${profilePicture}'); background-size: cover;"></span>
+                                            </div>
+                                            <h5 class="mb-0 flex-1 text-dark fw-500">
+                                                ${fullName}
+                                                <small class="m-0 l-h-n">
+                                                    ${designation}
+                                                </small>
+                                            </h5>
+
+                                        </div>
+
+                                        <div class="d-flex align-items-center demo-h-spacing py-3">
+<a id="${id}" href="javascript:void(0);" class="add"><i class= "fal fa-plus-square" ></i></a>
+<a id="${id}" href="javascript:void(0);" class="view"><i class= "fal fa-edit" ></i></a>
+<a id="${id}" href="javascript:void(0);" class="delete"><i class= "fal fa-trash-alt" ></i></a>
+                                           
+                                        </div>
+                                    </div>`;
+                            //<a href="javascript:void(0);" class="d-inline-flex align-items-center text-dark">
+                            //                   <i class="fal fa-heart fs-xs mr-1"></i> <span>37 Likes</span>
+                            //               </a>
+                            //               <a href="javascript:void(0);" class="d-inline-flex align-items-center text-dark">
+                            //                   <i class="fal fa-comment fs-xs mr-1"></i> <span>1 Comment</span>
+                            //               </a>
                             chartdata.addRows([[{
                                 v: id,
-                                f: fullName + '<div>(<span>' + designation + '</span>)</div><img class="img-fluid img-thumbnail" src="' + profilePicture + '" />'
+                                f: html
                             }, parentId, designation]]);
                         }
                     }
