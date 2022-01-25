@@ -212,6 +212,9 @@
 
 
         function save(successCallback) {
+            $('html, body').animate({
+                'scrollTop': $(".anidiv").offset().top
+            }, 500);
             if (!_$checklistDetailInformationForm.valid()) {
                 return;
             }
@@ -281,7 +284,7 @@
                     if (w > 4 && w < colCount) {
                         // if (table.rows[i].cells[w].innerHTML != "") {
                         var jsonOP = {};
-                        debugger
+
                         jsonOP["OrganizationProcessId"] = $("#j-" + w).data("id");
                         jsonOP["OrganizationProcessName"] = table.rows[0].cells[w].innerHTML;
 

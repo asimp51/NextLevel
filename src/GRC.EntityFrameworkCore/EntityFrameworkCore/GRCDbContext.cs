@@ -56,6 +56,32 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<IncidentResponce> IncidentResponces { get; set; }
+
+        public virtual DbSet<IncidentUnsafePractice> IncidentUnsafePractices { get; set; }
+
+        public virtual DbSet<IncidentUnsafeWorkplace> IncidentUnsafeWorkplaces { get; set; }
+
+        public virtual DbSet<IncidentInjuryTreatment> IncidentInjuryTreatments { get; set; }
+
+        public virtual DbSet<IncidentinjuryNature> IncidentinjuryNatures { get; set; }
+
+        public virtual DbSet<IncidentInjusryBodyPart> IncidentInjusryBodyParts { get; set; }
+
+        public virtual DbSet<IncidentInjury> IncidentInjuries { get; set; }
+
+        public virtual DbSet<IncidentVehicleDamage> IncidentVehicleDamages { get; set; }
+
+        public virtual DbSet<IncidentVehicle> IncidentVehicles { get; set; }
+
+        public virtual DbSet<IncidentAssault> IncidentAssaults { get; set; }
+
+        public virtual DbSet<IncidentPrevention> IncidentPreventions { get; set; }
+
+        public virtual DbSet<IncidentUnsafePeople> IncidentUnsafePeoples { get; set; }
+
+        public virtual DbSet<IncidentUnsafeCondition> IncidentUnsafeConditions { get; set; }
+
         public virtual DbSet<OrganizationalChart> OrganizationalCharts { get; set; }
 
         public virtual DbSet<IncidentEstimator> IncidentEstimators { get; set; }
@@ -776,7 +802,72 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<OrganizationalChart>(o =>
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+           
+            modelBuilder.Entity<IncidentResponce>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentUnsafePractice>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentUnsafeWorkplace>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentInjuryTreatment>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentinjuryNature>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentInjusryBodyPart>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentInjury>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentVehicleDamage>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentVehicle>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentAssault>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentPrevention>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentUnsafePeople>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentUnsafeCondition>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<OrganizationalChart>(o =>
             {
                 o.HasIndex(e => new { e.TenantId });
             });

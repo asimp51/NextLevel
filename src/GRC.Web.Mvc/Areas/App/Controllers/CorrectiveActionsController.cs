@@ -243,6 +243,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
+        [AbpMvcAuthorize(AppPermissions.Pages_CorrectiveActions_Create, AppPermissions.Pages_CorrectiveActions_Edit)]
         public async Task<ActionResult> AddFile(CreateOrEditCorrectiveActionDto obj)
         {
 

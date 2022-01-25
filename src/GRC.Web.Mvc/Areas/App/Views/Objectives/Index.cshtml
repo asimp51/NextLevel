@@ -27,7 +27,7 @@
 
 <div class="subheader">
     <h1 class="subheader-title">
-        <i class="subheader-icon fas fa-bullseye"></i> @L("Objectives") 
+        <i class="subheader-icon fas fa-bullseye"></i> @L("Objectives")
     </h1>
     @*<div class="subheader-block d-lg-flex align-items-center">
             <div class="d-inline-flex flex-column justify-content-center mr-3">
@@ -52,7 +52,14 @@
             <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
         </div>*@
 </div>
-
+<div class="row">
+    <div class="col-lg-12">
+        @if (IsGranted(AppPermissions.Pages_Objectives_Create))
+        {
+            <span id="CreateNewTenantButton" class="btn btn-ribbon"><a href="\App\Objectives\CreateOrEdit"><i class="fa fa-plus"></i>  @L("CreateNewObjectivere")</a></span>
+        }
+    </div>
+</div>
 <div class="row">
     <div class="col-lg-12">
         <div id="panel-1" class="panel">
@@ -752,53 +759,52 @@
     </span>
 
     <!-- breadcrumb -->
-    <!--<ol class="breadcrumb">
-        <li>@L("Home")</li>
-        <li>@L("Objectives")</li>
-    </ol>-->
-    <!-- end breadcrumb -->
-    <!-- You can also add more buttons to the
-    ribbon for further usability
+<!--<ol class="breadcrumb">
+    <li>@L("Home")</li>
+    <li>@L("Objectives")</li>
+</ol>-->
+<!-- end breadcrumb -->
+<!-- You can also add more buttons to the
+ribbon for further usability
 
-    Example below: -->
+Example below: -->
+<!--<span class="ribbon-button-alignment pull-right">-->
+@*<span id="search" class="btn btn-ribbon hidden-xs" data-title="search"><i class="fa-grid"></i> Change Grid</span>*@
+@*@if (IsGranted(AppPermissions.Pages_Objectives_Create))
+    {
+        <span id="CreateNewTenantButton" class="btn btn-ribbon"><a href="\App\Objectives\CreateOrEdit"><i class="fa fa-plus"></i>  @L("CreateNewIssueCategory")</a></span>
+    }*@
 
-    <!--<span class="ribbon-button-alignment pull-right">-->
-        @*<span id="search" class="btn btn-ribbon hidden-xs" data-title="search"><i class="fa-grid"></i> Change Grid</span>*@
-        @*@if (IsGranted(AppPermissions.Pages_Objectives_Create))
-            {
-                <span id="CreateNewTenantButton" class="btn btn-ribbon"><a href="\App\Objectives\CreateOrEdit"><i class="fa fa-plus"></i>  @L("CreateNewIssueCategory")</a></span>
-            }*@
+@*<span id="search" class="btn btn-ribbon" data-title="search"><i class="fa-search"></i> <span class="hidden-mobile">Search</span></span>*@
+@*</span>
 
-        @*<span id="search" class="btn btn-ribbon" data-title="search"><i class="fa-search"></i> <span class="hidden-mobile">Search</span></span>*@
-    @*</span>
-
-</div>-->*@
+    </div>-->*@
 
 
 @*<div id="content">
 
-    <div class="row">
-        <div class="col-xs-12 col-sm-8 col-md-8 col-lg-8">
-            <h1 class="page-title txt-color-blueDark">
-                <i class="fa fa-table fa-fw "></i>
-                @L("Objectives")
-                <span>
-                    &gt;
-                    @L("ObjectivesHeaderInfo")
-                </span>
-            </h1>
+        <div class="row">
+            <div class="col-xs-12 col-sm-8 col-md-8 col-lg-8">
+                <h1 class="page-title txt-color-blueDark">
+                    <i class="fa fa-table fa-fw "></i>
+                    @L("Objectives")
+                    <span>
+                        &gt;
+                        @L("ObjectivesHeaderInfo")
+                    </span>
+                </h1>
+            </div>
+            <div class="col-xs-12 col-sm-2 col-md-2 col-lg-2">
+                <button id="ExportToExcelButton" class="btn btn-success btn-sm pull-right header-btn"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+
+            </div>
+            <div class="col-xs-12 col-sm-2 col-md-2 col-lg-2">
+                @if (IsGranted(AppPermissions.Pages_Objectives_Create))
+                {
+    <a href="\App\Objectives\CreateOrEdit" class="btn btn-primary btn-sm pull-right header-btn hidden-mobile"><i class="fa fa-plus"></i> @L("CreateNewObjective")</a>
+                    <a href="#" class="btn btn-primary btn-sm pull-right header-btn hidden-mobile addobjective"><i class="fa fa-plus"></i> @L("UseObjectiveWizard")</a>}
+            </div>
         </div>
-        <div class="col-xs-12 col-sm-2 col-md-2 col-lg-2">
-            <button id="ExportToExcelButton" class="btn btn-success btn-sm pull-right header-btn"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
-
-        </div>
-        <div class="col-xs-12 col-sm-2 col-md-2 col-lg-2">
-            @if (IsGranted(AppPermissions.Pages_Objectives_Create))
-            {
-<a href="\App\Objectives\CreateOrEdit" class="btn btn-primary btn-sm pull-right header-btn hidden-mobile"><i class="fa fa-plus"></i> @L("CreateNewObjective")</a>
-                <a href="#" class="btn btn-primary btn-sm pull-right header-btn hidden-mobile addobjective"><i class="fa fa-plus"></i> @L("UseObjectiveWizard")</a>}
-        </div>
-    </div>
 
 
 
@@ -806,5 +812,5 @@
 
 
 
-</div>*@
+    </div>*@
 

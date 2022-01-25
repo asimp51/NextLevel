@@ -1,0 +1,48 @@
+{
+  "IsRegenerate": false,
+  "MenuPosition": "main",
+  "RelativeNamespace": "Inspection",
+  "EntityName": "IncidentInjusryBodyPart",
+  "EntityNamePlural": "IncidentInjusryBodyParts",
+  "TableName": "IncidentInjusryBodyParts",
+  "PrimaryKeyType": "int",
+  "BaseClass": "FullAuditedEntity",
+  "EntityHistory": false,
+  "AutoMigration": true,
+  "UpdateDatabase": true,
+  "CreateUserInterface": true,
+  "CreateViewOnly": true,
+  "CreateExcelExport": true,
+  "IsNonModalCRUDPage": true,
+  "PagePermission": {
+    "Host": true,
+    "Tenant": true
+  },
+  "Properties": [],
+  "NavigationProperties": [
+    {
+      "Namespace": "GRC.Inspection",
+      "ForeignEntityName": "IncidentInjury",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "IncidentInjuryId",
+      "DisplayPropertyName": "Description",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.Inspection",
+      "ForeignEntityName": "BodyPart",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "BodyPartId",
+      "DisplayPropertyName": "BodyName",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    }
+  ],
+  "EnumDefinitions": [],
+  "DbContext": null
+}

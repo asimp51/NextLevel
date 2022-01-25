@@ -51,6 +51,81 @@ namespace GRC.Inspection.Dtos
 		public string DetailInformation { get; set; }
 		
 		
+		public string Site { get; set; }
+		
+		
+		public int? Classification { get; set; }
+		
+		
+		public int? IsSafe { get; set; }
+		
+		
+		public string ObservationSituation { get; set; }
+		
+		
+		public string ObservationInvolved { get; set; }
+		
+		
+		public string ObservationLocation { get; set; }
+		
+		
+		public string ObservationShift { get; set; }
+		
+		
+		public int? ObservationWitness { get; set; }
+		
+		
+		public string ObservationWintnessName { get; set; }
+		
+		
+		public int? ObservationNotification { get; set; }
+		
+		
+		public string Activities { get; set; }
+		
+		
+		public string Equipment { get; set; }
+		
+		
+		public string WhatHappend { get; set; }
+		
+		
+		public int? EquipSpecified { get; set; }
+		
+		
+		public int? EquipAvailable { get; set; }
+		
+		
+		public int? EquipUsed { get; set; }
+		
+		
+		public int? IncidentNotified { get; set; }
+		
+		
+		public string IncidentNotifiedName { get; set; }
+		
+		
+		public int? IncidentAnyWitness { get; set; }
+		
+		
+		public string IncidentWitnessName { get; set; }
+		
+		
+		public int? WeatherCondition { get; set; }
+		
+		
+		public int? PoliceCalled { get; set; }
+		
+		
+		public string PoliceDescription { get; set; }
+		
+		
+		public string PossibleCause { get; set; }
+		
+		
+		public string PossibleAction { get; set; }
+		
+		
 		 public long Assignee { get; set; }
 		 
 		 		 public int IncidentCategoryId { get; set; }
@@ -64,6 +139,16 @@ namespace GRC.Inspection.Dtos
 		 		 public int? IncidentAnalysisId { get; set; }
 		 
 		 		 public int? IncidentTreatmentId { get; set; }
+		 
+		 		 public long? AssaultUserId { get; set; }
+		 
+		 		 public long? AssaultDepartmentId { get; set; }
+		 
+		 		 public int? IncidentUnsafeConditionId { get; set; }
+		 
+		 		 public int? IncidentUnsafePeopleId { get; set; }
+		 
+		 		 public int? IncidentPreventionId { get; set; }
 		 
 		 
     }

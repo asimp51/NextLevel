@@ -25,6 +25,22 @@
             viewUrl: abp.appPath + 'App/Incidents/IncidentTreatmentLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Incidents/_IncidentIncidentTreatmentLookupTableModal.js',
             modalClass: 'IncidentTreatmentLookupTableModal'
+        });        var _IncidentorganizationUnitLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Incidents/OrganizationUnitLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Incidents/_IncidentOrganizationUnitLookupTableModal.js',
+            modalClass: 'OrganizationUnitLookupTableModal'
+        });        var _IncidentincidentUnsafeConditionLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Incidents/IncidentUnsafeConditionLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Incidents/_IncidentIncidentUnsafeConditionLookupTableModal.js',
+            modalClass: 'IncidentUnsafeConditionLookupTableModal'
+        });        var _IncidentincidentUnsafePeopleLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Incidents/IncidentUnsafePeopleLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Incidents/_IncidentIncidentUnsafePeopleLookupTableModal.js',
+            modalClass: 'IncidentUnsafePeopleLookupTableModal'
+        });        var _IncidentincidentPreventionLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Incidents/IncidentPreventionLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Incidents/_IncidentIncidentPreventionLookupTableModal.js',
+            modalClass: 'IncidentPreventionLookupTableModal'
         });
    
         $('.date-picker').datetimepicker({
@@ -137,6 +153,81 @@
                 _$incidentInformationForm.find('input[name=incidentTreatmentId]').val(''); 
         });
 		
+        $('#OpenUser4LookupTableButton').click(function () {
+
+            var incident = _$incidentInformationForm.serializeFormToObject();
+
+            _IncidentuserLookupTableModal.open({ id: incident.assaultUserId, displayName: incident.userName4 }, function (data) {
+                _$incidentInformationForm.find('input[name=userName4]').val(data.displayName); 
+                _$incidentInformationForm.find('input[name=assaultUserId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearUserName4Button').click(function () {
+                _$incidentInformationForm.find('input[name=userName4]').val(''); 
+                _$incidentInformationForm.find('input[name=assaultUserId]').val(''); 
+        });
+		
+        $('#OpenOrganizationUnitLookupTableButton').click(function () {
+
+            var incident = _$incidentInformationForm.serializeFormToObject();
+
+            _IncidentorganizationUnitLookupTableModal.open({ id: incident.assaultDepartmentId, displayName: incident.organizationUnitDisplayName }, function (data) {
+                _$incidentInformationForm.find('input[name=organizationUnitDisplayName]').val(data.displayName); 
+                _$incidentInformationForm.find('input[name=assaultDepartmentId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearOrganizationUnitDisplayNameButton').click(function () {
+                _$incidentInformationForm.find('input[name=organizationUnitDisplayName]').val(''); 
+                _$incidentInformationForm.find('input[name=assaultDepartmentId]').val(''); 
+        });
+		
+        $('#OpenIncidentUnsafeConditionLookupTableButton').click(function () {
+
+            var incident = _$incidentInformationForm.serializeFormToObject();
+
+            _IncidentincidentUnsafeConditionLookupTableModal.open({ id: incident.incidentUnsafeConditionId, displayName: incident.incidentUnsafeConditionName }, function (data) {
+                _$incidentInformationForm.find('input[name=incidentUnsafeConditionName]').val(data.displayName); 
+                _$incidentInformationForm.find('input[name=incidentUnsafeConditionId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearIncidentUnsafeConditionNameButton').click(function () {
+                _$incidentInformationForm.find('input[name=incidentUnsafeConditionName]').val(''); 
+                _$incidentInformationForm.find('input[name=incidentUnsafeConditionId]').val(''); 
+        });
+		
+        $('#OpenIncidentUnsafePeopleLookupTableButton').click(function () {
+
+            var incident = _$incidentInformationForm.serializeFormToObject();
+
+            _IncidentincidentUnsafePeopleLookupTableModal.open({ id: incident.incidentUnsafePeopleId, displayName: incident.incidentUnsafePeopleName }, function (data) {
+                _$incidentInformationForm.find('input[name=incidentUnsafePeopleName]').val(data.displayName); 
+                _$incidentInformationForm.find('input[name=incidentUnsafePeopleId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearIncidentUnsafePeopleNameButton').click(function () {
+                _$incidentInformationForm.find('input[name=incidentUnsafePeopleName]').val(''); 
+                _$incidentInformationForm.find('input[name=incidentUnsafePeopleId]').val(''); 
+        });
+		
+        $('#OpenIncidentPreventionLookupTableButton').click(function () {
+
+            var incident = _$incidentInformationForm.serializeFormToObject();
+
+            _IncidentincidentPreventionLookupTableModal.open({ id: incident.incidentPreventionId, displayName: incident.incidentPreventionName }, function (data) {
+                _$incidentInformationForm.find('input[name=incidentPreventionName]').val(data.displayName); 
+                _$incidentInformationForm.find('input[name=incidentPreventionId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearIncidentPreventionNameButton').click(function () {
+                _$incidentInformationForm.find('input[name=incidentPreventionName]').val(''); 
+                _$incidentInformationForm.find('input[name=incidentPreventionId]').val(''); 
+        });
+		
 
 
         function save(successCallback) {
@@ -169,6 +260,26 @@
             }
             if ($('#Incident_IncidentTreatmentId').prop('required') && $('#Incident_IncidentTreatmentId').val() == '') {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentTreatment')));
+                return;
+            }
+            if ($('#Incident_AssaultUserId').prop('required') && $('#Incident_AssaultUserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#Incident_AssaultDepartmentId').prop('required') && $('#Incident_AssaultDepartmentId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
+                return;
+            }
+            if ($('#Incident_IncidentUnsafeConditionId').prop('required') && $('#Incident_IncidentUnsafeConditionId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentUnsafeCondition')));
+                return;
+            }
+            if ($('#Incident_IncidentUnsafePeopleId').prop('required') && $('#Incident_IncidentUnsafePeopleId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentUnsafePeople')));
+                return;
+            }
+            if ($('#Incident_IncidentPreventionId').prop('required') && $('#Incident_IncidentPreventionId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentPrevention')));
                 return;
             }
 

@@ -10175,7 +10175,7 @@
     }
 
 /* Create a custom checkbox */
-.checkmark {
+.checkmark1 {
     position: absolute;
     top: 0px;
     left: 60px;
@@ -10185,29 +10185,29 @@
 }
 
 /* On mouse-over, add a grey background color */
-.check-box:hover input ~ .checkmark {
+.check-box:hover input ~ .checkmark1 {
     /*  background-color: #ccc;*/
 }
 
 /* When the checkbox is checked, add a blue background */
-.check-box input:checked ~ .checkmark {
+.check-box input:checked ~ .checkmark1 {
     /*  background-color: #2196F3;*/
 }
 
 /* Create the checkmark/indicator (hidden when not checked) */
-.checkmark:after {
+.checkmark1:after {
     content: "";
     position: absolute;
     display: none;
 }
 
 /* Show the checkmark when checked */
-.check-box input:checked ~ .checkmark:after {
+.check-box input:checked ~ .checkmark1:after {
     display: block;
 }
 
 /* Style the checkmark/indicator */
-.check-box .checkmark:after {
+.check-box .checkmark1:after {
     left: 9px;
     top: 5px;
     width: 10px;
@@ -10233,7 +10233,7 @@
     float: left;
 }
 
-.checkbox-wrapper1 .checkmark {
+.checkbox-wrapper1 .checkmark1 {
     position: absolute;
     top: 17px;
     left: 72px;
@@ -10249,7 +10249,7 @@
     float: right;
 }
 
-    .checkbox-wrapper2 .checkmark {
+    .checkbox-wrapper2 .checkmark1 {
         right: 35px;
         left: inherit;
     }
@@ -10289,12 +10289,12 @@
         width: 48%;
     }
 
-    .checkmark {
+    .checkmark1 {
         height: 25px;
         width: 25px;
     }
 
-    .check-box .checkmark:after {
+    .check-box .checkmark1:after {
         /*
   left: 9px;
   top: 5px;
@@ -10309,15 +10309,15 @@
         height: 41px;
     }
 
-    .checkmark {
+    .checkmark1 {
         left: 30px;
     }
 
-    .checkbox-wrapper2 .checkmark {
+    .checkbox-wrapper2 .checkmark1 {
         right: 17px;
     }
 
-    .checkbox-wrapper1 .checkmark {
+    .checkbox-wrapper1 .checkmark1 {
         top: 10px;
         left: 40px;
     }

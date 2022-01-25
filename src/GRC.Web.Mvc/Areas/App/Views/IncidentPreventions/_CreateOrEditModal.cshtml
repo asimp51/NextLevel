@@ -1,0 +1,31 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.IncidentPreventions
+@model CreateOrEditIncidentPreventionModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditIncidentPrevention")) : L("CreateNewIncidentPrevention")))
+
+<div class="modal-body">
+        <div id="IncidentPreventionInformationsTab">
+            <form name="IncidentPreventionInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.IncidentPrevention.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="IncidentPrevention_Name">@L("Name")</label>
+									<input class="form-control" id="IncidentPrevention_Name" value="@Model.IncidentPrevention.Name" type="text" name="name"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -350,6 +350,30 @@ var KTKanbanBoardDemo = function () {
             gutter: '0',
             dragItems: true,                                         // if false, all items are not draggable
             dragBoards: false,
+            addItemButton: true,
+            buttonContent: '+',
+            buttonClick: function (el, boardId) {
+                debugger;
+                console.log(el);
+                console.log(boardId);
+                // create a form to enter element
+                var formItem = document.createElement("form");
+                formItem.setAttribute("class", "itemform");
+                formItem.innerHTML =
+                    '<div class="form-group"><textarea class="form-control" rows="2" autofocus></textarea></div><div class="form-group"><button type="submit" class="btn btn-primary btn-xs pull-right">Submit</button><button type="button" id="CancelBtn" class="btn btn-default btn-xs pull-right">Cancel</button></div>';
+                kanban.addForm(boardId, formItem);
+                formItem.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    var text = e.target[0].value;
+                    kanban.addElement(boardId, {
+                        title: text
+                    });
+                    formItem.parentNode.removeChild(formItem);
+                });
+                document.getElementById("CancelBtn").onclick = function () {
+                    formItem.parentNode.removeChild(formItem);
+                };
+            },
             click: function (el) {
                 // when an item is clicked
             },

@@ -15,19 +15,20 @@
                     <input type="hidden" name="id" value="@Model.EventSubCategory.Id" />
                 }
 
-				
 
-				
-								<div class="form-group">
-									<label for="EventSubCategory_SubCategory">@L("SubCategory")</label>
-									<input class="form-control" id="EventSubCategory_SubCategory" value="@Model.EventSubCategory.SubCategory" type="text" name="subCategory"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="EventSubCategory_EventId">@L("EventId")</label>
-									<input class="form-control m-input" id="EventSubCategory_EventId" value="@Model.EventSubCategory.EventId?.ToString(CultureInfo.InvariantCulture)" type="number" name="eventId"  />
-								</div>
-					
+                <div class="form-group">
+                    <label for="EventSubCategory_EventId">@L("EventId")</label>
+                    @Html.DropDownList("eventId", new SelectList(Model.Event, "Value", "Text", (Model.IsEditMode ? Model.EventSubCategory.EventId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
+
+                </div>
+
+                <div class="form-group">
+                    <label for="EventSubCategory_SubCategory">@L("SubCategory")</label>
+                    <input class="form-control" id="EventSubCategory_SubCategory" value="@Model.EventSubCategory.SubCategory" type="text" name="subCategory" />
+                </div>
+
+
+
 
             </form>
         </div>

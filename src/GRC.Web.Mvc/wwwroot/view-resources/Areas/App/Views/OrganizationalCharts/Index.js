@@ -37,10 +37,30 @@
         $(document).on("click", '.add', function () {
             _CreateOrganizationalChartModal.open({ parentId: this.id });
         });
+        $(document).on("click", '.delete', function () {
+            deleteOrganizationalChart(this.id);
+
+        });
 
 
         google.charts.load('current', { packages: ["orgchart"] });
         google.charts.setOnLoadCallback(drawChart);
+
+        const element = document.getElementById('chart_div')
+        //const panzoom = Panzoom(element, {
+        //    // options here
+        //});
+
+        const zoomInButton = document.getElementById('zoom-in');
+        const zoomOutButton = document.getElementById('zoom-out');
+        const resetButton = document.getElementById('reset');
+        const panzoom = Panzoom(element);
+        const parent = element.parentElement
+        // No function bind needed
+        parent.addEventListener('wheel', panzoom.zoomWithWheel);
+        zoomInButton.addEventListener('click', panzoom.zoomIn)
+        zoomOutButton.addEventListener('click', panzoom.zoomOut)
+        resetButton.addEventListener('click', panzoom.reset)
 
 
 
@@ -83,7 +103,7 @@
 
                                         </div>
 
-                                        <div class="d-flex align-items-center demo-h-spacing py-3">
+                                        <div class="d-flex">
 <a id="${id}" href="javascript:void(0);" class="add"><i class= "fal fa-plus-square" ></i></a>
 <a id="${id}" href="javascript:void(0);" class="view"><i class= "fal fa-edit" ></i></a>
 <a id="${id}" href="javascript:void(0);" class="delete"><i class= "fal fa-trash-alt" ></i></a>
@@ -122,6 +142,7 @@
                     chart.draw(chartdata, { 'allowHtml': true, 'allowCollapse': true });
                 }
             });
+
 
         }
         var getDateFilter = function (element) {
@@ -210,9 +231,10 @@
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _organizationalChartsService.delete({
-                            id: organizationalChart.id
+                            id: organizationalChart
                         }).done(function () {
-                            getOrganizationalCharts(true);
+                            abp.event.trigger('app.createOrEditOrganizationalChartModalSaved');
+
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                         });
                     }

@@ -27,9 +27,9 @@ namespace GRC.Web.Areas.App.Controllers
         public ActionResult Index()
         {
             var model = new IncidentsViewModel
-			{
-				FilterText = ""
-			};
+            {
+                FilterText = ""
+            };
 
             return View(model);
         }
@@ -76,9 +76,8 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(model);
         }
-
         [AbpMvcAuthorize(AppPermissions.Pages_Incidents_Create, AppPermissions.Pages_Incidents_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+			public async Task<ActionResult> CreateOrEdit(int? id,int EventId)
 			{
 				GetIncidentForEditOutput getIncidentForEditOutput;
 
@@ -86,8 +85,11 @@ namespace GRC.Web.Areas.App.Controllers
 					getIncidentForEditOutput = await _incidentsAppService.GetIncidentForEdit(new EntityDto { Id = (int) id });
 				}
 				else {
-					getIncidentForEditOutput = new GetIncidentForEditOutput{
-						Incident = new CreateOrEditIncidentDto()
+                getIncidentForEditOutput = new GetIncidentForEditOutput {
+                    Incident = new CreateOrEditIncidentDto
+                    {
+                        IncidentCategoryId = EventId,
+                      }
 					};
 				getIncidentForEditOutput.Incident.DueDate = DateTime.Now;
 				getIncidentForEditOutput.Incident.IncidentDate = DateTime.Now;
@@ -103,16 +105,92 @@ namespace GRC.Web.Areas.App.Controllers
 					UserName3 = getIncidentForEditOutput.UserName3,
 					IncidentAnalysisName = getIncidentForEditOutput.IncidentAnalysisName,
 					IncidentTreatmentName = getIncidentForEditOutput.IncidentTreatmentName,
+					UserName4 = getIncidentForEditOutput.UserName4,
+					OrganizationUnitDisplayName = getIncidentForEditOutput.OrganizationUnitDisplayName,
+					IncidentUnsafeConditionName = getIncidentForEditOutput.IncidentUnsafeConditionName,
+					IncidentUnsafePeopleName = getIncidentForEditOutput.IncidentUnsafePeopleName,
+					IncidentPreventionName = getIncidentForEditOutput.IncidentPreventionName,
 					IncidentUserList = await _incidentsAppService.GetAllUserForTableDropdown(),
 					IncidentIncidentCategoryList = await _incidentsAppService.GetAllIncidentCategoryForTableDropdown(),
-					IncidentIncidentSubCategoryList = await _incidentsAppService.GetAllIncidentSubCategoryForTableDropdown(),
+					IncidentIncidentSubCategoryList = await _incidentsAppService.GetAllIncidentSubCategoryForTableDropdown(EventId),
 					IncidentIncidentAnalysisList = await _incidentsAppService.GetAllIncidentAnalysisForTableDropdown(),
-					IncidentIncidentTreatmentList = await _incidentsAppService.GetAllIncidentTreatmentForTableDropdown(),                
-				};
+					IncidentIncidentTreatmentList = await _incidentsAppService.GetAllIncidentTreatmentForTableDropdown(),
+					IncidentOrganizationUnitList = await _incidentsAppService.GetAllOrganizationUnitForTableDropdown(),
+					IncidentIncidentUnsafeConditionList = await _incidentsAppService.GetAllIncidentUnsafeConditionForTableDropdown(),
+					IncidentIncidentUnsafePeopleList = await _incidentsAppService.GetAllIncidentUnsafePeopleForTableDropdown(),
+					IncidentIncidentPreventionList = await _incidentsAppService.GetAllIncidentPreventionForTableDropdown(),
+                    IncidentWeatherConditionList = await _incidentsAppService.GetAllEnvironmentConditionForTableDropdown(),
+
+                };
 
 				return View(viewModel);
 			}
-			
+        [AbpMvcAuthorize(AppPermissions.Pages_Incidents_Create, AppPermissions.Pages_Incidents_Edit)]
+        //public async Task<ActionResult> AddFile(CreateOrEditCorrectiveActionDto obj)
+        //{
+
+
+        //    ///////////////////   Non AjaxBased      /////////////////
+        //    //var uniqueFileName = GetUniqueFileName(items.FileUpload.FileName);
+        //    //var dir = Path.Combine(_env.ContentRootPath, "Images");
+        //    //if (!Directory.Exists(dir))
+        //    //{
+        //    //    Directory.CreateDirectory(dir);
+        //    //}
+        //    //var filePath = Path.Combine(dir, uniqueFileName);
+        //    //await items.FileUpload.CopyToAsync(new FileStream(filePath, FileMode.Create));
+
+
+        //    var id = await _correctiveActionsAppService.CreateOrEdit(obj);
+
+
+        //    ////////////////////// AjaxBased ///////////////////////////////
+        //    var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+
+        //    string tenant = "Think ISO";
+
+        //    if (AbpSession.TenantId != null)
+        //    {
+        //        tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+        //    }
+
+        //    string filePath = string.Empty;
+        //    string DirPath = "/Clients/" + tenant + "/CAR/" + id + "/";
+        //    string DirPathWithFileName = string.Empty;
+        //    string fileName = string.Empty;
+        //    string fileExt = string.Empty;
+        //    var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "CAR\\" + id);
+
+        //    if (Request.Form.Files.Count > 0)
+        //    {
+        //        CreateOrEditCorrectiveActionFileDto CorectiveFile = new CreateOrEditCorrectiveActionFileDto();
+        //        CorectiveFile.CorrectiveActionId = (int)id;
+        //        CorectiveFile.StatusName = obj.StatusName;
+        //        CorectiveFile.Status = obj.Status;
+
+        //        var file = Request.Form.Files.First();
+        //        var uniqueFileName = GetUniqueFileName(file.FileName);
+
+        //        CorectiveFile.FilePath = DirPath + uniqueFileName;
+        //        DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+        //        CorectiveFile.FileName = Path.GetFileName(DirPathWithFileName);
+        //        CorectiveFile.FileExtension = Path.GetExtension(DirPathWithFileName);
+        //        if (!Directory.Exists(dir))
+        //        {
+        //            Directory.CreateDirectory(dir);
+        //        }
+        //        filePath = Path.Combine(dir, uniqueFileName);
+        //        //  fileName = Path.GetFileNameWithoutExtension(file.FileName);
+        //        //  fileExt = Path.GetExtension(file.FileName);
+        //        await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+        //        CorectiveFile.FileSize = (int)new System.IO.FileInfo(filePath).Length;
+
+        //        await _correctiveActionFilesAppService.CreateOrEdit(CorectiveFile);
+        //    }
+
+        //    return Json(true);
+        //}
+
 
         public async Task<ActionResult> ViewIncident(int id)
         {
@@ -134,6 +212,16 @@ namespace GRC.Web.Areas.App.Controllers
                 , IncidentAnalysisName = getIncidentForViewDto.IncidentAnalysisName 
 
                 , IncidentTreatmentName = getIncidentForViewDto.IncidentTreatmentName 
+
+                , UserName4 = getIncidentForViewDto.UserName4 
+
+                , OrganizationUnitDisplayName = getIncidentForViewDto.OrganizationUnitDisplayName 
+
+                , IncidentUnsafeConditionName = getIncidentForViewDto.IncidentUnsafeConditionName 
+
+                , IncidentUnsafePeopleName = getIncidentForViewDto.IncidentUnsafePeopleName 
+
+                , IncidentPreventionName = getIncidentForViewDto.IncidentPreventionName 
 
             };
 

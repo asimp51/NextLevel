@@ -7,9 +7,9 @@
     int Completed = ViewBag.Completed;
     int Supplier = ViewBag.Supplier;
     int Customer = ViewBag.Customer;
-    Chart barChart = (Chart)ViewData["BarChart"];
-    Chart barChart1 = (Chart)ViewData["BarChart1"];
-    Chart barChart2 = (Chart)ViewData["BarChart2"];
+    //Chart barChart = (Chart)ViewData["BarChart"];
+    //Chart barChart1 = (Chart)ViewData["BarChart1"];
+    //Chart barChart2 = (Chart)ViewData["BarChart2"];
     bool Favorite = ViewBag.Favorite;
 
     //int f1 = ViewBag.C;
@@ -310,7 +310,7 @@ else
 
     </div>
     <script type="text/javascript">
-    @if(barChart != null) {
+    @*@if(barChart != null) {
                 @Html.Raw(barChart.CreateChartCode("barChart"));
 
             }
@@ -321,7 +321,7 @@ else
       @if(barChart2 != null) {
                 @Html.Raw(barChart2.CreateChartCode("barChart2"));
 
-            }
+            }*@
     </script>
 }
 

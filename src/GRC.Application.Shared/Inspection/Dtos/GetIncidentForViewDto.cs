@@ -18,6 +18,16 @@
 
 		public string IncidentTreatmentName { get; set;}
 
+		public string UserName4 { get; set;}
+
+		public string OrganizationUnitDisplayName { get; set;}
+
+		public string IncidentUnsafeConditionName { get; set;}
+
+		public string IncidentUnsafePeopleName { get; set;}
+
+		public string IncidentPreventionName { get; set;}
+
 
     }
 }

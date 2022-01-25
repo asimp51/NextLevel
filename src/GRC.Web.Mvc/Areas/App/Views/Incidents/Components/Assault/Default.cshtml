@@ -1,0 +1,44 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.IncidentAssaults
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditIncidentAssaultViewModel
+
+<div id="kt_repeater_1">
+
+    <div data-repeater-list="Repeated" class="repeat">
+        <label for="userId">@L("DirecrtlyInvolved")</label>
+
+
+
+        <div data-repeater-item="">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="form-group">
+                        <label for="userId">@L("Name")</label>
+                        @Html.DropDownList("userId", new SelectList(Model.IncidentAssaultUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentAssault.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="form-group">
+                        <label for="organizationUnitId">@L("Department")</label>
+                        @Html.DropDownList("organizationUnitId", new SelectList(Model.IncidentAssaultOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentAssault.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+    </div>
+
+    <div class="form-row">
+        <div class="col-md-4 mb-3">
+            <div data-repeater-create="" class="deletebutton btn btn-primary">
+                <i class="la la-plus"></i>Add Another
+            </div>
+        </div>
+    </div>
+
+</div>
+

@@ -8,6 +8,9 @@
 @section Scripts
 {
     <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script src="~/lib/html2canvas/html2canvas.js" asp-append-version="true"></script>
+    <script src="~/lib/panzoom/panzoom.js"></script>
+    @*<script src="~/lib/panzoom/draganddrop.js"></script>*@
 
     <script abp-src="/view-resources/Areas/App/Views/OrganizationalCharts/Index.js" asp-append-version="true"></script>
 }
@@ -16,11 +19,29 @@
         width: 150px !important;
     }
 
+    .google-visualization-orgchart-node {
+        text-align: center;
+        vertical-align: middle;
+        font-family: arial,helvetica;
+        cursor: default;
+        border: 2px solid #b5d9ea;
+        -moz-border-radius: 5px;
+        -webkit-border-radius: 5px;
+        -webkit-box-shadow: rgb(0 0 0 / 50%) 3px 3px 3px;
+        -moz-box-shadow: rgba(0, 0, 0, 0.5) 3px 3px 3px;
+        background-color: #fff;
+        background: -webkit-gradient(linear, left top, left bottom, from(#fff), to(#fff));
+    }
 </style>
 <div class="subheader">
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-sitemape"></i>@L("OrganizationalCharts") @ViewBag.tenant @*<span class="fw-300"> @L("TenantsHeaderInfo")</span>*@
     </h1>
+    <button id="download">Download</button>
+    <button id="zoom-in">Zoom In</button>
+    <button id="zoom-out">Zoom Out</button>
+    <input type="range" id="zoom-range" class="zoom-range">
+    <button id="reset">Reset</button>
     @*<div class="subheader-block d-lg-flex align-items-center">
             <div class="d-inline-flex flex-column justify-content-center mr-3">
                 <span class="fw-300 fs-xs d-block opacity-50">
@@ -55,6 +76,7 @@
 
             <div class="panel-container show">
                 <div class="panel-content" id="orgChart">
+
                     @*@if (IsGranted(AppPermissions.Pages_OrganizationalCharts_Create))
                         {
                             <button id="CreateNewOrganizationalCharts" class="btn btn-primary btn-sm mr-3 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewOrganizationalChart")</button>
@@ -71,35 +93,35 @@
 <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
 
 @*<script>
-    google.charts.load('current', { 'packages': ['corechart'] });
+        google.charts.load('current', { 'packages': ['corechart'] });
 
-    // Draw the pie chart for Sarah's pizza when Charts is loaded.
-    google.charts.setOnLoadCallback(drawAnthonyChart);
-    function drawAnthonyChart() {
+        // Draw the pie chart for Sarah's pizza when Charts is loaded.
+        google.charts.setOnLoadCallback(drawAnthonyChart);
+        function drawAnthonyChart() {
 
-        // Create the data table for Anthony's pizza.
-        var data = new google.visualization.DataTable();
-        data.addColumn('string', 'Topping');
-        data.addColumn('number', 'Slices');
-        data.addRows([
-            ['Mushrooms', 2],
-            ['Onions', 2],
-            ['Olives', 2],
-            ['Zucchini', 0],
-            ['Pepperoni', 3]
-        ]);
+            // Create the data table for Anthony's pizza.
+            var data = new google.visualization.DataTable();
+            data.addColumn('string', 'Topping');
+            data.addColumn('number', 'Slices');
+            data.addRows([
+                ['Mushrooms', 2],
+                ['Onions', 2],
+                ['Olives', 2],
+                ['Zucchini', 0],
+                ['Pepperoni', 3]
+            ]);
 
-        // Set options for Anthony's pie chart.
-        var options = {
-            title: 'How Much Pizza Anthony Ate Last Night',
-            width: 400,
-            height: 300
-        };
+            // Set options for Anthony's pie chart.
+            var options = {
+                title: 'How Much Pizza Anthony Ate Last Night',
+                width: 400,
+                height: 300
+            };
 
-        // Instantiate and draw the chart for Anthony's pizza.
-        var chart = new google.visualization.PieChart(document.getElementById('Anthony_chart_div'));
-        chart.draw(data, options);
-    }
-</script>*@
+            // Instantiate and draw the chart for Anthony's pizza.
+            var chart = new google.visualization.PieChart(document.getElementById('Anthony_chart_div'));
+            chart.draw(data, options);
+        }
+    </script>*@
 
 

@@ -59,13 +59,54 @@
 					isEmployeeFilter: $('#IsEmployeeFilterId').val(),
 					employeeNameFilter: $('#EmployeeNameFilterId').val(),
 					detailInformationFilter: $('#DetailInformationFilterId').val(),
+					siteFilter: $('#SiteFilterId').val(),
+					minClassificationFilter: $('#MinClassificationFilterId').val(),
+					maxClassificationFilter: $('#MaxClassificationFilterId').val(),
+					minIsSafeFilter: $('#MinIsSafeFilterId').val(),
+					maxIsSafeFilter: $('#MaxIsSafeFilterId').val(),
+					observationSituationFilter: $('#ObservationSituationFilterId').val(),
+					observationInvolvedFilter: $('#ObservationInvolvedFilterId').val(),
+					observationLocationFilter: $('#ObservationLocationFilterId').val(),
+					observationShiftFilter: $('#ObservationShiftFilterId').val(),
+					minObservationWitnessFilter: $('#MinObservationWitnessFilterId').val(),
+					maxObservationWitnessFilter: $('#MaxObservationWitnessFilterId').val(),
+					observationWintnessNameFilter: $('#ObservationWintnessNameFilterId').val(),
+					minObservationNotificationFilter: $('#MinObservationNotificationFilterId').val(),
+					maxObservationNotificationFilter: $('#MaxObservationNotificationFilterId').val(),
+					activitiesFilter: $('#ActivitiesFilterId').val(),
+					equipmentFilter: $('#EquipmentFilterId').val(),
+					whatHappendFilter: $('#WhatHappendFilterId').val(),
+					minEquipSpecifiedFilter: $('#MinEquipSpecifiedFilterId').val(),
+					maxEquipSpecifiedFilter: $('#MaxEquipSpecifiedFilterId').val(),
+					minEquipAvailableFilter: $('#MinEquipAvailableFilterId').val(),
+					maxEquipAvailableFilter: $('#MaxEquipAvailableFilterId').val(),
+					minEquipUsedFilter: $('#MinEquipUsedFilterId').val(),
+					maxEquipUsedFilter: $('#MaxEquipUsedFilterId').val(),
+					minIncidentNotifiedFilter: $('#MinIncidentNotifiedFilterId').val(),
+					maxIncidentNotifiedFilter: $('#MaxIncidentNotifiedFilterId').val(),
+					incidentNotifiedNameFilter: $('#IncidentNotifiedNameFilterId').val(),
+					minIncidentAnyWitnessFilter: $('#MinIncidentAnyWitnessFilterId').val(),
+					maxIncidentAnyWitnessFilter: $('#MaxIncidentAnyWitnessFilterId').val(),
+					incidentWitnessNameFilter: $('#IncidentWitnessNameFilterId').val(),
+					minWeatherConditionFilter: $('#MinWeatherConditionFilterId').val(),
+					maxWeatherConditionFilter: $('#MaxWeatherConditionFilterId').val(),
+					minPoliceCalledFilter: $('#MinPoliceCalledFilterId').val(),
+					maxPoliceCalledFilter: $('#MaxPoliceCalledFilterId').val(),
+					policeDescriptionFilter: $('#PoliceDescriptionFilterId').val(),
+					possibleCauseFilter: $('#PossibleCauseFilterId').val(),
+					possibleActionFilter: $('#PossibleActionFilterId').val(),
 					userNameFilter: $('#UserNameFilterId').val(),
 					incidentCategoryCategoryNameFilter: $('#IncidentCategoryCategoryNameFilterId').val(),
 					incidentSubCategoryNameFilter: $('#IncidentSubCategoryNameFilterId').val(),
 					userName2Filter: $('#UserName2FilterId').val(),
 					userName3Filter: $('#UserName3FilterId').val(),
 					incidentAnalysisNameFilter: $('#IncidentAnalysisNameFilterId').val(),
-					incidentTreatmentNameFilter: $('#IncidentTreatmentNameFilterId').val()
+					incidentTreatmentNameFilter: $('#IncidentTreatmentNameFilterId').val(),
+					userName4Filter: $('#UserName4FilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+					incidentUnsafeConditionNameFilter: $('#IncidentUnsafeConditionNameFilterId').val(),
+					incidentUnsafePeopleNameFilter: $('#IncidentUnsafePeopleNameFilterId').val(),
+					incidentPreventionNameFilter: $('#IncidentPreventionNameFilterId').val()
                     };
                 }
             },
@@ -200,38 +241,188 @@
 					},
 					{
 						targets: 15,
+						 data: "incident.site",
+						 name: "site"   
+					},
+					{
+						targets: 16,
+						 data: "incident.classification",
+						 name: "classification"   
+					},
+					{
+						targets: 17,
+						 data: "incident.isSafe",
+						 name: "isSafe"   
+					},
+					{
+						targets: 18,
+						 data: "incident.observationSituation",
+						 name: "observationSituation"   
+					},
+					{
+						targets: 19,
+						 data: "incident.observationInvolved",
+						 name: "observationInvolved"   
+					},
+					{
+						targets: 20,
+						 data: "incident.observationLocation",
+						 name: "observationLocation"   
+					},
+					{
+						targets: 21,
+						 data: "incident.observationShift",
+						 name: "observationShift"   
+					},
+					{
+						targets: 22,
+						 data: "incident.observationWitness",
+						 name: "observationWitness"   
+					},
+					{
+						targets: 23,
+						 data: "incident.observationWintnessName",
+						 name: "observationWintnessName"   
+					},
+					{
+						targets: 24,
+						 data: "incident.observationNotification",
+						 name: "observationNotification"   
+					},
+					{
+						targets: 25,
+						 data: "incident.activities",
+						 name: "activities"   
+					},
+					{
+						targets: 26,
+						 data: "incident.equipment",
+						 name: "equipment"   
+					},
+					{
+						targets: 27,
+						 data: "incident.whatHappend",
+						 name: "whatHappend"   
+					},
+					{
+						targets: 28,
+						 data: "incident.equipSpecified",
+						 name: "equipSpecified"   
+					},
+					{
+						targets: 29,
+						 data: "incident.equipAvailable",
+						 name: "equipAvailable"   
+					},
+					{
+						targets: 30,
+						 data: "incident.equipUsed",
+						 name: "equipUsed"   
+					},
+					{
+						targets: 31,
+						 data: "incident.incidentNotified",
+						 name: "incidentNotified"   
+					},
+					{
+						targets: 32,
+						 data: "incident.incidentNotifiedName",
+						 name: "incidentNotifiedName"   
+					},
+					{
+						targets: 33,
+						 data: "incident.incidentAnyWitness",
+						 name: "incidentAnyWitness"   
+					},
+					{
+						targets: 34,
+						 data: "incident.incidentWitnessName",
+						 name: "incidentWitnessName"   
+					},
+					{
+						targets: 35,
+						 data: "incident.weatherCondition",
+						 name: "weatherCondition"   
+					},
+					{
+						targets: 36,
+						 data: "incident.policeCalled",
+						 name: "policeCalled"   
+					},
+					{
+						targets: 37,
+						 data: "incident.policeDescription",
+						 name: "policeDescription"   
+					},
+					{
+						targets: 38,
+						 data: "incident.possibleCause",
+						 name: "possibleCause"   
+					},
+					{
+						targets: 39,
+						 data: "incident.possibleAction",
+						 name: "possibleAction"   
+					},
+					{
+						targets: 40,
 						 data: "userName" ,
 						 name: "assigneeFk.name" 
 					},
 					{
-						targets: 16,
+						targets: 41,
 						 data: "incidentCategoryCategoryName" ,
 						 name: "incidentCategoryFk.categoryName" 
 					},
 					{
-						targets: 17,
+						targets: 42,
 						 data: "incidentSubCategoryName" ,
 						 name: "incidentSubCategoryFk.name" 
 					},
 					{
-						targets: 18,
+						targets: 43,
 						 data: "userName2" ,
 						 name: "reportedByFk.name" 
 					},
 					{
-						targets: 19,
+						targets: 44,
 						 data: "userName3" ,
 						 name: "employeeFk.name" 
 					},
 					{
-						targets: 20,
+						targets: 45,
 						 data: "incidentAnalysisName" ,
 						 name: "incidentAnalysisFk.name" 
 					},
 					{
-						targets: 21,
+						targets: 46,
 						 data: "incidentTreatmentName" ,
 						 name: "incidentTreatmentFk.name" 
+					},
+					{
+						targets: 47,
+						 data: "userName4" ,
+						 name: "assaultUserFk.name" 
+					},
+					{
+						targets: 48,
+						 data: "organizationUnitDisplayName" ,
+						 name: "assaultDepartmentFk.displayName" 
+					},
+					{
+						targets: 49,
+						 data: "incidentUnsafeConditionName" ,
+						 name: "incidentUnsafeConditionFk.name" 
+					},
+					{
+						targets: 50,
+						 data: "incidentUnsafePeopleName" ,
+						 name: "incidentUnsafePeopleFk.name" 
+					},
+					{
+						targets: 51,
+						 data: "incidentPreventionName" ,
+						 name: "incidentPreventionFk.name" 
 					}
             ]
         });
@@ -293,13 +484,54 @@
 					isEmployeeFilter: $('#IsEmployeeFilterId').val(),
 					employeeNameFilter: $('#EmployeeNameFilterId').val(),
 					detailInformationFilter: $('#DetailInformationFilterId').val(),
+					siteFilter: $('#SiteFilterId').val(),
+					minClassificationFilter: $('#MinClassificationFilterId').val(),
+					maxClassificationFilter: $('#MaxClassificationFilterId').val(),
+					minIsSafeFilter: $('#MinIsSafeFilterId').val(),
+					maxIsSafeFilter: $('#MaxIsSafeFilterId').val(),
+					observationSituationFilter: $('#ObservationSituationFilterId').val(),
+					observationInvolvedFilter: $('#ObservationInvolvedFilterId').val(),
+					observationLocationFilter: $('#ObservationLocationFilterId').val(),
+					observationShiftFilter: $('#ObservationShiftFilterId').val(),
+					minObservationWitnessFilter: $('#MinObservationWitnessFilterId').val(),
+					maxObservationWitnessFilter: $('#MaxObservationWitnessFilterId').val(),
+					observationWintnessNameFilter: $('#ObservationWintnessNameFilterId').val(),
+					minObservationNotificationFilter: $('#MinObservationNotificationFilterId').val(),
+					maxObservationNotificationFilter: $('#MaxObservationNotificationFilterId').val(),
+					activitiesFilter: $('#ActivitiesFilterId').val(),
+					equipmentFilter: $('#EquipmentFilterId').val(),
+					whatHappendFilter: $('#WhatHappendFilterId').val(),
+					minEquipSpecifiedFilter: $('#MinEquipSpecifiedFilterId').val(),
+					maxEquipSpecifiedFilter: $('#MaxEquipSpecifiedFilterId').val(),
+					minEquipAvailableFilter: $('#MinEquipAvailableFilterId').val(),
+					maxEquipAvailableFilter: $('#MaxEquipAvailableFilterId').val(),
+					minEquipUsedFilter: $('#MinEquipUsedFilterId').val(),
+					maxEquipUsedFilter: $('#MaxEquipUsedFilterId').val(),
+					minIncidentNotifiedFilter: $('#MinIncidentNotifiedFilterId').val(),
+					maxIncidentNotifiedFilter: $('#MaxIncidentNotifiedFilterId').val(),
+					incidentNotifiedNameFilter: $('#IncidentNotifiedNameFilterId').val(),
+					minIncidentAnyWitnessFilter: $('#MinIncidentAnyWitnessFilterId').val(),
+					maxIncidentAnyWitnessFilter: $('#MaxIncidentAnyWitnessFilterId').val(),
+					incidentWitnessNameFilter: $('#IncidentWitnessNameFilterId').val(),
+					minWeatherConditionFilter: $('#MinWeatherConditionFilterId').val(),
+					maxWeatherConditionFilter: $('#MaxWeatherConditionFilterId').val(),
+					minPoliceCalledFilter: $('#MinPoliceCalledFilterId').val(),
+					maxPoliceCalledFilter: $('#MaxPoliceCalledFilterId').val(),
+					policeDescriptionFilter: $('#PoliceDescriptionFilterId').val(),
+					possibleCauseFilter: $('#PossibleCauseFilterId').val(),
+					possibleActionFilter: $('#PossibleActionFilterId').val(),
 					userNameFilter: $('#UserNameFilterId').val(),
 					incidentCategoryCategoryNameFilter: $('#IncidentCategoryCategoryNameFilterId').val(),
 					incidentSubCategoryNameFilter: $('#IncidentSubCategoryNameFilterId').val(),
 					userName2Filter: $('#UserName2FilterId').val(),
 					userName3Filter: $('#UserName3FilterId').val(),
 					incidentAnalysisNameFilter: $('#IncidentAnalysisNameFilterId').val(),
-					incidentTreatmentNameFilter: $('#IncidentTreatmentNameFilterId').val()
+					incidentTreatmentNameFilter: $('#IncidentTreatmentNameFilterId').val(),
+					userName4Filter: $('#UserName4FilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+					incidentUnsafeConditionNameFilter: $('#IncidentUnsafeConditionNameFilterId').val(),
+					incidentUnsafePeopleNameFilter: $('#IncidentUnsafePeopleNameFilterId').val(),
+					incidentPreventionNameFilter: $('#IncidentPreventionNameFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

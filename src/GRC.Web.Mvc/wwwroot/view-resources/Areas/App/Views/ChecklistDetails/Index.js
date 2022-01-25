@@ -232,6 +232,8 @@
             var fileUpload = $("#fileupload").get(0);
             var files = fileUpload.files;
             fdata.append(files[0].name, files[0]);
+            abp.ui.setBusy();
+
             $.ajax({
                 type: "POST",
                 dataType: 'json',
@@ -244,6 +246,8 @@
                 contentType: false,
                 processData: false,
                 success: function (response) {
+                    abp.ui.clearBusy();
+
                     if (response)
                         window.location = "/App/ChecklistDetails/CreateOrEdit/";
                     else {

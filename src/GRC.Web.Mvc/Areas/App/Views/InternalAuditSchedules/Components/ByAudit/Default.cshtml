@@ -1,61 +1,108 @@
 ﻿@using ChartJSCore.Models;
+@using Newtonsoft.Json;
 
 @{
-    double f1 = ViewBag.C;
-    double f2 = ViewBag.N;
+    var f1 = ViewBag.C;
+    var f2 = ViewBag.N;
     bool IsList = ViewBag.IsList;
-    Chart pieChart = (Chart)ViewData["PieChart"];
+    var ByAuditData = ViewBag.data==null ? null : JsonConvert.DeserializeObject(ViewBag.data);
 }
 @if (IsList)
 {
-<div class="d-inline-flex flex-column small ml-2">
-    <div class="row">
-        <div class="col-6 col-xl-3 d-sm-flex align-items-center">
-            <div class="p-2 mr-3 bg-success-300 rounded">
-                <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">3,4,3,5,5</span><svg class="peity" height="27" width="27"><rect data-value="3" fill="#fff" x="0.54" y="10.8" width="4.32" height="16.2"></rect><rect data-value="4" fill="#fff" x="5.94" y="5.399999999999999" width="4.319999999999999" height="21.6"></rect><rect data-value="3" fill="#fff" x="11.34" y="10.8" width="4.32" height="16.2"></rect><rect data-value="5" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect><rect data-value="5" fill="#fff" x="22.139999999999997" y="0" width="4.320000000000004" height="27"></rect></svg>
+    <div class="d-inline-flex flex-column small ml-2">
+        <div class="row">
+            <div class="col-6 col-xl-3 d-sm-flex align-items-center">
+                <div class="p-2 mr-3 bg-success-300 rounded">
+                    <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">3,4,3,5,5</span><svg class="peity" height="27" width="27"><rect data-value="3" fill="#fff" x="0.54" y="10.8" width="4.32" height="16.2"></rect><rect data-value="4" fill="#fff" x="5.94" y="5.399999999999999" width="4.319999999999999" height="21.6"></rect><rect data-value="3" fill="#fff" x="11.34" y="10.8" width="4.32" height="16.2"></rect><rect data-value="5" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect><rect data-value="5" fill="#fff" x="22.139999999999997" y="0" width="4.320000000000004" height="27"></rect></svg>
+                </div>
+                <div>
+                    <label class="fs-sm mb-0">Compliant</label>
+                    <h4 class="font-weight-bold mb-0">@f1 %</h4>
+                </div>
             </div>
-            <div>
-                <label class="fs-sm mb-0">Compliant</label>
-                <h4 class="font-weight-bold mb-0">@f1 %</h4>
-            </div>
-        </div>
-        <div class="col-6 col-xl-3 d-sm-flex align-items-center">
-            <div class="p-2 mr-3 bg-danger-200 rounded">
-                <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">3,4,5,8,2</span><svg class="peity" height="27" width="27"><rect data-value="3" fill="#fff" x="0.54" y="16.875" width="4.32" height="10.125"></rect><rect data-value="4" fill="#fff" x="5.94" y="13.5" width="4.319999999999999" height="13.5"></rect><rect data-value="5" fill="#fff" x="11.34" y="10.125" width="4.32" height="16.875"></rect><rect data-value="8" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect><rect data-value="2" fill="#fff" x="22.139999999999997" y="20.25" width="4.320000000000004" height="6.75"></rect></svg>
-            </div>
-            <div>
-                <label class="fs-sm mb-0" style="white-space:nowrap">Non Compliant</label>
-                <h4 class="font-weight-bold mb-0">@f2 %</h4>
+            <div class="col-6 col-xl-3 d-sm-flex align-items-center">
+                <div class="p-2 mr-3 bg-danger-200 rounded">
+                    <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">3,4,5,8,2</span><svg class="peity" height="27" width="27"><rect data-value="3" fill="#fff" x="0.54" y="16.875" width="4.32" height="10.125"></rect><rect data-value="4" fill="#fff" x="5.94" y="13.5" width="4.319999999999999" height="13.5"></rect><rect data-value="5" fill="#fff" x="11.34" y="10.125" width="4.32" height="16.875"></rect><rect data-value="8" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect><rect data-value="2" fill="#fff" x="22.139999999999997" y="20.25" width="4.320000000000004" height="6.75"></rect></svg>
+                </div>
+                <div>
+                    <label class="fs-sm mb-0" style="white-space:nowrap">Non Compliant</label>
+                    <h4 class="font-weight-bold mb-0">@f2 %</h4>
+                </div>
             </div>
         </div>
     </div>
-</div>
 }
 else
 {
     <div class="row">
         <div class="col-lg-12">
-            <div id="panel-1" class="panel">
-                <div class="panel-hdr">
-                    <h2>
-                        Audit <span class="fw-300"><i>Compliance</i></span>
-                    </h2>
-                </div>
-                <div class="panel-container show">
-                    <div class="panel-content">
-                        <canvas id="pieChart"></canvas>
-
-                    </div>
+            <div class="card border mb-g">
+                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                <!--<div class="card-header  pr-3 d-flex align-items-center flex-wrap">-->
+                    <!-- we wrap header title inside a span tag with utility padding -->
+                   
+                <!--</div>-->
+                <div class="card-body">
+                    <div id="pieChart"></div>
                 </div>
             </div>
+            @*<div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    Audit <span class="fw-300"><i>Compliance</i></span>
+                </h2>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div id="pieChart"></div>
+
+                </div>
+            </div>
+        </div>*@
 
         </div>
 
     </div>
-}
-<script type="text/javascript">
-    @if(pieChart != null) {
-                @Html.Raw(pieChart.CreateChartCode("pieChart"));
+    <script type="text/javascript">
+    debugger;
+        var ByAuditData =  @Html.Raw(ByAuditData);
+
+        if (ByAuditData != null) {
+        google.charts.load('current', { 'packages':['corechart']});
+        google.charts.setOnLoadCallback(drawChart);
+
+    }
+            function drawChart() {
+
+                debugger;
+                var data = new google.visualization.DataTable();
+                data.addColumn('string', 'Compliant');
+                data.addColumn('number', 'Percentage');
+                for (var i = 0; i < @ByAuditData.Count; i++) {
+                    data.addRows([
+                        [ByAuditData[i].Finding, ByAuditData[i].Percentage ],
+
+                    ]);
+                }
+
+
+                var options = {
+                    title: 'Overall Compliance',
+                    legend: { alignment: 'center', textStyle: {  fontSize: 12 } },
+                    is3D: true,
+                };
+
+
+
+                    // Create the chart.
+                var chart = new google.visualization.PieChart(document.getElementById('pieChart'));
+                    // Draw the chart, setting the allowHtml option to true for the tooltips.
+                chart.draw(data, options);
+
+
+
 
             }
-</script>
+
+    </script>
+}

@@ -1,0 +1,75 @@
+﻿using GRC.Authorization.Users;
+using Abp.Organizations;
+using GRC.LookUps;
+using GRC.Inspection;
+using GRC.Inspection;
+using GRC.Inspection;
+using GRC.Inspection;
+using GRC.Inspection;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Domain.Entities.Auditing;
+using Abp.Domain.Entities;
+
+namespace GRC.Inspection
+{
+	[Table("IncidentInjuries")]
+    public class IncidentInjury : FullAuditedEntity , IMayHaveTenant
+    {
+			public int? TenantId { get; set; }
+			
+
+		public virtual string EmployeeName { get; set; }
+		
+		public virtual int? Sex { get; set; }
+		
+		public virtual int? Age { get; set; }
+		
+		public virtual string Organizationname { get; set; }
+		
+		public virtual string Description { get; set; }
+		
+
+		public virtual long? UserId { get; set; }
+		
+        [ForeignKey("UserId")]
+		public User UserFk { get; set; }
+		
+		public virtual long? OrganizationUnitId { get; set; }
+		
+        [ForeignKey("OrganizationUnitId")]
+		public OrganizationUnit OrganizationUnitFk { get; set; }
+		
+		public virtual int? LTDesignationId { get; set; }
+		
+        [ForeignKey("LTDesignationId")]
+		public LTDesignation LTDesignationFk { get; set; }
+		
+		public virtual int? BodyPartId { get; set; }
+		
+        [ForeignKey("BodyPartId")]
+		public BodyPart BodyPartFk { get; set; }
+		
+		public virtual int? InjuryNatureId { get; set; }
+		
+        [ForeignKey("InjuryNatureId")]
+		public InjuryNature InjuryNatureFk { get; set; }
+		
+		public virtual int? IncidentTreatmentId { get; set; }
+		
+        [ForeignKey("IncidentTreatmentId")]
+		public IncidentTreatment IncidentTreatmentFk { get; set; }
+		
+		public virtual int? InjuryClassificationId { get; set; }
+		
+        [ForeignKey("InjuryClassificationId")]
+		public InjuryClassification InjuryClassificationFk { get; set; }
+		
+		public virtual int? IncidentId { get; set; }
+		
+        [ForeignKey("IncidentId")]
+		public Incident IncidentFk { get; set; }
+		
+    }
+}

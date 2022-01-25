@@ -4,6 +4,19 @@
     {
         public static class Common
         {
+            public const string IncidentResponces = "Inspection.IncidentResponces";
+            public const string IncidentUnsafePractices = "Inspection.IncidentUnsafePractices";
+            public const string IncidentUnsafeWorkplaces = "Inspection.IncidentUnsafeWorkplaces";
+            public const string IncidentInjuryTreatments = "Inspection.IncidentInjuryTreatments";
+            public const string IncidentinjuryNatures = "Inspection.IncidentinjuryNatures";
+            public const string IncidentInjusryBodyParts = "Inspection.IncidentInjusryBodyParts";
+            public const string IncidentInjuries = "Inspection.IncidentInjuries";
+            public const string IncidentVehicleDamages = "Inspection.IncidentVehicleDamages";
+            public const string IncidentVehicles = "Inspection.IncidentVehicles";
+            public const string IncidentAssaults = "Inspection.IncidentAssaults";
+            public const string IncidentPreventions = "Inspection.IncidentPreventions";
+            public const string IncidentUnsafePeoples = "Inspection.IncidentUnsafePeoples";
+            public const string IncidentUnsafeConditions = "Inspection.IncidentUnsafeConditions";
             public const string OrganizationalCharts = "LookUps.OrganizationalCharts";
             public const string IncidentEstimators = "Inspection.IncidentEstimators";
             public const string IncidentOtherCosts = "Inspection.IncidentOtherCosts";

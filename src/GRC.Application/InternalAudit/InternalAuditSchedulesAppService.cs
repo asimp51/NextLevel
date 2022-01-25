@@ -20,6 +20,8 @@ using GRC.LookUps;
 using System.Web.Mvc;
 using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.QMS.App.InternalAudit;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.InternalAudit
 {
@@ -35,8 +37,9 @@ namespace GRC.InternalAudit
 		private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
 		private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
 		private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-		public InternalAuditSchedulesAppService(IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository)
+		public InternalAuditSchedulesAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository)
 		{
 			_internalAuditScheduleRepository = internalAuditScheduleRepository;
 			_internalAuditSchedulesExcelExporter = internalAuditSchedulesExcelExporter;
@@ -47,7 +50,7 @@ namespace GRC.InternalAudit
 			_ltAuditCriteriaRepository = ltAuditCriteriaRepository;
 			_internalAuditPlanRepository = internalAuditPlanRepository;
 			_internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
-
+			_storeProcedureRepository = storeProcedureRepository;
 		}
 
 		public async Task<PagedResultDto<GetInternalAuditScheduleForViewDto>> GetAll(GetAllInternalAuditSchedulesInput input)
@@ -362,6 +365,74 @@ namespace GRC.InternalAudit
             return _internalAuditSchedulesExcelExporter.ExportToFile(internalAuditScheduleListDtos);
          }
 
+		public async Task<dynamic> GetByAudit(int? planId)
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@PlanId", planId),
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
 
-    }
+			var data = await _storeProcedureRepository.GetStoreProcedureService("ByAudit", parameters);
+
+			return data;
+
+		}
+		public async Task<dynamic> GetByClause(int? planId)
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@PlanId", planId),
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("ByClause", parameters);
+
+			return data;
+
+		}
+		public async Task<dynamic> GetByOrganizationProcess(int? planId)
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@PlanId", planId),
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("ByOrganizationProcess", parameters);
+
+			return data;
+
+		}
+		public async Task<dynamic> AuditChartYTD ()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("AuditChartYTD", parameters);
+
+			return data;
+
+		}
+		public async Task<dynamic> AuditByDepartmentChart()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("AuditByDepartmentChart", parameters);
+
+			return data;
+
+		}
+		public async Task<dynamic> ByAuditFindingClassification()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("ByAuditFindingClassification", parameters);
+
+			return data;
+
+		}
+	}
 }

@@ -117,6 +117,32 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditIncidentResponceDto, IncidentResponce>().ReverseMap();
+            configuration.CreateMap<IncidentResponceDto, IncidentResponce>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentUnsafePracticeDto, IncidentUnsafePractice>().ReverseMap();
+            configuration.CreateMap<IncidentUnsafePracticeDto, IncidentUnsafePractice>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentUnsafeWorkplaceDto, IncidentUnsafeWorkplace>().ReverseMap();
+            configuration.CreateMap<IncidentUnsafeWorkplaceDto, IncidentUnsafeWorkplace>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentInjuryTreatmentDto, IncidentInjuryTreatment>().ReverseMap();
+            configuration.CreateMap<IncidentInjuryTreatmentDto, IncidentInjuryTreatment>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentinjuryNatureDto, IncidentinjuryNature>().ReverseMap();
+            configuration.CreateMap<IncidentinjuryNatureDto, IncidentinjuryNature>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentInjusryBodyPartDto, IncidentInjusryBodyPart>().ReverseMap();
+            configuration.CreateMap<IncidentInjusryBodyPartDto, IncidentInjusryBodyPart>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentInjuryDto, IncidentInjury>().ReverseMap();
+            configuration.CreateMap<IncidentInjuryDto, IncidentInjury>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentVehicleDamageDto, IncidentVehicleDamage>().ReverseMap();
+            configuration.CreateMap<IncidentVehicleDamageDto, IncidentVehicleDamage>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentVehicleDto, IncidentVehicle>().ReverseMap();
+            configuration.CreateMap<IncidentVehicleDto, IncidentVehicle>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentAssaultDto, IncidentAssault>().ReverseMap();
+            configuration.CreateMap<IncidentAssaultDto, IncidentAssault>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentPreventionDto, IncidentPrevention>().ReverseMap();
+            configuration.CreateMap<IncidentPreventionDto, IncidentPrevention>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentUnsafePeopleDto, IncidentUnsafePeople>().ReverseMap();
+            configuration.CreateMap<IncidentUnsafePeopleDto, IncidentUnsafePeople>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentUnsafeConditionDto, IncidentUnsafeCondition>().ReverseMap();
+            configuration.CreateMap<IncidentUnsafeConditionDto, IncidentUnsafeCondition>().ReverseMap();
             configuration.CreateMap<CreateOrEditOrganizationalChartDto, OrganizationalChart>().ReverseMap();
             configuration.CreateMap<OrganizationalChartDto, OrganizationalChart>().ReverseMap();
             configuration.CreateMap<CreateOrEditIncidentEstimatorDto, IncidentEstimator>().ReverseMap();

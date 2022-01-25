@@ -30,6 +30,97 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var incidentResponces = pages.CreateChildPermission(AppPermissions.Pages_IncidentResponces, L("IncidentResponces"));
+            incidentResponces.CreateChildPermission(AppPermissions.Pages_IncidentResponces_Create, L("CreateNewIncidentResponce"));
+            incidentResponces.CreateChildPermission(AppPermissions.Pages_IncidentResponces_Edit, L("EditIncidentResponce"));
+            incidentResponces.CreateChildPermission(AppPermissions.Pages_IncidentResponces_Delete, L("DeleteIncidentResponce"));
+
+
+
+            var incidentUnsafePractices = pages.CreateChildPermission(AppPermissions.Pages_IncidentUnsafePractices, L("IncidentUnsafePractices"));
+            incidentUnsafePractices.CreateChildPermission(AppPermissions.Pages_IncidentUnsafePractices_Create, L("CreateNewIncidentUnsafePractice"));
+            incidentUnsafePractices.CreateChildPermission(AppPermissions.Pages_IncidentUnsafePractices_Edit, L("EditIncidentUnsafePractice"));
+            incidentUnsafePractices.CreateChildPermission(AppPermissions.Pages_IncidentUnsafePractices_Delete, L("DeleteIncidentUnsafePractice"));
+
+
+
+            var incidentUnsafeWorkplaces = pages.CreateChildPermission(AppPermissions.Pages_IncidentUnsafeWorkplaces, L("IncidentUnsafeWorkplaces"));
+            incidentUnsafeWorkplaces.CreateChildPermission(AppPermissions.Pages_IncidentUnsafeWorkplaces_Create, L("CreateNewIncidentUnsafeWorkplace"));
+            incidentUnsafeWorkplaces.CreateChildPermission(AppPermissions.Pages_IncidentUnsafeWorkplaces_Edit, L("EditIncidentUnsafeWorkplace"));
+            incidentUnsafeWorkplaces.CreateChildPermission(AppPermissions.Pages_IncidentUnsafeWorkplaces_Delete, L("DeleteIncidentUnsafeWorkplace"));
+
+
+
+            var incidentInjuryTreatments = pages.CreateChildPermission(AppPermissions.Pages_IncidentInjuryTreatments, L("IncidentInjuryTreatments"));
+            incidentInjuryTreatments.CreateChildPermission(AppPermissions.Pages_IncidentInjuryTreatments_Create, L("CreateNewIncidentInjuryTreatment"));
+            incidentInjuryTreatments.CreateChildPermission(AppPermissions.Pages_IncidentInjuryTreatments_Edit, L("EditIncidentInjuryTreatment"));
+            incidentInjuryTreatments.CreateChildPermission(AppPermissions.Pages_IncidentInjuryTreatments_Delete, L("DeleteIncidentInjuryTreatment"));
+
+
+
+            var incidentinjuryNatures = pages.CreateChildPermission(AppPermissions.Pages_IncidentinjuryNatures, L("IncidentinjuryNatures"));
+            incidentinjuryNatures.CreateChildPermission(AppPermissions.Pages_IncidentinjuryNatures_Create, L("CreateNewIncidentinjuryNature"));
+            incidentinjuryNatures.CreateChildPermission(AppPermissions.Pages_IncidentinjuryNatures_Edit, L("EditIncidentinjuryNature"));
+            incidentinjuryNatures.CreateChildPermission(AppPermissions.Pages_IncidentinjuryNatures_Delete, L("DeleteIncidentinjuryNature"));
+
+
+
+            var incidentInjusryBodyParts = pages.CreateChildPermission(AppPermissions.Pages_IncidentInjusryBodyParts, L("IncidentInjusryBodyParts"));
+            incidentInjusryBodyParts.CreateChildPermission(AppPermissions.Pages_IncidentInjusryBodyParts_Create, L("CreateNewIncidentInjusryBodyPart"));
+            incidentInjusryBodyParts.CreateChildPermission(AppPermissions.Pages_IncidentInjusryBodyParts_Edit, L("EditIncidentInjusryBodyPart"));
+            incidentInjusryBodyParts.CreateChildPermission(AppPermissions.Pages_IncidentInjusryBodyParts_Delete, L("DeleteIncidentInjusryBodyPart"));
+
+
+
+            var incidentInjuries = pages.CreateChildPermission(AppPermissions.Pages_IncidentInjuries, L("IncidentInjuries"));
+            incidentInjuries.CreateChildPermission(AppPermissions.Pages_IncidentInjuries_Create, L("CreateNewIncidentInjury"));
+            incidentInjuries.CreateChildPermission(AppPermissions.Pages_IncidentInjuries_Edit, L("EditIncidentInjury"));
+            incidentInjuries.CreateChildPermission(AppPermissions.Pages_IncidentInjuries_Delete, L("DeleteIncidentInjury"));
+
+
+
+            var incidentVehicleDamages = pages.CreateChildPermission(AppPermissions.Pages_IncidentVehicleDamages, L("IncidentVehicleDamages"));
+            incidentVehicleDamages.CreateChildPermission(AppPermissions.Pages_IncidentVehicleDamages_Create, L("CreateNewIncidentVehicleDamage"));
+            incidentVehicleDamages.CreateChildPermission(AppPermissions.Pages_IncidentVehicleDamages_Edit, L("EditIncidentVehicleDamage"));
+            incidentVehicleDamages.CreateChildPermission(AppPermissions.Pages_IncidentVehicleDamages_Delete, L("DeleteIncidentVehicleDamage"));
+
+
+
+            var incidentVehicles = pages.CreateChildPermission(AppPermissions.Pages_IncidentVehicles, L("IncidentVehicles"));
+            incidentVehicles.CreateChildPermission(AppPermissions.Pages_IncidentVehicles_Create, L("CreateNewIncidentVehicle"));
+            incidentVehicles.CreateChildPermission(AppPermissions.Pages_IncidentVehicles_Edit, L("EditIncidentVehicle"));
+            incidentVehicles.CreateChildPermission(AppPermissions.Pages_IncidentVehicles_Delete, L("DeleteIncidentVehicle"));
+
+
+
+            var incidentAssaults = pages.CreateChildPermission(AppPermissions.Pages_IncidentAssaults, L("IncidentAssaults"));
+            incidentAssaults.CreateChildPermission(AppPermissions.Pages_IncidentAssaults_Create, L("CreateNewIncidentAssault"));
+            incidentAssaults.CreateChildPermission(AppPermissions.Pages_IncidentAssaults_Edit, L("EditIncidentAssault"));
+            incidentAssaults.CreateChildPermission(AppPermissions.Pages_IncidentAssaults_Delete, L("DeleteIncidentAssault"));
+
+
+
+            var incidentPreventions = pages.CreateChildPermission(AppPermissions.Pages_IncidentPreventions, L("IncidentPreventions"));
+            incidentPreventions.CreateChildPermission(AppPermissions.Pages_IncidentPreventions_Create, L("CreateNewIncidentPrevention"));
+            incidentPreventions.CreateChildPermission(AppPermissions.Pages_IncidentPreventions_Edit, L("EditIncidentPrevention"));
+            incidentPreventions.CreateChildPermission(AppPermissions.Pages_IncidentPreventions_Delete, L("DeleteIncidentPrevention"));
+
+
+
+            var incidentUnsafePeoples = pages.CreateChildPermission(AppPermissions.Pages_IncidentUnsafePeoples, L("IncidentUnsafePeoples"));
+            incidentUnsafePeoples.CreateChildPermission(AppPermissions.Pages_IncidentUnsafePeoples_Create, L("CreateNewIncidentUnsafePeople"));
+            incidentUnsafePeoples.CreateChildPermission(AppPermissions.Pages_IncidentUnsafePeoples_Edit, L("EditIncidentUnsafePeople"));
+            incidentUnsafePeoples.CreateChildPermission(AppPermissions.Pages_IncidentUnsafePeoples_Delete, L("DeleteIncidentUnsafePeople"));
+
+
+
+            var incidentUnsafeConditions = pages.CreateChildPermission(AppPermissions.Pages_IncidentUnsafeConditions, L("IncidentUnsafeConditions"));
+            incidentUnsafeConditions.CreateChildPermission(AppPermissions.Pages_IncidentUnsafeConditions_Create, L("CreateNewIncidentUnsafeCondition"));
+            incidentUnsafeConditions.CreateChildPermission(AppPermissions.Pages_IncidentUnsafeConditions_Edit, L("EditIncidentUnsafeCondition"));
+            incidentUnsafeConditions.CreateChildPermission(AppPermissions.Pages_IncidentUnsafeConditions_Delete, L("DeleteIncidentUnsafeCondition"));
+
+
+
             var organizationalCharts = pages.CreateChildPermission(AppPermissions.Pages_OrganizationalCharts, L("OrganizationalCharts"));
             organizationalCharts.CreateChildPermission(AppPermissions.Pages_OrganizationalCharts_Create, L("CreateNewOrganizationalChart"));
             organizationalCharts.CreateChildPermission(AppPermissions.Pages_OrganizationalCharts_Edit, L("EditOrganizationalChart"));

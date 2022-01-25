@@ -1,10 +1,11 @@
 ﻿
 @using ChartJSCore.Models;
+@using Newtonsoft.Json;
 
 @{
 
 
-    Chart pieChart1 = (Chart)ViewData["PieChart1"];
+    var Chartdata = JsonConvert.DeserializeObject(ViewBag.data);
     int Type = ViewBag.Type;
 
 }
@@ -14,7 +15,7 @@
         <div id="panel-3" class="panel  panel-collapsed">
             <div class="panel-hdr">
                 <h2>
-                   @(Type==1 ? L("Clause") : L("Process"))   <span class="fw-300"><i>Compliance</i></span>
+                    @(Type==1 ? L("ByClause") : L("ByProcess"))   <span class="fw-300"><i>Compliance</i></span>
                 </h2>
                 <div class="panel-toolbar">
                     <button class="btn btn-panel waves-effect waves-themed" data-action="panel-collapse" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></button>
@@ -22,7 +23,7 @@
             </div>
             <div class="panel-container collapse">
                 <div class="panel-content">
-                    <canvas id="pieChart1"></canvas>
+                    <div id="pieChart1"></div>
 
                 </div>
             </div>
@@ -33,5 +34,44 @@
 </div>
 
 <script type="text/javascript">
-        @Html.Raw(pieChart1.CreateChartCode("pieChart1"));
+    debugger;
+    var Chartdata =  @Html.Raw(Chartdata);
+
+    if (Chartdata != null) {
+        google.charts.load('current', { 'packages':['corechart']});
+        google.charts.setOnLoadCallback(drawChart);
+
+    }
+            function drawChart() {
+
+                debugger;
+                var data = new google.visualization.DataTable();
+                data.addColumn('string', 'Compliant');
+                data.addColumn('number', 'Percentage');
+                for (var i = 0; i < @Chartdata.Count; i++) {
+                    data.addRows([
+                        [Chartdata[i].Finding, Chartdata[i].Percentage ],
+
+                    ]);
+                }
+
+
+                var options = {
+                    title: 'Overall Compliance',
+                    legend: { alignment: 'center', textStyle: {  fontSize: 12 } },
+                    is3D: true,
+                };
+
+
+
+                    // Create the chart.
+                var chart = new google.visualization.PieChart(document.getElementById('pieChart1'));
+                    // Draw the chart, setting the allowHtml option to true for the tooltips.
+                chart.draw(data, options);
+
+
+
+
+            }
+
 </script>

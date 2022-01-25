@@ -93,11 +93,11 @@
                     data: "injuryNature.injuryNatureName",
                     name: "injuryNatureName"
                 },
-                {
-                    targets: 2,
-                    data: "injuryNature.description",
-                    name: "description"
-                }
+                //{
+                //    targets: 2,
+                //    data: "injuryNature.description",
+                //    name: "description"
+                //}
             ]
         });
 
@@ -204,7 +204,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$eventSubCategoriesTable.DataTable({
+        var dataTable1 = _$eventSubCategoriesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -265,13 +265,41 @@
                 {
                     targets: 2,
                     data: "eventSubCategory.eventId",
-                    name: "eventId"
+                    name: "eventId",
+                    render: (data, type, row, meta) => {
+                        var Event = {
+                            1:
+                            {
+                                'title': 'Accident (unpleasant incident with human injury or loss of some kind)',
+                                'class': 'badge-warning'
+                            },
+                            2:
+                            {
+                                'title': 'Near Miss (unpleasant incident with no human injury or loss',
+                                'class': 'badge-success'
+                            },
+                            3:
+                            {
+                                'title': 'Observation / Dangerous situation',
+                                'class': 'badge-warning'
+                            },
+
+
+                        };
+                        if (typeof Event[data] === 'undefined') {
+                            return data;
+                        }
+                        return '<span>' + Event[data].title + '</span>';
+
+
+                    }
+
                 }
             ]
         });
 
         function getEventSubCategories() {
-            dataTable.ajax.reload();
+            dataTable1.ajax.reload();
         }
 
         function deleteEventSubCategory(eventSubCategory) {
@@ -374,7 +402,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$incidentClassificationsTable.DataTable({
+        var dataTable2 = _$incidentClassificationsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -440,7 +468,7 @@
         });
 
         function getIncidentClassifications() {
-            dataTable.ajax.reload();
+            dataTable2.ajax.reload();
         }
 
         function deleteIncidentClassification(incidentClassification) {
@@ -542,7 +570,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$injuryClassificationsTable.DataTable({
+        var dataTable3 = _$injuryClassificationsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -608,7 +636,7 @@
         });
 
         function getInjuryClassifications() {
-            dataTable.ajax.reload();
+            dataTable3.ajax.reload();
         }
 
         function deleteInjuryClassification(injuryClassification) {
@@ -712,7 +740,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$environmentConditionsTable.DataTable({
+        var dataTable4 = _$environmentConditionsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -778,7 +806,7 @@
         });
 
         function getEnvironmentConditions() {
-            dataTable.ajax.reload();
+            dataTable4.ajax.reload();
         }
 
         function deleteEnvironmentCondition(environmentCondition) {
@@ -880,7 +908,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$bodyPartsTable.DataTable({
+        var dataTable5 = _$bodyPartsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -940,7 +968,7 @@
         });
 
         function getBodyParts() {
-            dataTable.ajax.reload();
+            dataTable5.ajax.reload();
         }
 
         function deleteBodyPart(bodyPart) {
@@ -1041,7 +1069,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$possibleCausesTable.DataTable({
+        var dataTable6 = _$possibleCausesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -1107,7 +1135,7 @@
         });
 
         function getPossibleCauses() {
-            dataTable.ajax.reload();
+            dataTable6.ajax.reload();
         }
 
         function deletePossibleCause(possibleCause) {
@@ -1208,7 +1236,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$suggestedChangesTable.DataTable({
+        var dataTable7 = _$suggestedChangesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -1274,7 +1302,7 @@
         });
 
         function getSuggestedChanges() {
-            dataTable.ajax.reload();
+            dataTable7.ajax.reload();
         }
 
         function deleteSuggestedChange(suggestedChange) {
@@ -1375,7 +1403,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$incidentTreatmentsTable.DataTable({
+        var dataTable8 = _$incidentTreatmentsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -1441,7 +1469,7 @@
         });
 
         function getIncidentTreatments() {
-            dataTable.ajax.reload();
+            dataTable8.ajax.reload();
         }
 
         function deleteIncidentTreatment(incidentTreatment) {
@@ -1504,6 +1532,489 @@
             }
         });
 
+        ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        //var _$injuryNaturesTable = $('#InjuryNaturesTable');
+        //var _injuryNaturesService = abp.services.app.injuryNatures;
+
+        //$('.date-picker').datetimepicker({
+        //    locale: abp.localization.currentLanguage.name,
+        //    format: 'L'
+        //});
+
+        //var _permissions = {
+        //    create: abp.auth.hasPermission('Pages.InjuryNatures.Create'),
+        //    edit: abp.auth.hasPermission('Pages.InjuryNatures.Edit'),
+        //    'delete': abp.auth.hasPermission('Pages.InjuryNatures.Delete')
+        //};
+
+        //var _createOrEditModal9 = new app.ModalManager({
+        //    viewUrl: abp.appPath + 'App/InjuryNatures/CreateOrEditModal',
+        //    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/InjuryNatures/_CreateOrEditModal.js',
+        //    modalClass: 'CreateOrEditInjuryNatureModal'
+        //});
+
+        //var _viewInjuryNatureModal = new app.ModalManager({
+        //    viewUrl: abp.appPath + 'App/InjuryNatures/ViewinjuryNatureModal',
+        //    modalClass: 'ViewInjuryNatureModal'
+        //});
+
+
+
+
+        //var getDateFilter = function (element) {
+        //    if (element.data("DateTimePicker").date() == null) {
+        //        return null;
+        //    }
+        //    return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        //}
+
+        //var dataTable9 = _$injuryNaturesTable.DataTable({
+        //    paging: true,
+        //    serverSide: true,
+        //    processing: true,
+        //    listAction: {
+        //        ajaxFunction: _injuryNaturesService.getAll,
+        //        inputFilter: function () {
+        //            return {
+        //                filter: $('#InjuryNaturesTableFilter').val(),
+        //                injuryNatureFilter: $('#InjuryNatureFilterId').val(),
+        //                descriptionFilter: $('#DescriptionFilterId').val()
+        //            };
+        //        }
+        //    },
+        //    columnDefs: [
+        //        {
+        //            width: 120,
+        //            targets: 0,
+        //            data: null,
+        //            orderable: false,
+        //            autoWidth: false,
+        //            defaultContent: '',
+        //            rowAction: {
+        //                cssClass: 'btn btn-brand dropdown-toggle',
+        //                text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+        //                items: [
+        //                    {
+        //                        text: app.localize('View'),
+        //                        action: function (data) {
+        //                            _viewInjuryNatureModal.open({ id: data.record.injuryNature.id });
+        //                        }
+        //                    },
+        //                    {
+        //                        text: app.localize('Edit'),
+        //                        visible: function () {
+        //                            return _permissions.edit;
+        //                        },
+        //                        action: function (data) {
+        //                            _createOrEditModal9.open({ id: data.record.injuryNature.id });
+        //                        }
+        //                    },
+        //                    {
+        //                        text: app.localize('Delete'),
+        //                        visible: function () {
+        //                            return _permissions.delete;
+        //                        },
+        //                        action: function (data) {
+        //                            deleteInjuryNature(data.record.injuryNature);
+        //                        }
+        //                    }]
+        //            }
+        //        },
+        //        {
+        //            targets: 1,
+        //            data: "injuryNature.injuryNatureName",
+        //            name: "injuryNatureName"
+        //        },
+        //        {
+        //            targets: 2,
+        //            data: "injuryNature.description",
+        //            name: "description"
+        //        }
+        //    ]
+        //});
+
+        //function getInjuryNatures() {
+        //    dataTable9.ajax.reload();
+        //}
+
+        //function deleteInjuryNature(injuryNature) {
+        //    abp.message.confirm(
+        //        '',
+        //        app.localize('AreYouSure'),
+        //        function (isConfirmed) {
+        //            if (isConfirmed) {
+        //                _injuryNaturesService.delete({
+        //                    id: injuryNature.id
+        //                }).done(function () {
+        //                    getInjuryNatures(true);
+        //                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+        //                });
+        //            }
+        //        }
+        //    );
+        //}
+
+        //$('#ShowAdvancedFiltersSpan').click(function () {
+        //    $('#ShowAdvancedFiltersSpan').hide();
+        //    $('#HideAdvancedFiltersSpan').show();
+        //    $('#AdvacedAuditFiltersArea').slideDown();
+        //});
+
+        //$('#HideAdvancedFiltersSpan').click(function () {
+        //    $('#HideAdvancedFiltersSpan').hide();
+        //    $('#ShowAdvancedFiltersSpan').show();
+        //    $('#AdvacedAuditFiltersArea').slideUp();
+        //});
+
+        //$('#CreateNewInjuryNatureButton').click(function () {
+        //    _createOrEditModal9.open();
+        //});
+
+        //$('#ExportToExcelButton').click(function () {
+        //    _injuryNaturesService
+        //        .getInjuryNaturesToExcel({
+        //            filter: $('#InjuryNaturesTableFilter').val(),
+        //            injuryNatureFilter: $('#InjuryNatureFilterId').val(),
+        //            descriptionFilter: $('#DescriptionFilterId').val()
+        //        })
+        //        .done(function (result) {
+        //            app.downloadTempFile(result);
+        //        });
+        //});
+
+        //abp.event.on('app.createOrEditInjuryNatureModalSaved', function () {
+        //    getInjuryNatures();
+        //});
+
+        //$('#GetInjuryNaturesButton').click(function (e) {
+        //    e.preventDefault();
+        //    getInjuryNatures();
+        //});
+
+        //$(document).keypress(function (e) {
+        //    if (e.which === 13) {
+        //        getInjuryNatures();
+        //    }
+        //});
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////////
+
+        var _$incidentUnsafeConditionsTable = $('#IncidentUnsafeConditionsTable');
+        var _incidentUnsafeConditionsService = abp.services.app.incidentUnsafeConditions;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.IncidentUnsafeConditions.Create'),
+            edit: abp.auth.hasPermission('Pages.IncidentUnsafeConditions.Edit'),
+            'delete': abp.auth.hasPermission('Pages.IncidentUnsafeConditions.Delete')
+        };
+
+        var _createOrEditModal10 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/IncidentUnsafeConditions/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentUnsafeConditions/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditIncidentUnsafeConditionModal'
+        });
+
+        var _viewIncidentUnsafeConditionModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/IncidentUnsafeConditions/ViewincidentUnsafeConditionModal',
+            modalClass: 'ViewIncidentUnsafeConditionModal'
+        });
+
+
+
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var dataTable10 = _$incidentUnsafeConditionsTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _incidentUnsafeConditionsService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#IncidentUnsafeConditionsTableFilter').val(),
+                        nameFilter: $('#NameFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    _viewIncidentUnsafeConditionModal.open({ id: data.record.incidentUnsafeCondition.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal10.open({ id: data.record.incidentUnsafeCondition.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteIncidentUnsafeCondition(data.record.incidentUnsafeCondition);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "incidentUnsafeCondition.name",
+                    name: "name"
+                }
+            ]
+        });
+
+        function getIncidentUnsafeConditions() {
+            dataTable10.ajax.reload();
+        }
+
+        function deleteIncidentUnsafeCondition(incidentUnsafeCondition) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _incidentUnsafeConditionsService.delete({
+                            id: incidentUnsafeCondition.id
+                        }).done(function () {
+                            getIncidentUnsafeConditions(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+        $('#CreateNewIncidentUnsafeConditionButton').click(function () {
+            _createOrEditModal10.open();
+        });
+
+        $('#ExportToExcelButton').click(function () {
+            _incidentUnsafeConditionsService
+                .getIncidentUnsafeConditionsToExcel({
+                    filter: $('#IncidentUnsafeConditionsTableFilter').val(),
+                    nameFilter: $('#NameFilterId').val()
+                })
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditIncidentUnsafeConditionModalSaved', function () {
+            getIncidentUnsafeConditions();
+        });
+
+        $('#GetIncidentUnsafeConditionsButton').click(function (e) {
+            e.preventDefault();
+            getIncidentUnsafeConditions();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getIncidentUnsafeConditions();
+            }
+        });
+
+        /////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        var _$incidentUnsafePeoplesTable = $('#IncidentUnsafePeoplesTable');
+        var _incidentUnsafePeoplesService = abp.services.app.incidentUnsafePeoples;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.IncidentUnsafePeoples.Create'),
+            edit: abp.auth.hasPermission('Pages.IncidentUnsafePeoples.Edit'),
+            'delete': abp.auth.hasPermission('Pages.IncidentUnsafePeoples.Delete')
+        };
+
+        var _createOrEditModal11 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/IncidentUnsafePeoples/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentUnsafePeoples/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditIncidentUnsafePeopleModal'
+        });
+
+        var _viewIncidentUnsafePeopleModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/IncidentUnsafePeoples/ViewincidentUnsafePeopleModal',
+            modalClass: 'ViewIncidentUnsafePeopleModal'
+        });
+
+
+
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var dataTable11 = _$incidentUnsafePeoplesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _incidentUnsafePeoplesService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#IncidentUnsafePeoplesTableFilter').val(),
+                        nameFilter: $('#NameFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    _viewIncidentUnsafePeopleModal.open({ id: data.record.incidentUnsafePeople.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal11.open({ id: data.record.incidentUnsafePeople.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteIncidentUnsafePeople(data.record.incidentUnsafePeople);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "incidentUnsafePeople.name",
+                    name: "name"
+                }
+            ]
+        });
+
+        function getIncidentUnsafePeoples() {
+            dataTable11.ajax.reload();
+        }
+
+        function deleteIncidentUnsafePeople(incidentUnsafePeople) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _incidentUnsafePeoplesService.delete({
+                            id: incidentUnsafePeople.id
+                        }).done(function () {
+                            getIncidentUnsafePeoples(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+        $('#CreateNewIncidentUnsafePeopleButton').click(function () {
+            _createOrEditModal11.open();
+        });
+
+        $('#ExportToExcelButton').click(function () {
+            _incidentUnsafePeoplesService
+                .getIncidentUnsafePeoplesToExcel({
+                    filter: $('#IncidentUnsafePeoplesTableFilter').val(),
+                    nameFilter: $('#NameFilterId').val()
+                })
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditIncidentUnsafePeopleModalSaved', function () {
+            getIncidentUnsafePeoples();
+        });
+
+        $('#GetIncidentUnsafePeoplesButton').click(function (e) {
+            e.preventDefault();
+            getIncidentUnsafePeoples();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getIncidentUnsafePeoples();
+            }
+        });
 
     });
 })();

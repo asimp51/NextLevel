@@ -146,9 +146,30 @@ namespace GRC.LookUps
 		 [AbpAuthorize(AppPermissions.Pages_OrganizationalCharts_Delete)]
          public async Task Delete(EntityDto input)
          {
-            await _organizationalChartRepository.DeleteAsync(input.Id);
-         } 
+			foreach (OrganizationalChart item in await FindChildrenAsync(input.Id, recursive: true))
+			{
+				await _organizationalChartRepository.DeleteAsync(item);
+			}
 
+			await _organizationalChartRepository.DeleteAsync(input.Id);
+         }
+
+		public async Task<List<OrganizationalChart>> FindChildrenAsync(int? parentId, bool recursive = false)
+		{
+			if (!recursive)
+			{
+				return _organizationalChartRepository.GetAllList((OrganizationalChart ou) => ou.ParentId == parentId);
+			}
+
+			if (!parentId.HasValue)
+			{
+				return _organizationalChartRepository.GetAllList();
+			}
+
+			string code = await GetCodeAsync(parentId.Value);
+			return _organizationalChartRepository.GetAllList((OrganizationalChart ou) => ou.Code.StartsWith(code) && ou.Id != parentId.Value);
+		}
+		
 		public async Task<FileDto> GetOrganizationalChartsToExcel(GetAllOrganizationalChartsForExcelInput input)
          {
 			

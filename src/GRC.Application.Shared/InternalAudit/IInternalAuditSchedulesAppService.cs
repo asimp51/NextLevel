@@ -17,8 +17,15 @@ namespace GRC.InternalAudit
 		Task<GetInternalAuditScheduleForEditOutput> GetInternalAuditScheduleForEdit(EntityDto input);
 
         Task<object> CreateOrEdit(CreateOrEditInternalAuditScheduleDto input);
+        Task<dynamic> GetByAudit(int? planId);
+        Task<dynamic> GetByClause(int? planId);
+        Task<dynamic> GetByOrganizationProcess(int? planId);
 
-		Task Delete(EntityDto input);
+        Task<dynamic> AuditByDepartmentChart();
+        Task<dynamic> AuditChartYTD();
+        Task<dynamic> ByAuditFindingClassification();
+
+        Task Delete(EntityDto input);
 
 		Task<FileDto> GetInternalAuditSchedulesToExcel(GetAllInternalAuditSchedulesForExcelInput input);
 
