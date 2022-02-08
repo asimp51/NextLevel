@@ -203,12 +203,17 @@ namespace GRC.LookUps
 			[AbpAuthorize(AppPermissions.Pages_OrganizationalCharts)]
 			public async Task<List<OrganizationalChartUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
-				return await _lookup_userRepository.GetAll()
-					.Select(user => new OrganizationalChartUserLookupTableDto
+			return (from u in await _lookup_userRepository.GetAllListAsync()
+					join oc in await _organizationalChartRepository.GetAllListAsync() on u.Id equals oc.UserId into ps2
+					from sub in ps2.DefaultIfEmpty()
+					where u.Id != (sub==null ? 0 : sub.UserId)
+					select new OrganizationalChartUserLookupTableDto
 					{
-						Id = user.Id,
-						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
-					}).ToListAsync();
+						Id = u.Id,
+						DisplayName =u.FullName
+					}).ToList();
+					
+				
 			}
 
 
