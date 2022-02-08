@@ -1,3 +1,16 @@
+/*.modal {
+    display: block !important;
+}
+*/
+/*.modal-dialog {
+    overflow-y: initial !important
+}
+
+.modal-body {
+   
+    overflow-y: scroll;
+}*/
+
 .kanban-container {
     width: 100% !important;
     display: -webkit-box;

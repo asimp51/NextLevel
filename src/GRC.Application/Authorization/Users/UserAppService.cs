@@ -370,6 +370,41 @@ namespace GRC.Authorization.Users
             }
         }
 
+        //private async Task DesignationNames(IReadOnlyCollection<UserListDto> userListDtos)
+        //{
+        //    /* This method is optimized to fill role names to given list. */
+        //    var userIds = userListDtos.Select(u => u.Id);
+
+        //    foreach (var user in userListDtos)
+        //    {
+        //        var rolesOfUser = userRoles.Where(userRole => userRole.UserId == user.Id).ToList();
+        //        user.Roles = ObjectMapper.Map<List<UserListRoleDto>>(rolesOfUser);
+        //    }
+
+        //    var roleNames = new Dictionary<int, string>();
+        //    foreach (var roleId in distinctRoleIds)
+        //    {
+        //        var role = await _roleManager.FindByIdAsync(roleId.ToString());
+        //        if (role != null)
+        //        {
+        //            roleNames[roleId] = role.DisplayName;
+        //        }
+        //    }
+
+        //    foreach (var userListDto in userListDtos)
+        //    {
+        //        foreach (var userListRoleDto in userListDto.Roles)
+        //        {
+        //            if (roleNames.ContainsKey(userListRoleDto.RoleId))
+        //            {
+        //                userListRoleDto.RoleName = roleNames[userListRoleDto.RoleId];
+        //            }
+        //        }
+
+        //        userListDto.Roles = userListDto.Roles.Where(r => r.RoleName != null).OrderBy(r => r.RoleName).ToList();
+        //    }
+        //}
+
         private async Task FillRoleNames(IReadOnlyCollection<UserListDto> userListDtos)
         {
             /* This method is optimized to fill role names to given list. */

@@ -117,10 +117,9 @@ else
                 int i = 1;
                 @foreach (var itm in Model)
                 {
-                    <div data-repeater-item="">
+                    <div class="form-row" data-repeater-item="">
                         <input type="hidden" id="AgendaId" name="AgendaId" />
                         @*<label class="col-md-2 control-label">Meeting Agenda</label>*@
-                        <div class="form-row">
                             <div class="col-md-8 mb-3">
                                 <div class="form-group">
                                     <div class="input-group">
@@ -138,9 +137,9 @@ else
                                             <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
                                                 <strong><i class="fal fa-trash-alt"></i></strong>
                                             </a>
-                                            @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
+                                            <a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="">
                                                     <i class="fal fa-sticky-note"></i> Add Notes
-                                                </a>*@
+                                             </a>
 
 
                                         </div>
@@ -158,15 +157,13 @@ else
                                 <span class="percent percent-sign txt-color-orange">@itm.Progress</span>
                             </div>*@
                         @*</div>*@
-                    </div>
                     i = i + 1;
                 }
             }
             else
             {
-                <div data-repeater-item="">
+                <div class="form-row" data-repeater-item="">
                     <input type="hidden" id="AgendaId" name="AgendaId" />
-                    <div class="form-row">
                         <div class="col-md-8 mb-3">
                             <div class="form-group">
                                 <div class="input-group">
@@ -183,16 +180,15 @@ else
                                         <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
                                             <strong><i class="fal fa-trash-alt"></i></strong>
                                         </a>
-                                        @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
+                                        <a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="">
                                                 <i class="fal fa-sticky-note"></i> Add Notes
-                                            </a>*@
+                                            </a>
 
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
             }
 
         </div>
@@ -204,92 +200,7 @@ else
                 </div>
             </div>
         </div>
-        @*@if (Model.Count > 0)
-                    {
 
-                        <div id="kt_repeater_1">
-                            <div class="row">
-                                <div class="col-md-4"></div>
-                                <div data-repeater-list="Repeated">
-                                    <label for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
-                                    @foreach (var itm in Model)
-                                    {
-                                        <div data-repeater-item="">
-                                            <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
-                                            <div class="row">
-                                                <div class="col-md-2"></div>
-
-                                                <div class="col-md-5">
-                                                    <div class="form-group">
-                                                        <input class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-2">
-                                                    <a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
-                                                        <strong><i class="fa fa-trash-o fa-lg"></i></strong>
-                                                    </a>
-
-                                                    <a href="#" id="@itm.Id" class="btn btn-info btn-circle txt-color-white addNote">
-                                                        <i class="la la-plus"></i>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    }
-
-
-                                </div>
-                            </div>
-
-                        </div>
-
-
-                    }
-                    else
-                    {
-                    <div class="row">
-                        <div class="col-md-4"></div>
-                        <div data-repeater-list="Repeated">
-                            <label for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
-
-                                <div data-repeater-item="">
-                                    <input type="hidden" id="AgendaId" name="AgendaId"/>
-                                    <div class="row">
-                                        <div class="col-md-2"></div>
-
-                                        <div class="col-md-5">
-                                            <div class="form-group">
-                                                <input class="form-control" id="MeetingAgenda" type="text" name="MeetingAgenda" />
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2">
-                                            <a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
-                                                <strong><i class="fa fa-trash-o fa-lg"></i></strong>
-                                            </a>
-
-                                            <a href="#"  class="btn btn-info btn-circle txt-color-white addNote">
-                                                <i class="la la-plus"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-
-
-                        </div>
-                    </div>
-
-                    }
-                </div>
-            </div>
-            <div class="form-group row">
-                <label class="col-lg-2 col-form-label text-right"></label>
-                <div class="col-lg-4">
-                    <div data-repeater-create="" class="btn btn-primary btn-circle">
-                        <i class="la la-plus"></i>
-                    </div>
-                </div>
-            </div>*@
 
     </div>
 }

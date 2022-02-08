@@ -207,7 +207,7 @@ namespace GRC.LookUps
 					.Select(user => new OrganizationalChartUserLookupTableDto
 					{
 						Id = user.Id,
-						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
 					}).ToListAsync();
 			}
 

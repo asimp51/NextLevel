@@ -401,13 +401,35 @@ namespace GRC.InternalAudit
 			return data;
 
 		}
-		public async Task<dynamic> AuditChartYTD ()
+		public async Task<dynamic> AuditChartYTD()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
 
 			var data = await _storeProcedureRepository.GetStoreProcedureService("AuditChartYTD", parameters);
+
+			return data;
+
+		}
+		public async Task<dynamic> AuditCount()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("AuditCount", parameters);
+
+			return data;
+
+		}
+		public async Task<dynamic> AuditCountByStatus()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("AuditCountByStatus", parameters);
 
 			return data;
 
@@ -430,6 +452,17 @@ namespace GRC.InternalAudit
 			};
 
 			var data = await _storeProcedureRepository.GetStoreProcedureService("ByAuditFindingClassification", parameters);
+
+			return data;
+
+		}
+		public async Task<dynamic> ByAuditFindingClassificationChart()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("ByAuditFindingClassificationChart", parameters);
 
 			return data;
 

@@ -3,5 +3,7 @@
     public interface IEmailTemplateProvider
     {
         string GetDefaultTemplate(int? tenantId);
+        string GetAgendaTemplate(int? tenantId);
+
     }
 }

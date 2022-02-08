@@ -24,6 +24,8 @@ using System.Dynamic;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Abp.Authorization.Users;
 using GRC.Authorization.Roles;
+using Newtonsoft.Json;
+using System.Data;
 
 namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
 {
@@ -95,6 +97,10 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
             ViewBag.Financial = 0;
             ViewBag.External = 0;
             ViewBag.Favorite = false;
+            ViewBag.DepartmentData = null;
+            ViewBag.Classification = null;
+            ViewBag.AuditData = null;
+
            Chart chart = new Chart();
             Data datalist = new Data();
             Chart chart1 = new Chart();
@@ -102,168 +108,67 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
             Chart chart2 = new Chart();
             Data datalist2 = new Data();
             Random r = new Random();
-            List<string> dpt =new List<string>();
+            List<string> dpt = new List<string>();
             string[] Type = { "Internal Audit", "Operational Audit", "Financial Audit", "Supply Chain Audit", "Customer Audit", "External Audit" };
-            int[] Typeid = { 1,2,3,4,5,6};
-            int[] Classificationid = { 1, 2};
+            int[] Typeid = { 1, 2, 3, 4, 5, 6 };
+            int[] Classificationid = { 1, 2 };
             var labels = new List<KeyValuePair<long, string>>();
-               ViewBag.Favorite = IsFavorite;
-
-                   var DepartmentData = await _internalAuditSchedulesAppService.AuditByDepartmentChart();
-            //(from acl in await _internalAuditScheduleRepository.GetAllListAsync()
-            //                      join ind in await _internalAuditScheduleDepartmentsRepository.GetAllListAsync() on acl.Id equals ind.InternalAuditScheduleId into ps4
-            //                      from ind in ps4.DefaultIfEmpty()
-            //                      join ou in await _organizationUnitRepository.GetAllListAsync() on ind == null ? 0 : ind.OrganizationUnitId equals ou.Id into ps5
-            //                      from ou in ps5.DefaultIfEmpty()
-            //                      group new { acl, ou } by new { acl.AuditTypeId, Depatments = ou == null ? null : ou } into bGroup
-            //                      // where acl.CreationTime <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
-            //                      //    orderby bGroup.Key
-            //                      select new
-            //                      {
-            //                          Count = bGroup.Count(),
-            //                          Type = bGroup.Key.AuditTypeId,
-            //                          Department = bGroup.Key.Depatments
-            //                      }).ToList();
-            //DepartmentData = DepartmentData.Where(c => c.Department != null).ToList();
-            //if (DepartmentData.Count != 0)
-            //{
-            //    chart1.Type = Enums.ChartType.Bar;
-            //    dpt = DepartmentData.GroupBy(c => c.Department.DisplayName).Select(c => c.Key).ToList();
-            //    var dptid = DepartmentData.GroupBy(c => c.Department).ToList();
-            //    foreach (var itm in dptid)
-            //    {
-            //        labels.Add(new KeyValuePair<long, string>(itm.Key.Id, itm.Key.DisplayName));
-
-            //    }
-
-            //    datalist1.Labels = new List<string>(dpt);
-            //    datalist1.Datasets = new List<Dataset>();
-            //    foreach (var itm in Typeid)
-            //    {
-            //        var data = new List<double?>();
-
-            //        foreach (var itmr in labels)
-            //        {
-            //            var month = DepartmentData.Where(c => c.Department.Id == itmr.Key && c.Type == itm).FirstOrDefault();
-            //            if (month != null)
-            //            {
-            //                var totalData = DepartmentData.Where(c => c.Department.Id == itmr.Key && c.Type == itm).FirstOrDefault().Count;
-            //                data.Add(totalData);
-            //            }
-            //            else
-            //            {
-            //                data.Add(0);
-            //            }
+            ViewBag.Favorite = IsFavorite;
+            var DepartmentData = await _internalAuditSchedulesAppService.AuditByDepartmentChart();
+            if (DepartmentData.Count != 0)
+               {
+                 
+                ViewBag.DepartmentData = JsonConvert.SerializeObject(ChartData(DepartmentData));
+            }
+          
 
 
-            //        }
+            IEnumerable<dynamic> Classification = await _internalAuditSchedulesAppService.ByAuditFindingClassification();
+            
+            if (Classification.Count() != 0)
+            {
+                ViewBag.Major = Classification.Where(c => c.classification == 1).Sum(c => c.classificationCount);
+               ViewBag.Minor = Classification.Where(c => c.classification == 2).Sum(c => c.classificationCount);
+               ViewBag.Classification = JsonConvert.SerializeObject(Classification);
 
-            //        BarDataset dataset = new BarDataset()
-            //        {
+            }
+          
+            IEnumerable<dynamic> AuditCountByStatus = await _internalAuditSchedulesAppService.AuditCountByStatus();
 
-            //            Label = itm == 1 ? "Internal Audit" : itm == 2 ? "Operational Audit" : itm == 3 ? "Financial Audit" : itm == 4 ? "Supply Chain Audit" : itm == 5 ? "Customer Audit" : "External Audit",
-            //            Data = new List<double?>(data.ToArray()),
-            //            BackgroundColor = new List<ChartColor>
-            //{
-            //    ChartColor.FromRgba(Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), 0.2),
+          
+            if (AuditCountByStatus.Count() != 0)
+            {
+                ViewBag.Active = AuditCountByStatus.Where(c => c.Status != 6).Sum(c=>c.auditCount);
+                ViewBag.Completed = AuditCountByStatus.Where(c => c.Status == 6).Sum(c => c.auditCount);
+  
+            }
+            IEnumerable<dynamic> AuditCount = await _internalAuditSchedulesAppService.AuditCount();
 
-            //},
-            //            BorderColor = new List<ChartColor>
-            //{
-            //    ChartColor.FromRgb(Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256))),
+            if (AuditCount.Count() != 0)
+            {
+                
+                ViewBag.Supplier = AuditCount.Where(c => c.type == 4).Sum(c => c.auditCount);
+                ViewBag.Customer = AuditCount.Where(c => c.type == 5 || c.type == 6).Sum(c => c.auditCount);
+                ViewBag.Internal = AuditCount.Where(c => c.type == 1).Sum(c => c.auditCount);
+                ViewBag.Operational = AuditCount.Where(c => c.type == 2).Sum(c => c.auditCount);
+                ViewBag.Financial = AuditCount.Where(c => c.type == 3).Sum(c => c.auditCount);
+                ViewBag.External = AuditCount.Where(c => c.type == 6).Sum(c => c.auditCount);
 
-            //},
-            //            BorderWidth = new List<int>() { 1 }
-            //        };
-            //        datalist1.Datasets.Add(dataset);
+            }
+            IEnumerable<dynamic> AuditData = await _internalAuditSchedulesAppService.AuditChartYTD();
 
-            //    }
+            if (AuditData.Count() != 0)
+            {
 
+                ViewBag.AuditData = JsonConvert.SerializeObject(ChartDataYTD(AuditData));
+            }
+            IEnumerable<dynamic> ClassificationData = await _internalAuditSchedulesAppService.ByAuditFindingClassificationChart();
 
-            //}
+            if (ClassificationData.Count() != 0)
+            {
 
-
-            var Classification = await _internalAuditSchedulesAppService.ByAuditFindingClassification();
-                //(from acl in await _auditFindingRepository.GetAllListAsync()
-                //                      where acl.CreationTime <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
-                //                      group new { acl } by new { Classification = acl.Classification, Finding = acl } into bGroup
-                //                      select new
-                //                      {
-                //                          Count = bGroup.Count(),
-                //                          Classifi = bGroup.Key.Classification,
-                //                          Finding = bGroup.Key.Finding
-                //                      }).ToList();
-                //if (Classification.Count != 0)
-                //{
-                   ViewBag.Major = Classification.Where(c => c.classification == 1).Sum(c => c.classificationCount);
-                   ViewBag.Minor = Classification.Where(c => c.classification == 2).Sum(c => c.classificationCount);
-                //    datalist2.Labels = new List<string>(dpt);
-                //    datalist2.Datasets = new List<Dataset>();
-                //    foreach (var itm in Classificationid)
-                //    {
-                //        var data = new List<double?>();
-
-            //        foreach (var itmr in labels)
-            //        {
-            //            var month = Classification.Where(c => c.Finding.OrganizationUnitId == itmr.Key && c.Classifi == itm).FirstOrDefault();
-            //            if (month != null)
-            //            {
-            //                var totalData = Classification.Where(c => c.Finding.OrganizationUnitId == itmr.Key && c.Classifi == itm).Count();
-            //                data.Add(totalData);
-            //            }
-            //            else
-            //            {
-            //                data.Add(0);
-            //            }
-
-
-            //        }
-
-            //        BarDataset dataset = new BarDataset()
-            //        {
-
-            //            Label = itm == 1 ? "Major NCs" : "Minor NCs",
-            //            Data = new List<double?>(data.ToArray()),
-            //            BackgroundColor = new List<ChartColor>
-            //{
-            //    ChartColor.FromRgba(Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), 0.2),
-
-            //},
-            //            BorderColor = new List<ChartColor>
-            //{
-            //    ChartColor.FromRgb(Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256)), Convert.ToByte(r.Next(0, 256))),
-
-            //},
-            //            BorderWidth = new List<int>() { 1 }
-            //        };
-            //        datalist2.Datasets.Add(dataset);
-
-            //    }
-            //}
-            //var aDdata = AuditData.GroupBy(c => c.Department).Where(c=>c.Key!="").Select(c=>c.Key).Distinct().ToList();
-            var AuditData = await _internalAuditSchedulesAppService.AuditChartYTD();
-            //(from acl in await _internalAuditScheduleRepository.GetAllListAsync()
-            //                     // where acl.CreationTime <= DateTime.Now && acl.CreationTime > DateTime.Now.AddYears(-1)
-            //                 group acl by new { acl.Status, acl.AuditTypeId, acl.Date.Month } into bGroup
-            //                 //    orderby bGroup.Key
-            //                 select new
-            //                 {
-            //                     Count = bGroup.Count(),
-            //                     Status = bGroup.Key.Status,
-            //                     Type = bGroup.Key.AuditTypeId,
-            //                     Month = bGroup.Key.Month
-            //                 }).ToList();
-            //if (AuditData.Count != 0)
-            //{
-            //    ViewBag.Active = AuditData.Where(c => c.Status != 6).Sum(c => c.Count);
-            //    ViewBag.Completed = AuditData.Where(c => c.Status == 6).Sum(c => c.Count);
-            //ViewBag.Supplier = AuditData.Where(c => c.Type == 4).Sum(c => c.Count);
-            //ViewBag.Customer = AuditData.Where(c => c.Type == 5 || c.Type == 6).Sum(c => c.Count);
-            //ViewBag.Internal = AuditData.Where(c => c.Type == 1).Sum(c => c.Count);
-            //ViewBag.Operational = AuditData.Where(c => c.Type == 2).Sum(c => c.Count);
-            //ViewBag.Financial = AuditData.Where(c => c.Type == 3).Sum(c => c.Count);
-            //ViewBag.External = AuditData.Where(c => c.Type == 6).Sum(c => c.Count);
-
+                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+            }
             //chart.Type = Enums.ChartType.Bar;
 
             //    var labelsm = new List<KeyValuePair<int, string>> {
@@ -388,7 +293,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
             //    }
             //};
 
-           var Auditor = (from u in await _userRepository.GetAllListAsync()
+            var Auditor = (from u in await _userRepository.GetAllListAsync()
                        join ur in await _userRoleRepository.GetAllListAsync() on u.Id equals ur.UserId
                        join rr in await _roleRepository.GetAllListAsync() on ur.RoleId equals rr.Id
                        where rr.Name == "Auditor"
@@ -401,7 +306,130 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
 
             return await Task.FromResult((IViewComponentResult)View());
         }
-       
+
+        public static object[] ChartDataYTD(dynamic chartdata)
+        {
+
+            object[] array = new object[chartdata.Count+1];
+
+            for (int i = 0; i < 1; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count-1];
+                int k = -1;
+
+                foreach (var item in anonymousDictionary)
+                {
+                    if (k != -1)
+                    {
+                        array1[k] = item.Key;
+                    }
+                    // array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+
+                    k++;
+                }
+                array[i] = (array1);
+
+            }
+            int j = 1;
+            for (int i = 0; i < chartdata.Count; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count-1];
+
+                int k = -1;
+                foreach(var item in anonymousDictionary)
+                {
+                    if (k != -1)
+                    {
+                        array1[k] = item.Value;
+                    }
+                   
+                    k++;
+
+                }
+                array[j] = (array1);
+                j++;
+            }
+
+
+
+            return array;
+        }
+
+
+        public static object[] ChartData(dynamic chartdata)
+        {
+
+            object[] array = new object[chartdata.Count+1];
+            for (int i = 0; i < 1; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
+
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
+                    
+                        array1[k] = item.Key ;
+                   
+                    k++;
+
+                }
+                array[i] = (array1);
+
+            }
+            int j = 1;
+            for (int i = 0; i < chartdata.Count; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
+
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
+                   
+                        array1[k] = item.Value;
+                    
+                    k++;
+
+                }
+                array[j] =(array1);
+                j++;
+
+            }
+
+
+
+            return array;
+        }
+
+        //public static DataTable Convert(dynamic data)
+        //{
+        //    IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+        //    DataTable dt = new DataTable();
+        //    foreach (var item in anonymousDictionary)
+        //    { 
+        //      dt.Columns.Add(item.Key=="1"? "Internal Audit" : item.Key == "2" ? "Operational Audit" : item.Key == "3" ? "Financial Audit" : item.Key == "4" ? "Supply Chain Audit" : item.Key == "5" ? "Customer Audit" : item.Key == "6"? "External Audit":item.Key, typeof(string));
+
+        //    }
+
+        //    for (int i = 0; i < data.Count; i++)
+        //    {
+        //        object[] array = new object[dt.Columns.Count];
+                
+        //        int j = 0;
+        //        foreach (var item in data[i])
+        //        {
+        //            array[j] = item;
+        //            j++;
+        //        }
+        //        dt.Rows.Add(array);
+               
+        //    }
+
+        //    return dt;
+        //}
 
     }
 }

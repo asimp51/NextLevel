@@ -459,11 +459,11 @@
                     data: "incidentClassification.name",
                     name: "name"
                 },
-                {
-                    targets: 2,
-                    data: "incidentClassification.description",
-                    name: "description"
-                }
+                //{
+                //    targets: 2,
+                //    data: "incidentClassification.description",
+                //    name: "description"
+                //}
             ]
         });
 
@@ -627,11 +627,11 @@
                     data: "injuryClassification.name",
                     name: "name"
                 },
-                {
-                    targets: 2,
-                    data: "injuryClassification.description",
-                    name: "description"
-                }
+                //{
+                //    targets: 2,
+                //    data: "injuryClassification.description",
+                //    name: "description"
+                //}
             ]
         });
 
@@ -797,11 +797,11 @@
                     data: "environmentCondition.name",
                     name: "name"
                 },
-                {
-                    targets: 2,
-                    data: "environmentCondition.description",
-                    name: "description"
-                }
+                //{
+                //    targets: 2,
+                //    data: "environmentCondition.description",
+                //    name: "description"
+                //}
             ]
         });
 
@@ -1126,11 +1126,11 @@
                     data: "possibleCause.name",
                     name: "name"
                 },
-                {
-                    targets: 2,
-                    data: "possibleCause.description",
-                    name: "description"
-                }
+                //{
+                //    targets: 2,
+                //    data: "possibleCause.description",
+                //    name: "description"
+                //}
             ]
         });
 
@@ -1293,11 +1293,11 @@
                     data: "suggestedChange.name",
                     name: "name"
                 },
-                {
-                    targets: 2,
-                    data: "suggestedChange.description",
-                    name: "description"
-                }
+                //{
+                //    targets: 2,
+                //    data: "suggestedChange.description",
+                //    name: "description"
+                //}
             ]
         });
 
@@ -1460,11 +1460,11 @@
                     data: "incidentTreatment.name",
                     name: "name"
                 },
-                {
-                    targets: 2,
-                    data: "incidentTreatment.description",
-                    name: "description"
-                }
+                //{
+                //    targets: 2,
+                //    data: "incidentTreatment.description",
+                //    name: "description"
+                //}
             ]
         });
 

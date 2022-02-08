@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Text;
+using System.Threading.Tasks;
 using GRC.Chat;
 
 namespace GRC.Authorization.Users
@@ -21,6 +22,7 @@ namespace GRC.Authorization.Users
         /// <param name="user">User</param>
         /// <param name="link">Password reset link (optional)</param>
         Task SendPasswordResetLinkAsync(User user, string link = null);
+        Task<StringBuilder> RepalceBody(string Template, int? tenantId);
 
         /// <summary>
         /// Sends an email for unread chat message to user's email.

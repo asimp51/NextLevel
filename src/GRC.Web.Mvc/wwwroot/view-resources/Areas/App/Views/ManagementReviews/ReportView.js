@@ -156,20 +156,26 @@
             }
             $('#meetingTypeId,#organizationUnitId').removeAttr('disabled');
             debugger;
-            var sig = instance.getSignatureString();
-            if (sig == "[]") {
-                abp.notify.warn(app.localize('Pleasesignthedocument'));
-                return;
-            }
-            $("#Signature").val(sig)
-            $('.sigPad').signaturePad({
-                displayOnly: true
-            }).regenerate(sig);
-            $('#templateMRM').text($("div.templateMRM").html());
+            //var sig = instance.getSignatureString();
+            //if (sig == "[]") {
+            //    abp.notify.warn(app.localize('Pleasesignthedocument'));
+            //    return;
+            //}
+            //$("#Signature").val(sig)
+            //$('.sigPad').signaturePad({
+            //    displayOnly: true
+            //}).regenerate(sig);
+            html2canvas(document.querySelector("#tempMRM")).then(canvas => {
+                var base64 = canvas.toDataURL('image/png');
+                console.log(base64);
+                alert(base64)
+               $('#templateMRM').val(base64)
+            });
+          //  $('#templateMRM').text($("div.templateMRM").html());
 
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
             var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
-            managementReview.TemplateMRM = $('#templateMRM').html();
+            managementReview.TemplateMRM = $('#templateMRM').val();
 
             $("#Participant :selected").each(function () {
                 Participant.push(this.value);

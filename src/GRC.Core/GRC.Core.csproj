@@ -51,6 +51,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Net\Emailing\EmailTemplates\MeetingAgenda.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\MeetingAgenda.html" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Abp.AspNetZeroCore" Version="2.1.0" />
     <PackageReference Include="Dapper" Version="2.0.123" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="4.0.0" />

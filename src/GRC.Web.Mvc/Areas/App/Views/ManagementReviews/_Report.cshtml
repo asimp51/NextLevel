@@ -11,12 +11,12 @@
     @*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("MeetingNotification")))*@
     <div class="modal-body">
 
-        <div data-size="A4" class="templateMRM">
+        <div data-size="A4" id="tempMRM" class="templateMRM">
             <div class="row">
                 <div class="col-sm-12">
                     <div class="d-flex align-items-center mb-5">
                         <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
-                            <img src="@Model.GetLogoUrl(ApplicationPath,"")" width="150" height="55" alt="ThinkISO">
+                            <img src="@Model.GetLogoUrl(ApplicationPath,"")" width="150" height="55" alt="Next Level">
                             <small class="text-muted mb-0 fs-xs">
                                 </small>
                             <!-- barcode demo only -->
@@ -229,7 +229,7 @@
                     </p>
                 </div>
             </div>
-            <div class="row">
+            <!--<div class="row">
                 <div class="col-sm-12">
 
                     <div class="sigPad" id="smoothed" style="width:404px;">
@@ -243,7 +243,7 @@
                             <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
                         </div>
                     </div>
-                </div>
+                </div>-->
                 @*<pre class="brush:xml;"><form method="post" action="" class="sigPad">
                                         <label for="name">Type your name</label>
                                         <input type="text" name="name" id="name" class="name">
@@ -263,7 +263,7 @@
                     </form></pre>*@
 
 
-            </div>
+            <!--</div>-->
 
         </div>
     </div>

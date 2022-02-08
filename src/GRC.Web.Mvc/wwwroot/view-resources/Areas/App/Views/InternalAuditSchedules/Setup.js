@@ -45,6 +45,7 @@
             processing: true,
             responsive: true,
             fixedHeader: true,
+            bFilter:false,
             listAction: {
                 ajaxFunction: _ltAuditCriteriasService.getAll,
                 inputFilter: function () {
@@ -262,6 +263,8 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
+
             ajax: function (data, callback, settings) {
                 debugger
 

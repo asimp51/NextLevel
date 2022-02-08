@@ -4,6 +4,7 @@ using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 using System.Collections.Generic;
 using GRC.Sessions.Dto;
+using System.Web.Mvc;
 
 namespace GRC.MRM.Dtos
 {
@@ -78,6 +79,7 @@ namespace GRC.MRM.Dtos
 
 		public string StartTimeS { get; set; }
 
+		[AllowHtml]
 		public string TemplateMRM { get; set; }
 
 		public string EndTimeS { get; set; }

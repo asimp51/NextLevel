@@ -23,7 +23,11 @@ namespace GRC.InternalAudit
 
         Task<dynamic> AuditByDepartmentChart();
         Task<dynamic> AuditChartYTD();
+        Task<dynamic> AuditCount();
+        Task<dynamic> AuditCountByStatus();
+
         Task<dynamic> ByAuditFindingClassification();
+        Task<dynamic> ByAuditFindingClassificationChart();
 
         Task Delete(EntityDto input);
 

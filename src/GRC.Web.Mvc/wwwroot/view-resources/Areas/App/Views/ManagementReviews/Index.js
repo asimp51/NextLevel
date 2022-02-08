@@ -52,45 +52,47 @@
             paging: true,
             serverSide: true,
             processing: true,
-            ajax: function (data, callback, settings) {
-                debugger
+            //ajax: function (data, callback, settings) {
+            //    debugger
 
-                var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
-                filter.maxResultCount = data.length;
-                filter.skipCount = data.start;
-                abp.ui.setBusy(_$managementReviewsTable);
-                _managementReviewsService.getAll(filter).done(function (result) {
-                    callback({
-                        recordsTotal: result.totalCount,
-                        recordsFiltered: result.totalCount,
-                        data: result.items
-                    });
-                }).always(function () {
-                    abp.ui.clearBusy(_$managementReviewsTable);
-                });
+            //    var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
+            //    filter.maxResultCount = data.length;
+            //    filter.skipCount = data.start;
+            //    abp.ui.setBusy(_$managementReviewsTable);
+            //    _managementReviewsService.getAll(filter).done(function (result) {
+            //        callback({
+            //            recordsTotal: result.totalCount,
+            //            recordsFiltered: result.totalCount,
+            //            data: result.items
+            //        });
+            //    }).always(function () {
+            //        abp.ui.clearBusy(_$managementReviewsTable);
+            //    });
 
-            },
-
-            //listAction: {
-            //    ajaxFunction: _managementReviewsService.getAll,
-            //    inputFilter: function () {
-            //        return {
-            //            filter: $('#ManagementReviewsTableFilter').val(),
-            //            minStartTimeFilter: getDateFilter($('#MinStartTimeFilterId')),
-            //            maxStartTimeFilter: getDateFilter($('#MaxStartTimeFilterId')),
-            //            meetingLocationFilter: $('#MeetingLocationFilterId').val(),
-            //            minEndTimeFilter: getDateFilter($('#MinEndTimeFilterId')),
-            //            maxEndTimeFilter: getDateFilter($('#MaxEndTimeFilterId')),
-            //            isNotifyFilter: $('#IsNotifyFilterId').val(),
-            //            isCompletedFilter: $('#IsCompletedFilterId').val(),
-            //            ltMeetingTypeMeetingTypeNameFilter: $('#LTMeetingTypeMeetingTypeNameFilterId').val(),
-            //            organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-            //            ltMonitoringFrequencyFrequencyNameFilter: $('#LTMonitoringFrequencyFrequencyNameFilterId').val()
-            //        };
-            //    }
             //},
+
+            listAction: {
+                ajaxFunction: _managementReviewsService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#ManagementReviewsTableFilter').val(),
+                        //minStartTimeFilter: getDateFilter($('#MinStartTimeFilterId')),
+                        //maxStartTimeFilter: getDateFilter($('#MaxStartTimeFilterId')),
+                        meetingLocationFilter: $('#MeetingLocationFilterId').val(),
+                        //minEndTimeFilter: getDateFilter($('#MinEndTimeFilterId')),
+                        //maxEndTimeFilter: getDateFilter($('#MaxEndTimeFilterId')),
+                        isNotifyFilter: $('#IsNotifyFilterId').val(),
+                        isCompletedFilter: $('#IsCompletedFilterId').val(),
+                        ltMeetingTypeMeetingTypeNameFilter: $('#LTMeetingTypeMeetingTypeNameFilterId').val(),
+                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+                        ltMonitoringFrequencyFrequencyNameFilter: $('#LTMonitoringFrequencyFrequencyNameFilterId').val()
+                    };
+                }
+            },
             responsive: true,
             fixedHeader: true,
+            bFilter: false,
+
             dom:
                 /*	--- Layout Structure 
                     --- Options
@@ -118,11 +120,11 @@
                 "<'row'<'col-sm-12'tr>>" +
                 "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
             buttons: [
-                {
-                    text: 'Create New Meeting',
-                    titleAttr: 'Create New Meeting',
-                    className: 'btn btn-success btn-sm mr-1 create'
-                },
+                //{
+                //    text: 'Create New Meeting',
+                //    titleAttr: 'Create New Meeting',
+                //    className: 'btn btn-success btn-sm mr-1 create'
+                //},
                 {
                     extend: 'colvis',
                     text: 'Column Visibility',
@@ -171,16 +173,16 @@
 
                         return `
                             <div class='d-flex demo'>
-                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.managementReview.id}">
+                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.managementReview.id}">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
-                            <a  class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1 editdata' href='/App/ManagementReviews/CreateOrEdit/${full.managementReview.id}' title='Go to Meeting'>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/ManagementReviews/CreateOrEdit/${full.managementReview.id}' title='Go to Meeting'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
-                        <a class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1  renotify' href='javascript:void(0);' data-id="${full.managementReview.id}" title='Re Notify'>
+                        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  renotify' href='javascript:void(0);' data-id="${full.managementReview.id}" title='Re Notify'>
                        <i class=\"fal fa-bell\"></i>
                           </a>
-                        <a class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.managementReview.id}" title='View Minutes '><i class=\"fal fa-eye\"></i></a>
+                        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.managementReview.id}" title='View Minutes '><i class=\"fal fa-eye\"></i></a>
                        
                         </div>`;
 

@@ -131,7 +131,7 @@ var myapp_config = {
 var initApp = function (e) {
     return e.listFilter = function (t, e, o) {
         o ? $(o).addClass("js-list-filter") : $(t).addClass("js-list-filter"), $(e).change(function () {
-            var e = $(this).val().toLowerCase(),
+            var e = $(this).val(),//.toLowerCase(),
                 o = $(t).next().filter(".js-filter-message");
             return 1 < e.length ? ($(t).find($("[data-filter-tags]:not([data-filter-tags*='" + e + "'])")).parentsUntil(t).removeClass("js-filter-show").addClass("js-filter-hide"), $(t).find($("[data-filter-tags*='" + e + "']")).parentsUntil(t).removeClass("js-filter-hide").addClass("js-filter-show"), o && o.text("showing " + $(t).find("li.js-filter-show").length + " from " + $(t).find("[data-filter-tags]").length + " total")) : ($(t).find("[data-filter-tags]").parentsUntil(t).removeClass("js-filter-hide js-filter-show"), o && o.text("")), !1
         }).keyup((myapp_config.filterDelay, function (e) {

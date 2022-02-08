@@ -14,7 +14,7 @@
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
-            format: 'DD/MM/YYYY hh:mm'
+            format: 'DD/MM/YYYY hh:mm a'
         });
         function formatState(state) {
             if (!state.id) {
@@ -109,32 +109,32 @@
             }
         });
 
-        $(document).on('focusout', '.meetingAgenda', function (event) {
-            debugger;
-            event.stopImmediatePropagation();
-            var param = $("#meetingTypeId").val();
-            var id = $(this).parent().parent().parent().parent().parent().find("input[id='AgendaId'").val();
-            //id = id.substring(13);
-            var MRid = parseInt($("#id").val());
-            abp.ui.setBusy();
-            _managementReviewAgendasService.createOrEdit({
-                id: id,
-                managementReviewId: MRid,
-                meetingAgenda: this.value
-            }).done(function () {
-                debugger;
-                abp.notify.info(app.localize('SavedSuccessfully'));
-                abp.event.trigger('app.UpdateAgenda', { meetingtypeId: param, id: MRid });
+        //$(document).on('focusout', '.meetingAgenda', function (event) {
+        //    debugger;
+        //    event.stopImmediatePropagation();
+        //    var param = $("#meetingTypeId").val();
+        //    var id = $(this).parent().parent().parent().parent().parent().find("input[id='AgendaId'").val();
+        //    //id = id.substring(13);
+        //    var MRid = parseInt($("#id").val());
+        //    abp.ui.setBusy();
+        //    _managementReviewAgendasService.createOrEdit({
+        //        id: id,
+        //        managementReviewId: MRid ,
+        //        meetingAgenda: this.value
+        //    }).done(function () {
+        //        debugger;
+        //        abp.notify.info(app.localize('SavedSuccessfully'));
+        //        abp.event.trigger('app.UpdateAgenda', { meetingtypeId: param, id: MRid});
 
-                // abp.event.trigger('app.createOrEditManagementReviewAgendaModalSaved');
-                //   $("div[id='ion']").show();
-                //  $("a[class='addNote']").show();
-                //   $("a")[1].style.visibility = "visible";
+        //       // abp.event.trigger('app.createOrEditManagementReviewAgendaModalSaved');
+        //     //   $("div[id='ion']").show();
+        //      //  $("a[class='addNote']").show();
+        //     //   $("a")[1].style.visibility = "visible";
 
-            }).always(function () {
-                abp.ui.clearBusy();
-            });
-        });
+        //    }).always(function () {
+        //        abp.ui.clearBusy();
+        //    });
+        //});
 
         abp.event.on('app.UpdateAgenda', function (data) {
             UpdateAgenda(data);
@@ -162,13 +162,34 @@
 
                         show: function () {
                             debugger;
-                            //  $(this).find("a")[1].style.visibility = "hidden";
-                            //   $(this).find("a[id='" + id + "']").hide();
-                            //   $(this).find("a")[1].hide();
+                            $(this).find("a")[1].style.visibility = "hidden";
+                            $(this).find("input[id='AgendaId'").attr("value", "0");
 
-                            //$(this).find("div[id='addNote']").children("a[class='addNote']").hide();
+                            $(this).find("div[id='ion']").hide();
+                            //  $(this).find("a[id='" + id+"']").hide();
+                            //$('.js-easy-pie-chart').easyPieChart({
+                            //    barColor: '#5b835b',
+                            //    trackColor: '#f9f9f9',
+                            //    scaleColor: '#dfe0e0',
+                            //    scaleLength: 5,
+                            //    lineCap: 'round',
+                            //    lineWidth: 3,
+                            //    trackWidth: undefined,
+                            //    size: 50,
+                            //    rotate: 0, // in degrees
+                            //    animate: {
+                            //        duration: 1000,
+                            //        enabled: true
+                            //    },
+                            //});
+
                             var repeaterItems = $('span[id="increment"]').length;
                             $(this).find("span[id='increment'").text(repeaterItems);
+                            var id = $(this).find("a")[1].id;
+                            $(this).find("a[id='" + id + "'").attr('id', "0");
+
+                            //  $(this).find("a[class='addNote'").val(0);
+
                             $(this).slideDown();
                         },
 
@@ -263,21 +284,21 @@
 
                 $(this).find("div[id='ion']").hide();
                 //  $(this).find("a[id='" + id+"']").hide();
-                $('.js-easy-pie-chart').easyPieChart({
-                    barColor: '#5b835b',
-                    trackColor: '#f9f9f9',
-                    scaleColor: '#dfe0e0',
-                    scaleLength: 5,
-                    lineCap: 'round',
-                    lineWidth: 3,
-                    trackWidth: undefined,
-                    size: 50,
-                    rotate: 0, // in degrees
-                    animate: {
-                        duration: 1000,
-                        enabled: true
-                    },
-                });
+                //$('.js-easy-pie-chart').easyPieChart({
+                //    barColor: '#5b835b',
+                //    trackColor: '#f9f9f9',
+                //    scaleColor: '#dfe0e0',
+                //    scaleLength: 5,
+                //    lineCap: 'round',
+                //    lineWidth: 3,
+                //    trackWidth: undefined,
+                //    size: 50,
+                //    rotate: 0, // in degrees
+                //    animate: {
+                //        duration: 1000,
+                //        enabled: true
+                //    },
+                //});
 
                 var repeaterItems = $('span[id="increment"]').length;
                 $(this).find("span[id='increment'").text(repeaterItems);
@@ -357,21 +378,21 @@
 
                             $(this).find("div[id='ion']").hide();
                             //  $(this).find("a[id='" + id+"']").hide();
-                            $('.js-easy-pie-chart').easyPieChart({
-                                barColor: '#5b835b',
-                                trackColor: '#f9f9f9',
-                                scaleColor: '#dfe0e0',
-                                scaleLength: 5,
-                                lineCap: 'round',
-                                lineWidth: 3,
-                                trackWidth: undefined,
-                                size: 50,
-                                rotate: 0, // in degrees
-                                animate: {
-                                    duration: 1000,
-                                    enabled: true
-                                },
-                            });
+                            //$('.js-easy-pie-chart').easyPieChart({
+                            //    barColor: '#5b835b',
+                            //    trackColor: '#f9f9f9',
+                            //    scaleColor: '#dfe0e0',
+                            //    scaleLength: 5,
+                            //    lineCap: 'round',
+                            //    lineWidth: 3,
+                            //    trackWidth: undefined,
+                            //    size: 50,
+                            //    rotate: 0, // in degrees
+                            //    animate: {
+                            //        duration: 1000,
+                            //        enabled: true
+                            //    },
+                            //});
 
                             var repeaterItems = $('span[id="increment"]').length;
                             $(this).find("span[id='increment'").text(repeaterItems);

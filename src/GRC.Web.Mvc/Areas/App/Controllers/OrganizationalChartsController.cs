@@ -17,6 +17,8 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using GRC.MultiTenancy;
 using Abp.Runtime.Session;
+using GRC.Authorization.Users;
+using GRC.Web.Areas.App.Models.Users;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -26,11 +28,13 @@ namespace GRC.Web.Areas.App.Controllers
     {
         private readonly IOrganizationalChartsAppService _organizationalChartsAppService;
         private readonly TenantManager _tenantManager;
+        private readonly IUserAppService _userAppService;
 
-        public OrganizationalChartsController(TenantManager tenantManager,IOrganizationalChartsAppService organizationalChartsAppService)
+        public OrganizationalChartsController(IUserAppService userAppService,TenantManager tenantManager,IOrganizationalChartsAppService organizationalChartsAppService)
         {
             _organizationalChartsAppService = organizationalChartsAppService;
             _tenantManager = tenantManager;
+            _userAppService = userAppService;
         }
 
         public ActionResult Index()
@@ -75,6 +79,15 @@ namespace GRC.Web.Areas.App.Controllers
 				return View(viewModel);
 			}
 
+        public async Task<PartialViewResult> ViewDetail(long? id)
+        {
+            var output = await _userAppService.GetUserForEdit(new NullableIdDto<long> { Id = id });
+            var viewModel = ObjectMapper.Map<CreateOrEditUserModalViewModel>(output);
+           // viewModel.DesignationList = await _userAppService.GetAllDesignationForTableDropdown();
+           // viewModel.PasswordComplexitySetting = await _passwordComplexitySettingStore.GetSettingsAsync();
+
+            return PartialView("_ViewDetail", viewModel);
+        }
         public async Task<PartialViewResult> CreateOrEditModal(int? id, int? parentId)
         {
             GetOrganizationalChartForEditOutput getOrganizationalChartForEditOutput;

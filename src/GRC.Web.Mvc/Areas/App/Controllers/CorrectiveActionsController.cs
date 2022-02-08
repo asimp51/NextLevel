@@ -265,7 +265,7 @@ namespace GRC.Web.Areas.App.Controllers
             ////////////////////// AjaxBased ///////////////////////////////
             var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
 
-            string tenant = "Think ISO";
+            string tenant = "Next Level";
 
             if (AbpSession.TenantId != null)
             {

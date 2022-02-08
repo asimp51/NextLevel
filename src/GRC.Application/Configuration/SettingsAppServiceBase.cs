@@ -3,6 +3,7 @@ using Abp.Net.Mail;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration.Dto;
 using GRC.Configuration.Host.Dto;
+using System;
 
 namespace GRC.Configuration
 {
@@ -23,11 +24,18 @@ namespace GRC.Configuration
 
         public async Task SendTestEmail(SendTestEmailInput input)
         {
-            await _emailSender.SendAsync(
-                input.EmailAddress,
-                L("TestEmail_Subject"),
-                L("TestEmail_Body")
-            );
+            try
+            {
+                await _emailSender.SendAsync(
+                    input.EmailAddress,
+                    L("TestEmail_Subject"),
+                    L("TestEmail_Body")
+                );
+            }
+            catch(Exception ex)
+            {
+
+            }
         }
 
         public ExternalLoginSettingsDto GetEnabledSocialLoginSettings()
