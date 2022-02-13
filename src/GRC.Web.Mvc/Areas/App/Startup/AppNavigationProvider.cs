@@ -1329,8 +1329,8 @@ namespace GRC.Web.Areas.App.Startup
                            // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions,L("CorrectiveActionsManagement"),url: "App/CorrectiveActions", icon: "fas fa-bug", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions)))
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions, L("CorrectiveActionsManagement"), icon: "fas fa-bug", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions, L("Dashboard"), url: "App/CorrectiveActions", icon: "fas fa-bug", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions)))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActionsSetup, L("Setup"), url: "App/CorrectiveActions/Setup", icon: "fa fa-wrench")))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions, L("Dashboard"), url: "App/CorrectiveActions", icon: "fas fa-bug", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions))))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActionsSetup, L("Setup"), url: "App/CorrectiveActions/Setup", icon: "fa fa-wrench")))
 
                                       .AddItem(new MenuItemDefinition(AppPageNames.Application.RiskManagement, L("RiskManagement"), icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks))
                           //    .AddItem(new MenuItemDefinition(AppPageNames.Common.Consequences,L("Consequences"),url: "App/Consequences",icon: "flaticon-more"))

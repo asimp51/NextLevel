@@ -58,5 +58,17 @@ namespace GRC.CAR
 		Task<List<CorrectiveActionUserLookupTableDto>> GetAllFindingDropdown(int id);
 
 
+		Task<dynamic> CARByDepartmentChart();
+		Task<dynamic> CARChartYTD();
+		Task<dynamic> CARCountByStatus();
+		Task<dynamic> ByCARCategoryChart();
+		Task<dynamic> ByCARSourceChart();
+		Task<dynamic> ByCARCountBySource();
+
+		Task<dynamic> CARStatusByDepartmentChart();
+
+		Task<dynamic> CARCategoryByDepartmentChart();
+
+
 	}
 }

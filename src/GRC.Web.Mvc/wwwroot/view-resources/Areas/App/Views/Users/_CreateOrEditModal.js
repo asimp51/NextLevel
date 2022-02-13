@@ -72,8 +72,8 @@
             }
 
             var assignedRoleNames = _findAssignedRoleNames();
-           
-            if ($('.sigPad').signaturePad().getSignatureString().length == 0) {
+            debugger;
+            if ($('.sigPad').signaturePad().getSignatureString().length <=20) {
                 $("#Signature").val($('#Sign').val())
             }
             else {

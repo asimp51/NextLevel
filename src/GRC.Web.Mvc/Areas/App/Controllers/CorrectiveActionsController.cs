@@ -309,6 +309,13 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(true);
         }
 
+        [HttpPost]
+        public async Task<ViewComponentResult> GetStatsVC()
+        {
+
+            return ViewComponent("CARStats");
+        }
+
         private string GetUniqueFileName(string fileName)
         {
             fileName = Path.GetFileName(fileName);

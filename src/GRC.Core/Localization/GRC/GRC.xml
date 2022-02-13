@@ -687,10 +687,23 @@
     <text name="IsNotified">Customer notified of changes and residual and new risk(when required by the contract)</text>
     <text name="NotIsNotified">Not is notified</text>
     <text name="IsEffective">Is effective</text>
+    <text name="OpenCA">Open CA</text>
+    <text name="ClosedCA">Closed CA</text>
+    <text name="InProcessCA">In Process CA</text>
+    <text name="OverdueCA">Overdue CA</text>
+    <text name="InternalCA">Internal CA</text>
+    <text name="ExternalCA">External CA</text>
+
+    <text name="ByCARClassification">By CAR Classification</text>
+    <text name="ByCatogory">By Catogory</text>
+    <text name="BySource">By Source</text>
+    <text name="NoOfCARByDepartment">No Of CAR By Department</text>
+    <text name="NoOfCARByStatus">No Of CAR By Status</text>
+
     <text name="NotIsEffective">Not is effective</text>
     <text name="ActionSignature">Action signature</text>
     <text name="CorrectiveActionsHeaderInfo">Corrective actions header info</text>
-    <text name="CreateNewCorrectiveAction">Create new corrective action</text>
+    <text name="CreateNewCorrectiveAction">Create New Corrective Action</text>
     <text name="EditCorrectiveAction">Edit corrective action</text>
     <text name="DeleteCorrectiveAction">Delete corrective action</text>
     <text name="CorrectiveActions">Corrective Actions</text>

@@ -24,6 +24,7 @@ using GRC.Notifications;
 using Abp.Notifications;
 using GRC.EntityFrameworkCore.StoreProcedure;
 using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.CAR
 {
@@ -1201,6 +1202,100 @@ namespace GRC.CAR
                 }).ToListAsync();
         }
 
+
+
+        public async Task<dynamic> CARChartYTD()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("CARChartYTD", parameters);
+
+            return data;
+
+        }
+        public async Task<dynamic> CARCountByStatus()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("CARCountByStatus", parameters);
+
+            return data;
+
+        }
+        public async Task<dynamic> CARByDepartmentChart()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("CARByDepartmentChart", parameters);
+
+            return data;
+
+        }
+        public async Task<dynamic> ByCARCategoryChart()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("ByCARCategoryChart", parameters);
+
+            return data;
+
+        }
+        public async Task<dynamic> ByCARSourceChart()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("ByCARSourceChart", parameters);
+
+            return data;
+
+        }
+
+        public async Task<dynamic> ByCARCountBySource()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("ByCARCountBySource", parameters);
+
+            return data;
+
+        }
+
+
+        public async Task<dynamic> CARStatusByDepartmentChart()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("CARStatusByDepartmentChart", parameters);
+
+            return data;
+
+        }
+
+        public async Task<dynamic> CARCategoryByDepartmentChart()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("CARCategoryByDepartmentChart", parameters);
+
+            return data;
+
+        }
 
     }
 }
