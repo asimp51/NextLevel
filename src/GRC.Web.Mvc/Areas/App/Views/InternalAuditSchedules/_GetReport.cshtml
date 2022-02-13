@@ -35,7 +35,7 @@
                     @await Component.InvokeAsync(typeof(ByClauseViewComponent), new { auditPlanId = PlanId, Type = Type })
                 </div>
                 <div id="pie3">
-                    @await Component.InvokeAsync(typeof(BySubClauseViewComponent), new { auditPlanId = PlanId, Type = Type })
+                    @*@await Component.InvokeAsync(typeof(BySubClauseViewComponent), new { auditPlanId = PlanId, Type = Type })*@
                 </div>
             }
             else if (Ischart == 2)
@@ -99,7 +99,9 @@
                                 paging: true,
                                 serverSide: true,
                                 processing: true,
-                                responsive:true,
+                                responsive: true,
+                                bFilter: false,
+
                                 createdRow: function (row, data, dataIndex) {
                                   
                                     if (data.auditFinding.classification == 4) {
@@ -128,43 +130,62 @@
                                     }
                                 },
                                 columnDefs: [
+                                    //{
+                                    //    width: 120,
+                                    //    targets: 0,
+                                    //    data: null,
+                                    //    orderable: false,
+                                    //    autoWidth: false,
+                                    //    defaultContent: '',
+                                    //    rowAction: {
+                                    //        cssClass: 'btn btn-brand dropdown-toggle',
+                                    //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                                    //        items: [
+                                    //            //{
+                                    //            //    text: app.localize('View'),
+                                    //            //    action: function (data) {
+                                    //            //        _viewAuditFindingModal.open({ id: data.record.auditFinding.id });
+                                    //            //    }
+                                    //            //},
+                                    //            {
+                                    //                text: app.localize('Edit'),
+                                    //                visible: function () {
+                                    //                    return _permissions.edit;
+                                    //                },
+                                    //                action: function (data) {
+                                    //                    _createOrEditModal.open({ id: data.record.auditFinding.id, isReportRefresh:3 });
+                                    //                }
+                                    //            },
+                                    //            {
+                                    //                text: app.localize('Delete'),
+                                    //                visible: function () {
+                                    //                    return _permissions.delete;
+                                    //                },
+                                    //                action: function (data) {
+                                    //                    deleteAuditFinding(data.record.auditFinding);
+                                    //                }
+                                    //            }]
+                                    //    }
+                                    //},
                                     {
-                                        width: 120,
                                         targets: 0,
-                                        data: null,
+                                        title: 'Actions',
                                         orderable: false,
-                                        autoWidth: false,
-                                        defaultContent: '',
-                                        rowAction: {
-                                            cssClass: 'btn btn-brand dropdown-toggle',
-                                            text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                                            items: [
-                                                //{
-                                                //    text: app.localize('View'),
-                                                //    action: function (data) {
-                                                //        _viewAuditFindingModal.open({ id: data.record.auditFinding.id });
-                                                //    }
-                                                //},
-                                                {
-                                                    text: app.localize('Edit'),
-                                                    visible: function () {
-                                                        return _permissions.edit;
-                                                    },
-                                                    action: function (data) {
-                                                        _createOrEditModal.open({ id: data.record.auditFinding.id, isReportRefresh:3 });
-                                                    }
-                                                },
-                                                {
-                                                    text: app.localize('Delete'),
-                                                    visible: function () {
-                                                        return _permissions.delete;
-                                                    },
-                                                    action: function (data) {
-                                                        deleteAuditFinding(data.record.auditFinding);
-                                                    }
-                                                }]
+                                        render: function (data, type, full, meta) {
+
+                                            return `
+                            <div class='d-flex'>
+                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.auditFinding.id}">
+                                 <i class=\"fal fa-trash\"></i>
+                             </a>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' data-id="${full.auditFinding.id}" title='Go to Meeting'>
+                                 <i class=\"fal fa-edit\"></i>
+                            </a>
+                        </div>`;
+
                                         }
                                     },
+
                                     {
                                         targets: 1,
                                         data: "auditCriteriaName",
@@ -252,7 +273,16 @@
                             function getAuditFindings() {
                                 dataTable.ajax.reload();
                             }
+                            $(document).on('click', '.editdata', function () {
+                                var userId = $(this).attr("data-id");
 
+                                _createOrEditModal.open({ id: userId, isReportRefresh: 3 })
+                            });
+                            $(document).on('click', '.deletedata', function () {
+                                var userId = $(this).attr("data-id");
+
+                                deleteAuditFinding(userId);
+                            });
                             function deleteAuditFinding(auditFinding) {
                                 debugger;
                                 abp.message.confirm(

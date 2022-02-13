@@ -459,7 +459,7 @@ namespace GRC.MRM
 			var serializedCalendar = serializer.SerializeToString(calendar);
 
 			var bytesCalendar = Encoding.ASCII.GetBytes(serializedCalendar);
-			string base64 = System.Net.WebUtility.HtmlDecode(input.TemplateMRM).Split(',')[1];
+			string base64 = input.TemplateMRM.Split(',')[1];
 			byte[] bytes = Convert.FromBase64String(base64);
 
 			var mailMessage = new StringBuilder();
@@ -489,7 +489,7 @@ namespace GRC.MRM
 			    File.WriteAllBytes(filePath, bytes);
 
 
-			mailMessage.AppendLine(input.TemplateMRM);
+			mailMessage.AppendLine("<html><body><img src=\"cid:filename\"></body></html>");
 			MemoryStream ms = new MemoryStream(bytesCalendar);
 			using (ms)
 			{
@@ -515,6 +515,9 @@ namespace GRC.MRM
 					contype.Parameters.Add("method", "REQUEST");
 					contype.Parameters.Add("name", "Meeting.ics");
 					AlternateView avCal = AlternateView.CreateAlternateViewFromString(serializedCalendar, contype);
+					LinkedResource inline = new LinkedResource(filePath, MediaTypeNames.Image.Jpeg);
+					inline.ContentId = "filename";
+					avCal.LinkedResources.Add(inline);
 					mail.AlternateViews.Add(avCal);
 
 					await _emailSender.SendAsync(mail);
@@ -604,7 +607,7 @@ namespace GRC.MRM
 			foreach (var itm in memberparticipent)
 			{
 				Attendee attendee = new Attendee();
-				var user = await UserManager.GetUserByIdAsync(itm.Id);
+				var user = await UserManager.GetUserByIdAsync(itm.ParticipantId);
 				//await _userEmailer.(
 				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been cancelled", NotificationSeverity.Info);
 				MailMessage mail = new MailMessage

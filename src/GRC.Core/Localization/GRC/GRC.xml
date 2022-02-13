@@ -732,7 +732,7 @@
     <text name="RiskMatrix">Risk Matrix</text>
     <text name="RiskMatrixTool">Risk Matrix Tool</text>
     <text name="Hazard">Hazard</text>
-    <text name="Activities">Activities</text>
+    <text name="Activities">Activities List</text>
     <text name="SetupYourProject">Setup Your Project</text>
 
     <text name="SetupYourObjectives">Setup Your Objectives</text>
@@ -2370,7 +2370,7 @@
 
     <text name="AuditPlanActivities">Audit plan activity</text>
 
-    <text name="CreateAuditPlanActivityModal">Create audit plan activity</text>
+    <text name="CreateAuditPlanActivityModal">Auditplan Activity</text>
 
     <text name="AreYouSureToFinish">Are you sure to finish</text>
     <text name="AreYouSureToReplan">Are you sure to replan?</text>

@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Auditing;
 using Abp.Authorization.Users;
 using Abp.Extensions;
 using Abp.Timing;
+using GRC.LookUps;
 
 namespace GRC.Authorization.Users
 {
@@ -29,6 +31,8 @@ namespace GRC.Authorization.Users
 
 
         public virtual int? DesignationId { get; set; }
+        [ForeignKey("DesignationId")]
+        public LTDesignation LTDesignationFk { get; set; }
         public virtual long? ManagerId { get; set; }
 
         public virtual int? Status { get; set; }

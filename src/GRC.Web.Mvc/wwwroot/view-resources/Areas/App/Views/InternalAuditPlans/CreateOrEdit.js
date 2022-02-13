@@ -56,7 +56,7 @@
 
 
         });
-        var _createModal = new app.LeftModalManager({
+        var _createModal = new app.RightModalManager({
             viewUrl: abp.appPath + "App/InternalAuditActivities/GetAuditPlanActivityModel",
             scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InternalAuditPlans/_GetAuditPlanActivityModel.js",
             modalClass: "CreateOrEditAuditActivityModal"

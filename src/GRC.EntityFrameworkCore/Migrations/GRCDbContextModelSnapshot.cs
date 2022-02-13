@@ -1636,6 +1636,8 @@ namespace GRC.Migrations
 
                     b.HasIndex("DeleterUserId");
 
+                    b.HasIndex("DesignationId");
+
                     b.HasIndex("LastModifierUserId");
 
                     b.HasIndex("TenantId", "NormalizedEmailAddress");
@@ -12282,6 +12284,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "DeleterUser")
                         .WithMany()
                         .HasForeignKey("DeleterUserId");
+
+                    b.HasOne("GRC.LookUps.LTDesignation", "LTDesignationFk")
+                        .WithMany()
+                        .HasForeignKey("DesignationId");
 
                     b.HasOne("GRC.Authorization.Users.User", "LastModifierUser")
                         .WithMany()

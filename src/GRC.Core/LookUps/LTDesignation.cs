@@ -2,6 +2,7 @@
 using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
 using Abp.Extensions;
+using GRC.Authorization.Users;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -19,6 +20,8 @@ namespace GRC.LookUps
 
         [Required]
         public virtual string DesignationTitle { get; set; }
+        public virtual List<User> Users { get; set; }
+
 
         //public virtual int? ParentId { get; set; }
 

@@ -15,11 +15,27 @@
             debugger;
             
             $('#saveBtn').click(function () {
-                save(function (data) {
+                // Set the element with which we will work
+                let graph = document.querySelector("#tempMRM");
+                // Set the element's shadow style to default
+                const defaultShadowStyle = window.getComputedStyle(graph).boxShadow;
+                // Removing the shadow before starting html2canvas
+                setShadowStyle(graph, 'none');
+                // We perform all the necessary actions of html2canvas
+                html2canvas(graph).then(function (canvas) {
+                    var base64 = canvas.toDataURL('image/jpeg');
+                   // console.log(base64);
+                    //  alert(base64)
+                    $('#templateMRM').val(base64)
+                });
+                // Return the original style of the shadow to the corresponding block
+                setShadowStyle(graph, defaultShadowStyle);
+
+                setTimeout(save(function (data) {
                     window.location = "/App/ManagementReviews";
 
                     //    window.location = "/App/ManagementReviews/CreateOrEdit?id=" + data;
-                });
+                }), 10000);
             });
          
 
@@ -165,12 +181,7 @@
             //$('.sigPad').signaturePad({
             //    displayOnly: true
             //}).regenerate(sig);
-            html2canvas(document.querySelector("#tempMRM")).then(canvas => {
-                var base64 = canvas.toDataURL('image/png');
-                console.log(base64);
-                alert(base64)
-               $('#templateMRM').val(base64)
-            });
+            
           //  $('#templateMRM').text($("div.templateMRM").html());
 
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
@@ -219,3 +230,7 @@
 
     };
 })(jQuery);
+
+function setShadowStyle(el, shadowStyle) {
+    el.style.boxShadow = shadowStyle;
+}

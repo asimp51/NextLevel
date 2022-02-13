@@ -239,25 +239,43 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                     }
                 }
 
-                IEnumerable<dynamic> finding = (from f in await _auditFindingRepository.GetAllListAsync()
-                               where f.InternalAuditPlanId == auditPlanId
-                               group new { f } by new {
-                                   classification = f.Classification, 
-                                   afId=f.Id,
-                                   afQid=f.ChecklistQuestionId
-                               } into grp
-                               select new
-                               {
-                                   Count=grp.Count(),
-                                   afId = grp.Key.afId,
-                                   afQid = grp.Key.afQid,
-                                   classification = grp.Key.classification
-                               }).AsEnumerable().Select(c => c.ToExpando());
+                IEnumerable<dynamic> finding = (from o1 in await _auditFindingRepository.GetAllListAsync()
+                                                join o2 in await _organizationUnitRepository.GetAllListAsync() on o1.OrganizationUnitId equals o2.Id
+                                                join o3 in await _ltAuditCriteriaRepository.GetAllListAsync() on o1.Standard equals o3.Id
+
+                                                where o1.InternalAuditPlanId == auditPlanId
+                                                select new
+                                                {
+                                                    Id=o1.Id,
+                                                    ChecklistQuestionId = o1.ChecklistQuestionId,
+                                                    InternalAuditPlanId = o1.InternalAuditPlanId,
+                                                    Requirement = o1.Requirement,
+                                                    Standard = o3.AuditCriteriaName,
+                                                    Finding = o1.Finding,
+                                                    Evidence = o1.Evidence,
+                                                    Classification = o1.Classification,
+
+                                                    ClassificationName = o1.Classification == 1 ? "Major" : o1.Classification == 2 ? "Minor" : "",
+                                                    OrganizationUnitId = o2.DisplayName,
+                                                }).AsEnumerable().Select(c => c.ToExpando());
+                //where f.InternalAuditPlanId == auditPlanId
+                //group new { f } by new {
+                //    classification = f.Classification, 
+                //    afId=f.Id,
+                //    afQid=f.ChecklistQuestionId
+                //} into grp
+                //select new
+                //{
+                //    Count=grp.Count(),
+                //    afId = grp.Key.afId,
+                //    afQid = grp.Key.afQid,
+                //    classification = grp.Key.classification
+                //}).AsEnumerable().Select(c => c.ToExpando());
                 ViewBag.finding = finding;
-                ViewBag.finding1 = finding.Where(c => c.classification == 1).Count();
-                ViewBag.finding2 = finding.Where(c => c.classification == 2).Count();
-                ViewBag.finding3 = finding.Where(c => c.classification == 3).Count();
-                ViewBag.finding4 = finding.Where(c => c.classification == 4).Count();
+                ViewBag.finding1 = finding.Where(c => c.Classification == 1).Count();
+                ViewBag.finding2 = finding.Where(c => c.Classification == 2).Count();
+                ViewBag.finding3 = finding.Where(c => c.Classification == 3).Count();
+                ViewBag.finding4 = finding.Where(c => c.Classification == 4).Count();
 
             }
             else
@@ -362,29 +380,46 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                     
                 }
 
-                IEnumerable<dynamic> finding = (from f in await _auditFindingRepository.GetAllListAsync()
-                               where f.InternalAuditPlanId == auditPlanId
-                               group new { f } by new
-                               {
-                                   classification = f.Classification,
-                                   afId = f.Id,
-                                   afQid = f.ChecklistQuestionId
-                               } into grp
-                               select new 
-                              {
-                                   Count = grp.Count(),
-                                   afId = grp.Key.afId,
-                                   afQid = grp.Key.afQid,
-                                   classification = grp.Key.classification
-                               }).AsEnumerable().Select(c=>c.ToExpando());
+                IEnumerable<dynamic> finding = (from o1 in await _auditFindingRepository.GetAllListAsync()
+                                                join o2 in await _organizationUnitRepository.GetAllListAsync() on o1.OrganizationUnitId equals o2.Id
+                                                join o3 in await _ltAuditCriteriaRepository.GetAllListAsync() on o1.Standard equals o3.Id
 
-              //  dynamic o = new ExpandoObject();
-              //  o.finding = finding;
+                                                where o1.InternalAuditPlanId == auditPlanId
+                                                select new
+                                                {
+                                                    Id = o1.Id,
+                                                    ChecklistQuestionId = o1.ChecklistQuestionId,
+                                                    InternalAuditPlanId = o1.InternalAuditPlanId,
+                                                    Requirement = o1.Requirement,
+                                                    Standard = o3.AuditCriteriaName,
+                                                    Finding = o1.Finding,
+                                                    Evidence = o1.Evidence,
+                                                    Classification = o1.Classification,
+
+                                                    ClassificationName = o1.Classification == 1 ? "Major" : o1.Classification == 2 ? "Minor" : "",
+                                                    OrganizationUnitId = o2.DisplayName,
+                                                }).AsEnumerable().Select(c => c.ToExpando());
+                // group new { f } by new
+                // {
+                //     classification = f.Classification,
+                //     afId = f.Id,
+                //     afQid = f.ChecklistQuestionId
+                // } into grp
+                // select new 
+                //{
+                //     Count = grp.Count(),
+                //     afId = grp.Key.afId,
+                //     afQid = grp.Key.afQid,
+                //     classification = grp.Key.classification
+                // }).AsEnumerable().Select(c=>c.ToExpando());
+
+                //  dynamic o = new ExpandoObject();
+                //  o.finding = finding;
                 ViewBag.finding = finding;
-                ViewBag.finding1 = finding.Where(c => c.classification == 1).Count();
-                ViewBag.finding2 = finding.Where(c => c.classification == 2).Count();
-                ViewBag.finding3 = finding.Where(c => c.classification == 3).Count();
-                ViewBag.finding4 = finding.Where(c => c.classification == 4).Count();
+                ViewBag.finding1 = finding.Where(c => c.Classification == 1).Count();
+                ViewBag.finding2 = finding.Where(c => c.Classification == 2).Count();
+                ViewBag.finding3 = finding.Where(c => c.Classification == 3).Count();
+                ViewBag.finding4 = finding.Where(c => c.Classification == 4).Count();
             }
 
             //  var data1 = (from acl in await _internalAuditPlanChecklistRepository.GetAllListAsync()

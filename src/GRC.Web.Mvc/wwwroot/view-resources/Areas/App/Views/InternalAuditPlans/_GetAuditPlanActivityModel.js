@@ -764,6 +764,8 @@
                 paging: true,
                 serverSide: true,
                 processing: true,
+                bFilter: false,
+
                 listAction: {
                     ajaxFunction: _internalAuditActivitiesService.getAll,
                     inputFilter: function () {
@@ -793,7 +795,7 @@
                         if (last !== group) {
 
                             $(rows).eq(i).before(
-                                '<tr class="group"><td colspan="6" class="bg-primary-700">' + moment(group).format('MMMM Do YYYY') + '</td></tr>'
+                                '<tr class="group"><td colspan="6" style="font-weight:bold">' + moment(group).format('MMMM Do YYYY') + '</td></tr>'
                             );
 
                             last = group;
@@ -808,7 +810,7 @@
                         targets: 0,
                         data: "internalAuditActivity.startTime",
                         name: "startTime",
-                        format: 'HH:mm'
+                        format: 'hh:mm'
                         //render: function (startTime) {
                         //    debugger;
                         //    if (startTime) {
@@ -822,7 +824,7 @@
                         targets: 1,
                         data: "internalAuditActivity.endTime",
                         name: "endTime",
-                        format: 'HH:mm'
+                        format: 'hh:mm'
                         //render: function (endTime) {
                         //    if (endTime) {
                         //        return moment(endTime).format('hh:mm');
@@ -869,10 +871,10 @@
                             debugger
                             return `
                             <div class='d-flex demo'>
-                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1 deletedata' data-id='${full.internalAuditActivity}'">
+                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' data-id='${full.internalAuditActivity}'">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
-                            <a class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1 editdata'  data-id='${full.internalAuditActivity.id}' data-planid='${full.internalAuditActivity.internalAuditPlanId}'">
+                            <a class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata'  data-id='${full.internalAuditActivity.id}' data-planid='${full.internalAuditActivity.internalAuditPlanId}'">
                                  <i class=\"fal fa-edit\"></i>
                             </a>
                       

@@ -52,14 +52,14 @@
                                     <p>@AuditDetail.LoginInformations.Tenant.Name</p>
                                 </td>
                             </tr>
-                            <tr>
-                                <td width="121">
-                                    <strong>Address:</strong>
-                                </td>
-                                <td colspan="3" width="531">
-                                    <p>Auto filled but option to change it here</p>
-                                </td>
-                            </tr>
+                            @*<tr>
+                                    <td width="121">
+                                        <strong>Address:</strong>
+                                    </td>
+                                    <td colspan="3" width="531">
+                                        <p>Auto filled but option to change it here</p>
+                                    </td>
+                                </tr>*@
                             <tr>
                                 <td width="121">
                                     <strong>Audit Type</strong>
@@ -76,14 +76,14 @@
                                     <p>@AuditDetail.AuditCriteria</p>
                                 </td>
                             </tr>
-                            <tr>
-                                <td width="121">
-                                    <strong>Audit Scope</strong>
-                                </td>
-                                <td colspan="3" width="531">
-                                    <p>Free Text field<em> (The audit scope includes factors as locations, functions, activities and processes to be audited, as well as the time period covered by the audit)</em></p>
-                                </td>
-                            </tr>
+                            @*<tr>
+                                    <td width="121">
+                                        <strong>Audit Scope</strong>
+                                    </td>
+                                    <td colspan="3" width="531">
+                                        <p>Free Text field<em> (The audit scope includes factors as locations, functions, activities and processes to be audited, as well as the time period covered by the audit)</em></p>
+                                    </td>
+                                </tr>*@
                             <tr>
                                 <td width="121">
                                     <strong>Auditee Representatives:</strong>
@@ -194,7 +194,7 @@
                         <p>The audit team conducted a process-based audit focusing on significant aspects/risks/objectives required by the standard(s). The audit methods used were interviews, observation of activities and review of documentation and records. The structure of the audit was in accordance with the audit plan.</p>
                         <p>Based on the audit evidence, the audit team concludes the following:</p>
                     </div>
-                    <table class="table table-sm table-bordered m-0">
+                    <table class="table-sm table-bordered m-0">
                         <tbody>
                             <tr>
                                 <td width="205">
@@ -228,7 +228,7 @@
 
 
 
-                    <table class="table table-sm table-bordered m-0">
+                    <table class="table-sm table-bordered m-0">
                         <tbody>
 
                             @for (int j = 0; j < MainCount; j++)
@@ -273,7 +273,7 @@
                                                 if (itm1.Compliant == 1)
                                                 {
 
-                                                    <div class="panel-tag2">
+                                                    <div class="panel-tag2" style="font-weight:600">
                                                         @itm1.Question
                                                         @*@if (finding.Where(c=> c.afQid==itm1.QuestionId).Count() >0)
                                                             {*@
@@ -335,11 +335,11 @@
                                                 }
                                                 else if (itm1.Compliant == 2)
                                                 {
-                                                    <div class="panel-tag1">
+                                                    <div class="panel-tag1" style="font-weight:600">
                                                         @itm1.Question
-                                                        @if (finding.Where(c => c.afQid == itm1.QuestionId).Count() > 0)
+                                                        @if (finding.Where(c => c.ChecklistQuestionId == itm1.QuestionId).Count() > 0)
                                                         {
-                                                            int id = finding.Where(c => c.afQid == itm1.QuestionId).FirstOrDefault().afId;
+                                                            int id = finding.Where(c => c.ChecklistQuestionId == itm1.QuestionId).FirstOrDefault().Id;
                                                             <a href="javascript:void(0);" id="@id" class="btn btn-success btn-xs btn-icon waves-effect waves-themed ml-2 del">
                                                                 <i class="fal fa-trash"></i>
                                                             </a>
@@ -456,19 +456,9 @@
                     </div>
                     <div class="row">
                         <div class="col-sm-6">
-                            @await Component.InvokeAsync(typeof(UserSignatureViewComponent))
+                            @*@await Component.InvokeAsync(typeof(UserSignatureViewComponent))*@
 
-                            @*<div class="sigPad" id="smoothed" style="width:404px;">
-                                    <ul class="sigNav" style="display: block;">
-                                        <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
-                                        <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
-                                    </ul>
-                                    <div class="sig sigWrapper current" style="height: auto; display: block;">
-                                        <div class="typed" style="display: none;"></div>
-                                        <canvas class="pad" width="400" height="150"></canvas>
-                                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-                                    </div>
-                                </div>*@
+                         
                         </div>
                         <div class="col-sm-6 mt-auto p-2 bd-highlight">
                             <button id="generatereport" class="btn btn-primary">@L("GenerateReport")</button>
@@ -553,24 +543,24 @@ else
                             </td>
                         </tr>
                         @*<tr>
-                                <td width="121">
-                                    <p>EAC Code:</p>
-                                </td>
-                                <td width="208">
-                                    <p><em>Have these RED fields in the DB but hide them but they might be used at some time.</em></p>
-                                </td>
-                                <td width="142">
-                                    <p>NACE Code:</p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td width="121">
-                                    <p>No. of Employees:</p>
-                                </td>
-                                <td width="142">
-                                    <p>No. of Shifts:</p>
-                                </td>
-                            </tr>*@
+                    <td width="121">
+                        <p>EAC Code:</p>
+                    </td>
+                    <td width="208">
+                        <p><em>Have these RED fields in the DB but hide them but they might be used at some time.</em></p>
+                    </td>
+                    <td width="142">
+                        <p>NACE Code:</p>
+                    </td>
+                </tr>
+                <tr>
+                    <td width="121">
+                        <p>No. of Employees:</p>
+                    </td>
+                    <td width="142">
+                        <p>No. of Shifts:</p>
+                    </td>
+                </tr>*@
                         <tr>
                             <td width="121">
                                 <strong>Lead auditor:</strong>
@@ -617,19 +607,19 @@ else
                     </tbody>
                 </table>
                 <div id="Statement" class="mt-3">
-                    @AuditDetail.InternalAuditSchedule.Confidentiality
+                    @Html.Raw(AuditDetail.InternalAuditSchedule.Confidentiality)
                 </div>
                 @*<p><input class="btn btn-sm btn-primary" type="button" id="Statement" value="Save"></p>*@
 
                 <div id="Objective" class="mt-3">
-                    @AuditDetail.InternalAuditSchedule.Objective
+                    @Html.Raw(AuditDetail.InternalAuditSchedule.Objective)
 
                 </div>
                 <div id="Summary" class="mt-3">
-                    @AuditDetail.InternalAuditSchedule.AuditSummary
+                    @Html.Raw(AuditDetail.InternalAuditSchedule.AuditSummary)
 
                 </div>
-                <table class="table table-sm table-bordered m-0">
+                <table class="table-sm table-bordered m-0">
                     <tbody>
                         <tr>
                             <td width="205">
@@ -660,7 +650,7 @@ else
                             </td>
                     </tbody>
                 </table>
-                <table class="table table-sm table-bordered m-0">
+                <table class="table-sm table-bordered m-0">
                     <tbody>
 
                         @for (int j = 0; j < MainCount; j++)
@@ -704,7 +694,7 @@ else
                                                 if (itm1.Compliant == 1)
                                                 {
 
-                                                    <div class="panel-tag2">
+                                                    <div class="panel-tag2" style="font-weight:600">
                                                         @itm1.Question
 
                                                     </div>
@@ -715,10 +705,10 @@ else
                                                 }
                                                 else if (itm1.Compliant == 2)
                                                 {
-                                                    <div class="panel-tag1">
-                                                        @itm1.Question
+                                        <div class="panel-tag1" style="font-weight:600">
+                                            @itm1.Question
 
-                                                    </div>
+                                        </div>
                                                     <div id="P@(itm1.QuestionId)" class="mt-3">
                                                         @Html.Raw(itm1.Description)
                                                     </div>
@@ -740,28 +730,79 @@ else
                 </div>
 
                 <div id="Statement" class="mt-3">
-                    <table id="AuditFindingsTable" class="table table-bordered table-hover table-striped w-100">
-                        <thead>
-                            <tr>
-                                <th>@L("Actions")</th>
-                                <th>@L("Standard")</th>
-                                <th>@L("Requirement")</th>
-                                <th>@L("Finding")</th>
-                                <th>@L("Evidence")</th>
-                                <th>@L("File")</th>
-                                <th>@L("Classification")</th>
-                                <th>@L("Question")</th>
-                                @*<th>@L("OrganizationProcess")</th>*@
-                                <th>@L("Department")</th>
-                            </tr>
-                        </thead>
-                    </table>
-
+                    @{ 
+                        int o = 1;
+                    }
+                    @foreach (var itm in finding)
+                    {
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td width="121">
+                                        <p><strong>NonConformity </strong></p>
+                                    </td>
+                                    <td width="210">
+                                        <p> @o of @finding.Count()</p>
+                                    </td>
+                                    <td width="92">
+                                        <div class="custom-control custom-checkbox custom-control-inline">
+                                            <input type="checkbox" class="custom-control-input" id="defaultInline@(o)" @Html.Raw(itm.Classification==1 ? "checked=\"checked\"" : "") disabled="">
+                                            <label class="custom-control-label" for="defaultInline@(o)">@itm.ClassificationName</label>
+                                        </div>
+                                    </td>
+                                    <td width="235">
+                                        <div class="custom-control custom-checkbox custom-control-inline">
+                                            <input type="checkbox" class="custom-control-input" id="defaultInline@(o)" @Html.Raw(itm.Classification == 2 ? "checked=\"checked\"" : "") disabled="">
+                                            <label class="custom-control-label" for="defaultInline@(o)">@itm.ClassificationName</label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="121">
+                                        <p>Department / Function:</p>
+                                    </td>
+                                    <td width="210">
+                                        <p>@itm.OrganizationUnitId</p>
+                                    </td>
+                                    <td width="92">
+                                        <p>Standard Ref.:</p>
+                                    </td>
+                                    <td width="235">
+                                        <p>@itm.Requirement</p>
+                                    </td>
+                                </tr>
+                                @*<tr>
+                                    <td width="121">
+                                        <p>Document Ref.:</p>
+                                    </td>
+                                    <td width="210">
+                                        <p>620-052</p>
+                                    </td>
+                                    <td width="92">
+                                        <p>Issue / Rev. Status:</p>
+                                    </td>
+                                    <td width="235">
+                                        <p>19</p>
+                                    </td>
+                                </tr>*@
+                                <tr>
+                                    <td width="121">
+                                        <p>Details of Nonconformity:</p>
+                                    </td>
+                                    <td colspan="3" width="537">
+                                        <p>@itm.Finding</p>
+                                        <p>&nbsp;</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        o++;
+                    }
                 </div>
                 @*<p><input class="btn btn-sm btn-primary" type="button" id="Statement" value="Save"></p>*@
 
                 <div id="Improvement" class="mt-3">
-                    @AuditDetail.InternalAuditSchedule.Observation
+                    @Html.Raw(AuditDetail.InternalAuditSchedule.Observation)
                 </div>
 
 
@@ -770,16 +811,17 @@ else
 
         </div>
     </div>
-}
+
+    }
 
 
 
-<script>
+    <script>
     var gauge = new RadialGauge({
         renderTo: 'demo',
         // more settings here
-        width:"200",
-        height:"200",
+        width:"170",
+        height:"170",
         units:"%",
         title:"Compliance Meter",
         minvalue:"0",
@@ -1043,7 +1085,7 @@ else
     })
     $(document).on("click", "#generatereport", function () {
         debugger;
-        abp.event.trigger('app.RegenerateReport', { auditPlanid: $("#internalAuditPlanId").val(), Ischart: 3, Type: @Type , IsReport:true});
+        abp.event.trigger('app.RegenerateReport', { auditPlanid: @auditPlanId, Ischart: 3, Type: @Type , IsReport: true });
 
     })
 
@@ -1181,8 +1223,8 @@ else
 
 
 
-</script>
-<script>
+    </script>
+    <script>
                     (function () {
                         $(function () {
 
@@ -1240,7 +1282,9 @@ else
                                 paging: true,
                                 serverSide: true,
                                 processing: true,
-                                responsive:true,
+                                                            responsive: true,
+                                                            bFilter: false,
+
                                 createdRow: function (row, data, dataIndex) {
 
                                     if (data.auditFinding.classification == 4) {
@@ -1269,41 +1313,59 @@ else
                                     }
                                 },
                                 columnDefs: [
+                                    //{
+                                    //    width: 120,
+                                    //    targets: 0,
+                                    //    data: null,
+                                    //    orderable: false,
+                                    //    autoWidth: false,
+                                    //    defaultContent: '',
+                                    //    rowAction: {
+                                    //        cssClass: 'btn btn-brand dropdown-toggle',
+                                    //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                                    //        items: [
+                                    //            //{
+                                    //            //    text: app.localize('View'),
+                                    //            //    action: function (data) {
+                                    //            //        _viewAuditFindingModal.open({ id: data.record.auditFinding.id });
+                                    //            //    }
+                                    //            //},
+                                    //            {
+                                    //                text: app.localize('Edit'),
+                                    //                visible: function () {
+                                    //                    return _permissions.edit;
+                                    //                },
+                                    //                action: function (data) {
+                                    //                    _createOrEditModal.open({ id: data.record.auditFinding.id });
+                                    //                }
+                                    //            },
+                                    //            {
+                                    //                text: app.localize('Delete'),
+                                    //                visible: function () {
+                                    //                    return _permissions.delete;
+                                    //                },
+                                    //                action: function (data) {
+                                    //                    deleteAuditFinding(data.record.auditFinding);
+                                    //                }
+                                    //            }]
+                                    //    }
+                                    //},
                                     {
-                                        width: 120,
                                         targets: 0,
-                                        data: null,
+                                        title: 'Actions',
                                         orderable: false,
-                                        autoWidth: false,
-                                        defaultContent: '',
-                                        rowAction: {
-                                            cssClass: 'btn btn-brand dropdown-toggle',
-                                            text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                                            items: [
-                                                //{
-                                                //    text: app.localize('View'),
-                                                //    action: function (data) {
-                                                //        _viewAuditFindingModal.open({ id: data.record.auditFinding.id });
-                                                //    }
-                                                //},
-                                                {
-                                                    text: app.localize('Edit'),
-                                                    visible: function () {
-                                                        return _permissions.edit;
-                                                    },
-                                                    action: function (data) {
-                                                        _createOrEditModal.open({ id: data.record.auditFinding.id });
-                                                    }
-                                                },
-                                                {
-                                                    text: app.localize('Delete'),
-                                                    visible: function () {
-                                                        return _permissions.delete;
-                                                    },
-                                                    action: function (data) {
-                                                        deleteAuditFinding(data.record.auditFinding);
-                                                    }
-                                                }]
+                                        render: function (data, type, full, meta) {
+
+                                            return `
+                            <div class='d-flex'>
+                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.auditFinding.id}">
+                                 <i class=\"fal fa-trash\"></i>
+                             </a>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' data-id="${full.auditFinding.id}" title='Go to Meeting'>
+                                 <i class=\"fal fa-edit\"></i>
+                            </a>
+                        </div>`;
+
                                         }
                                     },
                                     {
@@ -1394,7 +1456,16 @@ else
                             function getAuditFindings() {
                                 dataTable.ajax.reload();
                             }
+                            $(document).on('click', '.editdata', function () {
+                                var userId = $(this).attr("data-id");
 
+                                _createOrEditModal.open({ id: userId, isReportRefresh: 3 })
+                            });
+                            $(document).on('click', '.deletedata', function () {
+                                var userId = $(this).attr("data-id");
+
+                                deleteAuditFinding(userId);
+                            });
                             function deleteAuditFinding(auditFinding,IsRefresh) {
                                 abp.message.confirm(
                                     '',
@@ -1473,4 +1544,4 @@ else
 
                         });
                     })();
-</script>
+    </script>

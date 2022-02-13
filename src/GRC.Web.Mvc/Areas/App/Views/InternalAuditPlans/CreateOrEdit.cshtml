@@ -59,109 +59,9 @@
             <div class="panel-container show">
                 <div class="panel-content">
                     <div class="row">
-                        <div class="col-xl-3">
-                            @if (Model.InternalAuditSchedule.AuditTypeId != 6)
-                            {
-                                <div class="card border mb-g">
-                                    <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                    <div class="card-header bg-trans-gradient py-2 pr-2 d-flex align-items-center flex-wrap">
-                                        <!-- we wrap header title inside a span tag with utility padding -->
-                                        <div class="card-title text-white">@L("Departments")</div>
-                                        @*<button class="btn btn-icon btn-xs btn-danger ml-auto fs-xl waves-effect waves-themed" data-toggle="dropdown" aria-expanded="false">
-                                    <i class="fal fa-ellipsis-v"></i>
-                                </button>*@
-                                        @*<div class="dropdown-menu dropdown-menu-animated dropdown-menu-right" style="">
-                                    <button class="dropdown-item">
-                                        Option 1
-                                    </button>
-                                    <button class="dropdown-item">
-                                        Option 2
-                                    </button>
-                                    <div class="dropdown-divider m-0"></div>
-                                    <button class="dropdown-item">
-                                        Refresh
-                                    </button>
-                                </div>*@
-                                    </div>
-                                    <div class="card-body">
-                                        <h6>
-                                            @{
-                                                List<string> DepartmentList = new List<string>();
-                                            }
-                                            @foreach (var flag in Model.AllOrganizationUnits)
-                                            {
-
-                                                if (Model.MemberedOrganizationUnits.Contains(flag.Id))
-                                                {
-                                                    DepartmentList.Add(flag.DisplayName);
-                                                }
-
-                                            }
-                                            @{
-                                                var Department = string.Join(",", DepartmentList);
-                                            }
-                                            @Department
-                                        </h6>
-                                    </div>
-                                </div>
-                            }
-                            <div class="card border mb-4 mb-xl-0">
-                                <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                <div class="card-header bg-trans-gradient py-2 pr-2 d-flex align-items-center flex-wrap">
-                                    <!-- we wrap header title inside a span tag with utility padding -->
-                                    <div class="card-title text-white">@L("AuditCriteria")</div>
-                                    @*<div class="d-flex position-relative ml-auto" style="max-width: 10rem;">
-                                <i class="fal fa-search position-absolute pos-left fs-lg px-3 py-2 mt-1"></i>
-                                <input type="text" class="form-control bg-subtlelight pl-6" placeholder="Search">
-                            </div>*@
-                                </div>
-                                <div class="card-body">
-                                    <h6>
-                                        @{
-                                            List<string> AuditCriteriaList = new List<string>();
-                                        }
-                                        @foreach (var flag in Model.AuditCriteria)
-                                        {
-
-                                            if (Model.MemberedAuditCriteria.Contains(flag.Id))
-                                            {
-                                                AuditCriteriaList.Add(flag.DisplayName);
-                                            }
-
-                                        }
-                                        @{
-                                            var AuditCriteria = string.Join(",", AuditCriteriaList);
-                                        }
-                                        @AuditCriteria
-                                        @*@foreach (var flag in Model.AuditCriteria)
-                                {
-
-                                    if (Model.MemberedAuditCriteria.Contains(flag.Id))
-                                    {
-                                        @(flag.DisplayName +",");
-                                    }
-
-                                }*@
-                                    </h6>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xl-1">
-                        </div>
-                        <div class="col-xl-7">
-                            <div class="card border mb-g">
-                                <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
-                                    <!-- we wrap header title inside a div tag with utility padding -->
-                                    <div class="card-title">@L("Plan")</div>
-                                    @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
-                                Add new
-                            </button>
-                            <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
-                                <i class="fal fa-arrow-down"></i>
-                            </button>*@
-                                </div>
-                                <div class="card-body">
+                     
+                        <div class="col-lg-6">
+                       
                                     <form name="InternalAuditPlanInformationsForm" role="form" novalidate>
                                         @if (Model.IsEditMode)
                                         {
@@ -286,8 +186,63 @@
 
                                     </form>
 
-                                </div>
-                            </div>
+                               
+                        </div>
+                        <div class="col-lg-3">
+                            @if (Model.InternalAuditSchedule.AuditTypeId != 6)
+                            {
+                        
+                                        <h3>@L("Departments")</h3>
+                                        <h6>
+                                            @{
+                                                List<string> DepartmentList = new List<string>();
+                                            }
+                                            @foreach (var flag in Model.AllOrganizationUnits)
+                                            {
+
+                                                if (Model.MemberedOrganizationUnits.Contains(flag.Id))
+                                                {
+                                                    DepartmentList.Add(flag.DisplayName);
+                                                }
+
+                                            }
+                                            @{
+                                                var Department = string.Join(",", DepartmentList);
+                                            }
+                                            @Department
+                                        </h6>
+                                   
+                            }
+                        
+                                    <h3>@L("AuditCriteria")</h3>
+                                    <h6>
+                                        @{
+                                            List<string> AuditCriteriaList = new List<string>();
+                                        }
+                                        @foreach (var flag in Model.AuditCriteria)
+                                        {
+
+                                            if (Model.MemberedAuditCriteria.Contains(flag.Id))
+                                            {
+                                                AuditCriteriaList.Add(flag.DisplayName);
+                                            }
+
+                                        }
+                                        @{
+                                            var AuditCriteria = string.Join(",", AuditCriteriaList);
+                                        }
+                                        @AuditCriteria
+                                        @*@foreach (var flag in Model.AuditCriteria)
+            {
+
+                if (Model.MemberedAuditCriteria.Contains(flag.Id))
+                {
+                    @(flag.DisplayName +",");
+                }
+
+            }*@
+                                    </h6>
+                               
                         </div>
                     </div>
 

@@ -28,6 +28,8 @@
     <Compile Remove="Migrations\20211223103512_updateFive5likeOUAgain.Designer.cs" />
     <Compile Remove="Migrations\20220111093030_addCodeInOrgChart.cs" />
     <Compile Remove="Migrations\20220111093030_addCodeInOrgChart.Designer.cs" />
+    <Compile Remove="Migrations\20220209132543_adddesignationInUserFK.cs" />
+    <Compile Remove="Migrations\20220209132543_adddesignationInUserFK.Designer.cs" />
   </ItemGroup>
   
   <ItemGroup>

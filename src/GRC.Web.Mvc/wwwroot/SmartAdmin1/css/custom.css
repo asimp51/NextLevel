@@ -10428,3 +10428,89 @@ a:not([href]):not([tabindex]) {
     color: inherit;
     text-decoration: none;
 }
+
+
+/* Modified Side Menu style start here */
+
+.page-logo {
+    background-color: #fff;
+    background-image: none;
+    -webkit-box-shadow: none;
+    box-shadow: none;
+    padding: 0;
+}
+
+    .page-logo img {
+        width: 180px;
+        height: 32px;
+    }
+
+.page-content {
+    background-color: #fff;
+}
+
+.bg-grey {
+    background-color: #f2f2f2;
+}
+
+.page-header {
+    -webkit-box-shadow: none;
+    box-shadow: none;
+}
+
+.primary-nav .nav-menu:first-of-type {
+    margin-top: 0;
+}
+
+.page-sidebar,
+.nav-footer {
+    background-color: #341F97;
+}
+
+.nav-menu li > ul li a,
+.nav-menu li a,
+.nav-menu li a > [class*=fa-],
+.nav-title {
+    color: #fff;
+}
+
+.nav-menu li.active > a,
+.nav-menu li > ul li.active > a {
+    background-color: #1DD1A1;
+    color: #341F97;
+    border-radius: 8px;
+}
+
+.nav-menu li.active a > [class*=fa-] {
+    color: #341F97;
+}
+
+.nav-menu li a > [class*=fa-] {
+    font-size: 1.5rem;
+}
+
+.nav-menu b.collapse-sign {
+    color: #fff;
+}
+
+label.menu-open-button {
+    background-color: #341F97;
+}
+
+.page-sidebar {
+    width: 15.875rem;
+    max-width: 15.875rem;
+    margin-left: 1rem;
+}
+
+.page-inner {
+    margin-bottom: 1rem;
+}
+
+.page-sidebar {
+    border-radius: 8px;
+}
+
+
+
+/* Modified Side Menu style End here */

@@ -172,7 +172,7 @@
                     render: function (data, type, full, meta) {
 
                         return `
-                            <div class='d-flex demo'>
+                            <div class='d-flex'>
                             <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.managementReview.id}">
                                  <i class=\"fal fa-trash\"></i>
                              </a>

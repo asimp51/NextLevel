@@ -10,7 +10,7 @@
 
  /* Modified style start here */
 
-.page-content-wrapper{ background-color: #fff; }
+/*.page-content-wrapper{ background-color: #fff; }
 
 .page-header{ -webkit-box-shadow: 0 0 3px 0 rgb(86 61 124 / 13%); box-shadow: 0 0 3px 0 rgb(86 61 124 / 13%); padding: 0px 15px; }
 
@@ -50,6 +50,6 @@
 .panel{ box-shadow: none; }
 
 .text-primary{ color: #1e125a !important; }
-a.text-primary:focus, a.text-primary:hover{ color: #1cd1a1 !important; }
+a.text-primary:focus, a.text-primary:hover{ color: #1cd1a1 !important; }*/
 
   /* Modified style End here */
