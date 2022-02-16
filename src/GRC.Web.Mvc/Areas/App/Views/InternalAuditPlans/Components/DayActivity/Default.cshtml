@@ -31,7 +31,7 @@
         {
 
             <div class="form-row" id="R@(i)">
-                <div class="col-md-8 mb-3">
+                <div class="col-md-6 mb-3">
                     <div class="form-group">
                         <div class="input-group">
                             <div class="input-group-prepend">
@@ -40,21 +40,21 @@
                                 </span>
 
                             </div>
-                            <input type="text" class="form-control date-picker" placeholder="Date" name="@(i)InternalAuditPlanActivity_DayDate" id="@(i)InternalAuditPlanActivity_DayDate" value="@list[j].Date.ToString()">
+                            <input type="text" class="form-control date-picker @(list[j].SelectedCount == 0 ? "" : "is-valid" )"  placeholder="Date" name="@(i)InternalAuditPlanActivity_DayDate" id="@(i)InternalAuditPlanActivity_DayDate" value="@list[j].Date.ToString()">
 
-                            <div class="input-group-append">
+                            <div class="">
                                 @*<a class="btn btn-outline-default waves-effect waves-themed del" href="javascript:void(0);" id="@list[j].Id" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
                                         <strong><i class="fal fa-trash-alt"></i></strong>
                                     </a>*@
-                                <a class="btn btn-primary waves-effect waves-themed add" href="#" id="@(i)">
-                                    <i class="fal fa-sticky-note"></i>@(list[j].SelectedCount == 0 ? L("AddDay") + " " + i + " " + L("Activity") : list[j].SelectedCount != 0 ? L("EditDay") + i + L("Activity") : L("AddDay") + i + L("Activity"))
+                                <a class="ml-3 mt-2 waves-effect waves-themed add" href="#" id="@(i)">
+                                    <i class="fal fa-pen"></i>@(list[j].SelectedCount == 0 ? L("AddDay") + " " + i + " " + L("Activity") : list[j].SelectedCount != 0 ? L("EditDay") + i + L("Activity") : L("AddDay") + i + L("Activity"))
                                 </a>
 
 
                             </div>
-                            <div class="progress progress-lg ml-3 mt-2 width-sm rounded bg-warning-200">
+                            @*<div class="progress progress-lg ml-3 mt-2 width-sm rounded bg-warning-200">
                                 <div class="progress-bar" role="progressbar" style="width: @(list[j].SelectedCount == 0 ? "0%" : "100%" )" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"> @(list[j].SelectedCount == 0 ? "0%" : "100%" )</div>
-                            </div>
+                            </div>*@
                         </div>
                         <div id="@(i)" style="display:none" name="@(i)invalid-feedback" class="error invalid-feedback">This field is required.</div>
 
@@ -68,7 +68,7 @@
     else
     {
         <div class="form-row" id="R@(i)">
-            <div class="col-md-8 mb-3">
+            <div class="col-md-6 mb-3">
                 <div class="form-group">
                     <div class="input-group">
                         <div class="input-group-prepend">
@@ -77,21 +77,21 @@
                             </span>
 
                         </div>
-                        <input type="text" class="form-control date-picker" placeholder="Date" name="@(i)InternalAuditPlanActivity_DayDate" id="@(i)InternalAuditPlanActivity_DayDate" value="">
+                        <input type="text" class="form-control date-picker is-invalid" placeholder="Date" name="@(i)InternalAuditPlanActivity_DayDate" id="@(i)InternalAuditPlanActivity_DayDate" value="">
 
-                        <div class="input-group-append">
+                        <div class="">
                             @*<a class="btn btn-outline-default waves-effect waves-themed del" href="javascript:void(0);" id="@(i)" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
                                     <strong><i class="fal fa-trash-alt"></i></strong>
                                 </a>*@
-                            <a class="btn btn-primary waves-effect waves-themed add" href="#" id="@(i)">
-                                <i class="fal fa-sticky-note"></i>@L("AddDay")  @i   @L("Activity")
+                            <a class="ml-3 mt-2 waves-effect waves-themed add" href="#" id="@(i)">
+                                <i class="fal fa-pen"></i>@L("AddDay")  @i   @L("Activity")
                             </a>
 
 
                         </div>
-                        <div class="progress progress-lg ml-3 mt-2 width-sm rounded bg-warning-200">
+                        @*<div class="progress progress-lg ml-3 mt-2 width-sm rounded bg-warning-200">
                             <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
-                        </div>
+                        </div>*@
                     </div>
                     <div id="@(i)" style="display:none" name="@(i)invalid-feedback" class="error invalid-feedback">This field is required.</div>
 

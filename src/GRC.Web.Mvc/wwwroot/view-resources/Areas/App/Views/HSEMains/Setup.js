@@ -53,6 +53,8 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
+
             listAction: {
                 ajaxFunction: _hseCategoriesService.getAll,
                 inputFilter: function () {
@@ -535,6 +537,8 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
+
             listAction: {
                 ajaxFunction: _hseSitesService.getAll,
                 inputFilter: function () {

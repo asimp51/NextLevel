@@ -810,27 +810,29 @@
                         targets: 0,
                         data: "internalAuditActivity.startTime",
                         name: "startTime",
-                        format: 'hh:mm'
-                        //render: function (startTime) {
-                        //    debugger;
-                        //    if (startTime) {
-                        //        return moment(startTime).format('HH:mm');
-                        //    }
-                        //    return "";
-                        //}
+                      //  type: 'datetime',
+                      //  format: 'h:mm A'
+                        render: function (startTime) {
+                            debugger;
+                            if (startTime) {
+                                return startTime.substring(0, 5); // 04:30:00
+
+                            }
+                            return "";
+                        }
 
                     },
                     {
                         targets: 1,
                         data: "internalAuditActivity.endTime",
                         name: "endTime",
-                        format: 'hh:mm'
-                        //render: function (endTime) {
-                        //    if (endTime) {
-                        //        return moment(endTime).format('hh:mm');
-                        //    }
-                        //    return "";
-                        //}
+                       // format: 'hh:mm'
+                        render: function (endTime) {
+                            if (endTime) {
+                                return endTime.substring(0, 5); // 04:30:00
+                            }
+                            return "";
+                        }
 
                     },
                     {
@@ -861,7 +863,7 @@
                         name: "auditee"
                     },
                     {
-                        width: 120,
+                        width: 40,
                         targets: -1,
                         data: null,
                         orderable: false,

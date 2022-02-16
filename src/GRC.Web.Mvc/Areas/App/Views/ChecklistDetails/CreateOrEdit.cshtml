@@ -19,24 +19,15 @@
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-list"></i>@L("ChecklistMaster")
         <small>
-            @(Model.IsEditMode ? (L("EditChecklistMaster")) : L("CreateChecklistMaster"))
+            @(Model.IsEditMode ? (L("EditChecklist")) : L("CreateChecklist"))
         </small>
     </h1>
 
 </div>
 <div class="row">
-    <div class="col-lg-12">
-        <div id="panel-1" class="panel">
-            <div class="panel-hdr">
-                <h2>
-                    @L("ChecklistMaster") <span class="fw-300"></span>
-                </h2>
-                <div class="panel-toolbar">
-
-                </div>
-            </div>
-            <div class="panel-container show">
-                <div class="panel-content anidiv">
+    <div class="col-md-12 anidiv">
+          
+            
                     <form name="ChecklistDetailInformationsForm" role="form" novalidate class="form-validation">
                         @if (Model.IsEditMode)
                         {
@@ -327,15 +318,13 @@
     </div>-->
 
                         <footer>
-                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                            <button type="button" id="saveBtn" class="btn btn-primary"><i class="fa fa-save"></i> @L("Save")</button>
 
                         </footer>
 
 
                     </form>
-                </div>
-            </div>
-        </div>
+               
 
     </div>
 </div>

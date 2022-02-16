@@ -40,6 +40,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _injuryNaturesService.getAll,
                 inputFilter: function () {
@@ -208,6 +209,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _eventSubCategoriesService.getAll,
                 inputFilter: function () {
@@ -406,6 +408,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _incidentClassificationsService.getAll,
                 inputFilter: function () {
@@ -574,6 +577,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _injuryClassificationsService.getAll,
                 inputFilter: function () {
@@ -744,6 +748,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _environmentConditionsService.getAll,
                 inputFilter: function () {
@@ -912,6 +917,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _bodyPartsService.getAll,
                 inputFilter: function () {
@@ -1073,6 +1079,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _possibleCausesService.getAll,
                 inputFilter: function () {
@@ -1240,6 +1247,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _suggestedChangesService.getAll,
                 inputFilter: function () {
@@ -1407,6 +1415,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _incidentTreatmentsService.getAll,
                 inputFilter: function () {
@@ -1739,6 +1748,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _incidentUnsafeConditionsService.getAll,
                 inputFilter: function () {
@@ -1898,6 +1908,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _incidentUnsafePeoplesService.getAll,
                 inputFilter: function () {

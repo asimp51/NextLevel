@@ -21,7 +21,7 @@
 
 
 }
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Ischart == 2 ?  L("AuditFiniding") : L("AuditReport")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Ischart == 2 ?  L("AuditFindings") : L("AuditReport")))
 
 <div class="modal-body">
     <div class="panel-container show">
@@ -40,7 +40,7 @@
             }
             else if (Ischart == 2)
             {
-                <table id="AuditFindingsTable" class="table table-bordered table-hover table-striped w-100">
+                <table id="AuditFindingsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
                     <thead>
                         <tr>
                             <th>@L("Actions")</th>

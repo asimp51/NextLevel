@@ -23,7 +23,7 @@
 .dual-listbox .dual-listbox__available,
 .dual-listbox .dual-listbox__selected {
   border: 1px solid #ddd;
-  height: 300px;
+  height: 250px;
   overflow-y: auto;
   padding: 0;
   width: 183px;
@@ -41,22 +41,24 @@
 .dual-listbox .dual-listbox__button {
   margin-bottom: 5px;
   border: 0;
-  background-color: #ddd;
+  background-color: #341F97;
   padding: 10px;
   color: #fff;
 }
 .dual-listbox .dual-listbox__button:hover {
-  background-color: #ccc;
+  background-color: #341F97;
 }
 .dual-listbox .dual-listbox__title {
   padding: 9px 10px;
-  font-size: 120%;
-  font-weight: 700;
-  border-left: 1px solid #efefef;
-  border-right: 1px solid #efefef;
-  border-top: 1px solid #efefef;
+  /* font-size: 120%; */
+  font-weight: 500;
+  /* border-left: 1px solid #efefef; */
+  /* border-right: 1px solid #efefef; */
+  /* border-top: 1px solid #efefef; */
   margin-top: 1rem;
   -webkit-margin-before: 1rem;
+  /* background-color: #886ab5; */
+  /* color: #fff; */
 }
 .dual-listbox .dual-listbox__item {
   display: block;
@@ -3757,11 +3759,11 @@ h2.resp-accordion {
   padding: 15px;
 }
 .resp-tab-active {
-  border: 1px solid #5AB1D0 !important;
+  border: 1px solid #341F97 !important;
   border-bottom: none;
   margin-bottom: -1px !important;
   padding: 12px 14px 14px 14px !important;
-  border-top: 4px solid #5AB1D0 !important;
+  border-top: 4px solid #341F97 !important;
   border-bottom: 0px #fff solid !important;
 }
 .resp-tab-active {
@@ -3774,7 +3776,7 @@ h2.resp-accordion {
 }
 .resp-tab-content {
   border: 1px solid #c1c1c1;
-  border-top-color: #5AB1D0;
+  border-top-color: #341F97;
 }
 h2.resp-accordion {
   font-size: 13px;
@@ -3795,7 +3797,7 @@ h2.resp-tab-title:last-child {
 /*-----------Vertical tabs-----------*/
 .resp-vtabs ul.resp-tabs-list {
   float: left;
-  width: 32%;
+  width: 23%;
 }
 .resp-vtabs .resp-tabs-list li {
   display: block;
@@ -3809,7 +3811,7 @@ h2.resp-tab-title:last-child {
   background-color: #fff;
   border: 1px solid #c1c1c1;
   float: left;
-  width: 68%;
+  width: 77%;
   min-height: 250px;
   border-radius: 4px;
   clear: none;
@@ -3824,8 +3826,8 @@ h2.resp-tab-title:last-child {
   margin-right: -1px !important;
   padding: 14px 15px 15px 14px !important;
   border-top: 1px solid;
-  border: 1px solid #5AB1D0 !important;
-  border-left: 4px solid #5AB1D0 !important;
+  border: 1px solid #341F97 !important;
+  border-left: 4px solid #341F97 !important;
   margin-bottom: 4px !important;
   border-right: 1px #FFF solid !important;
 }

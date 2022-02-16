@@ -7,6 +7,7 @@
 @{
 
     var AuditDetail = ViewBag.Detail;
+    var MR = ViewBag.MR ?? "";
 
 
 }
@@ -18,40 +19,30 @@
 </style>
 <div class="modal-body">
     <div data-size="A4" class="templateMRM">
-      
-                   
-                                            <table border="1" cellspacing="0"cellpadding="0" class="mb-3">
-                                                <tbody>
-                                                    <tr>
-                                                        <td height="120" width="175"
-                                                            rowspan="2"
-                                                            valign="top">
-                                                            <img src="@AuditDetail.GetLogoUrl(ApplicationPath, "")" width="150" height="55" alt="Next Level">
 
-                                                        </td>
-                                                        <td width="552"
-                                                            valign="top">
-                                                            <p>
-                                                                <strong>
-                                                                    @AuditDetail.LoginInformations.Tenant.Name
-                                                                </strong>
-                                                            </p>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td width="552"
-                                                            valign="top">
-                                                            <p>
-                                                                <strong>
-                                                                    @L("AuditPlan")
-                                                                </strong>
-                                                            </p>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                          
-       
+
+        <table border="1" cellspacing="0" cellpadding="0" class="mb-3">
+            <tbody>
+                <tr>
+                    <td height="120" width="175"
+                        rowspan="2"
+                        valign="middle">
+                        <img src="@AuditDetail.GetLogoUrl(ApplicationPath, "")" style="width:inherit" alt="Next Level">
+
+                    </td>
+                </tr>
+                <tr>
+                    <td width="552"
+                        valign="middle" style="text-align:center">
+                        <p style="font-size:xx-large">
+                                @L("AuditPlan")
+                        </p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+
 
         <table border="1" cellspacing="0" cellpadding="0">
             <tbody>
@@ -67,20 +58,20 @@
                         </p>
                     </td>
                 </tr>
-                <tr>
-                    <td width="170" valign="top">
-                        <p>
-                            <strong>ADDRESS(ES)</strong>
-                            <strong></strong>
-                        </p>
-                    </td>
-                    <td width="558" colspan="8" valign="top">
-                        <p>
-                            Industrial Area, Phase 4, P.O Box 31331, Jeddah 21497,
-                            Kingdom of Saudi Arabia
-                        </p>
-                    </td>
-                </tr>
+                @*<tr>
+                        <td width="170" valign="top">
+                            <p>
+                                <strong>ADDRESS(ES)</strong>
+                                <strong></strong>
+                            </p>
+                        </td>
+                        <td width="558" colspan="8" valign="top">
+                            <p>
+                                Industrial Area, Phase 4, P.O Box 31331, Jeddah 21497,
+                                Kingdom of Saudi Arabia
+                            </p>
+                        </td>
+                    </tr>*@
                 <tr>
                     <td width="170" valign="top">
                         <p>
@@ -90,31 +81,31 @@
                     </td>
                     <td width="558" colspan="8" valign="top">
                         <p>
-                            Mr. Mustafa Abdulrahman
+                            @MR
                         </p>
                     </td>
                 </tr>
                 <tr>
                     <td width="170" valign="top">
                         <p>
-                            <strong>PROGRAM PREP. DATE</strong>
+                            <strong>AUDIT START DATE</strong>
                             <strong></strong>
                         </p>
                     </td>
                     <td width="208" colspan="3" valign="top">
                         <p>
-                            @AuditDetail.InternalAuditPlan.StartDate.ToString("dd/MM/yyyy")
+                            @AuditDetail.InternalAuditPlan.StartDate.ToString("ddd, dd MMM yyyy")
                         </p>
                     </td>
-                    <td width="113" colspan="2" valign="top">
+                    <td width="170" colspan="2" valign="top">
                         <p>
-                            <strong>AUDIT DATE</strong>
+                            <strong>AUDIT END DATE</strong>
                             <strong></strong>
                         </p>
                     </td>
                     <td width="236" colspan="3" valign="top">
                         <p>
-                            @AuditDetail.InternalAuditPlan.EndDate.ToString("dd/MM/yyyy")
+                            @AuditDetail.InternalAuditPlan.EndDate.ToString("ddd, dd MMM yyyy")
                         </p>
                     </td>
                 </tr>
@@ -132,7 +123,7 @@
                     </td>
                     <td width="113" colspan="2" valign="top">
                         <p>
-                            <strong>STANDARD(S)</strong>
+                            <strong>AUDIT CRITERIA</strong>
                             <strong></strong>
                         </p>
                     </td>
@@ -142,7 +133,7 @@
                         </p>
                     </td>
                 </tr>
-                <tr>
+                @*<tr>
                     <td width="170" valign="top">
                         <p>
                             <strong>AUDIT OBJECTIVE</strong>
@@ -154,21 +145,21 @@
                             @Html.Raw(@AuditDetail.InternalAuditSchedule.Objective)
                         </p>
                     </td>
-                </tr>
-                @*<tr>
-                    <td width="170" valign="top">
-                        <p>
-                            <strong>AUDIT CRITERIA</strong>
-                            <strong></strong>
-                        </p>
-                    </td>
-                    <td width="558" colspan="8" valign="top">
-                        <p>
-                            Standard on Auditing and Customer Management system
-                            documentation created by and defined processes.
-                        </p>
-                    </td>
                 </tr>*@
+                @*<tr>
+                        <td width="170" valign="top">
+                            <p>
+                                <strong>AUDIT CRITERIA</strong>
+                                <strong></strong>
+                            </p>
+                        </td>
+                        <td width="558" colspan="8" valign="top">
+                            <p>
+                                Standard on Auditing and Customer Management system
+                                documentation created by and defined processes.
+                            </p>
+                        </td>
+                    </tr>*@
                 <tr>
                     <td width="170" rowspan="2" valign="top">
                         <p>
@@ -189,89 +180,94 @@
                         </p>
                     </td>
                     @*<td width="132" colspan="3" valign="top">
-                        <p>
-                            <strong><u>Auditor-2</u></strong>
-                            <strong></strong>
-                        </p>
-                    </td>
-                    <td width="142" valign="top">
-                        <p>
-                            <strong><u>Technical Expert</u></strong>
-                            <strong></strong>
-                        </p>
-                    </td>*@
+                            <p>
+                                <strong><u>Auditor-2</u></strong>
+                                <strong></strong>
+                            </p>
+                        </td>
+                        <td width="142" valign="top">
+                            <p>
+                                <strong><u>Technical Expert</u></strong>
+                                <strong></strong>
+                            </p>
+                        </td>*@
                 </tr>
                 <tr>
                     <td width="142" valign="top">
                         @foreach (var itm in AuditDetail.Auditor)
                         {
-                            // var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
-                            <p>
-                                @itm.Name @itm.Surname
-                            </p>
+                            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
+
+                         <p>
+    <img src="@profilePicture" class="profile-image-sm rounded-circle" alt="aa" />  @itm.Name @itm.Surname
+
+</p>
                         }
+                        
                     </td>
                     <td width="142" colspan="7" valign="top">
 
                         @foreach (var itm in AuditDetail.AuditTeam)
                         {
-                            // var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
+                            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
+
                             <p>
-                                @itm.Name @itm.Surname
+                                <img src="@profilePicture" class="profile-image-sm rounded-circle" alt="aa" />  @itm.Name @itm.Surname
+
                             </p>
                         }
                     </td>
                     @*<td width="132" colspan="3" valign="top">
-                        <p>
-                            --
-                        </p>
-                    </td>
-                    <td width="142" valign="top">
-                        <p>
-                            --
-                        </p>
-                    </td>*@
+                            <p>
+                                --
+                            </p>
+                        </td>
+                        <td width="142" valign="top">
+                            <p>
+                                --
+                            </p>
+                        </td>*@
                 </tr>
-                <tr>
-                    <td width="170" valign="top">
-                        <p>
-                            <strong>SCOPE</strong>
-                            <strong></strong>
-                        </p>
-                    </td>
-                    <td width="558" colspan="8" valign="top">
-                        <p>
-                            Manufacturing, Maintenance and Spare Parts of Hydraulic
-                            Equipment's
-                        </p>
-                    </td>
-                </tr>
-                <tr>
-                    <td width="170" valign="top">
-                        <p>
-                            <strong>AUDIT DURATION</strong>
-                            <strong></strong>
-                        </p>
-                    </td>
-                    <td width="189" colspan="2" valign="top">
-                        <p>
+                @*<tr>
+                        <td width="170" valign="top">
+                            <p>
+                                <strong>SCOPE</strong>
+                                <strong></strong>
+                            </p>
+                        </td>
+                        <td width="558" colspan="8" valign="top">
+                            <p>
+                                Manufacturing, Maintenance and Spare Parts of Hydraulic
+                                Equipment's
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="170" valign="top">
+                            <p>
+                                <strong>AUDIT DURATION</strong>
+                                <strong></strong>
+                            </p>
+                        </td>
+                        <td width="189" colspan="2" valign="top">
+                            <p>
 
-                            @AuditDetail.InternalAuditPlan.ManDays
-                            Man-Day
-                        </p>
-                    </td>
-                    <td width="189" colspan="4" valign="top">
-                        <p>
-                            <strong>AUDIT LANGUAGE</strong>
-                            <strong></strong>
-                        </p>
-                    </td>
-                    <td width="180" colspan="2" valign="top">
-                        <p>
-                            English
-                        </p>
-                    </td>
-                </tr>
+                                @AuditDetail.InternalAuditPlan.ManDays
+                                Man-Day
+                            </p>
+                        </td>
+                        <td width="189" colspan="4" valign="top">
+                            <p>
+                                <strong>AUDIT LANGUAGE</strong>
+                                <strong></strong>
+                            </p>
+                        </td>
+                        <td width="180" colspan="2" valign="top">
+                            <p>
+                                English
+                            </p>
+                        </td>
+                    </tr>*@
                 <tr height="0">
                     <td width="170">
                     </td>
@@ -297,141 +293,126 @@
 
         @if (Model.Count() > 0)
         {
-           
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="table-responsive">
-                                <table class="table mt-5" border="1">
-                                    <thead class="bg-primary-500">
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="table-responsive">
+                        <table class="table-sm mt-5" border="1">
+                            <thead style="background-color: lightgray;">
+                                <tr>
+                                    <th style="white-space:nowrap"> @L("StartTime") </th>
+                                    <th style="white-space:nowrap"> @L("EndTime") </th>
+                                    <th class=""> @L("Description") </th>
+                                    <th class=""> @L("Department") </th>
+                                    <th class=""> @L("AuditTeam") </th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var group = Model.GroupBy(c => new { c.DayDate });
+
+                                }
+                                @foreach (var itmg in group)
+                                {
+                                    <tr class="group"><td colspan="5" style="font-weight:bolder">@itmg.Key.DayDate.ToString("dddd, dd MMMM yyyy") </td></tr>
+                                    foreach (var itma in itmg)
+                                    {
                                         <tr>
-                                            <th class=""> @L("StartTime") </th>
-                                            <th class=""> @L("EndTime") </th>
-                                            <th class=""> @L("Description") </th>
-                                            <th class=""> @L("Department") </th>
-                                            <th class=""> @L("AuditTeam") </th>
-
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @{
-                                            var group = Model.GroupBy(c => new { c.DayDate });
-
-                                        }
-                                        @foreach (var itmg in group)
-                                        {
-                                            <tr class="group"><td colspan="5" class="bg-primary-700">@itmg.Key.DayDate.ToString("dddd, dd MMMM yyyy") </td></tr>
-                                            foreach (var itma in itmg)
-                                            {
-                                    <tr>
-                                        <td class=""><strong>@itma.StartTime.ToString(@"hh\:mm")</strong></td>
-                                        <td class=""><strong>@itma.EndTime.ToString(@"hh\:mm")</strong></td>
-                                        <td class=""><strong>@itma.Description</strong></td>
-                                        <td class=""><strong>@itma.DepartmentName</strong></td>
-                                        @{
-                                            List<string> TeamName = new List<string>();
-                                        }
-                                        @foreach (var flag in itma.TeamDetailName)
-                                        {
-                                            string Fullname = flag.Name + " " + flag.Surname;
-                                            TeamName.Add(Fullname);
-
-
-                                        }
-                                        @{
-                                            var Team = string.Join(",", TeamName);
-                                        }
-                                        
-                                        <td class=""><strong> @Team</strong></td>
-                                    </tr>
+                                            <td class="">@itma.StartTime.ToString(@"hh\:mm")</td>
+                                            <td class="">@itma.EndTime.ToString(@"hh\:mm")</td>
+                                            <td class="">@itma.Description</td>
+                                            <td class="">@itma.DepartmentName</td>
+                                            @{
+                                                List<string> TeamName = new List<string>();
                                             }
-                                        }
-                                       
+                                            @foreach (var flag in itma.TeamDetailName)
+                                            {
+                                                string Fullname = flag.Name + " " + flag.Surname;
+                                                TeamName.Add(Fullname);
 
 
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                                            }
+                                            @{
+                                                var Team = string.Join(",", TeamName);
+                                            }
+
+                                            <td class=""> @Team</td>
+                                        </tr>
+                                    }
+                                }
+
+
+
+                            </tbody>
+                        </table>
                     </div>
+                </div>
+            </div>
 
-            
+
         }
         <br clear="all" />
 
-        <p>
+        @*<p>
             <strong>Approval of the Company:</strong>
-        </p>
+        </p>*@
         <p>
             <strong></strong>
         </p>
 
         <table border="1" cellspacing="0" cellpadding="0">
-            <tbody>
-                <tr>
-                    <td width="340" valign="top">
-                        <p>
-                         <strong>Name/Surname:</strong>
-                        </p>
-                        <p>
-                            <strong></strong>
-                        </p>
-                        <p class="nameSig">
-                            Mustafa Abdulrahman
-                        </p>
-                    </td>
-                    <td width="365" valign="top">
-                        <p>
-                            <strong>Date: @DateTime.Now.ToString("dd.MM.yyy")</strong>
-                        </p>
-                    </td>
-                </tr>
-                <tr>
-                    <td width="340" valign="top">
-                        <p>
-                            <strong>Stamp:</strong>
-                        </p>
-                    </td>
-                    <td width="365" valign="top">
-                        <p>
-                            <strong>Signature:</strong>
-                            <div>sdohfo</div>
-                        </p>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-        <p>
-            <strong></strong>
-        </p>
-        <p>
-            <strong></strong>
-        </p>
-        <p>
-            <strong></strong>
-        </p>
-        <p>
-            <strong></strong>
-        </p>
-        <p>
-            <strong></strong>
-        </p>
-        <p>
-            <strong></strong>
-        </p>
-        <p>
-            <strong></strong>
-        </p>
-        <p>
-            <strong></strong>
-        </p>
-        <p align="center">
-            <a href="http://www.royalcert.com/">www.royalcert.com</a>
-            <a href="mailto:info@royalcert.com">info@royalcert.com</a>
-        </p>
-        <p align="center">
-            Friedrich -Ebert-Anlage 36, 60325 Frankfurt Am Main Germany
-        </p>
-    </div>
+                <tbody>
+                    <tr>
+                        <td width="365" valign="top">
+                            <p id="sDate">
+                                <strong>Date: @DateTime.Now.ToString("dd.MM.yyy")</strong>
+                            </p>
+                        </td>
+                        <td width="365" valign="top">
+                            <p>
+                                <strong>Lead Auditor Signature:</strong>
+                                <div id="sSig"></div>
+                            </p>
+                        </td>
 
+                    </tr>
+                   
+                </tbody>
+            </table>
+        @*<p>
+                <strong></strong>
+            </p>
+            <p>
+                <strong></strong>
+            </p>
+            <p>
+                <strong></strong>
+            </p>
+            <p>
+                <strong></strong>
+            </p>
+            <p>
+                <strong></strong>
+            </p>
+            <p>
+                <strong></strong>
+            </p>
+            <p>
+                <strong></strong>
+            </p>
+            <p>
+                <strong></strong>
+            </p>
+            <p align="center">
+                <a href="http://www.royalcert.com/">www.royalcert.com</a>
+                <a href="mailto:info@royalcert.com">info@royalcert.com</a>
+            </p>
+            <p align="center">
+                Friedrich -Ebert-Anlage 36, 60325 Frankfurt Am Main Germany
+            </p>*@
     </div>
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndEdit.cshtml")
+
+</div>
    

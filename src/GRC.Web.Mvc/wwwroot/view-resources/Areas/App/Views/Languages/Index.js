@@ -22,6 +22,7 @@
             paging: false,
             serverSide: false,
             processing: false,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _languageService.getLanguages
             },

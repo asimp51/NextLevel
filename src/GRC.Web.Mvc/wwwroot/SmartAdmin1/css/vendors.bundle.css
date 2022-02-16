@@ -2371,18 +2371,18 @@ a.btn.disabled,fieldset:disabled a.btn{
     background-color:#341F97;
     border-color:#341F97
 }
-.btn-primary:hover{
-    color:#fff;
-    background-color:#7453a6;
-    border-color:#6e4e9e
-}
-.btn-primary.focus,.btn-primary:focus{
-    color:#fff;
-    background-color:#7453a6;
-    border-color:#6e4e9e;
-    -webkit-box-shadow:0 0 0 .2rem rgba(154,128,192,.5);
-    box-shadow:0 0 0 .2rem rgba(154,128,192,.5)
-}
+    .btn-primary:hover {
+        color: #fff;
+        background-color: #1DD1A1;
+        border-color: #1DD1A1
+    }
+    .btn-primary.focus, .btn-primary:focus {
+        color: #fff;
+        background-color: #1DD1A1;
+        border-color: #1DD1A1;
+        -webkit-box-shadow: 0 0 0 .2rem rgba(154,128,192,.5);
+        box-shadow: 0 0 0 .2rem rgba(154,128,192,.5)
+    }
 .btn-primary.disabled,.btn-primary:disabled{
     color:#fff;
     background-color:#341F97;
@@ -2430,8 +2430,8 @@ a.btn.disabled,fieldset:disabled a.btn{
 }
 .btn-success{
     color:#fff;
-    background-color:#1dc9b7;
-    border-color:#1dc9b7
+    background-color: #1DD1A1;
+    border-color: #1DD1A1;
 }
 .btn-success:hover{
     color:#fff;
@@ -2667,26 +2667,26 @@ a.btn.disabled,fieldset:disabled a.btn{
     box-shadow:0 0 0 .2rem rgba(134,142,150,.5)
 }
 .btn-outline-success{
-    color:#1dc9b7;
-    border-color:#1dc9b7
+    color:#1DD1A1;
+    border-color:#1DD1A1;
 }
 .btn-outline-success:hover{
     color:#fff;
-    background-color:#1dc9b7;
-    border-color:#1dc9b7
+    background-color:#1DD1A1;
+    border-color:#1DD1A1
 }
 .btn-outline-success.focus,.btn-outline-success:focus{
     -webkit-box-shadow:0 0 0 .2rem rgba(29,201,183,.5);
     box-shadow:0 0 0 .2rem rgba(29,201,183,.5)
 }
 .btn-outline-success.disabled,.btn-outline-success:disabled{
-    color:#1dc9b7;
+    color:#1DD1A1;
     background-color:transparent
 }
 .btn-outline-success:not(:disabled):not(.disabled).active,.btn-outline-success:not(:disabled):not(.disabled):active,.show>.btn-outline-success.dropdown-toggle{
     color:#fff;
-    background-color:#1dc9b7;
-    border-color:#1dc9b7
+    background-color: #1DD1A1;
+    border-color: #1DD1A1;
 }
 .btn-outline-success:not(:disabled):not(.disabled).active:focus,.btn-outline-success:not(:disabled):not(.disabled):active:focus,.show>.btn-outline-success.dropdown-toggle:focus{
     -webkit-box-shadow:0 0 0 .2rem rgba(29,201,183,.5);
@@ -2745,26 +2745,26 @@ a.btn.disabled,fieldset:disabled a.btn{
     box-shadow:0 0 0 .2rem rgba(255,194,65,.5)
 }
 .btn-outline-danger{
-    color:#fd3995;
-    border-color:#fd3995
+    color:#d36969;
+    border-color:#d36969
 }
 .btn-outline-danger:hover{
     color:#fff;
-    background-color:#fd3995;
-    border-color:#fd3995
+    background-color:##d36969;
+    border-color:##d36969
 }
 .btn-outline-danger.focus,.btn-outline-danger:focus{
     -webkit-box-shadow:0 0 0 .2rem rgba(253,57,149,.5);
     box-shadow:0 0 0 .2rem rgba(253,57,149,.5)
 }
 .btn-outline-danger.disabled,.btn-outline-danger:disabled{
-    color:#fd3995;
+    color:##d36969;
     background-color:transparent
 }
 .btn-outline-danger:not(:disabled):not(.disabled).active,.btn-outline-danger:not(:disabled):not(.disabled):active,.show>.btn-outline-danger.dropdown-toggle{
     color:#fff;
-    background-color:#fd3995;
-    border-color:#fd3995
+    background-color: #d36969;
+    border-color: #d36969;
 }
 .btn-outline-danger:not(:disabled):not(.disabled).active:focus,.btn-outline-danger:not(:disabled):not(.disabled):active:focus,.show>.btn-outline-danger.dropdown-toggle:focus{
     -webkit-box-shadow:0 0 0 .2rem rgba(253,57,149,.5);
@@ -3332,8 +3332,8 @@ input[type=button].btn-block,input[type=reset].btn-block,input[type=submit].btn-
 }
 .custom-control-input:checked~.custom-control-label::before{
     color:#fff;
-    border-color:#6e4e9e;
-    background-color:#7a59ad
+    border-color: #d36969;
+    background-color: #d36969;
 }
 .custom-control-input:focus~.custom-control-label::before{
     -webkit-box-shadow:0 0 0 .2rem transparent;
@@ -4523,7 +4523,7 @@ a.badge-secondary.focus,a.badge-secondary:focus{
 }
 .badge-success{
     color:#fff;
-    background-color:#1dc9b7
+    background-color: #1DD1A1;
 }
 a.badge-success:focus,a.badge-success:hover{
     color:#fff;

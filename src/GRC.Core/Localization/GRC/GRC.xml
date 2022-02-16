@@ -2167,6 +2167,9 @@
     <text name="ChecklistMasterId">Checklist master id</text>
     <text name="Question">Question</text>
     <text name="ClauseNo">Clause no</text>
+    <text name="CreateChecklist">Create Checklist</text>
+    <text name="EditChecklist">Edit Checklist</text>
+
     <text name="ChecklistQuestionsHeaderInfo">Checklist questions header info</text>
     <text name="CreateNewChecklistQuestion">Create new checklist question</text>
         <text name="CreateNewChecklist">Create New Checklist</text>
@@ -2174,7 +2177,7 @@
 
     <text name="EditChecklistQuestion">Edit checklist question</text>
     <text name="DeleteChecklistQuestion">Delete checklist question</text>
-    <text name="ChecklistQuestions">Checklist questions</text>
+    <text name="ChecklistQuestions">Audit Checklist</text>
     <text name="ChecklistMaster">Checklist Master</text>
     <text name="GRC.InternalAudit.ChecklistMaster">ChecklistMaster</text>
     <text name="MainClauseTitle">Main clause title</text>
@@ -2337,8 +2340,8 @@
     <text name="ActivityStartTime">Start Time</text>
     <text name="ActivityEndTime">End Time</text>
     <text name="ActivityDescription">Activity Description</text>
-    <text name="SaveAndAddAnotherActivity">Save And Add Another Activity</text>
-    <text name="SaveAndFinish">Save And Finish</text>
+    <text name="SaveAndAddAnotherActivity">Save and Add Another Activity</text>
+    <text name="SaveAndFinish">Save and Finish</text>
 
 
 
@@ -2361,6 +2364,8 @@
     <text name="DeleteInternalAuditScheduleDepartments">Delete internal audit schedule departments</text>
     <text name="InternalAuditScheduleDepartmentses">Internal audit schedule departmentses</text>
     <text name="MeetingAgenda">Meeting Agenda</text>
+    <text name="CreateNewMeeting">Create new meeting</text>
+
     <text name="GRC.MRM.MeetingAgenda">MeetingAgenda</text>
     <text name="MeetingAgendasHeaderInfo">Meeting agendas header info</text>
     <text name="CreateNewMeetingAgenda">Create new meeting agenda</text>
@@ -2383,7 +2388,7 @@
 
     <text name="AuditPlanActivities">Audit plan activity</text>
 
-    <text name="CreateAuditPlanActivityModal">Auditplan Activity</text>
+    <text name="CreateAuditPlanActivityModal">Audit Activities</text>
 
     <text name="AreYouSureToFinish">Are you sure to finish</text>
     <text name="AreYouSureToReplan">Are you sure to replan?</text>

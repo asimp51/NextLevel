@@ -40,6 +40,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _ltDesignationsService.getAll,
                 inputFilter: function () {

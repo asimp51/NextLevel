@@ -55,28 +55,20 @@
             <div class="row mt-4">
                 <div class="col-xl-12">
                     <div class="card border mb-g">
-                        <!-- notice the additions of utility paddings and display properties on .card-header -->
-                        <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
-                            <!-- we wrap header title inside a div tag with utility padding -->
-                            <div class="card-title">@L("Activities")</div>
-                            @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
-                            Add new
-                        </button>
-                        <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
-                            <i class="fal fa-arrow-down"></i>
-                        </button>*@
-                        </div>
+                    
                         <div class="card-body">
                             <form id="InternalAuditActivitiesSearchForm" class="form-horizontal">
 
                                 <input type="hidden" id="internalAuditPlanIdFilter" name="internalAuditPlanIdFilter" value="@PlanId" />
                             </form>
+                            <div class="card-title" style="float:left">@L("AuditPlan")</div>
 
-                            <table  id="InternalAuditActivitiesTable" class="table table-bordered table-hover table-striped w-100">
-                                <thead>
+                            <table id="InternalAuditActivitiesTable" class="table-sm table-bordered table-hover table-striped w-100">
+
+                                <thead style="background-color: lightgray;">
                                     <tr>
-                                        <th>@L("StartTime")</th>
-                                        <th>@L("EndTime")</th>
+                                        <th style="white-space:nowrap">@L("StartTime")</th>
+                                        <th style="white-space:nowrap">@L("EndTime")</th>
                                         <th>@L("DayStart")</th>
                                         <th>@L("Description")</th>
                                         <th>@L("Auditors")</th>

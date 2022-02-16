@@ -360,7 +360,12 @@ namespace GRC.Web.Areas.App.Controllers
             internalAuditSchedules.AuditTeam = GetAuditTeams(id).Result;
             internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
             ViewData["Detail"] = internalAuditSchedules;
-
+            var MR = (from u in _userRepository.GetAllList()
+                       join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
+                       join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+                       where r.Name == "Management Representative"
+                       select u.FullName).FirstOrDefault();
+            ViewBag.MR = MR;
 
 
             return PartialView("_GetPlan", data.ToList());

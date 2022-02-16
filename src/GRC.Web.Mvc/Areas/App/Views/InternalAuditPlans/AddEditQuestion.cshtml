@@ -13,7 +13,7 @@
         <script abp-src="/view-resources/Areas/App/Views/AuditQuestions/CreateOrEdit.js" asp-append-version="true"></script>
     }*@
 
-<div id="panel-8" class="panel">
+<div id="panel-8" class="">
     @await Component.InvokeAsync("ChecklistProgress", new { ChecklistSubClauseId = Model.ChecklistSubClauseId,CLC=Model.CLC, InternalAuditPlanChecklistId=Model.InternalAuditPlanChecklistId, isProcess = false, isOverall=false })
 
     <div class="panel-container show">
@@ -38,43 +38,42 @@
 
                         <!--single form panel-->
 
-                        <div class="form-row">
-                            <div class="col-md-3 mt-6">
-                                <div class="btn-group btn-group-toggle" data-toggle="buttons" role="group" aria-label="Vertical button group">
+                        <div class="row">
 
-                                    <div role="group" aria-label="Group A" class="btn-group-vertical btn-group-toggle mr-2">
-                                        <label class="nowrap mb-3 btn btn-outline-success waves-effect waves-themed @(Model.AuditQuestion.FindingId == 1  ? ("active") : (""))">
-                                            <input required type="radio" name="findingId" value="1" @Html.Raw(Model.AuditQuestion.FindingId == 1 ? "checked=\"checked\"" : "")>
-                                            <i class="fal fa-thumbs-up mr-1"></i>     @L("Compliant")
-                                        </label>
-                                        <label class="nowrap mb-3 btn btn-outline-danger waves-effect waves-themed @(Model.AuditQuestion.FindingId == 2  ? ("active") : (""))">
-                                            <input required type="radio" name="findingId" value="2" @Html.Raw(Model.AuditQuestion.FindingId == 2 ? "checked=\"checked\"" : "")>
-                                            @L("NonCompliant")
-                                        </label>
-
-                                    </div>
-                                    <div role="group" aria-label="Group B" class="btn-group-vertical btn-group-toggle mr-2">
-                                        <label class="nowrap mb-3 btn btn-outline-info @(Model.AuditQuestion.FindingId == 4  ? ("active") : (""))">
-                                            <input required type="radio" name="findingId" value="4" @Html.Raw(Model.AuditQuestion.FindingId == 4 ? "checked=\"checked\"" : "")>
-                                            @L("NotApplicable")
-
-                                        </label>
-                                        <label class="nowrap mb-3 btn btn-outline-warning @(Model.AuditQuestion.FindingId == 3  ? ("active") : (""))">
-                                            <input required type="radio" name="findingId" value="3" @Html.Raw(Model.AuditQuestion.FindingId == 3 ? "checked=\"checked\"" : "")>
-                                            @L("NotAudited")
-                                        </label>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <div class="col-md-9 mt-2">
+                            <div class="col-md-8 mb-2">
                                 <div class="form-group">
                                     <textarea type="text" id="description" name="description" required placeholder="Objective Evidence" class="form-control">@Model.AuditQuestion.Description</textarea>
 
                                 </div>
                             </div>
+                            <div class="col-md-3">
+                                <div class="btn-group btn-group-toggle" data-toggle="buttons" role="group" aria-label="Vertical button group">
+
+                                    <div role="group" aria-label="Group A" class="btn-group-vertical btn-group-toggle mr-2">
+                                        <label class="nowrap mb-2 btn btn-outline-success waves-effect waves-themed @(Model.AuditQuestion.FindingId == 1  ? ("active") : (""))">
+                                            <input required type="radio" name="findingId" value="1" @Html.Raw(Model.AuditQuestion.FindingId == 1 ? "checked=\"checked\"" : "")>
+                                            <i class="fal fa-check mr-1"></i>     @L("Compliant")
+                                        </label>
+                                        <label class="nowrap mb-2 btn btn-outline-danger waves-effect waves-themed @(Model.AuditQuestion.FindingId == 2  ? ("active") : (""))" style="white-space:nowrap">
+                                            <input required type="radio" name="findingId" value="2" @Html.Raw(Model.AuditQuestion.FindingId == 2 ? "checked=\"checked\"" : "")>
+                                            <i class="fal fa-times mr-1"></i>      @L("NonCompliant")
+                                        </label>
+                                        <label class="nowrap mb-2 btn btn-outline-info @(Model.AuditQuestion.FindingId == 4  ? ("active") : (""))" style="white-space:nowrap">
+                                            <input required type="radio" name="findingId" value="4" @Html.Raw(Model.AuditQuestion.FindingId == 4 ? "checked=\"checked\"" : "")>
+                                            <i class="fal fa-ban mr-1"></i>  @L("NotApplicable")
+
+                                        </label>
+                                        <label class="nowrap mb-2 btn btn-outline-warning @(Model.AuditQuestion.FindingId == 3  ? ("active") : (""))" style="white-space:nowrap">
+                                            <input required type="radio" name="findingId" value="3" @Html.Raw(Model.AuditQuestion.FindingId == 3 ? "checked=\"checked\"" : "")>
+                                            <i class="fal fa-exclamation-triangle mr-1"></i> @L("NotAudited")
+                                        </label>
+                                    </div>
+                                  
+
+                                </div>
+
+                            </div>
+
                         </div>
                         @if (Model.AuditQuestion.FindingId == 1 || Model.AuditQuestion.FindingId == 2)
                         {
@@ -100,7 +99,7 @@
 
                             </div>
                         }
-                        <div class="button-row d-flex mt-4">
+                        <div class="button-row d-flex mt-4 mb-2">
                             @await Component.InvokeAsync("GetPrevAndNextClause", new { Id = @Model.QuestionId, ChecklistSubClauseId = @Model.ChecklistSubClauseId })
 
 
@@ -120,7 +119,7 @@
                         <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" />
 
                         <p>No Record Found</p>
-                        <div class="button-row d-flex mt-4">
+                        <div class="button-row d-flex mt-4 mb-2">
                             <button class="btn btn-primary js-btn-prev" type="button" title="Previous" id="btnPrevious">@L("Previous")</button>
                             <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Next" id="btnNext">@L("Next")</button>
 

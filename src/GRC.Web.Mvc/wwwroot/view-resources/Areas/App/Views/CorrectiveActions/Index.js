@@ -36,6 +36,7 @@
 			paging: true,
 			serverSide: true,
 			processing: true,
+			bFilter: false,
 			listAction: {
 				ajaxFunction: _correctiveActionsService.getAll,
 				inputFilter: function () {

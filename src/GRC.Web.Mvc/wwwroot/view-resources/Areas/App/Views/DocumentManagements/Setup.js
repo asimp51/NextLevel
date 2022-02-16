@@ -42,6 +42,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _documentCategoriesService.getAll,
                 inputFilter: function () {
@@ -206,6 +207,7 @@
         paging: true,
         serverSide: true,
         processing: true,
+        bFilter: false,
         listAction: {
             ajaxFunction: _documentTypesService.getAll,
             inputFilter: function () {

@@ -359,7 +359,7 @@ namespace GRC.Web.Areas.App.Controllers
                     
                     int cellCount = headerRow.LastCellNum;
                     
-                    sb.Append("<table id='checklist' class='table table-bordered'><tr>");
+                    sb.Append("<table id='checklist' class='table m-0 table-responsive-sm table-striped  table-bordered table-hover'><tr>");
                     
                     for (int j = 0; j < cellCount; j++)
                         

@@ -41,7 +41,7 @@
 
 
     </div>
-    <div class="row">
+    <div class="row mt-2">
 
 
         <div class="col-md-12">
@@ -67,18 +67,18 @@
 
 
     </div>
-    <div class="row">
+    <div class="row  mt-2">
 
 
         <div class="col-md-12">
             <label class="form-label" for="InternalAuditActivity_Description">@L("ActivityDescription")</label>
             <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 bg-faded">
-                <textarea rows="6" class="form-control rounded-top border-bottom-left-radius-0 border-bottom-right-radius-0 border" id="InternalAuditActivity_Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.InternalAuditActivity.Description</textarea>
+                <textarea rows="3" class="form-control rounded-top border-bottom-left-radius-0 border-bottom-right-radius-0 border" id="InternalAuditActivity_Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.InternalAuditActivity.Description</textarea>
 
 
-                <div class="d-flex align-items-center py-2 px-2 bg-white border border-top-0 rounded-bottom">
+                <div class="d-flex align-items-center py-2 px-2 bg-white  rounded-bottom">
                     <div class="btn-group">
-                        <button type="button" class="btn btn-primary dropdown-toggle bg-trans-gradient waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <button type="button" class="btn btn-primary dropdown-toggle  waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             @L("StandardItems")
                         </button>
                         <div class="dropdown-menu dropdown-menu-animated" style="">
@@ -128,9 +128,9 @@
                     <input type="checkbox" class="custom-control-input" id="defaultInline1">
                     <label class="custom-control-label" for="defaultInline1">Press <strong>ENTER</strong> to send</label>
                 </div>*@
-                    <button type="button" id="saveBtnA" class="btn btn-primary btn-sm ml-auto ml-sm-3 waves-effect waves-themed"><i class="fa fa-save"></i> @L("SaveAndAddAnotherActivity")</button>
+                    <button type="button" id="saveBtnA" class="btn btn-secondary btn-sm ml-auto ml-sm-3 waves-effect waves-themed"><i class="fa fa-save"></i> @L("SaveAndAddAnotherActivity")</button>
 
-                    <button type="button" id="saveAndFinish" class="btn btn-primary btn-sm ml-auto ml-sm-3 waves-effect waves-themed"><i class="fa fa-save"></i> @L("SaveAndFinish")</button>
+                    <button type="button" id="saveAndFinish" class="btn btn-secondary btn-sm ml-auto ml-sm-3 waves-effect waves-themed"><i class="fa fa-save"></i> @L("SaveAndFinish")</button>
 
                     @*<button class="btn btn-primary btn-sm ml-auto ml-sm-0 waves-effect waves-themed">
                     Reply
