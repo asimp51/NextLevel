@@ -1,6 +1,6 @@
 ﻿@using GRC.ObjectiveManagement.Dtos
 @using GRC.Web.Areas.App.Models.Common.Modals
-
+@using GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveTeamListing
 @model CreateOrEditObjectiveDto
 @section Styles
 {
@@ -94,8 +94,9 @@
         </dl>
         @if(Model.IsTeam == 2)
         {
-            @await Component.InvokeAsync("TeamListing", new { id = Model.TeamId })
-
+    <div class="row">
+        @await Component.InvokeAsync(typeof(ObjectiveTeamListingViewComponent), new { id = Model.TeamId })
+    </div>
         }
     </div>
 
@@ -184,7 +185,7 @@
         </div>
 
     </div>*@
-    <table class="table table-hover">
+    <table class="table m-0 table-sm table-striped table-light table-bordered table-hover">
             <thead>
                 <tr>
                     <th class=""> @L("KeyResult")</th>

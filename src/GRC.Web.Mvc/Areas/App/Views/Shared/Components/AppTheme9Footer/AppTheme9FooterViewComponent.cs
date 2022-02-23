@@ -6,11 +6,11 @@ using GRC.Web.Views;
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.AppTheme9Footer
 {
-    public class AppTheme9FooterViewComponent : GRCViewComponent
+    public class SyncfusionStyleViewComponent : GRCViewComponent
     {
         private readonly IPerRequestSessionCache _sessionCache;
 
-        public AppTheme9FooterViewComponent(IPerRequestSessionCache sessionCache)
+        public SyncfusionStyleViewComponent(IPerRequestSessionCache sessionCache)
         {
             _sessionCache = sessionCache;
         }

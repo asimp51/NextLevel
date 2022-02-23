@@ -36,6 +36,7 @@ namespace GRC.Web.Startup
             //   Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
          //   Configuration.Modules.AbpWebCommon().SendAllExceptionsToClients = true;
             Configuration.Navigation.Providers.Add<AppNavigationProvider>();
+             
         }
 
         public override void Initialize()

@@ -49,7 +49,7 @@
 
         $(document).on("click", ".addhazard", function () {
             var id = this.id;
-            var activity = $(this).parent().prev("textarea")[0].value;
+            var activity = $(this).data("title");
 
             _createOrEditHModal.open({ id: id, Activityname: activity });
 
@@ -57,8 +57,8 @@
 
         $(document).on("click", ".addrisk", function () {
             var id = this.id;
-
-            _createOrEditRModal.open({ id: id });
+            var activity = $(this).data("title");
+            _createOrEditRModal.open({ id: id, Activityname: activity });
 
         });
 
@@ -416,8 +416,11 @@
 
                 var repeaterItems = $('span[id="increment"]').length;
                 $(this).find("span[id='increment'").text(repeaterItems);
-                $(this).find("div")[5].innerHTML = "";
-                $(this).find("div")[6].innerHTML = "";
+                //            if ($("#id").val() != undefined)
+                //{
+                //     $(this).find("div")[5].innerHTML = "";
+                //     $(this).find("div")[6].innerHTML = "";
+                //}
                 if ($(this).find("a").length != 0) {
                     var id = $(this).find("a")[0].id;
                     $(this).find("a[id='" + id + "'").attr('id', "");

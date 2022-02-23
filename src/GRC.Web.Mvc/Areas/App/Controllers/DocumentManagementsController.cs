@@ -24,6 +24,10 @@ using MariGold.OpenXHTML;
 using DinkToPdf;
 using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
+using Syncfusion.EJ2.DocumentEditor;
+using Microsoft.AspNetCore.Cors;
+using WDocument = Syncfusion.DocIO.DLS.WordDocument;
+using WFormatType = Syncfusion.DocIO.FormatType;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -44,7 +48,7 @@ namespace GRC.Web.Areas.App.Controllers
         public DocumentManagementsController(TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
         {
             _documentManagementsAppService = documentManagementsAppService;
-          
+
             _documentFlowLineRepository = documentFlowLineRepository;
             _mediaTypeRepository = mediaTypeRepository;
             _documentManagementReviewerRepository = documentManagementReviewerRepository;
@@ -53,15 +57,14 @@ namespace GRC.Web.Areas.App.Controllers
             _env = env;
             _userManager = userManager;
             _tenantManager = tenantManager;
-            Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("NDY0NTg3QDMxMzkyZTMxMmUzMGxEQnRjYkhxaWhpeHRGUFJxUzdGNzdSNFNDc2RiMmtGZUthYnJoS0Q4aFU9");
         }
 
         public ActionResult Index()
         {
             var model = new DocumentManagementsViewModel
-			{
-				FilterText = ""
-			};
+            {
+                FilterText = ""
+            };
 
             return View(model);
         }
@@ -182,16 +185,17 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_DocumentManagements_Create, AppPermissions.Pages_DocumentManagements_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
-			{
-          
+        public async Task<ActionResult> CreateOrEdit(int? id)
+        {
+
             List<long> MemberedReviewer = null;
             List<long> MemberedViewer = null;
             List<long> MemberedEditor = null;
             GetDocumentManagementForEditOutput getDocumentManagementForEditOutput;
 
-				if (id.HasValue){
-					getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int) id });
+            if (id.HasValue)
+            {
+                getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
                 MemberedReviewer = (from o in _documentManagementReviewerRepository.GetAllList()
                                     where o.DocumentManagementId == id
                                     select o.ReviewerId).ToList();
@@ -203,55 +207,63 @@ namespace GRC.Web.Areas.App.Controllers
                                   select o.UserId).ToList();
                 //getDocumentManagementForEditOutput.DocumentManagement.FilePath= Path.Combine(_env.ContentRootPath + getDocumentManagementForEditOutput.DocumentManagement.FilePath);
             }
-				else {
-					getDocumentManagementForEditOutput = new GetDocumentManagementForEditOutput{
-						DocumentManagement = new CreateOrEditDocumentManagementDto()
-					};
-				getDocumentManagementForEditOutput.DocumentManagement.Retention = DateTime.Now;
-				getDocumentManagementForEditOutput.DocumentManagement.EffectiveDate = DateTime.Now;
-				}
-
-				var viewModel = new CreateOrEditDocumentManagementViewModel()
-				{
-					DocumentManagement = getDocumentManagementForEditOutput.DocumentManagement,
-					DisposalMethodDisposalMethodName = getDocumentManagementForEditOutput.DisposalMethodDisposalMethodName,
-					DocumentTypeDocumentTypeName = getDocumentManagementForEditOutput.DocumentTypeDocumentTypeName,
-					DocumentCategoryDocumentCategoryName = getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName,
-					OrganizationUnitDisplayName = getDocumentManagementForEditOutput.OrganizationUnitDisplayName,
-					UserName = getDocumentManagementForEditOutput.UserName,
-					UserName2 = getDocumentManagementForEditOutput.UserName2,
-					DocumentManagementDisposalMethodList = await _documentManagementsAppService.GetAllDisposalMethodForTableDropdown(),
-					DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
-					DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
-					DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
-					DocumentManagementUserList = await _documentManagementsAppService.GetAllUserForTableDropdown(),
-                    MemberedEditor = MemberedEditor,
-                    MemberedReviewer = MemberedEditor,
-                    MemberedViewer = MemberedViewer
+            else
+            {
+                getDocumentManagementForEditOutput = new GetDocumentManagementForEditOutput
+                {
+                    DocumentManagement = new CreateOrEditDocumentManagementDto()
                 };
+                getDocumentManagementForEditOutput.DocumentManagement.Retention = DateTime.Now;
+                getDocumentManagementForEditOutput.DocumentManagement.EffectiveDate = DateTime.Now;
+            }
 
-				return View(viewModel);
-			}
-			
+            var viewModel = new CreateOrEditDocumentManagementViewModel()
+            {
+                DocumentManagement = getDocumentManagementForEditOutput.DocumentManagement,
+                DisposalMethodDisposalMethodName = getDocumentManagementForEditOutput.DisposalMethodDisposalMethodName,
+                DocumentTypeDocumentTypeName = getDocumentManagementForEditOutput.DocumentTypeDocumentTypeName,
+                DocumentCategoryDocumentCategoryName = getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName,
+                OrganizationUnitDisplayName = getDocumentManagementForEditOutput.OrganizationUnitDisplayName,
+                UserName = getDocumentManagementForEditOutput.UserName,
+                UserName2 = getDocumentManagementForEditOutput.UserName2,
+                DocumentManagementDisposalMethodList = await _documentManagementsAppService.GetAllDisposalMethodForTableDropdown(),
+                DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
+                DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
+                DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
+                DocumentManagementUserList = await _documentManagementsAppService.GetAllUserForTableDropdown(),
+                MemberedEditor = MemberedEditor,
+                MemberedReviewer = MemberedEditor,
+                MemberedViewer = MemberedViewer
+            };
+
+            return View(viewModel);
+        }
+
 
         public async Task<ActionResult> ViewDocumentManagement(int id)
         {
-			var getDocumentManagementForViewDto = await _documentManagementsAppService.GetDocumentManagementForView(id);
+            var getDocumentManagementForViewDto = await _documentManagementsAppService.GetDocumentManagementForView(id);
 
             var model = new DocumentManagementViewModel()
             {
                 DocumentManagement = getDocumentManagementForViewDto.DocumentManagement
-                , DisposalMethodDisposalMethodName = getDocumentManagementForViewDto.DisposalMethodDisposalMethodName 
+                ,
+                DisposalMethodDisposalMethodName = getDocumentManagementForViewDto.DisposalMethodDisposalMethodName
 
-                , DocumentTypeDocumentTypeName = getDocumentManagementForViewDto.DocumentTypeDocumentTypeName 
+                ,
+                DocumentTypeDocumentTypeName = getDocumentManagementForViewDto.DocumentTypeDocumentTypeName
 
-                , DocumentCategoryDocumentCategoryName = getDocumentManagementForViewDto.DocumentCategoryDocumentCategoryName 
+                ,
+                DocumentCategoryDocumentCategoryName = getDocumentManagementForViewDto.DocumentCategoryDocumentCategoryName
 
-                , OrganizationUnitDisplayName = getDocumentManagementForViewDto.OrganizationUnitDisplayName 
+                ,
+                OrganizationUnitDisplayName = getDocumentManagementForViewDto.OrganizationUnitDisplayName
 
-                , UserName = getDocumentManagementForViewDto.UserName 
+                ,
+                UserName = getDocumentManagementForViewDto.UserName
 
-                , UserName2 = getDocumentManagementForViewDto.UserName2 
+                ,
+                UserName2 = getDocumentManagementForViewDto.UserName2
 
             };
 
@@ -284,14 +296,14 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             string filePath = string.Empty;
-            string DirPath = "/Clients/" + tenant  + "/DocumentManagement";
+            string DirPath = "/Clients/" + tenant + "/DocumentManagement";
             string DirPathWithFileName = string.Empty;
             string fileName = string.Empty;
             string fileNameWithExtension = string.Empty;
             string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant , "DocumentManagement");
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement");
 
-            if (obj.DocumentTemplateType ==1)
+            if (obj.DocumentTemplateType == 1)
             {
                 var converter = new SynchronizedConverter(new PdfTools());
                 var doc = new HtmlToPdfDocument()
@@ -322,9 +334,9 @@ namespace GRC.Web.Areas.App.Controllers
                 //    return File(mem.ToArray(), "application/msword", fileName + ".docx");
                 //}
             }
-            else if(obj.DocumentTemplateType == 2)
+            else if (obj.DocumentTemplateType == 2)
             {
-                var ProcessList= JsonConvert.DeserializeObject<List<DocumentProcessDto>>(obj.ProcessList);
+                var ProcessList = JsonConvert.DeserializeObject<List<DocumentProcessDto>>(obj.ProcessList);
             }
             else
             {
@@ -341,12 +353,12 @@ namespace GRC.Web.Areas.App.Controllers
                     filePath = Path.Combine(dir, uniqueFileName);
                     fileName = Path.GetFileNameWithoutExtension(file.FileName);
                     fileExt = Path.GetExtension(file.FileName);
-                    fileNameWithExtension= DirPath+ Path.GetFileName(file.FileName);
+                    fileNameWithExtension = DirPath + Path.GetFileName(file.FileName);
                     obj.FilePath = fileNameWithExtension;
                     if (fileExt == ".docx" || fileExt == ".doc")
                     {
                         await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-                        obj.FilePath = DirPath + file.FileName + FormatType.Odt;
+                        // obj.FilePath = DirPath + file.FileName + FormatType.Odt;
 
                         FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
                         //Opens an existing document from file system through constructor of WordDocument class
@@ -383,14 +395,14 @@ namespace GRC.Web.Areas.App.Controllers
                         {
 
                             FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                            IWorkbook workbook = excelEngine.Excel.Workbooks.Open(fileStreamPath);
+                            //IWorkbook workbook = excelEngine.Excel.Workbooks.Open(fileStreamPath);
 
-                            //Saving the workbook as stream
-                            FileStream stream = new FileStream(fileName + ".ods", FileMode.Create, FileAccess.ReadWrite);
-                            workbook.SaveAs(stream, ExcelSaveType.SaveAsODS);
-                            workbook.Close();
+                            ////Saving the workbook as stream
+                            //FileStream stream = new FileStream(fileName + ".ods", FileMode.Create, FileAccess.ReadWrite);
+                            //workbook.SaveAs(stream, ExcelSaveType.SaveAsODS);
+                            //workbook.Close();
 
-                            stream.Dispose();
+                            //stream.Dispose();
                         }
                     }
 
@@ -418,16 +430,122 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-
-
         private string GetUniqueFileName(string fileName)
-            {
-                fileName = Path.GetFileName(fileName);
-                return Path.GetFileNameWithoutExtension(fileName)
-                       + "_"
-                       + Guid.NewGuid().ToString().Substring(0, 4)
-                       + Path.GetExtension(fileName);
-            }
+        {
+            fileName = Path.GetFileName(fileName);
+            return Path.GetFileNameWithoutExtension(fileName)
+                   + "_"
+                   + Guid.NewGuid().ToString().Substring(0, 4)
+                   + Path.GetExtension(fileName);
+        }
 
+    }
+
+    [Route("api/[controller]")]
+    public class DocumentEditorController : GRCControllerBase
+    {
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("Import")]
+        public string Import(IFormCollection data)
+        {
+
+            Stream stream = new MemoryStream();
+            string type = "docx";
+            if (data.Files.Count == 0)
+                return null;
+            IFormFile file = data.Files[0];
+            int index = file.FileName.LastIndexOf('.');
+            type = index > -1 && index < file.FileName.Length - 1 ? file.FileName.Substring(index + 1) : "";
+            file.CopyTo(stream);
+            stream.Position = 0;
+
+            Syncfusion.EJ2.DocumentEditor.WordDocument document = Syncfusion.EJ2.DocumentEditor.WordDocument.Load(stream, GetFormatType(type.ToLower()));
+            string json = Newtonsoft.Json.JsonConvert.SerializeObject(document);
+            document.Dispose();
+            return json;
+        }
+
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("SystemClipboard")]
+        public string SystemClipboard([FromBody] CustomParameter param)
+        {
+            if (param.content != null && param.content != "")
+            {
+                Syncfusion.EJ2.DocumentEditor.WordDocument document = Syncfusion.EJ2.DocumentEditor.WordDocument.LoadString(param.content, GetFormatType(param.type.ToLower()));
+                string json = Newtonsoft.Json.JsonConvert.SerializeObject(document);
+                document.Dispose();
+                return json;
+            }
+            return "";
+        }
+
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("RestrictEditing")]
+        public string[] RestrictEditing([FromBody] CustomRestrictParameter param)
+        {
+            if (param.passwordBase64 == "" && param.passwordBase64 == null)
+                return null;
+            return Syncfusion.EJ2.DocumentEditor.WordDocument.ComputeHash(param.passwordBase64, param.saltBase64, param.spinCount);
+        }
+
+        internal static Syncfusion.EJ2.DocumentEditor.FormatType GetFormatType(string format)
+        {
+            if (string.IsNullOrEmpty(format))
+                throw new NotSupportedException("EJ2 Document editor does not support this file format.");
+            switch (format.ToLower())
+            {
+                case "dotx":
+                case "docx":
+                case "docm":
+                case "dotm":
+                    return Syncfusion.EJ2.DocumentEditor.FormatType.Docx;
+                case "dot":
+                case "doc":
+                    return Syncfusion.EJ2.DocumentEditor.FormatType.Doc;
+                case "rtf":
+                case ".rtf":
+                    return Syncfusion.EJ2.DocumentEditor.FormatType.Rtf;
+                case "txt":
+                    return Syncfusion.EJ2.DocumentEditor.FormatType.Txt;
+                case "xml":
+                    return Syncfusion.EJ2.DocumentEditor.FormatType.WordML;
+                case "html":
+                case ".html":
+                    return Syncfusion.EJ2.DocumentEditor.FormatType.Html;
+                default:
+                    throw new NotSupportedException("EJ2 Document editor does not support this file format.");
+            }
+        }
+
+        internal WDocument GetDocument(IFormCollection data)
+        {
+            Stream stream = new MemoryStream();
+            if (data.Files.Count == 0)
+                return null;
+            IFormFile file = data.Files[0];
+
+            file.CopyTo(stream);
+            stream.Position = 0;
+
+            WDocument document = new WDocument(stream, WFormatType.Docx);
+            stream.Dispose();
+            return document;
         }
     }
+
+    public class CustomParameter
+    {
+        public string content { get; set; }
+        public string type { get; set; }
+    }
+
+    public class CustomRestrictParameter
+    {
+        public string passwordBase64 { get; set; }
+        public string saltBase64 { get; set; }
+        public int spinCount { get; set; }
+    }
+}

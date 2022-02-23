@@ -1014,7 +1014,9 @@ namespace GRC.Web.Areas.App.Controllers
                               QuestionId = aq.QuestionId,
                               InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
                               ChecklistSubClauseId = aq.ChecklistSubClauseId,
-                              OrganizationProessId = aq.OrganizationProessId
+                              OrganizationProessId = aq.OrganizationProessId,
+                              CreatorUserId=aq.CreatorUserId,
+                              LastModifierUserId=aq.LastModifierUserId
 
                           }).FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
             }
@@ -1068,7 +1070,9 @@ namespace GRC.Web.Areas.App.Controllers
                               QuestionId = aq.QuestionId,
                               InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
                               ChecklistSubClauseId = aq.ChecklistSubClauseId,
-                              OrganizationProessId = aq.OrganizationProessId
+                              OrganizationProessId = aq.OrganizationProessId,
+                              CreatorUserId = aq.CreatorUserId,
+                              LastModifierUserId = aq.LastModifierUserId
 
 
                           }).FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
@@ -1099,7 +1103,9 @@ namespace GRC.Web.Areas.App.Controllers
                                       QuestionId = aq.QuestionId,
                                       InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
                                       ChecklistSubClauseId = aq.ChecklistSubClauseId,
-                                      OrganizationProessId = aq.OrganizationProessId
+                                      OrganizationProessId = aq.OrganizationProessId,
+                                      CreatorUserId = aq.CreatorUserId,
+                                      LastModifierUserId = aq.LastModifierUserId
                                   }).FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
                     }
                     else
@@ -1119,7 +1125,9 @@ namespace GRC.Web.Areas.App.Controllers
                                       QuestionId = aq.QuestionId,
                                       InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
                                       ChecklistSubClauseId = aq.ChecklistSubClauseId,
-                                      OrganizationProessId = aq.OrganizationProessId
+                                      OrganizationProessId = aq.OrganizationProessId,
+                                      CreatorUserId = aq.CreatorUserId,
+                                      LastModifierUserId = aq.LastModifierUserId
                                   }).FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
                     }
                 }
@@ -1145,7 +1153,9 @@ namespace GRC.Web.Areas.App.Controllers
                                   QuestionId = aq.QuestionId,
                                   InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
                                   ChecklistSubClauseId = aq.ChecklistSubClauseId,
-                                  OrganizationProessId = aq.OrganizationProessId
+                                  OrganizationProessId = aq.OrganizationProessId,
+                                  CreatorUserId = aq.CreatorUserId,
+                                  LastModifierUserId = aq.LastModifierUserId
                               }).FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
 
                 }

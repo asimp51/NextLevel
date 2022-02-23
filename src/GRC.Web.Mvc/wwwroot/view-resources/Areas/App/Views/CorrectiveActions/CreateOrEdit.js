@@ -219,6 +219,10 @@
                 $(".select2-results:not(:has(a))").append('<a id="' + this.id + '"style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
         })
 
+        $(".js-hide-search").select2(
+            {
+                minimumResultsForSearch: 1 / 0
+            });
         $(".select2-employee").select2({
             templateResult: formatState,
             templateSelection: formatState1

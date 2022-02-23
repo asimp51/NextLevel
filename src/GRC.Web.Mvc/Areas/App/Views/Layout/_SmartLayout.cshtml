@@ -49,6 +49,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <!-- Remove Tap Highlight on Windows Phone IE -->
     <meta name="msapplication-tap-highlight" content="no">
+
     <!-- base css -->
     <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/vendors.bundle.css" asp-append-version="true" />
     <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/app-layout-libs.css" asp-append-version="true" />
@@ -62,6 +63,11 @@
         <link id="vendorsbundle" rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/vendors.bundle.css" asp-append-version="true">
         <link id="appbundle" rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/app.bundle.css" asp-append-version="true">
     }
+    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
+    <script src="~/lib/ej2.min.js"></script>
+
+    @*<script src="https://cdn.syncfusion.com/ej2/19.4.38/dist/ej2.min.js"></script>*@
+
 
     <link id="mytheme" rel="stylesheet" media="screen, print" href="" asp-append-version="true">
 
@@ -1156,7 +1162,7 @@
         }*@
 
     <!--begin::elfinder-->
-    <script src="~/lib/elfinder/js/elfinder.full.js" asp-append-version="true"></script>
+    @*<script src="~/lib/elfinder/js/elfinder.full.js" asp-append-version="true"></script>*@
     <!--end::elfinder-->
     <!--begin::ckEditor5-->
     @*<script src="/lib/ckeditor5/Classic/ckeditor-classic.js"></script>*@
@@ -1185,6 +1191,7 @@
 
     <!--end::ckEditor4-->
     <!--begin::Page Snippets -->
+    <ejs-scripts></ejs-scripts>
     @await RenderSectionAsync("Scripts", false)
     <script>
         app.supportsTenancyNameInUrl = @(WebUrlService.SupportsTenancyNameInUrl.ToString().ToLower());
@@ -1820,5 +1827,7 @@
     <!-- END Body -->
 
     <div class="jqvmap-label" style="display: none;"></div>
+
+
 </body>
 </html>

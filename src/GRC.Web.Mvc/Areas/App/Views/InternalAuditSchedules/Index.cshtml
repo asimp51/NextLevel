@@ -34,28 +34,7 @@
     <a href="\App\InternalAuditSchedules\CreateOrEdit" class="btn btn-outline-secondary btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-pen"></i> @L("CreateNewInternalAuditSchedule")</a>
 
         }
-    @*<div class="subheader-block d-lg-flex align-items-center">
-            <div class="d-inline-flex flex-column justify-content-center mr-3">
-                <span class="fw-300 fs-xs d-block opacity-50">
-                    <small>EXPENSES</small>
-                </span>
-                <span class="fw-500 fs-xl d-block color-primary-500">
-                    $47,000
-                </span>
-            </div>
-            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
-        </div>
-        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
-            <div class="d-inline-flex flex-column justify-content-center mr-3">
-                <span class="fw-300 fs-xs d-block opacity-50">
-                    <small>MY PROFITS</small>
-                </span>
-                <span class="fw-500 fs-xl d-block color-danger-500">
-                    $38,500
-                </span>
-            </div>
-            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
-        </div>*@
+   
 </div>
 @await Component.InvokeAsync(typeof(AuditStatsViewComponent), new { IsFavorite = true })
 
@@ -119,7 +98,7 @@
                                                     <div class="ribbon-target bg-primary">@itm.InternalAuditSchedule.Date.ToString("ddd dd MMM yyyy")</div>
 
                                                     <div class="card-body border-faded border-top-0 border-left-0 border-right-0 rounded-top">
-                                                        <div class="d-flex flex-row align-items-center mt-4">
+                                                        <div class="d-flex flex-row align-items-center mt-2">
                                                             @*<time class="icon">
                                 <em>@itm.InternalAuditSchedule.Date.ToString("ddd")</em>
                                 <strong>@itm.InternalAuditSchedule.Date.ToString("MMM")<br /> @itm.InternalAuditSchedule.Date.ToString("yyyy")</strong>
@@ -134,15 +113,20 @@
                                                                     <i class="d-inline-block ml-1 fs-md"></i>
                                                                 </a>
                                                                 @*<div class="dropdown-menu">
-                                    <a class="dropdown-item" href="#">Send Email</a>
-                                    <a class="dropdown-item" href="#">Create Appointment</a>
-                                    <a class="dropdown-item" href="#">Block User</a>
-                                </div>*@
+            <a class="dropdown-item" href="#">Send Email</a>
+            <a class="dropdown-item" href="#">Create Appointment</a>
+            <a class="dropdown-item" href="#">Block User</a>
+        </div>*@
                                                                 <span class="fs-sm ">@((itm.InternalAuditSchedule.AuditTypeId==1 || itm.InternalAuditSchedule.AuditTypeId==2 ||itm.InternalAuditSchedule.AuditTypeId==3 ||itm.InternalAuditSchedule.AuditTypeId==6 ||itm.InternalAuditSchedule.AuditTypeId==5) ? itm.OrganizationUnit : itm.InternalAuditSchedule.AuditLocation)</span>
                                                                 @if (itm.InternalAuditPlan != null && itm.InternalAuditSchedule.Status.Value >= (int?)GRC.Status.ModuleStatusNames.Audit.InPlanning)
-                                                                    {
-                                                                @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = itm.InternalAuditPlan.Id, IsList = true })
-                                                                    }
+                                                                {
+                                                                    @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = itm.InternalAuditPlan.Id, IsList = true })
+                                                                }
+                                                                else
+                                                                {
+                                                                    @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = 0, IsList = true })
+
+                                                                }
                                                             </div>
                                                             <input type="hidden" id="S@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" value="@(itm.InternalAuditSchedule.Status.Value)" />
                                                             @if (itm.InternalAuditSchedule.Status.Value == (int?)GRC.Status.ModuleStatusNames.Audit.New)

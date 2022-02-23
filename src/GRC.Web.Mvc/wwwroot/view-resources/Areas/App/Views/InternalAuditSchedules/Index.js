@@ -45,6 +45,18 @@
             modalClass: "GetAuditReport"
         });
 
+        $('#download').click(function () {
+            html2canvas(document.querySelector("#Analytics")).then(canvas => {
+                var base64 = canvas.toDataURL('image/png');
+                var a = document.createElement('a');
+                // toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
+                a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+                a.download = 'Analytics.jpg';
+                a.click();
+            });
+        });
+
+
         $('.checklistClause').click(function () {
             debugger;
             $("#clType").val(1);

@@ -84,7 +84,7 @@ namespace GRC.Web.Startup
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
             Clock.Provider = ClockProviders.Local;
-
+            Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(licenseKey: _appConfiguration["Syncfusion:LicenseKey"].ToString());
             // Add services used for the workflows runtime.
             //services.AddElsa(elsa => elsa.AddEntityFrameworkStores<MySqlContext>(options => options.UseMySql(_appConfiguration.GetConnectionString("Default"))));
             //services.AddHttpActivities(options => options.Bind(_appConfiguration.GetSection("Elsa:Http")));
@@ -271,20 +271,22 @@ namespace GRC.Web.Startup
 
             // Production
 
-            //if (!env.IsDevelopment())
-            //{
-            //    services.AddHttpsRedirection(options =>
-            //    {
-            //        options.RedirectStatusCode = StatusCodes.Status308PermanentRedirect;
-            //        options.HttpsPort = 443;
-            //    });
-            //}
-            //services.AddHttpsRedirection(options =>
-            //{
-            //    options.RedirectStatusCode = StatusCodes.Status307TemporaryRedirect;
-            //    options.HttpsPort = 5001;
-            //});
-
+            if (!_hostingEnvironment.IsDevelopment())
+            {
+                services.AddHttpsRedirection(options =>
+                {
+                    options.RedirectStatusCode = StatusCodes.Status308PermanentRedirect;
+                    options.HttpsPort = 443;
+                });
+            }
+            else
+            {
+                services.AddHttpsRedirection(options =>
+                {
+                    options.RedirectStatusCode = StatusCodes.Status307TemporaryRedirect;
+                    options.HttpsPort = 5001;
+                });
+            }
 
             //Configure Abp and Dependency Injection
             return services.AddAbp<GRCWebMvcModule>(options =>

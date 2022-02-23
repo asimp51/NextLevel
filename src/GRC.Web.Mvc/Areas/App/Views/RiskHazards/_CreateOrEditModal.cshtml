@@ -4,7 +4,7 @@
 @using GRC.Web.Areas.App.Models.RiskHazards
 @model CreateOrEditRiskHazardModalViewModel
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditRiskHazard")) : L("CreateNewRiskHazard")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityActivity.ToString()))
 
 <div class="modal-body">
     <div id="RiskHazardInformationsTab">
@@ -81,66 +81,85 @@
 
                                                     <div class="tab-content py-3">
                                                         <div class="tab-pane fade active show" id="js_pill_border_icon-1@(j)" role="tabpanel">
-                                                            <div class="form-group">
-                                                                <label for="riskImpactId">@L("RiskImpact")</label>
-                                                                @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (itm.RiskImpactId.ToString())), @L("SelectPlease"), new { @class = "form-control select2" })
-                                                            </div>
-
-                                                            <div class="form-group">
-                                                                <label for="riskTypeId">@L("RiskType")</label>
-                                                                @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (itm.RiskTypeId.ToString())), @L("SelectPlease"), new { @class = "form-control select2" })
-                                                            </div>
-                                                            <div class="form-group">
-                                                                <label for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")</label>
-                                                                @*<input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@itm.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern" />*@
-                                                                <div class="frame-wrap">
-                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern1@(j)" value="1" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern==1 ? "checked=\"checked\"" : "")>
-                                                                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern1@(j)">@L("Yes")</label>
+                                                            <div class="row">
+                                                                <div class="col-md-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="riskImpactId">@L("RiskImpact")</label>
+                                                                        @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (itm.RiskImpactId.ToString())), @L("SelectPlease"), new { @class = "form-control select2" })
                                                                     </div>
-                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern2@(j)" value="2" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern==2 ? "checked=\"checked\"" : "")>
-                                                                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern2@(j)">@L("No")</label>
+                                                                </div>
+                                                                <div class="col-md-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="riskTypeId">@L("RiskType")</label>
+                                                                        @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (itm.RiskTypeId.ToString())), @L("SelectPlease"), new { @class = "form-control select2" })
                                                                     </div>
-
+                                                                </div>
+                                                                <div class="col-md-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")</label>
+                                                                        @*<input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@itm.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern" />*@
+                                                                        <div class="frame-wrap">
+                                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                                <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern1@(j)" value="1" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 1 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="RiskHazard_IsLegelConcern1@(j)">@L("Yes")</label>
+                                                                            </div>
+                                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                                <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern2@(j)" value="2" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 2 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="RiskHazard_IsLegelConcern2@(j)">@L("No")</label>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div class="tab-pane fade" id="js_pill_border_icon-2@(j)" role="tabpanel">
-                                                            <div class="form-group">
-                                                                <label for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
-                                                                <textarea class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" type="text" name="existingControls">@itm.ExistingControls</textarea>
-                                                            </div>
-                                                            <div class="form-group">
-                                                                <label for="RiskHazard_BaseRiskRatingName">@L("BaseRiskRatingName")</label>
-                                                                <input id="RiskHazard_BaseRiskRatingName@(j)" value="@itm.BaseRiskRatingName" type="hidden" name="baseRiskRatingName" />
-                                                                <input id="RiskHazard_BaseRiskRatingColor@(j)" value="@itm.BaseRiskRatingColor" type="hidden" name="baseRiskRatingColor" />
-                                                                <table>
-                                                                    <tr>
-                                                                        <td id="BaseRiskResult@(j)" style="background-color:@itm.BaseRiskRatingColor">@itm.BaseRiskRatingName</td>
-                                                                    </tr>
-                                                                </table>
-                                                                <a href="javascript:void(0);" id="@(j)" class="btn btn-primary btn-xs btn-icon waves-effect waves-themed BaseRisk">
-                                                                    <i class="fal fa-eject"></i>
-                                                                </a>
-                                                            </div>
-                                                            <div class="form-group">
-                                                                <label for="RiskHazard_IsBaseRiskAcceptable">@L("IsBaseRiskAcceptable")</label>
-                                                                @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
-                                                                <div class="frame-wrap">
-                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                        <input type="radio" class="custom-control-input" id="BR1@(j)" value="1" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable==1 ? "checked=\"checked\"" : "")>
-                                                                        <label class="custom-control-label" for="BR1@(j)">@L("Yes")</label>
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
+                                                                        <textarea rows="9" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" type="text" name="existingControls">@itm.ExistingControls</textarea>
                                                                     </div>
-                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                        <input type="radio" class="custom-control-input" id="BR2@(j)" value="2" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable==2 ? "checked=\"checked\"" : "")>
-                                                                        <label class="custom-control-label" for="BR2@(j)">@L("No")</label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row mt-3">
+                                                                <div class="col-md-4">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("BaseRiskRatingName")</label>
+                                                                        <input id="RiskHazard_BaseRiskRatingName@(j)" value="@itm.BaseRiskRatingName" type="hidden" name="baseRiskRatingName" />
+                                                                        <input id="RiskHazard_BaseRiskRatingColor@(j)" value="@itm.BaseRiskRatingColor" type="hidden" name="baseRiskRatingColor" />
+                                                                        <table>
+                                                                            <tr>
+                                                                                <td id="BaseRiskResult@(j)" style="background-color:@itm.BaseRiskRatingColor">@itm.BaseRiskRatingName</td>
+                                                                            </tr>
+                                                                        </table>
+                                                                        <a href="javascript:void(0);" id="@(j)" class="btn btn-primary btn-xs btn-icon waves-effect waves-themed BaseRisk">
+                                                                            <i class="fal fa-eject"></i>
+                                                                        </a>
                                                                     </div>
-
                                                                 </div>
 
+                                                                <div class="col-md-4">
+
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">@L("IsBaseRiskAcceptable")</label>
+                                                                        @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
+                                                                        <div class="frame-wrap">
+                                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                                <input type="radio" class="custom-control-input" id="BR1@(j)" value="1" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable == 1 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="BR1@(j)">@L("Yes")</label>
+                                                                            </div>
+                                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                                <input type="radio" class="custom-control-input" id="BR2@(j)" value="2" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable == 2 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="BR2@(j)">@L("No")</label>
+                                                                            </div>
+
+                                                                        </div>
+
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
+
                                                         <div class="tab-pane fade" id="js_pill_border_icon-3@(j)" role="tabpanel">
                                                             <div id="kt_repeater_3@(itm.Id)">
 
@@ -160,25 +179,32 @@
                                                                                     <div class="col-md-3 mb-3">
                                                                                         <div class="form-group">
 
-                                                                                            @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", it.ControlId.ToString()), @L("SelectAType"), new { @class = "form-control" })
+                                                                                            @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", it.ControlId.ToString()), @L("SelectPlease"), new { @class = "form-control" })
 
                                                                                         </div>
                                                                                     </div>
                                                                                     <div class="col-md-6 mb-3">
                                                                                         <div class="form-group">
-                                                                                            @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
-                                                                                            <textarea class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+                                                                                            <div class="input-group">
 
+                                                                                                @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                                                                                                <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+                                                                                                <div class="input-group-append" data-repeater-delete="">
+                                                                                                    <span class="input-group-text bg-transparent border-left-0">
+                                                                                                        <i class="fal fa-trash"></i>
+                                                                                                    </span>
+                                                                                                </div>
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
 
-                                                                                    <div class="col-md-1 mb-3">
-                                                                                        <div class="form-group">
-                                                                                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                                                                <strong><i class="fal fa-trash-alt"></i></strong>
-                                                                                            </a>
-                                                                                        </div>
-                                                                                    </div>
+                                                                                    @*<div class="col-md-1 mb-3">
+                                        <div class="form-group">
+                                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                <strong><i class="fal fa-trash-alt"></i></strong>
+                                            </a>
+                                        </div>
+                                    </div>*@
 
                                                                                 </div>
                                                                             </div>
@@ -194,25 +220,31 @@
                                                                                 <div class="col-md-3 mb-3">
                                                                                     <div class="form-group">
 
-                                                                                        @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", ""), @L("SelectAType"), new { @class = "form-control" })
+                                                                                        @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control" })
 
                                                                                     </div>
                                                                                 </div>
                                                                                 <div class="col-md-6 mb-3">
                                                                                     <div class="form-group">
-                                                                                        @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
-                                                                                        <textarea class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
-
+                                                                                        <div class="input-group">
+                                                                                            @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                                                                                            <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
+                                                                                            <div class="input-group-append" data-repeater-delete="">
+                                                                                                <span class="input-group-text bg-transparent border-left-0">
+                                                                                                    <i class="fal fa-trash"></i>
+                                                                                                </span>
+                                                                                            </div>
+                                                                                        </div>
                                                                                     </div>
-                                                                                </div>
+                                                                                 </div>
 
-                                                                                <div class="col-md-1 mb-3">
-                                                                                    <div class="form-group">
-                                                                                        <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                                                            <strong><i class="fal fa-trash-alt"></i></strong>
-                                                                                        </a>
-                                                                                    </div>
-                                                                                </div>
+                                                                                @*<div class="col-md-1 mb-3">
+                                    <div class="form-group">
+                                        <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                            <strong><i class="fal fa-trash-alt"></i></strong>
+                                        </a>
+                                    </div>
+                                </div>*@
 
                                                                             </div>
                                                                         </div>
@@ -228,63 +260,73 @@
                                                                 </div>
 
                                                             </div>
-                                                            <div class="form-group mt-3">
-                                                                <label for="RiskHazard_ResidualRiskRatingName">@L("ResidualRiskRatingName")</label>
-                                                                <input id="RiskHazard_ResidualRiskRatingName@(j)" value="@itm.ResidualRiskRatingName" type="hidden" name="residualRiskRatingName" />
-                                                                <input id="RiskHazard_ResidualRiskRatingColor@(j)" value="@itm.ResidualRiskRatingColor" type="hidden" name="residualRiskRatingColor" />
-                                                                <table>
-                                                                    <tr>
-                                                                        <td id="ResidualRiskResult@(j)" style="background-color:@itm.ResidualRiskRatingColor">@itm.ResidualRiskRatingName</td>
-                                                                    </tr>
-                                                                </table>
-                                                                <a href="javascript:void(0);" id="@(j)" class="btn btn-primary btn-xs btn-icon waves-effect waves-themed ResidualRisk">
-                                                                    <i class="fal fa-eject"></i>
-                                                                </a>
-                                                            </div>
-                                                            <div class="form-group">
-                                                                <label for="RiskHazard_IsBaseRiskAcceptable">@L("IsResidualRiskAcceptable")</label>
-                                                                @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
-                                                                <div class="frame-wrap">
-                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsResidualRiskAcceptable1@(j)" value="1" name="isResidualRiskAcceptable" @Html.Raw(itm.IsResidualRiskAcceptable==1 ? "checked=\"checked\"" : "")>
-                                                                        <label class="custom-control-label" for="RiskHazard_IsResidualRiskAcceptable1@(j)">@L("Yes")</label>
+                                                            <div class="row mt-3">
+                                                                <div class="col-md-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="RiskHazard_ResidualRiskRatingName">@L("ResidualRiskRatingName")</label>
+                                                                        <input id="RiskHazard_ResidualRiskRatingName@(j)" value="@itm.ResidualRiskRatingName" type="hidden" name="residualRiskRatingName" />
+                                                                        <input id="RiskHazard_ResidualRiskRatingColor@(j)" value="@itm.ResidualRiskRatingColor" type="hidden" name="residualRiskRatingColor" />
+                                                                        <table>
+                                                                            <tr>
+                                                                                <td id="ResidualRiskResult@(j)" style="background-color:@itm.ResidualRiskRatingColor">@itm.ResidualRiskRatingName</td>
+                                                                            </tr>
+                                                                        </table>
+                                                                        <a href="javascript:void(0);" id="@(j)" class="btn btn-primary btn-xs btn-icon waves-effect waves-themed ResidualRisk">
+                                                                            <i class="fal fa-eject"></i>
+                                                                        </a>
                                                                     </div>
-                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsResidualRiskAcceptable2@(j)" value="2" name="isResidualRiskAcceptable" @Html.Raw(itm.IsResidualRiskAcceptable==2 ? "checked=\"checked\"" : "")>
-                                                                        <label class="custom-control-label" for="RiskHazard_IsResidualRiskAcceptable2@(j)">@L("No")</label>
-                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">@L("IsResidualRiskAcceptable")</label>
+                                                                        @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
+                                                                        <div class="frame-wrap">
+                                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                                <input type="radio" class="custom-control-input" id="RiskHazard_IsResidualRiskAcceptable1@(j)" value="1" name="isResidualRiskAcceptable" @Html.Raw(itm.IsResidualRiskAcceptable == 1 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="RiskHazard_IsResidualRiskAcceptable1@(j)">@L("Yes")</label>
+                                                                            </div>
+                                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                                <input type="radio" class="custom-control-input" id="RiskHazard_IsResidualRiskAcceptable2@(j)" value="2" name="isResidualRiskAcceptable" @Html.Raw(itm.IsResidualRiskAcceptable == 2 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="RiskHazard_IsResidualRiskAcceptable2@(j)">@L("No")</label>
+                                                                            </div>
 
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
 
-                                                            </div>
-                                                            <div class="form-group">
-                                                                <label for="RiskHazard_IsBaseRiskAcceptable">@L("IsContigencyPlan")</label>
-                                                                @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
-                                                                <div class="frame-wrap">
-                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                        <input type="radio" class="custom-control-input" id="CP1@(j)" value="1" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan==1 ? "checked=\"checked\"" : "")>
-                                                                        <label class="custom-control-label" for="CP1@(j)">@L("Yes")</label>
-                                                                    </div>
-                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                        <input type="radio" class="custom-control-input" id="CP2@(j)" value="2" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan==2 ? "checked=\"checked\"" : "")>
-                                                                        <label class="custom-control-label" for="CP2@(j)">@L("No")</label>
-                                                                    </div>
+                                                                <div class="col-md-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">@L("IsContigencyPlan")</label>
+                                                                        @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
+                                                                        <div class="frame-wrap">
+                                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                                <input type="radio" class="custom-control-input" id="CP1@(j)" value="1" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan == 1 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="CP1@(j)">@L("Yes")</label>
+                                                                            </div>
+                                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                                <input type="radio" class="custom-control-input" id="CP2@(j)" value="2" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan == 2 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="CP2@(j)">@L("No")</label>
+                                                                            </div>
 
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
 
-                                                            </div>
-                                                            <div class="form-group">
-                                                                <label for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
-                                                                <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>
+                                                                <div class="col-md-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
+                                                                        <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                         <div class="tab-pane fade" id="js_pill_border_icon-4@(j)" role="tabpanel">
                                                             <div class="form-group">
-                                                                <label for="RiskHazard_ContigencyPlan">@L("ContigencyPlan")</label>
-                                                                <textarea class="form-control" id="RiskHazard_ContigencyPlan" value="" type="text" name="contigencyPlan">@itm.ContigencyPlan</textarea>
+                                                                <label class="form-label" for="RiskHazard_ContigencyPlan">@L("ContigencyPlan")</label>
+                                                                <textarea rows="9" class="form-control" id="RiskHazard_ContigencyPlan" value="" type="text" name="contigencyPlan">@itm.ContigencyPlan</textarea>
                                                             </div>
                                                             <div class="form-group">
-                                                                <label for="RiskHazard_FilePath">@L("FilePath")</label>
+                                                                <label class="form-label" for="RiskHazard_FilePath">@L("Attachment")</label>
                                                                 @*<input class="form-control" id="RiskHazard_FilePath" value="@Model.RiskHazard.FilePath" type="text" name="filePath" />*@
                                                                 <div class="custom-file">
                                                                     <input type="file" class="custom-file-input" id="RiskHazard_FilePath">
@@ -292,8 +334,8 @@
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
-                                                                <label for="RiskHazard_FilePath">@L("Responsibility")</label>
-                                                                <select id="Participant" placeholder="Select Attendees" class="form-control select2" multiple>
+                                                                <label class="form-label" for="RiskHazard_FilePath">@L("Responsibility")</label>
+                                                                <select id="Participant" placeholder="Select Attendees" class="form-control select2-employee" multiple>
                                                                     @foreach (var flag in Model.Participant)
                                                                     {
 
@@ -322,11 +364,21 @@
                                                             </div>
                                                         </div>
                                                         <div class="tab-pane fade" id="js_pill_border_icon-5@(j)" role="tabpanel">
-                                                            Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
-                                                        </div>
+                                                            <table id="AgendaTasksTable@(itm.Id)" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>@L("Actions")</th>
+                                                                        <th>@L("TaskStatus")</th>
+                                                                        <th>@L("TaskPriority")</th>
+                                                                        <th>@L("FilePath")</th>
+                                                                        <th>@L("TaskTitle")</th>
+                                                                        <th>@L("UserName")</th>
+                                                                    </tr>
+                                                                </thead>
+                                                            </table>                                                        </div>
                                                     </div>
 
-                                                </form>
+</form>
 
                                             </div>
                                         </div>
@@ -373,7 +425,8 @@
                                                             <div class="form-group">
                                                                 <label for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")</label>
                                                                 @*<input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@itm.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern" />*@
-                                                                <div class="frame-wrap">
+                                                                <div 
+                                                                     class="frame-wrap">
                                                                     <div class="custom-control custom-radio custom-control-inline">
                                                                         <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern1@(j)" value="1" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern==1 ? "checked=\"checked\"" : "")>
                                                                         <label class="custom-control-label" for="RiskHazard_IsLegelConcern1@(j)">Yes</label>
@@ -447,19 +500,27 @@
                                                                                     </div>
                                                                                     <div class="col-md-6 mb-3">
                                                                                         <div class="form-group">
-                                                                                            @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
-                                                                                            <textarea class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+                                                                                            <div class="input-group">
+
+                                                                                                @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                                                                                                <textarea class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+                                                                                                <div class="input-group-append" id="@it.Id" data-repeater-delete="">
+                                                                                                    <span class="input-group-text bg-transparent border-left-0">
+                                                                                                        <i class="fal fa-trash"></i>
+                                                                                                    </span>
+                                                                                                </div>
+                                                                                            </div>
 
                                                                                         </div>
-                                                                                    </div>
+                                                                                     </div>
 
-                                                                                    <div class="col-md-1 mb-3">
+                                                                                    @*<div class="col-md-1 mb-3">
                                                                                         <div class="form-group">
                                                                                             <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
                                                                                                 <strong><i class="fal fa-trash-alt"></i></strong>
                                                                                             </a>
                                                                                         </div>
-                                                                                    </div>
+                                                                                    </div>*@
 
                                                                                 </div>
                                                                             </div>
@@ -482,18 +543,23 @@
                                                                                 <div class="col-md-6 mb-3">
                                                                                     <div class="form-group">
                                                                                         @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
-                                                                                        <textarea class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
-
+                                                                                        <div class="input-group">
+                                                                                            <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
+                                                                                            <div class="input-group-append" data-repeater-delete="">
+                                                                                                <span class="input-group-text bg-transparent border-left-0">
+                                                                                                    <i class="fal fa-trash"></i>
+                                                                                                </span>
+                                                                                            </div>
+                                                                                        </div>
                                                                                     </div>
                                                                                 </div>
-
-                                                                                <div class="col-md-1 mb-3">
+                                                                                @*<div class="col-md-1 mb-3">
                                                                                     <div class="form-group">
                                                                                         <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
                                                                                             <strong><i class="fal fa-trash-alt"></i></strong>
                                                                                         </a>
                                                                                     </div>
-                                                                                </div>
+                                                                                </div>*@
 
                                                                             </div>
                                                                         </div>
@@ -603,7 +669,18 @@
                                                             </div>
                                                         </div>
                                                         <div class="tab-pane fade" id="js_pill_border_icon-5@(j)" role="tabpanel">
-                                                            Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
+                                                            <table id="AgendaTasksTable@(itm.Id)" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>@L("Actions")</th>
+                                                                        <th>@L("TaskStatus")</th>
+                                                                        <th>@L("TaskPriority")</th>
+                                                                        <th>@L("FilePath")</th>
+                                                                        <th>@L("TaskTitle")</th>
+                                                                        <th>@L("UserName")</th>
+                                                                    </tr>
+                                                                </thead>
+                                                            </table>
                                                         </div>
                                                     </div>
 
@@ -624,6 +701,119 @@
                                 <input type="hidden" id="BaseOrResidual" />
 
                                 <script>
+                                    var _agendaTasksService = abp.services.app.agendaTasks;
+                                    var _$agendaTasksTable = $('#AgendaTasksTable'+@itm.Id);
+
+                                    var dataTable = _$agendaTasksTable.DataTable({
+                                        paging: true,
+                                        serverSide: true,
+                                        processing: true,
+                                        listAction: {
+                                            ajaxFunction: _agendaTasksService.getAll,
+                                            inputFilter: function () {
+                                                return {
+                                                    filter: $('#AgendaTasksTableFilter').val(),
+                                                    minTaskStatusFilter: $('#MinTaskStatusFilterId').val(),
+                                                    maxTaskStatusFilter: $('#MaxTaskStatusFilterId').val(),
+                                                    minTaskPriorityFilter: $('#MinTaskPriorityFilterId').val(),
+                                                    maxTaskPriorityFilter: $('#MaxTaskPriorityFilterId').val(),
+                                                    filePathFilter: $('#FilePathFilterId').val(),
+                                                    taskTitleFilter: $('#TaskTitleFilterId').val(),
+                                                    minModuleIdFilter: $('#MinModuleIdFilterId').val(),
+                                                    maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
+                                                    minProgressFilter: $('#MinProgressFilterId').val(),
+                                                    maxProgressFilter: $('#MaxProgressFilterId').val(),
+                                                    minMasterRecordIdFilter: $('#minuteId').val(),
+                                                    maxMasterRecordIdFilter: $('#MaxMasterRecordIdFilterId').val(),
+                                                    scoreFilter: $('#ScoreFilterId').val(),
+                                                    minResultTypeFilter: $('#MinResultTypeFilterId').val(),
+                                                    maxResultTypeFilter: $('#MaxResultTypeFilterId').val(),
+                                                    resultTypeNameFilter: $('#ResultTypeNameFilterId').val(),
+                                                    startValueFilter: $('#StartValueFilterId').val(),
+                                                    targetValueFilter: $('#TargetValueFilterId').val(),
+                                                    userNameFilter: $('#UserNameFilterId').val()
+                                                };
+                                            }
+                                        },
+                                        columnDefs: [
+                                            {
+                                                width: 120,
+                                                targets: 0,
+                                                data: null,
+                                                orderable: false,
+                                                autoWidth: false,
+                                                defaultContent: '',
+                                                rowAction: {
+                                                    cssClass: 'btn btn-brand dropdown-toggle',
+                                                    text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                                                    items: [
+                                                        {
+                                                            text: app.localize('View'),
+                                                            action: function (data) {
+                                                                _viewAgendaTaskModal.open({ id: data.record.agendaTask.id });
+                                                            }
+                                                        },
+                                                        {
+                                                            text: app.localize('Edit'),
+                                                            visible: function () {
+                                                                return _permissions.edit;
+                                                            },
+                                                            action: function (data) {
+                                                                _createOrEditModal.open({ id: data.record.agendaTask.id });
+                                                            }
+                                                        },
+                                                        {
+                                                            text: app.localize('History'),
+                                                            visible: function () {
+                                                                return entityHistoryIsEnabled();
+                                                            },
+                                                            action: function (data) {
+                                                                _entityTypeHistoryModal.open({
+                                                                    entityTypeFullName: _entityTypeFullName,
+                                                                    entityId: data.record.agendaTask.id
+                                                                });
+                                                            }
+                                                        },
+                                                        {
+                                                            text: app.localize('Delete'),
+                                                            visible: function () {
+                                                                return _permissions.delete;
+                                                            },
+                                                            action: function (data) {
+                                                                deleteAgendaTask(data.record.agendaTask);
+                                                            }
+                                                        }]
+                                                }
+                                            },
+                                            {
+                                                targets: 1,
+                                                data: "agendaTask.taskStatus",
+                                                name: "taskStatus"
+                                            },
+                                            {
+                                                targets: 2,
+                                                data: "agendaTask.taskPriority",
+                                                name: "taskPriority"
+                                            },
+                                            {
+                                                targets: 3,
+                                                data: "agendaTask.filePath",
+                                                name: "filePath"
+                                            },
+                                            {
+                                                targets: 4,
+                                                data: "agendaTask.taskTitle",
+                                                name: "taskTitle"
+                                            },
+                                                                                    
+                                           
+                                            {
+                                                targets: 5,
+                                                data: "userName",
+                                                name: "assignedToFk.name"
+                                            }
+                                        ]
+                                    });
 
                                         $('#kt_repeater_3'+@itm.Id).repeater({
                                             initEmpty: false,
@@ -776,7 +966,7 @@
                                     $(document).on("change", 'input[type=radio][name="consequences"]', function (e) {
                                         e.stopImmediatePropagation();
                                         var BaseOrResidual = $("#BaseOrResidual").val();
-                                       
+
                                             $("#MCV").val($(this).val()); // or, use `this.value`
                                             if ($("#MLV").val() != "" && $("#MCV").val() != "") {
                                                 var name = $("#LHL" + parseInt($("#MLV").val())).find("td:eq(" + parseInt($("#MCV").val()) + ")").attr("data-name");
@@ -800,7 +990,7 @@
                                                     $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
                                                 }
                                             }
-                                       
+
                                     });
                                     $(document).on("change", 'input[type=radio][name="likelihood"]', function (e) {
                                         e.stopImmediatePropagation();
@@ -933,7 +1123,7 @@
                                         $("#BaseRiskId").val(id);
                                         $("#BaseOrResidual").val(0);
 
-                                        
+
                                         debugger;
                                         _createOrEditModalRT.open();
 

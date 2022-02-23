@@ -82,7 +82,7 @@
                         {
                             <div class="form-row mt-3" id="isFinding">
                                 <div class="custom-control custom-switch">
-                                    <input type="checkbox" class="custom-control-input" value="@Model.QuestionId" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
+                                    <input type="checkbox" class="custom-control-input" value="true" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
                                     <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
                                 </div>
                                 <div class="form-group" id="isviewFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "style=display:block" : "style=display:none")>
@@ -96,7 +96,7 @@
                         {
                             <div class="form-row mt-3" id="isFinding" style="display:none">
                                 <div class="custom-control custom-switch">
-                                    <input type="checkbox" class="custom-control-input" id="AuditQuestion_ReportFinding" name="reportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
+                                    <input type="checkbox" class="custom-control-input"  value="true" id="AuditQuestion_ReportFinding" name="reportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
                                     <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
                                 </div>
 
@@ -183,7 +183,7 @@
         });
 
 
-        function save() {
+        function save(id) {
             if (!_$auditQuestionInformationForm.valid()) {
                 return;
             }
@@ -207,8 +207,10 @@
                 //abp.event.trigger('app.createOrEditAuditQuestionModalSaved');
                 //  document.getElementById("btnNext").click();
                 //  $(':button:contains("btnNext")').click()
-
-
+                if (id == 2) {
+                    $("input[name='reportFinding']").prop("checked", true)
+                    $("input[name='reportFinding']").trigger('change')
+                }
             }).always(function () {
                 abp.ui.clearBusy();
             });
@@ -233,11 +235,12 @@
             var id = this.value;
             if (id == 1 || id == 2) {
                 $("#isFinding").show();
+                
             }
             else {
                 $("#isFinding").hide();
             }
-            save();
+            save(id);
         });
 
         $("button[name = 'isfinish']").click(function (e) {
@@ -349,8 +352,9 @@
                 });
          });
 
-        $("input[name='reportFinding']").on('change', function (event, state) {
+        $(document).on('change', "input[name='reportFinding']", function (event, state) {
             debugger;
+            event.stopImmediatePropagation();
             var planId = $("#InternalAuditPlanId").val()
             var qId = $("#QuestionId").val()
             var SubClauseText = $("#SubClauseText").val()
@@ -362,7 +366,7 @@
 
             }
             else {
-                var id = this.value;
+                var id = $("#QuestionId").val();11
                 deleteAuditFinding(id);
             }
 

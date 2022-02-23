@@ -739,9 +739,9 @@
             }).done(function (data) {
                 debugger;
               //  abp.notify.info(app.localize('SavedSuccessfully'));
-                //$("#P" + data.id).attr("data-percent", data.progress.toString());
-                $("#S" + data.id).html(data.progress)
-                $("#P" + data.id).data('easyPieChart').update(data.progress);
+                $("#MeetingAgenda" + data.id).addClass("is-valid");
+            //    $("#S" + data.id).html(data.progress)
+             //   $("#P" + data.id).data('easyPieChart').update(data.progress);
 
 
             })

@@ -2120,30 +2120,30 @@ var KTWizard = function(elementId, options) {
 
 
 
-var KTAppInboxCompose = function() {
-    var e;
-    return {
-        init: function() {
-            null !== (e = document.querySelector("#kt_inbox_compose")) && (KTAppInboxLib.initEditor(e, "kt_inbox_compose_editor"), KTAppInboxLib.initAttachments(document.querySelector("#kt_inbox_compose_attachments")), KTAppInboxLib.initForm(document.querySelector("#kt_inbox_compose_form")), KTUtil.on(e, '[data-inbox="dismiss"]', "click", (function(t) {
-                swal.fire({
-                    text: "Are you sure to discard this message ?",
-                    type: "danger",
-                    buttonsStyling: !1,
-                    confirmButtonText: "Discard draft",
-                    confirmButtonClass: "btn btn-danger",
-                    showCancelButton: !0,
-                    cancelButtonText: "Cancel",
-                    cancelButtonClass: "btn btn-light-primary"
-                }).then((function(t) {
-                    new bootstrap.Modal(e).hide()
-                }))
-            })))
-        }
-    }
-}();
-KTUtil.onDOMContentLoaded((function() {
-    KTAppInboxCompose.init()
-}));
+//var KTAppInboxCompose = function() {
+//    var e;
+//    return {
+//        init: function() {
+//            null !== (e = document.querySelector("#kt_inbox_compose")) && (KTAppInboxLib.initEditor(e, "kt_inbox_compose_editor"), KTAppInboxLib.initAttachments(document.querySelector("#kt_inbox_compose_attachments")), KTAppInboxLib.initForm(document.querySelector("#kt_inbox_compose_form")), KTUtil.on(e, '[data-inbox="dismiss"]', "click", (function(t) {
+//                swal.fire({
+//                    text: "Are you sure to discard this message ?",
+//                    type: "danger",
+//                    buttonsStyling: !1,
+//                    confirmButtonText: "Discard draft",
+//                    confirmButtonClass: "btn btn-danger",
+//                    showCancelButton: !0,
+//                    cancelButtonText: "Cancel",
+//                    cancelButtonClass: "btn btn-light-primary"
+//                }).then((function(t) {
+//                    new bootstrap.Modal(e).hide()
+//                }))
+//            })))
+//        }
+//    }
+//}();
+//KTUtil.onDOMContentLoaded((function() {
+//    KTAppInboxCompose.init()
+//}));
 var KTAppInboxLib = {
     initEditor: function(e, t) {
         ! function(e, t) {

@@ -10,9 +10,8 @@
 
     string profilePicture = string.Empty;
 }
-<script>
-    $("#commnetscounts").html(@Model.Count())
-</script>
+
+
 @if (ModuleId == 2)
 {
     <div class="panel-container show" role="content">
@@ -110,11 +109,11 @@ else if (ModuleId == 6)
 {
     <div class="card border mb-0">
         <!-- notice the additions of utility paddings and display properties on .card-header -->
-        <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+        <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
             <!-- we wrap header title inside a span tag with utility padding -->
             <div class="card-title">
                 <i class="fal fa-user-lock"></i>
-                Collaboration
+                @L("Collaboration")
             </div>
         </div>
         <div class="card-body">
@@ -198,7 +197,7 @@ else if (ModuleId == 6)
                         @*<label class="custom-control-label" for="defaultInline1">Press <strong>ENTER</strong> to send</label>*@
                     </div>
                     <button onclick="Myreply(); return false" id="submitreply" class="btn btn-primary btn-sm ml-auto ml-sm-0 waves-effect waves-themed">
-                        Reply
+                        @L("Post")
                     </button>
                 </div>
             </div>
@@ -211,7 +210,7 @@ else
 
         <div class="card border mb-0">
             <!-- notice the additions of utility paddings and display properties on .card-header -->
-            <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+            <div class="card-header py-2 pr-2 d-flex align-items-center flex-wrap">
                 <!-- we wrap header title inside a span tag with utility padding -->
                 <div class="card-title">
                     <i class="fal fa-user-lock"></i>
@@ -309,11 +308,14 @@ else
     </div>
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 }
-
-
+@section Scripts
+{
+    <script>
+            $("#commnetscounts").html(@Model.Count())
+    </script>
+    var _applicationCommentsesService = abp.services.app.applicationCommentses;
     <script>
 
-    var _applicationCommentsesService = abp.services.app.applicationCommentses;
 
         function Myreply() {
                                    debugger;
@@ -369,5 +371,7 @@ else
     }
 
     </script>
+}
 
-    
+
+

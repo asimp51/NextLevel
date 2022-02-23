@@ -16,7 +16,7 @@
                 <div class="typed">@Model.Signature</div>
                 <canvas class="pad" width="200" height="55"></canvas>
             </div>
-            <p>@Model.Name @Model.Surname<br>@*July 1, 1867*@</p>
+            <p>@Model.Name @Model.Surname<br>@DateTime.Now.ToString("MMMM, dd yyyy")</p>
         </div>
         @section Scripts
 {

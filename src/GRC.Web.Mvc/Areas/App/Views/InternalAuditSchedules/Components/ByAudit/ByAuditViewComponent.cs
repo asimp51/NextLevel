@@ -30,18 +30,20 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
             ViewBag.N = 0;
             ViewData["PieChart"] = null;
             ViewBag.data = null;
-             var data = await _internalAuditSchedulesAppService.GetByAudit(auditPlanId);
-
-
-            if (data.Count != 0)
+            if (auditPlanId != 0)
             {
-                ViewBag.C = data[0].Percentage;
-                ViewBag.N = data[1].Percentage;
-                ViewBag.data = JsonConvert.SerializeObject(data);//(SP.FirstOrDefault(), Formatting.Indented);
+                var data = await _internalAuditSchedulesAppService.GetByAudit(auditPlanId);
 
-                
+
+                if (data.Count != 0)
+                {
+                    ViewBag.C = data[0].Percentage;
+                    ViewBag.N = data[1].Percentage;
+                    ViewBag.data = JsonConvert.SerializeObject(data);//(SP.FirstOrDefault(), Formatting.Indented);
+
+
+                }
             }
-           
           
 
             return View();

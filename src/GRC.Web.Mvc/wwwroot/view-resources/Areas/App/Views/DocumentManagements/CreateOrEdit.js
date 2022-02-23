@@ -511,6 +511,8 @@
         $('input[name="documentTemplateType"]').change(function () {
             if ($(this).val() == '1') {
                 debugger;
+                $("#reportBtn").hide();
+
                 $("#freestyle").show();
                 $("#template").hide();
                 $("#explorer").hide();
@@ -618,6 +620,9 @@
             else if ($(this).val() == '2') {
                 $("#freestyle").hide();
                 $("#template").show();
+                $("#reportBtn").show();
+
+
                 $("#explorer").hide();
                 //CKEDITOR.replace('editor1', {
                 //    // Define the toolbar: https://ckeditor.com/docs/ckeditor4/latest/features/toolbar.html
@@ -724,6 +729,7 @@
                 $("#freestyle").hide();
                 $("#template").hide();
                 $("#explorer").show();
+                $("#reportBtn").hide();
 
 
                 // Documentation for client options:

@@ -11,10 +11,16 @@
 
 
 <div class="row">
-    <div class="col-xl-12">
-        <div class="border-faded bg-faded p-3 mb-g d-flex">
-            <input type="text" id="js-filter-contacts" name="filter-contacts" class="form-control shadow-inset-2 form-control-lg" placeholder="Filter contacts">
-            <div class="btn-group btn-group-lg btn-group-toggle hidden-lg-down ml-3" data-toggle="buttons">
+    <div class="col-xl-3">
+
+    </div>
+    <div class="col-xl-6">
+
+    </div>
+    <div class="col-xl-3">
+        <div class="p-3 d-flex">
+            <input type="text" id="js-filter-contacts" name="filter-contacts" class="form-control shadow-inset-2 form-control-sm" placeholder="Filter audits">
+            <div class="btn-group btn-group-sm btn-group-toggle hidden-lg-down ml-3" data-toggle="buttons">
                 <label class="btn btn-default waves-effect waves-themed active">
                     <input type="radio" name="contactview" id="grid" checked="" value="grid"><i class="fas fa-table"></i>
                 </label>
@@ -58,7 +64,7 @@
                     </div>
                     <div class="card-body p-0 collapse show">
                         <div class="p-3">
-                            <div class="row">
+                            <!--<div class="row">
 
 
                                 <div class="col-sm-3">
@@ -66,36 +72,30 @@
                                     <div class="progress m-t-xs full progress-small">
                                         <div id="progress@(itm.Risk.Id)" style="width: @itm.Risk.Progress%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="@itm.Risk.Progress" role="progressbar" class="progress-bar progress-bar-success">
                                         </div>
-                                        <div class='progress progress-xs progress-striped active' data-progressbar-value='@itm.Risk.Progress'><div class='progress-bar'></div></div>
+                                        <div class='progress progress-xs progress-striped active' data-progressbar-value='@itm.Risk.Progress'><div class='progress-bar'></div></div>-->
                                         @*<div style="width: 43%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="43" role="progressbar" class=" progress-bar progress-bar-info">
-                </div>*@
-                                    </div>
+                    </div>*@
+                                    <!--</div>
                                 </div>
 
-                            </div>
+                            </div>-->
 
-                            @*<p class="mt-1 d-block fs-sm fw-400 text-dark">
-                                    <i class="fas fa-mobile-alt text-muted mr-2"></i> +1 317-456-2564
-                                </p>
-                                <p href="mailto:oliver.kopyov@smartadminwebapp.com" class="mt-1 d-block fs-sm fw-400 text-dark">
-                                    <i class="fas fa-mouse-pointer text-muted mr-2"></i> oliver.kopyov@smartadminwebapp.com
-                                </p>
-                                <address class="fs-sm fw-400 mt-4 text-muted">
-                                    <i class="fas fa-map-pin mr-2"></i> 15 Charist St, Detroit, MI, 48212, USA
-                                </address>*@
-                            <div class="d-flex flex-row">
-                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm edit" href="#" id="@itm.Risk.Id"><i class="fal fa-eye"></i> </a>
-                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm edit" href="\App\Risks\CreateOrEdit\@itm.Risk.Id" id="@itm.Risk.Id"><i class="fal fa-edit"></i> </a>
-                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsdelete" id="@itm.Risk.Id" href="#"><i class="fal fa-trash"></i> </a>
+                     
+                            
+
+                            <div class="d-flex flex-row mt-3">
+                                <a class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm edit" href="#" id="@itm.Risk.Id"><i class="fal fa-eye"></i> </a>
+                                <a class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm edit" href="\App\Risks\CreateOrEdit\@itm.Risk.Id" id="@itm.Risk.Id"><i class="fal fa-edit"></i> </a>
+                                <a class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm jsdelete" id="@itm.Risk.Id" href="#"><i class="fal fa-trash"></i> </a>
                                 @*<a href="javascript:void(0);" id="@itm.Objective.Id" class="mr-2 fs-xxl edit" style="color:#3b5998">
-                                        <i class="fab fa-facebook-square"></i>
-                                    </a>
-                                    <a href="javascript:void(0);" id="@itm.Objective.Id" class="mr-2 fs-xxl edit" style="color:#38A1F3">
-                                        <i class="fab fa-twitter-square"></i>
-                                    </a>
-                                    <a href="javascript:void(0);" id="@itm.Objective.Id" class="mr-2 fs-xxl jsdelete" style="color:#0077B5">
-                                        <i class="fab fa-linkedin"></i>
-                                    </a>*@
+                <i class="fab fa-facebook-square"></i>
+            </a>
+            <a href="javascript:void(0);" id="@itm.Objective.Id" class="mr-2 fs-xxl edit" style="color:#38A1F3">
+                <i class="fab fa-twitter-square"></i>
+            </a>
+            <a href="javascript:void(0);" id="@itm.Objective.Id" class="mr-2 fs-xxl jsdelete" style="color:#0077B5">
+                <i class="fab fa-linkedin"></i>
+            </a>*@
                             </div>
                         </div>
                     </div>

@@ -3,21 +3,27 @@
 
 @model PagedResultDto<GetObjectiveForViewDto>
 
-    <div class="row">
-        <div class="col-xl-12">
-            <div class="border-faded bg-faded p-3 mb-g d-flex">
-                <input type="text" id="js-filter-contacts" name="filter-contacts" class="form-control shadow-inset-2 form-control-lg" placeholder="Filter contacts">
-                <div class="btn-group btn-group-lg btn-group-toggle hidden-lg-down ml-3" data-toggle="buttons">
-                    <label class="btn btn-default waves-effect waves-themed active">
-                        <input type="radio" name="contactview" id="grid" checked="" value="grid"><i class="fas fa-table"></i>
-                    </label>
-                    <label class="btn btn-default waves-effect waves-themed">
-                        <input type="radio" name="contactview" id="table" value="table"><i class="fas fa-th-list"></i>
-                    </label>
-                </div>
+<div class="row">
+    <div class="col-xl-3">
+
+    </div>
+    <div class="col-xl-6">
+
+    </div>
+    <div class="col-xl-3">
+        <div class="p-3 d-flex">
+            <input type="text" id="js-filter-contacts" name="filter-contacts" class="form-control shadow-inset-2 form-control-sm" placeholder="Filter audits">
+            <div class="btn-group btn-group-sm btn-group-toggle hidden-lg-down ml-3" data-toggle="buttons">
+                <label class="btn btn-default waves-effect waves-themed active">
+                    <input type="radio" name="contactview" id="grid" checked="" value="grid"><i class="fas fa-table"></i>
+                </label>
+                <label class="btn btn-default waves-effect waves-themed">
+                    <input type="radio" name="contactview" id="table" value="table"><i class="fas fa-th-list"></i>
+                </label>
             </div>
         </div>
     </div>
+</div>
     <div class="row js-list-filter" id="js-contacts">
         @if (Model.Items.Count > 0)
         {
@@ -100,9 +106,9 @@
                                     <i class="fas fa-map-pin mr-2"></i> 15 Charist St, Detroit, MI, 48212, USA
                                 </address>*@
                             <div class="d-flex flex-row">
-                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm edit" href="#" id="@itm.Objective.Id"><i class="fal fa-eye"></i> </a>
-                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm edit" href="#" id="@itm.Objective.Id"><i class="fal fa-edit"></i> </a>
-                                <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm jsdelete" id="@itm.Objective.Id" href="#"><i class="fal fa-trash"></i> </a>
+                                <a class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm edit" href="#" id="@itm.Objective.Id"><i class="fal fa-eye"></i> </a>
+                                <a class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm edit" href="#" id="@itm.Objective.Id"><i class="fal fa-edit"></i> </a>
+                                <a class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm jsdelete" id="@itm.Objective.Id" href="#"><i class="fal fa-trash"></i> </a>
                                 @*<a href="javascript:void(0);" id="@itm.Objective.Id" class="mr-2 fs-xxl edit" style="color:#3b5998">
                                     <i class="fab fa-facebook-square"></i>
                                 </a>

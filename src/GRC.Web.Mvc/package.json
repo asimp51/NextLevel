@@ -113,7 +113,8 @@
     "typeahead.js": "^0.11.1",
     "underscore": "^1.9.1",
     "urijs": "^1.19.1",
-    "waypoints": "^4.0.1"
+    "waypoints": "^4.0.1",
+    "@syncfusion/ej2": "19.4.38"
   },
   "devDependencies": {
     "@types/node": "^12.7.4",

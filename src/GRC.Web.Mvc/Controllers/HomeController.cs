@@ -1,6 +1,13 @@
 ﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using GRC.Identity;
+using Syncfusion.EJ2.DocumentEditor;
+using Microsoft.AspNetCore.Cors;
+using WDocument = Syncfusion.DocIO.DLS.WordDocument;
+using WFormatType = Syncfusion.DocIO.FormatType;
+using Microsoft.AspNetCore.Http;
+using System.IO;
+using System;
 
 namespace GRC.Web.Controllers
 {
@@ -30,4 +37,8 @@ namespace GRC.Web.Controllers
                 RedirectToAction("Login", "Account");
         }
     }
+
+
+
+   
 }

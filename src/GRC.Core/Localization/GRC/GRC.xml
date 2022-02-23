@@ -502,6 +502,8 @@
     <text name="Finding">Finding</text>
 
     <text name="Evidence">Evidence</text>
+    <text name="AttachEvidence">Attach Evidence</text>
+
     <text name="Classification">Classification</text>
     <text name="AuditFindingsHeaderInfo">Audit findings header info</text>
     <text name="CreateNewAuditFinding">Create new audit finding</text>
@@ -646,6 +648,8 @@
     <text name="IsProposedRequired">Do the propsed action require new or changed controls within the quality management system</text>
     <text name="NotIsProposedRequired">Not is proposed required</text>
     <text name="StaffSelection">Staff selection</text>
+    <text name="CommunicationMethod">Communication Method</text>
+
     <text name="RCADate">Date</text>
     <text name="FreeStyle">Free Style</text>
     <text name="DraftDocument">Draft Document</text>
@@ -665,7 +669,7 @@
 
     <text name="RCAProposedBy">Root cause, MOC and CA proposed by</text>
 
-    <text name="CommunicatedTo">Communicated To</text>
+    <text name="CommunicatedTo">Once implemented changes to be communicated to</text>
     <text name="Effective">Effective and this CAR is closed</text>
     <text name="NotEffective">Not Effective,comments added and sent back to</text>
     <text name="ActionVerfied">Effectiveness of action verified by</text>
@@ -676,7 +680,7 @@
     <text name="IsReviewAndApproved">Is review and approved</text>
     <text name="NotIsReviewAndApproved">Not is review and approved</text>
     <text name="ReviewAndApprovedSignature">Review and approved signature</text>
-    <text name="CorrectiveActionId">Corrective action id</text>
+    <text name="CorrectiveActionId">Corrective action</text>
     <text name="CorrectiveActionComments">Corrective action comments</text>
     <text name="CorrectiveActionSignature">Corrective action signature</text>
     <text name="CorrectiveActionDate">Implementation date</text>
@@ -745,7 +749,7 @@
     <text name="RiskMatrix">Risk Matrix</text>
     <text name="RiskMatrixTool">Risk Matrix Tool</text>
     <text name="Hazard">Hazard</text>
-    <text name="Activities">Activities List</text>
+    <text name="Activities">Activity / Process / Source / Situation / Event/ Incident</text>
     <text name="SetupYourProject">Setup Your Project</text>
 
     <text name="SetupYourObjectives">Setup Your Objectives</text>
@@ -780,8 +784,10 @@
     <text name="RiskHazardResponsibilties">Risk hazard responsibilties</text>
     <text name="RiskActivityActivity">Risk activity activity</text>
     <text name="PickRiskActivity">Pick risk activity</text>
-    <text name="IsBaseRiskAcceptable">Is base risk acceptable</text>
-    <text name="IsResidualRiskAcceptable">Is residual risk acceptable</text>
+    <text name="NextRiskAssessmentDueDate">Next Risk Assessment Due Date</text>
+
+    <text name="IsBaseRiskAcceptable">Is base risk acceptable ?</text>
+    <text name="IsResidualRiskAcceptable">Is residual risk acceptable ?</text>
     <text name="HazardResponsibility">Hazard responsibility</text>
     <text name="GRC.RiskManagement.HazardResponsibility">HazardResponsibility</text>
     <text name="HazardResponsibilitiesHeaderInfo">Hazard responsibilities header info</text>
@@ -803,13 +809,13 @@
     <text name="GRC.RiskManagement.RiskHazard">RiskHazard</text>
     <text name="IsLegelConcern">Is legel concern</text>
     <text name="ExistingControls">Existing controls</text>
-    <text name="BaseRiskRatingName">Base risk rating name</text>
+    <text name="BaseRiskRatingName">Base risk rating</text>
     <text name="BaseRiskRatingColor">Base risk rating color</text>
     <text name="BaseRiskMatrixToolId">Base risk matrix tool id</text>
     <text name="IsRiskAcceptable">Is risk acceptable</text>
     <text name="IsContigencyPlan">Is contigency plan</text>
     <text name="ContigencyPlan">Contigency plan</text>
-    <text name="ResidualRiskRatingName">Residual risk rating name</text>
+    <text name="ResidualRiskRatingName">Residual risk rating</text>
     <text name="ResidualRiskRatingColor">Residual risk rating color</text>
     <text name="ResidualRiskMatrixToolId">Residual risk matrix tool id</text>
     <text name="RiskHazardsHeaderInfo">Risk hazards header info</text>
@@ -1031,10 +1037,16 @@
     <text name="KeyResult">Key result</text>
     <text name="GRC.ObjectiveManagement.KeyResult">KeyResult</text>
     <text name="Score">Score</text>
+    <text name="AssingedTo">Assinged To</text>
+
+    <text name="ViewDraft">View Draft</text>
+
     <text name="ResultType">Result type</text>
     <text name="ResultTypeName">Result type name</text>
     <text name="StartValue">Start value</text>
     <text name="KeyResultsHeaderInfo">Key results header info</text>
+    <text name="ListdownAllTheKeyResult">Please list down all Key Results</text>
+
     <text name="CreateNewKeyResult">Create new key result</text>
     <text name="EditKeyResult">Edit key result</text>
     <text name="DeleteKeyResult">Delete key result</text>
@@ -1103,10 +1115,12 @@
     <text name="ManagementReviewMeetingLocation">Management review meeting location</text>
     <text name="PickManagementReview">Pick management review</text>
     <text name="IsNotify">Is notify</text>
+    <text name="ClicktoSign">Click to Sign</text>
+
     <text name="NotIsNotify">Not is notify</text>
     <text name="IsCompleted">Is completed</text>
     <text name="NotIsCompleted">Not is completed</text>
-    <text name="OrganizationUnitDisplayName">Department display name</text>
+    <text name="OrganizationUnitDisplayName">Department</text>
     <text name="PickOrganizationUnit">Pick department</text>
     <text name="LTMonitoringFrequencyFrequencyName">Monitoring frequency</text>
     <text name="PickLTMonitoringFrequency">Pick l t monitoring frequency</text>
@@ -1122,6 +1136,9 @@
     <text name="DeleteAuditQuestion">Delete audit question</text>
     <text name="AuditQuestions">Audit questions</text>
     <text name="ObjectiveHint">Objective hint</text>
+    <text name="Ownership">Ownership</text>
+    <text name="Timeline">Timeline</text>
+
     <text name="GRC.ObjectiveManagement.ObjectiveHint">ObjectiveHint</text>
     <text name="Hint">Hint</text>
     <text name="ObjectiveHintsHeaderInfo">Objective hints header info</text>
@@ -1130,6 +1147,8 @@
     <text name="DeleteObjectiveHint">Delete objective hint</text>
     <text name="ObjectiveHints">Objective hints</text>
     <text name="IncidentCollaboration">Incident collaboration</text>
+    <text name="Collaboration">Collaboration(Add Comments)</text>
+
     <text name="GRC.Inspection.IncidentCollaboration">IncidentCollaboration</text>
     <text name="IncidentCollaborationsHeaderInfo">Incident collaborations header info</text>
     <text name="CreateNewIncidentCollaboration">Create new incident collaboration</text>
@@ -1704,6 +1723,9 @@
     <text name="TblPostOperationalCheck">Tbl post operational check</text>
     <text name="GRC.Monitoring.TblPostOperationalCheck">TblPostOperationalCheck</text>
     <text name="ItemName">Item name</text>
+    <text name="Post">Post</text>
+    <text name="ActivityFrequency">Activity Frequency</text>
+
     <text name="TblPostOperationalChecksHeaderInfo">Tbl post operational checks header info</text>
     <text name="CreateNewTblPostOperationalCheck">Create new tbl post operational check</text>
     <text name="EditTblPostOperationalCheck">Edit tbl post operational check</text>
@@ -2060,7 +2082,7 @@
     <text name="CheckReassign">Check to re-assign the workflow master control of this CAR to</text>
 
     <text name="CARReviewAndVerification">Review and Verification of Containment/ Correction</text>
-    <text name="CARInvestigiation">Investigation/ Cause Analysis and Proposed Corrective Action</text>
+    <text name="CARInvestigiation">Investigation / Cause Analysis and Proposed Corrective Action</text>
     <text name="CARProposed">Review and Approval of Proposed Actions</text>
     <text name="CARCorrective">Corrective Action(s) Implementation</text>
     <text name="CARVerification">Review and Verification of Corrective Action(s) Effectiveness</text>
@@ -2205,8 +2227,8 @@
     <text name="Retention">Retention</text>
     <text name="MediaTypeId">Media type id</text>
     <text name="DocumentManagementsHeaderInfo">Document managements header info</text>
-    <text name="CreateNewDocumentManagement">Create new document management</text>
-    <text name="EditDocumentManagement">Edit document management</text>
+    <text name="CreateNewDocumentManagement">Create new document</text>
+    <text name="EditDocumentManagement">Edit document</text>
     <text name="DeleteDocumentManagement">Delete document management</text>
     <text name="DocumentManagements">Document managements</text>
     <text name="RetentionRange">Retention range</text>
@@ -3621,6 +3643,8 @@
     <text name="AuditPlaning">Audit Planning</text>
     <text name="Checklist">Checklist</text>
     <text name="AuditFindings">Audit Findings</text>
+    <text name="AuditAnalytics">Audit Analytics</text>
+
     <text name="Closeout">Closeout</text>
     <text name="InternalIssues">Internal Issues</text>
     <text name="ExternalIssues">External Issues</text>
@@ -3667,6 +3691,8 @@
     <text name="Operations">Operations</text>
     <text name="RawMaterial">Raw Material</text>
     <text name="ProductServiceProject">Product Service Project</text>
+    <text name="Project">Project (If any)</text>
+
     <text name="WorkOrder">Work Order</text>
     <text name="ProcessIdentification">Process Identification</text>
     <text name="OperationPlanning">Operation Planning</text>
@@ -3705,9 +3731,11 @@
     <text name="AddImage">Add Image</text>
 
     <text name="SectionNo">Section No</text>
+    <text name="ConfidentialityStatement">Confidentiality Statement</text>
+
     <text name="SubSectionNo">Sub Section No</text>
 
-    <text name="PurposeAndScope">Purpose And Scope</text>
+    <text name="PurposeAndScope">Purpose and Scope</text>
     <text name="OverallResponsibility">Overall Responsibility</text>
         <text name="KeyProcessTitle">Key Process Title</text>
         <text name="RelatedRecords">Related Records</text>

@@ -252,8 +252,11 @@
                 </div>
 
                 <div class="tab-pane fade" id="js_change_pill_justified-5" role="tabpanel">
+                   
                     @foreach (var itm in data)
                     {
+                        int k = 1;
+
                         <div class="row mt-3">
                             <div class="col-xl-12">
                                 <div id="panel-@(i)" class="panel">
@@ -274,7 +277,7 @@
                                                 {
 
                                                     <div class="panel-tag2" style="font-weight:600">
-                                                        @itm1.Question
+                                                        <span>@k-</span>  @itm1.Question
                                                         @*@if (finding.Where(c=> c.afQid==itm1.QuestionId).Count() >0)
                                                             {*@
                                                         <a href="javascript:void(0);" id="@itm1.QuestionId" data-Question="@itm.SubCaluse" class="btn btn-danger btn-xs btn-icon waves-effect waves-themed ml-2 add">
@@ -283,7 +286,7 @@
 
                                                         @*}*@
                                                     </div>
-                                                    <div id="P@(itm1.QuestionId)" class="mt-3">
+                                                    <div id="P@(itm1.QuestionId)">
                                                         @Html.Raw(itm1.Description)
                                                     </div>
                                                     <script>
@@ -331,22 +334,23 @@
                                     });
 
                                                     </script>
+                                                    k++;
 
                                                 }
                                                 else if (itm1.Compliant == 2)
                                                 {
-                                                    <div class="panel-tag1" style="font-weight:600">
-                                                        @itm1.Question
-                                                        @if (finding.Where(c => c.ChecklistQuestionId == itm1.QuestionId).Count() > 0)
-                                                        {
-                                                            int id = finding.Where(c => c.ChecklistQuestionId == itm1.QuestionId).FirstOrDefault().Id;
-                                                            <a href="javascript:void(0);" id="@id" class="btn btn-success btn-xs btn-icon waves-effect waves-themed ml-2 del">
-                                                                <i class="fal fa-trash"></i>
-                                                            </a>
-                                                        }
+                                        <div class="panel-tag1" style="font-weight:600">
+                                            <span>@k-</span>  @itm1.Question
+                                            @if (finding.Where(c => c.ChecklistQuestionId == itm1.QuestionId).Count() > 0)
+                                            {
+                                                int id = finding.Where(c => c.ChecklistQuestionId == itm1.QuestionId).FirstOrDefault().Id;
+                                                <a href="javascript:void(0);" id="@id" class="btn btn-success btn-xs btn-icon waves-effect waves-themed ml-2 del">
+                                                    <i class="fal fa-trash"></i>
+                                                </a>
+                                            }
 
-                                                    </div>
-                                                    <div id="P@(itm1.QuestionId)" class="mt-3">
+                                        </div>
+                                                    <div id="P@(itm1.QuestionId)" >
                                                         @Html.Raw(itm1.Description)
                                                     </div>
                                                     <script>
@@ -394,6 +398,7 @@
                                     });
 
                                                     </script>
+                                                    k++;
 
                                                 }
 
@@ -454,19 +459,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="row">
-                        <div class="col-sm-6">
-                            @*@await Component.InvokeAsync(typeof(UserSignatureViewComponent))*@
-
-                         
-                        </div>
-                        <div class="col-sm-6 mt-auto p-2 bd-highlight">
-                            <button id="generatereport" class="btn btn-primary">@L("GenerateReport")</button>
-                        </div>
-
-
-
-                    </div>
+                   
 
                 </div>
 
@@ -474,15 +467,21 @@
 
         </div>
     </div>
+    <script>
+        $("#generatereport").show();
+        $("#getsignature").hide();
+      
+
+    </script>
 }
 else
 {
     <div class="panel-container show">
-        <div class="panel-content">
+        <div class="panel-content" >
 
 
             <div class="tab-content py-3">
-
+                <input type="hidden" id="reportAuditId" value="@AuditDetail.InternalAuditSchedule.Id" />
 
                 <table class="table table-sm table-bordered mt-3">
                     <tbody>
@@ -494,14 +493,15 @@ else
                                 <p>@AuditDetail.LoginInformations.Tenant.Name</p>
                             </td>
                         </tr>
-                        <tr>
+                        @*<tr>
                             <td width="121">
                                 <strong>Address:</strong>
                             </td>
                             <td colspan="3" width="531">
                                 <p>Auto filled but option to change it here</p>
                             </td>
-                        </tr>
+                        </tr>*@
+                        
                         <tr>
                             <td width="121">
                                 <strong>Audit Type</strong>
@@ -675,6 +675,7 @@ else
                 <div>
                     @foreach (var itm in data)
                     {
+                        int k = 1;
                         <div class="row mt-3">
                             <div class="col-xl-12">
                                 <div id="panel-@(i)" class="panel">
@@ -695,25 +696,25 @@ else
                                                 {
 
                                                     <div class="panel-tag2" style="font-weight:600">
-                                                        @itm1.Question
+                                                        <span>@k-</span> @itm1.Question
 
                                                     </div>
                                                     <div id="P@(itm1.QuestionId)" class="mt-3">
                                                         @Html.Raw(itm1.Description)
                                                     </div>
-
+                                                    k++;
                                                 }
                                                 else if (itm1.Compliant == 2)
                                                 {
-                                        <div class="panel-tag1" style="font-weight:600">
-                                            @itm1.Question
+                                                    <div class="panel-tag1" style="font-weight:600">
+                                                        <span>@k-</span>  @itm1.Question
 
-                                        </div>
+                                                    </div>
                                                     <div id="P@(itm1.QuestionId)" class="mt-3">
                                                         @Html.Raw(itm1.Description)
                                                     </div>
 
-
+                                                    k++;
                                                 }
 
                                             }
@@ -730,7 +731,7 @@ else
                 </div>
 
                 <div id="Statement" class="mt-3">
-                    @{ 
+                    @{
                         int o = 1;
                     }
                     @foreach (var itm in finding)
@@ -746,7 +747,7 @@ else
                                     </td>
                                     <td width="92">
                                         <div class="custom-control custom-checkbox custom-control-inline">
-                                            <input type="checkbox" class="custom-control-input" id="defaultInline@(o)" @Html.Raw(itm.Classification==1 ? "checked=\"checked\"" : "") disabled="">
+                                            <input type="checkbox" class="custom-control-input" id="defaultInline@(o)" @Html.Raw(itm.Classification == 1 ? "checked=\"checked\"" : "") disabled="">
                                             <label class="custom-control-label" for="defaultInline@(o)">@itm.ClassificationName</label>
                                         </div>
                                     </td>
@@ -772,19 +773,19 @@ else
                                     </td>
                                 </tr>
                                 @*<tr>
-                                    <td width="121">
-                                        <p>Document Ref.:</p>
-                                    </td>
-                                    <td width="210">
-                                        <p>620-052</p>
-                                    </td>
-                                    <td width="92">
-                                        <p>Issue / Rev. Status:</p>
-                                    </td>
-                                    <td width="235">
-                                        <p>19</p>
-                                    </td>
-                                </tr>*@
+                            <td width="121">
+                                <p>Document Ref.:</p>
+                            </td>
+                            <td width="210">
+                                <p>620-052</p>
+                            </td>
+                            <td width="92">
+                                <p>Issue / Rev. Status:</p>
+                            </td>
+                            <td width="235">
+                                <p>19</p>
+                            </td>
+                        </tr>*@
                                 <tr>
                                     <td width="121">
                                         <p>Details of Nonconformity:</p>
@@ -805,13 +806,80 @@ else
                     @Html.Raw(AuditDetail.InternalAuditSchedule.Observation)
                 </div>
 
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div id="mySig2"></div>
+                        @*@await Component.InvokeAsync(typeof(UserSignatureViewComponent))*@
 
+
+                    </div>
+
+
+                </div>
 
             </div>
 
         </div>
     </div>
 
+    <script>
+        $("#generatereport").hide();
+        $("#getsignature").show();
+        $(document).on('click', '.getsignature', function (e) {
+            debugger;
+            e.stopImmediatePropagation();
+            abp.event.trigger('app.GetSignature', { Id: this.id });
+
+        });
+
+        abp.event.on('app.GetSignature', function (data) {
+            GetSignature(data);
+        });
+
+        function GetSignature(data) {
+            debugger;
+            var id = data.Id;
+            abp.ui.setBusy();
+
+            $.ajax({
+                url: abp.appPath + "App/InternalAuditSchedules/GetSignature",
+                type: 'POST',
+                datatype: 'html',
+                //data: { startDate: data.startDate, endDate: data.endDate, sites: data.sites, categories: data.categories },
+                success: function (data) {
+                    abp.ui.clearBusy();
+
+                    $("#mySig2").html("");
+                    $("#mySig2").html(data);
+                    $("#getsignature").hide();
+                    $("#print").show();
+
+
+                }
+
+            });
+
+        };
+        $('#print').click(function () {
+            html2canvas(document.querySelector("#AuditReport")).then(canvas => {
+                var base64 = canvas.toDataURL('image/png');
+                var a = document.createElement('a');
+                // toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
+                a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+                a.download = 'AuditReport.png';
+                a.click();
+                _internalAuditSchedulesService.createOrEdit(
+                    Id = $("#reportAuditId").val(),
+                    Status= 7
+
+
+                ).done(function () {
+                   
+               
+                });
+            });
+        });
+    </script>
     }
 
 
@@ -1083,8 +1151,11 @@ else
                     abp.ui.clearBusy();
                 });
     })
-    $(document).on("click", "#generatereport", function () {
+    $(document).on("click", "#generatereport", function (e) {
         debugger;
+        e.stopImmediatePropagation();
+      
+
         abp.event.trigger('app.RegenerateReport', { auditPlanid: @auditPlanId, Ischart: 3, Type: @Type , IsReport: true });
 
     })

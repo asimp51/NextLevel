@@ -11,6 +11,77 @@
     overflow-y: scroll;
 }*/
 
+.wizard [data-wizard-type=step-info] {
+    display: none;
+}
+
+    .wizard [data-wizard-type=step-info][data-wizard-state=current] {
+        display: block;
+    }
+
+.wizard [data-wizard-type=step-content] {
+    display: none;
+}
+
+    .wizard [data-wizard-type=step-content][data-wizard-state=current] {
+        display: block;
+    }
+
+.wizard [data-wizard-type=action-prev] {
+    display: none;
+}
+
+.wizard [data-wizard-type=action-next] {
+    display: inline-block;
+}
+
+.wizard [data-wizard-type=action-submit] {
+    display: none;
+}
+
+.wizard[data-wizard-state=first] [data-wizard-type=action-prev] {
+    display: none;
+}
+
+.wizard[data-wizard-state=first] [data-wizard-type=action-next] {
+    display: inline-block;
+}
+
+.wizard[data-wizard-state=first] [data-wizard-type=action-submit] {
+    display: none;
+}
+
+.wizard[data-wizard-state=between] [data-wizard-type=action-prev] {
+    display: inline-block;
+}
+
+.wizard[data-wizard-state=between] [data-wizard-type=action-next] {
+    display: inline-block;
+}
+
+.wizard[data-wizard-state=between] [data-wizard-type=action-submit] {
+    display: none;
+}
+
+.wizard[data-wizard-state=last] [data-wizard-type=action-prev] {
+    display: inline-block;
+}
+
+.wizard[data-wizard-state=last] [data-wizard-type=action-next] {
+    display: none;
+}
+
+.wizard[data-wizard-state=last] [data-wizard-type=action-submit] {
+    display: inline-block;
+}
+
+.wizard[data-wizard-clickable=true] .wizard-step {
+    cursor: pointer;
+}
+
+
+
+
 .kanban-container {
     width: 100% !important;
     display: -webkit-box;

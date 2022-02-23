@@ -242,18 +242,20 @@ namespace GRC.InternalAudit
          public async Task Delete(EntityDto input)
          {
 			var data = (from a in _auditFindingRepository.GetAll()
-						where a.Id == input.Id
+						where a.ChecklistQuestionId == input.Id
 						select a).FirstOrDefault();
-			await _auditFindingRepository.DeleteAsync(input.Id);
+			if (data != null)
+			{
+				await _auditFindingRepository.DeleteAsync(data.Id);
 
-			var auditQuestion = (from a in _auditQuestionRepository.GetAll()
-								 where a.QuestionId == data.ChecklistQuestionId
-								 select a).FirstOrDefault();
-			auditQuestion.FindingId = 1;
-			auditQuestion.ReportFinding = false;
+				var auditQuestion = (from a in _auditQuestionRepository.GetAll()
+									 where a.QuestionId == data.ChecklistQuestionId
+									 select a).FirstOrDefault();
+				auditQuestion.FindingId = 1;
+				auditQuestion.ReportFinding = false;
 
-			await _auditQuestionRepository.UpdateAsync(auditQuestion);
-
+				await _auditQuestionRepository.UpdateAsync(auditQuestion);
+			}
 		} 
 
 		public async Task<FileDto> GetAuditFindingsToExcel(GetAllAuditFindingsForExcelInput input)

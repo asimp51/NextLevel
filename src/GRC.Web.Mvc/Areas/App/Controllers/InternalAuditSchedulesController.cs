@@ -177,6 +177,13 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return PartialView("_CreateOrEditByAudit", viewModel);
 		}
+
+		[HttpPost]
+		public async Task<ViewComponentResult> GetSignature()
+		{
+
+			return ViewComponent("UserSignature");
+		}
 		[HttpPost]
 		public async Task<ActionResult> GetReport(int? auditPlanid,int Ischart,int Type,bool IsReport=false)
 		{

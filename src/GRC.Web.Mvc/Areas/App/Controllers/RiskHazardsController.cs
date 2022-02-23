@@ -41,7 +41,7 @@ namespace GRC.Web.Areas.App.Controllers
        
 
 			 [AbpMvcAuthorize(AppPermissions.Pages_RiskHazards_Create, AppPermissions.Pages_RiskHazards_Edit)]
-			public async Task<PartialViewResult> CreateOrEditModal(int? id)
+			public async Task<PartialViewResult> CreateOrEditModal(int? id, string Activityname)
 			{
 				GetRiskHazardForEditOutput getRiskHazardForEditOutput;
 			List<User> Participants = null;
@@ -62,10 +62,11 @@ namespace GRC.Web.Areas.App.Controllers
 					RiskHazards = getRiskHazardForEditOutput.RiskHazards,
 					RiskImpactTitle = getRiskHazardForEditOutput.RiskImpactTitle,
 					RiskTypeTitle = getRiskHazardForEditOutput.RiskTypeTitle,
-					RiskActivityActivity = getRiskHazardForEditOutput.RiskActivityActivity,
+					//RiskActivityActivity = getRiskHazardForEditOutput.RiskActivityActivity,
 					RiskHazardRiskImpactList = await _riskHazardsAppService.GetAllRiskImpactForTableDropdown(),
 					RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(),
 					Participant = Participants,
+					RiskActivityActivity = Activityname
 
 				};
 

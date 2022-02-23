@@ -42,6 +42,8 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
+
             ajax: function (data, callback, settings) {
                 debugger
 
@@ -89,11 +91,11 @@
                 "<'row'<'col-sm-12'tr>>" +
                 "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
             buttons: [
-                {
-                    text: app.localize('CreateNewDocument'),
-                    titleAttr: app.localize('CreateNewDocument'),
-                    className: 'btn btn-success btn-sm mr-1 create'
-                },
+                //{
+                //    text: app.localize('CreateNewDocument'),
+                //    titleAttr: app.localize('CreateNewDocument'),
+                //    className: 'btn btn-success btn-sm mr-1 create'
+                //},
                 {
                     extend: 'colvis',
                     text: 'Column Visibility',
@@ -163,16 +165,16 @@
 
                         return `
                             <div class='d-flex demo'>
-                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.documentManagement.id}">
+                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.documentManagement.id}">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
-                            <a  class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/${full.documentManagement.id}' title='Go to Document'>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/${full.documentManagement.id}' title='Go to Document'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
-                        <a class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1  renotify' href='javascript:void(0);' data-id="${full.documentManagement.id}" title='Re Notify'>
+                        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  renotify' href='javascript:void(0);' data-id="${full.documentManagement.id}" title='Re Notify'>
                        <i class=\"fal fa-bell\"></i>
                           </a>
-                        <a class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.documentManagement.id}" title='View Document '><i class=\"fal fa-eye\"></i></a>
+                        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.documentManagement.id}" title='View Document '><i class=\"fal fa-eye\"></i></a>
                        
                         </div>`;
 
@@ -334,6 +336,28 @@
         $('#GetDocumentManagementsButton').click(function (e) {
             e.preventDefault();
             getDocumentManagements();
+        });
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href") // activated tab
+            debugger;
+            if (target == "#js_pill_border_icon-4") {
+                $.ajax({
+                    url: abp.appPath + "App/DocumentManagements/GetStatsVC",
+                    type: 'POST',
+                    datatype: 'html',
+                    //data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
+                    success: function (data) {
+                        abp.ui.clearBusy();
+
+                        $("#js_pill_border_icon-4").html("");
+                        $("#js_pill_border_icon-4").html(data);
+
+
+                    }
+
+                });
+
+            }
         });
 
         $(document).keypress(function (e) {

@@ -16,30 +16,67 @@
 @{
     int? PlanId = ViewBag.Id;
     int Ischart = ViewBag.Ischart;
-    int? Type = ViewBag.Type ;
+    int? Type = ViewBag.Type;
     bool IsReport = ViewBag.IsReport;
 
 
 }
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Ischart == 2 ?  L("AuditFindings") : L("AuditReport")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Ischart == 2 ? L("AuditFindings") : @Ischart == 1 ? L("AuditAnalytics") : L("AuditReport")))
 
-<div class="modal-body">
-    <div class="panel-container show">
-        <div class="panel-content">
-            @if (Ischart == 1)
-            {
-                <div id="pie1">
-                    @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = PlanId, IsList = false, Type = Type })
+
+
+
+
+@if (Ischart == 1)
+{
+    <div class="modal-body">
+        <div class="panel-container show">
+            <div class="panel-content bg-grey">
+
+                <div class="row">
+
+                    <div class="col-2">
+                        <button id="download" class="btn btn-md btn-primary">Print</button>
+                    </div>
                 </div>
-                <div id="pie2">
-                    @await Component.InvokeAsync(typeof(ByClauseViewComponent), new { auditPlanId = PlanId, Type = Type })
+                <div id="Analytics">
+                    <div id="pie1">
+                        @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = PlanId, IsList = false, Type = Type })
+                    </div>
+                    <div id="pie2">
+                        @await Component.InvokeAsync(typeof(ByClauseViewComponent), new { auditPlanId = PlanId, Type = Type })
+                    </div>
+                    <div id="pie3">
+                        @await Component.InvokeAsync(typeof(BySubClauseViewComponent), new { auditPlanId = PlanId, Type = Type })
+                    </div>
                 </div>
-                <div id="pie3">
-                    @*@await Component.InvokeAsync(typeof(BySubClauseViewComponent), new { auditPlanId = PlanId, Type = Type })*@
-                </div>
-            }
-            else if (Ischart == 2)
-            {
+                <script>
+                    $('#download').click(function () {
+                        html2canvas(document.querySelector("#Analytics")).then(canvas => {
+                            var base64 = canvas.toDataURL('image/png');
+                            var a = document.createElement('a');
+                            // toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
+                            a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+                            a.download = 'Analytics.jpg';
+                            a.click();
+                        });
+                    });
+                </script>
+
+
+            </div>
+        </div>
+
+    </div>
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+}
+else if (Ischart == 2)
+{
+    <div class="modal-body">
+        <div class="panel-container show">
+            <div class="panel-content bg-grey">
+
                 <table id="AuditFindingsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
                     <thead>
                         <tr>
@@ -103,7 +140,7 @@
                                 bFilter: false,
 
                                 createdRow: function (row, data, dataIndex) {
-                                  
+
                                     if (data.auditFinding.classification == 4) {
                                         $(row).css('background-color',"#ffc241");
                                     }
@@ -238,14 +275,14 @@
                                                     'title': 'To be determined later',
                                                     'class': 'bg-danger-100 text-white'
                                                 },
-                                              
+
 
                                             };
                                             if (typeof classification[data] === 'undefined') {
                                                 return data;
                                             }
                                             return '<span>' + classification[data].title + '</span>';
-                                        
+
 
                                         }
 
@@ -267,7 +304,7 @@
                                         name: "organizationUnitFk.displayName"
                                     }
                                 ]
-                              
+
                             });
 
                             function getAuditFindings() {
@@ -357,16 +394,32 @@
                         });
                     })();
                 </script>
-            }
-            else if (Ischart == 3)
-            {
-                @await Component.InvokeAsync(typeof(AuditReportViewComponent), new { auditPlanId = PlanId, Type = Type,IsReport = IsReport })
 
-            }
+
+
+            </div>
         </div>
+
     </div>
 
-</div>
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+}
+
+else if (Ischart == 3)
+{
+    <div class="modal-body" id="AuditReport">
+        <div class="panel-container show">
+            <div class="panel-content bg-grey">
+
+                @await Component.InvokeAsync(typeof(AuditReportViewComponent), new { auditPlanId = PlanId, Type = Type, IsReport = IsReport })
 
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+            </div>
+        </div>
+
+    </div>
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithReportAndCancel.cshtml")
+
+}
+
