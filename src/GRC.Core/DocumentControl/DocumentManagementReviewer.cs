@@ -15,7 +15,9 @@ namespace GRC.DocumentControl
 		public virtual int DocumentManagementId { get; set; }
 		
 		public virtual long ReviewerId { get; set; }
-		
 
-    }
+		public virtual bool? IsReviewed { get; set; }
+		public virtual DateTime? ReviewDate { get; set; }
+
+	}
 }

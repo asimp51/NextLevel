@@ -6,17 +6,22 @@
     var CategoryData = ViewBag.CategoryData == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
     var SourceData = ViewBag.SourceData == null ? null : JsonConvert.DeserializeObject(ViewBag.SourceData);
     var ClassificationData = ViewBag.Classification == null ? null : JsonConvert.DeserializeObject(ViewBag.ClassificationData);
-
+    int Open = ViewBag.Open;
+    int Closed = ViewBag.Closed;
+    int InProcess = ViewBag.InProcess;
+    int Internal = ViewBag.Internal;
+    int External = ViewBag.External;
+    int Overdue = ViewBag.Overdue;
 }
 
-@if(Favorite)
+@if (Favorite)
 {
     <div class="row">
         <div class="col-sm-2 col-xl-2">
             <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g">
                 <div class="">
                     <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                        10
+                        @Open
                         <small class="m-0 l-h-n">@L("OpenCA")</small>
                     </h3>
                 </div>
@@ -27,7 +32,7 @@
             <div class="p-3 bg-warning-400 rounded overflow-hidden position-relative text-white mb-g">
                 <div class="">
                     <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                        6
+                        @Closed
                         <small class="m-0 l-h-n">@L("ClosedCA")</small>
                     </h3>
                 </div>
@@ -38,7 +43,7 @@
             <div class="p-3 bg-success-200 rounded overflow-hidden position-relative text-white mb-g">
                 <div class="">
                     <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                        5
+                        @InProcess
                         <small class="m-0 l-h-n">@L("InProcessCA")</small>
                     </h3>
                 </div>
@@ -49,7 +54,7 @@
             <div class="p-3 bg-info-200 rounded overflow-hidden position-relative text-white mb-g">
                 <div class="">
                     <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                        7
+                        @Overdue
                         <small class="m-0 l-h-n">@L("OverdueCA")</small>
                     </h3>
                 </div>
@@ -60,7 +65,7 @@
             <div class="p-3 bg-fusion-200 rounded overflow-hidden position-relative text-white mb-g">
                 <div class="">
                     <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                        9
+                        @Internal
                         <small class="m-0 l-h-n">@L("InternalCA")</small>
                     </h3>
                 </div>
@@ -72,7 +77,7 @@
             <div class="p-3 bg-danger-200 rounded overflow-hidden position-relative text-white mb-g">
                 <div class="">
                     <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                        10
+                        @External
                         <small class="m-0 l-h-n">@L("ExternalCA")</small>
                     </h3>
                 </div>
@@ -319,6 +324,10 @@ else
         var data = google.visualization.arrayToDataTable(ByCategoryData);
 
         var options = {
+            title: 'Category By Department',
+            vAxis: { title: 'No Of CAR by Category' },
+            hAxis: { title: 'Departments' },
+            seriesType: 'bars',
             backgroundColor: {
                 fill: '#f2f2f2'
             },

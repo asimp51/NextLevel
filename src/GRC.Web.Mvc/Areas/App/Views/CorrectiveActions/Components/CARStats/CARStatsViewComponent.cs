@@ -53,6 +53,15 @@ namespace GRC.Web.Areas.App.Views.CorrectiveActions.Components.CARStats
         {
                
             ViewBag.Favorite = IsFavorite;
+            ViewBag.Open = 0;
+            ViewBag.Closed = 0;
+            ViewBag.InProcess = 0;
+            ViewBag.Internal = 0;
+            ViewBag.Overdue = 0;
+            ViewBag.External = 0;
+         //   IEnumerable<dynamic> Classification = await _internalAuditSchedulesAppService.ByAuditFindingClassification();
+
+
             IEnumerable<dynamic> CategoryData = await _correctiveActionsAppService.ByCARCategoryChart();
 
             if (CategoryData.Count() != 0)

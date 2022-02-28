@@ -60,6 +60,7 @@
                 paramName: name,
                 addRemoveLinks: true,
                 init: function () {
+                    debugger;
                     var thisDropzone = this;
 
                     //Call the action method to load the images from the server
@@ -73,22 +74,23 @@
                                         name: item.fileName,
                                         size: item.fileSize,
                                     };
+                                    if (el.id == "myDropzone" && item.status == 1) {
+                                        // Call the default addedfile event handler
+                                        thisDropzone.emit("addedfile", mockFile);
 
-                                    // Call the default addedfile event handler
-                                    thisDropzone.emit("addedfile", mockFile);
+                                        // And optionally show the thumbnail of the file:
+                                        thisDropzone.emit("thumbnail", mockFile, item.filePath);
+                                        // the following line already exists
+                                        if (thisDropzone.options.addRemoveLinks) {
 
-                                    // And optionally show the thumbnail of the file:
-                                    thisDropzone.emit("thumbnail", mockFile, item.filePath);
-                                    // the following line already exists
-                                    if (thisDropzone.options.addRemoveLinks) {
-
-                                        /* NEW PART */
-                                        mockFile._openLink = el.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
-                                        mockFile._openLink.addEventListener("click", function (e) {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                            window.open(abp.appPath + item.filePath);
-                                        });
+                                            /* NEW PART */
+                                            mockFile._openLink = el.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
+                                            mockFile._openLink.addEventListener("click", function (e) {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                window.open(abp.appPath + item.filePath);
+                                            });
+                                        }
                                     }
                                     /* END OF NEW PART */
 
@@ -253,9 +255,16 @@
             event.stopImmediatePropagation();
 
             var id = this.value;
-            if (id == "1") {
-                _createOrEditModal.open();
+            if (id == "1" || id == "2") {
+                _createOrEditModal.open({ Type: id });
             }
+
+        });
+
+        $('.viewRCA').click(function () {
+            var id = this.value;
+            _createOrEditModal.open({ id: id, Type: $("#rcaMethod").val() });
+
 
         });
 
@@ -279,11 +288,7 @@
 
         });
 
-        Dropzone.options.CorrectiveActionInformationsForm = {
-            url: abp.appPath + '',
-            maxFilesize: 20, // MB
-            acceptedFiles: "image/*"
-        };
+
 
 
         var _CorrectiveActionncSourceLookupTableModal = new app.ModalManager({
@@ -294,7 +299,8 @@
             viewUrl: abp.appPath + 'App/CorrectiveActions/InternalAuditScheduleLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorrectiveActions/_CorrectiveActionInternalAuditScheduleLookupTableModal.js',
             modalClass: 'InternalAuditScheduleLookupTableModal'
-        }); var _CorrectiveActionorganizationUnitLookupTableModal = new app.ModalManager({
+        });
+        var _CorrectiveActionorganizationUnitLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/CorrectiveActions/OrganizationUnitLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorrectiveActions/_CorrectiveActionOrganizationUnitLookupTableModal.js',
             modalClass: 'OrganizationUnitLookupTableModal'
@@ -652,7 +658,8 @@
 
                     $("#mySig" + id).html("");
                     $("#mySig" + id).html(data);
-
+                    $("#" + id).hide();
+                    //$("#CorrectiveAction_NCSignature").val(id);
                 }
 
             });
@@ -666,16 +673,37 @@
             if (!_$correctiveActionInformationForm.valid()) {
                 return;
             }
-            if ($("#rcaMethod").val() == "1") {
+
+            if ($("#Status").val() == "1" && $("#id").val() == "" && $("#mySig1").html() == "") {
+                abp.notify.warn(app.localize('Signatureismissed'));
+                return;
+
+
+            }
+            else if ($("#Status").val() == "1" && $("#id").val() != "" && $("#mySig2").html() == "") {
+                abp.notify.warn(app.localize('Signatureismissed'));
+                return;
+
+
+            }
+            else if ($("#Status").val() == "2" && $("#id").val() != "" && $("#mySig3").html() == "") {
+                abp.notify.warn(app.localize('Signatureismissed'));
+                return;
+
+
+            }
+            if ($("#rcaMethod").val() == "1" || $("#rcaMethod").val() == "2") {
                 html2canvas(document.querySelector("#WhysTables")).then(canvas => {
                     var base64 = canvas.toDataURL();
                     // alert(base64)
                 });
             }
+            debugger;
+            abp.ui.setBusy();
+
             let Form = new FormData($('form[name=CorrectiveActionInformationsForm]')[0]);
 
             dropzones.forEach(dropzone => {
-                debugger;
                 let { paramName } = dropzone.options
                 dropzone.files.forEach((file, i) => {
                     debugger;
@@ -692,12 +720,14 @@
                 data: Form,
                 processData: false,
                 contentType: false,
-                success: function (response) {
-                    debugger;
-                    abp.notify.info(app.localize('SavedSuccessfully'));
-                    window.location = "/App/CorrectiveActions";
 
-                }
+            }).done(function () {
+                debugger;
+
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                window.location = "/App/CorrectiveActions";
+            }).always(function () {
+                abp.ui.clearBusy();
             });
 
             //var options = {
@@ -753,6 +783,26 @@
             // always return false to prevent standard browser submit and page navigation
             return false;
         });
+
+        $('.downloadRCA').click(function () {
+            html2canvas(document.querySelector("#WhysTables")).then(canvas => {
+                var base64 = canvas.toDataURL('image/png');
+                var a = document.createElement('a');
+                // toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
+                a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+                a.download = 'RCA.png';
+                a.click();
+                //_internalAuditSchedulesService.createOrEdit(
+                //    Id = $("#reportAuditId").val(),
+                //    Status = 7
+
+
+                //).done(function () {
+
+
+            });
+        });
+
 
 
         function save(successCallback) {

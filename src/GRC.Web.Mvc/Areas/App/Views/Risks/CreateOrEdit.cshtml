@@ -42,46 +42,51 @@
                 }*@
                
             
-                    <form name="RiskInformationsForm" class="needs-validation" novalidate="">
-                        @if (Model.IsEditMode)
-                        {
-                            <input type="hidden" id="id" name="id" value="@Model.Risk.Id" />
-                        }
-                     
-                    <div class="panel-content">
-                        <div class="row">
+        <form name="RiskInformationsForm" class="needs-validation" novalidate="">
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" id="id" name="id" value="@Model.Risk.Id" />
+            }
+            else
+            {
+                <input type="hidden" id="id" name="id" value="" />
 
-                            <div class="col-md-2 mb-3">
-                                <label class="form-label" for="validationCustom01">@L("Department") <span class="text-danger">*</span> </label>
-                                @Html.DropDownList("organizationUnitId", new SelectList(Model.RiskOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
-                                <div class="valid-feedback">
-                                    Looks good!
-                                </div>
-                            </div>
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label" for="ManagementReview_MeetingType">@L("Project")<span class="text-danger">*</span></label>
-                                <input class="form-control" id="Risk_Title" value="@Model.Risk.Title" type="text" name="title" />
+            }
 
-                                <div class="invalid-feedback">
-                                    Please provide a Meeting Type.
-                                </div>
-                            </div>
-                        </div>
+            <div class="panel-content">
+                <div class="row">
 
-                        <div class="form-row">
-                            <div class="col-md-12 mb-3 RiskActivity">
-                                @{ 
-                                    int? RiskId = (Model.IsEditMode ? Model.Risk.Id : 0);
-                                }
-                                @await Component.InvokeAsync(typeof(RiskActivityViewComponent), new { RiskId = RiskId })
-
-
-                            </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label" for="validationCustom01">@L("Department") <span class="text-danger">*</span> </label>
+                        @Html.DropDownList("organizationUnitId", new SelectList(Model.RiskOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                        <div class="valid-feedback">
+                            Looks good!
                         </div>
                     </div>
-                            <button type="button" id="saveBtn" class="btn btn-success  mb-4"><i class="fa fa-save"></i> @L("Save")</button>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label" for="ManagementReview_MeetingType">@L("Project")<span class="text-danger">*</span></label>
+                        <input class="form-control" id="Risk_Title" value="@Model.Risk.Title" type="text" name="title" />
 
-                    </form>
+                        <div class="invalid-feedback">
+                            Please provide a Meeting Type.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="col-md-12 mb-3 RiskActivity">
+                        @{
+                            int? RiskId = (Model.IsEditMode ? Model.Risk.Id : 0);
+                        }
+                        @await Component.InvokeAsync(typeof(RiskActivityViewComponent), new { RiskId = RiskId })
+
+
+                    </div>
+                </div>
+            </div>
+            <button type="button" id="saveBtn" class="btn btn-success  mb-4"><i class="fa fa-save"></i> @L("Save")</button>
+
+        </form>
                
 
     </div>

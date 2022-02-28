@@ -281,29 +281,32 @@ namespace GRC.Web.Areas.App.Controllers
 
             if (Request.Form.Files.Count > 0)
             {
-                CreateOrEditCorrectiveActionFileDto CorectiveFile = new CreateOrEditCorrectiveActionFileDto();
-                CorectiveFile.CorrectiveActionId = (int)id;
-                CorectiveFile.StatusName = obj.StatusName;
-                CorectiveFile.Status = obj.Status;
-
-                var file = Request.Form.Files.First();
-                var uniqueFileName = GetUniqueFileName(file.FileName);
-              
-                CorectiveFile.FilePath = DirPath+ uniqueFileName;
-                DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
-                CorectiveFile.FileName = Path.GetFileName(DirPathWithFileName);
-                CorectiveFile.FileExtension = Path.GetExtension(DirPathWithFileName); 
-                if (!Directory.Exists(dir))
+                for (int i = 0; i <Request.Form.Files.Count; i++)
                 {
-                    Directory.CreateDirectory(dir);
-                }
-                filePath = Path.Combine(dir, uniqueFileName);
-              //  fileName = Path.GetFileNameWithoutExtension(file.FileName);
-              //  fileExt = Path.GetExtension(file.FileName);
-                await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-                CorectiveFile.FileSize = (int)new System.IO.FileInfo(filePath).Length;
+                    CreateOrEditCorrectiveActionFileDto CorectiveFile = new CreateOrEditCorrectiveActionFileDto();
+                    CorectiveFile.CorrectiveActionId = (int)id;
+                    CorectiveFile.StatusName = obj.StatusName;
+                    CorectiveFile.Status = obj.Status;
 
-                await _correctiveActionFilesAppService.CreateOrEdit(CorectiveFile);
+                    var file = Request.Form.Files[i];
+                    var uniqueFileName = GetUniqueFileName(file.FileName);
+
+                    CorectiveFile.FilePath = DirPath + uniqueFileName;
+                    DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+                    CorectiveFile.FileName = Path.GetFileName(DirPathWithFileName);
+                    CorectiveFile.FileExtension = Path.GetExtension(DirPathWithFileName);
+                    if (!Directory.Exists(dir))
+                    {
+                        Directory.CreateDirectory(dir);
+                    }
+                    filePath = Path.Combine(dir, uniqueFileName);
+                    //  fileName = Path.GetFileNameWithoutExtension(file.FileName);
+                    //  fileExt = Path.GetExtension(file.FileName);
+                    await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+                    CorectiveFile.FileSize = (int)new System.IO.FileInfo(filePath).Length;
+
+                    await _correctiveActionFilesAppService.CreateOrEdit(CorectiveFile);
+                }
             }
 
             return Json(true);

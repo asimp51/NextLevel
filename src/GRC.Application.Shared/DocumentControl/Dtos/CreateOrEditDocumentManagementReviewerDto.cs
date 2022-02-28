@@ -12,8 +12,9 @@ namespace GRC.DocumentControl.Dtos
 		
 		
 		public long ReviewerId { get; set; }
-		
-		
 
-    }
+		public bool? IsReviewed { get; set; }
+
+
+	}
 }

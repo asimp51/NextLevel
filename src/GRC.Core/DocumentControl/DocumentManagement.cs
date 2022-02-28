@@ -82,6 +82,7 @@ namespace GRC.DocumentControl
 		
         [ForeignKey("Approver")]
 		public User ApproverFk { get; set; }
-		
-    }
+		public virtual bool? IsApproved { get; set; }
+
+	}
 }

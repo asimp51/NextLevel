@@ -157,8 +157,15 @@ namespace GRC.CAR
 		
 		public virtual string CorrectiveDescription { get; set; }
 		
-		public virtual bool IsProposedRequired { get; set; }
-		
+		public virtual int? IsProposedRequired { get; set; }
+		public virtual int? IsProposedValid { get; set; }
+		public virtual int? IsProposedCorrectionActionValid { get; set; }
+		public virtual string ProposedCorrectionActionValid { get; set; }
+		public int? FiveId { get; set; }
+
+
+		public int? IsApproved { get; set; }
+
 		public virtual int? StaffSelection { get; set; }
 		
 		public virtual DateTime? RCADate { get; set; }

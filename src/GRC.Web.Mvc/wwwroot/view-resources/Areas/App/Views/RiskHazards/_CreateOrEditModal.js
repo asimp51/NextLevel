@@ -51,7 +51,11 @@
 
                 hide: function (deleteElement) {
                     var params = [this];
-                    var id = $(this).find("a")[0].id;
+                    debugger
+                    var id = "";
+                    if ($(this).find("input").length != 0) {
+                        id = $(this).find("input").val();
+                    }
                     if (id != "") {
                         abp.message.confirm(
                             '',

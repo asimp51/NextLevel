@@ -18,20 +18,15 @@
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-chart-area"></i>@L("CorrectiveActions")
     </h1>
-   
+    @if (IsGranted(AppPermissions.Pages_CorrectiveActions_Create))
+    {
+        <a href="\App\CorrectiveActions\CreateOrEdit" class="btn btn-outline-secondary btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewCorrectiveAction")</a>
+    }
 </div>
 
 @await Component.InvokeAsync(typeof(CARStatsViewComponent), new { IsFavorite = true })
 
-<div class="row">
-    <input type="hidden" id="clType">
-    <div class="col-lg-12">
-        @if (IsGranted(AppPermissions.Pages_CorrectiveActions_Create))
-        {
-            <a href="\App\CorrectiveActions\CreateOrEdit" class="btn btn-primary btn-sm mr-3 float-right"><i class="fa fa-plus"></i> @L("CreateNewCorrectiveAction")</a>
-        }
-    </div>
-</div>
+
 <div class="row border">
     <div class="col-lg-12">
        

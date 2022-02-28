@@ -135,7 +135,7 @@ namespace GRC.Web.Startup
                 //})
                 
                 .AddNewtonsoftJson(option=> {
-                    option.SerializerSettings.PreserveReferencesHandling = Newtonsoft.Json.PreserveReferencesHandling.Objects;
+                    option.SerializerSettings.PreserveReferencesHandling = Newtonsoft.Json.PreserveReferencesHandling.None;
                     option.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
 
                     })
@@ -271,22 +271,22 @@ namespace GRC.Web.Startup
 
             // Production
 
-            if (!_hostingEnvironment.IsDevelopment())
-            {
-                services.AddHttpsRedirection(options =>
-                {
-                    options.RedirectStatusCode = StatusCodes.Status308PermanentRedirect;
-                    options.HttpsPort = 443;
-                });
-            }
-            else
-            {
-                services.AddHttpsRedirection(options =>
-                {
-                    options.RedirectStatusCode = StatusCodes.Status307TemporaryRedirect;
-                    options.HttpsPort = 5001;
-                });
-            }
+            //if (!_hostingEnvironment.IsDevelopment())
+            //{
+            //    services.AddHttpsRedirection(options =>
+            //    {
+            //        options.RedirectStatusCode = StatusCodes.Status308PermanentRedirect;
+            //        options.HttpsPort = 443;
+            //    });
+            //}
+            //else
+            //{
+            //    services.AddHttpsRedirection(options =>
+            //    {
+            //        options.RedirectStatusCode = StatusCodes.Status307TemporaryRedirect;
+            //        options.HttpsPort = 5001;
+            //    });
+            //}
 
             //Configure Abp and Dependency Injection
             return services.AddAbp<GRCWebMvcModule>(options =>

@@ -280,7 +280,15 @@
               // _modalManager.close();
                  if ($("#Wid").val() == "") {
                      $("#ParentLeadid").val(data);
+                     if ($("#Parentid").val() == "") {
+                         $("#FiveId").val(data);
+                         $(".viewDiv").show();
+                         $(".downloadRCA").show();
+                         $(".viewRCA").val(data);
+
+                     }
                  }
+                 
                  abp.event.trigger('app.createOrEditFiveWhy', { Id: data }); 
                  abp.event.trigger('app.GetFiveWhy', { Type: $("#rcaMethod").val() });
 			 }).always(function () {

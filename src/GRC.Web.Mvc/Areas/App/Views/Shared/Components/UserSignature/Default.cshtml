@@ -36,19 +36,18 @@
             </div>
             <p>@Model.Name @Model.Surname<br>@*July 1, 1867*@</p>
         </div>
-        //{
-        //    var jso = JsonConvert.SerializeObject(Model.User.Signature);
-        //}
+      
         @section Scripts
-{
+         {
             <script>
                             $('.sigPad').signaturePad({
-                        displayOnly: true
+                                displayOnly: true,
+                                autoscale: true
                             }).regenerate(@Html.Raw(Model.Signature));
             </script>
 
         }
-
+      
     }
 }
 else

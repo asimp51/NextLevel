@@ -40,9 +40,12 @@ namespace GRC.Status
             Containment =4,
             ContainmentVerification =5,
             Investigation = 6,
-            ApprovalOfProposedAction = 7,
-            CorrectiveActionImplementation = 8,
-            Verification = 9,
+            ProposedCorrectiveAction = 7,
+
+            ApprovalOfProposedAction = 8,
+            CorrectiveActionImplementation = 9,
+            Verification = 11,
+            Closed = 12,
 
         }
 

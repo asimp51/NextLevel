@@ -12,6 +12,7 @@ using Abp.Extensions;
 using System.Collections.Generic;
 using Abp.Domain.Repositories;
 using System.Linq;
+using Syncfusion.EJ2.PdfViewer;
 using System.IO;
 using GRC.Authorization.Users;
 using GRC.MultiTenancy;
@@ -28,6 +29,8 @@ using Syncfusion.EJ2.DocumentEditor;
 using Microsoft.AspNetCore.Cors;
 using WDocument = Syncfusion.DocIO.DLS.WordDocument;
 using WFormatType = Syncfusion.DocIO.FormatType;
+using Syncfusion.EJ2.Spreadsheet;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -191,6 +194,8 @@ namespace GRC.Web.Areas.App.Controllers
             List<long> MemberedReviewer = null;
             List<long> MemberedViewer = null;
             List<long> MemberedEditor = null;
+            ViewBag.IsReviewed = false;
+
             GetDocumentManagementForEditOutput getDocumentManagementForEditOutput;
 
             if (id.HasValue)
@@ -199,6 +204,15 @@ namespace GRC.Web.Areas.App.Controllers
                 MemberedReviewer = (from o in _documentManagementReviewerRepository.GetAllList()
                                     where o.DocumentManagementId == id
                                     select o.ReviewerId).ToList();
+                var MemberedReviewers = ObjectMapper.Map<List<CreateOrEditDocumentManagementReviewerDto>>((from o in _documentManagementReviewerRepository.GetAllList()
+                                                                                                             where o.DocumentManagementId == id
+                                                                                                            select o).ToList());
+
+                
+                if(MemberedReviewers.Select(c=>c.IsReviewed==true).Count()== MemberedReviewers.Count())
+                {
+                    ViewBag.IsReviewed = true;
+                }
                 MemberedViewer = (from o in _documentViewRightRepository.GetAllList()
                                   where o.DocumentManagementId == id
                                   select o.UserId).ToList();
@@ -288,7 +302,7 @@ namespace GRC.Web.Areas.App.Controllers
             ////////////////////// AjaxBased ///////////////////////////////
             var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
 
-            string tenant = "Think ISO";
+            string tenant = "Next Level";
 
             if (AbpSession.TenantId != null)
             {
@@ -296,7 +310,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             string filePath = string.Empty;
-            string DirPath = "/Clients/" + tenant + "/DocumentManagement";
+            string DirPath = "/Clients/" + tenant + "/DocumentManagement/";
             string DirPathWithFileName = string.Empty;
             string fileName = string.Empty;
             string fileNameWithExtension = string.Empty;
@@ -353,7 +367,7 @@ namespace GRC.Web.Areas.App.Controllers
                     filePath = Path.Combine(dir, uniqueFileName);
                     fileName = Path.GetFileNameWithoutExtension(file.FileName);
                     fileExt = Path.GetExtension(file.FileName);
-                    fileNameWithExtension = DirPath + Path.GetFileName(file.FileName);
+                    fileNameWithExtension = DirPath + Path.GetFileName(uniqueFileName);
                     obj.FilePath = fileNameWithExtension;
                     if (fileExt == ".docx" || fileExt == ".doc")
                     {
@@ -439,14 +453,67 @@ namespace GRC.Web.Areas.App.Controllers
                    + Path.GetExtension(fileName);
         }
 
+        [IgnoreAntiforgeryToken]
+        public IActionResult Open(IFormCollection openRequest)
+        {
+            OpenRequest open = new OpenRequest();
+            open.File = openRequest.Files[0];
+            return Content(Workbook.Open(open));
+        }
+        [IgnoreAntiforgeryToken]
+        public IActionResult Save(SaveSettings saveSettings)
+        {
+            return Workbook.Save(saveSettings);
+        }
     }
 
     [Route("api/[controller]")]
     public class DocumentEditorController : GRCControllerBase
     {
+        private readonly IHostEnvironment _env;
+        private IMemoryCache _cache;
+        private readonly TenantManager _tenantManager;
+
+        public DocumentEditorController(TenantManager tenantManager,IHostEnvironment env,IMemoryCache cache)
+        {
+          
+            _env = env;
+            _cache = cache;
+            _tenantManager = tenantManager;
+        }
+
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("LoadDefault")]
+        [IgnoreAntiforgeryToken]
+        public string LoadDefault([FromQuery]string fileName, [FromQuery]int tenantId)
+        {
+            string tenant = "Next Level";
+
+           
+                tenant = _tenantManager.GetByIdAsync(tenantId).Result.TenancyName;
+            
+            // Add your code to get files from database
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant+ "\\DocumentManagement\\" , fileName);
+
+            
+            if (!System.IO.File.Exists(dir))
+                return null;
+            Stream stream = System.IO.File.OpenRead(dir);
+            stream.Position = 0;
+            // In database if document is stored as varbinary format. Convert it in to Stream and then pass the stream to Load method
+            Syncfusion.EJ2.DocumentEditor.WordDocument document = Syncfusion.EJ2.DocumentEditor.WordDocument.Load(stream, Syncfusion.EJ2.DocumentEditor.FormatType.Docx);
+            string json = JsonConvert.SerializeObject(document);
+            document.Dispose();
+            stream.Close();
+            return json;
+        }
+
+
         [AcceptVerbs("Post")]
         [HttpPost]
         [Route("Import")]
+        [IgnoreAntiforgeryToken]
         public string Import(IFormCollection data)
         {
 
@@ -461,7 +528,7 @@ namespace GRC.Web.Areas.App.Controllers
             stream.Position = 0;
 
             Syncfusion.EJ2.DocumentEditor.WordDocument document = Syncfusion.EJ2.DocumentEditor.WordDocument.Load(stream, GetFormatType(type.ToLower()));
-            string json = Newtonsoft.Json.JsonConvert.SerializeObject(document);
+            string json = JsonConvert.SerializeObject(document);
             document.Dispose();
             return json;
         }
@@ -534,8 +601,152 @@ namespace GRC.Web.Areas.App.Controllers
             stream.Dispose();
             return document;
         }
+ 
+    [AcceptVerbs("Post")]
+    [HttpPost]
+    [Route("api/[controller]/Load")]
+        [IgnoreAntiforgeryToken]
+        public IActionResult Load([FromBody] Dictionary<string, string> jsonObject)
+    {
+        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+        MemoryStream stream = new MemoryStream();
+        object jsonResult = new object();
+        if (jsonObject != null && jsonObject.ContainsKey("document"))
+        {
+            if (bool.Parse(jsonObject["isFileName"]))
+            {
+                string documentPath = GetDocumentPath(jsonObject["document"]);
+                if (!string.IsNullOrEmpty(documentPath))
+                {
+                    byte[] bytes = System.IO.File.ReadAllBytes(documentPath);
+                    stream = new MemoryStream(bytes);
+                }
+                else
+                {
+                    return this.Content(jsonObject["document"] + " is not found");
+                }
+            }
+            else
+            {
+                byte[] bytes = Convert.FromBase64String(jsonObject["document"]);
+                stream = new MemoryStream(bytes);
+            }
+        }
+        jsonResult = pdfviewer.Load(stream, jsonObject);
+        return Content(JsonConvert.SerializeObject(jsonResult));
     }
-
+    [AcceptVerbs("Post")]
+    [HttpPost]
+    [Route("api/[controller]/RenderPdfPages")]
+    public IActionResult RenderPdfPages([FromBody] Dictionary<string, string> jsonObject)
+    {
+        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+        object jsonResult = pdfviewer.GetPage(jsonObject);
+        return Content(JsonConvert.SerializeObject(jsonResult));
+    }
+    [AcceptVerbs("Post")]
+    [HttpPost]
+    [Route("api/[controller]/RenderAnnotationComments")]
+    public IActionResult RenderAnnotationComments([FromBody] Dictionary<string, string> jsonObject)
+    {
+        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+        object jsonResult = pdfviewer.GetAnnotationComments(jsonObject);
+        return Content(JsonConvert.SerializeObject(jsonResult));
+    }
+    [AcceptVerbs("Post")]
+    [HttpPost]
+    [Route("api/[controller]/Unload")]
+    public IActionResult Unload([FromBody] Dictionary<string, string> jsonObject)
+    {
+        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+        pdfviewer.ClearCache(jsonObject);
+        return this.Content("Document cache is cleared");
+    }
+    [AcceptVerbs("Post")]
+    [HttpPost]
+    [Route("api/[controller]/RenderThumbnailImages")]
+    public IActionResult RenderThumbnailImages([FromBody] Dictionary<string, string> jsonObject)
+    {
+        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+        object result = pdfviewer.GetThumbnailImages(jsonObject);
+        return Content(JsonConvert.SerializeObject(result));
+    }
+    [AcceptVerbs("Post")]
+    [HttpPost]
+    [Route("api/[controller]/Bookmarks")]
+    public IActionResult Bookmarks([FromBody] Dictionary<string, string> jsonObject)
+    {
+        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+        object jsonResult = pdfviewer.GetBookmarks(jsonObject);
+        return Content(JsonConvert.SerializeObject(jsonResult));
+    }
+    [AcceptVerbs("Post")]
+    [HttpPost]
+    [Route("api/[controller]/Download")]
+        [IgnoreAntiforgeryToken]
+        public IActionResult Download([FromBody] Dictionary<string, string> jsonObject)
+    {
+        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+        string documentBase = pdfviewer.GetDocumentAsBase64(jsonObject);
+        return Content(documentBase);
+    }
+    [AcceptVerbs("Post")]
+    [HttpPost]
+    [Route("api/[controller]/PrintImages")]
+        [IgnoreAntiforgeryToken]
+        public IActionResult PrintImages([FromBody] Dictionary<string, string> jsonObject)
+    {
+        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+        object pageImage = pdfviewer.GetPrintImage(jsonObject);
+        return Content(JsonConvert.SerializeObject(pageImage));
+    }
+    [AcceptVerbs("Post")]
+    [HttpPost]
+    [Route("api/[controller]/ExportAnnotations")]
+    public IActionResult ExportAnnotations([FromBody] Dictionary<string, string> jsonObject)
+    {
+        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+        string jsonResult = pdfviewer.ExportAnnotation(jsonObject);
+        return Content(jsonResult);
+    }
+    [AcceptVerbs("Post")]
+    [HttpPost]
+    [Route("api/[controller]/ImportAnnotations")]
+    public IActionResult ImportAnnotations([FromBody] Dictionary<string, string> jsonObject)
+    {
+        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+        string jsonResult = string.Empty;
+        if (jsonObject != null && jsonObject.ContainsKey("fileName"))
+        {
+            string documentPath = GetDocumentPath(jsonObject["fileName"]);
+            if (!string.IsNullOrEmpty(documentPath))
+            {
+                jsonResult = System.IO.File.ReadAllText(documentPath);
+            }
+            else
+            {
+                return Content(jsonObject["document"] + " is not found");
+            }
+        }
+        return Content(jsonResult);
+    }
+    private string GetDocumentPath(string document)
+    {
+        string documentPath = string.Empty;
+        if (!System.IO.File.Exists(document))
+        {
+            string basePath = _env.ContentRootPath;
+            string dataPath = string.Empty;
+            dataPath = basePath + @"/scripts/pdfviewer/";
+            if (System.IO.File.Exists(dataPath + document))
+                documentPath = dataPath + document;
+        }
+        else
+        {
+            documentPath = document;
+        }
+        return documentPath;
+    }
     public class CustomParameter
     {
         public string content { get; set; }
@@ -548,4 +759,5 @@ namespace GRC.Web.Areas.App.Controllers
         public string saltBase64 { get; set; }
         public int spinCount { get; set; }
     }
+}
 }

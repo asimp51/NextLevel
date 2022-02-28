@@ -1798,6 +1798,9 @@ namespace GRC.Migrations
                     b.Property<int?>("FindingId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("FiveId")
+                        .HasColumnType("int");
+
                     b.Property<long?>("HRUserId")
                         .HasColumnType("bigint");
 
@@ -1828,6 +1831,9 @@ namespace GRC.Migrations
                     b.Property<string>("IsAcceptedReason")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("IsApproved")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsConcerned")
                         .HasColumnType("bit");
 
@@ -1843,8 +1849,14 @@ namespace GRC.Migrations
                     b.Property<bool>("IsNotified")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsProposedRequired")
-                        .HasColumnType("bit");
+                    b.Property<int?>("IsProposedCorrectionActionValid")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IsProposedRequired")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IsProposedValid")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsReassign")
                         .HasColumnType("bit");
@@ -1908,6 +1920,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("ProductionOrganizationUnitId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("ProposedCorrectionActionValid")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("RCADate")
                         .HasColumnType("datetime2");
@@ -2889,6 +2904,9 @@ namespace GRC.Migrations
                     b.Property<string>("FolderPath")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool?>("IsApproved")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -2950,6 +2968,12 @@ namespace GRC.Migrations
 
                     b.Property<int>("DocumentManagementId")
                         .HasColumnType("int");
+
+                    b.Property<bool?>("IsReviewed")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ReviewDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<long>("ReviewerId")
                         .HasColumnType("bigint");
@@ -12286,7 +12310,7 @@ namespace GRC.Migrations
                         .HasForeignKey("DeleterUserId");
 
                     b.HasOne("GRC.LookUps.LTDesignation", "LTDesignationFk")
-                        .WithMany()
+                        .WithMany("Users")
                         .HasForeignKey("DesignationId");
 
                     b.HasOne("GRC.Authorization.Users.User", "LastModifierUser")

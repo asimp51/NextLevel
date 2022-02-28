@@ -171,9 +171,7 @@
                             <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/${full.documentManagement.id}' title='Go to Document'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
-                        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  renotify' href='javascript:void(0);' data-id="${full.documentManagement.id}" title='Re Notify'>
-                       <i class=\"fal fa-bell\"></i>
-                          </a>
+                        
                         <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.documentManagement.id}" title='View Document '><i class=\"fal fa-eye\"></i></a>
                        
                         </div>`;

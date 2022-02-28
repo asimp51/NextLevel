@@ -140,7 +140,7 @@ namespace GRC.CAR.Dtos
 
 		public string CorrectiveDescription { get; set; }
 
-		public bool IsProposedRequired { get; set; }
+		public int? IsProposedRequired { get; set; }
 
 		public int? StaffSelection { get; set; }
 

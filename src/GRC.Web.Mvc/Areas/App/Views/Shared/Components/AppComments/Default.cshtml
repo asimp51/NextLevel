@@ -7,6 +7,7 @@
 @{
     int? MasterRecordId = ViewBag.MasterRecordId;
     int? ModuleId = ViewBag.ModuleId;
+    bool IsReviewed = ViewBag.IsReviewed;
 
     string profilePicture = string.Empty;
 }
@@ -199,6 +200,21 @@ else if (ModuleId == 6)
                     <button onclick="Myreply(); return false" id="submitreply" class="btn btn-primary btn-sm ml-auto ml-sm-0 waves-effect waves-themed">
                         @L("Post")
                     </button>
+
+                    @*<div class="form-check-inline ml-auto">
+                        <div class="custom-control custom-radio">
+                            <input type="radio" id="customRadio5" value="1" name="isReviewed" class="custom-control-input" @Html.Raw(Model.CorrectiveAction.IsProposedRequired == 1 ? "checked=\"checked\"" : "")>
+                            <label class="custom-control-label" for="customRadio5">@L("Approve")</label>
+                        </div>
+                    </div>
+                    <div class="form-check-inline">
+                        <div class="custom-control custom-radio">
+                            <input type="radio" id="customRadio6" value="2" name="isReviewed" class="custom-control-input" @Html.Raw(Model.CorrectiveAction.IsProposedRequired == 2 ? "checked=\"checked\"" : "")>
+                            <label class="custom-control-label" for="customRadio6">@L("Reject")</label>
+                        </div>
+                    </div>*@
+
+                  
                 </div>
             </div>
         </div>

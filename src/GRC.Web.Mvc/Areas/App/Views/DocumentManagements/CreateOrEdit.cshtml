@@ -10,6 +10,9 @@
 
 @{
     ViewBag.CurrentPageName = AppPageNames.Application.Documents;
+    bool IsReviewed = ViewBag.IsReviewed;
+    string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FilePath);
+    string fileName = System.IO.Path.GetFileName(Model.DocumentManagement.FilePath);
 }
 
 @section Scripts
@@ -20,10 +23,68 @@
 
 
     <script abp-src="/view-resources/Areas/App/Views/DocumentManagements/CreateOrEdit.js" asp-append-version="true"></script>
-    <script>
+    <script type="text/javascript">
         var _documentManagementsService = abp.services.app.documentManagements;
+      "use strict";
+    function onCreated()
+        {
+                    var spreadsheetObj = ej.base.getComponent(document.getElementById('spreadsheet'), 'spreadsheet');
+                     var request = new XMLHttpRequest();
+                      request.responseType = "blob";
+                         request.onload = () => {
+                                var file = new File([request.response], '@fileName');
+                              spreadsheetObj.open({ file: file });
+                        }
+                         request.open("GET", '@Model.DocumentManagement.FilePath');
+                         request.send();
+        }
 
-        </script>
+        function saveToServer()
+        {
+               var spreadsheetObj = ej.base.getComponent(document.getElementById('spreadsheet'), 'spreadsheet');
+                spreadsheetObj.save();
+        }
+
+           var documenteditor;
+                                                document.addEventListener('DOMContentLoaded', function () {
+                                                    var documenteditorElement = document.getElementById("container");
+                                                    documenteditorElement.style.height = "590px";
+                                                    documenteditorElement.style.width = "100%";
+                                                    documenteditor = documenteditorElement.ej2_instances[0].documentEditor;
+                                                    //  documenteditorElement.ej2_instances[0].serviceUrl = abp.appPath + 'api/DocumentEditor/';
+                                                    //var ajax = new ej.base.Ajax(abp.appPath + 'api/documenteditor/', 'Post', true);
+                                                    //ajax.send().then();
+                                                    //ajax.onSuccess = function (data) {
+                                                    //    documenteditor.open(data);
+                                                    //    documenteditor.documentName = 'Getting Started';
+                                                    //    updateDocumentTitle();
+                                                    //};
+                                                    documenteditor.documentChange = function (args) {
+                                                        updateDocumentTitle();
+                                                    };
+                                                    titleBarDiv = document.getElementById('documenteditor_titlebar');
+                                                    debugger;
+                                                    onLoadDefault('@fileName', @AbpSession.TenantId)
+
+                                                function onLoadDefault(fileName,tenantId) {
+                                                    debugger;
+                                                    var baseUrl = '/api/DocumentEditor/LoadDefault?fileName=' + fileName +'&&tenantId='+tenantId;
+                                                    var httpRequest = new XMLHttpRequest();
+                                                    httpRequest.responseType = 'json';
+                                                    httpRequest.open('POST', baseUrl, true);
+                                                    httpRequest.onreadystatechange = function () {
+                                                        if (httpRequest.readyState === 4) {
+                                                            if (httpRequest.status === 200 || httpRequest.status === 304) {
+                                                                documenteditor.open(httpRequest.response.result);
+                                                            }
+                                                        }
+                                                    };
+                                                    httpRequest.send();
+                                                    }
+                                                    initComponentAndWireEvent();
+
+                                                });
+    </script>
 }
 
 @section Styles
@@ -84,8 +145,8 @@
             content: "\e728";
         }
 
-       
-  
+
+
         /** sample level font icons ends*/
     </style>
     <!--PDF-->
@@ -285,7 +346,7 @@
                                     <div class="form-group">
 
                                         <label class="">@L("DocumentManagent_Reviewers")</label>
-                                        <select id="ReviewRights" name="ReviewRights[]" class="form-control select2" multiple>
+                                        <select id="ReviewRights" name="ReviewRights[]" class="form-control select2" multiple required>
                                             <option value="" disabled>Please Select</option>
                                             @foreach (var flag in Model.DocumentManagementUserList)
                                             {
@@ -306,8 +367,8 @@
 
                                     <div class="form-group">
 
-                                        <label class="">@L("DocumentManagement_Approver")</label>
-                                        @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                        <label class="">@L("DocumentManagement_Approver")*</label>
+                                        @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
                                     </div>
                                 </div>
                             </div>
@@ -685,92 +746,141 @@
             <div class="panel-content">
 
                 <div class="row pt-3">
-
-
-                    <div class="col-xl-8">
-                        <div class="card border mb-g">
-                            <!-- notice the additions of utility paddings and display properties on .card-header -->
-                            <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
-                                <!-- we wrap header title inside a div tag with utility padding -->
-                                <div class="card-title">
-                                    <i class="fal fa-pen"></i>
-                                    @L("DocumentViewer")
+                    @if (Model.DocumentManagement.MemberedViewer != null && Model.DocumentManagement.MemberedViewer.Contains(AbpSession.UserId.Value))
+                    {
+                        <div class="col-xl-12">
+                            <div class="card border mb-g">
+                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
+                                    <!-- we wrap header title inside a div tag with utility padding -->
+                                    <div class="card-title">
+                                        <i class="fal fa-pen"></i>
+                                        @L("DocumentViewer")
+                                    </div>
+                                    @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
+                                            Add new
+                                        </button>
+                                        <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
+                                            <i class="fal fa-arrow-down"></i>
+                                        </button>*@
                                 </div>
-                                @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
-                                        Add new
-                                    </button>
-                                    <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
-                                        <i class="fal fa-arrow-down"></i>
-                                    </button>*@
-                            </div>
-                            <div class="card-body">
-                                <div class="form-group">
-                                    @{
-                                        string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FilePath);
-                                    }
-                                    @if (fileExt == ".doc" || fileExt == ".docx")
-                                    {
-                                        <script src="~/lib/DocumentEditor/import-helper.js" asp-append-version="true"></script>
+                                <div class="card-body">
+                                    <div class="form-group">
+                                      
+                                        @if (fileExt == ".doc" || fileExt == ".docx")
+                                        {
+                                            <script src="~/lib/DocumentEditor/import-helper.js" asp-append-version="true"></script>
 
-                                        <div id="ControlRegion">
-                                            <div class="control-section">
+                                            <div id="ControlRegion">
                                                 <div class="control-section">
-                                                    <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
-                                                    <ejs-documenteditorcontainer id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
+                                                    <div class="control-section">
+                                                        <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
+                                                        <ejs-documenteditorcontainer serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
 
-                                        <script type="text/javascript">
+                                         
 
+                                        }
+                                        else if (fileExt == ".xlsx" || fileExt == ".xls")
+                                        {
+                                            <ejs-spreadsheet id="spreadsheet" allowOpen="false" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
+                                                <e-spreadsheet-sheets>
+                                                    <e-spreadsheet-sheet>
+                                                        <e-spreadsheet-ranges>
+                                                            <e-spreadsheet-range></e-spreadsheet-range>
+                                                        </e-spreadsheet-ranges>
+                                                    </e-spreadsheet-sheet>
+                                                </e-spreadsheet-sheets>
+                                            </ejs-spreadsheet>
+                                            
+                                        }
+                                        else if (fileExt == ".pdf" || fileExt == ".PDF")
+                                        {
+                                            <div style="width:100%;height:600px">
+                                                <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
+                                            </div>
+                                        }
+                                        @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
 
-    var documenteditor;
-    document.addEventListener('DOMContentLoaded', function () {
-        var documenteditorElement = document.getElementById("container");
-        documenteditorElement.style.height = "590px";
-        documenteditorElement.style.width = "100%";
-        documenteditor = documenteditorElement.ej2_instances[0].documentEditor;
-        documenteditorElement.ej2_instances[0].serviceUrl = abp.appPath + 'api/DocumentEditor/';
-        //var ajax = new ej.base.Ajax(abp.appPath + 'api/documenteditor/', 'Post', true);
-        //ajax.send().then();
-        //ajax.onSuccess = function (data) {
-        //    documenteditor.open(data);
-        //    documenteditor.documentName = 'Getting Started';
-        //    updateDocumentTitle();
-        //};
-        documenteditor.documentChange = function (args) {
-            updateDocumentTitle();
-        };
-        titleBarDiv = document.getElementById('documenteditor_titlebar');
-        initComponentAndWireEvent();
-    });
-
-                                        </script>
-                                        
-                                    }
-                                    else if (fileExt == ".xlsx" || fileExt == ".xls")
-                                    {
-                                        <ejs-spreadsheet id="spreadsheet" openUrl="Open" saveUrl="Save">
-                                            <e-spreadsheet-sheets>
-                                                <e-spreadsheet-sheet>
-                                                    <e-spreadsheet-ranges>
-                                                        <e-spreadsheet-range ></e-spreadsheet-range>
-                                                    </e-spreadsheet-ranges>
-                                                </e-spreadsheet-sheet>
-                                            </e-spreadsheet-sheets>
-                                        </ejs-spreadsheet>
-                                    }
-                                    @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
+                                    </div>
 
                                 </div>
-
                             </div>
+
                         </div>
 
-                    </div>
-                    <div class="col-xl-4">
-                        @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 6 })
-                    </div>
+                    }
+
+                    else if (Model.DocumentManagement.MemberedReviewer != null && Model.DocumentManagement.MemberedReviewer.Contains(AbpSession.UserId.Value) || Model.DocumentManagement.MemberedEditor != null && Model.DocumentManagement.MemberedEditor.Contains(AbpSession.UserId.Value) || Model.DocumentManagement.Approver == AbpSession.UserId)
+                    {
+                        <div class="col-xl-8">
+                            <div class="card border mb-g">
+                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
+                                    <!-- we wrap header title inside a div tag with utility padding -->
+                                    <div class="card-title">
+                                        <i class="fal fa-pen"></i>
+                                        @L("DocumentViewer")
+                                    </div>
+                                    @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
+                                            Add new
+                                        </button>
+                                        <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
+                                            <i class="fal fa-arrow-down"></i>
+                                        </button>*@
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-group">
+
+                                        @if (fileExt == ".doc" || fileExt == ".docx")
+                                        {
+                                            <script src="~/lib/DocumentEditor/import-helper.js" asp-append-version="true"></script>
+
+                                            <div id="ControlRegion">
+                                                <div class="control-section">
+                                                    <div class="control-section">
+                                                        <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
+                                                        <ejs-documenteditorcontainer serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        }
+                                        else if (fileExt == ".xlsx" || fileExt == ".xls")
+                                        {
+                                            <ejs-spreadsheet id="spreadsheet" allowEditing="false" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
+                                                <e-spreadsheet-sheets>
+                                                    <e-spreadsheet-sheet>
+                                                        <e-spreadsheet-ranges>
+                                                            <e-spreadsheet-range></e-spreadsheet-range>
+                                                        </e-spreadsheet-ranges>
+                                                    </e-spreadsheet-sheet>
+                                                </e-spreadsheet-sheets>
+                                            </ejs-spreadsheet>
+
+                                        }
+                                        else if (fileExt == ".pdf" || fileExt == ".PDF")
+                                        {
+                                            <div style="width:100%;height:600px">
+                                                <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
+                                            </div>
+                                        }
+                                        @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
+
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-xl-4">
+                            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 6, UserId = AbpSession.UserId, IsReviewed = @IsReviewed })
+                        </div>
+                    }
+
 
                 </div>
 
@@ -779,8 +889,45 @@
         }
 
     </div>
-</div>
 
+</div>
+@if (Model.DocumentManagement.MemberedReviewer != null)
+{
+    <div class="row">
+        <div class="col-xl-2">
+
+            foreach (var itm in Model.DocumentManagement.MemberedReviewer)
+            {
+            <div id="c_7" class="card border shadow-0 mb-g shadow-sm-hover" data-filter-tags="jimmy fellan">
+                <div class="card-body border-faded border-top-0 border-left-0 border-right-0 rounded-top">
+                    <div class="d-flex flex-row align-items-center">
+                        <span class="status status-success mr-3">
+                            <span class="rounded-circle profile-image-sm d-block " style="background-image:url('img/demo/avatars/avatar-i.png'); background-size: cover;"></span>
+                        </span>
+                        <div class="info-card-text flex-1">
+                            <span class="text-truncate text-truncate-xl">@L("ReviewedBy")</span>
+
+                            <a href="javascript:void(0);" class="fs-xl text-truncate text-truncate-lg text-info" data-toggle="dropdown" aria-expanded="false">
+                                Jimmy Fellan
+                            </a>
+                            <span class="text-truncate text-truncate-xl mt-3">@L("ReviewedDate")</span>
+
+                            <a href="javascript:void(0);" class="fs-xl text-truncate text-truncate-lg text-info" data-toggle="dropdown" aria-expanded="false">
+                                Jimmy Fellan
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            }
+
+
+
+        </div>
+    </div>
+}
 
 
 

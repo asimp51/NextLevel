@@ -64,9 +64,9 @@
         <link id="appbundle" rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/app.bundle.css" asp-append-version="true">
     }
     <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
-    <script src="~/lib/ej2.min.js"></script>
+    @*<script src="~/lib/ej2.min.js"></script>*@
 
-    @*<script src="https://cdn.syncfusion.com/ej2/19.4.38/dist/ej2.min.js"></script>*@
+    <script src="https://cdn.syncfusion.com/ej2/19.4.38/dist/ej2.min.js"></script>
 
 
     <link id="mytheme" rel="stylesheet" media="screen, print" href="" asp-append-version="true">
@@ -1191,8 +1191,9 @@
 
     <!--end::ckEditor4-->
     <!--begin::Page Snippets -->
-    <ejs-scripts></ejs-scripts>
     @await RenderSectionAsync("Scripts", false)
+    <ejs-scripts></ejs-scripts>
+
     <script>
         app.supportsTenancyNameInUrl = @(WebUrlService.SupportsTenancyNameInUrl.ToString().ToLower());
     </script>

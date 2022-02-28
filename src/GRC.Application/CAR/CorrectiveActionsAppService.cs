@@ -25,6 +25,8 @@ using Abp.Notifications;
 using GRC.EntityFrameworkCore.StoreProcedure;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
+using Abp.Net.Mail;
+using System.Net.Mail;
 
 namespace GRC.CAR
 {
@@ -43,12 +45,13 @@ namespace GRC.CAR
         private readonly IRepository<UserRole, long> _userRoleRepository;
         private readonly IRepository<Role> _roleRepository;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
+        private readonly IEmailSender _emailSender;
 
         private readonly IUserEmailer _userEmailer;
         private readonly IAppNotifier _appNotifier;
         private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
 
-        public CorrectiveActionsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
+        public CorrectiveActionsAppService(IEmailSender emailSender,IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
 		  {
             _auditFindingRepository = auditFindingRepository;
             _correctiveActionRepository = correctiveActionRepository;
@@ -60,7 +63,8 @@ namespace GRC.CAR
 		_lookup_userRepository = lookup_userRepository;
             _userRoleRepository = userRoleRepository;
             _userEmailer = userEmailer;
-            _appNotifier=appNotifier;
+            _emailSender = emailSender;
+            _appNotifier =appNotifier;
             _roleRepository = roleRepository;
             _userOrganizationUnitRepository = userOrganizationUnitRepository;
             _storeProcedureRepository = storeProcedureRepository;
@@ -678,7 +682,18 @@ namespace GRC.CAR
                 var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.OrganizationUnitId);
                 output.OrganizationUnitDisplayName4 = _lookupOrganizationUnit?.DisplayName?.ToString();
             }
-			
+            if (output.CorrectiveAction.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+            {
+                var MR = (from u in _lookup_userRepository.GetAllList()
+                          join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
+                          join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+                          where r.Name == "Management Representative"
+                          select u).FirstOrDefault();
+                if (MR != null)
+                {
+                    output.CorrectiveAction.MRId = MR.Id;
+                }
+            }
             return output;
          }
 
@@ -709,16 +724,26 @@ namespace GRC.CAR
                       join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
                       where r.Name == "Management Representative"
                       select u).FirstOrDefault();
-            correctiveAction.MRSignature = MR.Id.ToString();
             var Id= await _correctiveActionRepository.InsertAndGetIdAsync(correctiveAction);
-       
-         //   foreach (var itm in MR)
-          //  {
+            if (MR != null)
+            {
                 var user = await UserManager.GetUserByIdAsync(MR.Id);
-                //await _userEmailer.(
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is created", NotificationSeverity.Info);
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "A Corective action is created",
+                    Body = "Find the following Information",
+                    IsBodyHtml = true,
+                    To = { user.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
 
-         //   }
+
+
+                await _emailSender.SendAsync(mail);
+            }
+
 
             return Id;
          }
@@ -727,60 +752,298 @@ namespace GRC.CAR
 		 protected virtual async Task<int> Update(CreateOrEditCorrectiveActionDto input)
          {
             var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync((int)input.Id);
-            if (input.IsAccepted == 2 && input.FindingId != null && input.Status==(int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+            if (input.IsAccepted == 2 &&  (input.Status==(int?)Status.ModuleStatusNames.CAR.WaitingForApproval || input.Status == (int?)Status.ModuleStatusNames.CAR.Reassigned))
             {
-                var finding = (from af in _auditFindingRepository.GetAll()
-                               where af.Id == input.FindingId
-                               select af).FirstOrDefault();
-                finding.Status= (int?)Status.ModuleStatusNames.Finding.Close;
-                await _auditFindingRepository.UpdateAsync(finding);
-                           
-                    var user = await UserManager.GetUserByIdAsync(correctiveAction.CreatorUserId.Value);
-                    //await _userEmailer.(
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
-                  correctiveAction.Status = (int?)Status.ModuleStatusNames.CAR.Rejected;
+                if (input.FindingId != null)
+                {
+                    var finding = (from af in _auditFindingRepository.GetAll()
+                                   where af.Id == input.FindingId
+                                   select af).FirstOrDefault();
+                    finding.Status = (int?)Status.ModuleStatusNames.Finding.Close;
+                    await _auditFindingRepository.UpdateAsync(finding);
+                }
+                if (input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+                {
+                    input.MRSignature = AbpSession.UserId.Value.ToString();
+                }
+                var user = await UserManager.GetUserByIdAsync(correctiveAction.CreatorUserId.Value);
+                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
 
+                //await _userEmailer.(
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Rejected", NotificationSeverity.Info);
+                  correctiveAction.Status = (int?)Status.ModuleStatusNames.CAR.Rejected;
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "A Corective action is Rejected",
+                    Body = "A Corective action is Rejected",
+                    IsBodyHtml = true,
+                    To = { user.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail);
 
             }
-            else if(input.IsAccepted == 1 && input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+            else if(input.IsAccepted == 1 && input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval || input.IsAccepted == 1 && input.Status == (int?)Status.ModuleStatusNames.CAR.Reassigned)
             {
-                correctiveAction.Status = (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned;
-                var user = await UserManager.GetUserByIdAsync(correctiveAction.CorrectionAssignedTo.Value);
-                //await _userEmailer.(
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
-                var user1 = await UserManager.GetUserByIdAsync(correctiveAction.CorrectionVerificationUserID.Value);
-                //await _userEmailer.(
-                await _appNotifier.SendMessageAsync(user1.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
-                var user2 = await UserManager.GetUserByIdAsync(correctiveAction.InvestigationUserId.Value);
-                //await _userEmailer.(
-                await _appNotifier.SendMessageAsync(user2.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
-                var user3 = await UserManager.GetUserByIdAsync(correctiveAction.ReviewAndApproveUserId.Value);
-                //await _userEmailer.(
-                await _appNotifier.SendMessageAsync(user3.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
-                var user4 = await UserManager.GetUserByIdAsync(correctiveAction.CorrectiveUserId.Value);
-                //await _userEmailer.(
-                await _appNotifier.SendMessageAsync(user4.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
-                var user5 = await UserManager.GetUserByIdAsync(correctiveAction.ReviewAndVerficationUserId.Value);
-                //await _userEmailer.(
-                await _appNotifier.SendMessageAsync(user5.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+                if (input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+                {
+                    input.MRSignature = AbpSession.UserId.Value.ToString();
+                }
+                input.Status = (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned;
+                var user = await UserManager.GetUserByIdAsync(input.CorrectionAssignedTo.Value);
+                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+               await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned", NotificationSeverity.Info);
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned",
+                    Body = "A Corective action is Assigned",
+                    IsBodyHtml = true,
+                    To = { user.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail); 
+
+                //////////
+                var user1 = await UserManager.GetUserByIdAsync(input.CorrectionVerificationUserID.Value);
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for verification ", NotificationSeverity.Info);
+
+                MailMessage mail1 = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned for verification",
+                    Body = "A Corective action is Assignedfor verification",
+                    IsBodyHtml = true,
+                    To = { user1.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail1);
+
+                //////////
+                var user2 = await UserManager.GetUserByIdAsync(input.InvestigationUserId.Value);
+
+                MailMessage mail2 = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned for Investigation",
+                    Body = "A Corective action is Assignedfor Investigation",
+                    IsBodyHtml = true,
+                    To = { user2.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail2);
+
+                await _appNotifier.SendMessageAsync(user2.ToUserIdentifier(), "A Corective action is Assigned for Investigation", NotificationSeverity.Info);
+              /////////////////////////
+                
+                var user3 = await UserManager.GetUserByIdAsync(input.ReviewAndApproveUserId.Value);
+                MailMessage mail3 = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned for Review",
+                    Body = "A Corective action is Assigned for Review",
+                    IsBodyHtml = true,
+                    To = { user3.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail3);
+                await _appNotifier.SendMessageAsync(user3.ToUserIdentifier(), "A Corective action is Assigned for Review", NotificationSeverity.Info);
+              ///////////////////
+                
+                var user4 = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
+                MailMessage mail4 = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned for Corrective Action",
+                    Body = "A Corective action is Assigned for Corrective Action",
+                    IsBodyHtml = true,
+                    To = { user4.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail4); 
+                await _appNotifier.SendMessageAsync(user4.ToUserIdentifier(), "A Corective action is Assigned for Corrective Action", NotificationSeverity.Info);
+             //////////////////////////////
+                var user5 = await UserManager.GetUserByIdAsync(input.ReviewAndVerificationUserId.Value);
+                MailMessage mail5 = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned for Verification",
+                    Body = "A Corective action is Assigned for Corrective Verification",
+                    IsBodyHtml = true,
+                    To = { user4.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail5);
+                await _appNotifier.SendMessageAsync(user5.ToUserIdentifier(), "A Corective action is Assigned for Corrective Verification", NotificationSeverity.Info);
 
 
             }
             else if(input.IsAccepted == 3 && input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
             {
-                var user = await UserManager.GetUserByIdAsync(correctiveAction.ReassignUserId.Value);
-                //await _userEmailer.(
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+                if (input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+                {
+                    input.MRSignature = AbpSession.UserId.Value.ToString();
+                }
+                input.Status = (int?)Status.ModuleStatusNames.CAR.Reassigned;
+
+                var user = await UserManager.GetUserByIdAsync(input.ReassignUserId.Value);
+                var MR = (from u in _lookup_userRepository.GetAllList()
+                          join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
+                          join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+                          where r.Name == "Management Representative"
+                          select u).FirstOrDefault(); await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned", NotificationSeverity.Info);
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned",
+                    Body = "A Corective action is Assigned",
+                    IsBodyHtml = true,
+                    To = { user.EmailAddress },
+                    From = new MailAddress(MR.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail);
             }
 
-            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned && input.CorrectionActionTakekById!=null && input.ReviewAndVerificationUserId==null)
+            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned && input.CorrectionActionTakekById!=null)
             {
-                correctiveAction.Status = (int?)Status.ModuleStatusNames.CAR.ContainmentVerification;
+                input.Status = (int?)Status.ModuleStatusNames.CAR.Containment;
+                var user = await UserManager.GetUserByIdAsync(input.CorrectionVerificationUserID.Value);
+                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
 
-                var user = await UserManager.GetUserByIdAsync(correctiveAction.ReassignUserId.Value);
-                //await _userEmailer.(
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for containment verification", NotificationSeverity.Info);
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned for containment verification",
+                    Body = "A Corective action is Assigned for containment verification",
+                    IsBodyHtml = true,
+                    To = { user.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail);
             }
+            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.Containment && input.CorrectionVerificationUserID != null)
+            {
+                input.Status = (int?)Status.ModuleStatusNames.CAR.ContainmentVerification;
+
+                var user = await UserManager.GetUserByIdAsync(input.InvestigationUserId.Value);
+                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Investigation", NotificationSeverity.Info);
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned for Investigation",
+                    Body = "A Corective action is Assigned for Investigation",
+                    IsBodyHtml = true,
+                    To = { user.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail);
+            }
+            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ContainmentVerification && input.InvestigationUserId != null)
+            {
+                input.Status = (int?)Status.ModuleStatusNames.CAR.Investigation;
+
+                var user = await UserManager.GetUserByIdAsync(input.ReviewAndVerficationUserId.Value);
+                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Review", NotificationSeverity.Info);
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned for Review",
+                    Body = "A Corective action is Assigned for Review",
+                    IsBodyHtml = true,
+                    To = { user.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail);
+            }
+            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.Investigation && input.ReviewAndApproveUserId != null)
+            {
+                input.Status = (int?)Status.ModuleStatusNames.CAR.ProposedCorrectiveAction;
+
+                var user = await UserManager.GetUserByIdAsync(input.StaffSelection.Value);
+                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Corrective Action", NotificationSeverity.Info);
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned for Corrective Action",
+                    Body = "A Corective action is Assigned for Corrective Action",
+                    IsBodyHtml = true,
+                    To = { user.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail);
+            }
+            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ProposedCorrectiveAction && input.StaffSelection != null)
+            {
+                input.Status = (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction;
+
+                var user = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
+                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Approval of Corrective Action", NotificationSeverity.Info);
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned for Approval of Corrective Action",
+                    Body = "A Corective action is Assigned for Approval of Corrective Action",
+                    IsBodyHtml = true,
+                    To = { user.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail);
+            }
+
+            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction && input.CorrectiveUserId != null)
+            {
+                input.Status = (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation;
+
+                var user = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
+                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Corrective Action", NotificationSeverity.Info);
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "A Corective action is Assigned for Corrective Action",
+                    Body = "A Corective action is Assigned for Corrective Action",
+                    IsBodyHtml = true,
+                    To = { user.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail);
+            }
+            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation && input.ReviewAndVerificationUserId != null)
+            {
+                if(input.IsEffective==1)
+                {
+                    var user = await UserManager.GetUserByIdAsync(input.CreatorUserId.Value);
+                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+                    input.Status = (int?)Status.ModuleStatusNames.CAR.Closed;
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Closed", NotificationSeverity.Info);
+                    MailMessage mail = new MailMessage
+                    {
+                        Subject = "A Corective action is Closed",
+                        Body = "A Corective action is Closed",
+                        IsBodyHtml = true,
+                        To = { user.EmailAddress },
+                        From = new MailAddress(usermain.EmailAddress)
+                    };
+                    await _emailSender.SendAsync(mail);
+                }
+                else
+                {
+                    
+                         var user = await UserManager.GetUserByIdAsync(input.ActionVerfiedUserId.Value);
+                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+                    input.Status = (int?)Status.ModuleStatusNames.CAR.Closed;
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Not Effective", NotificationSeverity.Info);
+                    MailMessage mail = new MailMessage
+                    {
+                        Subject = "A Corective action is Not Effective",
+                        Body = "A Corective action is Not Effective",
+                        IsBodyHtml = true,
+                        To = { user.EmailAddress },
+                        From = new MailAddress(usermain.EmailAddress)
+                    };
+                    await _emailSender.SendAsync(mail);
+                }
+               
+            }
+
             ObjectMapper.Map(input, correctiveAction);
             return (int)input.Id;
          }
@@ -909,7 +1172,7 @@ namespace GRC.CAR
 						.WhereIf(input.IsConclusionFilter > -1,  e => (input.IsConclusionFilter == 1 && e.IsConclusion) || (input.IsConclusionFilter == 0 && !e.IsConclusion) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ConclusionReasonFilter),  e => e.ConclusionReason == input.ConclusionReasonFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveDescriptionFilter),  e => e.CorrectiveDescription == input.CorrectiveDescriptionFilter)
-						.WhereIf(input.IsProposedRequiredFilter > -1,  e => (input.IsProposedRequiredFilter == 1 && e.IsProposedRequired) || (input.IsProposedRequiredFilter == 0 && !e.IsProposedRequired) )
+						//.WhereIf(input.IsProposedRequiredFilter > -1,  e => (input.IsProposedRequiredFilter == 1 && e.IsProposedRequired) || (input.IsProposedRequiredFilter == 0 && !e.IsProposedRequired) )
 						.WhereIf(input.MinStaffSelectionFilter != null, e => e.StaffSelection >= input.MinStaffSelectionFilter)
 						.WhereIf(input.MaxStaffSelectionFilter != null, e => e.StaffSelection <= input.MaxStaffSelectionFilter)
 						.WhereIf(input.MinRCADateFilter != null, e => e.RCADate >= input.MinRCADateFilter)

@@ -61,6 +61,7 @@ namespace GRC.DocumentControl.Dtos
 
 		public long? Approver { get; set; }
 		public string ApproverName { get; set; }
+		public  bool? IsApproved { get; set; }
 
 		public List<long> MemberedReviewer { get; set; }
 		public string[] ReviewRights { get; set; }

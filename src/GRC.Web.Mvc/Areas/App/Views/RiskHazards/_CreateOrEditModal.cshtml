@@ -364,7 +364,7 @@
                                                             </div>
                                                         </div>
                                                         <div class="tab-pane fade" id="js_pill_border_icon-5@(j)" role="tabpanel">
-                                                            <table id="AgendaTasksTable@(itm.Id)" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                                                            <table id="AgendaTasksTable@(itm.Id)" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
                                                                 <thead>
                                                                     <tr>
                                                                         <th>@L("Actions")</th>
@@ -702,12 +702,27 @@
 
                                 <script>
                                     var _agendaTasksService = abp.services.app.agendaTasks;
+                                    var _permissions = {
+                                        create: abp.auth.hasPermission('Pages.AgendaTasks.Create'),
+                                        edit: abp.auth.hasPermission('Pages.AgendaTasks.Edit'),
+                                        'delete': abp.auth.hasPermission('Pages.AgendaTasks.Delete')
+                                    };
+                                    var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
+                                    function entityHistoryIsEnabled() {
+                                        return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
+                                            abp.custom.EntityHistory &&
+                                            abp.custom.EntityHistory.IsEnabled &&
+                                            _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
+                                    }
+
                                     var _$agendaTasksTable = $('#AgendaTasksTable'+@itm.Id);
 
                                     var dataTable = _$agendaTasksTable.DataTable({
                                         paging: true,
                                         serverSide: true,
                                         processing: true,
+                                        bFilter: false,
+
                                         listAction: {
                                             ajaxFunction: _agendaTasksService.getAll,
                                             inputFilter: function () {
@@ -814,6 +829,29 @@
                                             }
                                         ]
                                     });
+
+                                    var _createOrEditModal = new app.ModalManager({
+                                        viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
+                                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+                                        modalClass: 'CreateOrEditAgendaTaskModal'
+                                    });
+                                    function deleteAgendaTask(agendaTask) {
+                                        abp.message.confirm(
+                                            '',
+                                            app.localize('AreYouSure'),
+                                            function (isConfirmed) {
+                                                if (isConfirmed) {
+                                                    _agendaTasksService.delete({
+                                                        id: agendaTask.id
+                                                    }).done(function () {
+                                                        getAgendaTasks(true);
+                                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                    });
+                                                }
+                                            }
+                                        );
+                                    }
+
 
                                         $('#kt_repeater_3'+@itm.Id).repeater({
                                             initEmpty: false,

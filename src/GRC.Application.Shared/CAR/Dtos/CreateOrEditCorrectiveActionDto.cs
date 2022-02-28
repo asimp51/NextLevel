@@ -9,8 +9,11 @@ namespace GRC.CAR.Dtos
     {
 
 		public int? NCCategoryId { get; set; }
+
+		public long? MRId { get; set; }
+		public int? FiveId { get; set; }
 		
-		
+
 		public string CustomerName { get; set; }
 
 		public virtual int? Status { get; set; }
@@ -202,7 +205,7 @@ namespace GRC.CAR.Dtos
 		public int? RCAMethod { get; set; }
 		
 		
-		public bool IsConclusion { get; set; }
+		public int? IsConclusion { get; set; }
 		
 		
 		public string ConclusionReason { get; set; }
@@ -211,9 +214,11 @@ namespace GRC.CAR.Dtos
 		public string CorrectiveDescription { get; set; }
 		
 		
-		public bool IsProposedRequired { get; set; }
-		
-		
+		public int? IsProposedRequired { get; set; }
+		public int? IsProposedValid{ get; set; }
+		public int? IsProposedCorrectionActionValid { get; set; }
+
+
 		public int? StaffSelection { get; set; }
 		
 		
@@ -223,7 +228,7 @@ namespace GRC.CAR.Dtos
 		public string RCASignature { get; set; }
 		
 		
-		public bool IsReviewAndApproved { get; set; }
+		public int? IsReviewAndApproved { get; set; }
 		
 		
 		public string ReviewAndApprovedSignature { get; set; }
@@ -251,8 +256,9 @@ namespace GRC.CAR.Dtos
 		
 		
 		public int? IsEffective { get; set; }
-		
-		
+		public int? IsApproved { get; set; }
+
+
 		public string ActionSignature { get; set; }
 		
 		

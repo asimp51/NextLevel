@@ -646,6 +646,8 @@
     <text name="ConclusionReason">Reason for rejection</text>
     <text name="CorrectiveDescription">Corrective description</text>
     <text name="IsProposedRequired">Do the propsed action require new or changed controls within the quality management system</text>
+        <text name="IsApprovedRequired">The Proposed change,potential risk and mitigation has been reviewed and based on the above information the change is</text>
+
     <text name="NotIsProposedRequired">Not is proposed required</text>
     <text name="StaffSelection">Staff selection</text>
     <text name="CommunicationMethod">Communication Method</text>
@@ -697,6 +699,9 @@
     <text name="OverdueCA">Overdue CA</text>
     <text name="InternalCA">Internal CA</text>
     <text name="ExternalCA">External CA</text>
+    <text name="Approved">Approved</text>
+    <text name="NotApproved">Not Approved</text>
+    <text name="SelectAMethod">Select a Method</text>
 
     <text name="ByCARClassification">By CAR Classification</text>
     <text name="ByCatogory">By Catogory</text>
