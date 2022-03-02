@@ -218,6 +218,11 @@
             if (!_$checklistDetailInformationForm.valid()) {
                 return;
             }
+            if (!(document.getElementById('IsProcess').checked) && !(document.getElementById('IsClause').checked)) {
+                abp.notify.warning(app.localize('SelecttheChecklistType'));
+
+                return;
+            }
             ChecklistMasters = [];
             debugger;
             var checklistDetail = _$checklistDetailInformationForm.serializeFormToObject();

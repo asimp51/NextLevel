@@ -31,9 +31,9 @@
                     <input type="hidden" name="Id" value="@Model.Role.Id"/>
                 }
 
-                <div class="form-group">
-                    <label for="RoleName">@L("RoleName")</label>
-                    <input id="RoleName" class="form-control@(Model.Role.DisplayName.IsNullOrEmpty() ? "" : " edited")" type="text" name="DisplayName" value="@Model.Role.DisplayName" required maxlength="@Role.MaxDisplayNameLength">
+                <div class="form-group mt-3">
+                    <label class="form-label" for="RoleName">@L("RoleName")</label>
+                    <input id="RoleName" class="form-control form-control-sm@(Model.Role.DisplayName.IsNullOrEmpty() ? "" : " edited")" type="text" name="DisplayName" value="@Model.Role.DisplayName" required maxlength="@Role.MaxDisplayNameLength">
                 </div>
                 
                 <div class="kt-checkbox-list">

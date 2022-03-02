@@ -10705,3 +10705,272 @@ label.menu-open-button {
 
 
 /* Add Ribbon End Here */
+
+
+
+
+/* Add HSE Panel Start Here */
+
+.primary-nav{
+	margin-top: -6px;
+}
+.top-box i{
+	color: #000;
+	opacity: 0.10;
+}
+.top-box small{
+	font-size: 18px;
+	color: #341F97;
+}
+.top-box h3{
+	color: #341F97;
+	font-weight: 500;
+	font-size: 45px;
+	padding-top: 15px;
+}
+.top-box{
+	overflow: hidden;
+	display: block;
+	/* border: 1px solid rgb(46, 122, 197); */
+	border-radius: 62% !important;
+	background-color: rgb(255, 255, 255);
+	box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+	width: 166px;
+	text-align: center;
+	height: 165px;
+}
+
+.top-box:hover i{
+	color: #fff;
+	opacity: 0.05;
+}
+.top-box:hover h3{
+	color:#fff;
+	}
+.top-box:hover small{
+	color:#fff}
+.top-box:hover{
+	border: 3px solid rgb(255, 255, 255);
+	color: #fff;
+	background-color: #341F97;
+}
+
+    .top-box1 i {
+        color: #000;
+        opacity: 0.10;
+    }
+
+.top-box1 small {
+    font-size: 18px;
+    color: #1DD1A1;
+}
+
+.top-box1 h3 {
+    color: #1DD1A1;
+    font-weight: 500;
+    font-size: 45px;
+    padding-top: 15px;
+}
+
+.top-box1 {
+    overflow: hidden;
+    display: block;
+    /* border: 1px solid rgb(46, 122, 197); */
+    border-radius: 62% !important;
+    background-color: rgb(255, 255, 255);
+    box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+    width: 166px;
+    text-align: center;
+    height: 165px;
+}
+
+    .top-box1:hover i {
+        color: #fff;
+        opacity: 0.05;
+    }
+
+    .top-box1:hover h3 {
+        color: #fff;
+    }
+
+    .top-box1:hover small {
+        color: #fff
+    }
+
+    .top-box1:hover {
+        border: 3px solid rgb(255, 255, 255);
+        color: #fff;
+        background-color: #1DD1A1;
+    }
+
+.bottom-box span {
+    clear: both;
+    display: inline-block;
+    background-color: #1DD1A1;
+    padding: 8px 25px;
+    border-radius: 90px;
+    font-size: 16px;
+}
+
+.bottom-box1 span {
+    clear: both;
+    display: inline-block;
+    background-color: #341F97;
+    padding: 8px 25px;
+    border-radius: 90px;
+    font-size: 16px;
+}
+.bottom-box p{
+	font-size: 16px;
+	color: #1DD1A1;
+	clear: both;
+	width: 100%;
+}
+.bottom-box1 p {
+    font-size: 16px;
+    color: #341F97;
+    clear: both;
+    width: 100%;
+}
+.bottom-box i {
+    margin-top: 10px;
+    font-size: 30px;
+    color: #1DD1A1;
+    /* margin-bottom: 25px; */
+    opacity: 1;
+}
+
+.bottom-box1 i {
+    margin-top: 10px;
+    font-size: 30px;
+    color: #341F97;
+    /* margin-bottom: 25px; */
+    opacity: 1;
+}
+.bottom-box{
+	overflow: hidden;
+	display: block;
+	border-radius: 10px !important;
+	box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+	width: 100%;
+	text-align: center;
+	/* min-height: 232px; */
+	border: none;
+	background-color: rgb(248, 248, 248);
+	box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.24);
+}
+.bottom-box1 {
+    overflow: hidden;
+    display: block;
+    border-radius: 10px !important;
+    box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+    width: 100%;
+    text-align: center;
+    /* min-height: 232px; */
+    border: none;
+    background-color: rgb(248, 248, 248);
+    box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.24);
+}
+
+.bottom-box:hover i{
+	
+	color: #fff !important;
+	opacity: 1;
+}
+.bottom-box:hover p{
+	
+	color: #fff;
+}
+.bottom-box:hover span {
+    background-color: #fff;
+    color: #1DD1A1;
+}
+
+    .bottom-box1:hover i {
+        color: #fff !important;
+        opacity: 1;
+    }
+
+    .bottom-box1:hover p {
+        color: #fff;
+    }
+
+    .bottom-box1:hover span {
+        background-color: #fff;
+        color: #1a104d;
+    }
+.modal-content2 .modal-body{
+	padding-bottom: 0;
+}
+.modal-content2{
+
+  border-radius: 20px;
+  box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+	
+
+}
+.modal-backdrop{
+
+    background-color:#fff !important;
+}
+
+.modal-backdrop.show{
+    opacity:.85 !important;
+}
+.modal-header1{
+	background-color: #1dd1a1;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;text-align: center;
+    align-items: center;padding: 0.65rem 1.25rem;
+}
+.modal-header1 .modal-title{
+	color: #fff;
+	width: 100%;
+	text-align: center;font-size: 25px;
+}
+.risk-links h4{
+	font-size: 25px;
+	margin:0 0 15px 0;
+	text-align: center;font-weight: 500;
+	color: #1b1151;
+}
+.risk-links ul {
+	padding: 0;margin: 0;
+}
+.risk-links ul li a p{
+	font-size: 15px;margin-bottom: 0;
+}
+.risk-links ul li a:hover{
+		background-color: #1a104d;
+color: #fff;
+}
+.risk-links ul li a h3{
+	font-size: 22px;margin-bottom: 5px;
+}
+.risk-links ul li a{
+
+  border-radius: 10px;
+  background-color: rgb(255, 255, 255);
+  box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.24);
+	color: #1f135b;
+	padding:15px 10px;text-align: center;display: block;overflow: hidden;
+	
+min-height: 108px;
+}
+.risk-links ul li{
+	padding: 0;margin: 0;
+	display: block;
+	margin-bottom: 20px;
+}
+.risk-links{
+	width: 100%;
+}
+.risk-links1 ul li a:hover{
+		background-color: #1dd1a1;
+color: #1a104d;
+}
+
+
+
+
+/* Add HSE Panel End Here */

@@ -94,12 +94,12 @@
                             <label class="form-label" for="ManagementReview_StartTime">@L("StartDate")<span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
-                                    <span class="input-group-text fs-xl">
+                                    <span class="input-group-text fs-sm">
                                         <i class="fal fa-calendar"></i>
                                     </span>
                                 </div>
 
-                                <input class="form-control date-picker" id="InternalAuditPlan_StartDate" required placeholder="Start date" type="text" name="startDate" value="@Model.InternalAuditPlan.StartDate" />
+                                <input class="form-control form-control-sm date-picker" id="InternalAuditPlan_StartDate" required placeholder="Start date" type="text" name="startDate" value="@Model.InternalAuditPlan.StartDate" />
 
 
                             </div>
@@ -109,12 +109,12 @@
                             <label class="form-label" for="ManagementReview_StartTime">@L("EndDate")<span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
-                                    <span class="input-group-text fs-xl">
+                                    <span class="input-group-text fs-sm">
                                         <i class="fal fa-calendar"></i>
                                     </span>
                                 </div>
 
-                                <input class="form-control date-picker" id="InternalAuditPlan_EndDate" required placeholder="End date" type="text" name="endDate" value="@Model.InternalAuditPlan.EndDate" />
+                                <input class="form-control form-control-sm date-picker" id="InternalAuditPlan_EndDate" required placeholder="End date" type="text" name="endDate" value="@Model.InternalAuditPlan.EndDate" />
 
 
 
@@ -124,7 +124,7 @@
                         <div class="col-md-2 mb-3">
                             <label class="form-label" for="ManagementReview_StartTime">@L("ManDays")<span class="text-danger">*</span></label>
 
-                            <input class="form-control" id="InternalAuditPlan_ManDays" required type="number" name="manDays" value="@(Model.InternalAuditPlan.ManDays==0 ? "" : Model.InternalAuditPlan.ManDays.ToString())" />
+                            <input class="form-control form-control-sm" id="InternalAuditPlan_ManDays" required type="number" name="manDays" value="@(Model.InternalAuditPlan.ManDays==0 ? "" : Model.InternalAuditPlan.ManDays.ToString())" />
 
                         </div>
 
@@ -134,7 +134,7 @@
                         <div class="col-md-8 mb-3">
                             <label class="form-label" for="ManagementReview_StartTime">@L("LeadAuditor")<span class="text-danger">*</span></label>
 
-                            <select id="MemberedAuditor" name="MemberedAuditor[]" class="form-control select2" required="required">
+                            <select id="MemberedAuditor" name="MemberedAuditor[]" class="form-control form-control-sm select2" required="required">
                                 <option value="">@L("SelectLeadAuditor")</option>
 
                                 @foreach (var flag in Model.Auditor)

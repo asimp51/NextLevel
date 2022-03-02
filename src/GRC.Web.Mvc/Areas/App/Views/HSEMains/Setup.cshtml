@@ -42,9 +42,9 @@
                                             <div class="col-md-4">
                                                 <div class="form-group align-items-center">
                                                     <div class="input-group">
-                                                        <input type="text" id="HSECategoriesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                        <input type="text" id="HSECategoriesTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
                                                         <span class="input-group-btn">
-                                                            <button id="GetHSECategoriesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                                            <button id="GetHSECategoriesButton" class="btn btn-sm btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
                                                         </span>
                                                     </div>
                                                 </div>
@@ -57,15 +57,15 @@
                                             <div class="col-md-2">
                                                 <div class="form-group">
                                                     <label for="NameFilterId">@L("Name")</label>
-                                                    <input type="text" class="form-control" name="nameFilter" id="NameFilterId">
+                                                    <input type="text" class="form-control form-control-sm" name="nameFilter" id="NameFilterId">
                                                 </div>
                                             </div>
                                             <div class="col-md-2">
                                                 <div class="form-group">
                                                     <label for="MinTypeFilterId">@L("MinMax") @L("Type")</label>
                                                     <div class="input-group">
-                                                        <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minTypeFilter" id="MinTypeFilterId" />
-                                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxTypeFilter" id="MaxTypeFilterId" />
+                                                        <input type="number" class="form-control form-control-sm m-input" placeholder="@L("MinValue")" name="minTypeFilter" id="MinTypeFilterId" />
+                                                        <input type="number" class="form-control form-control-sm m-input" placeholder="@L("MaxValue")" name="maxTypeFilter" id="MaxTypeFilterId" />
                                                     </div>
                                                 </div>
                                             </div>
@@ -117,10 +117,10 @@
                                         <div class="row align-items-center mb-4">
                                             <div class="col-lg-6">
                                                 <div class="input-group">
-                                                    <input type="text" id="HSESitesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <input type="text" id="HSESitesTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
                                                     <div class="input-group-btn">
-                                                        <button id="GetHSESitesButton" class="btn btn-default btn-primary" type="submit">
-                                                            <i class="fa fa-search"></i> @L("Search")
+                                                        <button id="GetHSESitesButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i> @*@L("Search")*@
                                                         </button>
                                                     </div>
                                                 </div>
@@ -137,25 +137,25 @@
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label for="SiteNameFilterId">@L("SiteName")</label>
-                                                                <input type="text" class="form-control" name="siteNameFilter" id="SiteNameFilterId">
+                                                                <input type="text" class="form-control form-control-sm" name="siteNameFilter" id="SiteNameFilterId">
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label for="LocationFilterId">@L("Location")</label>
-                                                                <input type="text" class="form-control" name="locationFilter" id="LocationFilterId">
+                                                                <input type="text" class="form-control form-control-sm" name="locationFilter" id="LocationFilterId">
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-3">
+                                                        @*<div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label for="FileNameFilterId">@L("FileName")</label>
-                                                                <input type="text" class="form-control" name="fileNameFilter" id="FileNameFilterId">
+                                                                <input type="text" class="form-control form-control-sm" name="fileNameFilter" id="FileNameFilterId">
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label for="FileExtensionFilterId">@L("FileExtension")</label>
-                                                                <input type="text" class="form-control" name="fileExtensionFilter" id="FileExtensionFilterId">
+                                                                <input type="text" class="form-control form-control-sm" name="fileExtensionFilter" id="FileExtensionFilterId">
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3">
@@ -172,7 +172,7 @@
                                                                     <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxFileSizeFilter" id="MaxFileSizeFilterId" />
                                                                 </div>
                                                             </div>
-                                                        </div>
+                                                        </div>*@
                                                     </div>
 
                                                 </div>

@@ -700,6 +700,8 @@
     <text name="InternalCA">Internal CA</text>
     <text name="ExternalCA">External CA</text>
     <text name="Approved">Approved</text>
+    <text name="SelecttheChecklistType">Select the checklist type</text>
+
     <text name="NotApproved">Not Approved</text>
     <text name="SelectAMethod">Select a Method</text>
 

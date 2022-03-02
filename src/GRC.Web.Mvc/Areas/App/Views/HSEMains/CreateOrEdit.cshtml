@@ -101,24 +101,24 @@
                                     <div class="col-md-2 ">
                                         <div class="form-group position-relative">
                                             <label class="form-label" for="HSEMain_ReportingPeriod">@L("From")</label>
-                                            <input class="form-control m-input date-picker" required id="HSEMain_ReportingPeriod" type="text" name="reportingPeriod" value="@Model.HSEMain.ReportingPeriod" />
+                                            <input class="form-control form-control-sm m-input date-picker" required id="HSEMain_ReportingPeriod" type="text" name="reportingPeriod" value="@Model.HSEMain.ReportingPeriod" />
                                         </div>
                                     </div>
                                     <div class="col-md-2">
                                         <div class="form-group position-relative">
                                             <label class="form-label" for="HSEMain_ReportingPeriod">@L("To")</label>
-                                            <input class="form-control m-input date-picker" required id="HSEMain_ReportingPeriodEnd" type="text" name="reportingPeriodEnd" value="@Model.HSEMain.ReportingPeriodEnd" />
+                                            <input class="form-control form-control-sm m-input date-picker" required id="HSEMain_ReportingPeriodEnd" type="text" name="reportingPeriodEnd" value="@Model.HSEMain.ReportingPeriodEnd" />
                                         </div>
                                     </div>
                                    
                                 </div>
 
-                                <div class="form-row">
+                                <div class="row mt-2">
 
                                     <div class="col-md-4 mb-3">
                                         <div class="form-group">
                                             <label class="form-label" for="hseSiteId">@L("HSESite")</label>
-                                            @Html.DropDownList("hseSiteId", new SelectList(Model.HSEMainHSESiteList, "Id", "DisplayName", (Model.IsEditMode ? Model.HSEMain.HSESiteId.ToString() : "")), @L("PleaseSlect"), new { @class = "form-control", @required = "required" })
+                                            @Html.DropDownList("hseSiteId", new SelectList(Model.HSEMainHSESiteList, "Id", "DisplayName", (Model.IsEditMode ? Model.HSEMain.HSESiteId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control form-control-sm", @required = "required" })
                                         </div>
                                     </div>
                                 </div>

@@ -25,30 +25,11 @@
     <script abp-src="/view-resources/Areas/App/Views/DocumentManagements/CreateOrEdit.js" asp-append-version="true"></script>
     <script type="text/javascript">
         var _documentManagementsService = abp.services.app.documentManagements;
-      "use strict";
-    function onCreated()
-        {
-                    var spreadsheetObj = ej.base.getComponent(document.getElementById('spreadsheet'), 'spreadsheet');
-                     var request = new XMLHttpRequest();
-                      request.responseType = "blob";
-                         request.onload = () => {
-                                var file = new File([request.response], '@fileName');
-                              spreadsheetObj.open({ file: file });
-                        }
-                         request.open("GET", '@Model.DocumentManagement.FilePath');
-                         request.send();
-        }
-
-        function saveToServer()
-        {
-               var spreadsheetObj = ej.base.getComponent(document.getElementById('spreadsheet'), 'spreadsheet');
-                spreadsheetObj.save();
-        }
-
-           var documenteditor;
+        if ('@fileExt' == ".doc" || '@fileExt' == ".docx") {
+               var documenteditor;
                                                 document.addEventListener('DOMContentLoaded', function () {
                                                     var documenteditorElement = document.getElementById("container");
-                                                    documenteditorElement.style.height = "590px";
+                                                    documenteditorElement.style.height = "600px";
                                                     documenteditorElement.style.width = "100%";
                                                     documenteditor = documenteditorElement.ej2_instances[0].documentEditor;
                                                     //  documenteditorElement.ej2_instances[0].serviceUrl = abp.appPath + 'api/DocumentEditor/';
@@ -84,6 +65,37 @@
                                                     initComponentAndWireEvent();
 
                                                 });
+
+        }
+        else if ('@fileExt' == ".xlsx" || '@fileExt' == ".xls")
+        {
+             function onCreated()
+        {
+                    var spreadsheetObj = ej.base.getComponent(document.getElementById('spreadsheet'), 'spreadsheet');
+                     var request = new XMLHttpRequest();
+                      request.responseType = "blob";
+                         request.onload = () => {
+                                var file = new File([request.response], '@fileName');
+                              spreadsheetObj.open({ file: file });
+                        }
+                         request.open("GET", '@Model.DocumentManagement.FilePath');
+                         request.send();
+        }
+
+        function saveToServer()
+        {
+               var spreadsheetObj = ej.base.getComponent(document.getElementById('spreadsheet'), 'spreadsheet');
+                spreadsheetObj.save();
+        }
+            }
+        else if ('@fileExt' == ".pdf" || '@fileExt' == ".PDF"){
+            window.onload = function () {
+                var pdfViewer = document.getElementById('pdfviewer').ej2_instances[0];
+                pdfViewer.serviceUrl = window.baseurl + 'api/DocumentEditor';
+                pdfViewer.load("@Model.DocumentManagement.FilePath", null);
+            }
+        }
+
     </script>
 }
 
@@ -288,14 +300,14 @@
                                             <div class="form-group">
 
                                                 <label class="form-label">@L("DocumentName")*</label>
-                                                <input class="form-control" id="DocumentManagement_DocumentName" required value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
+                                                <input class="form-control form-control-sm" id="DocumentManagement_DocumentName" required value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
                                             </div>
                                         </div>
                                         <div class="col-md-3 mt-3">
                                             <div class="form-group">
 
                                                 <label class="form-label">@L("DocumentCode")*</label>
-                                                <input class="form-control" id="DocumentManagement_DocumentCode" required placeholder="@L("DocumentCode")" value="@Model.DocumentManagement.DocumentCode" type="text" name="documentCode" />
+                                                <input class="form-control form-control-sm" id="DocumentManagement_DocumentCode" required placeholder="@L("DocumentCode")" value="@Model.DocumentManagement.DocumentCode" type="text" name="documentCode" />
                                             </div>
                                         </div>
 
@@ -303,13 +315,13 @@
                                         <div class="col-md-6 mt-3">
                                             <div class="form-group">
                                                 <label class="form-label">@L("DocumentCurrentVersion")</label>
-                                                <input class="form-control" id="DocumentManagement_DocumentVersion" placeholder="@L("DocumentVersion")" value="@Model.DocumentManagement.DocumentVersion" type="text" name="documentVersion" />
+                                                <input class="form-control form-control-sm" id="DocumentManagement_DocumentVersion" placeholder="@L("DocumentVersion")" value="@Model.DocumentManagement.DocumentVersion" type="text" name="documentVersion" />
                                             </div>
                                         </div>
                                         <div class="col-md-6 mt-3">
                                             <div class="form-group">
                                                 <label class="form-label">@L("DocumentCategory")*</label>
-                                                @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DocumentCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                                                @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.DocumentCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "js-example-basic-single js-states form-control", @required = "required" })
 
                                             </div>
                                         </div>
@@ -780,7 +792,9 @@
                                                 </div>
                                             </div>
 
-                                         
+                                         <script type="text/javascript">
+
+                                         </script>
 
                                         }
                                         else if (fileExt == ".xlsx" || fileExt == ".xls")
@@ -799,7 +813,7 @@
                                         else if (fileExt == ".pdf" || fileExt == ".PDF")
                                         {
                                             <div style="width:100%;height:600px">
-                                                <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
+                                                <ejs-pdfviewer isDocumentEdited="true" id="pdfviewer" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
                                             </div>
                                         }
                                         @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
@@ -851,7 +865,8 @@
                                         }
                                         else if (fileExt == ".xlsx" || fileExt == ".xls")
                                         {
-                                            <ejs-spreadsheet id="spreadsheet" allowEditing="false" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
+                                            @*allowEditing="false"*@
+                                            <ejs-spreadsheet id="spreadsheet" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
                                                 <e-spreadsheet-sheets>
                                                     <e-spreadsheet-sheet>
                                                         <e-spreadsheet-ranges>

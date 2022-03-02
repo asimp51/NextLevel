@@ -130,15 +130,14 @@
                     render: function (data, type, full, meta) {
 
                         return `
-                            <div class='d-flex demo'>
-                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.hseMain.id}">
+                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.hseMain.id}">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
-                            <a  class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1 editdata' href='/App/HSEMains/CreateOrEdit/${full.hseMain.id}' title='Edit'>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/HSEMains/CreateOrEdit/${full.hseMain.id}' title='Edit'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
                                               
-                        </div>`;
+                        `;
 
                     }
                 },

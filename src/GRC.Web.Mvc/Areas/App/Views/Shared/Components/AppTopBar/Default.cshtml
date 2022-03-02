@@ -703,14 +703,14 @@
                     <span data-i18n="drpdwn.settings">Settings</span>
                 </a>
                 <div class="dropdown-divider m-0"></div>
-                <a href="#" class="dropdown-item" data-action="app-fullscreen">
+                @*<a href="#" class="dropdown-item" data-action="app-fullscreen">
                     <span data-i18n="drpdwn.fullscreen">Fullscreen</span>
                     <i class="float-right text-muted fw-n">F11</i>
                 </a>
                 <a href="#" class="dropdown-item" data-action="app-print">
                     <span data-i18n="drpdwn.print">Print</span>
                     <i class="float-right text-muted fw-n">Ctrl + P</i>
-                </a>
+                </a>*@
                 <div class="dropdown-multilevel dropdown-multilevel-left">
                     <div class="dropdown-item">
                         <i class="@Model.CurrentLanguage.Icon" aria-label="@Model.CurrentLanguage.Icon"></i>
@@ -737,7 +737,7 @@
                                                     <span class="kt-nav__link-icon">
                                                         <i class="@languageInfo.Icon"></i>
                                                     </span>
-                                                    <span class="kt-nav__link-text">
+                                                    <span class="kt-nav__link-text ml-2">
                                                         @languageInfo.DisplayName
                                                     </span>
                                                 </a>
@@ -757,7 +757,7 @@
                                 <span class="kt-nav__link-icon">
                                     <i class="@languageInfo.Icon"></i>
                                 </span>
-                                <span class="kt-nav__link-text">
+                                <span class="kt-nav__link-text ml-2">
                                     @languageInfo.DisplayName
                                 </span>
                             </a>

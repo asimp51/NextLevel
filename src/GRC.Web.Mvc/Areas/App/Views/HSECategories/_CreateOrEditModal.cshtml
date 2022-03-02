@@ -175,7 +175,7 @@
                     <div class="col-md-7">
                         <div class="form-group">
                             <label class="form-label" for="HSECategory_Name">@L("CategoryName")</label>
-                            <input class="form-control" id="HSECategory_Name" value="@Model.HSECategory.Name" type="text" name="name" />
+                            <input class="form-control form-control-sm" id="HSECategory_Name" value="@Model.HSECategory.Name" type="text" name="name" />
                         </div>
                     </div>
 
@@ -187,13 +187,13 @@
                     <div class="col-md-3">
                         <div class="form-group">
                             <label class="form-label" for="HSECategory_Unit">@L("Unit")</label>
-                            <input class="form-control" id="HSECategory_Unit" value="@Model.HSECategory.Unit" type="text" name="unit" />
+                            <input class="form-control form-control-sm" id="HSECategory_Unit" value="@Model.HSECategory.Unit" type="text" name="unit" />
                         </div>
                     </div>
                     <div class="col-md-2">
                         <div class="form-group">
                             <label class="form-label" for="HSECategory_Goal">@L("Goal")</label>
-                            <input class="form-control" id="HSECategory_Goal" value="@Model.HSECategory.Goal" type="number" name="goal" />
+                            <input class="form-control form-control-sm" id="HSECategory_Goal" value="@Model.HSECategory.Goal" type="number" name="goal" />
                         </div>
                     </div>
                     @*<div class="col-md-3">
@@ -219,7 +219,7 @@
                     <div class="col-md-3">
                         <div class="form-group">
                             <label class="form-label" for="HSECategory_Unit">@L("Frequency")</label>
-                            @Html.DropDownList("frequency", new SelectList(Model.Frequency, "Value", "Text", (Model.IsEditMode ? Model.HSECategory.Frequency.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
+                            @Html.DropDownList("frequency", new SelectList(Model.Frequency, "Value", "Text", (Model.IsEditMode ? Model.HSECategory.Frequency.ToString() : "")), @L("SelectPlease"), new { @class = "form-control form-control-sm select2-multiple" })
                         </div>
                     </div>
                 </div>

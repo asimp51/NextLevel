@@ -31,6 +31,7 @@ using WDocument = Syncfusion.DocIO.DLS.WordDocument;
 using WFormatType = Syncfusion.DocIO.FormatType;
 using Syncfusion.EJ2.Spreadsheet;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -473,13 +474,16 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IHostEnvironment _env;
         private IMemoryCache _cache;
         private readonly TenantManager _tenantManager;
+        private IDistributedCache _distributedCache;
 
-        public DocumentEditorController(TenantManager tenantManager,IHostEnvironment env,IMemoryCache cache)
+        public DocumentEditorController(IDistributedCache distributedCache,TenantManager tenantManager,IHostEnvironment env,IMemoryCache cache)
         {
           
             _env = env;
             _cache = cache;
             _tenantManager = tenantManager;
+            _distributedCache = distributedCache;
+
         }
 
         [AcceptVerbs("Post")]
@@ -608,33 +612,33 @@ namespace GRC.Web.Areas.App.Controllers
         [IgnoreAntiforgeryToken]
         public IActionResult Load([FromBody] Dictionary<string, string> jsonObject)
     {
-        PdfRenderer pdfviewer = new PdfRenderer(_cache);
-        MemoryStream stream = new MemoryStream();
-        object jsonResult = new object();
-        if (jsonObject != null && jsonObject.ContainsKey("document"))
-        {
-            if (bool.Parse(jsonObject["isFileName"]))
+            PdfRenderer pdfviewer = new PdfRenderer(_cache, _distributedCache);
+            MemoryStream stream = new MemoryStream();
+            object jsonResult = new object();
+            if (jsonObject != null && jsonObject.ContainsKey("document"))
             {
-                string documentPath = GetDocumentPath(jsonObject["document"]);
-                if (!string.IsNullOrEmpty(documentPath))
+                if (bool.Parse(jsonObject["isFileName"]))
                 {
-                    byte[] bytes = System.IO.File.ReadAllBytes(documentPath);
-                    stream = new MemoryStream(bytes);
+                    string documentPath = GetDocumentPath(jsonObject["document"]);
+                    if (!string.IsNullOrEmpty(documentPath))
+                    {
+                        byte[] bytes = System.IO.File.ReadAllBytes(documentPath);
+                        stream = new MemoryStream(bytes);
+                    }
+                    else
+                    {
+                        return this.Content(jsonObject["document"] + " is not found");
+                    }
                 }
                 else
                 {
-                    return this.Content(jsonObject["document"] + " is not found");
+                    byte[] bytes = Convert.FromBase64String(jsonObject["document"]);
+                    stream = new MemoryStream(bytes);
                 }
             }
-            else
-            {
-                byte[] bytes = Convert.FromBase64String(jsonObject["document"]);
-                stream = new MemoryStream(bytes);
-            }
+            jsonResult = pdfviewer.Load(stream, jsonObject);
+            return Content(JsonConvert.SerializeObject(jsonResult));
         }
-        jsonResult = pdfviewer.Load(stream, jsonObject);
-        return Content(JsonConvert.SerializeObject(jsonResult));
-    }
     [AcceptVerbs("Post")]
     [HttpPost]
     [Route("api/[controller]/RenderPdfPages")]
