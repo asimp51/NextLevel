@@ -68,7 +68,7 @@ namespace GRC.InternalAudit
 						.WhereIf(input.InternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId == input.InternalAuditPlanIdFilter);
 
 			var pagedAndFilteredInternalAuditActivities = filteredInternalAuditActivities
-                .OrderBy(input.Sorting ?? "id asc")
+                .OrderBy(input.Sorting ?? "id asc").ThenBy("StartTime")
                 .PageBy(input);
 
 			var internalAuditActivities = from o in pagedAndFilteredInternalAuditActivities

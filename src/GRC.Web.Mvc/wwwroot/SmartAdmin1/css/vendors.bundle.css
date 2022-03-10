@@ -2725,11 +2725,11 @@ a.btn.disabled,fieldset:disabled a.btn{
 }
 
 .btn-outline-warning1{
-    /* color:#ffc241; */
-    /* border-color:#ffc241 */
+    color:#ffc241;
+    border-color:#ffc241;
 }
 .btn-outline-warning1:hover{
-    color:#212529;
+    color:#fefeff;
     background-color:#ffc241;
     border-color:#ffc241
 }
@@ -2765,7 +2765,7 @@ a.btn.disabled,fieldset:disabled a.btn{
     background-color:transparent
 }
 .btn-outline-warning1:not(:disabled):not(.disabled).active,.btn-outline-warning1:not(:disabled):not(.disabled):active,.show>.btn-outline-warning1.dropdown-toggle{
-    color:#212529;
+    color:#fff;
     background-color:#ffc241;
     border-color:#ffc241
 }

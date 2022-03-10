@@ -45,7 +45,7 @@
             processing: true,
             responsive: true,
             fixedHeader: true,
-            bFilter:false,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _ltAuditCriteriasService.getAll,
                 inputFilter: function () {
@@ -109,7 +109,6 @@
                     data: "ltAuditCriteria.ltAuditTypeId",
                     name: "ltAuditTypeId",
                     render: (data, type, row, meta) => {
-                        debugger;
                         var auditType = {
                             1:
                             {
@@ -266,7 +265,6 @@
             bFilter: false,
 
             ajax: function (data, callback, settings) {
-                debugger
 
                 var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
                 filter.maxResultCount = data.length;
@@ -374,14 +372,14 @@
                     render: function (data, type, full, meta) {
 
                         return `
-                            <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.checklistDetail.id}">
+                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.checklistDetail.id}">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
-                            <a  class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1 editdata' href='/App/ChecklistDetails/CreateOrEdit/${full.checklistDetail.id}' title='Edit'>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/ChecklistDetails/CreateOrEdit/${full.checklistDetail.id}' title='Edit'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
                        
-                        <a class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.checklistDetail.id}" title='View Checklist '><i class=\"fal fa-eye\"></i></a>
+                        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.checklistDetail.id}" title='View Checklist '><i class=\"fal fa-eye\"></i></a>
                        
                         `;
 
@@ -442,6 +440,23 @@
             dataTable1.ajax.reload();
         }
 
+        //$('#ImportUsersFromExcelButton').fileupload({
+        //    url: abp.appPath + 'App/ChecklistDetails/UploadExcelFile',
+        //    dataType: 'json',
+        //    maxFileSize: 1048576 * 100,
+        //    dropZone: $('#ChecklistDetailsTable'),
+        //    done: function (e, response) {
+        //        var jsonResult = response.result;
+        //        if (jsonResult.success) {
+        //            abp.notify.info(app.localize('ImportUsersProcessStart'));
+        //        } else {
+        //            abp.notify.warn(app.localize('ImportUsersUploadFailed'));
+        //        }
+        //    }
+        //}).prop('disabled', !$.support.fileInput)
+        //    .parent().addClass($.support.fileInput ? undefined : 'disabled');
+
+
         $('#btnupload').on('click', function () {
             var fileExtension = ['xls', 'xlsx'];
             var filename = $('#fileupload').val();
@@ -484,10 +499,21 @@
                 }
             });
         })
+
+
+
         $(document).on('click', '.create', function (e) {
             e.preventDefault()
 
             window.location = "/App/ChecklistDetails/CreateOrEdit/"
+        });
+        $(document).on('click', '.deletedata', function (e) {
+            debugger;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            var button = $(this);
+            var id = button.attr("data-id");
+            deleteChecklistDetail(id)
         });
 
         function deleteChecklistDetail(checklistDetail) {
@@ -497,7 +523,7 @@
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _checklistDetailsService.delete({
-                            id: checklistDetail.id
+                            id: checklistDetail
                         }).done(function () {
                             getChecklistDetails(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));

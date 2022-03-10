@@ -10,6 +10,8 @@
 
 @{
     int? MasterRecordId = Model.MasterRecordId;
+    var count = Model.AgendaTask.Count;
+
 }
 @*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAgendaMinute")) : L("CreateNewAgendaMinute")))*@
 
@@ -42,10 +44,10 @@
                         <div class="panel-saving mr-2" style="display:none"><i class="fal fa-spinner-third fa-spin-4x fs-xl"></i></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-panel hover-effect-dot js-panel-collapse waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></a>  <a href="#" class="btn btn-panel hover-effect-dot js-panel-close waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></a></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown"><i class="fal fa-ellipsis-v"></i></a><div class="dropdown-menu dropdown-menu-animated dropdown-menu-right p-0"><a href="#" class="dropdown-item js-panel-refresh"><span data-i18n="drpdwn.refreshpanel">Refresh Content</span></a> <a href="#" class="dropdown-item js-panel-locked"><span data-i18n="drpdwn.lockpanel">Lock Position</span></a>  <div class="dropdown-multilevel dropdown-multilevel-left">											<div class="dropdown-item">												<span data-i18n="drpdwn.panelcolor">Panel Style</span>											</div>											<div class="dropdown-menu d-flex flex-wrap" style="min-width: 9.5rem; width: 9.5rem; padding: 0.5rem"><a href="#" class="btn d-inline-block bg-primary-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-500 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-500 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-primray-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-primray-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-700 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-700 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-600 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-600 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-danger-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-danger-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-faded width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-faded" style="margin:1px;"></a></div>										</div>  <div class="dropdown-divider m-0"></div><a href="#" class="dropdown-item js-panel-reset"><span data-i18n="drpdwn.resetpanel">Reset Panel</span></a></div></div>
                     </div>*@
                 <div class="panel-container show" role="content">
-                   
-                 @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = 2 })
 
-                                   
+                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = 2 })
+
+
                 </div>
             </div>
         </div>
@@ -53,10 +55,8 @@
 
         </div>
     </div>
-
-
-
     <script>
+    var _applicationCommentsesService = abp.services.app.applicationCommentses;
 
 
                     var _createOrEditModalAg = new app.ModalManager({
@@ -104,6 +104,28 @@
 
     }
 
+        $(document).on('click', '.Myreply', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+                    debugger;
+                            _applicationCommentsesService.createOrEdit({
+                                comment: $("#comment").val(),
+                                masterRecordId:@MasterRecordId,
+                                moduleId:2,
+
+                            }).done(function (data) {
+                                //  abp.notify.info(app.localize('SavedSuccessfully'));
+                                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                                var dataR = $("#MasterRecordId").val();
+                                $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
+                                abp.event.trigger('app.UpdateCommentVC', {
+                                    MasterRecordId: @MasterRecordId,
+                                    ModuleId:2
+
+                                });
+                            })
+        });
 
 
 
@@ -136,6 +158,84 @@
                     });*@
 
     </script>
+
+
+    <!--<script>
+
+
+                    var _createOrEditModalAg = new app.ModalManager({
+                        viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
+                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+                        modalClass: 'CreateOrEditAgendaTaskModal'
+                    });
+
+
+                    $('.editdetailplan').click(function (e) {
+                        var button = $(this);
+                        _createOrEditModalAg.open({ id: button.attr("data-template-id"), ModuleId: 2 });
+
+
+                    });
+    abp.event.on('app.UpdateCommentVC', function (data) {
+        UpdateCommentVC(data);
+    });
+
+    function UpdateCommentVC(data) {
+        debugger;
+        abp.ui.setBusy();
+
+        $.ajax({
+            type: "POST",
+            url: abp.appPath + 'App/Objectives/UpdateCommentVC',
+            dataType: "html",
+           // contentType: "application/json; charset=utf-8",
+            data: { MasterRecordId: data.MasterRecordId},
+            success: function (data) {
+                debugger;
+                $(".custom-scroll").html("");
+
+                $(".custom-scroll").html(data);
+                $("#comment").val("");
+
+                abp.ui.clearBusy();
+
+            },
+            error: function (data) {
+                abp.ui.clearBusy();
+
+            },
+        });
+
+    }-->
+    @*$('#comments').click(function (e) {
+            debugger;
+            e.preventDefault()
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/Objectives/GetComments',
+                dataType: "html",
+                contentType: "application/json; charset=utf-8",
+                data: { MasterRecordId: @MasterRecordId },
+
+                success: function (data) {
+                    debugger;
+                    $(".custom-scroll").html("");
+                    $(".custom-scroll").html(data);
+
+
+                    //$('html, body').animate({
+                    //    'scrollTop': $(".anidiv").offset().top
+                    //}, 500);
+                },
+                error: function (data) {
+
+                },
+            });
+
+        });*@
+
+    <!--</script>-->
 </div>
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 

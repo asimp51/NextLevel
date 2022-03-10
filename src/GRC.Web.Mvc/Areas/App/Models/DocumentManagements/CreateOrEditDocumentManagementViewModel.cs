@@ -19,6 +19,8 @@ namespace GRC.Web.Areas.App.Models.DocumentManagements
 		public string OrganizationUnitDisplayName { get; set;}
 
 		public string UserName { get; set;}
+		public string LoginUserName { get; set; }
+
 
 		public string UserName2 { get; set;}
 

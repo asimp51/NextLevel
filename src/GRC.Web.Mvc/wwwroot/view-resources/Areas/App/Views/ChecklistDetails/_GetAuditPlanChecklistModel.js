@@ -4,6 +4,7 @@
         var _checklistDetailsService = abp.services.app.checklistDetails;
         var link;
         var dataTable;
+        debugger;
         var clType = $("#clType").val();
         var _modalManager;
         this.init = function (modalManager) {

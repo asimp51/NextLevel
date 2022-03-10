@@ -28,7 +28,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppComments
           _applicationCommentsesAppService= applicationCommentsesAppService;
 
         }
-        public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId, int ModuleId,long? UserId,bool? IsReviewed)
+        public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId, int ModuleId,long? UserId,bool IsReviewed=false)
         {
             ViewBag.IsReviewed = false;
             if (ModuleId==6)

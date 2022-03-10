@@ -3672,7 +3672,10 @@
     <text name="SupplyChainName">Supply Chain Name</text>
 
     <text name="NonConformance">Non Conformance</text>
-    <text name="InternalAudit">Internal Audit</text>
+    <text name="OnlyAnAutorizedAuditorsCanAccess">Only an autorized auditor can access! Please contact your administrator</text>
+    <text name="AuditplanNotified"> Audit plan has been emailed  to the concerned departments and the assigned audit team.</text>
+
+    <text name="InternalAudit">Management System Audit</text>
     <text name="OperationalAudit">Operational Audit</text>
     <text name="FinancialAudit">Financial Audit</text>
     <text name="ExternalAudit">External Audit</text>
@@ -3844,6 +3847,9 @@
      <text name="WorkPermitType">Work Permit Type</text>
      <text name="SpecialInstruction">Special Instruction</text>
     <text name="MSDSType">MSDS Type</text>
+    <text name="Approve">Approve</text>
+    <text name="Reject">Reject</text>
+
     <text name="IncidentCategory">Incident Category</text>
     <text name="EmergencyContactList">Emergency Contact List</text>
     <text name="EmergencyResponseTeam">Emergency Response Team</text>

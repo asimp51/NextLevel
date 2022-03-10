@@ -25,7 +25,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditPlans.Components.DayActivity
         }
 
 
-        public async Task<IViewComponentResult> InvokeAsync(DateTime Startdate, DateTime Enddate,int planId=0)
+        public async Task<IViewComponentResult> InvokeAsync(DateTime Startdate, DateTime Enddate,int? planId)
         {
            
                 var viewModel = ObjectMapper.Map<List<InternalAuditActivityDto>>((from a in await _internalAuditActivityRepository.GetAllListAsync()

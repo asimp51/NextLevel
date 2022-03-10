@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.Collections.Generic;
 
 namespace GRC.DocumentControl
 {
@@ -18,6 +19,11 @@ namespace GRC.DocumentControl
 
 		public virtual bool? IsReviewed { get; set; }
 		public virtual DateTime? ReviewDate { get; set; }
+
+		[ForeignKey("DocumentManagementId")]
+		public DocumentManagement DocumentManagementFk { get; set; }
+
+	
 
 	}
 }

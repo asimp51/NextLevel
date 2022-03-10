@@ -36,7 +36,7 @@
 
         var $dropdownButton = $('<button/>')
             .html(typeof field.text === "function" ? field.text(record) : field.text)
-            .addClass('btn btn-default btn-sm dropdown-toggle')
+            .addClass('btn btn-outline-success dropdown-toggle btn-sm waves-effect waves-themed')
             .attr('data-toggle', 'dropdown')
             .attr('aria-haspopup', 'true')
             .attr('aria-expanded', 'false');

@@ -2793,6 +2793,8 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DocumentManagementId");
+
                     b.HasIndex("TenantId");
 
                     b.ToTable("DocumentChangeRights");
@@ -2983,6 +2985,8 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DocumentManagementId");
+
                     b.HasIndex("TenantId");
 
                     b.ToTable("DocumentManagementReviewers");
@@ -3095,6 +3099,8 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DocumentManagementId");
 
                     b.HasIndex("TenantId");
 
@@ -12492,6 +12498,15 @@ namespace GRC.Migrations
                         .HasForeignKey("DocumentProcessId");
                 });
 
+            modelBuilder.Entity("GRC.DocumentControl.DocumentChangeRight", b =>
+                {
+                    b.HasOne("GRC.DocumentControl.DocumentManagement", "DocumentManagementFk")
+                        .WithMany("DocumentChangeRights")
+                        .HasForeignKey("DocumentManagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("GRC.DocumentControl.DocumentManagement", b =>
                 {
                     b.HasOne("GRC.Authorization.Users.User", "ApproverFk")
@@ -12519,11 +12534,29 @@ namespace GRC.Migrations
                         .HasForeignKey("DocumentTypeId");
                 });
 
+            modelBuilder.Entity("GRC.DocumentControl.DocumentManagementReviewer", b =>
+                {
+                    b.HasOne("GRC.DocumentControl.DocumentManagement", "DocumentManagementFk")
+                        .WithMany("DocumentManagementReviewers")
+                        .HasForeignKey("DocumentManagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("GRC.DocumentControl.DocumentProcess", b =>
                 {
                     b.HasOne("GRC.DocumentControl.DocumentManagement", "DocumentManagementFk")
                         .WithMany()
                         .HasForeignKey("DocumentManagementId");
+                });
+
+            modelBuilder.Entity("GRC.DocumentControl.DocumentViewRight", b =>
+                {
+                    b.HasOne("GRC.DocumentControl.DocumentManagement", "DocumentManagementFk")
+                        .WithMany("DocumentViewRights")
+                        .HasForeignKey("DocumentManagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("GRC.HSE.HSEMain", b =>

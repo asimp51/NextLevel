@@ -35,7 +35,7 @@
                 <div class="form-group">
                     <label class="form-label" for="FiveWhy_Question">@(Type==1 ? (L("Problem")) : L("Effect"))</label>
                     <div class="input-group">
-                        <input class="form-control" id="FiveWhy_Question" value="@Model.FiveWhy.Question" type="text" name="question" />
+                        <input class="form-control" id="FiveWhy_Question" value="@Model.FiveWhy.Question" type="text" name="question" required />
                         <div class="input-group-append">
                             <button class="btn btn-outline-default waves-effect waves-themed" type="button" id="button-addon2" @((!Model.IsEditMode || Model.FiveWhy.ParentId == null) ? ("style=display:none") : ("style=display:block"))>@L("Back")</button>
                         </div>

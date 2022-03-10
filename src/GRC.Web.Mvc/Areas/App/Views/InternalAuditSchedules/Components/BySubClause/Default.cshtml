@@ -7,6 +7,8 @@
     Chart pieChart3 = (Chart)ViewData["PieChart3"];
 }
 
+@if (IsClause)
+{
 <div class="row mt-3 ml-2">
     <div class="col-md-4">
         @Html.DropDownList("SelectedSubClause", ViewData["SubClause"] as List<SelectListItem>, "Please Select", new { @class = "form-control" })
@@ -53,3 +55,4 @@
 
     })
 </script>
+}

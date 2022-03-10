@@ -4,9 +4,12 @@ using Abp.Application.Services.Dto;
 
 namespace GRC.DocumentControl.Dtos
 {
-    public class DocumentManagementDto : EntityDto
+    public class DocumentManagementDto : AuditedEntityDto
     {
-		public string DocumentName { get; set; }
+		public virtual string DocumentName { get; set; }
+		public virtual string DocumentCode { get; set; }
+		public virtual string DocumentVersion { get; set; }
+		public virtual DateTime? EffectiveDate { get; set; }
 
 		public string DocumentFreeStyle { get; set; }
 
@@ -30,7 +33,8 @@ namespace GRC.DocumentControl.Dtos
 		 		 public long? Author { get; set; }
 
 		 		 public long? Approver { get; set; }
+		public virtual bool? IsApproved { get; set; }
 
-		 
-    }
+
+	}
 }

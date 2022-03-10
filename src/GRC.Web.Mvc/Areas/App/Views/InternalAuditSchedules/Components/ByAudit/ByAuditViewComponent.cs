@@ -35,7 +35,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
                 var data = await _internalAuditSchedulesAppService.GetByAudit(auditPlanId);
 
 
-                if (data.Count != 0)
+                if (data.Count != 0 && data.Count == 2)
                 {
                     ViewBag.C = data[0].Percentage;
                     ViewBag.N = data[1].Percentage;

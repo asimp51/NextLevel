@@ -63,10 +63,7 @@
         <link id="vendorsbundle" rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/vendors.bundle.css" asp-append-version="true">
         <link id="appbundle" rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/app.bundle.css" asp-append-version="true">
     }
-    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
-    @*<script src="~/lib/ej2.min.js"></script>*@
-
-    <script src="https://cdn.syncfusion.com/ej2/19.4.38/dist/ej2.min.js"></script>
+   
 
 
     <link id="mytheme" rel="stylesheet" media="screen, print" href="" asp-append-version="true">
@@ -141,11 +138,7 @@
     @await RenderSectionAsync("Styles", false)
 
     @{ var loginInfo = await SessionCache.GetCurrentLoginInformationsAsync(); }
-    @if (loginInfo?.Tenant?.CustomCssId != null)
-    {
-        <!-- id parameter is used to prevent caching -->
-        <link id="TenantCustomCss" rel="stylesheet" href="@Url.Action("GetCustomCss", "TenantCustomization" , new { area = string.Empty, tenantId = loginInfo?.Tenant?.Id })" asp-append-version="true" />
-    }
+  
 
     <script type="text/javascript">
         @* This is used to get the application's root path from javascript.

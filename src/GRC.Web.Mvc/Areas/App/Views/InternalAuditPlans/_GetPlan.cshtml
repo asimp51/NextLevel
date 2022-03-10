@@ -3,6 +3,7 @@
 
 @model List<InternalAuditActivityDto>
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ViewPlan")))
+@using CultureHelper = GRC.Localization.CultureHelper
 
 @{
 
@@ -11,10 +12,21 @@
 
 
 }
+@if (CultureHelper.IsRtl)
+{
+    <link id="vendorsbundle" rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/vendors.bundle-rtl.css" asp-append-version="true">
+    <link id="appbundle" rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/app.bundle-rtl.css" asp-append-version="true">
+}
+else
+{
+    <link id="vendorsbundle" rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/vendors.bundle.css" asp-append-version="true">
+    <link id="appbundle" rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/app.bundle.css" asp-append-version="true">
+}
+<link rel="stylesheet" href="~/SmartAdmin1/css/page-invoice.css" asp-append-version="true" />
+
 <style>
-    td
-    {
-        padding-left:10px
+    td {
+        padding-left: 10px
     }
 </style>
 <div class="modal-body">
@@ -35,7 +47,7 @@
                     <td width="552"
                         valign="middle" style="text-align:center">
                         <p style="font-size:xx-large">
-                                @L("AuditPlan")
+                            @L("AuditPlan")
                         </p>
                     </td>
                 </tr>
@@ -134,18 +146,18 @@
                     </td>
                 </tr>
                 @*<tr>
-                    <td width="170" valign="top">
-                        <p>
-                            <strong>AUDIT OBJECTIVE</strong>
-                            <strong></strong>
-                        </p>
-                    </td>
-                    <td width="558" colspan="8" valign="top">
-                        <p>
-                            @Html.Raw(@AuditDetail.InternalAuditSchedule.Objective)
-                        </p>
-                    </td>
-                </tr>*@
+                        <td width="170" valign="top">
+                            <p>
+                                <strong>AUDIT OBJECTIVE</strong>
+                                <strong></strong>
+                            </p>
+                        </td>
+                        <td width="558" colspan="8" valign="top">
+                            <p>
+                                @Html.Raw(@AuditDetail.InternalAuditSchedule.Objective)
+                            </p>
+                        </td>
+                    </tr>*@
                 @*<tr>
                         <td width="170" valign="top">
                             <p>
@@ -198,12 +210,12 @@
                         {
                             var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
 
-                         <p>
-    <img src="@profilePicture" class="profile-image-sm rounded-circle" alt="aa" />  @itm.Name @itm.Surname
+                            <p>
+                                <img src="@profilePicture" class="profile-image-sm rounded-circle" alt="aa" />  @itm.Name @itm.Surname
 
-</p>
+                            </p>
                         }
-                        
+
                     </td>
                     <td width="142" colspan="7" valign="top">
 
@@ -355,31 +367,31 @@
         <br clear="all" />
 
         @*<p>
-            <strong>Approval of the Company:</strong>
-        </p>*@
+                <strong>Approval of the Company:</strong>
+            </p>*@
         <p>
             <strong></strong>
         </p>
 
         <table border="1" cellspacing="0" cellpadding="0">
-                <tbody>
-                    <tr>
-                        <td width="365" valign="top">
+            <tbody>
+                <tr>
+                    @*<td width="365" valign="top">
                             <p id="sDate">
                                 <strong>Date: @DateTime.Now.ToString("dd.MM.yyy")</strong>
                             </p>
-                        </td>
-                        <td width="365" valign="top">
-                            <p>
-                                <strong>Lead Auditor Signature:</strong>
-                                <div id="sSig"></div>
-                            </p>
-                        </td>
+                        </td>*@
+                    <td width="730" valign="top">
+                        <p>
+                            <strong>Lead Auditor Signature:</strong>
+                            <div id="sSig"></div>
+                        </p>
+                    </td>
 
-                    </tr>
-                   
-                </tbody>
-            </table>
+                </tr>
+
+            </tbody>
+        </table>
         @*<p>
                 <strong></strong>
             </p>
@@ -415,4 +427,3 @@
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndEdit.cshtml")
 
 </div>
-   

@@ -8,7 +8,7 @@ using GRC.Sessions.Dto;
 
 namespace GRC.DocumentControl.Dtos
 {
-    public class CreateOrEditDocumentManagementDto : EntityDto<int?>
+    public class CreateOrEditDocumentManagementDto : AuditedEntityDto<int?>
     {
 
 		public string DocumentName { get; set; }

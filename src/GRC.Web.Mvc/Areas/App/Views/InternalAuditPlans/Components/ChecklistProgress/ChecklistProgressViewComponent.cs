@@ -28,9 +28,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditPlans.Components.ChecklistProgres
         }
 
 
-        public async Task<IViewComponentResult> InvokeAsync(int? ChecklistSubClauseId,int CLC,bool isProcess,int OrganizationProcessId,int InternalAuditPlanChecklistId, bool isOverall)
+        public async Task<IViewComponentResult> InvokeAsync(int? ChecklistSubClauseId, int? InternalAuditPlanChecklistId, bool isProcess, bool isOverall, int? OrganizationProcessId)
         {
-
             int CLQ = 0;
             int AQ = 0;
             if (!isProcess)
@@ -56,7 +55,6 @@ namespace GRC.Web.Areas.App.Views.InternalAuditPlans.Components.ChecklistProgres
             }
             ViewBag.CLQ = CLQ;
             ViewBag.AQ = AQ;
-            ViewBag.CLC = CLC;
             ViewBag.Overall = isOverall;
 
             return View();

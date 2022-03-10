@@ -32,6 +32,7 @@ using Microsoft.EntityFrameworkCore;
 using Abp.Domain.Uow;
 using GRC.Authorization.Users.Dto;
 using GRC.Web.Session;
+using Abp.UI;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -162,6 +163,18 @@ namespace GRC.Web.Areas.App.Controllers
         [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditPlans_Create, AppPermissions.Pages_InternalAuditPlans_Edit)]
         public async Task<ActionResult> CreateOrEdit(int? id, int? InternalAuditScheduleId)
         {
+
+            //var AuditorRole = (from u in _userRepository.GetAllList()
+            //          join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
+            //          join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+            //          where r.Name == "Auditor" && u.Id==AbpSession.UserId
+            //          select u).FirstOrDefault();
+            //if(AuditorRole == null)
+            //{
+            //    throw new UserFriendlyException(L("OnlyAnAutorizedAuditorsCanAccess"));
+
+            //}
+
             GetInternalAuditPlanForEditOutput getInternalAuditPlanForEditOutput;
             GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput = null;
             List<InternalAuditActivityDto> getInternalAuditActivityForEditOutput =null;
@@ -388,7 +401,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [HttpPost]
-        public async Task<ViewComponentResult> GetDays(DateTime Startdate, DateTime Enddate, int planId = 0)
+        public async Task<ViewComponentResult> GetDays(DateTime Startdate, DateTime Enddate, int? planId)
         {
 
 
@@ -418,7 +431,12 @@ namespace GRC.Web.Areas.App.Controllers
 
             return Json(model);
         }
+        [HttpPost]
+        public async Task<ViewComponentResult> GetSignature()
+        {
 
+            return ViewComponent("UserSignature");
+        }
         public JsonResult IsFinish(int AuditTypeId,bool IsProcess)
         {
             int CLQ = 0;
@@ -734,7 +752,22 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         }
+        [HttpPost]
+        public async Task<ViewComponentResult> ChecklistProgress(int? ChecklistSubClauseId, int? InternalAuditPlanChecklistId, bool isProcess, bool isOverall, int? OrganizationProcessId)
+        {
 
+            return ViewComponent("ChecklistProgress", new { ChecklistSubClauseId=ChecklistSubClauseId, InternalAuditPlanChecklistId=InternalAuditPlanChecklistId,isProcess= isProcess, isOverall= isOverall, OrganizationProcessId= OrganizationProcessId });
+
+
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> AuditQuestionProfile(int? Id, int? ChecklistSubClauseId, int? InternalAuditPlanChecklistId, bool IsProcess, int? OrganizationProcessId)
+        {
+
+            return ViewComponent("AuditQuestionProfile", new {  Id=Id,  ChecklistSubClauseId = ChecklistSubClauseId, InternalAuditPlanChecklistId= InternalAuditPlanChecklistId, IsProcess= IsProcess, OrganizationProcessId = OrganizationProcessId });
+
+
+        }
 
         [HttpPost]
         public async Task<ViewComponentResult> GetPrevAndNextClauseVC(int id, int ChecklistSubClauseId)

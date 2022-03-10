@@ -17,6 +17,9 @@ using System.Collections.Generic;
 using GRC.LookUps.Dtos;
 using System.Linq;
 using System.Linq.Dynamic.Core;
+using GRC.Authorization.Users;
+using Abp.Authorization.Users;
+using GRC.Authorization.Roles;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -49,9 +52,11 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
 		private readonly IRepository<LTAuditType, int> _lookup_ltAuditTypeRepository;
 		private readonly IRepository<InternalAuditScheduleAuditCriterias> _internalAuditScheduleAuditCriteriasRepository;
+		private readonly IRepository<User, long> _userRepository;
+		private readonly IRepository<UserRole, long> _userRoleRepository;
+		private readonly IRepository<Role> _roleRepository;
 
-
-		public InternalAuditSchedulesController(IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository)
+		public InternalAuditSchedulesController(IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository)
 		{
 			_internalAuditSchedulesAppService = internalAuditSchedulesAppService;
 			_organizationUnitRepository = organizationUnitRepository;
@@ -59,17 +64,29 @@ namespace GRC.Web.Areas.App.Controllers
 			_ltAuditCriteriaRepository = ltAuditCriteriaRepository;
 			_lookup_ltAuditTypeRepository = lookup_ltAuditTypeRepository;
 			_internalAuditScheduleAuditCriteriasRepository = internalAuditScheduleAuditCriteriaRepository;
-
+			_userRepository = userRepository;
+			_userRoleRepository = userRoleRepository;
+			_roleRepository = roleRepository;
 		}
 		public async Task<ActionResult> Index(GetAllInternalAuditSchedulesInput input)
         {
 
 
 			var filteredInternalAuditSchedules = await _internalAuditSchedulesAppService.GetAll(input);
+			ViewBag.Auditor = false;
+			var AuditorRole = (from u in _userRepository.GetAllList()
+                               join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
+                               join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+                               where (r.Name == "Auditor" || r.Name== "Management Representative") && u.Id == AbpSession.UserId
+                               select u).FirstOrDefault();
+            if (AuditorRole != null)
+            {
+				ViewBag.Auditor = true;
 
 
+			}
 
-				return View(filteredInternalAuditSchedules);
+            return View(filteredInternalAuditSchedules);
 			
 		}
 

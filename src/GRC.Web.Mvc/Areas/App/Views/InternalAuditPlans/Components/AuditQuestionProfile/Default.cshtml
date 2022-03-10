@@ -1,0 +1,32 @@
+﻿@using GRC.MultiTenancy
+@using GRC.Web.Areas.App.Startup
+@using PowerfulExtensions.Linq;
+@using GRC.QMS.InternalAudit.Question.Dtos;
+@model CreateOrEditAuditQuestionDto
+@using Abp.Timing
+
+<div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+    <span class="mr-2">
+        @L("CreatedBy") :
+
+    </span>
+    @if (Model.CreatorUserId != null)
+    {
+        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.CreatorUserId;
+
+        <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+    }
+
+    <span class=" ml-auto mr-2">
+        @L("LastModifiedBy")
+    </span>
+    @if (Model.LastModifierUserId != null)
+    {
+        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.LastModifierUserId;
+
+        <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+    }
+
+</div>

@@ -33,7 +33,7 @@ namespace GRC.Web.Startup
         public override void PreInitialize()
         {
             Configuration.Modules.AbpWebCommon().MultiTenancy.DomainFormat = _appConfiguration["App:WebSiteRootAddress"] ?? "https://localhost:44302/";
-            //   Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
+            Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
          //   Configuration.Modules.AbpWebCommon().SendAllExceptionsToClients = true;
             Configuration.Navigation.Providers.Add<AppNavigationProvider>();
              

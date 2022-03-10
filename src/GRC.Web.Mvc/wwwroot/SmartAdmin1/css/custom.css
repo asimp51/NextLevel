@@ -10732,12 +10732,12 @@ label.menu-open-button {
 	overflow: hidden;
 	display: block;
 	/* border: 1px solid rgb(46, 122, 197); */
-	border-radius: 62% !important;
+	/* border-radius: 62% !important; */
 	background-color: rgb(255, 255, 255);
 	box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
-	width: 166px;
+	/* width: 166px; */
 	text-align: center;
-	height: 165px;
+	/* height: 165px; */
 }
 
 .top-box:hover i{
@@ -10750,7 +10750,7 @@ label.menu-open-button {
 .top-box:hover small{
 	color:#fff}
 .top-box:hover{
-	border: 3px solid rgb(255, 255, 255);
+	/* border: 3px solid rgb(255, 255, 255); */
 	color: #fff;
 	background-color: #341F97;
 }
@@ -10781,7 +10781,7 @@ label.menu-open-button {
     box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
     width: 166px;
     text-align: center;
-    height: 165px;
+    /* height: 165px; */
 }
 
     .top-box1:hover i {
@@ -10798,7 +10798,7 @@ label.menu-open-button {
     }
 
     .top-box1:hover {
-        border: 3px solid rgb(255, 255, 255);
+        /* border: 3px solid rgb(255, 255, 255); */
         color: #fff;
         background-color: #1DD1A1;
     }
@@ -10878,7 +10878,6 @@ label.menu-open-button {
 	opacity: 1;
 }
 .bottom-box:hover p{
-	
 	color: #fff;
 }
 .bottom-box:hover span {

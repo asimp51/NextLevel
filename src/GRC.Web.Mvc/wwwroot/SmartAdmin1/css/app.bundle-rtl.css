@@ -1256,11 +1256,11 @@ html {
       display: flex;
       /*new*/
       -webkit-box-align: center;
-          -ms-flex-align: center;
-              align-items: center;
+      -ms-flex-align: center;
+      align-items: center;
       /*new*/
       outline: 0;
-      padding: 0.8125rem 2rem;
+      padding: 0.8125rem 1rem;
       font-size: 0.875rem;
       color: #bdafd1;
       font-weight: 400;
@@ -1297,7 +1297,8 @@ html {
 				height: auto;
 				padding: 4px 0;
 				font-size: rem($fs-base);
-			}*/ }
+			}*/
+      }
       .nav-menu li a .dl-ref {
         font-size: 0.625rem;
         text-align: center;

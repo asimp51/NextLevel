@@ -1,4 +1,6 @@
-﻿namespace GRC.DocumentControl.Dtos
+﻿using System.Collections.Generic;
+
+namespace GRC.DocumentControl.Dtos
 {
     public class GetDocumentManagementForViewDto
     {
@@ -9,6 +11,10 @@
 		public string DocumentTypeDocumentTypeName { get; set;}
 
 		public string DocumentCategoryDocumentCategoryName { get; set;}
+		public string DocumentReviewersName { get; set; }
+
+		public string DocumentViewerName { get; set; }
+		public string DocumentChangerName { get; set; }
 
 		public string OrganizationUnitDisplayName { get; set;}
 

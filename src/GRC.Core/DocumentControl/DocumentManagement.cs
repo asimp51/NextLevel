@@ -10,6 +10,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 using Abp.Auditing;
+using System.Collections.Generic;
 
 namespace GRC.DocumentControl
 {
@@ -82,7 +83,13 @@ namespace GRC.DocumentControl
 		
         [ForeignKey("Approver")]
 		public User ApproverFk { get; set; }
+
 		public virtual bool? IsApproved { get; set; }
+		public virtual List<DocumentChangeRight> DocumentChangeRights { get; set; }
+
+		public virtual List<DocumentViewRight> DocumentViewRights { get; set; }
+
+		public virtual List<DocumentManagementReviewer> DocumentManagementReviewers { get; set; }
 
 	}
 }

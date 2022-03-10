@@ -340,6 +340,8 @@
 
             modal.find(".modal-title").append(" - " + $("#hfInternalAuditPlanActivity_DayDate").val())
             function editInternalAuditActivity(Id, planId) {
+                debugger;
+                _modalManager.setBusy(true);
 
                 $.ajax({
                     url: abp.appPath + "App/InternalAuditActivities/GetAuditPlanActivityVC",
@@ -347,7 +349,7 @@
                     datatype: 'html',
                     data: { id: Id, auditPlanid: planId, aSId: $("#InternalAuditPlan_InternalAuditScheduleId").val() },
                     success: function (data) {
-                        abp.ui.clearBusy();
+                        _modalManager.setBusy(false);
 
                         $("#addeditActivity").html("");
                         $("#addeditActivity").html(data);
@@ -365,7 +367,14 @@
                             format: "hh:mm a"
 
                         });
+                        _modalManager.getModal().animate({
+                            'scrollTop': $(".anidiv").offset().top
+                        }, 500);
+                       // _modalManager.animate({ scrollTop: 0 }, 'slow');
 
+                        //$('html, body').animate({
+                        //    'scrollTop': $(".anidiv").offset().top
+                        //}, 500);
                     }
 
 
@@ -785,7 +794,7 @@
                 },
                // responsive: true,
                 pageLength: 25,
-                order: [[2, 'asc']],
+                order: [[2, 'asc'], [0, "asc"]],
                 drawCallback: function (settings) {
                     var api = this.api();
                     var rows = api.rows({ page: 'current' }).nodes();
@@ -873,7 +882,7 @@
                             debugger
                             return `
                             <div class='d-flex demo'>
-                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' data-id='${full.internalAuditActivity}'">
+                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' data-id='${full.internalAuditActivity.id}'">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
                             <a class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata'  data-id='${full.internalAuditActivity.id}' data-planid='${full.internalAuditActivity.internalAuditPlanId}'">
@@ -957,11 +966,12 @@
             $("#InternalAuditActivitiesTable").on("click", ".editdata", function (e) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
+                debugger;
+
                 var button = $(this);
                 var id = button.attr("data-id");
                 var planid = button.attr("data-planid");
                 var department = button.attr("data-department");
-
                 editInternalAuditActivity(id,planid,department);
             });
             function deleteInternalAuditActivity(Activity) {

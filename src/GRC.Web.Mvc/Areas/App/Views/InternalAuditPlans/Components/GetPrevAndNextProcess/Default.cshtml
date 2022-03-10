@@ -9,6 +9,8 @@
 
 <script>
     $(".paging").text(@Button[0].currentrow + " of " + @Button[0].total)
+    $("#Paging").val($(".paging").text());
+
         $("#CLQ").val(@Button[0].total);
     $("#CLC").val(@Button[0].currentrow);
 </script>

@@ -75,6 +75,7 @@ namespace GRC.DocumentControl
 						.Include( e => e.DepartmentFk)
 						.Include( e => e.AuthorFk)
 						.Include( e => e.ApproverFk)
+                        .Include(e=>e.DocumentManagementReviewers)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter)  || e.FolderPath.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter),  e => e.DocumentName == input.DocumentNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentFreeStyleFilter),  e => e.DocumentFreeStyle == input.DocumentFreeStyleFilter)
@@ -89,9 +90,11 @@ namespace GRC.DocumentControl
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentCategoryDocumentCategoryNameFilter), e => e.DocumentCategoryFk != null && e.DocumentCategoryFk.DocumentCategoryName == input.DocumentCategoryDocumentCategoryNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.DepartmentFk != null && e.DepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AuthorFk != null && e.AuthorFk.Name == input.UserNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ApproverFk != null && e.ApproverFk.Name == input.UserName2Filter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ApproverFk != null && e.ApproverFk.Name == input.UserName2Filter)
+                                                .Where(c => c.IsApproved != true);
 
-			var pagedAndFilteredDocumentManagements = filteredDocumentManagements
+
+            var pagedAndFilteredDocumentManagements = filteredDocumentManagements
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
@@ -113,25 +116,42 @@ namespace GRC.DocumentControl
                          
                          join o6 in _lookup_userRepository.GetAll() on o.Approver equals o6.Id into j6
                          from s6 in j6.DefaultIfEmpty()
-                         
-                         select new GetDocumentManagementForViewDto() {
+
+                                      let Reviewer = (from o7 in _documentManagementReviewerRepository.GetAll()
+                                                      where o.Id == o7.DocumentManagementId
+                                                      select o7.ReviewerId).ToList()
+                                      
+
+                                      select new GetDocumentManagementForViewDto() {
 							DocumentManagement = new DocumentManagementDto
 							{
+                                CreatorUserId = o.CreatorUserId,
+
                                 DocumentName = o.DocumentName,
                                 DocumentFreeStyle = o.DocumentFreeStyle,
                                 FilePath = o.FilePath,
                                 RecordLocation = o.RecordLocation,
                                 Retention = o.Retention,
                                 MediaTypeId = o.MediaTypeId,
-                                Id = o.Id
+                                Approver=o.Approver,
+                                Author=o.Author,
+                                DocumentCategoryId=o.DocumentCategoryId,
+                                DocumentTypeId=o.DocumentTypeId,
+                                DocumentVersion=o.DocumentVersion,
+                                DocumentCode=o.DocumentCode,
+                                Id = o.Id,
+                                IsApproved=o.IsApproved,
+                                EffectiveDate=o.EffectiveDate
 							},
                          	DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
                          	DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
                          	DocumentCategoryDocumentCategoryName = s3 == null || s3.DocumentCategoryName == null ? "" : s3.DocumentCategoryName.ToString(),
                          	OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
-                         	UserName = s5 == null || s5.Name == null ? "" : s5.Name.ToString(),
-                         	UserName2 = s6 == null || s6.Name == null ? "" : s6.Name.ToString()
-						};
+                         	UserName = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
+                         	UserName2 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
+                                          DocumentReviewersName = string.Join(",", Reviewer)
+
+                                      };
 
             var totalCount = await filteredDocumentManagements.CountAsync();
 
@@ -140,8 +160,111 @@ namespace GRC.DocumentControl
                 await documentManagements.ToListAsync()
             );
          }
-		 
-		 public async Task<GetDocumentManagementForViewDto> GetDocumentManagementForView(int id)
+
+
+
+        public async Task<PagedResultDto<GetDocumentManagementForViewDto>> GetAllMasterDoc(GetAllDocumentManagementsInput input)
+        {
+
+            var filteredDocumentManagements = _documentManagementRepository.GetAll()
+                        .Include(e => e.DisposalMethodFk)
+                        .Include(e => e.DocumentTypeFk)
+                        .Include(e => e.DocumentCategoryFk)
+                        .Include(e => e.DepartmentFk)
+                        .Include(e => e.AuthorFk)
+                        .Include(e => e.ApproverFk)
+                        .Include(e=>e.DocumentViewRights)
+                        .Include(e=>e.DocumentChangeRights)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter) || e.FolderPath.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentFreeStyleFilter), e => e.DocumentFreeStyle == input.DocumentFreeStyleFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.FilePath == input.FilePathFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.RecordLocationFilter), e => e.RecordLocation == input.RecordLocationFilter)
+                        .WhereIf(input.MinRetentionFilter != null, e => e.Retention >= input.MinRetentionFilter)
+                        .WhereIf(input.MaxRetentionFilter != null, e => e.Retention <= input.MaxRetentionFilter)
+                        .WhereIf(input.MinMediaTypeIdFilter != null, e => e.MediaTypeId >= input.MinMediaTypeIdFilter)
+                        .WhereIf(input.MaxMediaTypeIdFilter != null, e => e.MediaTypeId <= input.MaxMediaTypeIdFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DisposalMethodDisposalMethodNameFilter), e => e.DisposalMethodFk != null && e.DisposalMethodFk.DisposalMethodName == input.DisposalMethodDisposalMethodNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentTypeDocumentTypeNameFilter), e => e.DocumentTypeFk != null && e.DocumentTypeFk.DocumentTypeName == input.DocumentTypeDocumentTypeNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentCategoryDocumentCategoryNameFilter), e => e.DocumentCategoryFk != null && e.DocumentCategoryFk.DocumentCategoryName == input.DocumentCategoryDocumentCategoryNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.DepartmentFk != null && e.DepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AuthorFk != null && e.AuthorFk.Name == input.UserNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ApproverFk != null && e.ApproverFk.Name == input.UserName2Filter)
+                        .Where(c => c.IsApproved == true);
+            
+            var pagedAndFilteredDocumentManagements = filteredDocumentManagements
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var documentManagements = from o in pagedAndFilteredDocumentManagements
+                                      join o1 in _lookup_disposalMethodRepository.GetAll() on o.DisposalMethodId equals o1.Id into j1
+                                      from s1 in j1.DefaultIfEmpty()
+
+                                      join o2 in _lookup_documentTypeRepository.GetAll() on o.DocumentTypeId equals o2.Id into j2
+                                      from s2 in j2.DefaultIfEmpty()
+
+                                      join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
+                                      from s3 in j3.DefaultIfEmpty()
+
+                                      join o4 in _lookup_organizationUnitRepository.GetAll() on o.DepartmentId equals o4.Id into j4
+                                      from s4 in j4.DefaultIfEmpty()
+
+                                      join o5 in _lookup_userRepository.GetAll() on o.Author equals o5.Id into j5
+                                      from s5 in j5.DefaultIfEmpty()
+
+                                      join o6 in _lookup_userRepository.GetAll() on o.Approver equals o6.Id into j6
+                                      from s6 in j6.DefaultIfEmpty()
+
+                                      let Viewer = (from o7 in _documentViewRightRepository.GetAll()
+                                                      where o.Id == o7.DocumentManagementId
+                                                      select o7.UserId).ToList()
+
+                                      let Changer = (from o8 in _documentChangeRightRepository.GetAll()
+                                                      where o.Id == o8.DocumentManagementId
+                                                      select o8.UserId).ToList()
+
+                                      select new GetDocumentManagementForViewDto()
+                                      {
+                                          DocumentManagement = new DocumentManagementDto
+                                          {
+                                              CreatorUserId=o.CreatorUserId,
+                                              DocumentName = o.DocumentName,
+                                              DocumentFreeStyle = o.DocumentFreeStyle,
+                                              FilePath = o.FilePath,
+                                              RecordLocation = o.RecordLocation,
+                                              Retention = o.Retention,
+                                              MediaTypeId = o.MediaTypeId,
+                                              Approver = o.Approver,
+                                              Author=o.Author,
+                                              DocumentCategoryId = o.DocumentCategoryId,
+                                              DocumentTypeId = o.DocumentTypeId,
+                                              DocumentVersion = o.DocumentVersion,
+                                              DocumentCode = o.DocumentCode,
+                                              Id = o.Id,
+                                              IsApproved = o.IsApproved,
+                                              EffectiveDate = o.EffectiveDate
+                                          },
+                                          DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
+                                          DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
+                                          DocumentCategoryDocumentCategoryName = s3 == null || s3.DocumentCategoryName == null ? "" : s3.DocumentCategoryName.ToString(),
+                                          OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
+                                          UserName = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
+                                          UserName2 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
+                                          DocumentViewerName = string.Join(",", Viewer),
+                                          DocumentChangerName = string.Join(",", Changer)
+
+
+                                      };
+
+            var totalCount = await filteredDocumentManagements.CountAsync();
+
+            return new PagedResultDto<GetDocumentManagementForViewDto>(
+                totalCount,
+                await documentManagements.ToListAsync()
+            );
+        }
+
+        public async Task<GetDocumentManagementForViewDto> GetDocumentManagementForView(int id)
          {
             var documentManagement = await _documentManagementRepository.GetAsync(id);
 

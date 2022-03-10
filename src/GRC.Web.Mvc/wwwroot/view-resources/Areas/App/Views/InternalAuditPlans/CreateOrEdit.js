@@ -135,7 +135,7 @@
         $('#InternalAuditPlan_EndDate').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L',
-            useCurrent: false //Important! See issue #1075
+            useCurrent: true //Important! See issue #1075
         });
         $('#InternalAuditPlan_StartDate').on("dp.change", function (e) {
             $('#InternalAuditPlan_EndDate').data("DateTimePicker").minDate(e.date);
@@ -241,7 +241,7 @@
             //  _NotificationModal.open({ id: $("#id").val() });
         });
 
-        function save(successCallback) {
+        function save() {
             if (!_$internalAuditPlanInformationForm.valid()) {
                 return;
             }
@@ -339,7 +339,7 @@
                     url: abp.appPath + "App/InternalAuditPlans/GetDays",
                     type: 'POST',
                     datatype: 'html',
-                    data: { Startdate: startdate, Enddate: enddate },
+                    data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
                     success: function (data) {
                         abp.ui.clearBusy();
 
@@ -462,7 +462,7 @@
                     url: abp.appPath + "App/InternalAuditPlans/GetDays",
                     type: 'POST',
                     datatype: 'html',
-                    data: { Startdate: startdate, Enddate: enddate },
+                    data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
                     success: function (data) {
                         abp.ui.clearBusy();
 
@@ -493,6 +493,48 @@
             });
         });
 
+        $('#saveBtn').click(function () {
+            save(function () {
+                if (!$('input[name=id]').val()) {//if it is create page
+                    clearForm();
+                }
+            });
+        });
+        $(document).on('click', '.save-button', function () {
+
+            abp.event.trigger('app.GetSignature', { Id: this.id });
+
+        });
+
+        abp.event.on('app.GetSignature', function (data) {
+            GetSignature(data);
+        });
+
+        function GetSignature(data) {
+            debugger;
+            var id = data.Id;
+            abp.ui.setBusy();
+
+            $.ajax({
+                url: abp.appPath + "App/InternalAuditPlans/GetSignature",
+                type: 'POST',
+                datatype: 'html',
+                //data: { startDate: data.startDate, endDate: data.endDate, sites: data.sites, categories: data.categories },
+                success: function (data) {
+                    abp.ui.clearBusy();
+
+                    $("#sSig").html("");
+                    $("#sSig").html(data);
+                    abp.notify.success(app.localize('AuditplanNotified'));
+
+                    //   save();
+                }
+
+            });
+
+        };
+
+
 
         $('#saveAndNewBtn').click(function () {
             save(function () {
@@ -507,6 +549,7 @@
             var id = this.id
             deleteInternalAuditActivity(id)
         });
+
         function deleteInternalAuditActivity(internalAuditActivity) {
             abp.message.confirm(
                 '',

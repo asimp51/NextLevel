@@ -196,21 +196,20 @@ namespace GRC.Web.Areas.App.Controllers
             List<long> MemberedViewer = null;
             List<long> MemberedEditor = null;
             ViewBag.IsReviewed = false;
-
+            List<CreateOrEditDocumentManagementReviewerDto> MemberedReviewers=null;
             GetDocumentManagementForEditOutput getDocumentManagementForEditOutput;
+            var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
 
             if (id.HasValue)
             {
                 getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
-                MemberedReviewer = (from o in _documentManagementReviewerRepository.GetAllList()
-                                    where o.DocumentManagementId == id
-                                    select o.ReviewerId).ToList();
-                var MemberedReviewers = ObjectMapper.Map<List<CreateOrEditDocumentManagementReviewerDto>>((from o in _documentManagementReviewerRepository.GetAllList()
+
+                MemberedReviewers = ObjectMapper.Map<List<CreateOrEditDocumentManagementReviewerDto>>((from o in _documentManagementReviewerRepository.GetAllList()
                                                                                                              where o.DocumentManagementId == id
                                                                                                             select o).ToList());
 
                 
-                if(MemberedReviewers.Select(c=>c.IsReviewed==true).Count()== MemberedReviewers.Count())
+                if(MemberedReviewers.Where(c=>c.IsReviewed==true).Count()== MemberedReviewers.Count())
                 {
                     ViewBag.IsReviewed = true;
                 }
@@ -247,8 +246,9 @@ namespace GRC.Web.Areas.App.Controllers
                 DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
                 DocumentManagementUserList = await _documentManagementsAppService.GetAllUserForTableDropdown(),
                 MemberedEditor = MemberedEditor,
-                MemberedReviewer = MemberedEditor,
-                MemberedViewer = MemberedViewer
+                MemberedReviewer = MemberedReviewers!=null ? MemberedReviewers.Select(c => c.ReviewerId).ToList() : null,
+                MemberedViewer = MemberedViewer,
+                LoginUserName=Username
             };
 
             return View(viewModel);
@@ -311,43 +311,34 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             string filePath = string.Empty;
-            string DirPath = "/Clients/" + tenant + "/DocumentManagement/";
+            string DirPath = "/Clients/" + tenant + "/DocumentManagement/"+ obj.DepartmentName + "/" + obj.DocumentCategoryName + "/";
             string DirPathWithFileName = string.Empty;
             string fileName = string.Empty;
             string fileNameWithExtension = string.Empty;
             string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement");
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", obj.DepartmentName, obj.DocumentCategoryName);
 
             if (obj.DocumentTemplateType == 1)
             {
-                var converter = new SynchronizedConverter(new PdfTools());
-                var doc = new HtmlToPdfDocument()
+                Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument();
+                //Adds a section and a paragraph to the document
+                document.EnsureMinimal();
+                //Appends text to the last paragraph of the document
+                document.LastParagraph.AppendText(obj.DocumentFreeStyle);
+                MemoryStream stream = new MemoryStream();
+                //Saves the Word document to MemoryStream
+                document.Save(stream, Syncfusion.DocIO.FormatType.Docx);
+                stream.Position = 0;
+                document.Close();
+                var uniqueFileName = GetUniqueFileName(obj.DocumentName);
+                
+                DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+                if (!Directory.Exists(dir))
                 {
-                    GlobalSettings = {
-        ColorMode = ColorMode.Color,
-        Orientation = Orientation.Landscape,
-        PaperSize = PaperKind.A4Plus,
-         Out=dir
-    },
-                    Objects = {
-        new ObjectSettings() {
-            PagesCount = true,
-            HtmlContent =  obj.DocumentFreeStyle,
-            WebSettings = { DefaultEncoding = "utf-8" },
-            HeaderSettings = { FontSize = 9, Right = "Page [page] of [toPage]", Line = true, Spacing = 2.812 }
-        }
-    }
-                };
-                converter.Convert(doc);
-                //using (MemoryStream mem = new MemoryStream())
-                //{
-                //    MariGold.OpenXHTML.WordDocument doc = new MariGold.OpenXHTML.WordDocument(mem);
-                //    doc.Process(new HtmlParser(obj.DocumentFreeStyle));
-                //    doc.BaseURL = dir;
-                //    doc.Save();
-
-                //    return File(mem.ToArray(), "application/msword", fileName + ".docx");
-                //}
+                    Directory.CreateDirectory(dir);
+                }
+                filePath = Path.Combine(dir, uniqueFileName);
+                await stream.CopyToAsync(new FileStream(filePath, FileMode.Create));
             }
             else if (obj.DocumentTemplateType == 2)
             {
@@ -375,7 +366,7 @@ namespace GRC.Web.Areas.App.Controllers
                         await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
                         // obj.FilePath = DirPath + file.FileName + FormatType.Odt;
 
-                        FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                   //     FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
                         //Opens an existing document from file system through constructor of WordDocument class
                         //using (Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(fileStreamPath, (fileExt == ".docx") ? FormatType.Docx : FormatType.Doc))
                         //{
@@ -462,9 +453,29 @@ namespace GRC.Web.Areas.App.Controllers
             return Content(Workbook.Open(open));
         }
         [IgnoreAntiforgeryToken]
-        public IActionResult Save(SaveSettings saveSettings)
+        public async void Save(SaveSettings saveSettings)
         {
-            return Workbook.Save(saveSettings);
+            var data = saveSettings.FileName.Split('-');
+            saveSettings.FileName = data[0];
+
+            
+                ExcelEngine excelEngine = new ExcelEngine();
+                IApplication application = excelEngine.Excel;
+                // Convert Spreadsheet data as Stream
+                Stream fileStream = Workbook.Save<Stream>(saveSettings);
+                IWorkbook workbook = application.Workbooks.Open(fileStream);
+                string tenant = "Next Level";
+
+                tenant = _tenantManager.GetByIdAsync(AbpSession.TenantId.Value).Result.TenancyName;
+                var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id =Convert.ToInt32(data[1]) });
+
+                //// Add your code to get files from database
+                var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", getDocumentManagementForEditOutput.OrganizationUnitDisplayName, getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName, saveSettings.FileName);
+                FileStream outputStream = new FileStream(dir, FileMode.Create);
+                workbook.SaveAs(outputStream);
+                workbook.Close();
+                outputStream.Dispose();
+                
         }
     }
 
@@ -475,30 +486,32 @@ namespace GRC.Web.Areas.App.Controllers
         private IMemoryCache _cache;
         private readonly TenantManager _tenantManager;
         private IDistributedCache _distributedCache;
+        private readonly IDocumentManagementsAppService _documentManagementsAppService;
 
-        public DocumentEditorController(IDistributedCache distributedCache,TenantManager tenantManager,IHostEnvironment env,IMemoryCache cache)
+        public DocumentEditorController(IDocumentManagementsAppService documentManagementsAppService,IDistributedCache distributedCache,TenantManager tenantManager,IHostEnvironment env,IMemoryCache cache)
         {
           
             _env = env;
             _cache = cache;
             _tenantManager = tenantManager;
             _distributedCache = distributedCache;
-
+            _documentManagementsAppService = documentManagementsAppService;
         }
 
         [AcceptVerbs("Post")]
         [HttpPost]
         [Route("LoadDefault")]
         [IgnoreAntiforgeryToken]
-        public string LoadDefault([FromQuery]string fileName, [FromQuery]int tenantId)
+        public async Task<string> LoadDefault([FromQuery]int id, [FromQuery] string fileName, [FromQuery]int tenantId)
         {
             string tenant = "Next Level";
 
            
                 tenant = _tenantManager.GetByIdAsync(tenantId).Result.TenancyName;
-            
+           var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
+
             // Add your code to get files from database
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant+ "\\DocumentManagement\\" , fileName);
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", getDocumentManagementForEditOutput.OrganizationUnitDisplayName, getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName, fileName);
 
             
             if (!System.IO.File.Exists(dir))
@@ -536,6 +549,53 @@ namespace GRC.Web.Areas.App.Controllers
             document.Dispose();
             return json;
         }
+
+        //Save document in wwwroot folder.
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("Save")]
+        [IgnoreAntiforgeryToken]
+        public async Task<string> Save([FromBody] CustomParameter param)
+        {
+            string tenant = "Next Level";
+
+
+            tenant = _tenantManager.GetByIdAsync(param.tenantId).Result.TenancyName;
+            var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)param.id });
+
+            // Add your code to get files from database
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", getDocumentManagementForEditOutput.OrganizationUnitDisplayName, getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName, param.fileName);
+            int index = param.fileName.LastIndexOf('.');
+            string type = index > -1 && index < param.fileName.Length - 1 ? param.fileName.Substring(index + 1) : "";
+            Byte[] byteArray = Convert.FromBase64String(param.documentData);
+            Stream stream = new MemoryStream(byteArray);
+            Syncfusion.EJ2.DocumentEditor.FormatType Ftype = GetFormatType(type);
+            try
+            {
+                FileStream fileStream = new FileStream(dir, FileMode.Create, FileAccess.ReadWrite);
+
+                if (Ftype != Syncfusion.EJ2.DocumentEditor.FormatType.Docx)
+                {
+                    Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(stream, Syncfusion.DocIO.FormatType.Docx);
+                    document.Save(fileStream, Syncfusion.DocIO.FormatType.Docx);
+                    document.Close();
+                }
+                else
+                {
+                    stream.Position = 0;
+                    stream.CopyTo(fileStream);
+                }
+                stream.Dispose();
+                fileStream.Dispose();
+                return "Sucess";
+            }
+            catch
+            {
+                Console.WriteLine("err");
+                return "Failure";
+            }
+        }
+
 
         [AcceptVerbs("Post")]
         [HttpPost]
@@ -755,9 +815,17 @@ namespace GRC.Web.Areas.App.Controllers
     {
         public string content { get; set; }
         public string type { get; set; }
-    }
+        public string fileName { get; set; }
+            public int tenantId { get; set; }
 
-    public class CustomRestrictParameter
+
+            public string documentData { get; set; }
+            public int id { get; set; }
+
+
+        }
+
+        public class CustomRestrictParameter
     {
         public string passwordBase64 { get; set; }
         public string saltBase64 { get; set; }

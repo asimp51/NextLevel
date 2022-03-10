@@ -15,7 +15,8 @@ namespace GRC.DocumentControl
 		public virtual int DocumentManagementId { get; set; }
 		
 		public virtual long UserId { get; set; }
-		
 
-    }
+		[ForeignKey("DocumentManagementId")]
+		public DocumentManagement DocumentManagementFk { get; set; }
+	}
 }
