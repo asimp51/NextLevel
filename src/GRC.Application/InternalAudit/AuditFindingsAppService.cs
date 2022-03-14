@@ -256,6 +256,11 @@ namespace GRC.InternalAudit
 
 				await _auditQuestionRepository.UpdateAsync(auditQuestion);
 			}
+            else
+            {
+				await _auditFindingRepository.DeleteAsync(input.Id);
+
+			}
 		} 
 
 		public async Task<FileDto> GetAuditFindingsToExcel(GetAllAuditFindingsForExcelInput input)

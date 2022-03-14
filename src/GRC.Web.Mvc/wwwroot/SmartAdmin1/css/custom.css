@@ -8350,7 +8350,7 @@
     margin: 0;
     line-height: 31px;
     padding: 0 0 0 10px;
-    background: #886ab5;
+    background: #1DD1A1;
     border-bottom: 1px solid #e7e7e7;
     border-top: 1px solid #f4f4f4;
     color: #fff !important
@@ -8379,7 +8379,7 @@
 
         .todo > li > :first-child {
             display: block;
-            border-right: 1px solid #FFE1EB;
+            /* border-right: 1px solid #FFE1EB; */
             height: 100%;
             padding: 6px 11px 6px 18px;
             width: 20px;
@@ -8402,7 +8402,7 @@
         .todo > li > p {
             height: 100%;
             margin-left: 52px;
-            border-left: 1px solid #FFE1EB;
+            /* border-left: 1px solid #FFE1EB; */
             display: inline-block;
             padding: 8px 0 6px 7px;
             margin-bottom: 0;

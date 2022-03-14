@@ -29,7 +29,8 @@
             @(Model.IsEditMode ? (L("EditObjective")) : L("CreateNewObjective"))
         </small>
     </h1>
-  
+    <a href="\App\Objectives\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+
 </div>
 <div class="row border">
     <div class="col-lg-12">
@@ -95,7 +96,7 @@
                                                         <input type="hidden" id="IsEdit" value="true" />
                                                     }                                                    <!--begin: Wizard Step 1-->
                                                 <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
-                                                    <div class="mb-10 font-weight-bold text-dark">Enter your Account Details</div>
+                                                    @*<div class="mb-10 font-weight-bold text-dark">Enter your Account Details</div>*@
                                                     <div class="form-row">
                                                         <div class="col-md-3 mb-3">
                                                             <div class="form-group">
@@ -246,7 +247,7 @@
                                                     <!--end: Wizard Step 1-->
                                                     <!--begin: Wizard Step 2-->
                                                 <div class="pb-5" data-wizard-type="step-content">
-                                                    <div class="mb-10 font-weight-bold text-dark">Setup Your Address</div>
+                                                    @*<div class="mb-10 font-weight-bold text-dark">Setup Your Address</div>*@
                                                     <div id="kt_repeater_1">
                                                         <div data-repeater-list="Repeated">
 
@@ -325,7 +326,7 @@
                                                     <!--end: Wizard Step 2-->
                                                     <!--begin: Wizard Step 3-->
                                                 <div class="pb-5" data-wizard-type="step-content">
-                                                    <div class="mb-10 font-weight-bold text-dark">Enter your Payment Details</div>
+                                                    @*<div class="mb-10 font-weight-bold text-dark">Enter your Payment Details</div>*@
                                                     <div class="form-group report">
                                                     </div>
                                                 </div>

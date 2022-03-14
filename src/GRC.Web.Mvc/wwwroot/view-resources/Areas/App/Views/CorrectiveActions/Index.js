@@ -189,12 +189,12 @@
 						cssClass: 'btn btn-brand dropdown-toggle',
 						text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
 						items: [
-							{
-								text: app.localize('View'),
-								action: function (data) {
-									window.location = "/App/CorrectiveActions/ViewCorrectiveAction/" + data.record.correctiveAction.id;
-								}
-							},
+							//{
+							//	text: app.localize('View'),
+							//	action: function (data) {
+							//		window.location = "/App/CorrectiveActions/ViewCorrectiveAction/" + data.record.correctiveAction.id;
+							//	}
+							//},
 							{
 								text: app.localize('Edit'),
 								visible: function () {
@@ -505,8 +505,36 @@
 				},
 				{
 					targets: 4,
-					data: "correctiveAction.rcaMethod",
-					name: "rcaMethod"
+					data: "organizationUnitDisplayName3",
+					name: "ncOrganizationUnitFk.displayName"
+				},
+				{
+					targets: 5,
+					data: "correctiveAction.status",
+					name: "status",
+					render: (data, type, row, meta) => {
+						var status = {
+							1:
+							{
+								'title': 'Open',
+								'class': 'badge-warning'
+							},
+							12:
+							{
+								'title': 'Closed',
+								'class': 'badge-success'
+							},
+
+
+						};
+						if (typeof status[data] === 'undefined') {
+							return '<span>In Process</span>';
+						}
+						return '<span>' + status[data].title + '</span>';
+
+
+					}
+
 				},
 				//{
 				//	targets: 40,
@@ -886,11 +914,7 @@
 				//	data: "userName",
 				//	name: "hrUserFk.name"
 				//},
-				//{
-				//	targets: 89,
-				//	data: "organizationUnitDisplayName3",
-				//	name: "ncOrganizationUnitFk.displayName"
-				//},
+
 				//{
 				//	targets: 90,
 				//	data: "userName2",
@@ -1139,6 +1163,30 @@
 				.done(function (result) {
 					app.downloadTempFile(result);
 				});
+		});
+		$('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+			var target = $(e.target).attr("href") // activated tab
+			debugger;
+			if (target == "#js_pill_border_icon-2") {
+				abp.ui.setBusy();
+
+				$.ajax({
+					url: abp.appPath + "App/CorrectiveActions/GetStatsVC",
+					type: 'POST',
+					datatype: 'html',
+					//data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
+					success: function (data) {
+						abp.ui.clearBusy();
+
+						$("#js_pill_border_icon-2").html("");
+						$("#js_pill_border_icon-2").html(data);
+
+
+					}
+
+				});
+
+			}
 		});
 
 		abp.event.on('app.createOrEditCorrectiveActionModalSaved', function () {

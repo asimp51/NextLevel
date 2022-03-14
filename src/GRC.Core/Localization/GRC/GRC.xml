@@ -11,6 +11,8 @@
     <text name="IncidentRisk">Incident risk</text>
     <text name="DirectCause">Direct cause</text>
     <text name="RCA">R c a</text>
+    <text name="ByDocumentClassification">By Document Classification</text>
+
     <text name="RCADescription">R c a description</text>
     <text name="LWD">L w d</text>
     <text name="IncidentCostId">Incident cost id</text>
@@ -956,6 +958,20 @@
     <text name="EditProjectGoal">Edit project goal</text>
     <text name="DeleteProjectGoal">Delete project goal</text>
     <text name="ProjectGoals">Project goals</text>
+    <text name="ProjectTitle">Project title</text>
+    <text name="ProjectStartDate">Project start date</text>
+    <text name="ProjectEndDate">Project end date</text>
+    <text name="ProjectApprover">Project approver</text>
+    <text name="ProjectManager">Project manager</text>
+    <text name="SelectProjectTeam">Select project team</text>
+    <text name="Resources">Resources</text>
+    <text name="ResourceDescription">Resource description</text>
+
+
+    <text name="ListdownAllGoals">List down all goals</text>
+
+    <text name="SendForApproval">Send for approval</text>
+
     <text name="ImprovementProjectTitle">Improvement project title</text>
     <text name="PickImprovementProject">Pick improvement project</text>
     <text name="ProjectSubTypeName">Project sub type name</text>
@@ -1012,7 +1028,7 @@
     <text name="TblTeamTeamName">Tbl team team name</text>
     <text name="PickTblTeam">Pick tbl team</text>
     <text name="TblTeam">Team</text>
-    <text name="ObjectiveDraft">ObjectiveDraft</text>
+    <text name="ObjectiveDraft">Objective Draft</text>
 
     <text name="GRC.LookUps.TblTeam">Team</text>
     <text name="TeamName">Team name</text>
@@ -1036,7 +1052,7 @@
     <text name="IsArchieve">Is archieve</text>
     <text name="NotIsArchieve">Not is archieve</text>
     <text name="ObjectivePeriod">Objective period</text>
-    <text name="ObjectiveLevelLevelName">Objective level level name</text>
+    <text name="ObjectiveLevelLevelName">Objective Level</text>
     <text name="PickObjectiveLevel">Pick objective level</text>
     <text name="LTProcessProcessName">L t process process name</text>
     <text name="PickLTProcess">Pick l t process</text>
@@ -1044,6 +1060,8 @@
     <text name="KeyResult">Key result</text>
     <text name="GRC.ObjectiveManagement.KeyResult">KeyResult</text>
     <text name="Score">Score</text>
+    <text name="AddKeyResult">AddKeyResult</text>
+
     <text name="AssingedTo">Assinged To</text>
 
     <text name="ViewDraft">View Draft</text>
@@ -3849,6 +3867,9 @@
     <text name="MSDSType">MSDS Type</text>
     <text name="Approve">Approve</text>
     <text name="Reject">Reject</text>
+    <text name="SelectAStaffSelectioMethod">Select Mehtod</text>
+
+    <text name="SelectAInternalAuditSchedule">Select an Audit</text>
 
     <text name="IncidentCategory">Incident Category</text>
     <text name="EmergencyContactList">Emergency Contact List</text>

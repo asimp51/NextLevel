@@ -3,6 +3,7 @@
     Dropzone.options.myDropzone = false;
     $(function () {
         var _documentManagementsService = abp.services.app.documentManagements;
+        var _applicationCommentsesService = abp.services.app.applicationCommentses;
 
         var _$documentManagementInformationForm = $('form[name=DocumentManagementInformationsForm]');
         _$documentManagementInformationForm.validate();
@@ -372,33 +373,7 @@
             locale: abp.localization.currentLanguage.name,
             format: 'L'
         });
-        $("#documentCategoryId").select2().on('select2:open', () => {
 
-
-            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
-            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
-        })
-        $("#documentTypeId").select2().on('select2:open', () => {
-
-
-            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
-            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
-        })
-        $("#departmentId").select2().on('select2:open', () => {
-
-
-            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
-            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
-        })
-
-
-
-        $("#author,#approver,#ReviewRights,#ViewRights,#ViewAndChangeRights").select2({
-            templateResult: formatState,
-            templateSelection: formatState1
-
-        });
-        //$("#approver").select2({
         //    templateResult: formatState,
         //    templateSelection: formatState1
 
@@ -844,6 +819,10 @@
         });
 
 
+
+
+
+
         $("#DocumentManagementInformationsForm").submit(function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();
@@ -854,7 +833,8 @@
             let Form = new FormData($('form[name=DocumentManagementInformationsForm]')[0]);
 
             if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "1") {
-                $("#DocumentFreeStyle").val(myEditor.getData())
+                $("#DocumentFreeStyle").val(CKEDITOR.instances.editor.getData())
+                Form.append('DocumentFreeStyle', CKEDITOR.instances.editor.getData());
 
             }
 
@@ -915,7 +895,8 @@
                     Form.append("MyFile", file);
                 });
             }
-
+            Form.append("DocumentCategoryName", $("#documentCategoryId option:selected").html());
+            Form.append("DepartmentName", $("#departmentId option:selected").html());
 
             //  var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
 
@@ -1088,6 +1069,123 @@
         //    });
         //});
 
+        abp.event.on('app.UpdateCommentVC', function (data) {
+            UpdateCommentVC(data);
+        });
+
+        function UpdateCommentVC(data) {
+            debugger;
+            abp.ui.setBusy();
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/DocumentManagements/UpdateCommentVC',
+                dataType: "html",
+                // contentType: "application/json; charset=utf-8",
+                data: { MasterRecordId: data.MasterRecordId, ModuleId: data.ModuleId },
+                success: function (data) {
+                    debugger;
+                    $(".chat-panel").html("");
+
+                    $(".chat-panel").html(data);
+                    $("#comment").val("");
+                    $('.custom-scroll:not(.disable-slimscroll) >:first-child').slimscroll({
+                        height: $(this).data('scrollHeight') || '100%',
+                        size: $(this).data('scrollSize') || '4px',
+                        position: $(this).data('scrollPosition') || 'right',
+                        color: $(this).data('scrollColor') || 'rgba(0,0,0,0.6)',
+                        alwaysVisible: $(this).data('scrollAlwaysVisible') || false,
+                        distance: $(this).data('scrollDistance') || '4px',
+                        railVisible: $(this).data('scrollRailVisible') || false,
+                        railColor: $(this).data('scrollRailColor') || '#fafafa',
+                        allowPageScroll: false,
+                        disableFadeOut: false
+                    });
+                    abp.ui.clearBusy();
+
+                },
+                error: function (data) {
+                    abp.ui.clearBusy();
+
+                },
+            });
+
+        }
+
+        $(document).on('click', '.Myreply', function (e) {
+            debugger;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            debugger;
+            _applicationCommentsesService.createOrEdit({
+                comment: $("#comment").val(),
+                masterRecordId: $("#id").val(),
+                moduleId: 6,
+
+            }).done(function (data) {
+                //  abp.notify.info(app.localize('SavedSuccessfully'));
+                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                var dataR = $("#MasterRecordId").val();
+                abp.event.trigger('app.UpdateCommentVC', {
+                    MasterRecordId: $("#id").val(),
+                    ModuleId: 6,
+                    UserId: $("#approver").val()
+
+
+                });
+            })
+        });
+
+        $(document).on('click', '.approve', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            debugger;
+            _applicationCommentsesService.createOrEdit({
+                comment: "Approved",
+                masterRecordId: $("#id").val(),
+                moduleId: 6,
+
+            }).done(function (data) {
+                //  abp.notify.info(app.localize('SavedSuccessfully'));
+                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                var dataR = $("#MasterRecordId").val();
+                abp.event.trigger('app.UpdateCommentVC', {
+                    MasterRecordId: $("#id").val(),
+                    ModuleId: 6,
+                    UserId: $("#approver").val()
+
+
+                });
+            })
+        });
+
+        $(document).on('click', '.reject', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            debugger;
+            _applicationCommentsesService.createOrEdit({
+                comment: "Rejected",
+                masterRecordId: $("#id").val(),
+                moduleId: 6,
+
+            }).done(function (data) {
+                //  abp.notify.info(app.localize('SavedSuccessfully'));
+                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                var dataR = $("#MasterRecordId").val();
+                abp.event.trigger('app.UpdateCommentVC', {
+                    MasterRecordId: $("#id").val(),
+                    ModuleId: 6,
+                    UserId: $("#approver").val()
+
+                });
+            })
+        });
+
+
+
         $('#saveAndNewBtn').click(function () {
             save(function () {
                 if (!$('input[name=id]').val()) {//if it is create page
@@ -1095,5 +1193,35 @@
                 }
             });
         });
+
+        $("#documentCategoryId").select2({
+            width: '50%',
+        }).on('select2:open', () => {
+
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+        })
+        $("#documentTypeId").select2().on('select2:open', () => {
+
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+        })
+        $("#departmentId").select2().on('select2:open', () => {
+
+
+            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+        })
+
+
+
+        $("#author,#approver,#ReviewRights,#ViewRights,#ViewAndChangeRights").select2({
+            templateResult: formatState,
+            templateSelection: formatState1
+
+        });
+        //$("#approver").select2({
     });
 })(jQuery);

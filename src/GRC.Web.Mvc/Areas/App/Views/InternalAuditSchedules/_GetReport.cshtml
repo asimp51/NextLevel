@@ -328,7 +328,7 @@ else if (Ischart == 2)
                                     function (isConfirmed) {
                                         if (isConfirmed) {
                                             _auditFindingsService.delete({
-                                                id: auditFinding.id
+                                                id: auditFinding
                                             }).done(function () {
                                                 getAuditFindings(true);
                                                 abp.notify.success(app.localize('SuccessfullyDeleted'));

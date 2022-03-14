@@ -18,19 +18,23 @@
             {
                 if (!itm.Todolist.IsCompleted)
                 {
-                <li>
-                    <span class="handle ui-sortable-handle">
-                        <label class="checkbox">
-                            <input  type="checkbox" id="@itm.Todolist.Id" name="checkbox-inline">
-                            <i></i>
-                        </label>
-                    </span>
-                    <p>
-                        @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
-                        @*<strong>Ticket #1347</strong>Inbox email is being sent twice <small>(bug fix)</small> [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="date">Nov 22, 2013</span>*@
-                    </p>
+        <li>
+            <span class="handle ui-sortable-handle">
+                <label class="checkbox">
+                    <input type="checkbox" id="@itm.Todolist.Id" name="checkbox-inline">
+                    <i></i>
+                </label>
+            </span>
+            <p>
+                @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
+                @*<strong>Ticket #1347</strong>Inbox email is being sent twice <small>(bug fix)</small> [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="date">Nov 22, 2013</span>*@
+            </p>
+            @{
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Todolist.AssignedTo;
+            }
+            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
 
-                </li>
+        </li>
                  }
 
               }
@@ -49,20 +53,25 @@
             {
                 if (itm.Todolist.IsCompleted)
                 {
-                <li class="complete">
-                    <span class="handle ui-sortable-handle" >
-                        <label class="checkbox state-disabled" style="display:none">
-                            <input type="checkbox" name="checkbox-inline" checked="checked" disabled="disabled">
-                            <i></i>
-                        </label>
-                    </span>
-                    <p>
-                        @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
+        <li class="complete">
+            <span class="handle ui-sortable-handle">
+                <label class="checkbox state-disabled" style="display:none">
+                    <input type="checkbox" name="checkbox-inline" checked="checked" disabled="disabled">
+                    <i></i>
+                </label>
+            </span>
+            @{
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Todolist.AssignedTo;
+            }
+            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+            <p>
+                @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
 
-                        @*<strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
-        <span class="date">Jan 1, 2014</span>*@
-                    </p>
-                </li>
+                @*<strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
+            <span class="date">Jan 1, 2014</span>*@
+            </p>
+
+        </li>
                     }
                 }
             }

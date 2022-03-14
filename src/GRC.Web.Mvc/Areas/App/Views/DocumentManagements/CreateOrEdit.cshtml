@@ -10,7 +10,6 @@
 
 @{
     ViewBag.CurrentPageName = AppPageNames.Application.Documents;
-    bool IsReviewed = ViewBag.IsReviewed;
     string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FilePath);
     string fileName = System.IO.Path.GetFileName(Model.DocumentManagement.FilePath);
 }
@@ -91,6 +90,8 @@
                 saveDocument()
             });
             function saveDocument() {
+                abp.ui.setBusy();
+
                 documenteditor.saveAsBlob("Docx").then(function (blob) {
                     var fileReader = new FileReader();
 
@@ -108,7 +109,10 @@
                         httpRequest.onreadystatechange = function () {
                             if (httpRequest.readyState === 4) {
                                 if (httpRequest.status === 200 || httpRequest.status === 304) {
-                                    //Sucess
+                                    abp.notify.info(app.localize('SavedSuccessfully'));
+
+                                    abp.ui.clearBusy();
+
                                 }
                             }
                         };
@@ -243,6 +247,8 @@
             @(Model.IsEditMode ? (L("EditDocumentManagement")) : L("CreateNewDocumentManagement"))
         </small>
     </h1>
+    <a href="\App\DocumentManagements\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+
     @if (!Model.IsEditMode)
     {
     @*<div class="row">
@@ -812,14 +818,15 @@
         }
         else
         {
-        <div class="panel-content">
-            <input type="hidden" id="id" name="id" value="@Model.DocumentManagement.Id" />
+    <div class="panel-content">
+        <input type="hidden" id="id" name="id" value="@Model.DocumentManagement.Id" />
+        <input type="hidden" id="approver" name="approver" value="@Model.DocumentManagement.Id" />
 
-            <div class="row pt-3">
+        <div class="row pt-3">
 
 
-                @if(Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(AbpSession.UserId.Value) ||  Model.DocumentManagement.Approver == AbpSession.UserId || Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
-             {
+            @if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(AbpSession.UserId.Value) || Model.DocumentManagement.Approver == AbpSession.UserId || Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
+            {
                 <div class="col-xl-9">
                     <div class="card border mb-g">
                         <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -830,58 +837,58 @@
                                 @L("DocumentViewer")
                             </div>
                             @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
-                                    Add new
-                                </button>
-                                <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
-                                    <i class="fal fa-arrow-down"></i>
-                                </button>*@
+                                Add new
+                            </button>
+                            <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
+                                <i class="fal fa-arrow-down"></i>
+                            </button>*@
                         </div>
                         <div class="card-body">
                             <div class="form-group">
 
                                 @if (fileExt == ".doc" || fileExt == ".docx")
                                 {
-                                <script src="~/lib/DocumentEditor/import-helper.js" asp-append-version="true"></script>
+                                    <script src="~/lib/DocumentEditor/import-helper.js" asp-append-version="true"></script>
 
-                                <div id="ControlRegion">
-                                    <div class="control-section">
+                                    <div id="ControlRegion">
                                         <div class="control-section">
-                                            @if (Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
+                                            <div class="control-section">
+                                                @if (Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
                                                 {
-                                            <div style=" margin-bottom:12px">
-                                                @*<ejs-dropdownbutton id="fileBtn" items="ViewBag.filePathInfo" select="onSelect" content="Documents"></ejs-dropdownbutton>*@
-                                                <ejs-button id="savebtn" content="Save Document" isPrimary="true"></ejs-button>
-                                            </div>
+                                                    <div style=" margin-bottom:12px">
+                                                        @*<ejs-dropdownbutton id="fileBtn" items="ViewBag.filePathInfo" select="onSelect" content="Documents"></ejs-dropdownbutton>*@
+                                                        <ejs-button id="savebtn" content="Save Document" isPrimary="true"></ejs-button>
+                                                    </div>
                                                 }
-                                            <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
-                                            @*enableRtl=true locale='ar-AE'*@
-                                            <ejs-documenteditorcontainer enableTrackChanges=true serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
+                                                <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
+                                                @*enableRtl=true locale='ar-AE'*@
+                                                <ejs-documenteditorcontainer enableTrackChanges=true serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
 
 
                                 }
                                 else if (fileExt == ".xlsx" || fileExt == ".xls")
                                 {
-                                @*allowEditing="false"*@
-                                <button class="e-btn" onclick="saveToServer()">SaveAs To Server</button>
-                                <ejs-spreadsheet id="spreadsheet" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
-                                    <e-spreadsheet-sheets>
-                                        <e-spreadsheet-sheet>
-                                            <e-spreadsheet-ranges>
-                                                <e-spreadsheet-range></e-spreadsheet-range>
-                                            </e-spreadsheet-ranges>
-                                        </e-spreadsheet-sheet>
-                                    </e-spreadsheet-sheets>
-                                </ejs-spreadsheet>
+                                    @*allowEditing="false"*@
+                                    <button class="e-btn" onclick="saveToServer()">SaveAs To Server</button>
+                                    <ejs-spreadsheet id="spreadsheet" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
+                                        <e-spreadsheet-sheets>
+                                            <e-spreadsheet-sheet>
+                                                <e-spreadsheet-ranges>
+                                                    <e-spreadsheet-range></e-spreadsheet-range>
+                                                </e-spreadsheet-ranges>
+                                            </e-spreadsheet-sheet>
+                                        </e-spreadsheet-sheets>
+                                    </ejs-spreadsheet>
 
                                 }
                                 else if (fileExt == ".pdf" || fileExt == ".PDF")
                                 {
-                                <div style="width:100%;height:600px">
-                                    <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
-                                </div>
+                                    <div style="width:100%;height:600px">
+                                        <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
+                                    </div>
                                 }
                                 @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
 
@@ -891,16 +898,16 @@
                     </div>
 
                 </div>
-                <div class="col-xl-3 custom-scroll">
-                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 6, UserId = AbpSession.UserId, IsReviewed = @IsReviewed })
+                <div class="col-xl-3 chat-panel">
+                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 6, UserId = AbpSession.UserId})
                 </div>
 
             }
 
 
-            </div>
-
         </div>
+
+    </div>
 
         }
 

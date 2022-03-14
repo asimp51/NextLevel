@@ -48,30 +48,33 @@ namespace GRC.MRM
 		 public async Task<PagedResultDto<GetAgendaTaskForViewDto>> GetAll(GetAllAgendaTasksInput input)
          {
 
-			var filteredAgendaTasks = (from a in _agendaTaskRepository.GetAll()
-									   where a.MasterRecordId ==input.Id
-									   select a).AsQueryable();
-						//.Include(e => e.AssignedToFk)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.TaskDetail.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.TaskTitle.Contains(input.Filter) || e.Score.Contains(input.Filter) || e.ResultTypeName.Contains(input.Filter) || e.StartValue.Contains(input.Filter) || e.TargetValue.Contains(input.Filter))
-						//.WhereIf(input.MinTaskStatusFilter != null, e => e.TaskStatus >= input.MinTaskStatusFilter)
-						//.WhereIf(input.MaxTaskStatusFilter != null, e => e.TaskStatus <= input.MaxTaskStatusFilter)
-						//.WhereIf(input.MinTaskPriorityFilter != null, e => e.TaskPriority >= input.MinTaskPriorityFilter)
-						//.WhereIf(input.MaxTaskPriorityFilter != null, e => e.TaskPriority <= input.MaxTaskPriorityFilter)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.FilePath == input.FilePathFilter)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.TaskTitleFilter), e => e.TaskTitle == input.TaskTitleFilter)
-						//.WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
-						//.WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
-						//.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
-						//.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
-						//.WhereIf(input.MinMasterRecordIdFilter != null, e => e.MasterRecordId >= input.MinMasterRecordIdFilter)
-						//.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId <= input.MaxMasterRecordIdFilter)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter), e => e.Score == input.ScoreFilter)
-						//.WhereIf(input.MinResultTypeFilter != null, e => e.ResultType >= input.MinResultTypeFilter)
-						//.WhereIf(input.MaxResultTypeFilter != null, e => e.ResultType <= input.MaxResultTypeFilter)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.ResultTypeNameFilter), e => e.ResultTypeName == input.ResultTypeNameFilter)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.StartValueFilter), e => e.StartValue == input.StartValueFilter)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.TargetValueFilter), e => e.TargetValue == input.TargetValueFilter)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter);
+			var filteredAgendaTasks = _agendaTaskRepository.GetAll()
+						.Include(e => e.AssignedToFk)
+						.Where(e => e.MasterRecordId == input.Id);
+				//(from a in _agendaTaskRepository.GetAll()
+				//					   where a.MasterRecordId ==input.Id
+				//					   select a).AsQueryable();
+				//.Include(e => e.AssignedToFk)
+				//.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.TaskDetail.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.TaskTitle.Contains(input.Filter) || e.Score.Contains(input.Filter) || e.ResultTypeName.Contains(input.Filter) || e.StartValue.Contains(input.Filter) || e.TargetValue.Contains(input.Filter))
+				//.WhereIf(input.MinTaskStatusFilter != null, e => e.TaskStatus >= input.MinTaskStatusFilter)
+				//.WhereIf(input.MaxTaskStatusFilter != null, e => e.TaskStatus <= input.MaxTaskStatusFilter)
+				//.WhereIf(input.MinTaskPriorityFilter != null, e => e.TaskPriority >= input.MinTaskPriorityFilter)
+				//.WhereIf(input.MaxTaskPriorityFilter != null, e => e.TaskPriority <= input.MaxTaskPriorityFilter)
+				//.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.FilePath == input.FilePathFilter)
+				//.WhereIf(!string.IsNullOrWhiteSpace(input.TaskTitleFilter), e => e.TaskTitle == input.TaskTitleFilter)
+				//.WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
+				//.WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
+				//.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+				//.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+				//.WhereIf(input.MinMasterRecordIdFilter != null, e => e.MasterRecordId >= input.MinMasterRecordIdFilter)
+				//.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId <= input.MaxMasterRecordIdFilter)
+				//.WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter), e => e.Score == input.ScoreFilter)
+				//.WhereIf(input.MinResultTypeFilter != null, e => e.ResultType >= input.MinResultTypeFilter)
+				//.WhereIf(input.MaxResultTypeFilter != null, e => e.ResultType <= input.MaxResultTypeFilter)
+				//.WhereIf(!string.IsNullOrWhiteSpace(input.ResultTypeNameFilter), e => e.ResultTypeName == input.ResultTypeNameFilter)
+				//.WhereIf(!string.IsNullOrWhiteSpace(input.StartValueFilter), e => e.StartValue == input.StartValueFilter)
+				//.WhereIf(!string.IsNullOrWhiteSpace(input.TargetValueFilter), e => e.TargetValue == input.TargetValueFilter)
+				//.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter);
 
 			var pagedAndFilteredAgendaTasks = filteredAgendaTasks
                 .OrderBy(input.Sorting ?? "id asc")
@@ -99,9 +102,11 @@ namespace GRC.MRM
                                 ResultTypeName = o.ResultTypeName,
                                 StartValue = o.StartValue,
                                 TargetValue = o.TargetValue,
-                                Id = o.Id
+                                Id = o.Id,
+								AssignedTo=o.AssignedTo
+								
 							},
-                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+                         	UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
 						};
 
             var totalCount = await filteredAgendaTasks.CountAsync();

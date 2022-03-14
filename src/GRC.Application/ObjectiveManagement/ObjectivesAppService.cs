@@ -108,7 +108,7 @@ namespace GRC.ObjectiveManagement
 							 select new GetObjectiveForViewDto() {
 								 Objective = new ObjectiveDto
 								 {
-									 Description = o.Description,
+									 Description = System.Web.HttpUtility.HtmlDecode(o.Description),
 									 IsArchieve = o.IsArchieve,
 									 Score = o.Score,
 									 ObjectivePeriod = o.ObjectivePeriod,

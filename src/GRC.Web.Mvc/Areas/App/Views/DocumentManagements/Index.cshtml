@@ -8,6 +8,8 @@
 @section Scripts
 {
     <script abp-src="/view-resources/Areas/App/Views/DocumentManagements/Index.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
 }
 <div class="subheader">
     <h1 class="subheader-title">
@@ -15,7 +17,7 @@
     </h1>
     @if (IsGranted(AppPermissions.Pages_DocumentManagements_Create))
     {
-        <a class="btn btn-outline-secondary btn-sm mt-3 waves-effect waves-themed" href="\App\DocumentManagements\CreateOrEdit"><i class="fa fa-plus"></i>  @L("CreateNewDocumentManagement")</a>
+        <a class="btn btn-danger btn-sm mt-3 waves-effect waves-themed" href="\App\DocumentManagements\CreateOrEdit"><i class="fa fa-plus"></i>  @L("CreateNewDocumentManagement")</a>
     }
 </div>
 
@@ -96,20 +98,20 @@
                         </div>
 
                     </div>
-                                    @*<div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
-                        Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
-                    </div>*@
-                                </div>
-                                <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
-                                    Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
-                                </div>
-                                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
+                    @*<div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+                            Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
+                        </div>*@
+                </div>
+                <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+                    Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
+                </div>
+                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
 
-                                </div>
-                            </div>
-                        </div>
+                </div>
+            </div>
+        </div>
 
-                    </div>
+    </div>
 </div>
 
 

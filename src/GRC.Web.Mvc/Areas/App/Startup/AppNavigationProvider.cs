@@ -1323,8 +1323,8 @@ namespace GRC.Web.Areas.App.Startup
 
                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.AgendaTasks, L("TaskManagement"), url: "App/AgendaTasks", icon: "fas fa-tasks", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AgendaTasks)))
                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChanges, L("ManagementOfChanges"), url: "App/ManagementOfChanges", icon: "fal fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementOfChanges)))
-                                      .AddItem(new MenuItemDefinition(AppPageNames.Application.Employee, L("EmployeeManagement"), icon: "fas fa-users-cog"))
-                                      .AddItem(new MenuItemDefinition(AppPageNames.Application.Training, L("TrainingManagement"), icon: "fas fa-chalkboard-teacher"))
+                                    //  .AddItem(new MenuItemDefinition(AppPageNames.Application.Employee, L("EmployeeManagement"), icon: "fas fa-users-cog"))
+                                    //  .AddItem(new MenuItemDefinition(AppPageNames.Application.Training, L("TrainingManagement"), icon: "fas fa-chalkboard-teacher"))
 
                            // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions,L("CorrectiveActionsManagement"),url: "App/CorrectiveActions", icon: "fas fa-bug", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions)))
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions, L("CorrectiveActionsManagement"), icon: "fas fa-bug", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions))

@@ -23,19 +23,46 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppTask
     {
         private readonly IRepository<AgendaTask> _agendaTaskRepository;
         private readonly ITodolistsAppService _todolistsAppService;
+        private readonly IRepository<User, long> _lookup_userRepository;
 
 
-        public AppTaskViewComponent(ITodolistsAppService todolistsAppService,IRepository<AgendaTask> agendaTaskRepository)
+        public AppTaskViewComponent(IRepository<User, long> lookup_userRepository,ITodolistsAppService todolistsAppService,IRepository<AgendaTask> agendaTaskRepository)
         {
             _agendaTaskRepository = agendaTaskRepository;
             _todolistsAppService = todolistsAppService;
-
+            _lookup_userRepository = lookup_userRepository;
         }
         public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId, int ModuleId)
         {
-            var AgendaTask = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
-                                                                               where o.MasterRecordId == MasterRecordId && o.ModuleId == ModuleId
-                                                                               select o).ToList();
+            var AgendaTask = (from o in await _agendaTaskRepository.GetAllListAsync()
+                              join o1 in await _lookup_userRepository.GetAllListAsync() on o.AssignedTo equals o1.Id into j1
+                              from s1 in j1.DefaultIfEmpty()
+                              where o.MasterRecordId == MasterRecordId && o.ModuleId == ModuleId
+
+                              select new GetAgendaTaskForViewDto()
+                              {
+                                  AgendaTask = new AgendaTaskDto
+                                  {
+                                      TaskStatus = o.TaskStatus,
+                                      TaskPriority = o.TaskPriority,
+                                      TaskDetail = o.TaskDetail,
+                                      TaskTitle = o.TaskTitle,
+                                      ModuleId = o.ModuleId,
+                                      Progress = o.Progress,
+                                      MasterRecordId = o.MasterRecordId,
+                                      Score = o.Score,
+                                      ResultType = o.ResultType,
+                                      ResultTypeName = o.ResultTypeName,
+                                      StartValue = o.StartValue,
+                                      TargetValue = o.TargetValue,
+                                      Id = o.Id,
+
+                                                                      AssignedTo = o.AssignedTo
+
+                                  },
+                                  UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
+                              });
+
             var TodoList = new CreateOrEditTodolistViewModel()
             {
                 Todolist = new CreateOrEditTodolistDto(),
@@ -43,7 +70,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppTask
             };
             var viewModel = new CreateOrEditAgendaTaskModalViewModel()
             {
-                AgendaTasks  = AgendaTask,
+                AgendaTasks  = AgendaTask.ToList(),
                 Todo = TodoList
             };
 

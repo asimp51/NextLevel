@@ -12,6 +12,8 @@ namespace GRC.CAR.Dtos
 
 		public int? CustomerId { get; set; }
 
+		public int? Status { get; set; }
+
 		public string CustomerRepresentative { get; set; }
 
 		public string CustomerContact { get; set; }

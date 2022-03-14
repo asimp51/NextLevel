@@ -204,15 +204,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
 
-                MemberedReviewers = ObjectMapper.Map<List<CreateOrEditDocumentManagementReviewerDto>>((from o in _documentManagementReviewerRepository.GetAllList()
-                                                                                                             where o.DocumentManagementId == id
-                                                                                                            select o).ToList());
-
-                
-                if(MemberedReviewers.Where(c=>c.IsReviewed==true).Count()== MemberedReviewers.Count())
-                {
-                    ViewBag.IsReviewed = true;
-                }
+               
                 MemberedViewer = (from o in _documentViewRightRepository.GetAllList()
                                   where o.DocumentManagementId == id
                                   select o.UserId).ToList();
@@ -283,6 +275,13 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             return View(model);
+        }
+
+        [HttpPost]
+        public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId, int? ModuleId)
+        {
+
+            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId });
         }
 
         [HttpPost]
@@ -428,6 +427,12 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(true);
         }
 
+        [HttpPost]
+        public async Task<ViewComponentResult> GetStatsVC()
+        {
+
+            return ViewComponent("DocumentManagementStats");
+        }
         public async Task<PartialViewResult> DraftDoc(CreateOrEditDocumentManagementDto obj)
         {
 

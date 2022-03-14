@@ -41,11 +41,11 @@ namespace GRC.Web.Areas.App.Controllers
         {
             if (AbpSession.TenantId != null)
             {
-                ViewBag.tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+                ViewBag.tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.Name;
             }
             else
             {
-                ViewBag.tenant = "Think Prox W.L.L";
+                ViewBag.tenant = "Next Level";
             }
             var model = new OrganizationalChartsViewModel
 			{

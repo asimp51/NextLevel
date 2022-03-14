@@ -119,20 +119,20 @@ namespace GRC.Web.Areas.App.Controllers
 		[HttpPost]
 		public async Task<PartialViewResult> GetKR(int? id)
 		{
-			//var AgendaTask = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
-			//														 where o.MasterRecordId == id && o.ModuleId==2
-			//														 select o).ToList();
-			//foreach (var itm in AgendaTask)
-			//{
-			//	var data = await _todolistsAppService.GetAllTodo(itm.Id.Value);
-			//	var abc = data;
-			//}
-			//var TodoList = new CreateOrEditTodolistViewModel()
-			//{
-			//	Todolist = new CreateOrEditTodolistDto(),
-			//	TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
-			//};
-			var viewModel = new CreateOrEditObjectiveViewModel()
+            var AgendaTask = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
+                                                                               where o.MasterRecordId == id && o.ModuleId == 2
+                                                                               select o).ToList();
+            foreach (var itm in AgendaTask)
+            {
+                var data = await _todolistsAppService.GetAllTodo(itm.Id.Value);
+                var abc = data;
+            }
+            var TodoList = new CreateOrEditTodolistViewModel()
+            {
+                Todolist = new CreateOrEditTodolistDto(),
+                TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
+            };
+            var viewModel = new CreateOrEditObjectiveViewModel()
 			{
 				Objective = new CreateOrEditObjectiveDto { Id= id },
 				MasterRecordId= id,

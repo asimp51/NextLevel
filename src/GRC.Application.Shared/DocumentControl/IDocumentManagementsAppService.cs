@@ -33,6 +33,8 @@ namespace GRC.DocumentControl
 		Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 		
 		Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForTableDropdown();
-		
-    }
+		Task<dynamic> DMCategoryByDepartmentChart();
+
+		Task<dynamic> DMTypeByDepartmentChart();
+	}
 }

@@ -79,18 +79,10 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             ViewBag.IsReport = IsReport;
 
             var internalAuditSchedules = (from o in await _internalAuditScheduleRepository.GetAllListAsync()
-                                         join ia in await _internalAuditPlanRepository.GetAllListAsync() on o.Id equals ia.InternalAuditScheduleId into ps1
-                                         from ia in ps1.DefaultIfEmpty()
+                                         join ia in await _internalAuditPlanRepository.GetAllListAsync() on o.Id equals ia.InternalAuditScheduleId 
                                          join iac in await _internalAuditPlanChecklistRepository.GetAllListAsync() on ia.Id equals iac.InternalAuditPlanId into ps2
                                          from iac in ps2.DefaultIfEmpty()
-                                      //   join o1  in await _internalAuditScheduleDepartmentsRepository.GetAllListAsync() on o.Id equals o1.InternalAuditScheduleId
-                                         //join o2 in await _organizationUnitRepository.GetAllListAsync() on o1.OrganizationUnitId equals o2.Id
-                                      //   join o3 in await _internalAuditScheduleAuditCriteriasRepository.GetAllListAsync() on o.Id equals o3.InternalAuditScheduleId
-                                        //  join o2 in await _internalAuditPlanAuditorRepository.GetAllListAsync() on ai.equals o2.Id
-
-                                        //  join o4 in await _ltAuditCriteriaRepository.GetAllListAsync() on o3.LTAuditCriteriaId equals o4.Id
-                                          // let Department = o2.DisplayName.ToList()
-                                          //let Criteria =      o4.AuditCriteriaName.ToList()
+                                    
 
                                           let InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia)
                                          //   let Department = ObjectMapper.Map<InternalAuditPlanChecklistDto>(o1)

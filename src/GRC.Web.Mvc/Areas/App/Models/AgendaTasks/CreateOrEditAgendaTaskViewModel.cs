@@ -16,7 +16,7 @@ namespace GRC.Web.Areas.App.Models.AgendaTasks
         public int? ModuleId { get; set; }
         public int? MasterRecordId { get; set; }
 
-        public List<CreateOrEditAgendaTaskDto> AgendaTasks { get; set; }
+        public List<GetAgendaTaskForViewDto> AgendaTasks { get; set; }
 
         public List<AgendaTaskUserLookupTableDto> AgendaTaskUserList { get; set;}
 

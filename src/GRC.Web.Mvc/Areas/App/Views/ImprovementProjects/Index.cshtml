@@ -16,60 +16,16 @@
     <h1 class="subheader-title">
         <i class="subheader-icon fas fa-flag"></i> @L("ImprovementProjects")
     </h1>
-    @*<div class="subheader-block d-lg-flex align-items-center">
-            <div class="d-inline-flex flex-column justify-content-center mr-3">
-                <span class="fw-300 fs-xs d-block opacity-50">
-                    <small>EXPENSES</small>
-                </span>
-                <span class="fw-500 fs-xl d-block color-primary-500">
-                    $47,000
-                </span>
-            </div>
-            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
-        </div>
-        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
-            <div class="d-inline-flex flex-column justify-content-center mr-3">
-                <span class="fw-300 fs-xs d-block opacity-50">
-                    <small>MY PROFITS</small>
-                </span>
-                <span class="fw-500 fs-xl d-block color-danger-500">
-                    $38,500
-                </span>
-            </div>
-            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
-        </div>*@
+    @if (IsGranted(AppPermissions.Pages_ImprovementProjects_Create))
+    {
+        <a class="btn btn-danger btn-sm mt-3 waves-effect waves-themed" href="\App\ImprovementProjects\CreateOrEdit"><i class="fa fa-plus"></i>  @L("CreateNewImprovementProject")</a>
+    }
 </div>
-<div class="row">
-    <div class="col-lg-12">
-        @if (IsGranted(AppPermissions.Pages_ImprovementProjects_Create))
-        {
-            <a href="\App\ImprovementProjects\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewImprovementProject")</a>
-        }
-    </div>
-</div>
-<div class="row">
-    <div class="col-lg-12">
-        <div id="panel-1" class="panel">
-            <div class="panel-hdr">
-                <h2>
-                    @L("ImprovementProjects") <span class="fw-300"><i> @L("ImprovementProjectsHeaderInfo")</i></span>
-                </h2>
-                <div class="panel-toolbar">
 
-                </div>
-            </div>
-            <div class="panel-container show">
-                <div class="panel-content">
-                    @*<div class="panel-tag">
-                            <p>
-                                The Buttons extension provides a powerful set of selector options so you can select which buttons to perform actions upon. This is very similar to the core DataTables <code>rows()</code>, <code>columns()</code> and <code>cells()</code> which provide the ability to select elements from the table, and more generally like jQuery selectors, so you will be immediately familiar with this interface.
-                            </p>
-                            <p>
-                                Learn more about the buttons api at <a href="https://datatables.net/reference/api/buttons()" target="_blank">https://datatables.net/reference/api/buttons()</a>
-                            </p>
-                        </div>*@
-                    <div class="border px-3 pt-3 pb-0 rounded">
-                        <ul class="nav nav-pills" role="tablist">
+<div class="row border">
+    <div class="col-lg-12">
+
+                        <ul class="nav nav-pills mt-3" role="tablist">
                             <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-11"><i class="fal fa-th-list mr-1"></i>@L("List")</a></li>
                             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-12"><i class="fal fa fa-sitemap mr-1"></i>@L("Hierarchy")</a></li>
                             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-13"><i class="fal fa fa-indent mr-1"></i>@L("Tree")</a></li>
@@ -727,13 +683,10 @@
                             </div>
 
                         </div>
-                    </div>
 
                     <!-- datatable end -->
-                </div>
             </div>
-        </div>
-    </div>
+        
     <input type="hidden" id="MasterRecordId">
 
 </div>

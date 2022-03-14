@@ -197,9 +197,7 @@ namespace GRC.CAR
 
 		public virtual int? NCSourceId { get; set; }
 		
-        [ForeignKey("NCSourceId")]
-		public NCSource NCSourceFk { get; set; }
-		
+       
 		public virtual int? InternalAuditScheduleId { get; set; }
 		
         [ForeignKey("InternalAuditScheduleId")]

@@ -15,39 +15,45 @@
     {
         <div id="panel-11" class="panel">
             <div class="panel-hdr">
+                <div class="d-inline-block align-middle  mr-2">
+                    @{ 
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.AgendaTask.AssignedTo;
+                    }
+                    <span class="profile-image-md rounded-circle d-block" style="background-image: url('@profilePicture'); background-size: cover;"></span>
+                </div>
                 <h2>
-                    <span class="fw-300">@itm.TaskTitle</span>
+                    <span class="fw-300">@itm.AgendaTask.TaskTitle</span>
                 </h2>
                 <div class="mr-3 width-sm rounded">
-                    <input class="form-control m-input P@(itm.Id)" id="@itm.Id" value="@itm.Progress" type="number" name="progress" />
+                    <input class="form-control m-input P@(itm.AgendaTask.Id)" id="@itm.AgendaTask.Id" value="@itm.AgendaTask.Progress" type="number" name="progress" />
                 </div>
                 @*<div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
 
-                        <div class="progress-bar P@(itm.Id)" role="progressbar" id="@itm.Id" value="@itm.Progress" type="number" name="progress" style="width: @itm.Progress%;" aria-valuenow="@itm.Progress" aria-valuemin="0" aria-valuemax="100">@itm.Progress%</div>
-                    </div>*@
+            <div class="progress-bar P@(itm.Id)" role="progressbar" id="@itm.Id" value="@itm.Progress" type="number" name="progress" style="width: @itm.Progress%;" aria-valuenow="@itm.Progress" aria-valuemin="0" aria-valuemax="100">@itm.Progress%</div>
+        </div>*@
                 @{
-                    var actualval = ((Convert.ToInt64(itm.TargetValue) - Convert.ToInt64(itm.StartValue)) / 100) * itm.Progress;
-                    var resultval = itm.ResultTypeList.Where(c => c.Value == itm.ResultType.ToString()).FirstOrDefault().Text;
+                    var actualval = ((Convert.ToInt64(itm.AgendaTask.TargetValue) - Convert.ToInt64(itm.AgendaTask.StartValue)) / 100) * itm.AgendaTask.Progress;
+                    var resultval = itm.AgendaTask.ResultTypeList.Where(c => c.Value == itm.AgendaTask.ResultType.ToString()).FirstOrDefault().Text;
 
                 }
                 <div class="panel-toolbar">
-                    <button data-template-id="@itm.Id" class="btn btn-icon btn-sm btn-secondary mr-1 shadow-0 waves-effect waves-themed editdetailplan">
+                    <button data-template-id="@itm.AgendaTask.Id" class="btn btn-sm  btn-icon btn-inline-block mr-1 editdetailplan">
                         <i class="fal fa-edit"></i>
                     </button>
-                    <button data-template-id="@itm.Id" class="btn btn-icon btn-sm btn-secondary mr-1 shadow-0 waves-effect waves-themed js-delete">
+                    <button data-template-id="@itm.AgendaTask.Id" class="btn btn-sm  btn-icon btn-inline-block mr-1 js-delete">
                         <i class="fal fa-trash"></i>
                     </button>
                     @*<button class="btn btn-icon btn-sm btn-success shadow-0 rounded-circle waves-effect waves-themed">
-                            <i class="fal fa-cog"></i>
-                        </button>*@
+                <i class="fal fa-cog"></i>
+            </button>*@
                 </div>
             </div>
             <div class="panel-container show">
                 <div class="panel-content">
-                    <div class="accordion accordion-clean" id="js_demo_accordion-@(itm.Id)">
+                    <div class="accordion accordion-clean" id="js_demo_accordion-@(itm.AgendaTask.Id)">
                         <div class="card">
                             <div class="card-header">
-                                <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-@(itm.Id)a" aria-expanded="false">
+                                <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-@(itm.AgendaTask.Id)a" aria-expanded="false">
                                     <span class="mr-2">
                                         <span class="collapsed-reveal">
                                             <i class="fal fa-minus fs-xl"></i>
@@ -59,16 +65,16 @@
                                     Todo list
                                 </a>
                             </div>
-                            <div id="js_demo_accordion-@(itm.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.Id)" style="">
+                            <div id="js_demo_accordion-@(itm.AgendaTask.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.AgendaTask.Id)" style="">
                                 <div class="card-body">
-                                    <form name="TodolistInformationsForm@(itm.Id)" role="form" novalidate class="form">
+                                    <form name="TodolistInformationsForm@(itm.AgendaTask.Id)" role="form" novalidate class="form">
                                         <div class="panel-body">
                                             <div class="row">
-                                                <input value="@itm.Id" type="hidden" name="taskId" />
+                                                <input value="@itm.AgendaTask.Id" type="hidden" name="taskId" />
 
                                                 <div class="col-sm-6">
                                                     <div class="form-group">
-                                                        <label for="Todolist_Title">@L("Title")</label>
+                                                        <label for="Todolist_Title">@L("Task")</label>
                                                         <input class="form-control" id="Todolist_Title" value="@Model.Todo.Todolist.Title" type="text" name="title" required />
                                                     </div>
                                                     @*<div class="input-group">
@@ -87,16 +93,19 @@
                                                     </div>
 
                                                 </div>
+                                                @if (itm.AgendaTask.AssignedTo == AbpSession.UserId)
+                                                {
                                                 <div class="col-sm-2">
                                                     <div class="form-group" style="padding-top:22px">
-                                                        <button type="button" id="@itm.Id" class="btn btn-success float-right edittodo"><i class="fa fa-save"></i> </button>
+                                                        <button type="button" id="@itm.AgendaTask.Id" class="btn btn-success float-right edittodo"><i class="fa fa-save"></i> </button>
 
                                                     </div>
 
                                                 </div>
+                                                }
                                             </div>
                                             <div class="widget-body smart-form mt-4">
-                                                @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.Id })
+                                                @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.AgendaTask.Id })
 
 
                                             </div>
@@ -153,81 +162,100 @@
                         scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
                         modalClass: 'CreateOrEditAgendaTaskModal'
                     });
-                    $(".P"+@itm.Id).ionRangeSlider({
-                        min:@itm.StartValue,
-                        max: @itm.TargetValue,
-                        skin: "big",
-                        from: @actualval,
-                     //   grid: true,
-                        prefix: '@resultval  ',
-                        onFinish: function (data) {
-                            // Called every time handle position is changed
-                            debugger;
-                            // alert(data.input[0].id)
-                            //console.log(data.from);
-                            //alert("change"+data.from)
-                            //alert("change" + data.to)
-                            //alert("change" + data.from_percent)
-                            _agendaTasksService.updateProgress({
-                                id: data.input[0].id,
-                                progress: data.from,
-                                // contentType: "application/json; charset=utf-8",
-                                //data: JSON.stringify({
-                                //    "Progress": data.from,
 
-                                //}),
+                    if (@itm.AgendaTask.AssignedTo== abp.session.UserId) {
+                $(".P" +@itm.AgendaTask.Id).ionRangeSlider({
+                    min:@itm.AgendaTask.StartValue,
+                    max: @itm.AgendaTask.TargetValue,
+                    skin: "big",
+                    from: @actualval,
+                    //   grid: true,
+                    prefix: '@resultval  ',
+                    onFinish: function (data) {
+                        // Called every time handle position is changed
+                        debugger;
+                        // alert(data.input[0].id)
+                        //console.log(data.from);
+                        //alert("change"+data.from)
+                        //alert("change" + data.to)
+                        //alert("change" + data.from_percent)
+                        _agendaTasksService.updateProgress({
+                            id: data.input[0].id,
+                            progress: data.from,
+                            // contentType: "application/json; charset=utf-8",
+                            //data: JSON.stringify({
+                            //    "Progress": data.from,
 
-                            }).done(function (data) {
-                                //  abp.notify.info(app.localize('SavedSuccessfully'));
-                                //$("#P" + data.id).attr("data-percent", data.progress.toString());
-                                var dataR = $("#MasterRecordId").val();
-                                $("#progress" + dataR).css('width', data + "%");
+                            //}),
 
-                                //$("#progress" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
-                                abp.event.trigger('app.UpdateObjective', {
-                                    Progress: data,
+                        }).done(function (data) {
+                            //  abp.notify.info(app.localize('SavedSuccessfully'));
+                            //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                            var dataR = $("#MasterRecordId").val();
+                            //  $("#progress" + dataR).css('width', data + "%");
+                            $("#Ob" + dataR).find("td:eq(3) > small").text("Completion with:" + data + "%");
 
-                                });
-                            })
+                            $("#Ob" + dataR).find("td:eq(3) > div > div").css('width', data + "%");
+                            abp.event.trigger('app.UpdateObjective', {
+                                Progress: data,
 
-                        },
-
-                        //onFinish: function (data) {
-                        //    // Called then action is done and mouse is released
-
-                        //    console.log(data.to);
-                        //    alert("finish" +data.to)
-
-                        //},
-
-                        //onUpdate: function (data) {
-                        //    // Called then slider is changed using Update public method
-
-                        //    console.log(data.from_percent);
-                        //    alert("update" +data.from_percent)
-
-                        //}
-                    });
-
-                        abp.event.on('app.UpdateObjective', function (data) {
-                            UpdateObjectives(data);
-                        });
-                        function UpdateObjectives(data) {
-                            debugger;
-                            abp.ui.setBusy();
-
-                            _objectivesService.update({
-                                id: $("#MasterRecordId").val(),
-                                progress: data.Progress
-
-                            }).done(function () {
-                                abp.notify.info(app.localize('SavedSuccessfully'));
-
-
-                            }).always(function () {
-                                abp.ui.clearBusy();
                             });
-                        };
+                        })
+
+                    },
+
+                    //onFinish: function (data) {
+                    //    // Called then action is done and mouse is released
+
+                    //    console.log(data.to);
+                    //    alert("finish" +data.to)
+
+                    //},
+
+                    //onUpdate: function (data) {
+                    //    // Called then slider is changed using Update public method
+
+                    //    console.log(data.from_percent);
+                    //    alert("update" +data.from_percent)
+
+                    //}
+                });
+            }
+                    else {
+                                        $(".P" +@itm.AgendaTask.Id).ionRangeSlider({
+                    min:@itm.AgendaTask.StartValue,
+                    max: @itm.AgendaTask.TargetValue,
+                    skin: "big",
+                    from: @actualval,
+                    from_min: @actualval,      // set min position for FROM handle (replace FROM to TO to change handle)
+                    from_max: @actualval,
+                    //   grid: true,
+                    prefix: '@resultval  ',
+
+
+                });
+
+                    }
+
+                        //abp.event.on('app.UpdateObjective', function (data) {
+                        //    UpdateObjectives(data);
+                        //});
+            //function UpdateObjectives(data) {
+            //                debugger;
+            //                abp.ui.setBusy();
+
+            //                _objectivesService.update({
+            //                    id: $("#MasterRecordId").val(),
+            //                    progress: data.Progress
+
+            //                }).done(function () {
+            //                    abp.notify.success(app.localize('SavedSuccessfully'));
+
+
+            //                }).always(function () {
+            //                    abp.ui.clearBusy();
+            //                });
+            //            };
 
                         abp.event.on('app.UpdateTodoVC', function (data) {
                             UpdateTodoVC(data);

@@ -56,7 +56,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.BySubClause
 
                 if (ClauseId == 0)
                 {
-                    ViewBag.IsClause = false;
+                    ViewBag.IsClause = true;
 
                     var data12 = (from acl in await _internalAuditPlanChecklistRepository.GetAllListAsync()
                                   join cm in await _checklistMasterRepository.GetAllListAsync() on acl.ChecklistId equals cm.ChecklistDetailId

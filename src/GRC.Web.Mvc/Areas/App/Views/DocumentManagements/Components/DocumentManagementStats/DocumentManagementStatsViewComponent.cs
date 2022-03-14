@@ -43,20 +43,26 @@ namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagem
         }
         public async Task<IViewComponentResult> InvokeAsync(DateTime? startDate, DateTime? endDate, List<int?> sites, List<int?> categories, bool IsFavorite = false)
         {
-      
 
 
-            //IEnumerable<dynamic> Classification = await _internalAuditSchedulesAppService.ByAuditFindingClassification();
-            
-            //if (Classification.Count() != 0)
-            //{
-            //    ViewBag.Major = Classification.Where(c => c.classification == 1).Sum(c => c.classificationCount);
-            //   ViewBag.Minor = Classification.Where(c => c.classification == 2).Sum(c => c.classificationCount);
-            //   ViewBag.Classification = JsonConvert.SerializeObject(Classification);
 
-            //}
-          
-            
+            IEnumerable<dynamic> CategoryData = await _documentManagementsAppService.DMCategoryByDepartmentChart();
+
+            if (CategoryData.Count() != 0)
+            {
+
+                ViewBag.CategoryData = JsonConvert.SerializeObject(ChartData(CategoryData));
+            }
+           
+            IEnumerable<dynamic> TypeData = await _documentManagementsAppService.DMTypeByDepartmentChart();
+
+            if (TypeData.Count() != 0)
+            {
+
+                ViewBag.TypeData = JsonConvert.SerializeObject(ChartData(TypeData));
+            }
+
+
 
             return await Task.FromResult((IViewComponentResult)View());
         }

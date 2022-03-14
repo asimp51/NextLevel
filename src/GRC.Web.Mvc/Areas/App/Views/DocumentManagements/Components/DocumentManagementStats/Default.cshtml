@@ -1,84 +1,50 @@
 ﻿@using Newtonsoft.Json;
-
 @{
-   
-    var DepartmentData = ViewBag.DepartmentData == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentData);
-    var Classification = ViewBag.Classification == null ? null : JsonConvert.DeserializeObject(ViewBag.Classification);
-    var AuditData = ViewBag.AuditData == null ? null : JsonConvert.DeserializeObject(ViewBag.AuditData);
-    var ClassificationData = ViewBag.Classification == null ? null : JsonConvert.DeserializeObject(ViewBag.ClassificationData);
 
+    var TypeData = ViewBag.TypeData == null ? null : JsonConvert.DeserializeObject(ViewBag.TypeData);
+    var CategoryData = ViewBag.CategoryData == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
     
-    bool Favorite = ViewBag.Favorite;
-
-    var Team = ViewBag.Auditor;
-
 }
- <div class="row">
-        <div class="col-lg-12">
 
-            <ul id="demo_panel-tabs" class="nav nav-tabs nav-tabs-clean" role="tablist">
-                <li class="nav-item">
-                    <a class="nav-link active" data-toggle="tab" href="#tab_default-1" role="tab" aria-selected="true">@L("ByAuditType")</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" href="#tab_default-2" role="tab" aria-selected="false">@L("ByDepartment")</a>
-                </li>
-            </ul>
-            <div class="tab-content py-3">
-                <div class="tab-pane fade active show" id="tab_default-1" role="tabpanel">
-                    <div class="row">
-                        <div class="col-lg-8">
-                            <div id="panel-6" class="" role="widget">
-                                @*<div class="panel-hdr" role="heading">
-                                    <h2 class="ui-sortable-handle">@L("YearlyAuditPlan") </h2>
-                                    <div class="panel-saving mr-2" style="display:none"><i class="fal fa-spinner-third fa-spin-4x fs-xl"></i></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-panel hover-effect-dot js-panel-collapse waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></a><a href="#" class="btn btn-panel hover-effect-dot js-panel-fullscreen waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Fullscreen"></a><a href="#" class="btn btn-panel hover-effect-dot js-panel-close waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></a></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown"><i class="fal fa-ellipsis-v"></i></a><div class="dropdown-menu dropdown-menu-animated dropdown-menu-right p-0"><a href="#" class="dropdown-item js-panel-refresh"><span data-i18n="drpdwn.refreshpanel">Refresh Content</span></a> <a href="#" class="dropdown-item js-panel-locked"><span data-i18n="drpdwn.lockpanel">Lock Position</span></a>  <div class="dropdown-multilevel dropdown-multilevel-left">											<div class="dropdown-item">												<span data-i18n="drpdwn.panelcolor">Panel Style</span>											</div>											<div class="dropdown-menu d-flex flex-wrap" style="min-width: 9.5rem; width: 9.5rem; padding: 0.5rem"><a href="#" class="btn d-inline-block bg-primary-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-700 bg-success-gradient" style="margin:1px;"></a><a href="#" class="btn d-inline-block bg-primary-500 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-500 bg-info-gradient" style="margin:1px;"></a><a href="#" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-primray-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-primray-gradient" style="margin:1px;"></a><a href="#" class="btn d-inline-block bg-info-600 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-700 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-700 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-600 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-600 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-danger-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-danger-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-faded width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-faded" style="margin:1px;"></a></div>										</div><div class="dropdown-divider m-0"></div><a href="#" class="dropdown-item js-panel-reset"><span data-i18n="drpdwn.resetpanel">Reset Panel</span></a></div></div>
-                                </div>*@
-                               
-                                        <div id="barChart" style="width:100%; height:300px;"></div>
-                                   
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div id="panel-5" class="" role="widget">
-                                <div class="panel-hdr" role="heading">
-                                    <h2 class="ui-sortable-handle">@L("ActiveAuditor")</h2>
+
+<div class="row">
+    <div class="col-lg-12">
+
+        <ul id="demo_panel-tabs" class="nav nav-tabs nav-tabs-clean" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#tab_default-1" role="tab" aria-selected="true">@L("ByDocumentClassification")</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_default-2" role="tab" aria-selected="false">@L("ByDepartment")</a>
+            </li>
+        </ul>
+        <div class="tab-content py-3">
+            <div class="tab-pane fade active show" id="tab_default-1" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-6 sortable-grid ui-sortable">
+                        <div id="panel-6" class="" role="widget">
+
+                            <div class="panel-container show" role="content">
+
+                                <div class="panel-content">
+                                    <div id="barChart" style="width:100%; height:300px;"></div>
                                 </div>
-                              
-
-                                        <div class="card mb-g">
-                                            <div class="row row-grid no-gutters">
-                                                @foreach (var itm in Team)
-                                                {
-                                                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
-
-                                                    <div class="col-4">
-                                                        <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
-                                                            <span class="profile-image rounded-circle d-block m-auto" style="background-image: url('@profilePicture'); background-size: cover;"></span>
-                                                            <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.FullName</span>
-                                                        </a>
-                                                    </div>
-                                                }
-
-
-                                                @*<div class="col-4">
-                                                        <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
-                                                            <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-b.png'); background-size: cover;"></span>
-                                                            <span class="d-block text-truncate text-muted fs-xs mt-1">Oliver Kopyov</span>
-                                                        </a>
-                                                    </div>*@
-
-                                                @*<div class="col-12">
-                                                        <div class="p-3 text-center">
-                                                            <a href="javascript:void(0);" class="btn-link font-weight-bold">View all</a>
-                                                        </div>
-                                                    </div>*@
-                                            </div>
-                                        </div>
-                                   
                             </div>
                         </div>
                     </div>
-                    @*<div class="panel-content p-0">
+                    <div class="col-lg-6 sortable-grid ui-sortable">
+                        <div id="panel-5" class="" role="widget">
+
+                            <div class="panel-container show" role="content">
+
+                                <div class="panel-content">
+                                    <div id="barChart1" style="width:100%; height:300px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @*<div class="panel-content p-0">
                         <div class="row row-grid no-gutters">
                             <div class="col-sm-12 col-md-6 col-lg-6 col-xl-3">
                                 <div class="px-3 py-2 d-flex align-items-center">
@@ -137,7 +103,7 @@
                                     <div class="ml-auto d-inline-flex align-items-center">
                                         <div class="sparklines d-inline-flex" sparktype="line" sparkheight="30" sparkwidth="70" sparklinecolor="#51adf6" sparkfillcolor="false" sparklinewidth="1" values="3,5,2,5,3,9,6,5,9,7"><canvas style="display: inline-block; width: 70px; height: 30px; vertical-align: top;" width="70" height="30"></canvas></div>
                                         <div class="d-inline-flex flex-column small ml-2">
-                                            <span class="d-inline-block badge btn-default0 opacity-50 text-center p-1 width-6">10GB</span>
+                                            <span class="d-inline-block badge bg-fusion-500 opacity-50 text-center p-1 width-6">10GB</span>
                                             <span class="d-inline-block badge bg-fusion-300 opacity-50 text-center p-1 width-6 mt-1">10%</span>
                                         </div>
                                     </div>
@@ -167,55 +133,59 @@
                         </div>
                     </div>*@
 
-                </div>
-                <div class="tab-pane fade" id="tab_default-2" role="tabpanel">
-                    <div class="row">
-                        <div class="col-lg-6 sortable-grid ui-sortable">
-                            <div id="panel-6" class="" role="widget">
-                                @*<h2 class="ui-sortable-handle">@L("NoOfAudits") </h2>*@
+            </div>
+            <div class="tab-pane fade" id="tab_default-2" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-6 sortable-grid ui-sortable">
+                        <div id="panel-6" class="" role="widget">
 
-                                <div id="barChart1" style="width:100%; height:300px;"></div>
+                            <div class="panel-container show" role="content">
 
-                            </div>
-                        </div>
-                        <div class="col-lg-6 sortable-grid ui-sortable">
-                            <div id="panel-5" class="" role="widget">
-
-                                @*<h2 class="ui-sortable-handle">@L("NoOfFindings")</h2>*@
-
-
-                                <div id="barChart2" style="width:100%; height:300px;"></div>
-
+                                <div class="panel-content">
+                                    <div id="barChart2" style="width:100%; height:300px;"></div>
+                                </div>
                             </div>
                         </div>
                     </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable">
+                        <div id="panel-5" class="" role="widget">
 
+                            <div class="panel-container show" role="content">
+                                <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+                                <div class="panel-content">
+
+                                    <div id="barChart3" style="width:100%; height:300px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
+            </div>
         </div>
 
     </div>
-    <script type="text/javascript">
+
+</div>
+<script type="text/javascript">
         debugger;
-        var ByDepartmentData =  @Html.Raw(DepartmentData);
-        if (ByDepartmentData != null) {
+    var ByTypeData =  @Html.Raw(TypeData);
+    if (ByTypeData != null) {
             google.charts.load('current', { packages: ['corechart', 'bar']});
             google.charts.setOnLoadCallback(drawChart);
         }
     function drawChart() {
-        var data = google.visualization.arrayToDataTable(ByDepartmentData);
+        var data = google.visualization.arrayToDataTable(ByTypeData);
 
         var options = {
-            title: 'YTD No Of Audit By Department',
-            vAxis: { title: 'No Of Audits' },
+            title: 'Type By Department',
+            vAxis: { title: 'No Of Document by Type' },
             hAxis: { title: 'Departments' },
             seriesType: 'bars',
             backgroundColor: {
                 fill: '#f2f2f2'
             },
-            is3D: true,
-
+           // chartArea: { left: 0, top: 0, width: "100%", height: "100%" }
             //'width': 650,
             //'height': 300,
             //chartArea: {
@@ -229,7 +199,7 @@
           //  series: { 5: { type: 'line' } }
         };
 
-        var chart = new google.visualization.ComboChart(document.getElementById('barChart1'));
+        var chart = new google.visualization.ComboChart(document.getElementById('barChart2'));
         //chart.draw(data, options);
         //        var dataArray = []
         //        debugger;
@@ -263,22 +233,26 @@
         }
 
 
-         var ByAuditData =  @Html.Raw(AuditData);
-        if (ByAuditData != null) {
+        var ByCategoryData =   @Html.Raw(CategoryData);
+        if (ByCategoryData != null) {
             google.charts.load('current', { packages: ['corechart', 'bar']});
             google.charts.setOnLoadCallback(drawChart1);
         }
     function drawChart1() {
-        var data = google.visualization.arrayToDataTable(ByAuditData);
+        var data = google.visualization.arrayToDataTable(ByCategoryData);
 
         var options = {
-            title: 'YTD No Of Audit',
+            title: 'Category By Department',
+            vAxis: { title: 'No Of Document by Category' },
+            hAxis: { title: 'Departments' },
+            seriesType: 'bars',
             backgroundColor: {
                 fill: '#f2f2f2'
             },
+          //  title: 'YTD No Of Audit',
          //   vAxis: { title: 'No Of Audits' },
           //  hAxis: { title: 'Departments' },
-            seriesType: 'bars',
+         //   seriesType: 'bars',
            // chartArea: { left: 0, top: 0, width: "100%", height: "100%" }
             //'width': 650,
             //'height': 300,
@@ -286,14 +260,14 @@
             //    left: 40,
             //    width: '60%'
             //},
-            legend: {
-                position: 'top'
-            },
+            //legend: {
+            //    position: 'top'
+            //},
             //width: '100%'
           //  series: { 5: { type: 'line' } }
         };
 
-        var chart = new google.visualization.ComboChart(document.getElementById('barChart'));
+        var chart = new google.visualization.ComboChart(document.getElementById('barChart3'));
         //chart.draw(data, options);
         //        var dataArray = []
         //        debugger;
@@ -319,7 +293,6 @@
         //            // Create the chart.
         //        var chart = new google.visualization.PieChart(document.getElementById('pieChart'));
         //            // Draw the chart, setting the allowHtml option to true for the tooltips.
-
                chart.draw(data, options);
 
 
@@ -329,7 +302,7 @@
 
 
 
-        var ByClassificationData=      @Html.Raw(ClassificationData);
+        @*var ByClassificationData=      @Html.Raw(ClassificationData);
         if (ByClassificationData != null) {
             google.charts.load('current', { packages: ['corechart', 'bar']});
             google.charts.setOnLoadCallback(drawChart2);
@@ -341,9 +314,6 @@
           //  title: 'YTD No Of Audit',
          //   vAxis: { title: 'No Of Audits' },
           //  hAxis: { title: 'Departments' },
-            backgroundColor: {
-                fill: '#f2f2f2'
-            },
             seriesType: 'bars',
            // chartArea: { left: 0, top: 0, width: "100%", height: "100%" }
             //'width': 650,
@@ -390,24 +360,44 @@
 
 
 
-        }
+        }*@
+
         $(window).resize(function () {
             drawChart();
 
             drawChart1();
-            drawChart2();
+         //   drawChart2();
         });
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
 
-                drawChart();
+            drawChart();
 
-                drawChart1();
-                drawChart2();
-            
+            drawChart1();
+          //  drawChart2();
+
+        });
+</script>
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+
+            $('#slimtest3').slimScroll(
+                {
+                    color: color.primary._700,
+                    size: '20px',
+                    height: '300px',
+                    alwaysVisible: true
+                });
+
+            $('#slimtest2').slimScroll(
+                {
+                    position: 'left',
+                    //   height: '300px',
+                    railVisible: true,
+                    alwaysVisible: true
+                });
+
         });
     </script>
-
-
-
-
-
+}

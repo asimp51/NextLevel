@@ -23,6 +23,8 @@ using GRC.MultiTenancy;
 using System.IO;
 using Abp.Runtime.Session;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.DocumentControl
 {
@@ -43,8 +45,9 @@ namespace GRC.DocumentControl
         private readonly IRepository<DocumentViewRight> _documentViewRightRepository;
         private readonly IRepository<DocumentChangeRight> _documentChangeRightRepository;
         private readonly IRepository<DocumentManagementReviewer> _documentManagementReviewerRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public DocumentManagementsAppService(IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,UserManager userManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
+        public DocumentManagementsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,UserManager userManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
 		  {
 			_documentManagementRepository = documentManagementRepository;
 			_documentManagementsExcelExporter = documentManagementsExcelExporter;
@@ -60,7 +63,7 @@ namespace GRC.DocumentControl
             _userManager = userManager;
             _tenantManager = tenantManager;
             _httpContextAccessor = httpContextAccessor;
-
+            _storeProcedureRepository = storeProcedureRepository;
 
 
           }
@@ -641,6 +644,31 @@ namespace GRC.DocumentControl
 						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
 					}).ToListAsync();
 			}
-							
+
+
+        public async Task<dynamic> DMTypeByDepartmentChart()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("DMTypeByDepartmentChart", parameters);
+
+            return data;
+
+        }
+
+        public async Task<dynamic> DMCategoryByDepartmentChart()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("DMCategoryByDepartmentChart", parameters);
+
+            return data;
+
+        }
+
     }
 }

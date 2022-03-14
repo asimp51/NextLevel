@@ -2524,30 +2524,30 @@ a.btn.disabled,fieldset:disabled a.btn{
 
 .btn-danger{
     color:#fff;
-    background-color:#fd3995;
-    border-color:#fd3995
+    background-color: #d36969;
+    border-color: #d36969;
 }
 .btn-danger:hover{
     color:#fff;
-    background-color:#fd1381;
-    border-color:#fc077a
+    background-color:#d36969;
+    border-color:#d36969
 }
 .btn-danger.focus,.btn-danger:focus{
     color:#fff;
-    background-color:#fd1381;
-    border-color:#fc077a;
+    background-color:#d36969;
+    border-color:#d36969;
     -webkit-box-shadow:0 0 0 .2rem rgba(253,87,165,.5);
     box-shadow:0 0 0 .2rem rgba(253,87,165,.5)
 }
 .btn-danger.disabled,.btn-danger:disabled{
     color:#fff;
-    background-color:#fd3995;
-    border-color:#fd3995
+    background-color:#d36969;
+    border-color:#d36969
 }
 .btn-danger:not(:disabled):not(.disabled).active,.btn-danger:not(:disabled):not(.disabled):active,.show>.btn-danger.dropdown-toggle{
     color:#fff;
-    background-color:#fc077a;
-    border-color:#f40274
+    background-color:#d36969;
+    border-color:#d36969
 }
 .btn-danger:not(:disabled):not(.disabled).active:focus,.btn-danger:not(:disabled):not(.disabled):active:focus,.show>.btn-danger.dropdown-toggle:focus{
     -webkit-box-shadow:0 0 0 .2rem rgba(253,87,165,.5);
@@ -4622,11 +4622,11 @@ a.badge-warning.focus,a.badge-warning:focus{
 }
 .badge-danger{
     color:#fff;
-    background-color:#fd3995
+    background-color: #d36969;
 }
 a.badge-danger:focus,a.badge-danger:hover{
     color:#fff;
-    background-color:#fc077a
+    background-color:#d36969
 }
 a.badge-danger.focus,a.badge-danger:focus{
     outline:0;

@@ -951,6 +951,8 @@
 
                     });
                     Finding.html(s);
+                    $("#CorrectiveAction_NCDescription").val(data.result.finding);
+                    $("#CorrectiveAction_NCSubject").val(data.result.evidence)
                 }
             });
         });
@@ -966,8 +968,8 @@
                 data: { id: id },
                 async: false,
                 success: function (data) {
-                    $("#CorrectiveAction_NCSubject").val(data.result.finding);
-                    $("#CorrectiveAction_NCDescription").val(data.result.evidence)
+                    $("#CorrectiveAction_NCDescription").val(data.result.finding);
+                    $("#CorrectiveAction_NCSubject").val(data.result.evidence)
 
                 }
             });

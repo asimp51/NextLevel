@@ -39,6 +39,8 @@
             @(Model.IsEditMode ? (L("EditImprovementProject")) : L("CreateNewImprovementProject"))
         </small>
     </h1>
+    <a href="\App\ImprovementProjects\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+
     @*<div class="subheader-block d-lg-flex align-items-center">
             <div class="d-inline-flex flex-column justify-content-center mr-3">
                 <span class="fw-300 fs-xs d-block opacity-50">
@@ -62,19 +64,9 @@
             <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
         </div>*@
 </div>
-<div class="row">
+<div class="row border">
     <div class="col-lg-12">
-        <div id="panel-1" class="panel">
-            <div class="panel-hdr">
-                <h2>
-                    @L("ImprovementProject") <span class="fw-300">@*<i>Table</i>*@</span>
-                </h2>
-                <div class="panel-toolbar">
 
-                </div>
-            </div>
-            <div class="panel-container show">
-                <div class="panel-content p-0">
                     @*<form name="ObjectiveInformationsForm" id="wizard-1" novalidate="novalidate">*@
 
                     @if (Model.IsEditMode)
@@ -82,7 +74,6 @@
                         <input type="hidden" id="ImprovementProjectId" name="id" value="@Model.ImprovementProject.Id" />
                         <input type="hidden" id="IsEdit" value="true" />
                     }
-                    <div class="panel-content">
                         <input type="hidden" id="TeamIdsave" />
 
 
@@ -174,17 +165,7 @@
                                                     <i class="wizard-icon flaticon2-contract"></i>
                                                     <h3 class="wizard-title">5. @L("SendForApproval")</h3>
                                                 </div>
-                                                <span class="svg-icon svg-icon-xl wizard-arrow">
-                                                    <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/Navigation/Arrow-right.svg-->
-                                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-                                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                            <polygon points="0 0 24 0 24 24 0 24" />
-                                                            <rect fill="#000000" opacity="0.3" transform="translate(12.000000, 12.000000) rotate(-90.000000) translate(-12.000000, -12.000000)" x="11" y="5" width="2" height="14" rx="1" />
-                                                            <path d="M9.70710318,15.7071045 C9.31657888,16.0976288 8.68341391,16.0976288 8.29288961,15.7071045 C7.90236532,15.3165802 7.90236532,14.6834152 8.29288961,14.2928909 L14.2928896,8.29289093 C14.6714686,7.914312 15.281055,7.90106637 15.675721,8.26284357 L21.675721,13.7628436 C22.08284,14.136036 22.1103429,14.7686034 21.7371505,15.1757223 C21.3639581,15.5828413 20.7313908,15.6103443 20.3242718,15.2371519 L15.0300721,10.3841355 L9.70710318,15.7071045 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.999999, 11.999997) scale(1, -1) rotate(90.000000) translate(-14.999999, -11.999997)" />
-                                                        </g>
-                                                    </svg>
-                                                    <!--end::Svg Icon-->
-                                                </span>
+                                                
                                             </div>
                                             <!--end::Wizard Step 5 Nav-->
                                         </div>
@@ -309,21 +290,28 @@
                                                         <div class="col-md-3"></div>
                                                         <div class="col-md-6 mb-3">
                                                             <label class="form-label" for="ImprovementProject_Title">@L("SelectProjectTeam")</label>
-
-                                                            <div class="form-group">
-
-                                                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
-
-                                                                    <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.ImprovementProject.IsTeam !=null && Model.ImprovementProject.IsTeam.Value==1) ? "active" : "")">
-                                                                        <input type="radio" id="ImprovementProject_IsTeam" name="isTeam" @Html.Raw((Model.ImprovementProject.IsTeam != null && Model.ImprovementProject.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1> @L("ByDepartment")
-                                                                    </label>
-
-                                                                    <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.ImprovementProject.IsTeam !=null && Model.ImprovementProject.IsTeam.Value==2) ? "active" : "")">
-                                                                        <input type="radio" id="ImprovementProject_IsTeam" name="isTeam" @Html.Raw((Model.ImprovementProject.IsTeam != null && Model.ImprovementProject.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=2> @L("Createcustomteam")
-                                                                    </label>
-
-                                                                </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="ImprovementProject_organizationUnitId" name="isTeam" @Html.Raw((Model.ImprovementProject.IsTeam != null && Model.ImprovementProject.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                                                                <label class="custom-control-label" for="ImprovementProject_organizationUnitId">@L("ByDepartment")</label>
                                                             </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="ImprovementProject_IsTeam" name="isTeam" @Html.Raw((Model.ImprovementProject.IsTeam != null && Model.ImprovementProject.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2>
+                                                                <label class="custom-control-label" for="ImprovementProject_IsTeam">@L("Createcustomteam")</label>
+                                                            </div>
+                                                            @*<div class="form-group">
+
+            <div class="btn-group btn-group-toggle" data-toggle="buttons">
+
+                <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.ImprovementProject.IsTeam !=null && Model.ImprovementProject.IsTeam.Value==1) ? "active" : "")">
+                    <input type="radio" id="ImprovementProject_IsTeam" name="isTeam" @Html.Raw((Model.ImprovementProject.IsTeam != null && Model.ImprovementProject.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1> @L("ByDepartment")
+                </label>
+
+                <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.ImprovementProject.IsTeam !=null && Model.ImprovementProject.IsTeam.Value==2) ? "active" : "")">
+                    <input type="radio" id="ImprovementProject_IsTeam" name="isTeam" @Html.Raw((Model.ImprovementProject.IsTeam != null && Model.ImprovementProject.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=2> @L("Createcustomteam")
+                </label>
+
+            </div>
+        </div>*@
                                                             <div class="form-group" id="Department" style="display:none">
                                                                 <label class="form-label" for="organizationUnitId">@L("Department")</label>
                                                                 @Html.DropDownList("organizationUnitId", new SelectList(Model.ImprovementProjectOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.DepartmentId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
@@ -353,7 +341,7 @@
                                                                 </div>
                                                                 <div class="col-md-3 mb-3">
                                                                     <div class="form-group">
-                                                                        <label class="form-label" for="projectApproverId">@L("Resource Description")</label>
+                                                                        <label class="form-label" for="projectApproverId">@L("ResourceDescription")</label>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-md-3"></div>
@@ -476,7 +464,7 @@
                                                 </div>
                                                 <!--end::Wizard Step 5-->
                                                 <!--begin::Wizard Actions-->
-                                                <div class="d-flex justify-content-between border-top mt-5 pt-10">
+                                                <div class="d-flex justify-content-between border-top mt-2 mb-3 pt-10">
                                                     <div class="mr-2">
                                                         <button type="button" class="btn btn-primary  text-uppercase" data-wizard-type="action-prev">Previous</button>
                                                     </div>
@@ -503,13 +491,8 @@
                         </div>
 
                     </div>
-                    @*</form>*@
                 </div>
-            </div>
-        </div>
-
-    </div>
-</div>
+          
 
 
 

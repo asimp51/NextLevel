@@ -328,7 +328,7 @@ else
         }
 
 
-        var ByCategoryData =  @Html.Raw(CategoryData);
+        var ByCategoryData =   @Html.Raw(CategoryData);
         if (ByCategoryData != null) {
             google.charts.load('current', { packages: ['corechart', 'bar']});
             google.charts.setOnLoadCallback(drawChart1);
@@ -461,14 +461,14 @@ else
             drawChart();
 
             drawChart1();
-            drawChart2();
+         //   drawChart2();
         });
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
 
             drawChart();
 
             drawChart1();
-            drawChart2();
+          //  drawChart2();
 
         });
     </script>

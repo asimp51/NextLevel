@@ -59,8 +59,24 @@ namespace GRC.Web.Areas.App.Views.CorrectiveActions.Components.CARStats
             ViewBag.Internal = 0;
             ViewBag.Overdue = 0;
             ViewBag.External = 0;
-         //   IEnumerable<dynamic> Classification = await _internalAuditSchedulesAppService.ByAuditFindingClassification();
+            //   IEnumerable<dynamic> Classification = await _internalAuditSchedulesAppService.ByAuditFindingClassification();
+            IEnumerable<dynamic> Status = await _correctiveActionsAppService.CARCountByStatus();
 
+            if (Status.Count() != 0)
+            {
+                ViewBag.Open = Status.Where(c => c.byStatus=="Open").Sum(c => c.StatusCount);
+                ViewBag.Closed = Status.Where(c => c.byStatus == "Closed").Sum(c => c.StatusCount);
+                ViewBag.InProcess = Status.Where(c => c.byStatus == "In Process").Sum(c => c.StatusCount);
+
+            }
+            IEnumerable<dynamic> Source = await _correctiveActionsAppService.ByCARCountBySource();
+
+            if (Source.Count() != 0)
+            {
+                ViewBag.Internal = Source.Where(c => c.bySource == "Internal").Sum(c => c.SourceCount);
+                ViewBag.External = Source.Where(c => c.bySource == "External").Sum(c => c.SourceCount);
+
+            }
 
             IEnumerable<dynamic> CategoryData = await _correctiveActionsAppService.ByCARCategoryChart();
 

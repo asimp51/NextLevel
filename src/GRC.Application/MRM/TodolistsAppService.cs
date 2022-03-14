@@ -211,7 +211,7 @@ namespace GRC.MRM
 					.Select(user => new TodolistUserLookupTableDto
 					{
 						Id = user.Id,
-						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
 					}).ToListAsync();
 			}
 
@@ -232,7 +232,8 @@ namespace GRC.MRM
 									   TaskId = o.TaskId,
 									   Progress = o.Progress,
 									   IsCompleted = o.IsCompleted,
-									   Id = o.Id
+									   Id = o.Id,
+									   AssignedTo=o.AssignedTo
 								   },
 								   UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
 							   });
