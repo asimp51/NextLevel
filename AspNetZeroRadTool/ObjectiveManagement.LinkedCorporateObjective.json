@@ -1,0 +1,48 @@
+{
+  "IsRegenerate": false,
+  "MenuPosition": "main",
+  "RelativeNamespace": "ObjectiveManagement",
+  "EntityName": "LinkedCorporateObjective",
+  "EntityNamePlural": "LinkedCorporateObjectives",
+  "TableName": "LinkedCorporateObjectives",
+  "PrimaryKeyType": "int",
+  "BaseClass": "FullAuditedEntity",
+  "EntityHistory": false,
+  "AutoMigration": true,
+  "UpdateDatabase": true,
+  "CreateUserInterface": true,
+  "CreateViewOnly": true,
+  "CreateExcelExport": true,
+  "IsNonModalCRUDPage": true,
+  "PagePermission": {
+    "Host": true,
+    "Tenant": true
+  },
+  "Properties": [],
+  "NavigationProperties": [
+    {
+      "Namespace": "GRC.ObjectiveManagement",
+      "ForeignEntityName": "Objective",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "ObjectiveId",
+      "DisplayPropertyName": "Description",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.ObjectiveManagement",
+      "ForeignEntityName": "CorporateObjective",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "CorporateObjectiveId",
+      "DisplayPropertyName": "Objective",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    }
+  ],
+  "EnumDefinitions": [],
+  "DbContext": null
+}

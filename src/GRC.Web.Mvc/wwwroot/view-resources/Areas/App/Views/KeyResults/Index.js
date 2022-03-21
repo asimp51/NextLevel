@@ -3,8 +3,7 @@
 
         var _$keyResultsTable = $('#KeyResultsTable');
         var _keyResultsService = abp.services.app.keyResults;
-		var _entityTypeFullName = 'GRC.ObjectiveManagement.KeyResult';
-        
+		
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -16,24 +15,15 @@
             'delete': abp.auth.hasPermission('Pages.KeyResults.Delete')
         };
 
-         var _createOrEditModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/KeyResults/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KeyResults/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditKeyResultModal'
-        });       
+               
 
 		 var _viewKeyResultModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/KeyResults/ViewkeyResultModal',
             modalClass: 'ViewKeyResultModal'
         });
 
-		        var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
-		        function entityHistoryIsEnabled() {
-            return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
-                abp.custom.EntityHistory &&
-                abp.custom.EntityHistory.IsEnabled &&
-                _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
-        }
+		
+		
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
@@ -52,20 +42,13 @@
                     return {
 					filter: $('#KeyResultsTableFilter').val(),
 					titleFilter: $('#TitleFilterId').val(),
-					minStatusFilter: $('#MinStatusFilterId').val(),
-					maxStatusFilter: $('#MaxStatusFilterId').val(),
-					scoreFilter: $('#ScoreFilterId').val(),
-					minDueDateFilter:  getDateFilter($('#MinDueDateFilterId')),
-					maxDueDateFilter:  getDateFilter($('#MaxDueDateFilterId')),
 					minResultTypeFilter: $('#MinResultTypeFilterId').val(),
 					maxResultTypeFilter: $('#MaxResultTypeFilterId').val(),
 					resultTypeNameFilter: $('#ResultTypeNameFilterId').val(),
 					startValueFilter: $('#StartValueFilterId').val(),
 					targetValueFilter: $('#TargetValueFilterId').val(),
-					minProgressFilter: $('#MinProgressFilterId').val(),
-					maxProgressFilter: $('#MaxProgressFilterId').val(),
-					objectiveDescriptionFilter: $('#ObjectiveDescriptionFilterId').val(),
-					userNameFilter: $('#UserNameFilterId').val()
+					userNameFilter: $('#UserNameFilterId').val(),
+					objectiveDescriptionFilter: $('#ObjectiveDescriptionFilterId').val()
                     };
                 }
             },
@@ -84,7 +67,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    _viewKeyResultModal.open({ id: data.record.keyResult.id });
+                                    window.location="/App/KeyResults/ViewKeyResult/" + data.record.keyResult.id;
                                 }
                         },
 						{
@@ -93,21 +76,9 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            _createOrEditModal.open({ id: data.record.keyResult.id });                                
+                            window.location="/App/KeyResults/CreateOrEdit/" + data.record.keyResult.id;                                
                             }
-                        },
-                        {
-                            text: app.localize('History'),
-                            visible: function () {
-                                return entityHistoryIsEnabled();
-                            },
-                            action: function (data) {
-                                _entityTypeHistoryModal.open({
-                                    entityTypeFullName: _entityTypeFullName,
-                                    entityId: data.record.keyResult.id
-                                });
-                            }
-						}, 
+                        }, 
 						{
                             text: app.localize('Delete'),
                             visible: function () {
@@ -126,60 +97,33 @@
 					},
 					{
 						targets: 2,
-						 data: "keyResult.status",
-						 name: "status"   
-					},
-					{
-						targets: 3,
-						 data: "keyResult.score",
-						 name: "score"   
-					},
-					{
-						targets: 4,
-						 data: "keyResult.dueDate",
-						 name: "dueDate" ,
-					render: function (dueDate) {
-						if (dueDate) {
-							return moment(dueDate).format('L');
-						}
-						return "";
-					}
-			  
-					},
-					{
-						targets: 5,
 						 data: "keyResult.resultType",
 						 name: "resultType"   
 					},
 					{
-						targets: 6,
+						targets: 3,
 						 data: "keyResult.resultTypeName",
 						 name: "resultTypeName"   
 					},
 					{
-						targets: 7,
+						targets: 4,
 						 data: "keyResult.startValue",
 						 name: "startValue"   
 					},
 					{
-						targets: 8,
+						targets: 5,
 						 data: "keyResult.targetValue",
 						 name: "targetValue"   
 					},
 					{
-						targets: 9,
-						 data: "keyResult.progress",
-						 name: "progress"   
+						targets: 6,
+						 data: "userName" ,
+						 name: "assignedToFk.name" 
 					},
 					{
-						targets: 10,
+						targets: 7,
 						 data: "objectiveDescription" ,
 						 name: "objectiveFk.description" 
-					},
-					{
-						targets: 11,
-						 data: "userName" ,
-						 name: "userFk.name" 
 					}
             ]
         });
@@ -217,29 +161,20 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-        $('#CreateNewKeyResultButton').click(function () {
-            _createOrEditModal.open();
-        });        
+                
 
 		$('#ExportToExcelButton').click(function () {
             _keyResultsService
                 .getKeyResultsToExcel({
 				filter : $('#KeyResultsTableFilter').val(),
 					titleFilter: $('#TitleFilterId').val(),
-					minStatusFilter: $('#MinStatusFilterId').val(),
-					maxStatusFilter: $('#MaxStatusFilterId').val(),
-					scoreFilter: $('#ScoreFilterId').val(),
-					minDueDateFilter:  getDateFilter($('#MinDueDateFilterId')),
-					maxDueDateFilter:  getDateFilter($('#MaxDueDateFilterId')),
 					minResultTypeFilter: $('#MinResultTypeFilterId').val(),
 					maxResultTypeFilter: $('#MaxResultTypeFilterId').val(),
 					resultTypeNameFilter: $('#ResultTypeNameFilterId').val(),
 					startValueFilter: $('#StartValueFilterId').val(),
 					targetValueFilter: $('#TargetValueFilterId').val(),
-					minProgressFilter: $('#MinProgressFilterId').val(),
-					maxProgressFilter: $('#MaxProgressFilterId').val(),
-					objectiveDescriptionFilter: $('#ObjectiveDescriptionFilterId').val(),
-					userNameFilter: $('#UserNameFilterId').val()
+					userNameFilter: $('#UserNameFilterId').val(),
+					objectiveDescriptionFilter: $('#ObjectiveDescriptionFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

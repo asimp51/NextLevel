@@ -8,7 +8,7 @@
     int taskid = ViewBag.TaskId;
 }
 
-    <h5 class="todo-group-title task@(taskid)"><i class="fa fa-exclamation"></i> Tasks <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksi_@(taskid)">
+    <h5 class="todo-group-title task@(taskid)"><i class="fa fa-exclamation"></i> @L("Tasks") <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksi_@(taskid)">
     @Model.Where(c => c.Todolist.IsCompleted == false).Count()
 </span></h5>
     <ul id="sortablei_@(taskid)" class="todo ui-sortable">
@@ -43,7 +43,7 @@
     </ul>
    
 
-    <h5 class="todo-group-title task@(taskid)"><i class="fa fa-check"></i> Completed Tasks <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksj_@(taskid)">
+    <h5 class="todo-group-title task@(taskid)"><i class="fa fa-check"></i> @L("CompletedTasks") <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksj_@(taskid)">
     @Model.Where(c => c.Todolist.IsCompleted == true).Count()
 </span></h5>
     <ul id="sortablej_@(taskid)" class="todo">

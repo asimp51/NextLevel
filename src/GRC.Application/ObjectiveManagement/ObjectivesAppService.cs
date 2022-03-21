@@ -38,11 +38,14 @@ namespace GRC.ObjectiveManagement
 		private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
 		private readonly IRepository<AgendaTask> _agendaTaskRepository;
 		private readonly IRepository<TblTeamMember> _tblTeamMemberRepository;
+		private readonly IRepository<CorporateObjective> _corporateObjectiveRepository;
 
 		private readonly IRepository<TblTeam,int> _lookup_tblTeamRepository;
-		 
+		private readonly IRepository<KeyResult> _keyResultRepository;
+		private readonly IRepository<LinkedCorporateObjective> _linkedCorporateObjectiveRepository;
 
-		  public ObjectivesAppService(IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository) 
+
+		public ObjectivesAppService(IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<KeyResult> keyResultRepository,IRepository<CorporateObjective> corporateObjectiveRepository,IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository) 
 		  {
 			_objectiveRepository = objectiveRepository;
 			_objectivesExcelExporter = objectivesExcelExporter;
@@ -53,10 +56,13 @@ namespace GRC.ObjectiveManagement
 			_userOrganizationUnitRepository = userOrganizationUnitRepository;
 			_agendaTaskRepository = agendaTaskRepository;
 			_tblTeamMemberRepository = tblTeamMemberRepository;
+			_corporateObjectiveRepository = corporateObjectiveRepository;
+	_keyResultRepository= keyResultRepository;
+			_linkedCorporateObjectiveRepository = linkedCorporateObjectiveRepository;
 
-		  }
+	}
 
-		 public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input)
+	public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input)
          {
 			
 			var filteredObjectives = _objectiveRepository.GetAll()
@@ -186,20 +192,32 @@ namespace GRC.ObjectiveManagement
 
 
 			var id = await _objectiveRepository.InsertOrUpdateAndGetIdAsync(objective);
+			foreach (var item in input.CorporateObjectives)
+			{
+				var LinkedObjective =new LinkedCorporateObjective();
 
+
+				if (AbpSession.TenantId != null)
+				{
+					LinkedObjective.TenantId = (int?)AbpSession.TenantId;
+				}
+				LinkedObjective.CorporateObjectiveId = item;
+				LinkedObjective.ObjectiveId = id;
+
+				await _linkedCorporateObjectiveRepository.InsertOrUpdateAsync(LinkedObjective);
+			}
 			foreach (var item in input.agendaTask)
 			{
-				var agendaTask = ObjectMapper.Map<AgendaTask>(item);
+				var agendaTask = ObjectMapper.Map<KeyResult>(item);
 
 
 				if (AbpSession.TenantId != null)
 				{
 					agendaTask.TenantId = (int?)AbpSession.TenantId;
 				}
-				agendaTask.MasterRecordId = id;
-				agendaTask.ModuleId = 2;
+				agendaTask.ObjectiveId = id;
 
-				await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
+				await _keyResultRepository.InsertOrUpdateAsync(agendaTask);
 			}
 		}
 
@@ -219,17 +237,16 @@ namespace GRC.ObjectiveManagement
 
 			foreach (var item in input.agendaTask)
 			{
-				var agendaTask = ObjectMapper.Map<AgendaTask>(item);
+				var agendaTask = ObjectMapper.Map<KeyResult>(item);
 
 
 				if (AbpSession.TenantId != null)
 				{
 					agendaTask.TenantId = (int?)AbpSession.TenantId;
 				}
-				agendaTask.MasterRecordId = id;
-				agendaTask.ModuleId = 2;
+				agendaTask.ObjectiveId = id;
 
-				await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
+				await _keyResultRepository.InsertOrUpdateAsync(agendaTask);
 			}
 		}
 
@@ -327,8 +344,18 @@ namespace GRC.ObjectiveManagement
 						DisplayName = objectiveLevel == null || objectiveLevel.LevelName == null ? "" : objectiveLevel.LevelName.ToString()
 					}).ToListAsync();
 			}
-							
-			public async Task<List<ObjectiveOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+
+		public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllCorporateObjectiveForTableDropdown()
+		{
+			return await _corporateObjectiveRepository.GetAll()
+				.Select(objectiveLevel => new ObjectiveObjectiveLevelLookupTableDto
+				{
+					Id = objectiveLevel.Id,
+					DisplayName = objectiveLevel == null || objectiveLevel.Objective == null ? "" : objectiveLevel.Objective.ToString()
+				}).ToListAsync();
+		}
+
+		public async Task<List<ObjectiveOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
 			{
 				return await _lookup_organizationUnitRepository.GetAll()
 					.Select(organizationUnit => new ObjectiveOrganizationUnitLookupTableDto

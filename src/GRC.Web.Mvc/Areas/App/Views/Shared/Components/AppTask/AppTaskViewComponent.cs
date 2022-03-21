@@ -24,13 +24,15 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppTask
         private readonly IRepository<AgendaTask> _agendaTaskRepository;
         private readonly ITodolistsAppService _todolistsAppService;
         private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IAgendaTasksAppService _agendaTasksAppService;
 
 
-        public AppTaskViewComponent(IRepository<User, long> lookup_userRepository,ITodolistsAppService todolistsAppService,IRepository<AgendaTask> agendaTaskRepository)
+        public AppTaskViewComponent(IAgendaTasksAppService agendaTasksAppService,IRepository<User, long> lookup_userRepository,ITodolistsAppService todolistsAppService,IRepository<AgendaTask> agendaTaskRepository)
         {
             _agendaTaskRepository = agendaTaskRepository;
             _todolistsAppService = todolistsAppService;
             _lookup_userRepository = lookup_userRepository;
+            _agendaTasksAppService = agendaTasksAppService;
         }
         public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId, int ModuleId)
         {
@@ -63,16 +65,14 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppTask
                                   UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
                               });
 
-            var TodoList = new CreateOrEditTodolistViewModel()
-            {
-                Todolist = new CreateOrEditTodolistDto(),
-                TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
-            };
             var viewModel = new CreateOrEditAgendaTaskModalViewModel()
             {
-                AgendaTasks  = AgendaTask.ToList(),
-                Todo = TodoList
+                AgendaTask = new CreateOrEditAgendaTaskDto(),
+                AgendaTaskUserList = await _agendaTasksAppService.GetAllUserForTableDropdown(),
+                AgendaTasks = AgendaTask.ToList(),
+
             };
+           
 
             return View(viewModel);
         }

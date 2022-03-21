@@ -28,7 +28,7 @@
                             <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
             @if (IsGranted(AppPermissions.Pages_KeyResults_Create))
                             {
-                                <button id="CreateNewKeyResultButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewKeyResult")</button>                
+                                <a href="\App\KeyResults\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewKeyResult")</a>                
                             }
                         </div>
                     </div>
@@ -65,31 +65,6 @@
                             </div>
                             <div class="col-md-3">
                                  <div class="form-group">
-									<label  for="MinStatusFilterId">@L("MinMax") @L("Status")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minStatusFilter" id="MinStatusFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxStatusFilter"  id="MaxStatusFilterId"/>
-									</div>
-                                </div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="ScoreFilterId">@L("Score")</label>
-									<input type="text" class="form-control" name="scoreFilter" id="ScoreFilterId">
-								</div>
-                            </div>
-                            <div class="col-md-3">
-                                    <div class="form-group">
-										<label for="MinDueDateFilterId">@L("DueDateRange")</label>
-										<div class="input-group">
-											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinDueDateFilterId">
-											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
-											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxDueDateFilterId">
-										</div>
-									</div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
 									<label  for="MinResultTypeFilterId">@L("MinMax") @L("ResultType")</label>
 									<div class="input-group">
 										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minResultTypeFilter" id="MinResultTypeFilterId"/>
@@ -115,25 +90,16 @@
 									<input type="text" class="form-control" name="targetValueFilter" id="TargetValueFilterId">
 								</div>
                             </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinProgressFilterId">@L("MinMax") @L("Progress")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minProgressFilter" id="MinProgressFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxProgressFilter"  id="MaxProgressFilterId"/>
-									</div>
-                                </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
+								</div>
                             </div>
 							<div class="col-md-3">
 								<div class="form-group">
 									<label for="ObjectiveDescriptionFilterId">(@L("Objective")) @L("Description")</label>
 									<input type="text" class="form-control" name="objectiveDescriptionFilter" id="ObjectiveDescriptionFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
-									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
 								</div>
                             </div>
                 </div>
@@ -149,16 +115,12 @@
                         <tr>
                             <th>@L("Actions")</th>
 								<th>@L("Title")</th>
-								<th>@L("Status")</th>
-								<th>@L("Score")</th>
-								<th>@L("DueDate")</th>
 								<th>@L("ResultType")</th>
 								<th>@L("ResultTypeName")</th>
 								<th>@L("StartValue")</th>
 								<th>@L("TargetValue")</th>
-								<th>@L("Progress")</th>
-								<th>@L("ObjectiveDescription")</th>
 								<th>@L("UserName")</th>
+								<th>@L("ObjectiveDescription")</th>
                         </tr>
                     </thead>
                 </table>

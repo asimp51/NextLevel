@@ -2037,8 +2037,6 @@ namespace GRC.Migrations
 
                     b.HasIndex("NCOrganizationUnitId");
 
-                    b.HasIndex("NCSourceId");
-
                     b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("ProductionOrganizationUnitId");
@@ -9481,6 +9479,9 @@ namespace GRC.Migrations
                     b.Property<long?>("AssignedTo")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Color")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -9493,6 +9494,18 @@ namespace GRC.Migrations
                     b.Property<DateTime>("DueDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("FileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("FileSize")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsCompleted")
                         .HasColumnType("bit");
 
@@ -9502,10 +9515,19 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("Progress")
+                    b.Property<int>("MasterRecordId")
                         .HasColumnType("int");
 
-                    b.Property<int>("TaskId")
+                    b.Property<int>("ModuleId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Progress")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Status")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
@@ -9830,6 +9852,47 @@ namespace GRC.Migrations
                     b.ToTable("ActionPlanResposibilities");
                 });
 
+            modelBuilder.Entity("GRC.ObjectiveManagement.CorporateObjective", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Objective")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("CorporateObjectives");
+                });
+
             modelBuilder.Entity("GRC.ObjectiveManagement.FollowUp", b =>
                 {
                     b.Property<int>("Id")
@@ -9893,8 +9956,14 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<DateTime>("DueDate")
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
@@ -9902,26 +9971,17 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("ObjectiveId")
+                    b.Property<int?>("ObjectiveId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Progress")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ResultType")
+                    b.Property<int?>("ResultType")
                         .HasColumnType("int");
 
                     b.Property<string>("ResultTypeName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Score")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("StartValue")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
 
                     b.Property<string>("TargetValue")
                         .HasColumnType("nvarchar(max)");
@@ -9930,10 +9990,9 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<long>("UserId")
+                    b.Property<long?>("UserId")
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
@@ -9945,6 +10004,54 @@ namespace GRC.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("KeyResults");
+                });
+
+            modelBuilder.Entity("GRC.ObjectiveManagement.LinkedCorporateObjective", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("CorporateObjectiveId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("ObjectiveId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CorporateObjectiveId");
+
+                    b.HasIndex("ObjectiveId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("LinkedCorporateObjectives");
                 });
 
             modelBuilder.Entity("GRC.ObjectiveManagement.Objective", b =>
@@ -12374,10 +12481,6 @@ namespace GRC.Migrations
                         .WithMany()
                         .HasForeignKey("NCOrganizationUnitId");
 
-                    b.HasOne("GRC.CAR.NCSource", "NCSourceFk")
-                        .WithMany()
-                        .HasForeignKey("NCSourceId");
-
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
                         .HasForeignKey("OrganizationUnitId");
@@ -13203,15 +13306,22 @@ namespace GRC.Migrations
                 {
                     b.HasOne("GRC.ObjectiveManagement.Objective", "ObjectiveFk")
                         .WithMany()
-                        .HasForeignKey("ObjectiveId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ObjectiveId");
 
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.ObjectiveManagement.LinkedCorporateObjective", b =>
+                {
+                    b.HasOne("GRC.ObjectiveManagement.CorporateObjective", "CorporateObjectiveFk")
+                        .WithMany()
+                        .HasForeignKey("CorporateObjectiveId");
+
+                    b.HasOne("GRC.ObjectiveManagement.Objective", "ObjectiveFk")
+                        .WithMany()
+                        .HasForeignKey("ObjectiveId");
                 });
 
             modelBuilder.Entity("GRC.ObjectiveManagement.Objective", b =>

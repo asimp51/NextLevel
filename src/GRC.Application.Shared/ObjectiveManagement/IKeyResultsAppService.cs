@@ -19,15 +19,15 @@ namespace GRC.ObjectiveManagement
 		Task<GetKeyResultForEditOutput> GetKeyResultForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditKeyResultDto input);
+		Task<object> UpdateProgress(CreateOrEditKeyResultDto input);
 
 		Task Delete(EntityDto input);
 
-		Task<FileDto> GetKeyResultsToExcel(GetAllKeyResultsForExcelInput input);
+		Task<object> Update(CreateOrEditKeyResultDto input);
 
+		Task<List<KeyResultUserLookupTableDto>> GetAllUserForTableDropdown();
 		
 		Task<List<KeyResultObjectiveLookupTableDto>> GetAllObjectiveForTableDropdown();
-		
-		Task<List<KeyResultUserLookupTableDto>> GetAllUserForTableDropdown();
 		
     }
 }

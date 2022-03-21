@@ -116,15 +116,15 @@
 
                                                                 @*<div class="btn-group btn-group-toggle" data-toggle="buttons">
 
-                        <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==1) ? "active" : "" )">
-                            <input type="radio" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
-                        </label>
+                    <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==1) ? "active" : "" )">
+                        <input type="radio" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                    </label>
 
-                        <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==2) ? "active" : "" )">
-                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Createcustomteam")
-                        </label>
+                    <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==2) ? "active" : "" )">
+                        <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Createcustomteam")
+                    </label>
 
-                    </div>*@
+                </div>*@
                                                             </div>
                                                             <div class="form-group" id="Department" style="display:none">
                                                                 <label class="form-label" for="organizationUnitId">@L("Department")</label>
@@ -159,16 +159,16 @@
 
                                                                 @*<div class="btn-group btn-group-toggle" data-toggle="buttons">
 
-                        <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==1) ? "active" : "" )">
+                    <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==1) ? "active" : "" )">
 
-                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1> @L("Quarterly")
-                        </label>
+                        <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1> @L("Quarterly")
+                    </label>
 
-                        <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==2) ? "active" : "" )">
-                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Customtimeline")
-                        </label>
+                    <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==2) ? "active" : "" )">
+                        <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Customtimeline")
+                    </label>
 
-                    </div>*@
+                </div>*@
                                                             </div>
                                                             <div class="form-group" id="Period" style="display:none">
                                                                 <label class="form-label" for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
@@ -191,53 +191,79 @@
 
                                                         </div>
 
-                                                        <div class="col-md-8 mb-3 mt-4">
+                                                        <div class="col-md-6 mb-3 mt-4">
                                                             @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
                                                             <div class="input-group">
 
                                                                 <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>
                                                                 @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
-                        <span class="input-group-text">
-                            <a id="start_button" href="#" style="display: inline-block;">
-                                <img alt="Start" id="start_img" src="~/common/images/mic.gif">
-                            </a>
-                        </span>
-                    </div>*@
+                    <span class="input-group-text">
+                        <a id="start_button" href="#" style="display: inline-block;">
+                            <img alt="Start" id="start_img" src="~/common/images/mic.gif">
+                        </a>
+                    </span>
+                </div>*@
 
                                                             </div>
                                                             @*<div id="info" style="visibility: visible;">
-                    <p id="info_start" style="display: inline;">
-                        Click on the microphone icon and begin speaking for as long as you like.
-                    </p>
-                    <p id="info_speak_now" style="display: none;">
-                        Speak now.
-                    </p>
-                    <p id="info_no_speech" style="display:none">
-                        No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                            microphone
-                            settings
-                        </a>.
-                    </p>
-                    <p id="info_no_microphone" style="display:none">
-                        No microphone was found. Ensure that a microphone is installed and that
-                        <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                            microphone settings
-                        </a> are configured correctly.
-                    </p>
-                    <p id="info_allow" style="display: none;">
-                        Click the "Allow" button above to enable your microphone.
-                    </p>
-                    <p id="info_denied" style="display:none">
-                        Permission to use microphone was denied.
-                    </p>
-                    <p id="info_blocked" style="display:none">
-                        Permission to use microphone is blocked. To change, go to
-                        chrome://settings/contentExceptions#media-stream
-                    </p>
-                    <p id="info_upgrade" style="display:none">
-                        Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
-                    </p>
-                </div>*@
+                <p id="info_start" style="display: inline;">
+                    Click on the microphone icon and begin speaking for as long as you like.
+                </p>
+                <p id="info_speak_now" style="display: none;">
+                    Speak now.
+                </p>
+                <p id="info_no_speech" style="display:none">
+                    No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                        microphone
+                        settings
+                    </a>.
+                </p>
+                <p id="info_no_microphone" style="display:none">
+                    No microphone was found. Ensure that a microphone is installed and that
+                    <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                        microphone settings
+                    </a> are configured correctly.
+                </p>
+                <p id="info_allow" style="display: none;">
+                    Click the "Allow" button above to enable your microphone.
+                </p>
+                <p id="info_denied" style="display:none">
+                    Permission to use microphone was denied.
+                </p>
+                <p id="info_blocked" style="display:none">
+                    Permission to use microphone is blocked. To change, go to
+                    chrome://settings/contentExceptions#media-stream
+                </p>
+                <p id="info_upgrade" style="display:none">
+                    Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
+                </p>
+            </div>*@
+
+                                                        </div>
+
+                                                        <div class="col-md-3 mb-3 mt-4">
+                                                            @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="objectiveLevelId">@L("CorporateObjectives")</label>
+                                                                <select id="CorporateObjectives" name="CorporateObjectives[]" class="form-control select2" multiple required>
+                                                                    <option value="" disabled>Please Select</option>
+                                                                    @foreach (var flag in Model.CorporateObjectiveList)
+                                                                    {
+
+                                                                        if (Model.LinkedCorporateObjective != null && Model.LinkedCorporateObjective.Contains(flag.Id))
+                                                                        {
+                                                                            <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option value="@flag.Id">@flag.DisplayName</option>
+                                                                        }
+
+                                                                    }
+
+                                                                </select>
+                                                            
+                                                            </div>
 
                                                         </div>
 
@@ -257,7 +283,7 @@
 
                                                                     <div>
                                                                         <div class="input-group flex-nowrap">
-                                                                            <input class="form-control" type="text" required id="AgendaTask_TaskTitle" name="taskTitle" placeholder="Add a key result">
+                                                                            <input class="form-control" type="text" required id="KeyResult_Title" name="title" placeholder="Add a key result">
                                                                             <div class="input-group-append">
                                                                                 <span class="input-group-text"><i class="fal fa-trash fs-xl" data-repeater-delete=""></i></span>
                                                                             </div>
@@ -274,7 +300,7 @@
                                                                                         <label class="form-label">@L("ResultType")</label>
 
 
-                                                                                        @Html.DropDownList("resultType", new SelectList(Model.AgendaTaskSingle.ResultTypeList, "Value", "Text"), @L("SelectAType"), new { @class = "form-control" })
+                                                                                        @Html.DropDownList("resultType", new SelectList(Model.KeyResultSingle.ResultTypeList, "Value", "Text"), @L("SelectAType"), new { @class = "form-control" })
 
 
                                                                                     </div>
@@ -298,7 +324,7 @@
                                                                                     <div class="col-md-2">
 
                                                                                         <label class="form-label">@L("AssignedTo")</label>
-                                                                                        @Html.DropDownList("assignedTo", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName"), @L("SelectAUser"), new { @class = "form-control" })
+                                                                                        @Html.DropDownList("userId", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName"), @L("SelectAUser"), new { @class = "form-control" })
 
                                                                                     </div>
                                                                                 </div>
@@ -333,7 +359,7 @@
                                                     <!--end: Wizard Step 3-->
                                                    
                                                     <!--begin: Wizard Actions-->
-                                                    <div class="d-flex justify-content-between border-top mt-5 pt-10">
+                                                    <div class="d-flex justify-content-between  mt-5 pt-10">
                                                         <div class="mr-2">
                                                             <button type="button" class="btn btn-primary font-weight-bolder text-uppercase " data-wizard-type="action-prev">@L("Previous")</button>
                                                         </div>
@@ -606,7 +632,7 @@
                                                                                     <label class="form-label">@L("ResultType")</label>
 
 
-                                                                                    @Html.DropDownList("resultType", new SelectList(Model.AgendaTaskSingle.ResultTypeList, "Value", "Text"), @L("SelectAType"), new { @class = "form-control" })
+                                                                                    @Html.DropDownList("resultType", new SelectList(Model.KeyResultSingle.ResultTypeList, "Value", "Text"), @L("SelectAType"), new { @class = "form-control" })
 
 
                                                                                 </div>

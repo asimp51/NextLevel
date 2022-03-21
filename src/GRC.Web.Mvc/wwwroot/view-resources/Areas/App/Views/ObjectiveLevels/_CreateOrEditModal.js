@@ -33,7 +33,8 @@
 			 _modalManager.setBusy(true);
 			 _objectiveLevelsService.createOrEdit(
 				objectiveLevel
-			 ).done(function () {
+             ).done(function () {
+                 debugger;
                abp.notify.info(app.localize('SavedSuccessfully'));
                _modalManager.close();
                abp.event.trigger('app.createOrEditObjectiveLevelModalSaved');

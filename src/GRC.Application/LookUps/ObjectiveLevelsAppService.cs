@@ -46,7 +46,8 @@ namespace GRC.LookUps
                          select new GetObjectiveLevelForViewDto() {
 							ObjectiveLevel = new ObjectiveLevelDto
 							{
-                                Id = o.Id
+                                Id = o.Id,
+								LevelName=o.LevelName
 							}
 						};
 
@@ -125,7 +126,8 @@ namespace GRC.LookUps
                          select new GetObjectiveLevelForViewDto() { 
 							ObjectiveLevel = new ObjectiveLevelDto
 							{
-                                Id = o.Id
+                                Id = o.Id,
+								LevelName=o.LevelName
 							}
 						 });
 

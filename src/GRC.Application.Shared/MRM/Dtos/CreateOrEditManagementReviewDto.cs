@@ -92,7 +92,6 @@ namespace GRC.MRM.Dtos
 	public class Partcipants
     {
 		public int Id { get; set; }
-		public System.Guid ProfileId { get; set; }
 		public string Name { get; set; }
 
 	}

@@ -4,9 +4,9 @@
     {
 		public KeyResultDto KeyResult { get; set; }
 
-		public string ObjectiveDescription { get; set;}
-
 		public string UserName { get; set;}
+
+		public string ObjectiveDescription { get; set;}
 
 
     }

@@ -3374,11 +3374,18 @@ namespace GRC.Migrations
                     TenantId = table.Column<int>(nullable: true),
                     Title = table.Column<string>(nullable: false),
                     Description = table.Column<string>(nullable: true),
-                    DueDate = table.Column<DateTime>(nullable: false),
-                    TaskId = table.Column<int>(nullable: false),
-                    Progress = table.Column<int>(nullable: false),
+                    DueDate = table.Column<DateTime>(nullable: true),
+                    Progress = table.Column<int>(nullable: true),
+                    Status = table.Column<int>(nullable: true),
                     IsCompleted = table.Column<bool>(nullable: false),
-                    AssignedTo = table.Column<long>(nullable: true)
+                    AssignedTo = table.Column<long>(nullable: true),
+                    ModuleId = table.Column<int>(nullable: false),
+                    Color = table.Column<string>(nullable: true),
+                    MasterRecordId = table.Column<int>(nullable: false),
+                    FilePath = table.Column<string>(nullable: true),
+                    FileExtension = table.Column<string>(nullable: true),
+                    FileName = table.Column<string>(nullable: true),
+                    FileSize = table.Column<int>(nullable: true),
                 },
                 constraints: table =>
                 {
@@ -4480,45 +4487,48 @@ namespace GRC.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
-            //migrationBuilder.CreateTable(
-            //    name: "KeyResults",
-            //    columns: table => new
-            //    {
-            //        Id = table.Column<int>(nullable: false)
-            //            .Annotation("SqlServer:Identity", "1, 1"),
-            //        CreationTime = table.Column<DateTime>(nullable: false),
-            //        CreatorUserId = table.Column<long>(nullable: true),
-            //        LastModificationTime = table.Column<DateTime>(nullable: true),
-            //        LastModifierUserId = table.Column<long>(nullable: true),
-            //        TenantId = table.Column<int>(nullable: true),
-            //        Title = table.Column<string>(nullable: false),
-            //        Status = table.Column<int>(nullable: false),
-            //        Score = table.Column<string>(nullable: true),
-            //        DueDate = table.Column<DateTime>(nullable: false),
-            //        ResultType = table.Column<int>(nullable: false),
-            //        ResultTypeName = table.Column<string>(nullable: true),
-            //        StartValue = table.Column<string>(nullable: true),
-            //        TargetValue = table.Column<string>(nullable: true),
-            //        Progress = table.Column<int>(nullable: false),
-            //        ObjectiveId = table.Column<int>(nullable: false),
-            //        UserId = table.Column<long>(nullable: false)
-            //    },
-            //    constraints: table =>
-            //    {
-            //        table.PrimaryKey("PK_KeyResults", x => x.Id);
-            //        table.ForeignKey(
-            //            name: "FK_KeyResults_Objectives_ObjectiveId",
-            //            column: x => x.ObjectiveId,
-            //            principalTable: "Objectives",
-            //            principalColumn: "Id",
-            //            onDelete: ReferentialAction.Cascade);
-            //        table.ForeignKey(
-            //            name: "FK_KeyResults_AbpUsers_UserId",
-            //            column: x => x.UserId,
-            //            principalTable: "AbpUsers",
-            //            principalColumn: "Id",
-            //            onDelete: ReferentialAction.Cascade);
-            //    });
+            migrationBuilder.CreateTable(
+                name: "KeyResults",
+                columns: table => new
+                {
+                    Id = table.Column<int>(nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CreationTime = table.Column<DateTime>(nullable: false),
+                    CreatorUserId = table.Column<long>(nullable: true),
+                    LastModificationTime = table.Column<DateTime>(nullable: true),
+                    LastModifierUserId = table.Column<long>(nullable: true),
+                    IsDeleted = table.Column<bool>(nullable: false),
+                    DeleterUserId = table.Column<long>(nullable: true),
+                    DeletionTime = table.Column<DateTime>(nullable: true),
+                    TenantId = table.Column<int>(nullable: true),
+                    Title = table.Column<string>(nullable: false),
+                    Status = table.Column<int>(nullable: true),
+                    Score = table.Column<string>(nullable: true),
+                    DueDate = table.Column<DateTime>(nullable: true),
+                    ResultType = table.Column<int>(nullable: false),
+                    ResultTypeName = table.Column<string>(nullable: true),
+                    StartValue = table.Column<string>(nullable: true),
+                    TargetValue = table.Column<string>(nullable: true),
+                    Progress = table.Column<decimal>(nullable: true),
+                    ObjectiveId = table.Column<int>(nullable: false),
+                    UserId = table.Column<long>(nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_KeyResults", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_KeyResults_Objectives_ObjectiveId",
+                        column: x => x.ObjectiveId,
+                        principalTable: "Objectives",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_KeyResults_AbpUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AbpUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.NoAction);
+                });
 
             migrationBuilder.CreateTable(
                 name: "ObjectiveResponsibilities",

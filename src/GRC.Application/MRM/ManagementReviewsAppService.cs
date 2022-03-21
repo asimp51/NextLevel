@@ -384,17 +384,7 @@ namespace GRC.MRM
 					await _managementReviewParticipantRepository.HardDeleteAsync(itm);
 				}
 			}
-			foreach (var itm in input.Participant)
-			{
-				var ManagementReviewParticipant = new ManagementReviewParticipant();
-				if (AbpSession.TenantId != null)
-				{
-					ManagementReviewParticipant.TenantId = (int?)AbpSession.TenantId;
-				}
-				ManagementReviewParticipant.ManagementReviewId = id;
-				ManagementReviewParticipant.ParticipantId = itm;
-				await _managementReviewParticipantRepository.InsertAsync(ManagementReviewParticipant);
-			}
+			
 
 			foreach (var itm in input.Agenda)
 			{
@@ -409,6 +399,14 @@ namespace GRC.MRM
 			List<Attendee> Attendees = new List<Attendee>();
 			foreach (var itm in input.Participant)
 			{
+				var ManagementReviewParticipant = new ManagementReviewParticipant();
+				if (AbpSession.TenantId != null)
+				{
+					ManagementReviewParticipant.TenantId = (int?)AbpSession.TenantId;
+				}
+				ManagementReviewParticipant.ManagementReviewId = id;
+				ManagementReviewParticipant.ParticipantId = itm;
+				await _managementReviewParticipantRepository.InsertAsync(ManagementReviewParticipant);
 				Attendee attendee = new Attendee();
 				var user = await UserManager.GetUserByIdAsync(itm);
 				//await _userEmailer.(

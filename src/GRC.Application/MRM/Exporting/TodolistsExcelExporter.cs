@@ -49,7 +49,7 @@ namespace GRC.MRM.Exporting
                         _ => _.Todolist.Title,
                         _ => _.Todolist.Description,
                         _ => _timeZoneConverter.Convert(_.Todolist.DueDate, _abpSession.TenantId, _abpSession.GetUserId()),
-                        _ => _.Todolist.TaskId,
+                        _ => _.Todolist.ModuleId,
                         _ => _.Todolist.Progress,
                         _ => _.Todolist.IsCompleted,
                         _ => _.UserName

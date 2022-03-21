@@ -30,6 +30,10 @@
     <Compile Remove="Migrations\20220111093030_addCodeInOrgChart.Designer.cs" />
     <Compile Remove="Migrations\20220209132543_adddesignationInUserFK.cs" />
     <Compile Remove="Migrations\20220209132543_adddesignationInUserFK.Designer.cs" />
+    <Compile Remove="Migrations\20220315084819_Added_KeyResult.cs" />
+    <Compile Remove="Migrations\20220315084819_Added_KeyResult.Designer.cs" />
+    <Compile Remove="Migrations\20220319142932_addfulauditedinKR.cs" />
+    <Compile Remove="Migrations\20220319142932_addfulauditedinKR.Designer.cs" />
   </ItemGroup>
   
   <ItemGroup>

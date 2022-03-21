@@ -52,7 +52,7 @@
             paging: true,
             serverSide: true,
             processing: true,
-            //'select': 'multi',
+            bFilter: false,
             'order': [[2, 'asc']],
             listAction: {
                 ajaxFunction: _objectivesService.getAll,
@@ -81,26 +81,26 @@
             "fnCreatedRow": function (nRow, aData, iDataIndex) {
                 $(nRow).attr('id', "Ob" + aData.objective.id);
             },
-            rowGroup: {
-                // Uses the 'row group' plugin
-                dataSrc: "objectiveLevelLevelName",
-                startRender: function (rows, group) {
-                    var collapsed = !!collapsedGroups[group];
+            //rowGroup: {
+            //    // Uses the 'row group' plugin
+            //    dataSrc: "objectiveLevelLevelName",
+            //    startRender: function (rows, group) {
+            //        var collapsed = !!collapsedGroups[group];
 
-                    rows.nodes().each(function (r) {
-                        r.style.display = 'none';
-                        if (collapsed) {
-                            r.style.display = '';
-                        }
-                    });
+            //        rows.nodes().each(function (r) {
+            //            r.style.display = 'none';
+            //            if (collapsed) {
+            //                r.style.display = '';
+            //            }
+            //        });
 
-                    // Add category name to the <tr>. NOTE: Hardcoded colspan
-                    return $('<tr/>')
-                        .append('<td colspan="8">' + group + ' (' + rows.count() + ')</td>')
-                        .attr('data-name', group)
-                        .toggleClass('collapsed', collapsed);
-                }
-            },
+            //        // Add category name to the <tr>. NOTE: Hardcoded colspan
+            //        return $('<tr/>')
+            //            .append('<td colspan="8">' + group + ' (' + rows.count() + ')</td>')
+            //            .attr('data-name', group)
+            //            .toggleClass('collapsed', collapsed);
+            //    }
+            //},
             columnDefs: [
                 //{
                 //    width: 120,
@@ -175,11 +175,11 @@
                     name: "progress",
                     render: function (progress) {
                         if (progress) {
-                            return "<div class='progress progress-xs progress-striped active' data-progressbar-value='" + progress + "' %><div class='progress-bar'></div></div>";
+                            return "<small class='mb-1 d-block'>Completion with: " + progress + "%</small><div class='progress progress-sm'><div class='progress-bar' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'></div></div>";
                             //   return Status + " %";
                         }
 
-                        return "<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
+                        return "<small class='mb-1 d-block'>Completion with: 0%</small><div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
                     }
                 },
 
@@ -187,7 +187,25 @@
             ]
         });
 
-      
+        abp.event.on('app.UpdateObjective', function (data) {
+            UpdateObjectives(data);
+        });
+        function UpdateObjectives(data) {
+            debugger;
+            abp.ui.setBusy();
+
+            _objectivesService.update({
+                id: $("#MasterRecordId").val(),
+                progress: data.Progress
+
+            }).done(function () {
+                abp.notify.success(app.localize('SavedSuccessfully'));
+
+
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        };
 
         $('#ObjectivesTable tbody').on('click', 'tr.group-start', function () {
             var name = $(this).data('name');
@@ -204,53 +222,57 @@
                 tr.removeClass('shown');
             }
             else {
-                //row.child(format(row.data())).show();
-                //tr.addClass('shown');
-
-                if (dataTable.row('.shown').length) {
-                    $('.details-control', dataTable.row('.shown').node()).click();
-                }
                 row.child(format(row.data())).show();
                 tr.addClass('shown');
+                $(".Prog").ionRangeSlider({
+                    min: 0,
+                    max: 100,
+                    // from: 550
+                    grid: true,
+                    prefix: "%",
+                    onChange: function (data) {
+                        // Called every time handle position is changed
+                        debugger;
+                        // alert(data.input[0].id)
+                        //console.log(data.from);
+                        //alert("change"+data.from)
+                        //alert("change" + data.to)
+                        //alert("change" + data.from_percent)
+                        _agendaTasksService.update({
+                            id: data.input[0].id,
+                            progress: data.from,
+                            // contentType: "application/json; charset=utf-8",
+                            //data: JSON.stringify({
+                            //    "Progress": data.from,
 
+                            //}),
 
-                $("#sortable1, #sortable2").sortable({
-                    handle: '.handle',
-                    connectWith: ".todo",
-                    update: countTasks
-                }).disableSelection();
+                        }).done(function (data) {
+                            //  abp.notify.info(app.localize('SavedSuccessfully'));
+                            //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                            var dataR = $("#MasterRecordId").val();
+                            $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
 
+                        })
 
-                $('.todo .checkbox > input[type="checkbox"]').click(function () {
-                    var $this = $(this).parent().parent().parent();
+                    },
 
-                    if ($(this).prop('checked')) {
-                        $this.addClass("complete");
+                    //onFinish: function (data) {
+                    //    // Called then action is done and mouse is released
 
-                        // remove this if you want to undo a check list once checked
-                        //$(this).attr("disabled", true);
-                        $(this).parent().hide();
+                    //    console.log(data.to);
+                    //    alert("finish" +data.to)
 
-                        // once clicked - add class, copy to memory then remove and add to sortable3
-                        $this.slideUp(500, function () {
-                            $this.clone().prependTo("#sortable3").effect("highlight", {}, 800);
-                            $this.remove();
-                            countTasks();
-                        });
-                    } else {
-                        // insert undo code here...
-                    }
+                    //},
 
-                })
-                // count tasks
-                function countTasks() {
+                    //onUpdate: function (data) {
+                    //    // Called then slider is changed using Update public method
 
-                    $('.todo-group-title').each(function () {
-                        var $this = $(this);
-                        $this.find(".num-of-tasks").text($this.next().find("li").size());
-                    });
+                    //    console.log(data.from_percent);
+                    //    alert("update" +data.from_percent)
 
-                }
+                    //}
+                });
             }
         });
 
@@ -403,7 +425,7 @@
         function getObjectives() {
             dataTable.ajax.reload();
         }
-        
+
         $(document).on('click', '.jsdelete', function () {
             var userId = $(this).attr("id");
 

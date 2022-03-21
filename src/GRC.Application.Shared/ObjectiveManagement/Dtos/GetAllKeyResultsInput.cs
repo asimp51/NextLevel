@@ -9,14 +9,6 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string TitleFilter { get; set; }
 
-		public int? MaxStatusFilter { get; set; }
-		public int? MinStatusFilter { get; set; }
-
-		public string ScoreFilter { get; set; }
-
-		public DateTime? MaxDueDateFilter { get; set; }
-		public DateTime? MinDueDateFilter { get; set; }
-
 		public int? MaxResultTypeFilter { get; set; }
 		public int? MinResultTypeFilter { get; set; }
 
@@ -26,13 +18,10 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string TargetValueFilter { get; set; }
 
-		public int? MaxProgressFilter { get; set; }
-		public int? MinProgressFilter { get; set; }
 
+		 public string UserNameFilter { get; set; }
 
-		 public string ObjectiveDescriptionFilter { get; set; }
-
-		 		 public string UserNameFilter { get; set; }
+		 		 public string ObjectiveDescriptionFilter { get; set; }
 
 		 
     }

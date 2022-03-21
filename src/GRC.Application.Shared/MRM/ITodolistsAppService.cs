@@ -14,6 +14,7 @@ namespace GRC.MRM
         Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input);
 
         Task<GetTodolistForViewDto> GetTodolistForView(int id);
+		Task<List<TodolistDto>> GetTasks();
 
 		Task<object> GetAllTodo(int TaskId);
 

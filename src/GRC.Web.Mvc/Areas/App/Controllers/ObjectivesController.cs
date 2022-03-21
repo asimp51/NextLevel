@@ -37,8 +37,11 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly IHostEnvironment _env;
 		private readonly IApplicationCommentsesAppService _applicationCommentsesAppService;
 		private readonly ITodolistsAppService _todolistsAppService;
+		private readonly IRepository<CorporateObjective> _corporateObjectiveRepository;
+		private readonly IRepository<LinkedCorporateObjective> _linkedCorporateObjectiveRepository;
+		private readonly IRepository<KeyResult> _keyResultRepository;
 
-		public ObjectivesController(ITodolistsAppService todolistsAppService,IApplicationCommentsesAppService applicationCommentsesAppService,IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository,IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
+		public ObjectivesController(IRepository<KeyResult> keyResultRepository,IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<CorporateObjective> corporateObjectiveRepository,ITodolistsAppService todolistsAppService,IApplicationCommentsesAppService applicationCommentsesAppService,IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository,IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
         {
             _objectivesAppService = objectivesAppService;
 			_agendaTaskRepository = agendaTaskRepository;
@@ -47,6 +50,9 @@ namespace GRC.Web.Areas.App.Controllers
 			_env = env;
 			_applicationCommentsesAppService = applicationCommentsesAppService;
 			_todolistsAppService = todolistsAppService;
+			_corporateObjectiveRepository = corporateObjectiveRepository;
+			_linkedCorporateObjectiveRepository = linkedCorporateObjectiveRepository;
+			_keyResultRepository = keyResultRepository;
 		}
 
         public ActionResult Index()
@@ -74,18 +80,20 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				GetObjectiveForEditOutput getObjectiveForEditOutput;
 			List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
-			List<CreateOrEditAgendaTaskDto> task = new List<CreateOrEditAgendaTaskDto>();
-			CreateOrEditAgendaTaskDto Singletask = new  CreateOrEditAgendaTaskDto();
-
+			List<CreateOrEditKeyResultDto> task = new List<CreateOrEditKeyResultDto>();
+			CreateOrEditKeyResultDto Singletask = new CreateOrEditKeyResultDto();
+			List<int> CorporateObjective = null;
 
 
 			if (id.HasValue){
 					getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int) id });
 				ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
-				task = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from m in _agendaTaskRepository.GetAll()
+				task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
 																		 where m.MasterRecordId == id
 																		 select m).ToList();
-
+				CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
+									  where m.ObjectiveId == id
+									  select m.Id).ToList();
 			}
 			else {
 					getObjectiveForEditOutput = new GetObjectiveForEditOutput{
@@ -96,6 +104,7 @@ namespace GRC.Web.Areas.App.Controllers
 				getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
 				
 				}
+			
 
 			var viewModel = new CreateOrEditObjectiveViewModel()
 			{
@@ -108,8 +117,10 @@ namespace GRC.Web.Areas.App.Controllers
 				ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
 				ObjectiveUserList = ObjectiveUserList,// await _objectivesAppService.GetAllUserForTableDropdown(),
 				ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
-				AgendaTask = task,
-				AgendaTaskSingle = Singletask
+				KeyResult = task,
+				CorporateObjectiveList= await _objectivesAppService.GetAllCorporateObjectiveForTableDropdown(),
+				KeyResultSingle = Singletask,
+				LinkedCorporateObjective = CorporateObjective
 
 			};
 
@@ -119,8 +130,8 @@ namespace GRC.Web.Areas.App.Controllers
 		[HttpPost]
 		public async Task<PartialViewResult> GetKR(int? id)
 		{
-            var AgendaTask = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
-                                                                               where o.MasterRecordId == id && o.ModuleId == 2
+            var AgendaTask = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from o in await _keyResultRepository.GetAllListAsync()
+                                                                               where o.ObjectiveId == id 
                                                                                select o).ToList();
             foreach (var itm in AgendaTask)
             {

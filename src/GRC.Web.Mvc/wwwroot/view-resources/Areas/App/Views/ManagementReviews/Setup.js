@@ -248,7 +248,7 @@
                     if (last !== group) {
 
                         $(rows).eq(i).before(
-                            '<tr class="group"><td colspan="5" style="font-weight:700;">' + group + '</td></tr>'
+                            '<tr class="group"><td colspan="5" style="font-weight:700;background-color:#d36969;color:#fff">' + group + '</td></tr>'
                         );
 
                         last = group;
@@ -280,7 +280,7 @@
                                        <li display="'+ _permissions.edit + '"><a id="' + full.meetingAgenda.id + '" class="createag">' + app.localize('Edit') + '</a></li>\
                                          <li display="'+ _permissions.delete + '"><a onclick="deleteMeetingAgenda(' + full.meetingAgenda + ')">' + app.localize('Delete') + '</a></li>\
                                         </ul >\
-                                    <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
+                                    <button class="btn btn-outline-success dropdown-toggle btn-sm waves-effect waves-themed btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
                                     <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
                                        </button></div >\
                 ';
@@ -473,6 +473,25 @@
                 }
             );
         });
+
+
+        function deleteMeetingAgenda(meetingAgenda) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _meetingAgendasService.delete({
+                            id: meetingAgenda.id
+                        }).done(function () {
+                            getMeetingAgendas(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
 
         $('#ShowAdvancedFiltersSpan1').click(function () {
             $('#ShowAdvancedFiltersSpan1').hide();

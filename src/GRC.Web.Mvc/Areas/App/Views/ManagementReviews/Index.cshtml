@@ -19,7 +19,12 @@
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-chart-area"></i>@L("Meetings") <span class="fw-300">@L("ItStartsWithUs")</span>
     </h1>
-    
+    @if (IsGranted(AppPermissions.Pages_ManagementReviews_Create))
+    {
+        <a  href="\App\ManagementReviews\CreateOrEdit" id="CreateNewIssueCategoryButton" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i>  @L("CreateNewMeeting")</a>
+
+    }
+
 </div>
 
 
@@ -50,11 +55,7 @@
                                         <div class="panel-content">
 
                                             <!-- datatable start -->
-                                            @if (IsGranted(AppPermissions.Pages_ManagementReviews_Create))
-                                            {
-                                                <a style="float:left" href="\App\ManagementReviews\CreateOrEdit" id="CreateNewIssueCategoryButton" class="btn btn-primary btn-sm mr-3"><i class="fa fa-plus"></i>  @L("CreateNewMeeting")</a>
-
-                                            }
+                                          
                                             <table id="ManagementReviewsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
                                                 <thead>
                                                     <tr>

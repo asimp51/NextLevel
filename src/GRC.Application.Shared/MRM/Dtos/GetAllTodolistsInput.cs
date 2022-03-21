@@ -14,16 +14,37 @@ namespace GRC.MRM.Dtos
 		public DateTime? MaxDueDateFilter { get; set; }
 		public DateTime? MinDueDateFilter { get; set; }
 
-		public int? MaxTaskIdFilter { get; set; }
-		public int? MinTaskIdFilter { get; set; }
+	
 
 		public int? MaxProgressFilter { get; set; }
 		public int? MinProgressFilter { get; set; }
 
-		public int IsCompletedFilter { get; set; }
+
+		public int? MaxStatusFilter { get; set; }
+		public int? MinStatusFilter { get; set; }
+
+		public int? MaxPriorityFilter { get; set; }
+		public int? MinPriorityFilter { get; set; }
+
+		public string FilePathFilter { get; set; }
 
 
-		 public string UserNameFilter { get; set; }
+		public int? MaxModuleIdFilter { get; set; }
+		public int? MinModuleIdFilter { get; set; }
+
+
+		public int? MaxMasterRecordIdFilter { get; set; }
+		public int? MinMasterRecordIdFilter { get; set; }
+
+
+
+
+
+
+
+		public int Id { get; set; }
+
+		public string UserNameFilter { get; set; }
 
 		 
     }

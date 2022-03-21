@@ -1,7 +1,7 @@
 ﻿
 @using GRC.Web.Areas.App.Models.Objectives
 @using GRC.Web.Areas.App.Views.Shared.Components.AppComments
-@using GRC.Web.Areas.App.Views.Shared.Components.AppTask
+@using GRC.Web.Areas.App.Views.Shared.Components.KeyResults
 
 @using GRC.Web.Areas.App.Models.Common.Modals
 
@@ -29,7 +29,7 @@
     <div class="tab-content py-3">
         <div class="tab-pane fade active show" id="js_pill_border_icon-4" role="tabpanel">
             <div id="taskManagement">
-                @await Component.InvokeAsync(typeof(AppTaskViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = 2 })
+                @await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })
 
             </div>
 
@@ -237,5 +237,4 @@
 
     <!--</script>-->
 </div>
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 

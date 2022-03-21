@@ -81,7 +81,8 @@
 				keyResult
 			 ).done(function () {
                abp.notify.info(app.localize('SavedSuccessfully'));
-               _modalManager.close();
+                 _modalManager.close();
+                 $(".details-control").trigger("click");
                abp.event.trigger('app.createOrEditKeyResultModalSaved');
 			 }).always(function () {
                _modalManager.setBusy(false);

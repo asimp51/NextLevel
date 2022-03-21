@@ -1,6 +1,25 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="IncidentResponce">Incident responce</text>
+  <texts>    <text name="CreateNewKeyResults">Create new key results</text>
+    <text name="EditKeyResults">Edit key results</text>
+    <text name="DeleteKeyResults">Delete key results</text>
+    <text name="LinkedCorporateObjective">Linked corporate objective</text>
+    <text name="GRC.ObjectiveManagement.LinkedCorporateObjective">LinkedCorporateObjective</text>
+    <text name="LinkedCorporateObjectivesHeaderInfo">Linked corporate objectives header info</text>
+    <text name="CreateNewLinkedCorporateObjective">Create new linked corporate objective</text>
+    <text name="EditLinkedCorporateObjective">Edit linked corporate objective</text>
+    <text name="DeleteLinkedCorporateObjective">Delete linked corporate objective</text>
+    <text name="LinkedCorporateObjectives">Linked corporate objectives</text>
+    <text name="CorporateObjectiveObjective">Corporate objective objective</text>
+    <text name="PickCorporateObjective">Pick corporate objective</text>
+    <text name="CorporateObjective">Corporate objective</text>
+    <text name="GRC.ObjectiveManagement.CorporateObjective">CorporateObjective</text>
+    <text name="CorporateObjectivesHeaderInfo">Corporate objectives header info</text>
+    <text name="CreateNewCorporateObjective">Create new corporate objective</text>
+    <text name="EditCorporateObjective">Edit corporate objective</text>
+    <text name="DeleteCorporateObjective">Delete corporate objective</text>
+    <text name="CorporateObjectives">Corporate objectives</text>
+    <text name="IncidentResponce">Incident responce</text>
     <text name="GRC.Inspection.IncidentResponce">IncidentResponce</text>
     <text name="Reportable">Reportable</text>
     <text name="ExternalOrganization">External organization</text>
@@ -1060,7 +1079,9 @@
     <text name="KeyResult">Key result</text>
     <text name="GRC.ObjectiveManagement.KeyResult">KeyResult</text>
     <text name="Score">Score</text>
-    <text name="AddKeyResult">AddKeyResult</text>
+    <text name="Taskslist">Tasks list</text>
+
+    <text name="AddKeyResult">Add key result</text>
 
     <text name="AssingedTo">Assinged To</text>
 
@@ -1102,6 +1123,12 @@
     <text name="AgendaMinuteNotes">Agenda minute notes</text>
     <text name="PickAgendaMinute">Pick agenda minute</text>
     <text name="TaskStatus">Task status</text>
+    <text name="Tasks">Tasks</text>
+    <text name="MeetingObjective">Meeting Objective</text>
+    <text name="MeetingPurpose">Enter the purpose and objectivesof the meeting</text>
+
+    <text name="CompletedTasks">Completed Tasks</text>
+
     <text name="TaskPriority">Task priority</text>
     <text name="TaskTitle">Task title</text>
     <text name="ModuleId">Module id</text>
@@ -1137,6 +1164,8 @@
     <text name="EditMeetingAttendee">Edit meeting attendee</text>
     <text name="DeleteMeetingAttendee">Delete meeting attendee</text>
     <text name="MeetingAttendees">Meeting attendees</text>
+    <text name="Attendees">Attendees</text>
+
     <text name="ManagementReviewMeetingLocation">Management review meeting location</text>
     <text name="PickManagementReview">Pick management review</text>
     <text name="IsNotify">Is notify</text>
@@ -2156,6 +2185,8 @@
     <text name="Endtime">End time</text>
     <text name="MeetinglocationOrMeetinglink">Meeting location Or Meeting link</text>
     <text name="Thismeetingwillcoverthefollowingkeytopics">This meeting will cover the following key topics</text>
+    <text name="Thismeetingcoveredthefollowingkeytopics">This meeting covered the following key topics</text>
+
     <text name="SignAndNotify">Sign and Notify</text>
     <text name="SaveAndEnd">Sign and End</text>
     <text name="CreateTask">Create Task</text>
@@ -2343,6 +2374,9 @@
     <text name="InternalAuditPlanAuditors">Internal audit plan auditors</text>
     <text name="GRC.InternalAudit.InternalAuditPlan">InternalAuditPlan</text>
     <text name="StartDate">Start Date</text>
+    <text name="StartDateTime">Start Date and Time</text>
+    <text name="EndDateTime">End Date and Time</text>
+
     <text name="Setup">Setup</text>
 
     <text name="InternalAuditPlansHeaderInfo">Internal audit plans header info</text>

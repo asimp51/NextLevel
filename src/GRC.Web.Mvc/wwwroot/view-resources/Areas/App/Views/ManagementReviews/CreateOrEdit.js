@@ -716,7 +716,6 @@
             $("#Participant :selected").each(function () {
                 var json = {};
                 json["Id"] = this.value;
-                json["ProfileId"] = this.title || null;
                 json["Name"] = this.text || '';
 
                 Participant.push(json);

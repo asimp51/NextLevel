@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_LinkedCorporateObjectives = "Pages.LinkedCorporateObjectives";
+        public const string Pages_LinkedCorporateObjectives_Create = "Pages.LinkedCorporateObjectives.Create";
+        public const string Pages_LinkedCorporateObjectives_Edit = "Pages.LinkedCorporateObjectives.Edit";
+        public const string Pages_LinkedCorporateObjectives_Delete = "Pages.LinkedCorporateObjectives.Delete";
+
+        public const string Pages_CorporateObjectives = "Pages.CorporateObjectives";
+        public const string Pages_CorporateObjectives_Create = "Pages.CorporateObjectives.Create";
+        public const string Pages_CorporateObjectives_Edit = "Pages.CorporateObjectives.Edit";
+        public const string Pages_CorporateObjectives_Delete = "Pages.CorporateObjectives.Delete";
+
         public const string Pages_IncidentResponces = "Pages.IncidentResponces";
         public const string Pages_IncidentResponces_Create = "Pages.IncidentResponces.Create";
         public const string Pages_IncidentResponces_Edit = "Pages.IncidentResponces.Edit";

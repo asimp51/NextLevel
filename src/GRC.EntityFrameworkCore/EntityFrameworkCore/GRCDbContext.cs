@@ -56,6 +56,14 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+
+        public virtual DbSet<KeyResult> KeyResults { get; set; }
+
+        public virtual DbSet<Todolist> Todolists { get; set; }
+        public virtual DbSet<LinkedCorporateObjective> LinkedCorporateObjectives { get; set; }
+
+        public virtual DbSet<CorporateObjective> CorporateObjectives { get; set; }
+
         public virtual DbSet<IncidentResponce> IncidentResponces { get; set; }
 
         public virtual DbSet<IncidentUnsafePractice> IncidentUnsafePractices { get; set; }
@@ -206,13 +214,11 @@ namespace GRC.EntityFrameworkCore
 
         public virtual DbSet<TblTeam> TblTeams { get; set; }
 
-        public virtual DbSet<KeyResult> KeyResults { get; set; }
 
         public virtual DbSet<Quarter> Quarters { get; set; }
 
         public virtual DbSet<TaskAssignee> TaskAssignees { get; set; }
-
-        public virtual DbSet<Todolist> Todolists { get; set; }
+      
 
         public virtual DbSet<MeetingAttendee> MeetingAttendees { get; set; }
 
@@ -815,7 +821,19 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<IncidentResponce>(i =>
+           
+           
+           
+           
+ modelBuilder.Entity<LinkedCorporateObjective>(l =>
+            {
+                l.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<CorporateObjective>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentResponce>(i =>
             {
                 i.HasIndex(e => new { e.TenantId });
             });

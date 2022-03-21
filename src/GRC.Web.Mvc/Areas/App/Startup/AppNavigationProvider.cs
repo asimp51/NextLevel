@@ -16,6 +16,30 @@ namespace GRC.Web.Areas.App.Startup
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fal fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
 //.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.LinkedCorporateObjectives,
+//                        L("LinkedCorporateObjectives"),
+//                        url: "App/LinkedCorporateObjectives",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LinkedCorporateObjectives)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.CorporateObjectives,
+//                        L("CorporateObjectives"),
+//                        url: "App/CorporateObjectives",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorporateObjectives)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.KeyResults,
+//                        L("KeyResults"),
+//                        url: "App/KeyResults",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_KeyResults)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.IncidentResponces,
 //                        L("IncidentResponces"),
 //                        url: "App/IncidentResponces",

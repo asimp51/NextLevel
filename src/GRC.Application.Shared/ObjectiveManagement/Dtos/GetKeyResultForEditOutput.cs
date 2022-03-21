@@ -8,9 +8,9 @@ namespace GRC.ObjectiveManagement.Dtos
     {
 		public CreateOrEditKeyResultDto KeyResult { get; set; }
 
-		public string ObjectiveDescription { get; set;}
-
 		public string UserName { get; set;}
+
+		public string ObjectiveDescription { get; set;}
 
 
     }

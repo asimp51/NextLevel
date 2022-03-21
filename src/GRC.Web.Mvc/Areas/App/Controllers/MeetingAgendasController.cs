@@ -102,6 +102,9 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_CreateOrEditModal", viewModel);
         }
+
+
+
         //        public async Task<ActionResult> ViewMeetingAgenda(int id)
         //        {
         //			var getMeetingAgendaForViewDto = await _meetingAgendasAppService.GetMeetingAgendaForView(id);

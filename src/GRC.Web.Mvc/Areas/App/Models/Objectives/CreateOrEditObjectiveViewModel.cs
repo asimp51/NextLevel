@@ -21,8 +21,9 @@ namespace GRC.Web.Areas.App.Models.Objectives
 
 		public string TblTeamTeamName { get; set;}
 
-        public List<CreateOrEditAgendaTaskDto> AgendaTask { get; set; }
-        public CreateOrEditAgendaTaskDto AgendaTaskSingle { get; set; }
+        public List<CreateOrEditKeyResultDto> KeyResult { get; set; }
+        public CreateOrEditKeyResultDto KeyResultSingle { get; set; }
+        public List<int> LinkedCorporateObjective { get; set; }
 
 
         public List<ObjectiveObjectiveLevelLookupTableDto> ObjectiveObjectiveLevelList { get; set;}
@@ -34,7 +35,9 @@ public List<ObjectiveUserLookupTableDto> ObjectiveUserList { get; set;}
 
 public List<ObjectiveTblTeamLookupTableDto> ObjectiveTblTeamList { get; set;}
 
+        public List<ObjectiveObjectiveLevelLookupTableDto> CorporateObjectiveList { get; set; }
 
-	   public bool IsEditMode => Objective.Id.HasValue;
+
+        public bool IsEditMode => Objective.Id.HasValue;
     }
 }

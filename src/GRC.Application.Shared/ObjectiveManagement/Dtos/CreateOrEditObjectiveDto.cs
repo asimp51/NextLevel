@@ -60,8 +60,9 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string TeamName { get; set; }
 
+		public int[] CorporateObjectives { get; set; }
 
-		public List<CreateOrEditAgendaTaskDto> agendaTask { get; set; }
+		public List<CreateOrEditKeyResultDto> agendaTask { get; set; }
 
 		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 

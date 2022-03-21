@@ -17,4 +17,12 @@ namespace GRC.Web.Areas.App.Models.Todolists
 
 	   public bool IsEditMode => Todolist.Id.HasValue;
     }
+
+    public class TaskStatuses
+    {
+        public int Id { get; set; }
+
+        public string StatusName { get; set; }
+    }
+
 }

@@ -36,39 +36,27 @@ namespace GRC.ObjectiveManagement.Exporting
                     AddHeader(
                         sheet,
                         L("Title"),
-                        L("Status"),
-                        L("Score"),
-                        L("DueDate"),
                         L("ResultType"),
                         L("ResultTypeName"),
                         L("StartValue"),
                         L("TargetValue"),
-                        L("Progress"),
-                        (L("Objective")) + L("Description"),
-                        (L("User")) + L("Name")
+                        (L("User")) + L("Name"),
+                        (L("Objective")) + L("Description")
                         );
 
                     AddObjects(
                         sheet, 2, keyResults,
                         _ => _.KeyResult.Title,
-                        _ => _.KeyResult.Status,
-                        _ => _.KeyResult.Score,
-                        _ => _timeZoneConverter.Convert(_.KeyResult.DueDate, _abpSession.TenantId, _abpSession.GetUserId()),
                         _ => _.KeyResult.ResultType,
                         _ => _.KeyResult.ResultTypeName,
                         _ => _.KeyResult.StartValue,
                         _ => _.KeyResult.TargetValue,
-                        _ => _.KeyResult.Progress,
-                        _ => _.ObjectiveDescription,
-                        _ => _.UserName
+                        _ => _.UserName,
+                        _ => _.ObjectiveDescription
                         );
 
 					
-					for (var i = 1; i <= keyResults.Count; i++)
-                    {
-                        SetCellDataFormat(sheet.GetRow(i).Cells[4], "yyyy-mm-dd");
-                    }
-                    sheet.AutoSizeColumn(4);
+					
                 });
         }
     }

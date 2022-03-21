@@ -377,18 +377,21 @@
             templateSelection: formatState1
 
         });
+        $("#objectiveLevelId,#CorporateObjectives,#userId").select2();
+
+
         $("#organizationUnitId").select2().on('select2:open', () => {
 
 
             //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
             $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
         })
-        $("#userId").select2().on('select2:open', () => {
+        //$("#userId").select2().on('select2:open', () => {
 
 
-            //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
-            $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
-        })
+        //    //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+        //    $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+        //})
         $("#teamId").select2().on('select2:open', () => {
 
             //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
@@ -400,7 +403,7 @@
             _$objectiveInformationForm.find('input[name=teamId]').val('');
         });
 
-        $(document).on("change", "#teamId",function () {
+        $(document).on("change", "#teamId", function () {
             //alert($(this).val())
             debugger;
             $this = this.value;
@@ -419,7 +422,7 @@
             });
 
         });
-       
+
 
 
 
@@ -465,7 +468,7 @@
             debugger;
             $.each(objective, function (i, val) {
 
-                val.AssignedToName = $("select[name='Repeated[" + i + "][assignedTo]'] option:selected").html();
+                val.AssignedToName = $("select[name='Repeated[" + i + "][userId]'] option:selected").html();
                 val.Score = $("select[name='Repeated[" + i + "][resultType]'] option:selected").html();
 
                 //NewPurchaseItemExist = {

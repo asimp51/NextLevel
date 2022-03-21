@@ -16,6 +16,9 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Abp.Domain.Uow;
+using Microsoft.Extensions.Hosting;
+using System.IO;
 
 namespace GRC.MRM
 {
@@ -25,15 +28,17 @@ namespace GRC.MRM
 		 private readonly IRepository<Todolist> _todolistRepository;
 		 private readonly ITodolistsExcelExporter _todolistsExcelExporter;
 		 private readonly IRepository<User,long> _lookup_userRepository;
-		 
+		private readonly IUnitOfWorkManager _unitOfWorkManager;
+		private readonly IHostEnvironment _env;
 
-		  public TodolistsAppService(IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public TodolistsAppService(IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_todolistRepository = todolistRepository;
 			_todolistsExcelExporter = todolistsExcelExporter;
 			_lookup_userRepository = lookup_userRepository;
-		
-		  }
+			_env = env;
+			_unitOfWorkManager = unitOfWorkManager;
+		}
 
 		 public async Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input)
          {
@@ -45,11 +50,7 @@ namespace GRC.MRM
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
 						.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
-						.WhereIf(input.MinTaskIdFilter != null, e => e.TaskId >= input.MinTaskIdFilter)
-						.WhereIf(input.MaxTaskIdFilter != null, e => e.TaskId <= input.MaxTaskIdFilter)
-						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
-						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
-						.WhereIf(input.IsCompletedFilter > -1,  e => (input.IsCompletedFilter == 1 && e.IsCompleted) || (input.IsCompletedFilter == 0 && !e.IsCompleted) )
+						.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.Id)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter);
 
 			var pagedAndFilteredTodolists = filteredTodolists
@@ -63,13 +64,18 @@ namespace GRC.MRM
                          select new GetTodolistForViewDto() {
 							Todolist = new TodolistDto
 							{
-                                Title = o.Title,
-                                Description = o.Description,
-                                DueDate = o.DueDate,
-                                TaskId = o.TaskId,
-                                Progress = o.Progress,
-                                IsCompleted = o.IsCompleted,
-                                Id = o.Id
+								Status = o.Status,
+								Priority = o.Priority,
+								Description = o.Description,
+								FilePath = o.FilePath == null ? "" : Path.Combine(_env.ContentRootPath + o.FilePath),
+								FileName = o.FilePath == null ? "" : Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
+								FileExtension = o.FilePath == null ? "" : Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+								Title = o.Title,
+								ModuleId = o.ModuleId,
+								Progress = o.Progress.Value,
+								MasterRecordId = o.MasterRecordId,
+								Id = o.Id,
+								AssignedTo = o.AssignedTo
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
 						};
@@ -160,8 +166,14 @@ namespace GRC.MRM
          public async Task Delete(EntityDto input)
          {
             await _todolistRepository.DeleteAsync(input.Id);
-         } 
-
+         }
+		public async Task<List<TodolistDto>> GetTasks()
+		{
+			var Tasks = ObjectMapper.Map<List<TodolistDto>>((from at in await _todolistRepository.GetAllListAsync()
+															   where /*at.AssignedTo == AbpSession.UserId.Value &&*/ at.ModuleId != 2
+															   select at).ToList());
+			return Tasks;
+		}
 		public async Task<FileDto> GetTodolistsToExcel(GetAllTodolistsForExcelInput input)
          {
 			
@@ -172,8 +184,8 @@ namespace GRC.MRM
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
 						.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
-						.WhereIf(input.MinTaskIdFilter != null, e => e.TaskId >= input.MinTaskIdFilter)
-						.WhereIf(input.MaxTaskIdFilter != null, e => e.TaskId <= input.MaxTaskIdFilter)
+						.WhereIf(input.MinTaskIdFilter != null, e => e.ModuleId >= input.MinTaskIdFilter)
+						.WhereIf(input.MaxTaskIdFilter != null, e => e.ModuleId <= input.MaxTaskIdFilter)
 						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
 						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
 						.WhereIf(input.IsCompletedFilter > -1,  e => (input.IsCompletedFilter == 1 && e.IsCompleted) || (input.IsCompletedFilter == 0 && !e.IsCompleted) )
@@ -189,8 +201,8 @@ namespace GRC.MRM
                                 Title = o.Title,
                                 Description = o.Description,
                                 DueDate = o.DueDate,
-                                TaskId = o.TaskId,
-                                Progress = o.Progress,
+								ModuleId = o.ModuleId,
+								Status = o.Status,
                                 IsCompleted = o.IsCompleted,
                                 Id = o.Id
 							},
@@ -221,7 +233,7 @@ namespace GRC.MRM
             var UserTodo = (from o in await _todolistRepository.GetAllListAsync()
 							   join o1 in await _lookup_userRepository.GetAllListAsync() on o.AssignedTo equals o1.Id into j1
 							   from s1 in j1.DefaultIfEmpty()
-							   where o.TaskId== TaskId
+							   where o.MasterRecordId== TaskId && o.ModuleId==2
 							select new GetTodolistForViewDto()
 							   {
 								   Todolist = new TodolistDto
@@ -229,8 +241,8 @@ namespace GRC.MRM
 									   Title = o.Title,
 									   Description = o.Description,
 									   DueDate = o.DueDate,
-									   TaskId = o.TaskId,
-									   Progress = o.Progress,
+									   ModuleId = o.ModuleId,
+									   Status = o.Status,
 									   IsCompleted = o.IsCompleted,
 									   Id = o.Id,
 									   AssignedTo=o.AssignedTo

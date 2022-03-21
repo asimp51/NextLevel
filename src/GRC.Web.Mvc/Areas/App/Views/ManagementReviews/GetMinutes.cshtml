@@ -88,7 +88,7 @@
                                     <strong>   @L("Duration"):</strong>
                                 </td>
                                 <td>
-                                    @itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime)
+                                    @(itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours == 0 ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes+" Minutes" : itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours+ " Hour")
                                 </td>
                             </tr>
                             <tr>
@@ -155,7 +155,7 @@
                     <table class="table mt-5">
                         <thead class="bg-primary-500">
                             <tr>
-                                <th class=""> @L("Thismeetingwillcoverthefollowingkeytopics") : @L("MeetingAgenda")</th>
+                                <th class=""> @L("Thismeetingcoveredthefollowingkeytopics") : @L("MeetingAgenda")</th>
 
                             </tr>
                         </thead>
@@ -176,17 +176,17 @@
 
         <div class="row">
             <div class="col-md-2">
-                <label for="ManagementReview_StartTime"><strong> @L("Invitees"):</strong></label>
+                <label for="ManagementReview_StartTime"><strong> @L("Attendees"):</strong></label>
             </div>
             <div class="col-md-10">
                 @foreach (var itma in itm.Participant)
                 {
                     var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itma.Id + "&profilePictureId=" + @itma.ProfilePictureId;
 
-                    <a href="#" class="btn-m-s">
+                <a href="#" class="btn-m-s">
 
-                        <img src="@profilePicture" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name
-                    </a>
+                    <img src="@profilePicture" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name @itma.Surname
+                </a>
                 }
 
             </div>
@@ -197,7 +197,7 @@
         <div class="row">
             <div class="col-sm-12">
                 <div class="table-responsive">
-                    <table class="table mt-5">
+                    <table class="table mt-3">
                         <thead class="bg-primary-500">
                             <tr>
                                 <th class=""> @L("Thismeetingwillcoverthefollowingkeytopics") : @L("MeetingMinutes")</th>

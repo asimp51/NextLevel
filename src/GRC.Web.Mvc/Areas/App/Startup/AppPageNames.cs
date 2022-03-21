@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string LinkedCorporateObjectives = "ObjectiveManagement.LinkedCorporateObjectives";
+            public const string CorporateObjectives = "ObjectiveManagement.CorporateObjectives";
             public const string IncidentResponces = "Inspection.IncidentResponces";
             public const string IncidentUnsafePractices = "Inspection.IncidentUnsafePractices";
             public const string IncidentUnsafeWorkplaces = "Inspection.IncidentUnsafeWorkplaces";

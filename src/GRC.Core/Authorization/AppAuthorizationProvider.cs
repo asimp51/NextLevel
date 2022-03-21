@@ -30,6 +30,27 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var keyResults = pages.CreateChildPermission(AppPermissions.Pages_KeyResults, L("KeyResults"));
+            keyResults.CreateChildPermission(AppPermissions.Pages_KeyResults_Create, L("CreateNewKeyResults"));
+            keyResults.CreateChildPermission(AppPermissions.Pages_KeyResults_Edit, L("EditKeyResults"));
+            keyResults.CreateChildPermission(AppPermissions.Pages_KeyResults_Delete, L("DeleteKeyResults"));
+
+
+
+            var linkedCorporateObjectives = pages.CreateChildPermission(AppPermissions.Pages_LinkedCorporateObjectives, L("LinkedCorporateObjectives"));
+            linkedCorporateObjectives.CreateChildPermission(AppPermissions.Pages_LinkedCorporateObjectives_Create, L("CreateNewLinkedCorporateObjective"));
+            linkedCorporateObjectives.CreateChildPermission(AppPermissions.Pages_LinkedCorporateObjectives_Edit, L("EditLinkedCorporateObjective"));
+            linkedCorporateObjectives.CreateChildPermission(AppPermissions.Pages_LinkedCorporateObjectives_Delete, L("DeleteLinkedCorporateObjective"));
+
+
+
+            var corporateObjectives = pages.CreateChildPermission(AppPermissions.Pages_CorporateObjectives, L("CorporateObjectives"));
+            corporateObjectives.CreateChildPermission(AppPermissions.Pages_CorporateObjectives_Create, L("CreateNewCorporateObjective"));
+            corporateObjectives.CreateChildPermission(AppPermissions.Pages_CorporateObjectives_Edit, L("EditCorporateObjective"));
+            corporateObjectives.CreateChildPermission(AppPermissions.Pages_CorporateObjectives_Delete, L("DeleteCorporateObjective"));
+
+
+
             var incidentResponces = pages.CreateChildPermission(AppPermissions.Pages_IncidentResponces, L("IncidentResponces"));
             incidentResponces.CreateChildPermission(AppPermissions.Pages_IncidentResponces_Create, L("CreateNewIncidentResponce"));
             incidentResponces.CreateChildPermission(AppPermissions.Pages_IncidentResponces_Edit, L("EditIncidentResponce"));
@@ -558,10 +579,7 @@ namespace GRC.Authorization
 
 
 
-            var keyResults = pages.CreateChildPermission(AppPermissions.Pages_KeyResults, L("KeyResults"));
-            keyResults.CreateChildPermission(AppPermissions.Pages_KeyResults_Create, L("CreateNewKeyResult"));
-            keyResults.CreateChildPermission(AppPermissions.Pages_KeyResults_Edit, L("EditKeyResult"));
-            keyResults.CreateChildPermission(AppPermissions.Pages_KeyResults_Delete, L("DeleteKeyResult"));
+           
 
 
 

@@ -37,16 +37,10 @@
 
 
             </div>
-            <div id="agendatask" class="col-md-9"  @Html.Raw(Model.AgendaMinute.AssignTask == false ? ("style=display:none") : ("style=display:block"))>
-
-                <button style="float:right" id="CreateNewAgendaTaskButton" class="btn btn-sm btn-info ml-auto waves-effect waves-themed blue"><i class="fa fa-plus"></i> @L("CreateNewAgendaTask")</button>
-
-
-            </div>
+           
         </div>
 
     </form>
-    <div @Html.Raw(Model.AgendaMinute.AssignTask == false ? ("style=display:none;padding-top:30px;padding-bottom:30px") : ("style=display:block;padding-top:30px;padding-bottom:30px")) id="AllTasks">
 
 
 
@@ -54,8 +48,9 @@
 
 
 
+        <button @Html.Raw(Model.AgendaMinute.AssignTask == false ? ("style=display:none") : ("style=display:block;float:left")) id="agendatask" class="btn btn-primary btn-sm mr-3"><i class="fa fa-plus"></i> @L("CreateNewAgendaTask")</button>
 
-        <table id="AgendaTasksTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+        <table @Html.Raw(Model.AgendaMinute.AssignTask == false ? ("style=display:none;padding-top:30px;padding-bottom:30px") : ("style=display:block;padding-top:30px;padding-bottom:30px")) id="AllTasks" class="table table-striped table-bordered  table-sm table-hover">
             <thead>
                 <tr>
 
@@ -72,7 +67,7 @@
             </thead>
         </table>
 
-    </div>
+    
       
 </div>
 

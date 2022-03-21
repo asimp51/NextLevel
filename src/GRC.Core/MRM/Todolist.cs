@@ -22,10 +22,15 @@ namespace GRC.MRM
 		
 		public virtual DateTime DueDate { get; set; }
 		
-		public virtual int TaskId { get; set; }
-		
-		public virtual int Progress { get; set; }
-		
+		public virtual int ModuleId { get; set; }
+
+		public virtual int MasterRecordId { get; set; }
+
+		public virtual int? Progress { get; set; }
+		public virtual int? Priority { get; set; }
+
+		public virtual int? Status { get; set; }
+
 		public virtual bool IsCompleted { get; set; }
 		
 
@@ -33,6 +38,15 @@ namespace GRC.MRM
 		
         [ForeignKey("AssignedTo")]
 		public User AssignedToFk { get; set; }
-		
-    }
+
+		public virtual string FilePath { get; set; }
+
+		public virtual string FileExtension { get; set; }
+
+		public virtual string FileName { get; set; }
+
+		public virtual int? FileSize { get; set; }
+		public virtual string Color { get; set; }
+
+	}
 }
