@@ -1308,7 +1308,9 @@
     <text name="EditContextOfOrganization">Edit context of organization</text>
     <text name="DeleteContextOfOrganization">Delete context of organization</text>
     <text name="ContextOfOrganizations">Context of organizations</text>
-    <text name="ObjectiveResponsibility">Objective responsibility</text>
+    <text name="ObjectiveResponsibility">Primary Responsibility</text>
+    <text name="Department/Team">Department / Team</text>
+
     <text name="GRC.ObjectiveManagement.ObjectiveResponsibility">ObjectiveResponsibility</text>
     <text name="ObjectiveResponsibilitiesHeaderInfo">Objective responsibilities header info</text>
     <text name="CreateNewObjectiveResponsibility">Create new objective responsibility</text>

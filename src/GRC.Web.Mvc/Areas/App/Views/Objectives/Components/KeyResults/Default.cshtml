@@ -105,7 +105,7 @@
                                                 <div class="col-sm-3">
                                                     <div class="form-group">
                                                         <label for="assignedTo">@L("AssignedTo")</label>
-                                                        @Html.DropDownList("assignedTo", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", ""), @L("SelectAUser"), new { @class = "form-control" })
+                                                        @Html.DropDownList("assignedTo", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", ""), @L("SelectAUser"), new { @class = "form-control select2" })
                                                     </div>
 
                                                 </div>
@@ -155,7 +155,41 @@
             </div>
         </div>
         <script>
+            function formatState(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var profileId = (state.element.title == "" ? null : state.element.title)
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
 
+                var $state = $(
+                    '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+                );
+                return $state;
+
+            }
+            function formatState1(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var profileId = (state.element.title == "" ? null : state.element.title)
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+                var $state = $(
+                    '<span><img class="profile-image-sm rounded-circle" /> <span></span></span>'
+                );
+
+                // Use .text() instead of HTML string concatenation to avoid script injection issues
+                $state.find("span").text(state.text);
+                $state.find("img").attr("src", profilePicture);
+
+                return $state;
+            }
+
+            $(".select2").select2({
+                templateResult: formatState,
+                templateSelection: formatState1
+
+            });
 
                         var userSelectColor = $('.js-update-hdr-color > [data-class]');
                         $('.js-update-hdr-color > [data-class]').on('click', function () {

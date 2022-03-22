@@ -4828,7 +4828,7 @@ a.badge-dark.focus,a.badge-dark:focus{
     color:#fff;
     text-align:center;
     white-space:nowrap;
-    background-color:#341F97;
+    background-color: #1DD1A1;
     -webkit-transition:width .6s ease;
     transition:width .6s ease
 }

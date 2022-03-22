@@ -24,6 +24,7 @@ using Microsoft.EntityFrameworkCore;
 using Abp.Authorization.Users;
 using GRC.MRM;
 using GRC.Lookups;
+using System.Text.RegularExpressions;
 
 namespace GRC.ObjectiveManagement
 {
@@ -61,8 +62,11 @@ namespace GRC.ObjectiveManagement
 			_linkedCorporateObjectiveRepository = linkedCorporateObjectiveRepository;
 
 	}
-
-	public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input)
+		public static string StripHTML(string input)
+		{
+			return Regex.Replace(input, "<.*?>", String.Empty);
+		}
+		public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input)
          {
 			
 			var filteredObjectives = _objectiveRepository.GetAll()
@@ -114,7 +118,7 @@ namespace GRC.ObjectiveManagement
 							 select new GetObjectiveForViewDto() {
 								 Objective = new ObjectiveDto
 								 {
-									 Description = System.Web.HttpUtility.HtmlDecode(o.Description),
+									 Description = StripHTML(o.Description),
 									 IsArchieve = o.IsArchieve,
 									 Score = o.Score,
 									 ObjectivePeriod = o.ObjectivePeriod,
@@ -123,10 +127,11 @@ namespace GRC.ObjectiveManagement
 									 IsQuarterly = o.IsQuarterly,
 									 Progress = o.Progress,
 									 IsTeam = o.IsTeam,
-									 Id = o.Id
+									 Id = o.Id,
+									 UserId=o.UserId
 								 },
 								 ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
-								 OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
+								 OrganizationUnitDisplayName = o.IsTeam.Value==1 ?  s2.DisplayName.ToString() : s4.TeamName.ToString(),
 								 UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
 								 TblTeamTeamName = s4 == null || s4.TeamName == null ? "" : s4.TeamName.ToString(),
 								 TblTeamId = (from u in _tblTeamMemberRepository.GetAll() where u.TblTeamId == o.TeamId select u.UserId).ToList()
@@ -208,16 +213,16 @@ namespace GRC.ObjectiveManagement
 			}
 			foreach (var item in input.agendaTask)
 			{
-				var agendaTask = ObjectMapper.Map<KeyResult>(item);
+				var keyResult = ObjectMapper.Map<KeyResult>(item);
 
-
+				keyResult.Progress = 0;
 				if (AbpSession.TenantId != null)
 				{
-					agendaTask.TenantId = (int?)AbpSession.TenantId;
+					keyResult.TenantId = (int?)AbpSession.TenantId;
 				}
-				agendaTask.ObjectiveId = id;
+				keyResult.ObjectiveId = id;
 
-				await _keyResultRepository.InsertOrUpdateAsync(agendaTask);
+				await _keyResultRepository.InsertOrUpdateAsync(keyResult);
 			}
 		}
 

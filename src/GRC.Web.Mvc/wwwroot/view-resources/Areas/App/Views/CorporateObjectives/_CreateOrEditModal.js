@@ -32,8 +32,69 @@
                 },
 
                 hide: function (deleteElement) {
-                    if (confirm('Are you sure you want to delete this element?')) {
+                    var params = [this];
+                    debugger
+                    var id = "";
+                    if ($(this).find("input").length != 0) {
+                        id = $(this).find("input").val();
+                    }
+                    if (id != "") {
+                        abp.message.confirm(
+                            '',
+                            app.localize('AreYouSure'),
+                            function (isConfirmed) {
+                                if (isConfirmed) {
+                                    _corporateObjectivesService.delete({
+                                        id: id
+                                    }).done(function () {
+                                        $(this).slideUp(deleteElement);
+                                        abp.event.trigger('app.createOrEditCorporateObjectiveModalSaved');
+
+                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                        //var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                                        //for (let i = 0; i < repeaterItems; i++) {
+                                        //    if ((parseInt(this.innerText) - 1) == i) {
+                                        //        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                        //    }
+                                        //    else if ((parseInt(this.innerText) - 1) < i) {
+                                        //        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                        //        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                                        //    }
+                                        //    else {
+                                        //        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                        //        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                                        //    }
+                                        //    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        //}
+                                    });
+                                }
+                            }
+                        );
+                    }
+                    else {
                         $(this).slideUp(deleteElement);
+                        //var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                        //for (let i = 0; i < repeaterItems; i++) {
+                        //    if ((parseInt(this.innerText) - 1) == i) {
+                        //        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                        //    }
+                        //    else if ((parseInt(this.innerText) - 1) < i) {
+                        //        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                        //        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                        //    }
+                        //    else {
+                        //        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                        //        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                        //    }
+                        //}
                     }
                 }
             });

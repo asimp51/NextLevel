@@ -7,6 +7,8 @@
 @{ ViewBag.CurrentPageName = AppPageNames.Common.Objectives; }
 @section Scripts
 {
+    <script src="/lib/jquery.nestable.min.js"></script>
+
     <script src="/lib/FamilyTree/Family-Tree-Organization-Chart-jHTree/js/jquery-ui-1.10.4.custom.min.js" asp-append-version="true"></script>
 
     <script src="/lib/FamilyTree/Family-Tree-Organization-Chart-jHTree/js/jQuery.jHTree.js" asp-append-version="true"></script>
@@ -16,6 +18,10 @@
     <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
 
 
+
+
+
+
 }
 @section Styles
 {
@@ -23,6 +29,12 @@
     <link rel="stylesheet" href="/lib/FamilyTree/Family-Tree-Organization-Chart-jHTree/CSS/jHTree.css" asp-append-version="true" />
     <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.1/themes/base/jquery-ui.css">
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/nestable2/1.6.0/jquery.nestable.css">*@
+
+
+
+
+
 
     <style>
         td.details-control {
@@ -33,6 +45,8 @@
         tr.shown td.details-control {
             background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
         }
+
+
     </style>
 }
 <input type="hidden" id="MasterRecordId">
@@ -65,6 +79,8 @@
                             <th></th>
                             <th>@L("Description")</th>
                             <th>@L("ObjectiveLevelLevelName")</th>
+                            <th>@L("Department/Team")</th>
+                            <th>@L("Responsibility")</th>
                             <th>@L("Progress")</th>
                             @*<th>@L("Actions")</th>*@
 

@@ -14,7 +14,7 @@
             edit: abp.auth.hasPermission('Pages.Objectives.Edit'),
             'delete': abp.auth.hasPermission('Pages.Objectives.Delete')
         };
-        var _agendaTasksService = abp.services.app.agendaTasks;
+        var _keyResultsService = abp.services.app.keyResults;
 
 
         var _createOrEditModal = new app.ModalManager({
@@ -168,9 +168,49 @@
                     data: "objectiveLevelLevelName",
                     name: "objectiveLevelFk.levelName"
                 },
-
                 {
                     targets: 3,
+                    data: "organizationUnitDisplayName",
+                    name: "OrganizationUnitDisplayName"
+
+
+                },
+                {
+                    targets: 4,
+                    data: "",
+                    render: function (userName2, type, row, meta) {
+                        debugger;
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
+                        var html = '<a href="#" class="btn-m-s"><img src = "' + profilePicture + '"}" class="profile-image-sm rounded-circle">  </a >';
+                        if (row.tblTeamId.length > 0) {
+                            for (i = 0; i < row.tblTeamId.length; i++) {
+                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.tblTeamId[i];
+                                html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '"}" class="profile-image-sm rounded-circle">  </a >';
+                            }
+                        }
+                        `<div class="fs-sm d-flex align-items-center flex-row-reverse">
+                                ${html}
+                         </div>`
+                        //var $container = $("<span/>");
+                        //var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
+
+                        // if (profilePicture) {
+                        //     var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                        //     var $img = $("<img/>")
+                        //         .addClass("profile-image-sm rounded-circle")
+                        //         .attr("src", profilePicture);
+
+                        //     $link.append($img);
+                        //     $container.append($link);
+                        // }
+
+                        // $container.append(userName2);
+                        return html;
+                    }
+                },
+
+                {
+                    targets: 5,
                     data: "objective.progress",
                     name: "progress",
                     render: function (progress) {
@@ -224,55 +264,55 @@
             else {
                 row.child(format(row.data())).show();
                 tr.addClass('shown');
-                $(".Prog").ionRangeSlider({
-                    min: 0,
-                    max: 100,
-                    // from: 550
-                    grid: true,
-                    prefix: "%",
-                    onChange: function (data) {
-                        // Called every time handle position is changed
-                        debugger;
-                        // alert(data.input[0].id)
-                        //console.log(data.from);
-                        //alert("change"+data.from)
-                        //alert("change" + data.to)
-                        //alert("change" + data.from_percent)
-                        _agendaTasksService.update({
-                            id: data.input[0].id,
-                            progress: data.from,
-                            // contentType: "application/json; charset=utf-8",
-                            //data: JSON.stringify({
-                            //    "Progress": data.from,
+                //    $(".Prog").ionRangeSlider({
+                //        min: 0,
+                //        max: 100,
+                //        // from: 550
+                //        grid: true,
+                //        prefix: "%",
+                //        onChange: function (data) {
+                //            // Called every time handle position is changed
+                //            debugger;
+                //            // alert(data.input[0].id)
+                //            //console.log(data.from);
+                //            //alert("change"+data.from)
+                //            //alert("change" + data.to)
+                //            //alert("change" + data.from_percent)
+                //            _keyResultsService.update({
+                //                id: data.input[0].id,
+                //                progress: data.from,
+                //                // contentType: "application/json; charset=utf-8",
+                //                //data: JSON.stringify({
+                //                //    "Progress": data.from,
 
-                            //}),
+                //                //}),
 
-                        }).done(function (data) {
-                            //  abp.notify.info(app.localize('SavedSuccessfully'));
-                            //$("#P" + data.id).attr("data-percent", data.progress.toString());
-                            var dataR = $("#MasterRecordId").val();
-                            $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
+                //            }).done(function (data) {
+                //                //  abp.notify.info(app.localize('SavedSuccessfully'));
+                //                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                //                var dataR = $("#MasterRecordId").val();
+                //                $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
 
-                        })
+                //            })
 
-                    },
+                //        },
 
-                    //onFinish: function (data) {
-                    //    // Called then action is done and mouse is released
+                //        //onFinish: function (data) {
+                //        //    // Called then action is done and mouse is released
 
-                    //    console.log(data.to);
-                    //    alert("finish" +data.to)
+                //        //    console.log(data.to);
+                //        //    alert("finish" +data.to)
 
-                    //},
+                //        //},
 
-                    //onUpdate: function (data) {
-                    //    // Called then slider is changed using Update public method
+                //        //onUpdate: function (data) {
+                //        //    // Called then slider is changed using Update public method
 
-                    //    console.log(data.from_percent);
-                    //    alert("update" +data.from_percent)
+                //        //    console.log(data.from_percent);
+                //        //    alert("update" +data.from_percent)
 
-                    //}
-                });
+                //        //}
+                //    });
             }
         });
 
@@ -396,19 +436,17 @@
 
         // activate Nestable for list 1
         $('#nestable').nestable({
-            group: 1
+            group: 1,
+            onDragStart: function (l, e) {
+                return false
+                // l is the main container
+                // e is the element that was moved
+            }
         }).on('change', updateOutput);
 
-        // activate Nestable for list 2
-        //$('#nestable2').nestable({
-        //    group: 1
-        //}).on('change', updateOutput);
 
-        // output initial serialised data
-        updateOutput($('#nestable').data('output', $('#nestable-output')));
-        updateOutput($('#nestable2').data('output', $('#nestable2-output')));
 
-        $('#nestable-menu').click(function (e) {
+        $('#nestable-menu').on('click', function (e) {
             var target = $(e.target), action = target.data('action');
             if (action === 'expand-all') {
                 $('.dd').nestable('expandAll');

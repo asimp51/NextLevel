@@ -30,22 +30,47 @@
             format: 'L'
         });
 
+
+
+
+
         $('#kt_repeater_1').repeater({
             initEmpty: false,
 
             defaultValues: {
                 'text-input': 'foo'
             },
-
+            ready: function () {
+                $('.select2').select2({
+                    templateResult: formatState,
+                    templateSelection: formatState1
+                });
+            },
             show: function () {
+                debugger;
+                //name = $(this).find("select")[1].name;
+                //$('select[name="' +name+'"]').select2({
+                //    templateResult: formatState,
+                //    templateSelection: formatState1
+
+                //});
                 $(this).slideDown();
+
+                $('.select2').select2({
+                    templateResult: formatState,
+                    templateSelection: formatState1
+                });
+
             },
 
             hide: function (deleteElement) {
                 if (confirm('Are you sure you want to delete this element?')) {
                     $(this).slideUp(deleteElement);
                 }
-            }
+            },
+            //  isFirstItemUndeletable: true
+
+
         });
 
         CKEDITOR.replace('description', {
@@ -72,27 +97,6 @@
             format: 'DD/MM/YYYY'
         });
 
-        $('.repeater').repeater({
-            initEmpty: false,
-
-
-
-            show: function () {
-                $('.date-picker').datetimepicker({
-                    locale: abp.localization.currentLanguage.name,
-                    format: 'DD/MM/YYYY'
-                });
-
-
-                $(this).slideDown();
-            },
-
-            hide: function (deleteElement) {
-                if (confirm('Are you sure you want to delete this element?')) {
-                    $(this).slideUp(deleteElement);
-                }
-            }
-        });
 
 
 
@@ -372,12 +376,12 @@
             return $state;
         }
 
-        $("#userId").select2({
+        $(".select2").select2({
             templateResult: formatState,
             templateSelection: formatState1
 
         });
-        $("#objectiveLevelId,#CorporateObjectives,#userId").select2();
+        $("#objectiveLevelId,#CorporateObjectives,#Objective_ObjectivePeriod").select2();
 
 
         $("#organizationUnitId").select2().on('select2:open', () => {
@@ -433,13 +437,13 @@
 
             if ($this.attr('value') === "1") {
                 $("#Department").show();
-                $("#User").show();
+                //   $("#User").show();
                 $("#Team").hide();
                 $(".team").hide();
 
             } else if ($this.attr('value') === "2") {
                 $("#Department").hide();
-                $("#User").hide();
+                //   $("#User").hide();
                 $("#Team").show();
                 $(".team").show();
 
@@ -468,8 +472,9 @@
             debugger;
             $.each(objective, function (i, val) {
 
-                val.AssignedToName = $("select[name='Repeated[" + i + "][userId]'] option:selected").html();
+                val.AssignedToName = $("select[name='Repeated[" + i + "][assignedTo]'] option:selected").html();
                 val.Score = $("select[name='Repeated[" + i + "][resultType]'] option:selected").html();
+                val.userId = $("select[name='Repeated[" + i + "][assignedTo]'] option:selected").val();
 
                 //NewPurchaseItemExist = {
                 //    "ResultType": $("#resultType" + i).val(),//_Data.variantcode,

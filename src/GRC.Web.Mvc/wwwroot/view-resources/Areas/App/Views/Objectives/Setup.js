@@ -214,7 +214,7 @@
         });
 
 
-        var dataTable = _$corporateObjectivesTable.DataTable({
+        var dataTable1 = _$corporateObjectivesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -289,7 +289,7 @@
         });
 
         function getCorporateObjectives() {
-            dataTable.ajax.reload();
+            dataTable1.ajax.reload();
         }
 
         function deleteCorporateObjective(corporateObjective) {
