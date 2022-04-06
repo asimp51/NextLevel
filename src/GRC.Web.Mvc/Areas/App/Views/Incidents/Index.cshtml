@@ -88,7 +88,7 @@
         </div>*@
 </div>
 
-@await Component.InvokeAsync(typeof(IncidentStatsViewComponent), new { IsFavorite = true })
+@*@await Component.InvokeAsync(typeof(IncidentStatsViewComponent), new { IsFavorite = true })*@
 
 
 <div class="row">
@@ -96,55 +96,12 @@
         <div class="panel-content">
             <div class="border px-3 pt-3 pb-0 rounded">
                 <ul class="nav nav-pills" role="tablist">
-                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("IncidentStats")</a></li>
-                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("IncidentData")</a></li>
+                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("IncidentData")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("IncidentStats")</a></li>
                     @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>Time</a></li>*@
                 </ul>
                 <div class="tab-content py-3">
                     <div class="tab-pane fade active show" id="js_pill_border_icon-2" role="tabpanel">
-                        <table align="center" class="radio-btn">
-                            <tbody>
-                                <tr>
-                                    <td>
-                                        <button id="GetIncidentStatsButton" type="button" class="btn btn-sm btn-warning waves-effect waves-themed">
-                                            <span class="fal fa-filter mr-1"></span>
-                                            @L("Filter")
-                                        </button>
-                                    </td>
-                                    <td>
-                                        <button id="RefreshIncidentStatsButton" type="button" class="btn btn-sm btn-secondary waves-effect waves-themed">
-                                            <span class="fal fa-redo mr-1"></span>
-                                            @L("Refresh")
-                                        </button>
-                                    </td>
-
-
-                                </tr>
-                            </tbody>
-                        </table>
-                        <div class="alert alert-primary alert-dismissible mt-4">
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                <span aria-hidden="true">
-                                    <i class="fal fa-times"></i>
-                                </span>
-                            </button>
-                            <div class="d-flex flex-start w-100">
-                                <div class="mr-2">
-                                    <span class="icon-stack icon-stack-lg">
-                                        <i class="base-4 icon-stack-3x color-primary-400"></i>
-                                        <i class="base-4 icon-stack-2x color-primary-600 opacity-70"></i>
-                                        <i class="fal fa-search icon-stack-1x text-white opacity-90"></i>
-                                    </span>
-                                </div>
-                                <div class="d-flex flex-fill">
-                                    <div class="flex-fill">
-                                        <span class="h5">@L("YourFilterCriteria")</span>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
 
                         <div id="statViewC" class="mt-4">
                             @await Component.InvokeAsync(typeof(IncidentStatsViewComponent))

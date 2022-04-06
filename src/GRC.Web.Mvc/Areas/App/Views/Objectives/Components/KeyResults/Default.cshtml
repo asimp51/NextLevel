@@ -201,20 +201,68 @@
             var _keyResultsService = abp.services.app.keyResults;
                         var _objectivesService = abp.services.app.objectives;
 
-            $('.editdetailplan,.addKR').click(function (e) {
+            $(document).on("click",'.editdetailplan',function (e) {
                             debugger
                             e.stopImmediatePropagation();
                         var button = $(this);
-                _createOrEditModalKr.open({ id: button.attr("data-template-id"), MasterRecordId: $('#MasterRecordId').val() });
+                _createOrEditModalKr.open({ id: button.attr("data-template-id"), MasterRecordId: $('#MasterRecordId').val(), Description: $('#Description').val() });
 
 
-                    });
+            });
+            
+            $('.js-delete').click(function (e) {
+                debugger
+                e.stopImmediatePropagation();
+                var button = $(this);
+                deleteKeyResult(button.attr("data-template-id"))
 
-            var _createOrEditModalKr = new app.ModalManager({
-                        viewUrl: abp.appPath + 'App/KeyResults/CreateOrEditModal',
-                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KeyResults/_CreateOrEditModal.js',
-                        modalClass: 'CreateOrEditKeyResultModal'
-                    });
+            });
+
+            function deleteKeyResult(keyResult) {
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            debugger;
+                            _keyResultsService.updateProgress({
+                                id: keyResult,
+                                progress: @itm.KeyResult.StartValue,
+                                // contentType: "application/json; charset=utf-8",
+                                //data: JSON.stringify({
+                                //    "Progress": data.from,
+
+                                //}),
+
+                            }).done(function (data) {
+                                //  abp.notify.info(app.localize('SavedSuccessfully'));
+                                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                                var dataR = $("#MasterRecordId").val();
+                                //  $("#progress" + dataR).css('width', data + "%");
+                                $("#Ob" + dataR).find("td:eq(5) > small").text("Completion with:" + data + "%");
+
+                                $("#Ob" + dataR).find("td:eq(5) > div > div").css('width', data + "%");
+                                abp.event.trigger('app.UpdateObjective', {
+                                    Progress: data,
+
+                                });
+
+                            })
+                            _keyResultsService.delete({
+                                id: keyResult
+                            }).done(function () {
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                $(".details-control").trigger("click");
+
+
+                            });
+                        }
+                    }
+                );
+            }
+
+
+          
 
             if (@itm.KeyResult.UserId== abp.session.userId) {
 
@@ -249,9 +297,9 @@
                                         //$("#P" + data.id).attr("data-percent", data.progress.toString());
                                         var dataR = $("#MasterRecordId").val();
                             //  $("#progress" + dataR).css('width', data + "%");
-                            $("#Ob" + dataR).find("td:eq(3) > small").text("Completion with:" + data + "%");
+                            $("#Ob" + dataR).find("td:eq(5) > small").text("Completion with:" + data + "%");
 
-                            $("#Ob" + dataR).find("td:eq(3) > div > div").css('width', data + "%");
+                            $("#Ob" + dataR).find("td:eq(5) > div > div").css('width', data + "%");
                                         abp.event.trigger('app.UpdateObjective', {
                                 Progress: data,
 
@@ -392,4 +440,14 @@ else
     <p>
         No Record Found
     </p>
+
+    <script>
+        $(document).on("click", '.addKR', function (e) {
+            debugger
+            e.stopImmediatePropagation();
+            _createOrEditModalKr.open({ MasterRecordId: $('#MasterRecordId').val()});
+
+
+        });
+    </script>
 }

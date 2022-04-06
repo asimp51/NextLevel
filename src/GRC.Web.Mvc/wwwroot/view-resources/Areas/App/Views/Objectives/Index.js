@@ -52,6 +52,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+
             bFilter: false,
             'order': [[2, 'asc']],
             listAction: {
@@ -81,6 +82,77 @@
             "fnCreatedRow": function (nRow, aData, iDataIndex) {
                 $(nRow).attr('id', "Ob" + aData.objective.id);
             },
+            dom:
+                /*	--- Layout Structure 
+                    --- Options
+                    l	-	length changing input control
+                    f	-	filtering input
+                    t	-	The table!
+                    i	-	Table information summary
+                    p	-	pagination control
+                    r	-	processing display element
+                    B	-	buttons
+                    R	-	ColReorder
+                    S	-	Select
+
+                    --- Markup
+                    < and >				- div element
+                    <"class" and >		- div with a class
+                    <"#id" and >		- div with an ID
+                    <"#id.class" and >	- div with an ID and a class
+
+                    --- Further reading
+                    https://datatables.net/reference/option/dom
+                    --------------------------------------
+                 */
+                "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            buttons: [
+                //{
+                //    text: app.localize('CreateNewDocument'),
+                //    titleAttr: app.localize('CreateNewDocument'),
+                //    className: 'btn btn-success btn-sm mr-1 create'
+                //},
+                {
+                    extend: 'colvis',
+                    text: 'Column Visibility',
+                    titleAttr: 'Col visibility',
+                    className: 'btn-outline-default'
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: 'PDF',
+                    titleAttr: 'Generate PDF',
+                    className: 'btn-outline-danger btn-sm mr-1'
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: 'Excel',
+                    titleAttr: 'Generate Excel',
+                    className: 'btn-outline-success btn-sm mr-1'
+                },
+                //{
+                //    extend: 'csvHtml5',
+                //    text: 'CSV',
+                //    titleAttr: 'Generate CSV',
+                //    className: 'btn-outline-primary btn-sm mr-1'
+                //},
+                //{
+                //    extend: 'copyHtml5',
+                //    text: 'Copy',
+                //    titleAttr: 'Copy to clipboard',
+                //    className: 'btn-outline-primary btn-sm mr-1'
+                //},
+                {
+                    extend: 'print',
+                    text: 'Print',
+                    titleAttr: 'Print Table',
+                    className: 'btn-outline-primary btn-sm'
+                }
+
+            ],
+
             //rowGroup: {
             //    // Uses the 'row group' plugin
             //    dataSrc: "objectiveLevelLevelName",
@@ -102,9 +174,28 @@
             //    }
             //},
             columnDefs: [
+                {
+                    targets: 6,
+                    title: 'Actions',
+                    orderable: false,
+                    render: function (data, type, full, meta) {
+
+                        return `
+                            <div class='d-flex'>
+                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.objective.id}">
+                                 <i class=\"fal fa-trash\"></i>
+                             </a>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/Objectives/CreateOrEdit/${full.objective.id}' title='Go to Meeting'>
+                                 <i class=\"fal fa-edit\"></i>
+                            </a>
+                       
+                        </div>`;
+
+                    }
+                },
                 //{
                 //    width: 120,
-                //    targets: 3,
+                //    targets: 6,
                 //    data: null,
                 //    orderable: false,
                 //    autoWidth: false,
@@ -233,7 +324,7 @@
         function UpdateObjectives(data) {
             debugger;
             abp.ui.setBusy();
-
+            debugger
             _objectivesService.update({
                 id: $("#MasterRecordId").val(),
                 progress: data.Progress
@@ -262,6 +353,10 @@
                 tr.removeClass('shown');
             }
             else {
+                if (dataTable.row('.shown').length) {
+                    $('.details-control', dataTable.row('.shown').node()).click();
+                }
+
                 row.child(format(row.data())).show();
                 tr.addClass('shown');
                 //    $(".Prog").ionRangeSlider({
@@ -317,8 +412,12 @@
         });
 
         function format(rowData) {
+            debugger;
             var id = rowData.objective.id;
             $("#MasterRecordId").val(id);
+            $("#Description").val(rowData.objective.description);
+
+
             var div = $('<div/>')
                 .addClass('loading')
                 .text('Loading...');
@@ -424,26 +523,24 @@
             }
         });
 
-        var updateOutput = function (e) {
-            var list = e.length ? e : $(e.target), output = list.data('output');
-            if (window.JSON) {
-                output.val(window.JSON.stringify(list.nestable('serialize')));
-                //, null, 2));
-            } else {
-                output.val('JSON browser support required for this demo.');
-            }
-        };
+        //var updateOutput = function (e) {
+        //    var list = e.length ? e : $(e.target), output = list.data('output');
+        //    if (window.JSON) {
+        //        output.val(window.JSON.stringify(list.nestable('serialize')));
+        //        //, null, 2));
+        //    } else {
+        //        output.val('JSON browser support required for this demo.');
+        //    }
+        //};
 
         // activate Nestable for list 1
         $('#nestable').nestable({
             group: 1,
-            onDragStart: function (l, e) {
-                return false
-                // l is the main container
-                // e is the element that was moved
-            }
-        }).on('change', updateOutput);
 
+        });//.on('change', updateOutput);
+        $('.dd').on('change', function () {
+            return false;
+        });
 
 
         $('#nestable-menu').on('click', function (e) {
@@ -464,8 +561,8 @@
             dataTable.ajax.reload();
         }
 
-        $(document).on('click', '.jsdelete', function () {
-            var userId = $(this).attr("id");
+        $(document).on('click', '.deletedata', function () {
+            var userId = $(this).attr("data-id");
 
             deleteObjective(userId);
         });

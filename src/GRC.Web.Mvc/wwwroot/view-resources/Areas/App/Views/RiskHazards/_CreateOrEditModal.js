@@ -67,6 +67,8 @@
                                     }).done(function () {
                                         $(this).slideUp(deleteElement);
                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                        abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
+
                                         var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
 
                                         for (let i = 0; i < repeaterItems; i++) {

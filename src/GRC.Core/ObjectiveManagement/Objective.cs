@@ -14,7 +14,8 @@ namespace GRC.ObjectiveManagement
     public class Objective : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+		public virtual string ObjectiveCode { get; set; }
+
 
 		public virtual string Description { get; set; }
 		

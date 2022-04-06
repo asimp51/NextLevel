@@ -16,7 +16,8 @@ namespace GRC.CAR
     public class CorrectiveAction : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+
+		public virtual string CARCode { get; set; }
 
 		public virtual int? NCCategoryId { get; set; }
 		

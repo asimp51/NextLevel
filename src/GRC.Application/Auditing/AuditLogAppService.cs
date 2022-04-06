@@ -18,6 +18,9 @@ using GRC.Authorization.Users;
 using GRC.Dto;
 using GRC.EntityHistory;
 using EntityHistoryHelper = GRC.EntityHistory.EntityHistoryHelper;
+using Abp.Collections.Extensions;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.Auditing
 {
@@ -33,6 +36,7 @@ namespace GRC.Auditing
         private readonly IAuditLogListExcelExporter _auditLogListExcelExporter;
         private readonly INamespaceStripper _namespaceStripper;
         private readonly IAbpStartupConfiguration _abpStartupConfiguration;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
         public AuditLogAppService(
             IRepository<AuditLog, long> auditLogRepository,
@@ -42,7 +46,8 @@ namespace GRC.Auditing
             IRepository<EntityChange, long> entityChangeRepository,
             IRepository<EntityChangeSet, long> entityChangeSetRepository,
             IRepository<EntityPropertyChange, long> entityPropertyChangeRepository,
-            IAbpStartupConfiguration abpStartupConfiguration)
+            IAbpStartupConfiguration abpStartupConfiguration,
+            IStoreProcedureRepository storeProcedureRepository)
         {
             _auditLogRepository = auditLogRepository;
             _userRepository = userRepository;
@@ -52,6 +57,7 @@ namespace GRC.Auditing
             _entityChangeSetRepository = entityChangeSetRepository;
             _entityPropertyChangeRepository = entityPropertyChangeRepository;
             _abpStartupConfiguration = abpStartupConfiguration;
+            _storeProcedureRepository = storeProcedureRepository;
         }
 
         #region audit logs
@@ -184,6 +190,7 @@ namespace GRC.Auditing
             return new PagedResultDto<EntityChangeListDto>(resultCount, entityChangeListDtos);
         }
 
+
         public async Task<FileDto> GetEntityChangesToExcel(GetEntityChangeInput input)
         {
             var entityChanges = await CreateEntityChangesAndUsersQuery(input)
@@ -204,6 +211,38 @@ namespace GRC.Auditing
 
             return ObjectMapper.Map<List<EntityPropertyChangeDto>>(entityPropertyChanges);
         }
+
+        public async Task<object> GetAllEntityTypeChanges(string EntityId, string EntityTypeFullName)
+        {
+            // Fix for: https://github.com/aspnetzero/aspnet-zero-core/issues/2101
+            var entityId = "\"" + EntityId + "\"";
+
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new  SqlParameter("@EntityId", EntityId),
+                new  SqlParameter("@EntityName", EntityTypeFullName)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetObjectiveAuditLog", parameters);
+            //var query = from entityChangeSet in _entityChangeSetRepository.GetAll()
+            //            join entityChange in _entityChangeRepository.GetAll() on entityChangeSet.Id equals entityChange.EntityChangeSetId
+            //            join user in _userRepository.GetAll() on entityChangeSet.UserId equals user.Id
+            //            //let entityProperty = ObjectMapper.Map<List<EntityPropertyChangeDto>>(from entityProperty in _entityPropertyChangeRepository.GetAll()
+            //            //                                                                     where entityProperty.EntityChangeId == entityChange.Id
+            //            //                                                                     select entityProperty).ToList()
+            //            where entityChange.EntityTypeFullName == EntityTypeFullName &&
+            //                  (entityChange.EntityId == EntityId || entityChange.EntityId == entityId)
+            //            select new //new EntityChangeAndUser
+            //            {
+            //                EntityChange = entityChange,
+            //                User = user,
+            //               // EntityPropertyChange = entityProperty
+            //            };
+
+            return  data.ToList();
+        }
+
+
 
         private List<EntityChangeListDto> ConvertToEntityChangeListDtos(List<EntityChangeAndUser> results)
         {

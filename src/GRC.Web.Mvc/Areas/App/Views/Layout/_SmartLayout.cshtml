@@ -63,7 +63,7 @@
         <link id="vendorsbundle" rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/vendors.bundle.css" asp-append-version="true">
         <link id="appbundle" rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/app.bundle.css" asp-append-version="true">
     }
-   
+
 
 
     <link id="mytheme" rel="stylesheet" media="screen, print" href="" asp-append-version="true">
@@ -102,6 +102,7 @@
     <link rel="stylesheet" href="/lib/canvas-gauges-master/fonts/fonts.css" asp-append-version="true" />
     <link rel="stylesheet" href="/lib/editTable-master/jquery.edittable.css" asp-append-version="true" />
     <link rel="stylesheet" href="/lib/drag-drop-image-uploader/dist/image-uploader.min.css" asp-append-version="true" />
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
 
     @*<link rel="stylesheet" href="~/lib/Editable-Table-Plugin-jQuery-TableEdit/css/tableEdit.css" asp-append-version="true" />*@
 
@@ -138,7 +139,7 @@
     @await RenderSectionAsync("Styles", false)
 
     @{ var loginInfo = await SessionCache.GetCurrentLoginInformationsAsync(); }
-  
+
 
     <script type="text/javascript">
         @* This is used to get the application's root path from javascript.

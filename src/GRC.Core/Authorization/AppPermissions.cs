@@ -15,6 +15,7 @@
         public const string Pages_CorporateObjectives_Create = "Pages.CorporateObjectives.Create";
         public const string Pages_CorporateObjectives_Edit = "Pages.CorporateObjectives.Edit";
         public const string Pages_CorporateObjectives_Delete = "Pages.CorporateObjectives.Delete";
+        public const string Pages_Workflows = "Pages.Workflows";
 
         public const string Pages_IncidentResponces = "Pages.IncidentResponces";
         public const string Pages_IncidentResponces_Create = "Pages.IncidentResponces.Create";
@@ -1160,9 +1161,12 @@
         public const string Pages_Administration_EntityDynamicParameterValue_Create = "Pages.Administration.EntityDynamicParameterValue.Create";
         public const string Pages_Administration_EntityDynamicParameterValue_Edit = "Pages.Administration.EntityDynamicParameterValue.Edit";
         public const string Pages_Administration_EntityDynamicParameterValue_Delete = "Pages.Administration.EntityDynamicParameterValue.Delete";
+
+
         //TENANT-SPECIFIC PERMISSIONS
 
         public const string Pages_Tenant_Dashboard = "Pages.Tenant.Dashboard";
+        public const string HelloWorldPermission = "Pages.Tenant.HelloWorld";
 
         public const string Pages_Administration_Tenant_Settings = "Pages.Administration.Tenant.Settings";
 

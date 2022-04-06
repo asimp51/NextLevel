@@ -20,5 +20,18 @@ namespace GRC.Tenants.Dashboard
         GetRegionalStatsOutput GetRegionalStats();
 
         GetGeneralStatsOutput GetGeneralStats();
+        GetHelloWorldOutput GetHelloWorldData(GetHelloWorldInput input);
+
+       
+    }
+
+    public class GetHelloWorldInput
+    {
+        public string Name { get; set; }
+    }
+
+    public class GetHelloWorldOutput
+    {
+        public string OutPutName { get; set; }
     }
 }

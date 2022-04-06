@@ -38,7 +38,7 @@ namespace GRC.Configuration
 
             if (addUserSecrets)
             {
-                builder.AddUserSecrets(typeof(AppConfigurations).GetAssembly());
+                builder.AddUserSecrets(typeof(AppConfigurations).GetAssembly(), optional: true);
             }
 
             var builtConfig = builder.Build();

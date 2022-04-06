@@ -12,160 +12,315 @@
 {
     <script abp-src="/view-resources/Areas/App/Views/ManagementOfChanges/CreateOrEdit.js" asp-append-version="true"></script>
 }
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-users-class"></i>@L("ManagementOfChange")
+    <small>
+        @(Model.IsEditMode ? (L("EditManagementOfChange")) : L("CreateNewManagementOfChange"))
+    </small>
+    </h1>
+    <a href="\App\ManagementReviews\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+
+</div>
+<div class="row border">
+    <div class="col-lg-12 mt-3">
+        <div id="panel-1" class="" data-panel-sortable data-panel-collapsed data-panel-fullscreen data-panel-close data-panel-locked data-panel-refresh data-panel-reset data-panel-color>
+         
+
+            <div class="panel-container show">
+
+                <form name="ManagementOfChangeInformationsForm" role="form" novalidate class="form-validation">
+                    <div class="kt-portlet__body">
+                        <div class="kt-form">
+                            <div id="ManagementOfChangeInformationsTab">
+                                @if (Model.IsEditMode)
+                                {
+                                    <input type="hidden" name="id" value="@Model.ManagementOfChange.Id" />
+                                }
 
 
-                <div class="kt-subheader kt-grid__item">
-                  <div class="@(await GetContainerClass())">
-                    <div class="kt-subheader__main">
-                        <h3 class="kt-subheader__title">
-                            <span>@(Model.IsEditMode ? (L("EditManagementOfChange")) : L("CreateNewManagementOfChange"))</span>
-                        </h3>
-                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                        <div class="kt-subheader__breadcrumbs">
-                            <a href="/App/ManagementOfChanges" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("ManagementOfChanges")</a>
-                            <span class="kt-subheader__breadcrumbs-separator"></span>
-                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
-                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
-                            </a>
+                                <div class="form-group m-form__group">
+                                    <label for="OrganizationUnitDisplayName">@L("OrganizationUnit")</label>
+                                    <div class="input-group">
+                                        <input class="form-control" id="OrganizationUnitDisplayName" name="organizationUnitDisplayName" value="@Model.OrganizationUnitDisplayName" type="text" disabled>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-primary blue" id="OpenOrganizationUnitLookupTableButton" type="button"><i class="fa fa-search"></i> @L("Pick")</button>
+                                        </div>
+                                        <div class="input-group-prepend">
+                                            <button class="btn btn-danger btn-icon" type="button" id="ClearOrganizationUnitDisplayNameButton"><i class="fa fa-times"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @if (Model.IsEditMode)
+                                {
+                                    <input class="form-control" id="ManagementOfChange_OrganizationUnitId" value="@Model.ManagementOfChange.OrganizationUnitId" type="text" name="organizationUnitId" hidden />
+                                }
+                                else
+                                {
+                                    <input class="form-control" id="ManagementOfChange_OrganizationUnitId" value="" type="text" name="organizationUnitId" hidden />
+                                }
+
+
+                                <div class="form-group">
+                                    <label for="assignedToId">@L("User")</label>
+                                    @Html.DropDownList("assignedToId", new SelectList(Model.ManagementOfChangeUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.AssignedToId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="implementedById">@L("User")</label>
+                                    @Html.DropDownList("implementedById", new SelectList(Model.ManagementOfChangeUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.ImplementedById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                </div>
+
+
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_ChangeType">@L("ChangeType")</label>
+                                    <input class="form-control m-input" id="ManagementOfChange_ChangeType" value="@Model.ManagementOfChange.ChangeType?.ToString(CultureInfo.InvariantCulture)" type="number" name="changeType" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_ChangeSource">@L("ChangeSource")</label>
+                                    <input class="form-control m-input" id="ManagementOfChange_ChangeSource" value="@Model.ManagementOfChange.ChangeSource?.ToString(CultureInfo.InvariantCulture)" type="number" name="changeSource" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_OtherChange">@L("OtherChange")</label>
+                                    <input class="form-control" id="ManagementOfChange_OtherChange" value="@Model.ManagementOfChange.OtherChange" type="text" name="otherChange" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_OtherSource">@L("OtherSource")</label>
+                                    <input class="form-control" id="ManagementOfChange_OtherSource" value="@Model.ManagementOfChange.OtherSource" type="text" name="otherSource" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_Description">@L("Description")</label>
+                                    <input class="form-control" id="ManagementOfChange_Description" value="@Model.ManagementOfChange.Description" type="text" name="description" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_IsRisk">@L("IsRisk")</label>
+                                    <input class="form-control m-input" id="ManagementOfChange_IsRisk" value="@Model.ManagementOfChange.IsRisk?.ToString(CultureInfo.InvariantCulture)" type="number" name="isRisk" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_ModuleId">@L("ModuleId")</label>
+                                    <input class="form-control m-input" id="ManagementOfChange_ModuleId" value="@Model.ManagementOfChange.ModuleId?.ToString(CultureInfo.InvariantCulture)" type="number" name="moduleId" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_ModuleName">@L("ModuleName")</label>
+                                    <input class="form-control" id="ManagementOfChange_ModuleName" value="@Model.ManagementOfChange.ModuleName" type="text" name="moduleName" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_RecordId">@L("RecordId")</label>
+                                    <input class="form-control m-input" id="ManagementOfChange_RecordId" value="@Model.ManagementOfChange.RecordId?.ToString(CultureInfo.InvariantCulture)" type="number" name="recordId" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_IsApproved">@L("IsApproved")</label>
+                                    <input class="form-control m-input" id="ManagementOfChange_IsApproved" value="@Model.ManagementOfChange.IsApproved?.ToString(CultureInfo.InvariantCulture)" type="number" name="isApproved" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_Signature">@L("Signature")</label>
+                                    <input class="form-control" id="ManagementOfChange_Signature" value="@Model.ManagementOfChange.Signature" type="text" name="signature" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_IsImplemented">@L("IsImplemented")</label>
+                                    <input class="form-control m-input" id="ManagementOfChange_IsImplemented" value="@Model.ManagementOfChange.IsImplemented?.ToString(CultureInfo.InvariantCulture)" type="number" name="isImplemented" />
+                                </div>
+
+                                <div class="form-group position-relative">
+                                    <label for="ManagementOfChange_ImplementationDate">@L("ImplementationDate")</label>
+                                    <input class="form-control m-input date-picker" id="ManagementOfChange_ImplementationDate" type="text" name="implementationDate" value="@Model.ManagementOfChange.ImplementationDate" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_ImplementeeSignature">@L("ImplementeeSignature")</label>
+                                    <input class="form-control" id="ManagementOfChange_ImplementeeSignature" value="@Model.ManagementOfChange.ImplementeeSignature" type="text" name="implementeeSignature" />
+                                </div>
+
+                            </div>
                         </div>
                     </div>
-                  </div>
-                </div>
-            
+                    <div class="kt-portlet__foot">
+                        <div class="row align-items-center">
+                            <div class="col-lg-12">
+                                <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                @if (!Model.IsEditMode)
+                                {
+                                    <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </form>
 
-<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-    <div class="kt-portlet kt-portlet--mobile">
-        <form name="ManagementOfChangeInformationsForm" role="form" novalidate class="form-validation">
-            <div class="kt-portlet__body">
-                <div class="kt-form">
-                     <div id="ManagementOfChangeInformationsTab">   
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+    <div class="kt-subheader kt-grid__item">
+        <div class="@(await GetContainerClass())">
+            <div class="kt-subheader__main">
+                <h3 class="kt-subheader__title">
+                    <span>@(Model.IsEditMode ? (L("EditManagementOfChange")) : L("CreateNewManagementOfChange"))</span>
+                </h3>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <div class="kt-subheader__breadcrumbs">
+                    <a href="/App/ManagementOfChanges" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("ManagementOfChanges")</a>
+                    <span class="kt-subheader__breadcrumbs-separator"></span>
+                    <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                        @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <div class="kt-portlet kt-portlet--mobile">
+            <form name="ManagementOfChangeInformationsForm" role="form" novalidate class="form-validation">
+                <div class="kt-portlet__body">
+                    <div class="kt-form">
+                        <div id="ManagementOfChangeInformationsTab">
                             @if (Model.IsEditMode)
                             {
                                 <input type="hidden" name="id" value="@Model.ManagementOfChange.Id" />
                             }
 
-				                        
-								<div class="form-group m-form__group">
-										<label for="OrganizationUnitDisplayName">@L("OrganizationUnit")</label>
-									    <div class="input-group">
-											<input class="form-control" id="OrganizationUnitDisplayName" name="organizationUnitDisplayName" value="@Model.OrganizationUnitDisplayName" type="text" disabled>
-										<div class="input-group-append">
-											<button class="btn btn-primary blue" id="OpenOrganizationUnitLookupTableButton" type="button"><i class="fa fa-search"></i> @L("Pick")</button>
-										</div> 
-										<div class="input-group-prepend">
-											<button class="btn btn-danger btn-icon" type="button" id="ClearOrganizationUnitDisplayNameButton"><i class="fa fa-times"></i></button>
-										</div>
-									</div>
-								</div>
 
-								@if (Model.IsEditMode)
-								{
-									<input class="form-control" id="ManagementOfChange_OrganizationUnitId" value="@Model.ManagementOfChange.OrganizationUnitId" type="text" name="organizationUnitId"  hidden/>
-								}
-								 else
-								{ 
-									<input class="form-control" id="ManagementOfChange_OrganizationUnitId" value="" type="text" name="organizationUnitId"  hidden/>
-								}
+                            <div class="form-group m-form__group">
+                                <label for="OrganizationUnitDisplayName">@L("OrganizationUnit")</label>
+                                <div class="input-group">
+                                    <input class="form-control" id="OrganizationUnitDisplayName" name="organizationUnitDisplayName" value="@Model.OrganizationUnitDisplayName" type="text" disabled>
+                                    <div class="input-group-append">
+                                        <button class="btn btn-primary blue" id="OpenOrganizationUnitLookupTableButton" type="button"><i class="fa fa-search"></i> @L("Pick")</button>
+                                    </div>
+                                    <div class="input-group-prepend">
+                                        <button class="btn btn-danger btn-icon" type="button" id="ClearOrganizationUnitDisplayNameButton"><i class="fa fa-times"></i></button>
+                                    </div>
+                                </div>
+                            </div>
 
-            
-						<div class="form-group">
-							<label for="assignedToId">@L("User")</label>
-							@Html.DropDownList("assignedToId", new SelectList(Model.ManagementOfChangeUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.AssignedToId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
-						</div>
-            
-						<div class="form-group">
-							<label for="implementedById">@L("User")</label>
-							@Html.DropDownList("implementedById", new SelectList(Model.ManagementOfChangeUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.ImplementedById.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
-						</div>
+                            @if (Model.IsEditMode)
+                            {
+                                <input class="form-control" id="ManagementOfChange_OrganizationUnitId" value="@Model.ManagementOfChange.OrganizationUnitId" type="text" name="organizationUnitId" hidden />
+                            }
+                            else
+                            {
+                                <input class="form-control" id="ManagementOfChange_OrganizationUnitId" value="" type="text" name="organizationUnitId" hidden />
+                            }
 
 
-				            
-								<div class="form-group">
-									<label for="ManagementOfChange_ChangeType">@L("ChangeType")</label>
-									<input class="form-control m-input" id="ManagementOfChange_ChangeType" value="@Model.ManagementOfChange.ChangeType?.ToString(CultureInfo.InvariantCulture)" type="number" name="changeType"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="ManagementOfChange_ChangeSource">@L("ChangeSource")</label>
-									<input class="form-control m-input" id="ManagementOfChange_ChangeSource" value="@Model.ManagementOfChange.ChangeSource?.ToString(CultureInfo.InvariantCulture)" type="number" name="changeSource"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="ManagementOfChange_OtherChange">@L("OtherChange")</label>
-									<input class="form-control" id="ManagementOfChange_OtherChange" value="@Model.ManagementOfChange.OtherChange" type="text" name="otherChange"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="ManagementOfChange_OtherSource">@L("OtherSource")</label>
-									<input class="form-control" id="ManagementOfChange_OtherSource" value="@Model.ManagementOfChange.OtherSource" type="text" name="otherSource"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="ManagementOfChange_Description">@L("Description")</label>
-									<input class="form-control" id="ManagementOfChange_Description" value="@Model.ManagementOfChange.Description" type="text" name="description"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="ManagementOfChange_IsRisk">@L("IsRisk")</label>
-									<input class="form-control m-input" id="ManagementOfChange_IsRisk" value="@Model.ManagementOfChange.IsRisk?.ToString(CultureInfo.InvariantCulture)" type="number" name="isRisk"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="ManagementOfChange_ModuleId">@L("ModuleId")</label>
-									<input class="form-control m-input" id="ManagementOfChange_ModuleId" value="@Model.ManagementOfChange.ModuleId?.ToString(CultureInfo.InvariantCulture)" type="number" name="moduleId"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="ManagementOfChange_ModuleName">@L("ModuleName")</label>
-									<input class="form-control" id="ManagementOfChange_ModuleName" value="@Model.ManagementOfChange.ModuleName" type="text" name="moduleName"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="ManagementOfChange_RecordId">@L("RecordId")</label>
-									<input class="form-control m-input" id="ManagementOfChange_RecordId" value="@Model.ManagementOfChange.RecordId?.ToString(CultureInfo.InvariantCulture)" type="number" name="recordId"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="ManagementOfChange_IsApproved">@L("IsApproved")</label>
-									<input class="form-control m-input" id="ManagementOfChange_IsApproved" value="@Model.ManagementOfChange.IsApproved?.ToString(CultureInfo.InvariantCulture)" type="number" name="isApproved"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="ManagementOfChange_Signature">@L("Signature")</label>
-									<input class="form-control" id="ManagementOfChange_Signature" value="@Model.ManagementOfChange.Signature" type="text" name="signature"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="ManagementOfChange_IsImplemented">@L("IsImplemented")</label>
-									<input class="form-control m-input" id="ManagementOfChange_IsImplemented" value="@Model.ManagementOfChange.IsImplemented?.ToString(CultureInfo.InvariantCulture)" type="number" name="isImplemented"  />
-								</div>
-					
-								<div class="form-group position-relative">
-									<label for="ManagementOfChange_ImplementationDate">@L("ImplementationDate")</label>
-									<input class="form-control m-input date-picker" id="ManagementOfChange_ImplementationDate" type="text" name="implementationDate" value="@Model.ManagementOfChange.ImplementationDate"/>
-								</div>
-					
-								<div class="form-group">
-									<label for="ManagementOfChange_ImplementeeSignature">@L("ImplementeeSignature")</label>
-									<input class="form-control" id="ManagementOfChange_ImplementeeSignature" value="@Model.ManagementOfChange.ImplementeeSignature" type="text" name="implementeeSignature"     />
-								</div>
-					                   
+                            <div class="form-group">
+                                <label for="assignedToId">@L("User")</label>
+                                @Html.DropDownList("assignedToId", new SelectList(Model.ManagementOfChangeUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.AssignedToId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="implementedById">@L("User")</label>
+                                @Html.DropDownList("implementedById", new SelectList(Model.ManagementOfChangeUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.ImplementedById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                            </div>
+
+
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_ChangeType">@L("ChangeType")</label>
+                                <input class="form-control m-input" id="ManagementOfChange_ChangeType" value="@Model.ManagementOfChange.ChangeType?.ToString(CultureInfo.InvariantCulture)" type="number" name="changeType" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_ChangeSource">@L("ChangeSource")</label>
+                                <input class="form-control m-input" id="ManagementOfChange_ChangeSource" value="@Model.ManagementOfChange.ChangeSource?.ToString(CultureInfo.InvariantCulture)" type="number" name="changeSource" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_OtherChange">@L("OtherChange")</label>
+                                <input class="form-control" id="ManagementOfChange_OtherChange" value="@Model.ManagementOfChange.OtherChange" type="text" name="otherChange" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_OtherSource">@L("OtherSource")</label>
+                                <input class="form-control" id="ManagementOfChange_OtherSource" value="@Model.ManagementOfChange.OtherSource" type="text" name="otherSource" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_Description">@L("Description")</label>
+                                <input class="form-control" id="ManagementOfChange_Description" value="@Model.ManagementOfChange.Description" type="text" name="description" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_IsRisk">@L("IsRisk")</label>
+                                <input class="form-control m-input" id="ManagementOfChange_IsRisk" value="@Model.ManagementOfChange.IsRisk?.ToString(CultureInfo.InvariantCulture)" type="number" name="isRisk" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_ModuleId">@L("ModuleId")</label>
+                                <input class="form-control m-input" id="ManagementOfChange_ModuleId" value="@Model.ManagementOfChange.ModuleId?.ToString(CultureInfo.InvariantCulture)" type="number" name="moduleId" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_ModuleName">@L("ModuleName")</label>
+                                <input class="form-control" id="ManagementOfChange_ModuleName" value="@Model.ManagementOfChange.ModuleName" type="text" name="moduleName" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_RecordId">@L("RecordId")</label>
+                                <input class="form-control m-input" id="ManagementOfChange_RecordId" value="@Model.ManagementOfChange.RecordId?.ToString(CultureInfo.InvariantCulture)" type="number" name="recordId" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_IsApproved">@L("IsApproved")</label>
+                                <input class="form-control m-input" id="ManagementOfChange_IsApproved" value="@Model.ManagementOfChange.IsApproved?.ToString(CultureInfo.InvariantCulture)" type="number" name="isApproved" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_Signature">@L("Signature")</label>
+                                <input class="form-control" id="ManagementOfChange_Signature" value="@Model.ManagementOfChange.Signature" type="text" name="signature" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_IsImplemented">@L("IsImplemented")</label>
+                                <input class="form-control m-input" id="ManagementOfChange_IsImplemented" value="@Model.ManagementOfChange.IsImplemented?.ToString(CultureInfo.InvariantCulture)" type="number" name="isImplemented" />
+                            </div>
+
+                            <div class="form-group position-relative">
+                                <label for="ManagementOfChange_ImplementationDate">@L("ImplementationDate")</label>
+                                <input class="form-control m-input date-picker" id="ManagementOfChange_ImplementationDate" type="text" name="implementationDate" value="@Model.ManagementOfChange.ImplementationDate" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ManagementOfChange_ImplementeeSignature">@L("ImplementeeSignature")</label>
+                                <input class="form-control" id="ManagementOfChange_ImplementeeSignature" value="@Model.ManagementOfChange.ImplementeeSignature" type="text" name="implementeeSignature" />
+                            </div>
+
+                        </div>
                     </div>
-			    </div>            
-            </div>
-            <div class="kt-portlet__foot">
-			    <div class="row align-items-center">
-				    <div class="col-lg-12">
-					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-					    @if (!Model.IsEditMode)
-                        {
-					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-					    }
-				    </div>
-			    </div>
-		    </div>
-         </form>
+                </div>
+                <div class="kt-portlet__foot">
+                    <div class="row align-items-center">
+                        <div class="col-lg-12">
+                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                            @if (!Model.IsEditMode)
+                            {
+                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
-  </div>
-</div>
+</div>*@

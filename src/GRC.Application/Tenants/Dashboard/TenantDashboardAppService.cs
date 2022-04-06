@@ -1,5 +1,6 @@
 ﻿using Abp.Auditing;
 using Abp.Authorization;
+using Abp.Timing;
 using GRC.Authorization;
 using GRC.Tenants.Dashboard.Dto;
 
@@ -93,6 +94,15 @@ namespace GRC.Tenants.Dashboard
                 TransactionPercent = DashboardRandomDataGenerator.GetRandomInt(10, 100),
                 NewVisitPercent = DashboardRandomDataGenerator.GetRandomInt(10, 100),
                 BouncePercent = DashboardRandomDataGenerator.GetRandomInt(10, 100)
+            };
+        }
+
+        //[AbpAuthorize(AppPermissions.HelloWorldPermission)]//check permission
+        public GetHelloWorldOutput GetHelloWorldData(GetHelloWorldInput input)
+        {
+            return new GetHelloWorldOutput()
+            {
+                OutPutName = "Hello " + input.Name + " (" + Clock.Now.Millisecond + ")"
             };
         }
     }

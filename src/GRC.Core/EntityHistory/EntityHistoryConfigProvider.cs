@@ -23,7 +23,7 @@ namespace GRC.EntityHistory
                     {
                         EntityHistoryHelper.EntityHistoryConfigurationName,
                         new EntityHistoryUiSetting{
-                            IsEnabled = false
+                            IsEnabled = true
                         }
                     }
                 };

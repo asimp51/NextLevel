@@ -22,7 +22,8 @@ namespace GRC.Inspection
     public class Incident : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+
+		public virtual string IncidentCode { get; set; }
 
 		public virtual int Priority { get; set; }
 		

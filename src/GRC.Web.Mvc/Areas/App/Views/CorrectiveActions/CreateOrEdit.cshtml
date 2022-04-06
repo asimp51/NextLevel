@@ -357,7 +357,7 @@
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label"> @L("DocumentManagement") </label>
                                         <div class="form-group">
-                                            @Html.DropDownList("documentManagementId", new SelectList(Model.CorrectiveActionDocumentManagementList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.DocumentManagementId.ToString() : "")), @L("SelectADocumentManagement"), new { @class = "form-control select2-multiple" })
+                                            @Html.DropDownList("documentManagementId", new SelectList(Model.CorrectiveActionDocumentManagementList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.DocumentManagementId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
                                         </div>
 
                                     </div>

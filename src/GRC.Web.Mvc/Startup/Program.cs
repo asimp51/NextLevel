@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Hosting;
 using GRC.Web.Helpers;
 using System;
+using Microsoft.AspNetCore;
 
 namespace GRC.Web.Startup
 {
@@ -15,7 +16,7 @@ namespace GRC.Web.Startup
 
         public static IWebHostBuilder CreateWebHostBuilder(string[] args)
         {
-            return new WebHostBuilder()
+            return WebHost.CreateDefaultBuilder()
                 .UseKestrel(opt =>
                 {
                     opt.AddServerHeader = false;

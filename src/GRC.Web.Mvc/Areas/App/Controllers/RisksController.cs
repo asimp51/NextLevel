@@ -83,6 +83,19 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(model);
         }
+
+        [HttpPost]
+        public async Task<PartialViewResult> GetRiskAssessment(int? id)
+        {
+           
+
+
+
+
+            return PartialView("_GetRiskAssessment");
+        }
+
+
         [UnitOfWork]
         public async Task<ActionResult> RiskMatrix()
         {

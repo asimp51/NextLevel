@@ -8,6 +8,7 @@ using System.Linq;
 using Abp.Organizations;
 using GRC.Authorization.Roles;
 using GRC.MultiTenancy;
+using GRC.Authorization.Users;
 
 namespace GRC.EntityHistory
 {
@@ -19,10 +20,10 @@ namespace GRC.EntityHistory
         {
             typeof(DocumentManagement),
             typeof(ImprovementProject),
+            typeof(Objective),
             typeof(ApplicationComments),
             typeof(KeyResult),
             typeof(Todolist),
-            typeof(AgendaTask),
             typeof(OrganizationUnit), typeof(Role), typeof(Tenant)
         };
 
@@ -30,11 +31,11 @@ namespace GRC.EntityHistory
         {
             typeof(DocumentManagement),
             typeof(ImprovementProject),
+            typeof(Objective),
             typeof(ApplicationComments),
             typeof(KeyResult),
             typeof(Todolist),
-            typeof(AgendaTask),
-            typeof(OrganizationUnit), typeof(Role)
+            typeof(OrganizationUnit), typeof(Role),typeof(User)
         };
 
         public static readonly Type[] TrackedTypes =

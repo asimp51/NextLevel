@@ -12,7 +12,8 @@ namespace GRC.RiskManagement
     public class Risk : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+
+		public virtual string RiskCode { get; set; }
 
 		public virtual string Title { get; set; }
 		

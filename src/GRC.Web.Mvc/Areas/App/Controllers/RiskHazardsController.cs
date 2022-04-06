@@ -17,7 +17,6 @@ using GRC.Authorization.Users;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_RiskHazards)]
     public class RiskHazardsController : GRCControllerBase
     {
         private readonly IRiskHazardsAppService _riskHazardsAppService;
@@ -40,7 +39,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_RiskHazards_Create, AppPermissions.Pages_RiskHazards_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id, string Activityname)
 			{
 				GetRiskHazardForEditOutput getRiskHazardForEditOutput;
@@ -74,7 +72,6 @@ namespace GRC.Web.Areas.App.Controllers
 			}
 
 
-		[AbpMvcAuthorize(AppPermissions.Pages_RiskHazards_Create, AppPermissions.Pages_RiskHazards_Edit)]
 		public async Task<PartialViewResult> AddOrEdit(int? id, string Activityname)
 		{
 			GetRiskHazardForEditOutput getRiskHazardForEditOutput;

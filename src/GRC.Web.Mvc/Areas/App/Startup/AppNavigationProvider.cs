@@ -1315,6 +1315,8 @@ namespace GRC.Web.Areas.App.Startup
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.AuditLogs, L("AuditLogs"), url: "App/AuditLogs", icon: "fal fa-folder-open", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_AuditLogs)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Tenant.SubscriptionManagement, L("Subscription"), url: "App/SubscriptionManagement", icon: "fal fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Tenant_SubscriptionManagement)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Tenant.Settings, L("Settings"), url: "App/Settings", icon: "fal fa-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Tenant_Settings))))
+                         // .AddItem(new MenuItemDefinition(AppPageNames.Common.Elsa,L("Workflows"), url: "/Workflows",icon: "flaticon-map",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Workflows))))
+
                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.UiCustomization,L("VisualSettings"), url: "App/UiCustomization",icon: "flaticon-medical",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_UiCustomization)))
                           // .AddItem(new MenuItemDefinition(AppPageNames.Common.WebhookSubscriptions,L("WebhookSubscriptions"),url: "App/WebhookSubscription",icon: "flaticon2-world",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_WebhookSubscription)))
 
@@ -1345,7 +1347,7 @@ namespace GRC.Web.Areas.App.Startup
                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizationsSetup, L("Setup"), url: "App/ContextOfOrganizations/Setup", icon: "fa fa-wrench")))
 
 
-                                      .AddItem(new MenuItemDefinition(AppPageNames.Common.AgendaTasks, L("TaskManagement"), url: "App/AgendaTasks", icon: "fas fa-tasks", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AgendaTasks)))
+                                      .AddItem(new MenuItemDefinition(AppPageNames.Common.Todolists, L("TaskManagement"), url: "App/Todolists", icon: "fas fa-tasks", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists)))
                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChanges, L("ManagementOfChanges"), url: "App/ManagementOfChanges", icon: "fal fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementOfChanges)))
                                     //  .AddItem(new MenuItemDefinition(AppPageNames.Application.Employee, L("EmployeeManagement"), icon: "fas fa-users-cog"))
                                     //  .AddItem(new MenuItemDefinition(AppPageNames.Application.Training, L("TrainingManagement"), icon: "fas fa-chalkboard-teacher"))

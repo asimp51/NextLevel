@@ -382,7 +382,8 @@ namespace GRC.CAR
                                 IsEffective = o.IsEffective,
                                 ActionSignature = o.ActionSignature,
                                 Id = o.Id,
-                                Status=o.Status
+                                Status=o.Status,
+                                CreationTime=o.CreationTime
 
 							},
                          	InternalAuditScheduleAuditPurpose = s2 == null || s2.AuditPurpose == null ? "" : s2.AuditPurpose.ToString(),

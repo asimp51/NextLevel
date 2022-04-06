@@ -19,7 +19,6 @@ using System.Collections.Generic;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_AuditFindings)]
     public class AuditFindingsController : GRCControllerBase
     {
         private readonly IAuditFindingsAppService _auditFindingsAppService;
@@ -52,7 +51,6 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        [AbpMvcAuthorize(AppPermissions.Pages_AuditFindings_Create, AppPermissions.Pages_AuditFindings_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int isReportRefresh, int? id, int qId, string SubClauseText, int? AuditScheduleId,int?  ChecklistType,int? OrganizationProcessId,bool Isview, int? planId=0)
         {
             GetAuditFindingForEditOutput getAuditFindingForEditOutput;

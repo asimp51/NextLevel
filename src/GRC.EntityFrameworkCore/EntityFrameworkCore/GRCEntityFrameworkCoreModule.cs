@@ -49,7 +49,7 @@ namespace GRC.EntityFrameworkCore
 
             // Uncomment below line to write change logs for the entities below:
              Configuration.EntityHistory.Selectors.Add("GRCEntities", EntityHistoryHelper.TrackedTypes);
-            // Configuration.CustomConfigProviders.Add(new EntityHistoryConfigProvider(Configuration));
+             Configuration.CustomConfigProviders.Add(new EntityHistoryConfigProvider(Configuration));
         }
 
         public override void Initialize()

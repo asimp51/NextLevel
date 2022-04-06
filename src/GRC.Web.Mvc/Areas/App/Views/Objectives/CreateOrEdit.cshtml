@@ -116,15 +116,15 @@
 
                                                                 @*<div class="btn-group btn-group-toggle" data-toggle="buttons">
 
-                    <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==1) ? "active" : "" )">
-                        <input type="radio" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
-                    </label>
+                <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==1) ? "active" : "" )">
+                    <input type="radio" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                </label>
 
-                    <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==2) ? "active" : "" )">
-                        <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Createcustomteam")
-                    </label>
+                <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==2) ? "active" : "" )">
+                    <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Createcustomteam")
+                </label>
 
-                </div>*@
+            </div>*@
                                                             </div>
                                                             <div class="form-group" id="Department" style="display:none">
                                                                 <label class="form-label" for="organizationUnitId">@L("Department")</label>
@@ -142,7 +142,9 @@
 
                                                                 </div>
                                                             </div>
-                                                            @*<div class="team"></div>*@
+                                                            <div class="col-md-4 mt-2 team" style="display:none">
+
+                                                            </div>
 
 
                                                             <div class="form-group mt-4">
@@ -159,16 +161,16 @@
 
                                                                 @*<div class="btn-group btn-group-toggle" data-toggle="buttons">
 
-                    <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==1) ? "active" : "" )">
+                <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==1) ? "active" : "" )">
 
-                        <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1> @L("Quarterly")
-                    </label>
+                    <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1> @L("Quarterly")
+                </label>
 
-                    <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==2) ? "active" : "" )">
-                        <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Customtimeline")
-                    </label>
+                <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==2) ? "active" : "" )">
+                    <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Customtimeline")
+                </label>
 
-                </div>*@
+            </div>*@
                                                             </div>
                                                             <div class="form-group" id="Period" style="display:none">
                                                                 <label class="form-label" for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
@@ -324,7 +326,16 @@
                                                                                     <div class="col-md-2">
 
                                                                                         <label class="form-label">@L("AssignedTo")</label>
-                                                                                        @Html.DropDownList("assignedTo", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName"), @L("SelectAUser"), new { @class = "form-control select2" })
+                                                                                        @*<select class="form-select" data-kt-repeater="select2" id="assignedTo" name="assignedTo" data-placeholder="@L("SelectAUser")">
+                                                                                            <option></option>
+                                                                                            @foreach (var itm in Model.ObjectiveUserList)
+                                                                                            {
+                                                                                                <option value="@itm.Id">@itm.DisplayName</option>
+
+                                                                                            }
+                                                                                           
+                                                                                        </select>*@
+                                                                                        @Html.DropDownList("assignedTo", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName"), @L("SelectAUser"), new { @class = "form-control" })
 
                                                                                     </div>
                                                                                 </div>
@@ -713,9 +724,7 @@
 
 
                         </div>
-                        <div class="col-md-4 mt-6 team">
-
-                        </div>
+                      
                     </div>
 
                 </div>

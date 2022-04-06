@@ -46,7 +46,7 @@ namespace GRC.MRM.Dtos
 	public class TaskKanban
 	{
 
-		public string id { get; set; }
+		public string Id { get; set; }
 
 		public string title { get; set; }
 		public string @class { get; set; }

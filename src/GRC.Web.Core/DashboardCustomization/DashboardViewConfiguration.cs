@@ -23,8 +23,17 @@ namespace GRC.Web.DashboardCustomization
                     jsAndCssFileRoot + "DateRangeFilter/DateRangeFilter.min.js",
                     jsAndCssFileRoot + "DateRangeFilter/DateRangeFilter.min.css")
             );
-            
+
             //add your filters iew definitions here
+
+            WidgetFilterViewDefinitions.Add(
+       GRCDashboardCustomizationConsts.Filters.HelloWorldFilter,
+       new WidgetFilterViewDefinition(
+           GRCDashboardCustomizationConsts.Filters.HelloWorldFilter,
+           viewFileRoot + "FilterHelloWorld.cshtml",
+           jsAndCssFileRoot + "FilterHelloWorld/FilterHelloWorld.min.js",
+           jsAndCssFileRoot + "FilterHelloWorld/FilterHelloWorld.min.css")
+     );
             #endregion
 
             #region WidgetViewDefinitions
@@ -87,6 +96,189 @@ namespace GRC.Web.DashboardCustomization
                     10));
 
             //add your tenant side widget definitions here
+
+            //WidgetViewDefinitions.Add(
+            // GRCDashboardCustomizationConsts.Widgets.Tenant.HelloWorld,
+            // new WidgetViewDefinition(
+            //     GRCDashboardCustomizationConsts.Widgets.Tenant.HelloWorld,
+            //     viewFileRoot + "WidgetHelloWorld.cshtml",
+            //     jsAndCssFileRoot + "WidgetHelloWorld/WidgetHelloWorld.min.js",
+            //     jsAndCssFileRoot + "WidgetHelloWorld/WidgetHelloWorld.min.css",
+            //     defaultWidth: 6,
+            //     defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.AuditByDepartmentChart,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.AuditByDepartmentChart,
+                viewFileRoot + "AuditByDepartmentChart.cshtml",
+                jsAndCssFileRoot + "AuditByDepartmentChart/AuditByDepartmentChart.min.js",
+                jsAndCssFileRoot + "AuditByDepartmentChart/AuditByDepartmentChart.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+          
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.AuditChartYTD,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.AuditChartYTD,
+                viewFileRoot + "AuditChartYTD.cshtml",
+                jsAndCssFileRoot + "AuditChartYTD/AuditChartYTD.min.js",
+                jsAndCssFileRoot + "AuditChartYTD/AuditChartYTD.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCount,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCount,
+                viewFileRoot + "AuditCount.cshtml",
+                jsAndCssFileRoot + "AuditCount/AuditCount.min.js",
+                jsAndCssFileRoot + "AuditCount/AuditCount.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            //WidgetViewDefinitions.Add(
+            //GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCountbyStatus,
+            //new WidgetViewDefinition(
+            //    GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCountbyStatus,
+            //    viewFileRoot + "AuditCountbyStatus.cshtml",
+            //    jsAndCssFileRoot + "AuditCountbyStatus/AuditCountbyStatus.min.js",
+            //    jsAndCssFileRoot + "AuditCountbyStatus/AuditCountbyStatus.min.css",
+            //    defaultWidth: 6,
+            //    defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.ByAuditFindingClassification,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.ByAuditFindingClassification,
+                viewFileRoot + "ByAuditFindingClassification.cshtml",
+                jsAndCssFileRoot + "ByAuditFindingClassification/ByAuditFindingClassification.min.js",
+                jsAndCssFileRoot + "ByAuditFindingClassification/ByAuditFindingClassification.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.ByAuditFindingClassificationChart,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.ByAuditFindingClassificationChart,
+                viewFileRoot + "ByAuditFindingClassificationChart.cshtml",
+                jsAndCssFileRoot + "ByAuditFindingClassificationChart/ByAuditFindingClassificationChart.min.js",
+                jsAndCssFileRoot + "ByAuditFindingClassificationChart/ByAuditFindingClassificationChart.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCategoryChart,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCategoryChart,
+                viewFileRoot + "ByCARCategoryChart.cshtml",
+                jsAndCssFileRoot + "ByCARCategoryChart/ByCARCategoryChart.min.js",
+                jsAndCssFileRoot + "ByCARCategoryChart/ByCARCategoryChart.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCountBySource,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCountBySource,
+                viewFileRoot + "ByCARCountBySource.cshtml",
+                jsAndCssFileRoot + "ByCARCountBySource/ByCARCountBySource.min.js",
+                jsAndCssFileRoot + "ByCARCountBySource/ByCARCountBySource.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCountByStatus,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCountByStatus,
+                viewFileRoot + "ByCARCountByStatus.cshtml",
+                jsAndCssFileRoot + "ByCARCountByStatus/ByCARCountByStatus.min.js",
+                jsAndCssFileRoot + "ByCARCountByStatus/ByCARCountByStatus.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARSourceChart,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARSourceChart,
+                viewFileRoot + "ByCARSourceChart.cshtml",
+                jsAndCssFileRoot + "ByCARSourceChart/ByCARSourceChart.min.js",
+                jsAndCssFileRoot + "ByCARSourceChart/ByCARSourceChart.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.CARByDepartmentChart,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.CARByDepartmentChart,
+                viewFileRoot + "CARByDepartmentChart.cshtml",
+                jsAndCssFileRoot + "CARByDepartmentChart/CARByDepartmentChart.min.js",
+                jsAndCssFileRoot + "CARByDepartmentChart/CARByDepartmentChart.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.CARCategoryByDepartmentChart,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.CARCategoryByDepartmentChart,
+                viewFileRoot + "CARCategoryByDepartmentChart.cshtml",
+                jsAndCssFileRoot + "CARCategoryByDepartmentChart/CARCategoryByDepartmentChart.min.js",
+                jsAndCssFileRoot + "CARCategoryByDepartmentChart/CARCategoryByDepartmentChart.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.CARStatusByDepartmentChart,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.CARStatusByDepartmentChart,
+                viewFileRoot + "CARStatusByDepartmentChart.cshtml",
+                jsAndCssFileRoot + "CARStatusByDepartmentChart/CARStatusByDepartmentChart.min.js",
+                jsAndCssFileRoot + "CARStatusByDepartmentChart/CARStatusByDepartmentChart.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.DMCategoryByDepartmentChart,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.DMCategoryByDepartmentChart,
+                viewFileRoot + "DMCategoryByDepartmentChart.cshtml",
+                jsAndCssFileRoot + "DMCategoryByDepartmentChart/DMCategoryByDepartmentChart.min.js",
+                jsAndCssFileRoot + "DMCategoryByDepartmentChart/DMCategoryByDepartmentChart.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.DMTypeByDepartmentChart,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.DMTypeByDepartmentChart,
+                viewFileRoot + "DMTypeByDepartmentChart.cshtml",
+                jsAndCssFileRoot + "DMTypeByDepartmentChart/DMTypeByDepartmentChart.min.js",
+                jsAndCssFileRoot + "DMTypeByDepartmentChart/DMTypeByDepartmentChart.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+            WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.MRMByDepartmentChart,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.MRMByDepartmentChart,
+                viewFileRoot + "MRMByDepartmentChart.cshtml",
+                jsAndCssFileRoot + "MRMByDepartmentChart/MRMByDepartmentChart.min.js",
+                jsAndCssFileRoot + "MRMByDepartmentChart/MRMByDepartmentChart.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+               WidgetViewDefinitions.Add(
+            GRCDashboardCustomizationConsts.Widgets.Tenant.MRMByMeetingTypeChart,
+            new WidgetViewDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Tenant.MRMByMeetingTypeChart,
+                viewFileRoot + "MRMByMeetingTypeChart.cshtml",
+                jsAndCssFileRoot + "MRMByMeetingTypeChart/MRMByMeetingTypeChart.min.js",
+                jsAndCssFileRoot + "MRMByMeetingTypeChart/MRMByMeetingTypeChart.min.css",
+                defaultWidth: 6,
+                defaultHeight: 4));
+
+
             #endregion
 
             #region HostWidgets

@@ -536,11 +536,13 @@
 					}
 
 				},
-				//{
-				//	targets: 40,
-				//	data: "correctiveAction.ncSignature",
-				//	name: "ncSignature"
-				//},
+				{
+					targets: 6,
+					data: "correctiveAction.creationTime",
+					render: function (creationTime) {
+						return moment(creationTime).format('L');
+					}
+				},
 				//{
 				//	targets: 41,
 				//	data: "correctiveAction.isAccepted",

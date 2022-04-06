@@ -197,32 +197,38 @@ namespace GRC.ObjectiveManagement
 
 
 			var id = await _objectiveRepository.InsertOrUpdateAndGetIdAsync(objective);
-			foreach (var item in input.CorporateObjectives)
+			if (input.CorporateObjectives != null)
 			{
-				var LinkedObjective =new LinkedCorporateObjective();
-
-
-				if (AbpSession.TenantId != null)
+				foreach (var item in input.CorporateObjectives)
 				{
-					LinkedObjective.TenantId = (int?)AbpSession.TenantId;
-				}
-				LinkedObjective.CorporateObjectiveId = item;
-				LinkedObjective.ObjectiveId = id;
+					var LinkedObjective = new LinkedCorporateObjective();
 
-				await _linkedCorporateObjectiveRepository.InsertOrUpdateAsync(LinkedObjective);
+
+					if (AbpSession.TenantId != null)
+					{
+						LinkedObjective.TenantId = (int?)AbpSession.TenantId;
+					}
+					LinkedObjective.CorporateObjectiveId = item;
+					LinkedObjective.ObjectiveId = id;
+
+					await _linkedCorporateObjectiveRepository.InsertOrUpdateAsync(LinkedObjective);
+				}
 			}
-			foreach (var item in input.agendaTask)
+			if (input.agendaTask != null)
 			{
-				var keyResult = ObjectMapper.Map<KeyResult>(item);
-
-				keyResult.Progress = 0;
-				if (AbpSession.TenantId != null)
+				foreach (var item in input.agendaTask)
 				{
-					keyResult.TenantId = (int?)AbpSession.TenantId;
-				}
-				keyResult.ObjectiveId = id;
+					var keyResult = ObjectMapper.Map<KeyResult>(item);
 
-				await _keyResultRepository.InsertOrUpdateAsync(keyResult);
+					keyResult.Progress = 0;
+					if (AbpSession.TenantId != null)
+					{
+						keyResult.TenantId = (int?)AbpSession.TenantId;
+					}
+					keyResult.ObjectiveId = id;
+
+					await _keyResultRepository.InsertOrUpdateAsync(keyResult);
+				}
 			}
 		}
 

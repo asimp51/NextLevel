@@ -20,6 +20,8 @@ using System.Linq.Dynamic.Core;
 using GRC.Authorization.Users;
 using Abp.Authorization.Users;
 using GRC.Authorization.Roles;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -246,6 +248,171 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 			return ViewComponent("BySubClause", new { auditPlanId= PlanId, ClauseId= id,Type= Type });
+		}
+
+		[HttpPost]
+		public async Task<ActionResult> AuditByDepartmentChart()
+		{
+			ViewBag.DepartmentData = null;
+
+			var DepartmentData = await _internalAuditSchedulesAppService.AuditByDepartmentChart();
+			if (DepartmentData.Count != 0)
+			{
+
+				ViewBag.DepartmentData = JsonConvert.SerializeObject(ChartData(DepartmentData));
+			}
+			return PartialView("_AuditByDepartmentChart", ViewBag.DepartmentData);
+		}
+
+		[HttpPost]
+		public async Task<ActionResult> AuditCount()
+		{
+			IEnumerable<dynamic> AuditCountByStatus = await _internalAuditSchedulesAppService.AuditCountByStatus();
+
+			if (AuditCountByStatus.Count() != 0)
+			{
+				ViewBag.Active = AuditCountByStatus.Where(c => c.Status != 6).Sum(c => c.auditCount);
+				ViewBag.Completed = AuditCountByStatus.Where(c => c.Status == 6).Sum(c => c.auditCount);
+
+			}
+			IEnumerable<dynamic> AuditCount = await _internalAuditSchedulesAppService.AuditCount();
+
+			if (AuditCount.Count() != 0)
+			{
+
+				ViewBag.Supplier = AuditCount.Where(c => c.type == 4).Sum(c => c.auditCount);
+				ViewBag.Customer = AuditCount.Where(c => c.type == 5 || c.type == 6).Sum(c => c.auditCount);
+				ViewBag.Internal = AuditCount.Where(c => c.type == 1).Sum(c => c.auditCount);
+				ViewBag.Operational = AuditCount.Where(c => c.type == 2).Sum(c => c.auditCount);
+				ViewBag.Financial = AuditCount.Where(c => c.type == 3).Sum(c => c.auditCount);
+				ViewBag.External = AuditCount.Where(c => c.type == 6).Sum(c => c.auditCount);
+
+			}
+			return PartialView("_GetReport");
+		}
+
+		[HttpPost]
+		public async Task<ActionResult> AuditChartYTD()
+		{
+			IEnumerable<dynamic> AuditData = await _internalAuditSchedulesAppService.AuditChartYTD();
+
+			if (AuditData.Count() != 0)
+			{
+
+				ViewBag.AuditData = JsonConvert.SerializeObject(ChartDataYTD(AuditData));
+			}
+			return PartialView("_GetReport");
+		}
+
+		[HttpPost]
+		public async Task<ActionResult> ByAuditFindingClassification()
+		{
+			IEnumerable<dynamic> AuditData = await _internalAuditSchedulesAppService.AuditChartYTD();
+
+			if (AuditData.Count() != 0)
+			{
+
+				ViewBag.AuditData = JsonConvert.SerializeObject(ChartDataYTD(AuditData));
+			}
+			return PartialView("_GetReport");
+		}
+		
+
+		public static object[] ChartDataYTD(dynamic chartdata)
+		{
+
+			object[] array = new object[chartdata.Count + 1];
+
+			for (int i = 0; i < 1; i++)
+			{
+				IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+				object[] array1 = new object[anonymousDictionary.Count - 1];
+				int k = -1;
+
+				foreach (var item in anonymousDictionary)
+				{
+					if (k != -1)
+					{
+						array1[k] = item.Key;
+					}
+					// array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+
+					k++;
+				}
+				array[i] = (array1);
+
+			}
+			int j = 1;
+			for (int i = 0; i < chartdata.Count; i++)
+			{
+				IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+				object[] array1 = new object[anonymousDictionary.Count - 1];
+
+				int k = -1;
+				foreach (var item in anonymousDictionary)
+				{
+					if (k != -1)
+					{
+						array1[k] = item.Value;
+					}
+
+					k++;
+
+				}
+				array[j] = (array1);
+				j++;
+			}
+
+
+
+			return array;
+		}
+
+
+		public static object[] ChartData(dynamic chartdata)
+		{
+
+			object[] array = new object[chartdata.Count + 1];
+			for (int i = 0; i < 1; i++)
+			{
+				IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+				object[] array1 = new object[anonymousDictionary.Count];
+
+				int k = 0;
+				foreach (var item in anonymousDictionary)
+				{
+
+					array1[k] = item.Key;
+
+					k++;
+
+				}
+				array[i] = (array1);
+
+			}
+			int j = 1;
+			for (int i = 0; i < chartdata.Count; i++)
+			{
+				IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+				object[] array1 = new object[anonymousDictionary.Count];
+
+				int k = 0;
+				foreach (var item in anonymousDictionary)
+				{
+
+					array1[k] = item.Value;
+
+					k++;
+
+				}
+				array[j] = (array1);
+				j++;
+
+			}
+
+
+
+			return array;
 		}
 	}
 }

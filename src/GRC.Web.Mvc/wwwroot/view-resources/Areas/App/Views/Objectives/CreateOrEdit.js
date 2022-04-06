@@ -41,25 +41,18 @@
                 'text-input': 'foo'
             },
             ready: function () {
-                $('.select2').select2({
-                    templateResult: formatState,
-                    templateSelection: formatState1
-                });
+                // Init select2
+                $('[data-kt-repeater="select2"]').select2();
+
+
             },
             show: function () {
                 debugger;
-                //name = $(this).find("select")[1].name;
-                //$('select[name="' +name+'"]').select2({
-                //    templateResult: formatState,
-                //    templateSelection: formatState1
 
-                //});
                 $(this).slideDown();
 
-                $('.select2').select2({
-                    templateResult: formatState,
-                    templateSelection: formatState1
-                });
+                $(this).find('[data-kt-repeater="select2"]').select2();
+
 
             },
 
@@ -409,6 +402,8 @@
 
         $(document).on("change", "#teamId", function () {
             //alert($(this).val())
+            $(".myTeam").html($("select[id='teamId'] option:selected").html())
+
             debugger;
             $this = this.value;
 
@@ -419,6 +414,7 @@
                 datatype: 'html',
                 data: { id: $this },
                 success: function (data) {
+                    $(".team").show();
                     $(".team").html("");
                     $(".team").html(data);
                 }

@@ -78,6 +78,7 @@
             public const string LegendKeys = "Risk.LegendKeys";
             public const string Consequences = "Risk.Consequences";
             public const string Likelihoods = "Risk.Likelihoods";
+            public const string Elsa = "Elsa.Main";
 
 
             public const string Weekdays = "LookUps.Weekdays";
@@ -260,6 +261,7 @@
             public const string DynamicEntityParameters = "Administration.DynamicEntityParameters";
             public const string DynamicParameters = "Administration.DynamicParameters";
             public const string EntityDynamicParameters = "Administration.EntityDynamicParameters";
+
         }
 
         public static class Application

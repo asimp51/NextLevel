@@ -3,148 +3,152 @@
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.KeyResults
 @model CreateOrEditKeyResultViewModel
+@{
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKeyResult")) : L("CreateNewKeyResult")))
+    string description = ViewBag.Description;
 
-
-<div class="modal-body">
-
-    <div class="row">
-        <div class="col-lg-12">
-         
-            <form id="KeyResultInformationsForm" name="KeyResultInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AgendaTasks/AddTasks">
-
-                @if (Model.IsEditMode)
-                {
-                    <input type="hidden" name="Id" value="@Model.KeyResult.Id" />
-                    <input type="hidden" name="objectiveId" value="@Model.KeyResult.ObjectiveId" />
-                    <input type="hidden" name="progress" value="@Model.KeyResult.Progress" />
-
-                }
-                else
-                {
-                    <input type="hidden" name="objectiveId" value="@Model.MasterRecordId" />
-                    <input type="hidden" name="progress" value="0" />
-
-                }
+}
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKeyResult")+" ("+ @description + ")") : L("CreateNewKeyResult") + " (" + @description + ")"))
 
 
+    <div class="modal-body">
+
+        <div class="row">
+            <div class="col-lg-12">
+
+                <form id="KeyResultInformationsForm" name="KeyResultInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AgendaTasks/AddTasks">
+
+                    @if (Model.IsEditMode)
+                    {
+                        <input type="hidden" name="Id" value="@Model.KeyResult.Id" />
+                        <input type="hidden" name="objectiveId" value="@Model.KeyResult.ObjectiveId" />
+                        <input type="hidden" name="progress" value="@Model.KeyResult.Progress" />
+
+                    }
+                    else
+                    {
+                        <input type="hidden" name="objectiveId" value="@Model.MasterRecordId" />
+                        <input type="hidden" name="progress" value="0" />
+
+                    }
 
 
-                <div class="form-row">
-                    <div class="col-md-12 mb-3">
-                        <label class="form-label" for="AgendaTask_TaskTitle">@L("Title")</label>
-                        <input class="form-control" id="KeyResult_Title" value="@Model.KeyResult.Title" type="text" name="title" required />
+
+
+                    <div class="form-row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label" for="AgendaTask_TaskTitle">@L("Title")</label>
+                            <input class="form-control" id="KeyResult_Title" value="@Model.KeyResult.Title" type="text" name="title" required />
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">@L("ResultType")</label>
+
+                            @Html.DropDownList("resultType", new SelectList(Model.KeyResult.ResultTypeList, "Value", "Text", (Model.IsEditMode ? Model.KeyResult.ResultType.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+
+
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">@L("Other")</label>
+                            <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" value="@Model.KeyResult.ResultTypeName" />
+
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">@L("StartValue")</label>
+                            <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" value="@Model.KeyResult.StartValue" />
+
+                        </div>
+                        <div class="col-md-2 mb-3">
+
+                            <label class="form-label">@L("TargetValue")</label>
+                            <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" value="@Model.KeyResult.TargetValue" />
+
+
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="form-group">
+                                <label for="userId">@L("AssignedTo")</label>
+                                @Html.DropDownList("userId", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.KeyResult.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee", @required = "required" })
+                            </div>
+                        </div>
+
                     </div>
-                    <div class="col-md-2 mb-3">
-                        <label class="form-label">@L("ResultType")</label>
-
-                        @Html.DropDownList("resultType", new SelectList(Model.KeyResult.ResultTypeList, "Value", "Text", (Model.IsEditMode ? Model.KeyResult.ResultType.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
 
 
-                    </div>
-                    <div class="col-md-2 mb-3">
-                        <label class="form-label">@L("Other")</label>
-                        <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" value="@Model.KeyResult.ResultTypeName" />
+                </form>
 
-                    </div>
-                    <div class="col-md-2 mb-3">
-                        <label class="form-label">@L("StartValue")</label>
-                        <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" value="@Model.KeyResult.StartValue" />
-
-                    </div>
-                    <div class="col-md-2 mb-3">
-
-                        <label class="form-label">@L("TargetValue")</label>
-                        <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" value="@Model.KeyResult.TargetValue" />
+            </div>
+        </div>
 
 
-                    </div>
-                    <div class="col-md-4 mb-3">
+    </div>
+    @*<div class="modal-body">
+                <div id="KeyResultInformationsTab">
+                    <form name="KeyResultInformationsForm" role="form" novalidate class="form-validation">
+
+                        @if (Model.IsEditMode)
+                        {
+                            <input type="hidden" name="id" value="@Model.KeyResult.Id" />
+                        }
+
+                        <input type="hidden" name="MasterRecordId" value="@Model.KeyResult.MasterRecordId" />
+
+
+
                         <div class="form-group">
-                            <label for="userId">@L("AssignedTo")</label>
+                            <label for="userId">@L("User")</label>
                             @Html.DropDownList("userId", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.KeyResult.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
                         </div>
-                    </div>
 
+
+
+                        <div class="form-group">
+                            <label for="KeyResult_Title">@L("Title")</label>
+                            <input class="form-control" id="KeyResult_Title" value="@Model.KeyResult.Title" type="text" name="title" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_Status">@L("Status")</label>
+                            <input class="form-control m-input" id="KeyResult_Status" value="@Model.KeyResult.Status.ToString(CultureInfo.InvariantCulture)" type="number" name="status" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_Score">@L("Score")</label>
+                            <input class="form-control" id="KeyResult_Score" value="@Model.KeyResult.Score" type="text" name="score" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_DueDate">@L("DueDate")</label>
+                            <input class="form-control m-input date-picker" id="KeyResult_DueDate" type="text" name="dueDate" value="@Model.KeyResult.DueDate" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_ResultType">@L("ResultType")</label>
+                            <input class="form-control m-input" id="KeyResult_ResultType" value="@Model.KeyResult.ResultType.ToString(CultureInfo.InvariantCulture)" type="number" name="resultType" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_ResultTypeName">@L("ResultTypeName")</label>
+                            <input class="form-control" id="KeyResult_ResultTypeName" value="@Model.KeyResult.ResultTypeName" type="text" name="resultTypeName" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_StartValue">@L("StartValue")</label>
+                            <input class="form-control" id="KeyResult_StartValue" value="@Model.KeyResult.StartValue" type="text" name="startValue" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_TargetValue">@L("TargetValue")</label>
+                            <input class="form-control" id="KeyResult_TargetValue" value="@Model.KeyResult.TargetValue" type="text" name="targetValue" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_Progress">@L("Progress")</label>
+                            <input class="form-control m-input" id="KeyResult_Progress" value="@Model.KeyResult.Progress.ToString(CultureInfo.InvariantCulture)" type="number" name="progress" />
+                        </div>
+
+
+                    </form>
                 </div>
+        </div>*@
 
-
-            </form>
-                   
-        </div>
-    </div>
-
-
-</div>
-@*<div class="modal-body">
-        <div id="KeyResultInformationsTab">
-            <form name="KeyResultInformationsForm" role="form" novalidate class="form-validation">
-
-                @if (Model.IsEditMode)
-                {
-                    <input type="hidden" name="id" value="@Model.KeyResult.Id" />
-                }
-
-                <input type="hidden" name="MasterRecordId" value="@Model.KeyResult.MasterRecordId" />
-
-               
-
-                <div class="form-group">
-                    <label for="userId">@L("User")</label>
-                    @Html.DropDownList("userId", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.KeyResult.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
-                </div>
-
-
-
-                <div class="form-group">
-                    <label for="KeyResult_Title">@L("Title")</label>
-                    <input class="form-control" id="KeyResult_Title" value="@Model.KeyResult.Title" type="text" name="title" required />
-                </div>
-
-                <div class="form-group">
-                    <label for="KeyResult_Status">@L("Status")</label>
-                    <input class="form-control m-input" id="KeyResult_Status" value="@Model.KeyResult.Status.ToString(CultureInfo.InvariantCulture)" type="number" name="status" />
-                </div>
-
-                <div class="form-group">
-                    <label for="KeyResult_Score">@L("Score")</label>
-                    <input class="form-control" id="KeyResult_Score" value="@Model.KeyResult.Score" type="text" name="score" />
-                </div>
-
-                <div class="form-group">
-                    <label for="KeyResult_DueDate">@L("DueDate")</label>
-                    <input class="form-control m-input date-picker" id="KeyResult_DueDate" type="text" name="dueDate" value="@Model.KeyResult.DueDate" />
-                </div>
-
-                <div class="form-group">
-                    <label for="KeyResult_ResultType">@L("ResultType")</label>
-                    <input class="form-control m-input" id="KeyResult_ResultType" value="@Model.KeyResult.ResultType.ToString(CultureInfo.InvariantCulture)" type="number" name="resultType" />
-                </div>
-
-                <div class="form-group">
-                    <label for="KeyResult_ResultTypeName">@L("ResultTypeName")</label>
-                    <input class="form-control" id="KeyResult_ResultTypeName" value="@Model.KeyResult.ResultTypeName" type="text" name="resultTypeName" />
-                </div>
-
-                <div class="form-group">
-                    <label for="KeyResult_StartValue">@L("StartValue")</label>
-                    <input class="form-control" id="KeyResult_StartValue" value="@Model.KeyResult.StartValue" type="text" name="startValue" />
-                </div>
-
-                <div class="form-group">
-                    <label for="KeyResult_TargetValue">@L("TargetValue")</label>
-                    <input class="form-control" id="KeyResult_TargetValue" value="@Model.KeyResult.TargetValue" type="text" name="targetValue" />
-                </div>
-
-                <div class="form-group">
-                    <label for="KeyResult_Progress">@L("Progress")</label>
-                    <input class="form-control m-input" id="KeyResult_Progress" value="@Model.KeyResult.Progress.ToString(CultureInfo.InvariantCulture)" type="number" name="progress" />
-                </div>
-
-
-            </form>
-        </div>
-</div>*@
-
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

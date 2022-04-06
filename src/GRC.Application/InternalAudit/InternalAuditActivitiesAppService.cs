@@ -20,7 +20,6 @@ using Abp.Organizations;
 
 namespace GRC.InternalAudit
 {
-	[AbpAuthorize(AppPermissions.Pages_InternalAuditActivities)]
     public class InternalAuditActivitiesAppService : GRCAppServiceBase, IInternalAuditActivitiesAppService
     {
 		 private readonly IRepository<InternalAuditActivity> _internalAuditActivityRepository;
@@ -117,7 +116,6 @@ namespace GRC.InternalAudit
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditActivities_Edit)]
 		 public async Task<GetInternalAuditActivityForEditOutput> GetInternalAuditActivityForEdit(EntityDto input)
          {
             var internalAuditActivity = await _internalAuditActivityRepository.FirstOrDefaultAsync(input.Id);
@@ -269,7 +267,6 @@ namespace GRC.InternalAudit
 			return Id;
 		}
 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditActivities_Create)]
 		 protected virtual async Task Create(CreateOrEditInternalAuditActivityDto input)
          {
             var internalAuditActivity = ObjectMapper.Map<InternalAuditActivity>(input);
@@ -284,7 +281,6 @@ namespace GRC.InternalAudit
             await _internalAuditActivityRepository.InsertOrUpdateAndGetIdAsync(internalAuditActivity);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditActivities_Edit)]
 		 protected virtual async Task Update(CreateOrEditInternalAuditActivityDto input)
          {
             var internalAuditActivity = await _internalAuditActivityRepository.FirstOrDefaultAsync((int)input.Id);

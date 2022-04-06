@@ -4,7 +4,7 @@ using Abp.Application.Services.Dto;
 
 namespace GRC.MRM.Dtos
 {
-    public class TodolistDto : EntityDto
+    public class TodolistDto : AuditedEntityDto
     {
 		public string Title { get; set; }
 

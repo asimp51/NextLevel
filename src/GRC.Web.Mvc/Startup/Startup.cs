@@ -43,18 +43,23 @@ using GRC.Web.HealthCheck;
 using Owl.reCAPTCHA;
 using HealthChecksUISettings = HealthChecks.UI.Configuration.Settings;
 using Microsoft.AspNetCore.Server.Kestrel.Https;
-//using Elsa.Activities.Email.Extensions;
-//using Elsa.Activities.Http.Extensions;
-//using Elsa.Activities.Timers.Extensions;
-//using Elsa.Dashboard.Extensions;
-//using Elsa.Persistence.EntityFrameworkCore.DbContexts;
-//using Elsa.Persistence.EntityFrameworkCore.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json.Serialization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption;
 using Abp.Timing;
 using WebEssentials.AspNetCore.Pwa;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Mvc;
+using Abp.AspNetCore.Mvc.Results;
+using System.Linq;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Abp.AspNetCore.Mvc.Extensions;
+using Abp.Reflection.Extensions;
+using System.Collections.Generic;
+using Abp.Dependency;
+using Abp.AspNetCore.Configuration;
+using Abp.AspNetCore.Mvc.Results.Wrapping;
 
 namespace GRC.Web.Startup
 {
@@ -83,16 +88,12 @@ namespace GRC.Web.Startup
 
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
+           // ConfigureElsa(services);
             Clock.Provider = ClockProviders.Local;
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(licenseKey: _appConfiguration["Syncfusion:LicenseKey"].ToString());
-            // Add services used for the workflows runtime.
-            //services.AddElsa(elsa => elsa.AddEntityFrameworkStores<MySqlContext>(options => options.UseMySql(_appConfiguration.GetConnectionString("Default"))));
-            //services.AddHttpActivities(options => options.Bind(_appConfiguration.GetSection("Elsa:Http")));
-            //services.AddEmailActivities(options => options.Bind(_appConfiguration.GetSection("Elsa:Smtp")));
-            //services.AddTimerActivities(options => options.Bind(_appConfiguration.GetSection("Elsa:Timers")));
+          
 
-            //// Add services used for the workflows dashboard.
-            //services.AddElsaDashboard();
+            
 
 
             //services.Configure<CookiePolicyOptions>(options =>
@@ -161,6 +162,7 @@ namespace GRC.Web.Startup
             //only for test site
             services.AddSameSiteCookiePolicy();
 
+           
             //    new PwaOptions
             //{
             //    Strategy = ServiceWorkerStrategy.NetworkFirst
@@ -302,7 +304,7 @@ namespace GRC.Web.Startup
             });
         }
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
+       public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
         {
             //Initializes ABP framework.
             
@@ -327,7 +329,8 @@ namespace GRC.Web.Startup
            // app.UseWordPress();
             app.UseStaticFiles();
             app.UseCookiePolicy();
-          //  app.UseHttpActivities(); // Elsa Workflow 
+            // ELSA
+            //app.UseHttpActivities();
 
             app.UseRouting();
 
@@ -378,6 +381,15 @@ namespace GRC.Web.Startup
                         new GraphQLPlaygroundOptions()); //to explorer API navigate https://*DOMAIN*/ui/playground
                 }
             }
+
+            if (bool.Parse(_appConfiguration["HealthChecks:HealthChecksEnabled"]))
+            {
+                if (bool.Parse(_appConfiguration["HealthChecks:HealthChecksUI:HealthChecksUIEnabled"]))
+                {
+                    app.UseHealthChecksUI();
+                }
+            }
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapHub<AbpCommonHub>("/signalr");
@@ -394,15 +406,11 @@ namespace GRC.Web.Startup
                         ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                     });
                 }
+                // For Elsa Dashboard.
+             //   endpoints.MapFallbackToPage("/_Host");
             });
 
-            if (bool.Parse(_appConfiguration["HealthChecks:HealthChecksEnabled"]))
-            {
-                if (bool.Parse(_appConfiguration["HealthChecks:HealthChecksUI:HealthChecksUIEnabled"]))
-                {
-                    app.UseHealthChecksUI();
-                }
-            }
+
 
             if (WebConsts.SwaggerUiEnabled)
             {
@@ -418,6 +426,69 @@ namespace GRC.Web.Startup
                 }); //URL: /swagger
             }
         }
+
+
+        //private void ConfigureElsa(IServiceCollection services)
+        //{
+        //    services.AddElsa(elsa =>
+        //    {
+        //        elsa
+        //        .UseEntityFrameworkPersistence(ef =>
+        //            ef.UseSqlServer(_appConfiguration.GetConnectionString("Default"))
+        //        )
+        //        .AddConsoleActivities()
+        //        .AddHttpActivities(_appConfiguration.GetSection("Elsa").GetSection("Server").Bind)
+        //        .AddQuartzTemporalActivities()
+        //        .AddJavaScriptActivities()
+        //        .AddWorkflowsFrom<Startup>();
+
+        //        elsa.UseAutoMapper(() => { });
+        //    }
+        //    );
+
+        //    // Elsa API endpoints.
+        //    services.AddElsaApiEndpoints();
+        //    services.Configure<ApiVersioningOptions>(options =>
+        //    {
+        //        options.UseApiBehavior = false;
+        //    });
+
+        //    services.Configure<RouteOptions>(options =>
+        //    {
+        //        options.LowercaseUrls = false;
+        //    });
+
+        //    // For Elsa Dashboard.
+        //    services.AddRazorPages();
+
+        //    // Remove ABP filter and add Elsa special filter
+        //    services.PostConfigure<MvcOptions>(options =>
+        //    {
+        //        ReplaceResultFilter(options);
+        //    });
+        //}
+
+        //private void ReplaceResultFilter(MvcOptions options)
+        //{
+        //    for (var index = options.Filters.Count - 1; index >= 0; --index)
+        //    {
+        //        if (options.Filters[index] is ServiceFilterAttribute &&
+        //            ((ServiceFilterAttribute)options.Filters[index]).ServiceType != typeof(AbpResultFilter))
+        //        {
+        //            continue;
+        //        }
+
+        //        options.Filters.Insert(index, new ServiceFilterAttribute(typeof(ElsaResultFilter))
+        //        {
+        //            Order = 0
+        //        });
+
+        //        options.Filters.RemoveAt(index + 1);
+
+        //        break;
+        //    }
+        //}
+
 
         private void ConfigureKestrel(IServiceCollection services)
         {
@@ -439,6 +510,62 @@ namespace GRC.Web.Startup
 
 
     }
+
+    //public class ElsaResultFilter : IResultFilter, ITransientDependency
+    //{
+    //    private readonly IAbpAspNetCoreConfiguration _configuration;
+    //    private readonly IAbpActionResultWrapperFactory _actionResultWrapperFactory;
+
+    //    public ElsaResultFilter(IAbpAspNetCoreConfiguration configuration,
+    //        IAbpActionResultWrapperFactory actionResultWrapper)
+    //    {
+    //        _configuration = configuration;
+    //        _actionResultWrapperFactory = actionResultWrapper;
+    //    }
+
+    //    //public virtual void OnResultExecuting(ResultExecutingContext context)
+    //    //{
+    //    //    if (!context.ActionDescriptor.IsControllerAction())
+    //    //    {
+    //    //        return;
+    //    //    }
+
+    //    //    var controller = context.Controller;
+    //    //    controller.GetType().GetAssembly();
+
+    //    //    if (controller.GetType().Assembly == typeof(List).Assembly)
+    //    //    {
+    //    //        return;
+    //    //    }
+
+    //    //    var methodInfo = context.ActionDescriptor.GetMethodInfo();
+
+    //    //    var wrapResultAttribute =
+    //    //        GetSingleAttributeOfMemberOrDeclaringTypeOrDefault(
+    //    //            methodInfo,
+    //    //            _configuration.DefaultWrapResultAttribute
+    //    //        );
+
+    //    //    if (!wrapResultAttribute.WrapOnSuccess)
+    //    //    {
+    //    //        return;
+    //    //    }
+
+    //    //    _actionResultWrapperFactory.CreateFor(context).Wrap(context);
+    //    //}
+
+    //    public void OnResultExecuted(ResultExecutedContext context)
+    //    {
+    //    }
+
+    //    public TAttribute GetSingleAttributeOfMemberOrDeclaringTypeOrDefault<TAttribute>(MemberInfo memberInfo, TAttribute defaultValue = default(TAttribute), bool inherit = true)
+    //        where TAttribute : class
+    //    {
+    //        return memberInfo.GetCustomAttributes(true).OfType<TAttribute>().FirstOrDefault()
+    //               ?? memberInfo.ReflectedType?.GetTypeInfo().GetCustomAttributes(true).OfType<TAttribute>().FirstOrDefault()
+    //               ?? defaultValue;
+    //    }
+    //}
 
 
     public static class SameSiteHandlingExtensions

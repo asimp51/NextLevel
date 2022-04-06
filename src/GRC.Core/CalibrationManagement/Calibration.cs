@@ -11,7 +11,8 @@ namespace GRC.CalibrationManagement
     public class Calibration : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+
+		public virtual string CalibrationCode { get; set; }
 
 		public virtual int UsageFrequency { get; set; }
 		

@@ -49,7 +49,7 @@
                     else {
 
                         $("#agendatask").show();
-                        $("#AllTasks").show();
+                        $("#taskDiv").show();
                         abp.event.trigger('app.UpdateAssign', {
                             id: $("#minuteId").val(),
                             AssignTask:true
@@ -58,7 +58,7 @@
                 }
                 else {
                     $("#agendatask").hide();
-                    $("#AllTasks").hide();
+                    $("#taskDiv").hide();
                     abp.event.trigger('app.UpdateAssign', {
                         id: $("#minuteId").val(),
                         AssignTask: false,
@@ -214,13 +214,13 @@
             modalClass: 'ViewAgendaTaskModal'
         });
 
-        var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
-        function entityHistoryIsEnabled() {
-            return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
-                abp.custom.EntityHistory &&
-                abp.custom.EntityHistory.IsEnabled &&
-                _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
-        }
+        //var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
+        //function entityHistoryIsEnabled() {
+        //    return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
+        //        abp.custom.EntityHistory &&
+        //        abp.custom.EntityHistory.IsEnabled &&
+        //        _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
+        //}
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
@@ -242,59 +242,74 @@
                         filter: $('#TodolistsTableFilter').val(),
                         titleFilter: $('#TitleFilterId').val(),
                         descriptionFilter: $('#DescriptionFilterId').val(),
-                        id: $('#minuteId').val()
+                        maxMasterRecordIdFilter: $('#minuteId').val(),
+                        maxModuleIdFilter:1
                     };
                 }
             },
             columnDefs: [
                 {
                     width: 120,
-                    targets: 5,
+                    targets: 6,
                     data: null,
                     orderable: false,
                     autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    window.location = "/App/Todolists/ViewTodolist/" + data.record.todolist.id;
-                                }
-                            },
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    window.location = "/App/Todolists/CreateOrEdit/" + data.record.todolist.id;
-                                }
-                            },
-                            {
-                                text: app.localize('History'),
-                                visible: function () {
-                                    return entityHistoryIsEnabled();
-                                },
-                                action: function (data) {
-                                    _entityTypeHistoryModal.open({
-                                        entityTypeFullName: _entityTypeFullName,
-                                        entityId: data.record.todolist.id
-                                    });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteTodolist(data.record.todolist);
-                                }
-                            }]
+                    orderable: false,
+                    render: function (data, type, full, meta) {
+
+                        return `
+                            <div class='d-flex'>
+                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.todolist.id}">
+                                 <i class=\"fal fa-trash\"></i>
+                             </a>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' data-id="${full.todolist.id}" >
+                                 <i class=\"fal fa-edit\"></i>
+                            </a>
+                       
+                        </div>`;
+
                     }
+                //    rowAction: {
+                //        cssClass: 'btn btn-brand dropdown-toggle',
+                //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                //        items: [
+                //            {
+                //                text: app.localize('View'),
+                //                action: function (data) {
+                //                    window.location = "/App/Todolists/ViewTodolist/" + data.record.todolist.id;
+                //                }
+                //            },
+                //            {
+                //                text: app.localize('Edit'),
+                //                visible: function () {
+                //                    return _permissions.edit;
+                //                },
+                //                action: function (data) {
+                //                    window.location = "/App/Todolists/CreateOrEdit/" + data.record.todolist.id;
+                //                }
+                //            },
+                //            //{
+                //            //    text: app.localize('History'),
+                //            //    visible: function () {
+                //            //        return entityHistoryIsEnabled();
+                //            //    },
+                //            //    action: function (data) {
+                //            //        _entityTypeHistoryModal.open({
+                //            //            entityTypeFullName: _entityTypeFullName,
+                //            //            entityId: data.record.todolist.id
+                //            //        });
+                //            //    }
+                //            //},
+                //            {
+                //                text: app.localize('Delete'),
+                //                visible: function () {
+                //                    return _permissions.delete;
+                //                },
+                //                action: function (data) {
+                //                    deleteTodolist(data.record.todolist);
+                //                }
+                //            }]
+                //    }
                 },
                 {
                     targets: 0,
@@ -364,11 +379,35 @@
             ]
         });
 
+         $(document).on('click', '.deletedata', function () {
+            var userId = $(this).attr("data-id");
+
+             deleteTodolist(userId);
+        });
+        function deleteTodolist(todolist) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _todolistsService.delete({
+                            id: todolist
+                        }).done(function () {
+                            getTodolists(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
         function getTodolists() {
             dataTable.ajax.reload();
         }
 
-
+        abp.event.on('app.createOrEditTodoModalSaved', function () {
+            getTodolists();
+        });
 
 
 //        var dataTable = _$agendaTasksTable.DataTable({
@@ -761,9 +800,9 @@
         return Tasks;
         }
         var _createOrEditKR = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditAgendaTaskModal'
+            viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTaskModal'
         });
 
         $(document).on('click', '.editdata', function (e) {
@@ -774,8 +813,8 @@
             var id = $("#minuteId").val();
             _createOrEditKR.open({ id: Id, MasterRecordId: id, ModuleId: 1 });
         });
-        $('#CreateNewAgendaTaskButton').click(function (e) {
-       //     _createOrEditModal.open();
+        $('#agendatask').click(function (e) {
+            debugger;
             e.preventDefault()
             var id = $("#minuteId").val();
             _createOrEditKR.open({id:null, MasterRecordId: id , ModuleId:1 });
@@ -859,10 +898,10 @@
         function UpdateIsAssign(data) {
             debugger;
 
-            _agendaMinutesService.UpdateTask({
+            _agendaMinutesService.updateTask({
 
                 id:data.id,
-                isAssign: data.AssignTask
+                assignTask: data.AssignTask
             }).done(function (data) {
                 //debugger;
                 ////  abp.notify.info(app.localize('SavedSuccessfully'));

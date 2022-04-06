@@ -67,12 +67,12 @@
                         cssClass: 'btn btn-brand dropdown-toggle',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    window.location = "/App/Risks/ViewRisk/" + data.record.risk.id;
-                                }
-                            },
+                            //{
+                            //                          text: app.localize('View'),
+                            //                          action: function (data) {
+                            //                              window.location="/App/Risks/ViewRisk/" + data.record.risk.id;
+                            //                          }
+                            //                  },
                             {
                                 text: app.localize('Edit'),
                                 visible: function () {
@@ -129,6 +129,13 @@
                     targets: 2,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
+                },
+                {
+                    targets: 3,
+                    data: "risk.creationTime",
+                    render: function (creationTime) {
+                        return moment(creationTime).format('L');
+                    }
                 }
             ]
         });

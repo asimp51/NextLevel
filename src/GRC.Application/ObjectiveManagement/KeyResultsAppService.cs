@@ -22,7 +22,6 @@ using Abp.Domain.Uow;
 
 namespace GRC.ObjectiveManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_KeyResults)]
     public class KeyResultsAppService : GRCAppServiceBase, IKeyResultsAppService
     {
 		 private readonly IRepository<KeyResult> _keyResultRepository;
@@ -111,7 +110,6 @@ namespace GRC.ObjectiveManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_KeyResults_Edit)]
 		 public async Task<GetKeyResultForEditOutput> GetKeyResultForEdit(EntityDto input)
          {
             var keyResult = await _keyResultRepository.FirstOrDefaultAsync(input.Id);
@@ -143,7 +141,6 @@ namespace GRC.ObjectiveManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_KeyResults_Create)]
 		 protected virtual async Task Create(CreateOrEditKeyResultDto input)
          {
             var keyResult = ObjectMapper.Map<KeyResult>(input);
@@ -203,12 +200,10 @@ namespace GRC.ObjectiveManagement
 
 
 		}
-		[AbpAuthorize(AppPermissions.Pages_KeyResults_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _keyResultRepository.DeleteAsync(input.Id);
          } 
-			[AbpAuthorize(AppPermissions.Pages_KeyResults)]
 			public async Task<List<KeyResultUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()
@@ -219,7 +214,6 @@ namespace GRC.ObjectiveManagement
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_KeyResults)]
 			public async Task<List<KeyResultObjectiveLookupTableDto>> GetAllObjectiveForTableDropdown()
 			{
 				return await _lookup_objectiveRepository.GetAll()

@@ -467,7 +467,8 @@ namespace GRC.Authorization.Users
                         u.Name.Contains(input.Filter) ||
                         u.Surname.Contains(input.Filter) ||
                         u.UserName.Contains(input.Filter) ||
-                        u.EmailAddress.Contains(input.Filter)
+                        u.EmailAddress.Contains(input.Filter) ||
+                        u.LTDesignationFk.DesignationTitle.Contains(input.Filter)
                 );
 
             if (input.Permissions != null && input.Permissions.Any(p => !p.IsNullOrWhiteSpace()))

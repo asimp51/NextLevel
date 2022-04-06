@@ -23,7 +23,6 @@ using GRC.Notifications;
 
 namespace GRC.RiskManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_RiskHazards)]
     public class RiskHazardsAppService : GRCAppServiceBase, IRiskHazardsAppService
     {
 		 private readonly IRepository<RiskHazard> _riskHazardRepository;
@@ -142,7 +141,6 @@ namespace GRC.RiskManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_RiskHazards_Edit)]
 		 public async Task<GetRiskHazardForEditOutput> GetRiskHazardForEdit(EntityDto input)
          {
             var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync(input.Id);
@@ -239,7 +237,6 @@ namespace GRC.RiskManagement
 			}
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_RiskHazards_Create)]
 		protected virtual async Task Create(CreateOrEditRiskHazardDto input)
 		{
 			if (!input.CheckIsRisk)
@@ -270,7 +267,6 @@ namespace GRC.RiskManagement
 			}
 		}
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskHazards_Edit)]
 		public async Task Update(CreateOrEditRiskHazardDto input)
          {
             var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
@@ -328,7 +324,6 @@ namespace GRC.RiskManagement
 			}
 		}
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskHazards_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _riskHazardRepository.DeleteAsync(input.Id);
@@ -401,7 +396,6 @@ namespace GRC.RiskManagement
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_RiskHazards)]
 			public async Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllRiskImpactForTableDropdown()
 			{
 				return await _lookup_riskImpactRepository.GetAll()
@@ -412,7 +406,6 @@ namespace GRC.RiskManagement
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_RiskHazards)]
 			public async Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllRiskTypeForTableDropdown()
 			{
 				return await _lookup_riskTypeRepository.GetAll()

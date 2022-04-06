@@ -32,7 +32,7 @@ namespace GRC.Authorization.Users
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly ILocalizationManager _localizationManager;
         private readonly ISettingManager _settingManager;
-
+        IOptions<IdentityOptions> _optionsAccessor;
         public UserManager(
             UserStore userStore,
             IOptions<IdentityOptions> optionsAccessor,
@@ -74,6 +74,7 @@ namespace GRC.Authorization.Users
             _unitOfWorkManager = unitOfWorkManager;
             _settingManager = settingManager;
             _localizationManager = localizationManager;
+            _optionsAccessor = optionsAccessor;
         }
 
         [UnitOfWork]
@@ -193,9 +194,112 @@ namespace GRC.Authorization.Users
             }
         }
 
+      
+
         private new string L(string name)
         {
             return _localizationManager.GetString(GRCConsts.LocalizationSourceName, name);
         }
+
+        public override async Task InitializeOptionsAsync(int? tenantId)
+        {
+            Options = new IdentityOptions
+            {
+                Password =
+        {
+            RequiredUniqueChars = _optionsAccessor.Value.Password.RequiredUniqueChars
+        },
+                Stores =
+        {
+            ProtectPersonalData = _optionsAccessor.Value.Stores.ProtectPersonalData,
+            MaxLengthForKeys = _optionsAccessor.Value.Stores.MaxLengthForKeys
+        },
+                Tokens =
+        {
+            AuthenticatorIssuer = _optionsAccessor.Value.Tokens.AuthenticatorIssuer,
+            ProviderMap = _optionsAccessor.Value.Tokens.ProviderMap,
+            AuthenticatorTokenProvider = _optionsAccessor.Value.Tokens.AuthenticatorTokenProvider,
+            ChangeEmailTokenProvider = _optionsAccessor.Value.Tokens.ChangeEmailTokenProvider,
+            EmailConfirmationTokenProvider = _optionsAccessor.Value.Tokens.EmailConfirmationTokenProvider,
+            PasswordResetTokenProvider = _optionsAccessor.Value.Tokens.PasswordResetTokenProvider,
+            ChangePhoneNumberTokenProvider = _optionsAccessor.Value.Tokens.ChangePhoneNumberTokenProvider
+        },
+                User =
+        {
+            RequireUniqueEmail = _optionsAccessor.Value.User.RequireUniqueEmail,
+            AllowedUserNameCharacters = _optionsAccessor.Value.User.AllowedUserNameCharacters
+        },
+                ClaimsIdentity =
+        {
+          //  EmailClaimType = _optionsAccessor.Value.ClaimsIdentity.EmailClaimType,
+            RoleClaimType = _optionsAccessor.Value.ClaimsIdentity.RoleClaimType,
+            SecurityStampClaimType = _optionsAccessor.Value.ClaimsIdentity.SecurityStampClaimType,
+            UserIdClaimType = _optionsAccessor.Value.ClaimsIdentity.UserIdClaimType,
+            UserNameClaimType = _optionsAccessor.Value.ClaimsIdentity.UserNameClaimType
+        },
+                SignIn =
+        {
+            RequireConfirmedAccount = _optionsAccessor.Value.SignIn.RequireConfirmedAccount,
+            RequireConfirmedEmail = _optionsAccessor.Value.SignIn.RequireConfirmedEmail,
+            RequireConfirmedPhoneNumber = _optionsAccessor.Value.SignIn.RequireConfirmedPhoneNumber
+        },
+                Lockout =
+        {
+            AllowedForNewUsers = await IsTrueAsync(
+                AbpZeroSettingNames.UserManagement.UserLockOut.IsEnabled,
+                tenantId
+            ),
+            DefaultLockoutTimeSpan = TimeSpan.FromSeconds(
+                await GetSettingValueAsync<int>(
+                    AbpZeroSettingNames.UserManagement.UserLockOut.DefaultAccountLockoutSeconds,
+                    tenantId
+                )
+            ),
+            MaxFailedAccessAttempts = await GetSettingValueAsync<int>(
+                AbpZeroSettingNames.UserManagement.UserLockOut.MaxFailedAccessAttemptsBeforeLockout,
+                tenantId
+            )
+        }
+            };
+
+            // Password complexity
+            Options.Password.RequireDigit = await GetSettingValueAsync<bool>(
+                AbpZeroSettingNames.UserManagement.PasswordComplexity.RequireDigit,
+                tenantId
+            );
+
+            Options.Password.RequireLowercase = await GetSettingValueAsync<bool>(
+                AbpZeroSettingNames.UserManagement.PasswordComplexity.RequireLowercase,
+                tenantId
+            );
+
+            Options.Password.RequireNonAlphanumeric = await GetSettingValueAsync<bool>(
+                AbpZeroSettingNames.UserManagement.PasswordComplexity.RequireNonAlphanumeric,
+                tenantId
+            );
+
+            Options.Password.RequireUppercase = await GetSettingValueAsync<bool>(
+                AbpZeroSettingNames.UserManagement.PasswordComplexity.RequireUppercase,
+                tenantId
+            );
+
+            Options.Password.RequiredLength = await GetSettingValueAsync<int>(
+                AbpZeroSettingNames.UserManagement.PasswordComplexity.RequiredLength,
+                tenantId
+            );
+        }
+
+        private Task<bool> IsTrueAsync(string settingName, int? tenantId)
+        {
+            return GetSettingValueAsync<bool>(settingName, tenantId);
+        }
+
+        private Task<T> GetSettingValueAsync<T>(string settingName, int? tenantId) where T : struct
+        {
+            return tenantId == null
+                ? _settingManager.GetSettingValueForApplicationAsync<T>(settingName)
+                : _settingManager.GetSettingValueForTenantAsync<T>(settingName, tenantId.Value);
+        }
+
     }
 }

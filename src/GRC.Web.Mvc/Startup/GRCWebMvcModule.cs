@@ -16,6 +16,9 @@ using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
+using Abp.AutoMapper;
+
+
 namespace GRC.Web.Startup
 {
     [DependsOn(
@@ -36,48 +39,68 @@ namespace GRC.Web.Startup
             Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
          //   Configuration.Modules.AbpWebCommon().SendAllExceptionsToClients = true;
             Configuration.Navigation.Providers.Add<AppNavigationProvider>();
-             
+            // ELSA AutoMapper
+            //Configuration.Modules.AbpAutoMapper().Configurators.Add(config =>
+            //{
+            //    // AutoMapperProfile
+            //    config.CreateMap<IWorkflowBlueprint, WorkflowBlueprintModel>();
+            //    config.CreateMap<IWorkflowBlueprint, WorkflowBlueprintSummaryModel>();
+            //    config.CreateMap<IActivityBlueprint, ActivityBlueprintModel>().ConvertUsing<ActivityBlueprintConverter>();
+            //    config.CreateMap<ICompositeActivityBlueprint, CompositeActivityBlueprintModel>();
+            //    config.CreateMap<IConnection, ConnectionModel>().ConvertUsing<ConnectionConverter>();
+            //    config.CreateMap<WorkflowInstance, WorkflowInstanceSummaryModel>();
+            //    config.CreateMap<WorkflowDefinition, WorkflowDefinitionSummaryModel>();
+
+            //    // CloningProfile
+            //    config.CreateMap<WorkflowDefinition, WorkflowDefinition>();
+            //    config.CreateMap<WorkflowInstance, WorkflowInstance>();
+            //});
+
         }
 
         public override void Initialize()
         {
             IocManager.RegisterAssemblyByConvention(typeof(GRCWebMvcModule).GetAssembly());
             IocManager.Register(typeof(WebEssentials.AspNetCore.Pwa.PwaController), DependencyLifeStyle.Transient);
+            // Register controllers inside ELSA
+           // Register(typeof(Elsa.Server.Api.Endpoints.WorkflowDefinitions.List).GetAssembly());
+           // Register(typeof(Elsa.Server.Api.Endpoints.WorkflowDefinitions.Save).GetAssembly());
 
-            //Register(typeof(Elsa.Dashboard.Areas.Elsa.Controllers.HomeController).GetAssembly());
-
-            //Register(typeof(Elsa.Dashboard.Areas.Elsa.Controllers.HomeController).GetAssembly());
-            //Register(typeof(Elsa.WorkflowDesigner.ViewComponents.WorkflowDesignerViewComponent).GetAssembly());
         }
 
-        //private void Register(Assembly assembly)
-        //{
-        //    //Controller
-        //    IocManager.IocContainer.Register(
-        //        Classes.FromAssembly(assembly)
-        //            .BasedOn<Controller>()
-        //            .If(type => !type.GetTypeInfo().IsGenericTypeDefinition && !type.IsAbstract)
-        //            .LifestyleTransient()
-        //    );
+        private void Register(Assembly assembly)
+        {
+            //Controller
+            IocManager.IocContainer.Register(
+                Classes.FromAssembly(assembly)
+                    .BasedOn<Controller>()
+                    .If(type => !type.GetTypeInfo().IsGenericTypeDefinition && !type.IsAbstract)
+                    .LifestyleTransient()
+            );
 
-        //    //Razor Pages
-        //    IocManager.IocContainer.Register(
-        //        Classes.FromAssembly(assembly)
-        //            .BasedOn<PageModel>()
-        //            .If(type => !type.GetTypeInfo().IsGenericTypeDefinition && !type.IsAbstract)
-        //            .LifestyleTransient()
-        //    );
+            IocManager.IocContainer.Register(
+                Classes.FromAssembly(assembly)
+                    .BasedOn<ControllerBase>()
+                    .If(type => !type.GetTypeInfo().IsGenericTypeDefinition && !type.IsAbstract)
+                    .LifestyleTransient()
+            );
 
-        //    //ViewComponents
-        //    IocManager.IocContainer.Register(
-        //        Classes.FromAssembly(assembly)
-        //            .BasedOn<ViewComponent>()
-        //            .If(type => !type.GetTypeInfo().IsGenericTypeDefinition)
-        //            .LifestyleTransient()
-        //    );
-        //}
+            //Razor Pages
+            IocManager.IocContainer.Register(
+                Classes.FromAssembly(assembly)
+                    .BasedOn<PageModel>()
+                    .If(type => !type.GetTypeInfo().IsGenericTypeDefinition && !type.IsAbstract)
+                    .LifestyleTransient()
+            );
 
-
+            //ViewComponents
+            IocManager.IocContainer.Register(
+                Classes.FromAssembly(assembly)
+                    .BasedOn<ViewComponent>()
+                    .If(type => !type.GetTypeInfo().IsGenericTypeDefinition)
+                    .LifestyleTransient()
+            );
+        }
         public override void PostInitialize()
         {
             if (!IocManager.Resolve<IMultiTenancyConfig>().IsEnabled)

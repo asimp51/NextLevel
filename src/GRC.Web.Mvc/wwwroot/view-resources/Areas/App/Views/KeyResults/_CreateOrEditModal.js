@@ -27,6 +27,43 @@
 
             _$keyResultInformationForm = _modalManager.getModal().find('form[name=KeyResultInformationsForm]');
             _$keyResultInformationForm.validate();
+            function formatState(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var profileId = (state.element.title == "" ? null : state.element.title)
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+                var $state = $(
+                    '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+                );
+                return $state;
+
+            }
+            function formatState1(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var profileId = (state.element.title == "" ? null : state.element.title)
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+                var $state = $(
+                    '<span><img class="profile-image-sm rounded-circle" /> <span></span></span>'
+                );
+
+                // Use .text() instead of HTML string concatenation to avoid script injection issues
+                $state.find("span").text(state.text);
+                $state.find("img").attr("src", profilePicture);
+
+                return $state;
+            }
+
+
+            modal.find(".select2-employee").select2({
+                templateResult: formatState,
+                templateSelection: formatState1
+
+            });
+
         };
 
 		          $('#OpenObjectiveLookupTableButton').click(function () {

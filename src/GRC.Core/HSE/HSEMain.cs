@@ -11,7 +11,8 @@ namespace GRC.HSE
     public class HSEMain : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+		public virtual string HSECode { get; set; }
+
 
 		public virtual DateTime? ReportingPeriod { get; set; }
 		public virtual DateTime? ReportingPeriodEnd { get; set; }

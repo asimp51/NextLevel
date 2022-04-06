@@ -50,7 +50,9 @@ namespace GRC.MRM
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
 						.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
-						.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.Id)
+						.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
+					     .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
+
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter);
 
 			var pagedAndFilteredTodolists = filteredTodolists
@@ -75,9 +77,10 @@ namespace GRC.MRM
 								Progress = o.Progress.Value,
 								MasterRecordId = o.MasterRecordId,
 								Id = o.Id,
-								AssignedTo = o.AssignedTo
+								AssignedTo = o.AssignedTo,
+								DueDate=o.DueDate
 							},
-                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+                         	UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString()
 						};
 
             var totalCount = await filteredTodolists.CountAsync();

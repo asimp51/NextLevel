@@ -29,7 +29,7 @@ public List<RiskHazardRiskTypeLookupTableDto> RiskHazardRiskTypeList { get; set;
 public List<RiskHazardRiskActivityLookupTableDto> RiskHazardRiskActivityList { get; set;}
         public List<SelectListItem> MitigationControlList { get; private set; } = new List<SelectListItem>
     {
-        new SelectListItem { Value = "1", Text = "Eliminatiob" },
+        new SelectListItem { Value = "1", Text = "Elimination" },
         new SelectListItem { Value = "2", Text = "Substitution" },
          new SelectListItem { Value = "3", Text = "Engineering/ Maint. Controls" },
         new SelectListItem { Value = "4", Text = "Administrative Controls" },

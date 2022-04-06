@@ -71,7 +71,8 @@ namespace GRC.RiskManagement
                                 RiskType = o.RiskType,
                                 RiskScope = o.RiskScope,
                                 DueDate = o.DueDate,
-                                Id = o.Id
+                                Id = o.Id,
+								CreationTime=o.CreationTime
 								//RiskActivities=o.RiskActivities,
 								
 							},

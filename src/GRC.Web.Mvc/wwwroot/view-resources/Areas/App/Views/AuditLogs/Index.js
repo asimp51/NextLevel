@@ -46,10 +46,10 @@
 
         var auditLogDataTable = _$auditLogsTable.DataTable({
             paging: true,
-            searching:false,
+            searching: false,
             serverSide: true,
             processing: true,
-            responsive:true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _auditLogService.getAuditLogs,
                 inputFilter: function () {
@@ -145,6 +145,8 @@
 
         var entityChangeDataTable = _$entityChangesTable.DataTable({
             paging: true,
+            searching: true,
+            bFilter: false,
             serverSide: true,
             processing: true,
             listAction: {
@@ -154,16 +156,16 @@
                 }
             },
             columnDefs: [
+                //{
+                //    className: 'control responsive',
+                //    orderable: false,
+                //    render: function () {
+                //        return '';
+                //    },
+                //    targets: 0
+                //},
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
-                },
-                {
-                    targets: 1,
+                    targets: 0,
                     data: null,
                     orderable: false,
                     defaultContent: '',
@@ -180,7 +182,7 @@
                     }
                 },
                 {
-                    targets: 2,
+                    targets: 1,
                     data: "changeTypeName",
                     orderable: false,
                     render: function (changeTypeName) {
@@ -188,18 +190,18 @@
                     }
                 },
                 {
-                    targets: 3,
+                    targets: 2,
                     data: "entityTypeFullName",
                     render: function (entityTypeFullName) {
                         return app.localize(entityTypeFullName);
                     }
                 },
                 {
-                    targets: 4,
+                    targets: 3,
                     data: "userName"
                 },
                 {
-                    targets: 5,
+                    targets: 4,
                     data: "changeTime",
                     render: function (changeTime) {
                         return moment(changeTime).format('YYYY-MM-DD HH:mm:ss');

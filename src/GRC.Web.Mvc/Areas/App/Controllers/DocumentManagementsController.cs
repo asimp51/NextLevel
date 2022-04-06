@@ -22,7 +22,6 @@ using Syncfusion.DocIO.DLS;
 using Syncfusion.DocIO;
 using Syncfusion.XlsIO;
 using MariGold.OpenXHTML;
-using DinkToPdf;
 using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 using Syncfusion.EJ2.DocumentEditor;

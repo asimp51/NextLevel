@@ -17,7 +17,6 @@ using System.Linq.Dynamic.Core;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditActivities)]
     public class InternalAuditActivitiesController : GRCControllerBase
     {
         private readonly IInternalAuditActivitiesAppService _internalAuditActivitiesAppService;
@@ -50,7 +49,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditActivities_Create, AppPermissions.Pages_InternalAuditActivities_Edit)]
 			public async Task<IActionResult> CreateOrEdit(int? id)
 			{
 				GetInternalAuditActivityForEditOutput getInternalAuditActivityForEditOutput;
@@ -74,7 +72,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(viewModel);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditActivities_Create, AppPermissions.Pages_InternalAuditActivities_Edit)]
         [IgnoreAntiforgeryToken]
         public async Task<PartialViewResult> GetAuditPlanActivityModel(int? id, int? auditPlanid,bool? isFinished, int? aSId )
         {

@@ -27,6 +27,10 @@ namespace GRC.DashboardCustomization.Definitions
 
             // Add your filters here
 
+            var helloWorldFilter = new WidgetFilterDefinition(
+            GRCDashboardCustomizationConsts.Filters.HelloWorldFilter, "FilterHelloWorld");
+
+            WidgetFilterDefinitions.Add(helloWorldFilter);
             #endregion
 
             #region WidgetDefinitions
@@ -85,6 +89,130 @@ namespace GRC.DashboardCustomization.Definitions
                 side: MultiTenancySides.Tenant,
                 permissions: tenantWidgetsDefaultPermission);
 
+            //var helloWorld = new WidgetDefinition(
+            //                 id: GRCDashboardCustomizationConsts.Widgets.Tenant.HelloWorld,
+            //                 name: "WidgetRecentTenants",//localized string key
+            //                 side: MultiTenancySides.Tenant,
+            //                 usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+            //                 permissions: tenantWidgetsDefaultPermission);
+
+            var AuditByDepartmentChart = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.AuditByDepartmentChart,
+                             name: "AuditByDepartmentChart",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            var AuditChartYTD = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.AuditChartYTD,
+                             name: "AuditChartYTD",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            var AuditCount = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCount,
+                             name: "AuditCount",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            //var AuditCountbyStatus = new WidgetDefinition(
+            //                 id: GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCountbyStatus,
+            //                 name: "AuditCountbyStatus",//localized string key
+            //                 side: MultiTenancySides.Tenant,
+            //                 usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+            //                 permissions: tenantWidgetsDefaultPermission);
+
+            var ByAuditFindingClassificationChart = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByAuditFindingClassificationChart,
+                             name: "ByAuditFindingClassificationChart",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+
+            var ByCARCategoryChart = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCategoryChart,
+                             name: "ByCARCategoryChart",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            var ByCARCountBySource = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCountBySource,
+                             name: "ByCARCountBySource",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            var ByCARCountByStatus = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCountByStatus,
+                             name: "ByCARCountByStatus",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            var ByCARSourceChart = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARSourceChart,
+                             name: "ByCARSourceChart",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            var CARByDepartmentChart = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.CARByDepartmentChart,
+                             name: "CARByDepartmentChart",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            var CARCategoryByDepartmentChart = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.CARCategoryByDepartmentChart,
+                             name: "CARCategoryByDepartmentChart",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            var CARStatusByDepartmentChart = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.CARStatusByDepartmentChart,
+                             name: "WidgetRecentTenants",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            var DMCategoryByDepartmentChart = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.DMCategoryByDepartmentChart,
+                             name: "DMCategoryByDepartmentChart",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            var DMTypeByDepartmentChart = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.DMTypeByDepartmentChart,
+                             name: "DMTypeByDepartmentChart",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            var MRMByDepartmentChart = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.MRMByDepartmentChart,
+                             name: "MRMByDepartmentChart",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+            var MRMByMeetingTypeChart = new WidgetDefinition(
+                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.MRMByMeetingTypeChart,
+                             name: "MRMByMeetingTypeChart",//localized string key
+                             side: MultiTenancySides.Tenant,
+                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                             permissions: tenantWidgetsDefaultPermission);
+
+
+
+            //  helloWorld.Permissions.Add(AppPermissions.HelloWorldPermission);
+
             WidgetDefinitions.Add(generalStats);
             WidgetDefinitions.Add(dailySales);
             WidgetDefinitions.Add(profitShare);
@@ -92,7 +220,26 @@ namespace GRC.DashboardCustomization.Definitions
             WidgetDefinitions.Add(regionalStats);
             WidgetDefinitions.Add(topStats);
             WidgetDefinitions.Add(salesSummary);
-            // Add your tenant side widgets here
+            ////  WidgetDefinitions.Add(helloWorld);
+
+            //  // Add your tenant side widgets here
+            //  WidgetDefinitions.Add(AuditByDepartmentChart);
+            //  WidgetDefinitions.Add(AuditChartYTD);
+            //  WidgetDefinitions.Add(AuditCount);
+            //  WidgetDefinitions.Add(ByAuditFindingClassificationChart);
+            //  WidgetDefinitions.Add(ByCARCategoryChart);
+            //  WidgetDefinitions.Add(ByCARCountBySource);
+            //  WidgetDefinitions.Add(ByCARCountByStatus);
+            //  WidgetDefinitions.Add(ByCARSourceChart);
+            //  WidgetDefinitions.Add(CARByDepartmentChart);
+            //  WidgetDefinitions.Add(CARCategoryByDepartmentChart);
+            //  WidgetDefinitions.Add(CARStatusByDepartmentChart);
+            //  WidgetDefinitions.Add(DMCategoryByDepartmentChart);
+            //  WidgetDefinitions.Add(DMTypeByDepartmentChart);
+            //  WidgetDefinitions.Add(MRMByDepartmentChart);
+            //  WidgetDefinitions.Add(MRMByMeetingTypeChart);
+
+
 
             #endregion
 
@@ -153,8 +300,30 @@ namespace GRC.DashboardCustomization.Definitions
                 GRCDashboardCustomizationConsts.DashboardNames.DefaultTenantDashboard,
                 new List<string>
                 {
-                    generalStats.Id, dailySales.Id, profitShare.Id, memberActivity.Id, regionalStats.Id, topStats.Id, salesSummary.Id
-                });
+                    generalStats.Id, 
+                    dailySales.Id, 
+                    profitShare.Id, 
+                    memberActivity.Id, 
+                    regionalStats.Id, 
+                    topStats.Id, 
+                    salesSummary.Id,
+                  //  helloWorld.Id,
+                    AuditByDepartmentChart.Id,
+                    AuditChartYTD.Id,
+                    AuditCount.Id,
+        ByAuditFindingClassificationChart.Id,
+        ByCARCategoryChart.Id,
+        ByCARCountBySource.Id,
+        ByCARCountByStatus.Id,
+        ByCARSourceChart.Id,
+        CARByDepartmentChart.Id,
+        CARCategoryByDepartmentChart.Id ,
+        CARStatusByDepartmentChart.Id  ,
+        DMCategoryByDepartmentChart.Id  ,
+        DMTypeByDepartmentChart.Id  ,
+        MRMByDepartmentChart.Id  ,
+        MRMByMeetingTypeChart.Id  ,
+    });
 
             DashboardDefinitions.Add(defaultTenantDashboard);
 
@@ -166,7 +335,7 @@ namespace GRC.DashboardCustomization.Definitions
                     hostTopStats.Id,
                     editionStatistics.Id,
                     subscriptionExpiringTenants.Id,
-                    recentTenants.Id
+                    recentTenants.Id,
                 });
 
             DashboardDefinitions.Add(defaultHostDashboard);
@@ -174,6 +343,9 @@ namespace GRC.DashboardCustomization.Definitions
             // Add your dashboard definiton here
 
             #endregion
+
+
+
 
         }
 

@@ -859,15 +859,18 @@
     <text name="RiskTypesHeaderInfo">Risk types header info</text>
     <text name="CreateNewRiskType">Create new risk type</text>
     <text name="EditRiskType">Edit risk type</text>
+    <text name="RiskRegister">Risk Register</text>
+    <text name="FullRiskRegister">Full Risk Register</text>
+    <text name="SelectedRiskRegister">Custom Risk Register</text>
+
     <text name="DeleteRiskType">Delete risk type</text>
-    <text name="RiskTypes">Risk types</text>
-    <text name="RiskImpact">Risk impact</text>
-    <text name="GRC.RiskManagement.RiskImpact">RiskImpact</text>
+    <text name="RiskTypes">Risk Type</text>
+    <text name="RiskImpacts">Risk Impact</text>
+    <text name="RiskImpact">Risk Impact</text>
     <text name="RiskImpactsHeaderInfo">Risk impacts header info</text>
     <text name="CreateNewRiskImpact">Create new risk impact</text>
     <text name="EditRiskImpact">Edit risk impact</text>
     <text name="DeleteRiskImpact">Delete risk impact</text>
-    <text name="RiskImpacts">Risk impacts</text>
     <text name="RiskActivity">Risk activity</text>
     <text name="GRC.RiskManagement.RiskActivity">RiskActivity</text>
     <text name="Activity"> Activity</text>
@@ -884,7 +887,7 @@
     <text name="RiskType">Risk type</text>
     <text name="RiskScope">Risk scope</text>
     <text name="RisksHeaderInfo">Risks header info</text>
-    <text name="CreateNewRisk">Create new risk</text>
+    <text name="CreateNewRisk">Create new risk assessment</text>
     <text name="EditRisk">Edit risk</text>
     <text name="DeleteRisk">Delete risk</text>
     <text name="Risks">Risks</text>
@@ -1101,15 +1104,16 @@
     <text name="Quarter">Quarter</text>
     <text name="Auditors">Auditors</text>
     <text name="Auditee">Auditee</text>
+    <text name="Workflows">Workflows</text>
 
     <text name="AuditDashboard">Audit Dashboard</text>
 
-    <text name="TotalofmajorNCs">Total # of Major NCs</text>
-    <text name="TotalofminorNCs">Total # of Minor NCs</text>
+    <text name="TotalofmajorNCs">Total Major NCs</text>
+    <text name="TotalofminorNCs">Total Minor NCs</text>
     <text name="ActiveAudit">Active Audits</text>
     <text name="CompletedAudit">Completed Audits</text>
     <text name="SupplierAudit">Supplier Audits</text>
-    <text name="CustomerExternalAudit">Customer / External Audits</text>
+    <text name="CustomerExternalAudit">External Audits</text>
 
     <text name="ByDepartment">By Department</text>
     <text name="ByAuditType">By Audit Type</text>
@@ -1301,7 +1305,7 @@
     <text name="EditInternalIssuePositiveImpact">Edit internal issue positive impact</text>
     <text name="DeleteInternalIssuePositiveImpact">Delete internal issue positive impact</text>
     <text name="InternalIssuePositiveImpacts">Internal issue positive impacts</text>
-    <text name="GRC.OrganizationContext.ContextOfOrganization">ContextOfOrganization</text>
+    <text name="GRC.OrganizationContext.ContextOfOrganization">RiskTypes</text>
     <text name="Answer">Answer</text>
     <text name="ContextOfOrganizationsHeaderInfo">Context of organizations header info</text>
     <text name="CreateNewContextOfOrganization">Create new context of organization</text>
@@ -3519,6 +3523,8 @@
     <text name="NewPageName">Name of new page</text>
     <text name="PageNewName">New name of page</text>
     <text name="EditMode">Edit mode</text>
+    <text name="DownloadSampleChecklist">Download Sample Checklist</text>
+
     <text name="PageDeleteWarningMessage">Are you sure to remove "{0}" page?</text>
     <text name="WidgetDeleteWarningMessage">Are you sure to remove "{0}" widget from "{1}" page?</text>
     <text name="NoWidgetAvailableMessage">No widget available!</text>

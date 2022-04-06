@@ -19,7 +19,8 @@ namespace GRC.Improvement
     public class ImprovementProject : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+
+		public virtual string ProjectCode { get; set; }
 
 		[Required]
 		public virtual string Title { get; set; }

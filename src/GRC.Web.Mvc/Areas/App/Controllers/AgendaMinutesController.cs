@@ -15,7 +15,6 @@ using System.Threading.Tasks;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_AgendaMinutes)]
     public class AgendaMinutesController : GRCControllerBase
     {
         private readonly IAgendaMinutesAppService _agendaMinutesAppService;
@@ -42,7 +41,6 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        [AbpMvcAuthorize(AppPermissions.Pages_AgendaMinutes_Create, AppPermissions.Pages_AgendaMinutes_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetAgendaMinuteForEditOutput getAgendaMinuteForEditOutput;

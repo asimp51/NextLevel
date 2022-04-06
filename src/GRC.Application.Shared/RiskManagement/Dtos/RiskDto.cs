@@ -5,7 +5,7 @@ using Abp.Application.Services.Dto;
 
 namespace GRC.RiskManagement.Dtos
 {
-    public class RiskDto : EntityDto
+    public class RiskDto : AuditedEntityDto
     {
 		public string Title { get; set; }
 

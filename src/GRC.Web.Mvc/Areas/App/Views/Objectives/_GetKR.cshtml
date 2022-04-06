@@ -2,7 +2,7 @@
 @using GRC.Web.Areas.App.Models.Objectives
 @using GRC.Web.Areas.App.Views.Shared.Components.AppComments
 @using GRC.Web.Areas.App.Views.Shared.Components.KeyResults
-
+@using GRC.Web.Areas.App.Views.Shared.Components.ObjectiveHistory
 @using GRC.Web.Areas.App.Models.Common.Modals
 
 @model CreateOrEditObjectiveViewModel;
@@ -52,26 +52,26 @@
             </div>
         </div>
         <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
-
+            @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
         </div>
     </div>
     <script>
     var _applicationCommentsesService = abp.services.app.applicationCommentses;
 
 
-                    var _createOrEditModalAg = new app.ModalManager({
-                        viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
-                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
-                        modalClass: 'CreateOrEditAgendaTaskModal'
-                    });
+                    //var _createOrEditModalAg = new app.ModalManager({
+                    //    viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
+                    //    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+                    //    modalClass: 'CreateOrEditAgendaTaskModal'
+                    //});
 
 
-                    $('.editdetailplan').click(function (e) {
-                        var button = $(this);
-                        _createOrEditModalAg.open({ id: button.attr("data-template-id"), ModuleId: 2 });
+                    //$('.editdetailplan').click(function (e) {
+                    //    var button = $(this);
+                    //    _createOrEditModalAg.open({ id: button.attr("data-template-id"), ModuleId: 2 });
 
 
-                    });
+                    //});
     abp.event.on('app.UpdateCommentVC', function (data) {
         UpdateCommentVC(data);
     });
@@ -102,8 +102,21 @@
             },
         });
 
-    }
+        }
+        //$(document).on('click','.addKR',function (e) {
+        //    debugger
+        //    e.stopImmediatePropagation();
+        //    var button = $(this);
+        //    _createOrEditModalKr.open();
 
+
+        //});
+
+        var _createOrEditModalKr = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/KeyResults/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KeyResults/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditKeyResultModal'
+        });
         $(document).on('click', '.Myreply', function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();

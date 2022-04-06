@@ -16,7 +16,7 @@
 
             $('#ChangeProfilePictureModalForm').ajaxForm({
                 beforeSubmit: function (formData, jqForm, options) {
-
+                    debugger
                     var $fileInput = $('#ChangeProfilePictureModalForm input[name=ProfilePicture]');
                     var files = $fileInput.get()[0].files;
 
@@ -51,7 +51,7 @@
                 success: function (response) {
                     if (response.success) {
                         var $profilePictureResize = $('#ProfilePictureResize');
-
+                        debugger
                         var profileFilePath = abp.appPath + 'File/DownloadTempFile?fileToken=' + response.result.fileToken + '&fileName=' + response.result.fileName + '&fileType=' + response.result.fileType + '&v=' + new Date().valueOf();
                         uploadedFileToken = response.result.fileToken;
 
@@ -84,7 +84,7 @@
             $('#Profile_UseGravatarProfilePicture').change(function () {
                 var useGravatarProfilePicture = $(this).is(":checked");
                 var $modal = _modalManager.getModal();
-
+                debugger
                 if (useGravatarProfilePicture) {
                     $('[name="ProfilePicture"]').attr("disabled", "disabled");
                     $modal.find(".jcrop-active").hide();
@@ -98,7 +98,7 @@
         this.save = function () {
             var input = {};
             var useGravatarProfilePicture = $('#Profile_UseGravatarProfilePicture').is(":checked");
-            
+            debugger
             if (useGravatarProfilePicture) {
                 input.useGravatarProfilePicture = useGravatarProfilePicture;
             } else {

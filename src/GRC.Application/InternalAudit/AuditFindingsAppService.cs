@@ -24,7 +24,6 @@ using GRC.LookUps;
 
 namespace GRC.InternalAudit
 {
-	[AbpAuthorize(AppPermissions.Pages_AuditFindings)]
     public class AuditFindingsAppService : GRCAppServiceBase, IAuditFindingsAppService
     {
 		 private readonly IRepository<AuditFinding> _auditFindingRepository;
@@ -142,7 +141,6 @@ namespace GRC.InternalAudit
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_AuditFindings_Edit)]
 		 public async Task<GetAuditFindingForEditOutput> GetAuditFindingForEdit(EntityDto input,bool Isview)
          {
 			var auditFinding = new AuditFinding();
@@ -191,7 +189,6 @@ namespace GRC.InternalAudit
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AuditFindings_Create)]
 		 protected virtual async Task Create(CreateOrEditAuditFindingDto input)
          {
 			var auditQuestion =  (from a in _auditQuestionRepository.GetAll()
@@ -231,7 +228,6 @@ namespace GRC.InternalAudit
 
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_AuditFindings_Edit)]
 		 protected virtual async Task Update(CreateOrEditAuditFindingDto input)
          {
             var auditFinding = await _auditFindingRepository.FirstOrDefaultAsync((int)input.Id);
@@ -319,7 +315,6 @@ namespace GRC.InternalAudit
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_AuditFindings)]
 			public async Task<List<AuditFindingChecklistQuestionLookupTableDto>> GetAllChecklistQuestionForTableDropdown()
 			{
 				return await _lookup_checklistQuestionRepository.GetAll()
@@ -330,7 +325,6 @@ namespace GRC.InternalAudit
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_AuditFindings)]
 			public async Task<List<AuditFindingOrganizationProcessLookupTableDto>> GetAllOrganizationProcessForTableDropdown()
 			{
 				return await _lookup_organizationProcessRepository.GetAll()
@@ -341,7 +335,6 @@ namespace GRC.InternalAudit
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_AuditFindings)]
 			public async Task<List<AuditFindingOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
 			{
 				return await _lookup_organizationUnitRepository.GetAll()

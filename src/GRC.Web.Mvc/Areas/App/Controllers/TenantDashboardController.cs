@@ -11,8 +11,7 @@ namespace GRC.Web.Areas.App.Controllers
     [AbpMvcAuthorize(AppPermissions.Pages_Tenant_Dashboard)]
     public class TenantDashboardController : CustomizableDashboardControllerBase
     {
-        public TenantDashboardController(DashboardViewConfiguration dashboardViewConfiguration, 
-            IDashboardCustomizationAppService dashboardCustomizationAppService) 
+        public TenantDashboardController(DashboardViewConfiguration dashboardViewConfiguration, IDashboardCustomizationAppService dashboardCustomizationAppService) 
             : base(dashboardViewConfiguration, dashboardCustomizationAppService)
         {
 

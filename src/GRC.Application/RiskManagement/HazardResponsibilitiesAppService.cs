@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.RiskManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_HazardResponsibilities)]
     public class HazardResponsibilitiesAppService : GRCAppServiceBase, IHazardResponsibilitiesAppService
     {
 		 private readonly IRepository<HazardResponsibility> _hazardResponsibilityRepository;
@@ -99,7 +98,6 @@ namespace GRC.RiskManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_HazardResponsibilities_Edit)]
 		 public async Task<GetHazardResponsibilityForEditOutput> GetHazardResponsibilityForEdit(EntityDto input)
          {
             var hazardResponsibility = await _hazardResponsibilityRepository.FirstOrDefaultAsync(input.Id);

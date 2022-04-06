@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_KeyResults)]
     public class KeyResultsController : GRCControllerBase
     {
         private readonly IKeyResultsAppService _keyResultsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_KeyResults_Create, AppPermissions.Pages_KeyResults_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetKeyResultForEditOutput getKeyResultForEditOutput;
@@ -59,7 +57,7 @@ namespace GRC.Web.Areas.App.Controllers
 				return View(viewModel);
 			}
 
-		public async Task<PartialViewResult> CreateOrEditModal(int? id, int? MasterRecordId)
+		public async Task<PartialViewResult> CreateOrEditModal(int? id, int? MasterRecordId,string Description)
 		{
 			GetKeyResultForEditOutput getKeyResultForEditOutput;
 
@@ -84,7 +82,9 @@ namespace GRC.Web.Areas.App.Controllers
 				KeyResultUserList = await _keyResultsAppService.GetAllUserForTableDropdown(),
 				KeyResultObjectiveList = await _keyResultsAppService.GetAllObjectiveForTableDropdown(),
 			};
-	
+
+			ViewBag.Description = Description;
+
 
 			return PartialView("_CreateOrEditModal", viewModel);
 		}

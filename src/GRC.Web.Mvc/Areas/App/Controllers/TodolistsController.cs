@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json;
 using System.Text;
 using System.Linq;
+using GRC.Authorization.Users;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -21,10 +22,12 @@ namespace GRC.Web.Areas.App.Controllers
     public class TodolistsController : GRCControllerBase
     {
         private readonly ITodolistsAppService _todolistsAppService;
+        private readonly UserManager _userManager;
 
-        public TodolistsController(ITodolistsAppService todolistsAppService)
+        public TodolistsController(ITodolistsAppService todolistsAppService, UserManager userManager)
         {
             _todolistsAppService = todolistsAppService;
+            _userManager = userManager;
         }
 
         public ActionResult Index()
@@ -61,7 +64,39 @@ namespace GRC.Web.Areas.App.Controllers
 
 				return View(viewModel);
 			}
-			
+
+
+        [AbpMvcAuthorize(AppPermissions.Pages_Todolists_Create, AppPermissions.Pages_Todolists_Edit)]
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, int MasterRecordId, int ModuleId)
+        {
+            GetTodolistForEditOutput getTodolistForEditOutput;
+
+            if (id.HasValue)
+            {
+                getTodolistForEditOutput = await _todolistsAppService.GetTodolistForEdit(new EntityDto { Id = (int)id });
+            }
+            else
+            {
+                getTodolistForEditOutput = new GetTodolistForEditOutput
+                {
+                    Todolist = new CreateOrEditTodolistDto()
+                };
+                getTodolistForEditOutput.Todolist.DueDate = DateTime.Now;
+                getTodolistForEditOutput.Todolist.MasterRecordId = MasterRecordId;
+                getTodolistForEditOutput.Todolist.ModuleId = ModuleId;
+
+            }
+
+            var viewModel = new CreateOrEditTodolistViewModel()
+            {
+                Todolist = getTodolistForEditOutput.Todolist,
+                UserName = getTodolistForEditOutput.UserName,
+                TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
+            };
+
+            return PartialView("_CreateOrEditModal", viewModel);
+        }
+
 
         public async Task<ActionResult> ViewTodolist(int id)
         {
@@ -94,7 +129,7 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = from at in TaskStatusList
                             join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Status into gj
                             from subpet in gj.DefaultIfEmpty()
-                            select new { Title = subpet?.Title ?? string.Empty, TaskStatus = subpet?.Status ?? null, User = subpet?.AssignedTo ?? null, StatusName = at?.StatusName ?? string.Empty, Id = at?.Id ?? null };
+                            select new { Title = subpet?.Title ?? string.Empty, DueDate = subpet?.DueDate, RId = subpet?.Id, Creator= subpet?.CreatorUserId, TaskStatus = subpet?.Status ?? null, User = subpet?.AssignedTo ?? null, StatusName = at?.StatusName ?? string.Empty, Id = at?.Id ?? null };
             var data = viewModel.GroupBy(x => new { x.StatusName, x.Id });
             var Datakanban = new List<TaskKanban>();
 
@@ -103,7 +138,7 @@ namespace GRC.Web.Areas.App.Controllers
                 var kanban = new TaskKanban();
                 var kanbanlist = new List<TaskKanban>();
 
-                kanban.id = group.Key.Id.ToString();
+                kanban.Id = group.Key.Id.ToString();
                 kanban.title = group.Key.StatusName;
                 kanban.@class = (group.Key.StatusName == "New" ? "light-primary" : group.Key.StatusName == "In Progress" ? "light-danger" : group.Key.StatusName == "On Hold" ? "light-dark" : "light-success");
                 foreach (var sta in group)
@@ -111,31 +146,36 @@ namespace GRC.Web.Areas.App.Controllers
                     if (sta.Title != "")
                     {
                         var kanban1 = new TaskKanban();
-                        kanban1.id = sta.Id.ToString();
+                        kanban1.Id = sta.RId.ToString();
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + sta.User;
+                        var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
+                        var user =  _userManager.GetUserById(sta.Creator.Value);
+
                         if (AbpSession.UserId == sta.User)
                         {
-                            kanban1.title = "<div class='d-flex align-items-center'>" +
+                            kanban1.title = "<div class='d-flex align-items-center mb-2'>" +
                                        "<div class='symbol symbol-success mr-3'>" +
                                            "<img alt='Pic' src='" + profilePicture + "' />" +
                                       " </div>" +
                                       " <div class='d-flex flex-column align-items-start'>" +
                                            "<span class='text-dark-50 font-weight-bold mb-1' >" + sta.Title + "</span>" +
-                                       //   "<span class='label label-inline label-light-primary font-weight-bold'>"+ sta.Title+ "</span>"+
-                                       "</div>" +
-                                   "</div>";
+
+                                           "<span class='label label-inline label-light-primary font-weight-bold'>" + sta.DueDate.Value.ToString("dd/MM/yyyy")+ "</span>"+
+                                       "</div>"  +
+                                   "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>";
                         }
                         else
                         {
-                            kanban1.title = "<div class='d-flex align-items-center'>" +
+                            kanban1.title = "<div class='d-flex align-items-center mb-2'>" +
                                        "<div class='symbol symbol-success mr-3'>" +
                                            "<img alt='Pic' src='" + profilePicture + "' />" +
                                       " </div>" +
                                       " <div class='d-flex flex-column align-items-start'>" +
                                            "<span class='text-dark-50 font-weight-bold mb-1 text-blur' >" + Encoding.UTF8.GetBytes(sta.Title) + "</span>" +
-                                       //   "<span class='label label-inline label-light-primary font-weight-bold'>"+ sta.Title+ "</span>"+
-                                       "</div>" +
-                                   "</div>";
+
+                                           "<span class='label label-inline label-light-primary font-weight-bold'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>" +
+                                       "</div>"    +
+                                   "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>";
                         }
 
                         kanban1.UserId = sta.User.ToString();

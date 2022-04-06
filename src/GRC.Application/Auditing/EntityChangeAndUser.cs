@@ -1,5 +1,8 @@
 ﻿using Abp.EntityHistory;
 using GRC.Authorization.Users;
+using System.Collections.Generic;
+using System;
+using GRC.Auditing.Dto;
 
 namespace GRC.Auditing
 {
@@ -11,5 +14,6 @@ namespace GRC.Auditing
         public EntityChange EntityChange { get; set; }
 
         public User User { get; set; }
-    }
+        public  List<EntityPropertyChangeDto> EntityPropertyChange { get; set; }
+     }
 }

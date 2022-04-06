@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.MRM
 {
-	[AbpAuthorize(AppPermissions.Pages_AgendaMinutes)]
     public class AgendaMinutesAppService : GRCAppServiceBase, IAgendaMinutesAppService
     {
 		 private readonly IRepository<AgendaMinute> _agendaMinuteRepository;
@@ -77,7 +76,6 @@ namespace GRC.MRM
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_AgendaMinutes_Edit)]
 		 public async Task<GetAgendaMinuteForEditOutput> GetAgendaMinuteForEdit(EntityDto input)
          {
             var agendaMinute = await _agendaMinuteRepository.FirstOrDefaultAsync(input.Id);
@@ -121,7 +119,6 @@ namespace GRC.MRM
 		
 		}
 
-		 [AbpAuthorize(AppPermissions.Pages_AgendaMinutes_Create)]
 		 protected virtual async Task Create(CreateOrEditAgendaMinuteDto input)
          {
             var agendaMinute = ObjectMapper.Map<AgendaMinute>(input);
@@ -136,7 +133,6 @@ namespace GRC.MRM
             await _agendaMinuteRepository.InsertAsync(agendaMinute);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AgendaMinutes_Edit)]
 		 protected virtual async Task Update(CreateOrEditAgendaMinuteDto input)
          {
             var agendaMinute = await _agendaMinuteRepository.FirstOrDefaultAsync((int)input.Id);
@@ -149,7 +145,6 @@ namespace GRC.MRM
 			return await _agendaMinuteRepository.InsertOrUpdateAsync(agendaMinute);
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_AgendaMinutes_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _agendaMinuteRepository.DeleteAsync(input.Id);

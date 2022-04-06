@@ -33,12 +33,12 @@
                 _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
         }
 
-        var getDateFilter = function (element) {
-            if (element.data("DateTimePicker").date() == null) {
-                return null;
-            }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
-        }
+        //var getDateFilter = function (element) {
+        //    if (element.data("DateTimePicker").date() == null) {
+        //        return null;
+        //    }
+        //    return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        //}
 
         var dataTable = _$documentManagementsTable.DataTable({
             paging: true,
@@ -46,24 +46,24 @@
             processing: true,
             bFilter: false,
 
-            ajax: function (data, callback, settings) {
-                debugger
+            //ajax: function (data, callback, settings) {
+            //    debugger
 
-                var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
-                filter.maxResultCount = data.length;
-                filter.skipCount = data.start;
-                abp.ui.setBusy(_$documentManagementsTable);
-                _documentManagementsService.getAll(filter).done(function (result) {
-                    callback({
-                        recordsTotal: result.totalCount,
-                        recordsFiltered: result.totalCount,
-                        data: result.items
-                    });
-                }).always(function () {
-                    abp.ui.clearBusy(_$documentManagementsTable);
-                });
+            //    var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
+            //    filter.maxResultCount = data.length;
+            //    filter.skipCount = data.start;
+            //    abp.ui.setBusy(_$documentManagementsTable);
+            //    _documentManagementsService.getAll(filter).done(function (result) {
+            //        callback({
+            //            recordsTotal: result.totalCount,
+            //            recordsFiltered: result.totalCount,
+            //            data: result.items
+            //        });
+            //    }).always(function () {
+            //        abp.ui.clearBusy(_$documentManagementsTable);
+            //    });
 
-            },
+            //},
             responsive: true,
             fixedHeader: true,
             dom:
@@ -136,28 +136,28 @@
                 }
 
             ],
-            //       listAction: {
-            //           ajaxFunction: _documentManagementsService.getAll,
-            //           inputFilter: function () {
-            //               return {
-            //filter: $('#DocumentManagementsTableFilter').val(),
-            //documentNameFilter: $('#DocumentNameFilterId').val(),
-            //documentFreeStyleFilter: $('#DocumentFreeStyleFilterId').val(),
-            //filePathFilter: $('#FilePathFilterId').val(),
-            //recordLocationFilter: $('#RecordLocationFilterId').val(),
-            //minRetentionFilter:  getDateFilter($('#MinRetentionFilterId')),
-            //maxRetentionFilter:  getDateFilter($('#MaxRetentionFilterId')),
-            //minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
-            //maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
-            //disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
-            //documentTypeDocumentTypeNameFilter: $('#DocumentTypeDocumentTypeNameFilterId').val(),
-            //documentCategoryDocumentCategoryNameFilter: $('#DocumentCategoryDocumentCategoryNameFilterId').val(),
-            //organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-            //userNameFilter: $('#UserNameFilterId').val(),
-            //userName2Filter: $('#UserName2FilterId').val()
-            //               };
-            //           }
-            //       },
+            listAction: {
+                ajaxFunction: _documentManagementsService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#DocumentManagementsTableFilter').val(),
+                        documentNameFilter: $('#DocumentNameFilterId').val(),
+                        documentFreeStyleFilter: $('#DocumentFreeStyleFilterId').val(),
+                        filePathFilter: $('#FilePathFilterId').val(),
+                        recordLocationFilter: $('#RecordLocationFilterId').val(),
+                        //   minRetentionFilter:  getDateFilter($('#MinRetentionFilterId')),
+                        //   maxRetentionFilter:  getDateFilter($('#MaxRetentionFilterId')),
+                        minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
+                        maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
+                        disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
+                        documentTypeDocumentTypeNameFilter: $('#DocumentTypeDocumentTypeNameFilterId').val(),
+                        documentCategoryDocumentCategoryNameFilter: $('#DocumentCategoryDocumentCategoryNameFilterId').val(),
+                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+                        userNameFilter: $('#UserNameFilterId').val(),
+                        userName2Filter: $('#UserName2FilterId').val()
+                    };
+                }
+            },
             columnDefs: [
                 {
                     targets: 6,
@@ -432,7 +432,7 @@
             //       },
             columnDefs: [
                 {
-                    targets: 8,
+                    targets: 9,
                     title: 'Actions',
                     orderable: false,
                     render: function (data, type, full, meta) {
@@ -571,7 +571,12 @@
                         return $container[0].outerHTML;
                     }
 
-                }
+                },
+                {
+                    targets: 8,
+                    data: "effectiveDate",
+                    name: "effectiveDate"
+                },
             ]
         });
 
