@@ -6,6 +6,32 @@
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityActivity.ToString()))
 
+
+<style>
+    table {
+        border-collapse: separate;
+    }
+
+   /* td {
+        border: solid 1px #000;
+    }
+*/
+    tr:first-child td:first-child {
+        border-top-left-radius: 10px;
+    }
+
+    tr:first-child td:last-child {
+        border-top-right-radius: 10px;
+    }
+
+    tr:last-child td:first-child {
+        border-bottom-left-radius: 10px;
+    }
+
+    tr:last-child td:last-child {
+        border-bottom-right-radius: 10px;
+    }
+</style>
 <div class="modal-body">
     <div id="RiskHazardInformationsTab">
 
@@ -130,15 +156,16 @@
                                                                         <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("BaseRiskRatingName")</label>
                                                                         <input id="RiskHazard_BaseRiskRatingName@(j)" value="@itm.BaseRiskRatingName" type="hidden" name="baseRiskRatingName" />
                                                                         <input id="RiskHazard_BaseRiskRatingColor@(j)" value="@itm.BaseRiskRatingColor" type="hidden" name="baseRiskRatingColor" />
-                                                                        <table>
+                                                                        <table style="width:10pc;text-align:center;height:30px">
                                                                             <tr>
                                                                                 <td id="BaseRiskResult@(j)" style="background-color:@itm.BaseRiskRatingColor">@itm.BaseRiskRatingName</td>
                                                                             </tr>
                                                                         </table>
-                                                                        <a href="javascript:void(0);" id="@(j)" class="btn btn-primary btn-md btn-icon waves-effect waves-themed BaseRisk">
-                                                                            <i class="fal fa-mouse-alt"></i>
-                                                                        </a>
+
                                                                     </div>
+                                                                    <a href="javascript:void(0);" id="@(j)" class="btn btn-danger btn-md btn-icon waves-effect waves-themed BaseRisk">
+                                                                        <i class="fas fa-calculator"></i>
+                                                                    </a>
                                                                 </div>
 
                                                                 <div class="col-md-4">
@@ -264,20 +291,21 @@
 
                                                             </div>
                                                             <div class="row mt-3">
-                                                                <div class="col-md-3">
+                                                                <div class="col-md-4">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="RiskHazard_ResidualRiskRatingName">@L("ResidualRiskRatingName")</label>
                                                                         <input id="RiskHazard_ResidualRiskRatingName@(j)" value="@itm.ResidualRiskRatingName" type="hidden" name="residualRiskRatingName" />
                                                                         <input id="RiskHazard_ResidualRiskRatingColor@(j)" value="@itm.ResidualRiskRatingColor" type="hidden" name="residualRiskRatingColor" />
-                                                                        <table>
+                                                                        <table style="width:10pc;text-align:center;height:30px">
                                                                             <tr>
                                                                                 <td id="ResidualRiskResult@(j)" style="background-color:@itm.ResidualRiskRatingColor">@itm.ResidualRiskRatingName</td>
                                                                             </tr>
                                                                         </table>
-                                                                        <a href="javascript:void(0);" id="@(j)" class="btn btn-primary btn-md btn-icon waves-effect waves-themed ResidualRisk">
-                                                                            <i class="fal fa-mouse-alt"></i>
-                                                                        </a>
+
                                                                     </div>
+                                                                    <a href="javascript:void(0);" id="@(j)" class="btn btn-danger btn-md btn-icon waves-effect waves-themed ResidualRisk">
+                                                                        <i class="fas fa-calculator"></i>
+                                                                    </a>
                                                                 </div>
                                                                 <div class="col-md-3">
                                                                     <div class="form-group">
@@ -297,7 +325,7 @@
                                                                     </div>
                                                                 </div>
 
-                                                                <div class="col-md-3">
+                                                                <div class="col-md-2">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">@L("IsContigencyPlan")</label>
                                                                         @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
@@ -338,7 +366,7 @@
                                                             </div>
                                                             <div class="form-group">
                                                                 <label class="form-label" for="RiskHazard_FilePath">@L("Responsibility")</label>
-                                                                <select id="Participant" placeholder="Select Attendees" class="form-control select2-employee" multiple>
+                                                                <select id="Participant@(j)" placeholder="Select Attendees" class="form-control select2-employee" multiple>
                                                                     @foreach (var flag in Model.Participant)
                                                                     {
 
@@ -367,18 +395,23 @@
                                                             </div>
                                                         </div>
                                                         <div class="tab-pane fade" id="js_pill_border_icon-5@(j)" role="tabpanel">
-                                                            <table id="AgendaTasksTable@(itm.Id)" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
+
+                                                            <table id="TodolistsTable@(itm.Id)" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
                                                                 <thead>
                                                                     <tr>
-                                                                        <th>@L("Actions")</th>
+                                                                        <th>@L("TaskTitle")</th>
+                                                                        <th>@L("TaskDetail")</th>
+                                                                        <th>@L("DueDate")</th>
+
                                                                         <th>@L("TaskStatus")</th>
                                                                         <th>@L("TaskPriority")</th>
-                                                                        <th>@L("FilePath")</th>
-                                                                        <th>@L("TaskTitle")</th>
-                                                                        <th>@L("UserName")</th>
+
+                                                                        <th>@L("AssignedTo")</th>
+                                                                        <th>@L("Actions")</th>
                                                                     </tr>
                                                                 </thead>
-                                                            </table>                                                        </div>
+                                                            </table>
+                                                        </div>
                                                     </div>
 
 </form>
@@ -465,13 +498,14 @@
                                                                         <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("BaseRiskRatingName")</label>
                                                                         <input id="RiskHazard_BaseRiskRatingName@(j)" value="@itm.BaseRiskRatingName" type="hidden" name="baseRiskRatingName" />
                                                                         <input id="RiskHazard_BaseRiskRatingColor@(j)" value="@itm.BaseRiskRatingColor" type="hidden" name="baseRiskRatingColor" />
-                                                                        <table>
-                                                                            <tr>
-                                                                                <td id="BaseRiskResult@(j)" style="background-color:@itm.BaseRiskRatingColor">@itm.BaseRiskRatingName</td>
-                                                                            </tr>
-                                                                        </table>
-                                                                        <a href="javascript:void(0);" id="@(j)" class="btn btn-primary btn-md btn-icon waves-effect waves-themed BaseRisk">
-                                                                            <i class="fal fa-mouse-alt"></i>
+
+                                                                        <table style="width:10pc;text-align:center;height:30px">
+            <tr>
+                <td id="BaseRiskResult@(j)" style="background-color:@itm.BaseRiskRatingColor">@itm.BaseRiskRatingName</td>
+            </tr>
+        </table>
+                                                                        <a href="javascript:void(0);" id="@(j)" class="btn btn-danger btn-md btn-icon waves-effect waves-themed BaseRisk">
+                                                                            <i class="fas fa-calculator"></i>
                                                                         </a>
                                                                     </div>
                                                                 </div>
@@ -599,20 +633,21 @@
 
                                                             </div>
                                                             <div class="row mt-3">
-                                                                <div class="col-md-3">
+                                                                <div class="col-md-4">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="RiskHazard_ResidualRiskRatingName">@L("ResidualRiskRatingName")</label>
                                                                         <input id="RiskHazard_ResidualRiskRatingName@(j)" value="@itm.ResidualRiskRatingName" type="hidden" name="residualRiskRatingName" />
                                                                         <input id="RiskHazard_ResidualRiskRatingColor@(j)" value="@itm.ResidualRiskRatingColor" type="hidden" name="residualRiskRatingColor" />
-                                                                        <table>
+                                                                        <table style="width:10pc;text-align:center;height:30px">
                                                                             <tr>
                                                                                 <td id="ResidualRiskResult@(j)" style="background-color:@itm.ResidualRiskRatingColor">@itm.ResidualRiskRatingName</td>
                                                                             </tr>
                                                                         </table>
-                                                                        <a href="javascript:void(0);" id="@(j)" class="btn btn-primary btn-md btn-icon waves-effect waves-themed ResidualRisk">
-                                                                            <i class="fal fa-mouse-alt"></i>
-                                                                        </a>
+
                                                                     </div>
+                                                                    <a href="javascript:void(0);" id="@(j)" class="btn btn-danger btn-md btn-icon waves-effect waves-themed ResidualRisk">
+                                                                        <i class="fas fa-calculator"></i>
+                                                                    </a>
                                                                 </div>
                                                                 <div class="col-md-3">
                                                                     <div class="form-group">
@@ -632,7 +667,7 @@
                                                                     </div>
                                                                 </div>
 
-                                                                <div class="col-md-3">
+                                                                <div class="col-md-2">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">@L("IsContigencyPlan")</label>
                                                                         @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
@@ -673,7 +708,7 @@
                                                             </div>
                                                             <div class="form-group">
                                                                 <label class="form-label" for="RiskHazard_FilePath">@L("Responsibility")</label>
-                                                                <select id="Participant" placeholder="Select Attendees" class="form-control select2-employee" multiple>
+                                                                <select id="Participant@(j)" placeholder="Select Attendees" class="form-control select2-employee" multiple>
                                                                     @foreach (var flag in Model.Participant)
                                                                     {
 
@@ -702,15 +737,18 @@
                                                             </div>
                                                         </div>
                                                         <div class="tab-pane fade" id="js_pill_border_icon-5@(j)" role="tabpanel">
-                                                            <table id="AgendaTasksTable@(itm.Id)" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
+                                                            <table id="TodolistsTable@(itm.Id)" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
                                                                 <thead>
                                                                     <tr>
-                                                                        <th>@L("Actions")</th>
+                                                                        <th>@L("TaskTitle")</th>
+                                                                        <th>@L("TaskDetail")</th>
+                                                                        <th>@L("DueDate")</th>
+
                                                                         <th>@L("TaskStatus")</th>
                                                                         <th>@L("TaskPriority")</th>
-                                                                        <th>@L("FilePath")</th>
-                                                                        <th>@L("TaskTitle")</th>
-                                                                        <th>@L("UserName")</th>
+
+                                                                        <th>@L("AssignedTo")</th>
+                                                                        <th>@L("Actions")</th>
                                                                     </tr>
                                                                 </thead>
                                                             </table>
@@ -734,12 +772,8 @@
                                 <input type="hidden" id="BaseOrResidual" />
 
                                 <script>
-                                    var _agendaTasksService = abp.services.app.agendaTasks;
-                                    var _permissions = {
-                                        create: abp.auth.hasPermission('Pages.AgendaTasks.Create'),
-                                        edit: abp.auth.hasPermission('Pages.AgendaTasks.Edit'),
-                                        'delete': abp.auth.hasPermission('Pages.AgendaTasks.Delete')
-                                    };
+                                    var _todolistsService = abp.services.app.todolists;
+
                                     var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
                                     function entityHistoryIsEnabled() {
                                         return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
@@ -748,113 +782,153 @@
                                             _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
                                     }
 
-                                    var _$agendaTasksTable = $('#AgendaTasksTable'+@itm.Id);
+                                    var _$todolistsTable = $('#TodolistsTable'+@itm.Id);
 
-                                    var dataTable = _$agendaTasksTable.DataTable({
+                                    var dataTable = _$todolistsTable.DataTable({
                                         paging: true,
                                         serverSide: true,
                                         processing: true,
                                         bFilter: false,
 
                                         listAction: {
-                                            ajaxFunction: _agendaTasksService.getAll,
+                                            ajaxFunction: _todolistsService.getAll,
                                             inputFilter: function () {
                                                 return {
-                                                    filter: $('#AgendaTasksTableFilter').val(),
-                                                    minTaskStatusFilter: $('#MinTaskStatusFilterId').val(),
-                                                    maxTaskStatusFilter: $('#MaxTaskStatusFilterId').val(),
-                                                    minTaskPriorityFilter: $('#MinTaskPriorityFilterId').val(),
-                                                    maxTaskPriorityFilter: $('#MaxTaskPriorityFilterId').val(),
-                                                    filePathFilter: $('#FilePathFilterId').val(),
-                                                    taskTitleFilter: $('#TaskTitleFilterId').val(),
-                                                    minModuleIdFilter: $('#MinModuleIdFilterId').val(),
-                                                    maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
-                                                    minProgressFilter: $('#MinProgressFilterId').val(),
-                                                    maxProgressFilter: $('#MaxProgressFilterId').val(),
-                                                    minMasterRecordIdFilter: $('#minuteId').val(),
-                                                    maxMasterRecordIdFilter: $('#MaxMasterRecordIdFilterId').val(),
-                                                    scoreFilter: $('#ScoreFilterId').val(),
-                                                    minResultTypeFilter: $('#MinResultTypeFilterId').val(),
-                                                    maxResultTypeFilter: $('#MaxResultTypeFilterId').val(),
-                                                    resultTypeNameFilter: $('#ResultTypeNameFilterId').val(),
-                                                    startValueFilter: $('#StartValueFilterId').val(),
-                                                    targetValueFilter: $('#TargetValueFilterId').val(),
-                                                    userNameFilter: $('#UserNameFilterId').val()
+                                                    filter: $('#TodolistsTableFilter').val(),
+                                                    titleFilter: $('#TitleFilterId').val(),
+                                                    descriptionFilter: $('#DescriptionFilterId').val(),
+                                                    maxMasterRecordIdFilter: @itm.Id,
+                                                    maxModuleIdFilter: 9
                                                 };
                                             }
                                         },
                                         columnDefs: [
                                             {
                                                 width: 120,
-                                                targets: 0,
+                                                targets: 6,
                                                 data: null,
                                                 orderable: false,
                                                 autoWidth: false,
-                                                defaultContent: '',
-                                                rowAction: {
-                                                    cssClass: 'btn btn-brand dropdown-toggle',
-                                                    text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                                                    items: [
-                                                        {
-                                                            text: app.localize('View'),
-                                                            action: function (data) {
-                                                                _viewAgendaTaskModal.open({ id: data.record.agendaTask.id });
-                                                            }
-                                                        },
-                                                        {
-                                                            text: app.localize('Edit'),
-                                                            visible: function () {
-                                                                return _permissions.edit;
-                                                            },
-                                                            action: function (data) {
-                                                                _createOrEditModal.open({ id: data.record.agendaTask.id });
-                                                            }
-                                                        },
-                                                        {
-                                                            text: app.localize('History'),
-                                                            visible: function () {
-                                                                return entityHistoryIsEnabled();
-                                                            },
-                                                            action: function (data) {
-                                                                _entityTypeHistoryModal.open({
-                                                                    entityTypeFullName: _entityTypeFullName,
-                                                                    entityId: data.record.agendaTask.id
-                                                                });
-                                                            }
-                                                        },
-                                                        {
-                                                            text: app.localize('Delete'),
-                                                            visible: function () {
-                                                                return _permissions.delete;
-                                                            },
-                                                            action: function (data) {
-                                                                deleteAgendaTask(data.record.agendaTask);
-                                                            }
-                                                        }]
+                                                orderable: false,
+                                                render: function (data, type, full, meta) {
+
+                                                    return `
+                            <div class='d-flex'>
+                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.todolist.id}">
+                                 <i class=\"fal fa-trash\"></i>
+                             </a>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' data-id="${full.todolist.id}" >
+                                 <i class=\"fal fa-edit\"></i>
+                            </a>
+
+                        </div>`;
+
                                                 }
+                                                //    rowAction: {
+                                                //        cssClass: 'btn btn-brand dropdown-toggle',
+                                                //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                                                //        items: [
+                                                //            {
+                                                //                text: app.localize('View'),
+                                                //                action: function (data) {
+                                                //                    window.location = "/App/Todolists/ViewTodolist/" + data.record.todolist.id;
+                                                //                }
+                                                //            },
+                                                //            {
+                                                //                text: app.localize('Edit'),
+                                                //                visible: function () {
+                                                //                    return _permissions.edit;
+                                                //                },
+                                                //                action: function (data) {
+                                                //                    window.location = "/App/Todolists/CreateOrEdit/" + data.record.todolist.id;
+                                                //                }
+                                                //            },
+                                                //            //{
+                                                //            //    text: app.localize('History'),
+                                                //            //    visible: function () {
+                                                //            //        return entityHistoryIsEnabled();
+                                                //            //    },
+                                                //            //    action: function (data) {
+                                                //            //        _entityTypeHistoryModal.open({
+                                                //            //            entityTypeFullName: _entityTypeFullName,
+                                                //            //            entityId: data.record.todolist.id
+                                                //            //        });
+                                                //            //    }
+                                                //            //},
+                                                //            {
+                                                //                text: app.localize('Delete'),
+                                                //                visible: function () {
+                                                //                    return _permissions.delete;
+                                                //                },
+                                                //                action: function (data) {
+                                                //                    deleteTodolist(data.record.todolist);
+                                                //                }
+                                                //            }]
+                                                //    }
+                                            },
+                                            {
+                                                targets: 0,
+                                                data: "todolist.title",
+                                                name: "title"
                                             },
                                             {
                                                 targets: 1,
-                                                data: "agendaTask.taskStatus",
-                                                name: "taskStatus"
+                                                data: "todolist.description",
+                                                name: "description"
                                             },
                                             {
                                                 targets: 2,
-                                                data: "agendaTask.taskPriority",
-                                                name: "taskPriority"
+                                                data: "todolist.dueDate",
+                                                name: "dueDate",
+                                                render: function (dueDate) {
+                                                    if (dueDate) {
+                                                        return moment(dueDate).format('L');
+                                                    }
+                                                    return "";
+                                                }
+
                                             },
                                             {
                                                 targets: 3,
-                                                data: "agendaTask.filePath",
-                                                name: "filePath"
+                                                data: "todolist.status",
+                                                name: "Status",
+                                                render: function (Status) {
+                                                    if (Status == 1) {
+                                                        return "New";
+                                                    }
+                                                    if (Status == 2) {
+                                                        return "In Progress";
+                                                    }
+                                                    if (Status == 3) {
+                                                        return "On Hold";
+                                                    }
+                                                    else
+                                                        return "Completed";
+
+                                                    //   return Status + " %";
+                                                }
+
+
                                             },
                                             {
                                                 targets: 4,
-                                                data: "agendaTask.taskTitle",
-                                                name: "taskTitle"
+                                                data: "todolist.priority",
+                                                name: "Priority",
+                                                render: function (Priority) {
+                                                    if (Priority == 1) {
+                                                        return "Low";
+                                                    }
+                                                    if (Priority == 2) {
+                                                        return "Medium";
+                                                    }
+                                                    else
+                                                        return "High";
+
+                                                    //   return Status + " %";
+                                                }
                                             },
-                                                                                    
-                                           
+
+
                                             {
                                                 targets: 5,
                                                 data: "userName",
@@ -863,21 +937,21 @@
                                         ]
                                     });
 
-                                    var _createOrEditModal = new app.ModalManager({
-                                        viewUrl: abp.appPath + 'App/AgendaTasks/CreateOrEditModal',
-                                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
-                                        modalClass: 'CreateOrEditAgendaTaskModal'
+                                    $(document).on('click', '.deletedata', function () {
+                                        var userId = $(this).attr("data-id");
+
+                                        deleteTodolist(userId);
                                     });
-                                    function deleteAgendaTask(agendaTask) {
+                                    function deleteTodolist(todolist) {
                                         abp.message.confirm(
                                             '',
                                             app.localize('AreYouSure'),
                                             function (isConfirmed) {
                                                 if (isConfirmed) {
-                                                    _agendaTasksService.delete({
-                                                        id: agendaTask.id
+                                                    _todolistsService.delete({
+                                                        id: todolist
                                                     }).done(function () {
-                                                        getAgendaTasks(true);
+                                                        getTodolists(true);
                                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                     });
                                                 }
@@ -885,6 +959,11 @@
                                         );
                                     }
 
+                                    var _createOrEditModal = new app.ModalManager({
+                                        viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
+                                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
+                                        modalClass: 'CreateOrEditTaskModal'
+                                    });
 
                                         $('#kt_repeater_3'+@itm.Id).repeater({
                                             initEmpty: false,
@@ -964,11 +1043,11 @@
                                             }
                                         });
                                         //debugger;
-                                        //$("select.select2").select2({
-                                        //    templateResult: formatState,
-                                        //    templateSelection: formatState1
+                                    $("#Participant@(j)").select2({
+                                            templateResult: formatState,
+                                            templateSelection: formatState1
 
-                                        //});
+                                        });
                                         function formatState(state) {
                                             debugger
                                             if (!state.id) {
@@ -1038,7 +1117,7 @@
                                     $(document).on("change", 'input[type=radio][name="consequences"]', function (e) {
                                         e.stopImmediatePropagation();
                                         var BaseOrResidual = $("#BaseOrResidual").val();
-
+                                        debugger;
                                             $("#MCV").val($(this).val()); // or, use `this.value`
                                             if ($("#MLV").val() != "" && $("#MCV").val() != "") {
                                                 var name = $("#LHL" + parseInt($("#MLV").val())).find("td:eq(" + parseInt($("#MCV").val()) + ")").attr("data-name");
@@ -1051,7 +1130,10 @@
                                                 $("#BaseRiskResult" + riskId).css("background-color", color);
                                                 $("#BaseRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
                                                 $("#RiskHazard_BaseRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                                                $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
+                                                    $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
+                                                    $("#toolL").css("background-color", color);
+                                                    $("#toolR").text(name + "(" + value + "-" + fl + ")");
+
                                                 }
                                                 else
                                                 {
@@ -1060,6 +1142,8 @@
                                                     $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
                                                     $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                                                     $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
+                                                    $("#toolL").css("background-color", color);
+                                                    $("#toolR").text(name + "(" + value + "-" + fl + ")");
                                                 }
                                             }
 
@@ -1067,6 +1151,7 @@
                                     $(document).on("change", 'input[type=radio][name="likelihood"]', function (e) {
                                         e.stopImmediatePropagation();
                                         var BaseOrResidual = $("#BaseOrResidual").val();
+                                        debugger;
 
                                         $("#MLV").val($(this).val()); // or, use `this.value`
                                         if ($("#MLV").val() != "" && $("#MCV").val() != "") {
@@ -1081,6 +1166,8 @@
                                                 $("#BaseRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
                                                 $("#RiskHazard_BaseRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                                                 $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
+                                                $("#toolL").css("background-color", color);
+                                                $("#toolR").text(name + "(" + value + "-" + fl + ")");
                                             }
                                             else {
                                                 var riskId = $("#ResidualRiskId").val();
@@ -1088,10 +1175,12 @@
                                                 $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
                                                 $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                                                 $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
+                                                $("#toolL").css("background-color", color);
+                                                $("#toolR").text(name + "(" + value + "-" + fl + ")");
                                             }
                                         }
                                     });
-                                    var _createOrEditModalRT = new app.ModalManager({
+                                    var _createOrEditModalRT = new app.ToolModalManager({
                                         viewUrl: abp.appPath + 'App/RiskHazards/GetTool',
                                         //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risk/CreateOrEditModal.js',
                                         modalClass: 'RiskMatrixTool',
@@ -1158,7 +1247,8 @@
                                         var riskHazard = _$riskHazardInformationForm.serializeFormToObject();
                                         var Participant = [];
 
-                                        $("#Participant :selected").each(function () {
+                                        $("#Participant@(j) :selected").each(function () {
+                                            debugger;
                                             Participant.push(this.value);
                                         });
 

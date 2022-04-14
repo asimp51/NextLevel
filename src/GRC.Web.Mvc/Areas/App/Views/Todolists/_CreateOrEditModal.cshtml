@@ -30,19 +30,19 @@
                                 <input type="hidden" name="Id" value="@Model.Todolist.Id" />
                             }
                             <input type="hidden" name="MasterRecordId" value="@Model.Todolist.MasterRecordId" />
-                            <input type="hidden" id="ModuleId" value="1" name="ModuleId" />
+                            <input type="hidden" id="ModuleId" value="@Model.Todolist.ModuleId" name="ModuleId" />
                             <div class="panel-content">
                                 <div class="form-row">
 
                                     <div class="col-md-12 mb-3">
-                                        <label for="Todolist_Title">@L("Title")*</label>
+                                        <label for="Todolist_Title">@L("Task")*</label>
                                         <input class="form-control" id="Todolist_Title" value="@Model.Todolist.Title" type="text" name="title" required />
                                         <div class="valid-feedback">
                                             Looks good!
                                         </div>
                                     </div>
                                 </div>
-                                <div class="form-row">
+                                @*<div class="form-row">
 
                                     <div class="col-md-12 mb-3">
                                         <label class="form-label" for="ManagementReview_MeetingType">@L("Description")</label>
@@ -50,7 +50,7 @@
 
 
                                     </div>
-                                </div>
+                                </div>*@
                                 <div class="form-row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label" for="ManagementReview_Department">@L("DueDate")<span class="text-danger">*</span></label>
@@ -85,7 +85,9 @@
                                                 {
                                                 <option value="1" selected="@(Model.Todolist.Status==1 ? "selected" : "")"><span style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);">🆕 New</option>
                                                 <option value="2" selected="@(Model.Todolist.Status==2 ? "selected" : "")"><span style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">🏃‍♂️ In Progress</span></option>
-                                                <option value="3" selected="@(Model.Todolist.Status==3 ? "selected" : "")"><span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">✅  Done</span></option>
+                                                <option value="3" selected="@(Model.Todolist.Status==3 ? "selected" : "")"><span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">🚩 On Hold</span></option>
+
+                                                <option value="4" selected="@(Model.Todolist.Status==4 ? "selected" : "")"><span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">✅  Completed</span></option>
                                                 }
 
 

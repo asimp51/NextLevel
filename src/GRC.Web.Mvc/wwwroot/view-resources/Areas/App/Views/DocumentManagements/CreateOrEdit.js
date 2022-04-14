@@ -4,6 +4,7 @@
     $(function () {
         var _documentManagementsService = abp.services.app.documentManagements;
         var _applicationCommentsesService = abp.services.app.applicationCommentses;
+        var _documentManagementReviewersService = abp.services.app.documentManagementReviewers;
 
         var _$documentManagementInformationForm = $('form[name=DocumentManagementInformationsForm]');
         _$documentManagementInformationForm.validate();
@@ -1068,6 +1069,53 @@
         //        window.location = "/App/DocumentManagements";
         //    });
         //});
+        abp.event.on('app.UpdateDMReviewer', function () {
+            UpdateDMReviewer();
+        });
+
+        function UpdateDMReviewer() {
+            debugger;
+            abp.ui.setBusy();
+            _documentManagementReviewersService.updateReviewer({
+                ReviewerId: abp.session.userId,
+                documentManagementId: $("#id").val(),
+            }).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+
+                if (typeof (successCallback) === 'function') {
+                    successCallback();
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+
+
+        }
+
+        abp.event.on('app.UpdateDMApprover', function () {
+            UpdateDMApprover();
+        });
+
+        function UpdateDMApprover() {
+            debugger;
+
+            abp.ui.setBusy();
+            _documentManagementsService.updateApprover({
+                Id: $("#id").val(),
+                EffectiveDate: $("#EffectiveDate").val(),
+            }).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+
+                if (typeof (successCallback) === 'function') {
+                    successCallback();
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+
+
+        }
+
 
         abp.event.on('app.UpdateCommentVC', function (data) {
             UpdateCommentVC(data);
@@ -1158,6 +1206,7 @@
 
 
                 });
+                abp.event.trigger('app.UpdateDMReviewer');
             })
         });
 
@@ -1184,6 +1233,57 @@
             })
         });
 
+
+        $(document).on('click', '.approver', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if ($('#EffectiveDate').prop('required') && $('#EffectiveDate').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('EffectiveDate')));
+                return;
+            }
+            debugger;
+            _applicationCommentsesService.createOrEdit({
+                comment: "Approved",
+                masterRecordId: $("#id").val(),
+                moduleId: 6,
+
+            }).done(function (data) {
+                //  abp.notify.info(app.localize('SavedSuccessfully'));
+                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                var dataR = $("#MasterRecordId").val();
+                abp.event.trigger('app.UpdateCommentVC', {
+                    MasterRecordId: $("#id").val(),
+                    ModuleId: 6,
+                    UserId: $("#approver").val()
+
+
+                });
+                abp.event.trigger('app.UpdateDMApprover');
+            })
+        });
+
+        $(document).on('click', '.rejecter', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            debugger;
+            _applicationCommentsesService.createOrEdit({
+                comment: "Rejected",
+                masterRecordId: $("#id").val(),
+                moduleId: 6,
+
+            }).done(function (data) {
+                //  abp.notify.info(app.localize('SavedSuccessfully'));
+                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                var dataR = $("#MasterRecordId").val();
+                abp.event.trigger('app.UpdateCommentVC', {
+                    MasterRecordId: $("#id").val(),
+                    ModuleId: 6,
+                    UserId: $("#approver").val()
+
+                });
+            })
+        });
 
 
         $('#saveAndNewBtn').click(function () {

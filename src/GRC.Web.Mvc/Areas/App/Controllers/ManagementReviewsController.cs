@@ -19,6 +19,8 @@ using System.Globalization;
 using Abp.Organizations;
 using GRC.LookUps;
 using GRC.Sessions.Dto;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Newtonsoft.Json;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -239,6 +241,130 @@ namespace GRC.Web.Areas.App.Controllers
             }
             percentage = (TotalMin / meetingAgendaCount) * 100;
             return Json(percentage);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> MRMByDepartmentChart()
+        {
+            IEnumerable<dynamic> ClassificationData = await _managementReviewsAppService.MRMByDepartmentChart();
+
+            if (ClassificationData.Count() != 0)
+            {
+
+                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+            }
+            return PartialView("_MRMByDepartmentChart");
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> MRMByMeetingTypeChart()
+        {
+            IEnumerable<dynamic> ClassificationData = await _managementReviewsAppService.MRMByMeetingTypeChart();
+
+            if (ClassificationData.Count() != 0)
+            {
+
+                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+            }
+            return PartialView("_MRMByMeetingTypeChart");
+        }
+
+
+        public static object[] ChartDataYTD(dynamic chartdata)
+        {
+
+            object[] array = new object[chartdata.Count + 1];
+
+            for (int i = 0; i < 1; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count - 1];
+                int k = -1;
+
+                foreach (var item in anonymousDictionary)
+                {
+                    if (k != -1)
+                    {
+                        array1[k] = item.Key;
+                    }
+                    // array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+
+                    k++;
+                }
+                array[i] = (array1);
+
+            }
+            int j = 1;
+            for (int i = 0; i < chartdata.Count; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count - 1];
+
+                int k = -1;
+                foreach (var item in anonymousDictionary)
+                {
+                    if (k != -1)
+                    {
+                        array1[k] = item.Value;
+                    }
+
+                    k++;
+
+                }
+                array[j] = (array1);
+                j++;
+            }
+
+
+
+            return array;
+        }
+
+
+        public static object[] ChartData(dynamic chartdata)
+        {
+
+            object[] array = new object[chartdata.Count + 1];
+            for (int i = 0; i < 1; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
+
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
+
+                    array1[k] = item.Key;
+
+                    k++;
+
+                }
+                array[i] = (array1);
+
+            }
+            int j = 1;
+            for (int i = 0; i < chartdata.Count; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
+
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
+
+                    array1[k] = item.Value;
+
+                    k++;
+
+                }
+                array[j] = (array1);
+                j++;
+
+            }
+
+
+
+            return array;
         }
     }
 }

@@ -160,11 +160,10 @@
             },
             columnDefs: [
                 {
-                    targets: 6,
+                    targets: 7,
                     title: 'Actions',
                     orderable: false,
                     render: function (data, type, full, meta) {
-                        debugger;
                         var rev = full.documentReviewersName.split(',');
                         const toNumbers = rev.map((i) => Number(i));
                         //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
@@ -291,6 +290,24 @@
                 },
                 {
                     targets: 5,
+                    data: "",
+                    render: function (userName2, type, row, meta) {
+                        var html = "";
+                        if (row.reviewerIds.length > 0) {
+                            for (i = 0; i < row.reviewerIds.length; i++) {
+                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.reviewerIds[i];
+                                debugger;
+
+                                html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '"}" class="profile-image-sm rounded-circle">  </a >';
+                            }
+                        }
+
+                        return html;
+                    }
+                },
+
+                {
+                    targets: 6,
                     data: "userName2",
                     render: function (userName2, type, row, meta) {
                         var $container = $("<span/>");
@@ -439,16 +456,17 @@
 
                         return `
                           
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/${full.documentManagement.id}' title='Go to Document'>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEditForMaster/${full.documentManagement.id}' title='Go to Document'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
                         
-                        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.documentManagement.id}" title='View Document '><i class=\"fal fa-eye\"></i></a>
                        
                         `;
 
                     }
                 },
+                //   <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.documentManagement.id}" title='View Document '><i class=\"fal fa-eye\"></i></a >
+
                 //          {
                 //              width: 120,
                 //              targets: 6,
@@ -574,9 +592,13 @@
                 },
                 {
                     targets: 8,
-                    data: "effectiveDate",
-                    name: "effectiveDate"
+                    data: "documentManagement.effectiveDate",
+                    name: "effectiveDate",
+                    render: function (effectiveDate) {
+                        return moment(effectiveDate).format('L');
+                    }
                 },
+
             ]
         });
 

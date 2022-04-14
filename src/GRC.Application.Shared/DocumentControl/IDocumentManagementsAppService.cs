@@ -18,6 +18,8 @@ namespace GRC.DocumentControl
 		Task<GetDocumentManagementForEditOutput> GetDocumentManagementForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditDocumentManagementDto input);
+		Task UpdateApprover(CreateOrEditDocumentManagementDto input);
+
 
 		Task Delete(EntityDto input);
 
@@ -36,5 +38,10 @@ namespace GRC.DocumentControl
 		Task<dynamic> DMCategoryByDepartmentChart();
 
 		Task<dynamic> DMTypeByDepartmentChart();
+
+		Task<dynamic> ByDocTypeCount();
+
+		Task<dynamic> ByDocCategoryCount();
+
 	}
 }

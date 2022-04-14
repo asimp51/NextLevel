@@ -18,6 +18,7 @@ namespace GRC.RiskManagement
 		Task<GetRiskForEditOutput> GetRiskForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditRiskDto input);
+		Task<dynamic> GetRiskAssessment(int id);
 
 		Task Delete(EntityDto input);
 

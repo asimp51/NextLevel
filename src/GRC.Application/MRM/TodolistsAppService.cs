@@ -158,13 +158,15 @@ namespace GRC.MRM
             await _todolistRepository.InsertAsync(todolist);
          }
 
-		 public async Task Update(EntityDto input)
+		 public async Task Update(CreateOrEditTodolistDto input)
          {
             var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+			todolist.Status = input.Status;
+			if(input.Status==4)
 			todolist.IsCompleted = true;
 			await _todolistRepository.UpdateAsync(todolist);
 		}
-
+	
 		[AbpAuthorize(AppPermissions.Pages_Todolists_Delete)]
          public async Task Delete(EntityDto input)
          {
@@ -236,7 +238,7 @@ namespace GRC.MRM
             var UserTodo = (from o in await _todolistRepository.GetAllListAsync()
 							   join o1 in await _lookup_userRepository.GetAllListAsync() on o.AssignedTo equals o1.Id into j1
 							   from s1 in j1.DefaultIfEmpty()
-							   where o.MasterRecordId== TaskId && o.ModuleId==2
+							   where o.MasterRecordId== TaskId && o.ModuleId==3
 							select new GetTodolistForViewDto()
 							   {
 								   Todolist = new TodolistDto

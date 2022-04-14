@@ -13,7 +13,8 @@ namespace GRC.MOC
     public class ManagementOfChange : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+
+		public virtual string MOCCode { get; set; }
 
 		public virtual int? ChangeType { get; set; }
 		public virtual string FilePath { get; set; }

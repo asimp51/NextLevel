@@ -19,6 +19,8 @@ using Abp.Domain.Repositories;
 using GRC.InternalAudit;
 using System.Collections.Generic;
 using GRC.Authorization.Users.Dto;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Newtonsoft.Json;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -326,6 +328,205 @@ namespace GRC.Web.Areas.App.Controllers
                    + "_"
                    + Guid.NewGuid().ToString().Substring(0, 4)
                    + Path.GetExtension(fileName);
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> ByCARCategoryChart()
+        {
+            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.ByCARCategoryChart();
+
+            if (ClassificationData.Count() != 0)
+            {
+
+                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+            }
+            return PartialView("_ByCARCategoryChart");
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> ByCARSourceChart()
+        {
+            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.ByCARSourceChart();
+
+            if (ClassificationData.Count() != 0)
+            {
+
+                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+            }
+            return PartialView("_ByCARSourceChart");
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> CARByDepartmentChart()
+        {
+            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.CARByDepartmentChart();
+
+            if (ClassificationData.Count() != 0)
+            {
+
+                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+            }
+            return PartialView("_CARByDepartmentChart");
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> CARIssuanceByMonth()
+        {
+            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.CARIssuanceByMonth();
+
+            if (ClassificationData.Count() != 0)
+            {
+
+                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartDataYTD(ClassificationData));
+            }
+            return PartialView("_CARIssuanceByMonth");
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> CARIssuanceByMonthByDepartment()
+        {
+            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.CARIssuanceByMonthByDepartment();
+
+            if (ClassificationData.Count() != 0)
+            {
+
+                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartDataYTD(ClassificationData));
+            }
+            return PartialView("_CARIssuanceByMonthByDepartment");
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> CARStatusByDepartmentChart()
+        {
+            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.CARStatusByDepartmentChart();
+
+            if (ClassificationData.Count() != 0)
+            {
+
+                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+            }
+            return PartialView("_CARStatusByDepartmentChart");
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> CARCategoryByDepartmentChart()
+        {
+            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.CARCategoryByDepartmentChart();
+
+            if (ClassificationData.Count() != 0)
+            {
+
+                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+            }
+            return PartialView("_CARCategoryByDepartmentChart");
+        }
+
+
+
+
+
+        public static object[] ChartDataYTD(dynamic chartdata)
+        {
+
+            object[] array = new object[chartdata.Count + 1];
+
+            for (int i = 0; i < 1; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count - 1];
+                int k = -1;
+
+                foreach (var item in anonymousDictionary)
+                {
+                    if (k != -1)
+                    {
+                        array1[k] = item.Key;
+                    }
+                    // array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+
+                    k++;
+                }
+                array[i] = (array1);
+
+            }
+            int j = 1;
+            for (int i = 0; i < chartdata.Count; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count - 1];
+
+                int k = -1;
+                foreach (var item in anonymousDictionary)
+                {
+                    if (k != -1)
+                    {
+                        array1[k] = item.Value;
+                    }
+
+                    k++;
+
+                }
+                array[j] = (array1);
+                j++;
+            }
+
+
+
+            return array;
+        }
+
+
+        public static object[] ChartData(dynamic chartdata)
+        {
+
+            object[] array = new object[chartdata.Count + 1];
+            for (int i = 0; i < 1; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
+
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
+
+                    array1[k] = item.Key;
+
+                    k++;
+
+                }
+                array[i] = (array1);
+
+            }
+            int j = 1;
+            for (int i = 0; i < chartdata.Count; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
+
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
+
+                    array1[k] = item.Value;
+
+                    k++;
+
+                }
+                array[j] = (array1);
+                j++;
+
+            }
+
+
+
+            return array;
         }
 
 

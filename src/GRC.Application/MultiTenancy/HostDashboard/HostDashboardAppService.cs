@@ -14,7 +14,6 @@ using GRC.MultiTenancy.Payments;
 namespace GRC.MultiTenancy.HostDashboard
 {
     [DisableAuditing]
-    [AbpAuthorize(AppPermissions.Pages_Administration_Host_Dashboard)]
     public class HostDashboardAppService : GRCAppServiceBase, IHostDashboardAppService
     {
         private const int SubscriptionEndAlertDayCount = 30;

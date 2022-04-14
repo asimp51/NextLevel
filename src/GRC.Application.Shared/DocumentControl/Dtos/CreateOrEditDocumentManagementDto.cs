@@ -20,6 +20,7 @@ namespace GRC.DocumentControl.Dtos
 
 		public string DocumentFreeStyle { get; set; }
 
+		public virtual DateTime? ApprovalDate { get; set; }
 
 		public string FilePath { get; set; }
 		

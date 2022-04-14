@@ -10,6 +10,7 @@ using GRC.RiskManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using Abp.Domain.Uow;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -85,14 +86,16 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<PartialViewResult> GetRiskAssessment(int? id)
+        public async Task<PartialViewResult> GetRiskAssessment(int id)
         {
-           
 
 
+            IEnumerable<dynamic> viewModel = await _risksAppService.GetRiskAssessment(id);
+
+            ViewBag.Data = viewModel;
 
 
-            return PartialView("_GetRiskAssessment");
+            return PartialView("_GetRiskAssessment", viewModel);
         }
 
 

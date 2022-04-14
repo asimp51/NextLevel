@@ -17,6 +17,8 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.RiskManagement
 {
@@ -25,17 +27,19 @@ namespace GRC.RiskManagement
     {
 		 private readonly IRepository<Risk> _riskRepository;
 		private readonly IRepository<RiskActivity> _riskActivityRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
 		private readonly IRisksExcelExporter _risksExcelExporter;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 
 
-		  public RisksAppService(IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+		  public RisksAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
 		  {
 			_riskRepository = riskRepository;
 			_risksExcelExporter = risksExcelExporter;
 			_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 			_riskActivityRepository = riskActivityRepository;
+			_storeProcedureRepository = storeProcedureRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetRiskForViewDto>> GetAll(GetAllRisksInput input)
@@ -101,8 +105,22 @@ namespace GRC.RiskManagement
 			
             return output;
          }
-		 
-		 [AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
+
+		public async Task<dynamic> GetRiskAssessment(int id)
+		{
+
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new  SqlParameter("@Id", id)
+			};
+
+			var risk = await _storeProcedureRepository.GetStoreProcedureService("GetRiskAssessment", parameters);
+
+
+			return risk;
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
 		 public async Task<GetRiskForEditOutput> GetRiskForEdit(EntityDto input)
          {
             var risk = await _riskRepository.FirstOrDefaultAsync(input.Id);

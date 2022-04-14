@@ -17,8 +17,10 @@ namespace GRC.DocumentControl
 		Task<GetDocumentManagementReviewerForEditOutput> GetDocumentManagementReviewerForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditDocumentManagementReviewerDto input);
+        Task UpdateReviewer(CreateOrEditDocumentManagementReviewerDto input);
 
-		Task Delete(EntityDto input);
+
+        Task Delete(EntityDto input);
 
 		Task<FileDto> GetDocumentManagementReviewersToExcel(GetAllDocumentManagementReviewersForExcelInput input);
 

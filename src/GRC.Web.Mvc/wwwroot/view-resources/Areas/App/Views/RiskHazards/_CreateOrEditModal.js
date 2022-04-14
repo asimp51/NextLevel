@@ -145,11 +145,11 @@
 
                 return $state;
             }
-            modal.find(".select2-employee").select2({
-                templateResult: formatState,
-                templateSelection: formatState1
+            //modal.find(".select2-employee").select2({
+            //    templateResult: formatState,
+            //    templateSelection: formatState1
 
-            });
+            //});
         };
 
         $('#OpenRiskImpactLookupTableButton').click(function () {

@@ -235,31 +235,35 @@
                     console.log(el);
                     console.log(boardId);
                     // create a form to enter element
-                    var formItem = document.createElement("form");
-                    formItem.setAttribute("class", "itemform");
-                    formItem.innerHTML =
-                        '<div class="form-group"><textarea class="form-control" rows="2" autofocus></textarea></div><div class="form-group"><button type="submit" class="btn btn-primary btn-xs pull-right">Submit</button><button type="button" id="CancelBtn" class="btn btn-default btn-xs pull-right">Cancel</button></div>';
-                    kanban.addForm(boardId, formItem);
-                    formItem.addEventListener("submit", function (e) {
-                        e.preventDefault();
-                        var text = e.target[0].value;
-                        kanban.addElement(boardId, {
-                            title: text
-                        });
-                        formItem.parentNode.removeChild(formItem);
-                    });
-                    document.getElementById("CancelBtn").onclick = function () {
-                        formItem.parentNode.removeChild(formItem);
-                    };
+                    //  var formItem = document.createElement("form");
+                    //formItem.setAttribute("class", "itemform");
+                    //formItem.innerHTML =
+                    //    '<div class="form-group"><textarea class="form-control" rows="2" autofocus></textarea></div><div class="form-group"><button type="submit" class="btn btn-primary btn-xs pull-right">Submit</button><button type="button" id="CancelBtn" class="btn btn-default btn-xs pull-right">Cancel</button></div>';
+                    //kanban.addForm(boardId, formItem);
+                    //formItem.addEventListener("submit", function (e) {
+                    //    e.preventDefault();
+                    //    var text = e.target[0].value;
+                    //    kanban.addElement(boardId, {
+                    //        title: text
+                    //    });
+                    //    formItem.parentNode.removeChild(formItem);
+                    //});
+                    //document.getElementById("CancelBtn").onclick = function () {
+                    //    formItem.parentNode.removeChild(formItem);
+                    //};
                 },
                 click: function (el) {
                     // when an item is clicked
-                    _createOrEditModal.open({ id: el.getAttribute('data-id') });
+                    debugger;
+                    var data = parseInt(el.getAttribute('data-creatorid'))
+                    if (data == abp.session.userId)
+                        _createOrEditModal.open({ id: el.getAttribute('data-eid') });
 
                 },
 
                 dragEl: function (el, source) {
                     //  when an item is dragging
+
                     var data = parseInt(el.getAttribute('data-userid'))
                     if (data != abp.session.userId)
                         kanban.drake.cancel(true);
@@ -268,14 +272,34 @@
 
                 dragendEl: function (el) {
                     // when an item stops dragging
+                    //  var data = parseInt(el.getAttribute('data-userid'))
+                    //  if (data == abp.session.userId)
+
                 },
 
                 dropEl: function (el, target, source, sibling) {
                     // when an item is dropped
+                    var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
+                        targetId = $(target).closest("div.kanban-board").attr("data-id");
                     var data = parseInt(el.getAttribute('data-userid'))
-                    if (data != abp.session.userId)
-                        kanban.drake.cancel(true);
-                    return;
+                    if (data == abp.session.userId)
+                        if (source === target) {
+                            kanban.drake.cancel(true);
+                        }
+                        else {
+                            _todolistsService.update({
+                                id: el.getAttribute('data-eid'),
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.info(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
+
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
+
                 },
 
                 dragBoard: function (el, source) {
@@ -360,6 +384,7 @@
 
 var KTKanbanBoardDemo = function () {
     // Private functions
+    var _todolistsService = abp.services.app.todolists;
 
     var _createOrEditModal = new app.ModalManager({
         viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
@@ -444,7 +469,9 @@ var KTKanbanBoardDemo = function () {
             click: function (el) {
                 // when an item is clicked
                 debugger;
-                _createOrEditModal.open({ id: el.getAttribute('data-id') });
+                var data = parseInt(el.getAttribute('data-creatorid'))
+                if (data == abp.session.userId)
+                    _createOrEditModal.open({ id: el.getAttribute('data-eid') });
 
             },
 
@@ -459,14 +486,34 @@ var KTKanbanBoardDemo = function () {
 
             dragendEl: function (el) {
                 // when an item stops dragging
+                //  var data = parseInt(el.getAttribute('data-userid'))
+                //  if (data == abp.session.userId)
+
             },
 
             dropEl: function (el, target, source, sibling) {
                 // when an item is dropped
+                var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
+                    targetId = $(target).closest("div.kanban-board").attr("data-id");
                 var data = parseInt(el.getAttribute('data-userid'))
-                if (data != abp.session.userId)
-                    kanban.drake.cancel(true);
-                return;
+                if (data == abp.session.userId)
+                    if (source === target) {
+                        kanban.drake.cancel(true);
+                    }
+                    else {
+                        _todolistsService.update({
+                            id: el.getAttribute('data-eid'),
+                            status: targetId
+                        }).done(function (data) {
+                            abp.notify.info(app.localize('SavedSuccessfully'));
+                            debugger;
+                            abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
+
+                        }).always(function () {
+                            abp.ui.clearBusy();
+                        });
+                    }
+
             },
 
             dragBoard: function (el, source) {

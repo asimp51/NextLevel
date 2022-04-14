@@ -103,9 +103,10 @@
             ).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 _modalManager.close();
-
+                debugger;
                 abp.event.trigger('app.UpdateKanbanBoard');
                 abp.event.trigger('app.createOrEditTodoModalSaved');
+                abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val() });
 
 
             }).always(function () {

@@ -138,7 +138,7 @@ namespace GRC.Web.Areas.App.Controllers
                 var kanban = new TaskKanban();
                 var kanbanlist = new List<TaskKanban>();
 
-                kanban.Id = group.Key.Id.ToString();
+                kanban.id = group.Key.Id.ToString();
                 kanban.title = group.Key.StatusName;
                 kanban.@class = (group.Key.StatusName == "New" ? "light-primary" : group.Key.StatusName == "In Progress" ? "light-danger" : group.Key.StatusName == "On Hold" ? "light-dark" : "light-success");
                 foreach (var sta in group)
@@ -146,7 +146,8 @@ namespace GRC.Web.Areas.App.Controllers
                     if (sta.Title != "")
                     {
                         var kanban1 = new TaskKanban();
-                        kanban1.Id = sta.RId.ToString();
+                        kanban1.id = sta.RId.ToString();
+                        kanban1.creatorid = sta.Creator.ToString();
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + sta.User;
                         var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
                         var user =  _userManager.GetUserById(sta.Creator.Value);
@@ -178,7 +179,7 @@ namespace GRC.Web.Areas.App.Controllers
                                    "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>";
                         }
 
-                        kanban1.UserId = sta.User.ToString();
+                        kanban1.userid = sta.User.ToString();
                         kanbanlist.Add(kanban1);
                     }
                 }

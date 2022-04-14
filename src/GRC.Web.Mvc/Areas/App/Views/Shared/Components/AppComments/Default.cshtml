@@ -10,6 +10,8 @@
     int? ModuleId = ViewBag.ModuleId;
     bool IsReviewed = ViewBag.IsReviewed;
     long? UserId = ViewBag.UserId ;
+    long? CreatorId = ViewBag.CreatorId;
+
     string profilePicture = string.Empty;
     List<CreateOrEditDocumentManagementReviewerDto> MemberedReviewers = ViewBag.MemberedReviewers == null ? null : ViewBag.MemberedReviewers;
 }
@@ -164,7 +166,7 @@ else if (ModuleId == 6)
             </div>
         </div>
     </div>
-    @if ((MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()) && MemberedReviewers.Where(c => c.ReviewerId == AbpSession.UserId).Count() != 0 && UserId!= AbpSession.UserId )
+    @if ((MemberedReviewers.Where(c => c.IsReviewed == true).Count() != MemberedReviewers.Count()) && MemberedReviewers.Where(c => c.ReviewerId == AbpSession.UserId).Count() != 0)
     {
         <div class="card-footer text-muted py-2">
             <button class="btn btn-xs btn-outline-success ml-auto waves-effect waves-themed approve">
@@ -175,15 +177,29 @@ else if (ModuleId == 6)
             </button>
         </div>
     }
-    else
+    else if (ViewBag.CreatorId != AbpSession.UserId && ViewBag.UserId == AbpSession.UserId && (MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()))
     {
         <div class="card-footer text-muted py-2">
-            <button class="btn btn-xs btn-outline-success ml-auto waves-effect waves-themed approve">
+            <button class="btn btn-xs btn-outline-success ml-auto waves-effect waves-themed approver">
                 @L("Approve")
             </button>
-            <button class="btn btn-xs btn-outline-danger ml-auto waves-effect waves-themed reject">
+            <button class="btn btn-xs btn-outline-danger ml-auto waves-effect waves-themed rejecter">
                 @L("Reject")
             </button>
+        </div>
+    }
+
+
+    @if ((MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()) && ViewBag.UserId == AbpSession.UserId)
+    {
+        <div class="row mb-3 mt-2 ml-2 mr-2">
+            
+            <div class="col-xl-12">
+                <label class="form-label"> @L("EffeciveDate") </label>
+                <div class="form-group position-relative">
+                    <input class="form-control m-input date-picker" id="EffectiveDate" type="text" name="effectiveDate" value="" required/>
+                </div>
+            </div>
         </div>
     }
 </div>

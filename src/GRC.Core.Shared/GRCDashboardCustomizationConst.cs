@@ -41,6 +41,8 @@
                 public const string DMTypeByDepartmentChart = "Widgets_Tenant_DMTypeByDepartmentChart";
                 public const string MRMByDepartmentChart = "Widgets_Tenant_MRMByDepartmentChart";
                 public const string MRMByMeetingTypeChart = "Widgets_Tenant_MRMByMeetingTypeChart";
+                public const string ByDocCategoryCount = "Widgets_Tenant_ByDocCategoryCount";
+                public const string ByDocTypeCount= "Widgets_Tenant_ByDocTypeCount";
 
 
 

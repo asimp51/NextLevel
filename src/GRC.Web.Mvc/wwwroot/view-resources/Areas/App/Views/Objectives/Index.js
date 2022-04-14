@@ -3,6 +3,7 @@
 
         var _$objectivesTable = $('#ObjectivesTable');
         var _objectivesService = abp.services.app.objectives;
+        var _todolistsService = abp.services.app.todolists;
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -641,6 +642,36 @@
                 getObjectives();
             }
         });
+        abp.event.on('app.UpdateTodoVC', function (data) {
+            UpdateTodoVC(data);
+        });
+
+        function UpdateTodoVC(data) {
+            debugger;
+            abp.ui.setBusy();
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/Objectives/UpdateTodoVC',
+                dataType: "html",
+                // contentType: "application/json; charset=utf-8",
+                data: { TaskId: data.TaskId },
+                success: function (data) {
+                    debugger;
+                    $(".smart-form").html("");
+                    $(".smart-form").html(data);
+                    abp.ui.clearBusy();
+
+                },
+                error: function (data) {
+                    abp.ui.clearBusy();
+
+                },
+            });
+
+        }
+
+        var _todolistsService = abp.services.app.todolists;
     });
 })();
 

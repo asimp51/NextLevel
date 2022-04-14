@@ -59,7 +59,7 @@ namespace GRC.Status
         Checklist = 6,
         Incident = 7,
         InternalAuditPlan = 8,
-
+        Risk=9,
 
         }
 

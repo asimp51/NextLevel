@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.DocumentControl
 {
-	[AbpAuthorize(AppPermissions.Pages_DocumentManagementReviewers)]
     public class DocumentManagementReviewersAppService : GRCAppServiceBase, IDocumentManagementReviewersAppService
     {
 		 private readonly IRepository<DocumentManagementReviewer> _documentManagementReviewerRepository;
@@ -67,7 +66,6 @@ namespace GRC.DocumentControl
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentManagementReviewers_Edit)]
 		 public async Task<GetDocumentManagementReviewerForEditOutput> GetDocumentManagementReviewerForEdit(EntityDto input)
          {
             var documentManagementReviewer = await _documentManagementReviewerRepository.FirstOrDefaultAsync(input.Id);
@@ -87,7 +85,6 @@ namespace GRC.DocumentControl
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentManagementReviewers_Create)]
 		 protected virtual async Task Create(CreateOrEditDocumentManagementReviewerDto input)
          {
             var documentManagementReviewer = ObjectMapper.Map<DocumentManagementReviewer>(input);
@@ -102,15 +99,22 @@ namespace GRC.DocumentControl
             await _documentManagementReviewerRepository.InsertAsync(documentManagementReviewer);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentManagementReviewers_Edit)]
 		 protected virtual async Task Update(CreateOrEditDocumentManagementReviewerDto input)
          {
             var documentManagementReviewer = await _documentManagementReviewerRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, documentManagementReviewer);
          }
+		public async Task UpdateReviewer(CreateOrEditDocumentManagementReviewerDto input)
+		{
+			var documentManagementReviewer = (from dr in _documentManagementReviewerRepository.GetAll()
+											  where dr.ReviewerId == input.ReviewerId && dr.DocumentManagementId == input.DocumentManagementId
+											  select dr).FirstOrDefault();
+			documentManagementReviewer.IsReviewed = true;
+			documentManagementReviewer.ReviewDate = DateTime.Now;
+			await _documentManagementReviewerRepository.UpdateAsync(documentManagementReviewer);
+		}
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentManagementReviewers_Delete)]
-         public async Task Delete(EntityDto input)
+		public async Task Delete(EntityDto input)
          {
             await _documentManagementReviewerRepository.DeleteAsync(input.Id);
          } 

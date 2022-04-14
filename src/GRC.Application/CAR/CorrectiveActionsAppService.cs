@@ -1562,5 +1562,29 @@ namespace GRC.CAR
 
         }
 
+        public async Task<dynamic> CARIssuanceByMonth()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("CARIssuanceByMonth", parameters);
+
+            return data;
+
+        }
+
+        public async Task<dynamic> CARIssuanceByMonthByDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("CARIssuanceByMonthByDepartment", parameters);
+
+            return data;
+
+        }
+
     }
 }

@@ -288,7 +288,7 @@ namespace GRC.Web.Areas.App.Controllers
 				ViewBag.External = AuditCount.Where(c => c.type == 6).Sum(c => c.auditCount);
 
 			}
-			return PartialView("_GetReport");
+			return PartialView("_AuditCount");
 		}
 
 		[HttpPost]
@@ -301,20 +301,20 @@ namespace GRC.Web.Areas.App.Controllers
 
 				ViewBag.AuditData = JsonConvert.SerializeObject(ChartDataYTD(AuditData));
 			}
-			return PartialView("_GetReport");
+			return PartialView("_AuditChartYTD");
 		}
 
 		[HttpPost]
 		public async Task<ActionResult> ByAuditFindingClassification()
 		{
-			IEnumerable<dynamic> AuditData = await _internalAuditSchedulesAppService.AuditChartYTD();
+			IEnumerable<dynamic> ClassificationData = await _internalAuditSchedulesAppService.ByAuditFindingClassificationChart();
 
-			if (AuditData.Count() != 0)
+			if (ClassificationData.Count() != 0)
 			{
 
-				ViewBag.AuditData = JsonConvert.SerializeObject(ChartDataYTD(AuditData));
+				ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
 			}
-			return PartialView("_GetReport");
+			return PartialView("_ByAuditFindingClassification");
 		}
 		
 

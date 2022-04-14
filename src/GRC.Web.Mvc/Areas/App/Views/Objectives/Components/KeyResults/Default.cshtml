@@ -13,7 +13,7 @@
     $("#taskscounts").html(@Model.KeyResults.Count)
 
 </script>
-
+<input type="hidden" id="keyresultId" />
 @if (Model.KeyResults.Count > 0)
 {
     @foreach (var itm in Model.KeyResults)
@@ -79,47 +79,17 @@
                                     </span>
                                     @L("Taskslist")
                                 </a>
+                                @if (itm.KeyResult.UserId == AbpSession.UserId)
+                                {
+                            <a href="#" id="@itm.KeyResult.Id" class="btn btn-danger btn-sm waves-effect waves-themed float-right addTask"><i class="fal fa-pen"></i> Create New Task</a>
+                                 @*<button type="button" id="@itm.KeyResult.Id" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed float-right edittodo"><i class="fa fa-save"></i> </button>*@
+                                        
+                                }
                             </div>
                             <div id="js_demo_accordion-@(itm.KeyResult.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.KeyResult.Id)" style="">
                                 <div class="card-body">
-                                    <form name="TodolistInformationsForm@(itm.KeyResult.Id)" role="form" novalidate class="form">
                                         <div class="panel-body">
-                                            <div class="row">
-                                                <input value="@itm.KeyResult.Id" type="hidden" name="masterRecordId" />
-                                                <input value="2" type="hidden" name="moduleId" />
-
-                                                <div class="col-sm-7">
-                                                    <div class="form-group">
-                                                        <label for="Todolist_Title">@L("Task")</label>
-                                                        <input class="form-control" id="Todolist_Title" value="" type="text" name="title" required />
-                                                    </div>
-                                                    @*<div class="input-group">
-                                            <input class="form-control" type="text" placeholder="Enter the Todo task">
-                                            <div class="input-group-btn">
-                                                <button class="btn btn-default todosave" type="button" id="@itm.Id">
-                                                    <i class="fa fa-floppy-o"></i> Save
-                                                </button>
-                                            </div>
-                                        </div>*@
-                                                </div>
-                                                <div class="col-sm-3">
-                                                    <div class="form-group">
-                                                        <label for="assignedTo">@L("AssignedTo")</label>
-                                                        @Html.DropDownList("assignedTo", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", ""), @L("SelectAUser"), new { @class = "form-control select2" })
-                                                    </div>
-
-                                                </div>
-                                                @if (itm.KeyResult.UserId == AbpSession.UserId)
-                                                {
-                                                    <div class="col-sm-2">
-                                                        <div class="form-group" style="padding-top:22px">
-                                                            <button type="button" id="@itm.KeyResult.Id" class="btn btn-success float-right edittodo"><i class="fa fa-save"></i> </button>
-
-                                                        </div>
-
-                                                    </div>
-                                                }
-                                            </div>
+                                            
                                             <div class="widget-body smart-form mt-4">
                                                 @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.KeyResult.Id })
 
@@ -127,7 +97,6 @@
                                             </div>
 
                                         </div>
-                                    </form>
                                 </div>
                             </div>
                         </div>
@@ -155,6 +124,23 @@
             </div>
         </div>
         <script>
+
+            $(document).on("click", ".addTask", function (e) {
+                debugger;
+                e.stopImmediatePropagation();
+
+                $("#keyresultId").val(this.id)
+                _createOrEditModal.open({ MasterRecordId:this.id, ModuleId:3});
+            });
+
+
+
+            var _createOrEditModal = new app.ModalManager({
+                viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
+                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
+                modalClass: 'CreateOrEditTaskModal'
+            });
+
             function formatState(state) {
                 if (!state.id) {
                     return state.text;
@@ -209,7 +195,7 @@
 
 
             });
-            
+
             $('.js-delete').click(function (e) {
                 debugger
                 e.stopImmediatePropagation();
@@ -262,7 +248,7 @@
             }
 
 
-          
+
 
             if (@itm.KeyResult.UserId== abp.session.userId) {
 
@@ -274,7 +260,7 @@
                     from: @actualval,
                      //   grid: true,
                     prefix: '@resultval',
-                    
+
                     onFinish: function (data) {
                                     // Called every time handle position is changed
                                     debugger;
@@ -362,38 +348,12 @@
             //                });
             //            };
 
-                        abp.event.on('app.UpdateTodoVC', function (data) {
-                            UpdateTodoVC(data);
-                        });
+                      
 
-                        function UpdateTodoVC(data) {
-                            debugger;
-                            abp.ui.setBusy();
-
-                            $.ajax({
-                                type: "POST",
-                                url: abp.appPath + 'App/Objectives/UpdateTodoVC',
-                                dataType: "html",
-                                // contentType: "application/json; charset=utf-8",
-                                data: { TaskId: data.TaskId },
-                                success: function (data) {
-                                    debugger;
-                                    $(".smart-form").html("");
-                                    $(".smart-form").html(data);
-                                    abp.ui.clearBusy();
-
-                                },
-                                error: function (data) {
-                                    abp.ui.clearBusy();
-
-                                },
-                            });
-
-                        }
-
-                        var _todolistsService = abp.services.app.todolists;
+                       
 
 
+            var _todolistsService = abp.services.app.todolists;
 
                         $('.edittodo').click(function (e) {
                             e.stopImmediatePropagation();

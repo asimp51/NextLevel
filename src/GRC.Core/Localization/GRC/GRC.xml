@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="CreateNewKeyResults">Create new key results</text>
+  <texts>
+    <text name="CreateNewKeyResults"> Arabic Text Here </text>
     <text name="EditKeyResults">Edit key results</text>
     <text name="DeleteKeyResults">Delete key results</text>
     <text name="LinkedCorporateObjective">Linked corporate objective</text>
@@ -721,6 +722,8 @@
     <text name="InternalCA">Internal CA</text>
     <text name="ExternalCA">External CA</text>
     <text name="Approved">Approved</text>
+    <text name="MakeFlowChart">Make Flowchart</text>
+
     <text name="SelecttheChecklistType">Select the checklist type</text>
 
     <text name="NotApproved">Not Approved</text>
@@ -883,6 +886,30 @@
     <text name="RiskActivities">Risk activities</text>
     <text name="RiskTitle">Risk title</text>
     <text name="PickRisk">Pick risk</text>
+    <text name="UserDetail">User Detail</text>
+    
+    <text name="AuditByDepartmentChart">By Department Chart (Audit Management)</text>
+    <text name="AuditChartYTD">YTD Chart (Audit Management)</text>
+    <text name="AuditCount">Stats Count (Audit Management)</text>
+    <text name="ByAuditFindingClassificationChart">By Finding Classification Chart (Audit)</text>
+    <text name="ByCARCategoryChart">By Category Chart (CAR Management)</text>
+    <text name="ByCARCountBySource">Count By Source (CAR Management)</text>
+    <text name="ByCARCountByStatus">Count By Status (CAR Management)</text>
+    <text name="ByCARSourceChart">By Source Chart (CAR Management)</text>
+    
+    <text name="CARIssuanceByMonth">Issuance By Month (CAR Management)</text>
+    <text name="CARIssuanceByMonthByDepartment">Issuance By Month By Department Chart (CAR Management)</text>
+    <text name="CARStatusByDepartmentChart">Status By Department Chart (CAR Management)</text>
+
+    <text name="CARByDepartmentChart">By Department Chart (CAR Management)</text>
+    <text name="CARCategoryByDepartmentChart">Category By Department Chart (CAR Management)</text>
+    <text name="DMCategoryByDepartmentChart">Category By Department Chart (Document Management)</text>
+    <text name="DMTypeByDepartmentChart">Type By Department Chart (Document Management)</text>
+    <text name="MRMByDepartmentChart">By Department Chart (Meetings)</text>
+    <text name="MRMByMeetingTypeChart">By Meeting Type Chart (Meetings)</text>
+    <text name="ByDocCategoryCount"> Document Category Count Chart (Document Management)</text>
+    <text name="ByDocTypeCount">Document Type Count Chart (Document Management)</text>
+
     <text name="GRC.RiskManagement.Risk">Risk</text>
     <text name="RiskType">Risk type</text>
     <text name="RiskScope">Risk scope</text>
@@ -926,6 +953,10 @@
     <text name="PickDocumentCategory">Pick document category</text>
         <text name="DocumentManagent_Reviewers">Reviewer(s)</text>
         <text name="DocumentManagement_Approver">Approver</text>
+    <text name="OtherStats">Other Stats</text>
+    <text name="EffeciveDate">Effecive Date</text>
+
+    <text name="DocumentVersion">Document Version</text>
 
     <text name="DayId">Day id</text>
     <text name="CurrencyName">Currency name</text>

@@ -31,8 +31,29 @@
             modalClass: 'CreateOrEditOrganizationalChartModal'
         });
 
+        var _UserDetailModal = new app.ToolModalManager({
+            viewUrl: abp.appPath + 'App/OrganizationalCharts/ViewDetail',
+            //scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/OrganizationalCharts/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditOrganizationalChartModal'
+        });
+
         $(document).on("click", '#CreateNewOrganizationalCharts', function () {
             _CreateOrganizationalChartModal.open();
+        });
+        $(document).on("click", "#download", function () {
+            html2canvas(document.getElementById("chart_div"),
+                {
+                    //     allowTaint: true,
+                    //     useCORS: true
+                }).then(function (canvas) {
+                    var anchorTag = document.createElement("a");
+                    document.body.appendChild(anchorTag);
+                    //  document.getElementById("previewImg").appendChild(canvas);
+                    anchorTag.download = "OrganizationChart.png";
+                    anchorTag.href = canvas.toDataURL();
+                    anchorTag.target = '_blank';
+                    anchorTag.click();
+                });
         });
         $(document).on("click", '.add', function () {
             _CreateOrganizationalChartModal.open({ parentId: this.id });
@@ -41,7 +62,9 @@
             deleteOrganizationalChart(this.id);
 
         });
-
+        $(document).on("click", '.view', function () {
+            _UserDetailModal.open({ id: this.id });
+        });
 
         google.charts.load('current', { packages: ["orgchart"] });
         google.charts.setOnLoadCallback(drawChart);
@@ -94,9 +117,9 @@
                                             <div class="d-inline-block align-middle">
                                                 <span class="profile-image  d-block" style="background-image:url('${profilePicture}'); background-size: cover;"></span>
                                             </div>
-                                            <h5 class="mb-0 flex-1 text-dark fw-500">
+                                            <h5 class="mb-0 flex-1 text-dark fw-500" style="white-space:nowrap">
                                                 ${fullName}
-                                                <small class="m-0 l-h-n">
+                                                <small class="m-0 l-h-n" style="white-space:nowrap">
                                                     ${designation}
                                                 </small>
                                             </h5>
@@ -105,11 +128,24 @@
 
                                         <div class="d-flex">
 <a id="${id}" href="javascript:void(0);" class="add"><i class= "fal fa-plus-square" ></i></a>
-<a id="${id}" href="javascript:void(0);" class="view"><i class= "fal fa-edit" ></i></a>
+<a id="${user}" href="javascript:void(0);" class="view"><i class= "fal fa-eye" ></i></a>
 <a id="${id}" href="javascript:void(0);" class="delete"><i class= "fal fa-trash-alt" ></i></a>
                                            
                                         </div>
                                     </div>`;
+                            //var html =    `<div class="rounded-pill bg-white shadow-sm p-2 border-faded mr-3 d-flex flex-row align-items-center justify-content-center flex-shrink-0">
+                            //    <img src="${profilePicture}" alt="${fullName}"  class="img-thumbnail img-responsive rounded-circle" style="width:5rem; height: 5rem;">
+                            //    <div class="ml-2 mr-3">
+                            //        <h5 class="m-0" style="white-space:nowrap">
+                            //            ${fullName} (${designation})
+                            //            <small class="m-0 fw-300">
+                            //                Lead Author
+                            //            </small>
+                            //        </h5>
+                            //        <a href="https://twitter.com/@myplaneticket" class="text-info fs-sm" target="_blank">@myplaneticket</a> -
+                            //        <a href="https://wrapbootstrap.com/user/myorange" class="text-info fs-sm" target="_blank" title="Contact Sunny"><i class="fal fa-envelope"></i></a>
+                            //    </div>
+                            //</div>`;
                             //<a href="javascript:void(0);" class="d-inline-flex align-items-center text-dark">
                             //                   <i class="fal fa-heart fs-xs mr-1"></i> <span>37 Likes</span>
                             //               </a>

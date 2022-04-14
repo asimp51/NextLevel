@@ -31,13 +31,15 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppComments
           _applicationCommentsesAppService= applicationCommentsesAppService;
            _documentManagementReviewerRepository = documentManagementReviewerRepository;
         }
-        public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId, int ModuleId,long? UserId,bool IsReviewed=false)
+        public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId, int ModuleId,long? UserId, long? CreatorId, bool IsReviewed=false)
         {
             ViewBag.IsReviewed = false;
             ViewBag.AllReviewed = null;
             ViewBag.MemberedReviewers = null;
             ViewBag.UserId = UserId;
+            ViewBag.CreatorId = CreatorId;
 
+            
             if (ModuleId==6)
             {
                 List<CreateOrEditDocumentManagementReviewerDto> MemberedReviewers = null;

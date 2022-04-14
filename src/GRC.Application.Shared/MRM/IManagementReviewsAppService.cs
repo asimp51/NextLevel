@@ -29,5 +29,7 @@ namespace GRC.MRM
 
 		Task<List<ManagementReviewLTMonitoringFrequencyLookupTableDto>> GetAllLTMonitoringFrequencyForTableDropdown();
 
+		Task<dynamic> MRMByDepartmentChart();
+		Task<dynamic> MRMByMeetingTypeChart();
 	}
 }

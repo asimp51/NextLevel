@@ -125,7 +125,8 @@
         debugger;
         abp.ui.setBusy();
         _todolistsService.update({
-            id:todoId
+            id: todoId,
+            status:4
         }).done(function (data) {
             abp.notify.info(app.localize('SavedSuccessfully'));
 

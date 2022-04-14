@@ -344,8 +344,11 @@
                         if (Status == 2) {
                             return "In Progress";
                         }
+                        if (Status == 3) {
+                            return "On Hold";
+                        }
                         else
-                            return "Done";
+                            return "Completed";
 
                         //   return Status + " %";
                     }

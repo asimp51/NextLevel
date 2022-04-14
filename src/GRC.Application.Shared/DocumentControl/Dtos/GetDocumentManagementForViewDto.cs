@@ -17,6 +17,7 @@ namespace GRC.DocumentControl.Dtos
 		public string DocumentChangerName { get; set; }
 
 		public string OrganizationUnitDisplayName { get; set;}
+		public List<long> ReviewerIds { get; set; }
 
 		public string UserName { get; set;}
 

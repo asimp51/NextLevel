@@ -152,7 +152,9 @@ namespace GRC.DocumentControl
                          	OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
                          	UserName = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
                          	UserName2 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
-                                          DocumentReviewersName = string.Join(",", Reviewer)
+                            DocumentReviewersName = string.Join(",", Reviewer),
+                              ReviewerIds = (from u in _documentManagementReviewerRepository.GetAll() where u.DocumentManagementId == o.Id select u.ReviewerId).ToList()
+
 
                                       };
 
@@ -402,6 +404,18 @@ namespace GRC.DocumentControl
 				await Update(input);
 			}
          }
+
+        public async Task UpdateApprover(CreateOrEditDocumentManagementDto input)
+        {
+            var documentManagement = await _documentManagementRepository.FirstOrDefaultAsync((int)input.Id);
+
+            documentManagement.IsApproved = true;
+            documentManagement.ApprovalDate = DateTime.Now;
+            documentManagement.EffectiveDate = input.EffectiveDate;
+            await _documentManagementRepository.UpdateAsync(documentManagement);
+
+        }
+
         private string GetUniqueFileName(string fileName)
         {
             fileName = Path.GetFileName(fileName);
@@ -670,5 +684,29 @@ namespace GRC.DocumentControl
 
         }
 
+
+        public async Task<dynamic> ByDocCategoryCount()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("ByDocCategoryCount", parameters);
+
+            return data;
+
+        }
+
+        public async Task<dynamic> ByDocTypeCount()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("ByDocTypeCount", parameters);
+
+            return data;
+
+        }
     }
 }

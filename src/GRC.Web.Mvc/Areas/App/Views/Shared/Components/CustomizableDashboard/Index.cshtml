@@ -8,7 +8,7 @@
 @inject DashboardViewConfiguration DashboardViewConfiguration
 @model CustomizableDashboardViewModel
 @{
-    ViewBag.CurrentPageName = AppPageNames.Host.Dashboard;
+    ViewBag.CurrentPageName = AppPageNames.Tenant.Dashboard;
     var allModelWidgetFilterOutputs = Model.DashboardOutput.Widgets.SelectMany(widgets => widgets.Filters).GroupBy(filter => filter.Id).Select(filters => filters.First()).ToList();
 }
 @section Styles {

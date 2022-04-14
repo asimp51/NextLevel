@@ -33,6 +33,8 @@ using System.Globalization;
 using GRC.MultiTenancy;
 using Microsoft.Extensions.Hosting;
 using Abp.Runtime.Session;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.MRM
 {
@@ -56,8 +58,9 @@ namespace GRC.MRM
 		private readonly IEmailSender _emailSender;
 		private readonly TenantManager _tenantManager;
 		private readonly IHostEnvironment _env;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-		public ManagementReviewsAppService(IHostEnvironment env,TenantManager tenantManager,IEmailSender emailSender,UserManager userManager,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
+		public ManagementReviewsAppService(IStoreProcedureRepository storeProcedureRepository,IHostEnvironment env,TenantManager tenantManager,IEmailSender emailSender,UserManager userManager,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
 		{
 			_managementReviewRepository = managementReviewRepository;
 			_lookup_ltMeetingTypeRepository = lookup_ltMeetingTypeRepository;
@@ -77,6 +80,7 @@ namespace GRC.MRM
 			_emailSender = emailSender;
 			_env = env;
 			_tenantManager = tenantManager;
+			_storeProcedureRepository = storeProcedureRepository;
 		}
 
 		public async Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input)
@@ -665,6 +669,30 @@ namespace GRC.MRM
 		{
 			public string AttendeeName { get; set; }
 			public string AttendeeEmail { get; set; }
+		}
+
+
+		public async Task<dynamic> MRMByDepartmentChart()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("MRMByDepartmentChart", parameters);
+
+			return data;
+
+		}
+		public async Task<dynamic> MRMByMeetingTypeChart()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("MRMByMeetingTypeChart", parameters);
+
+			return data;
+
 		}
 
 	}

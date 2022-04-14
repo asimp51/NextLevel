@@ -62,6 +62,21 @@ namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagem
                 ViewBag.TypeData = JsonConvert.SerializeObject(ChartData(TypeData));
             }
 
+            IEnumerable<dynamic> ByDocCategoryCount = await _documentManagementsAppService.ByDocCategoryCount();
+
+            if (ByDocCategoryCount.Count() != 0)
+            {
+
+                ViewBag.ByDocCategoryCount = JsonConvert.SerializeObject(ChartData(ByDocCategoryCount));
+            }
+
+            IEnumerable<dynamic> ByDocTypeCount = await _documentManagementsAppService.ByDocTypeCount();
+
+            if (ByDocTypeCount.Count() != 0)
+            {
+
+                ViewBag.ByDocTypeCount = JsonConvert.SerializeObject(ChartData(ByDocTypeCount));
+            }
 
 
             return await Task.FromResult((IViewComponentResult)View());

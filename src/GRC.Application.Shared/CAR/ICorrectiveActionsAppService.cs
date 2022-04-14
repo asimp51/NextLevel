@@ -50,6 +50,9 @@ namespace GRC.CAR
 
 		Task<dynamic> CARCategoryByDepartmentChart();
 
+		Task<dynamic> CARIssuanceByMonth();
+
+		Task<dynamic> CARIssuanceByMonthByDepartment();
 
 	}
 }
