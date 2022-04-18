@@ -492,6 +492,8 @@
                 $("#freestyle").show();
                 $("#template").hide();
                 $("#explorer").hide();
+                $("#flowchart").hide();
+
                 CKEDITOR.replace('editor', {
                     // Define the toolbar: https://ckeditor.com/docs/ckeditor4/latest/features/toolbar.html
                     // The full preset from CDN which we used as a base provides more features than we need.
@@ -597,6 +599,7 @@
                 $("#freestyle").hide();
                 $("#template").show();
                 $("#reportBtn").show();
+                $("#flowchart").hide();
 
 
                 $("#explorer").hide();
@@ -701,11 +704,12 @@
                 //});
 
             }
-            else {
+            else if ($(this).val() == '3') {
                 $("#freestyle").hide();
                 $("#template").hide();
                 $("#explorer").show();
                 $("#reportBtn").hide();
+                $("#flowchart").hide();
 
 
                 // Documentation for client options:
@@ -747,6 +751,13 @@
                 //        };
                 //        $('#elfinder').elfinder(options).elfinder('instance');
                 //    });
+            }
+            else {
+                $("#reportBtn").hide();
+                $("#freestyle").hide();
+                $("#template").hide();
+                $("#explorer").hide();
+                $("#flowchart").show();
             }
         });
 
@@ -897,6 +908,8 @@
                 });
             }
             Form.append("DocumentCategoryName", $("#documentCategoryId option:selected").html());
+            Form.append("DocumentTypeName", $("#documentTypeId option:selected").html());
+
             Form.append("DepartmentName", $("#departmentId option:selected").html());
 
             //  var documentManagement = _$documentManagementInformationForm.serializeFormToObject();

@@ -10,10 +10,10 @@
 
 @{
     ViewBag.CurrentPageName = AppPageNames.Application.Documents;
-    string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FilePath);
-    string fileName = System.IO.Path.GetFileName(Model.DocumentManagement.FilePath);
+    string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
+    string fileName = Model.DocumentManagement.FileName;
+    string filePath = Model.DocumentManagement.FilePath;
 }
-
 @section Scripts
 {
 
@@ -50,11 +50,11 @@
                                                     titleBarDiv = document.getElementById('documenteditor_titlebar');
 
                                                     debugger;
-                                                    onLoadDefault(@Model.DocumentManagement.Id,'@fileName', @AbpSession.TenantId)
+                                                   onLoadDefault('@filePath','@fileName')
 
-                                                function onLoadDefault(id,fileName,tenantId) {
+                                                    function onLoadDefault(filePath, fileName) {
                                                     debugger;
-                                                    var baseUrl = '/api/DocumentEditor/LoadDefault?id=' + id +'&&fileName=' + fileName +'&&tenantId='+tenantId;
+                                                        var baseUrl = '/api/DocumentEditor/LoadDefault?filePath=' + filePath + '&&fileName=' + fileName;
                                                     var httpRequest = new XMLHttpRequest();
                                                     httpRequest.responseType = 'json';
                                                     httpRequest.open('POST', baseUrl, true);
@@ -289,13 +289,12 @@
                                             <div id="ControlRegion">
                                                 <div class="control-section">
                                                     <div class="control-section">
-                                                        @if (Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
+                                                        @*@if (Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
                                                         {
                                                             <div style=" margin-bottom:12px">
-                                                                @*<ejs-dropdownbutton id="fileBtn" items="ViewBag.filePathInfo" select="onSelect" content="Documents"></ejs-dropdownbutton>*@
                                                                 <ejs-button id="savebtn" content="Save Document" isPrimary="true"></ejs-button>
                                                             </div>
-                                                        }
+                                                        }*@
                                                         <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
                                                         @*enableRtl=true locale='ar-AE'*@
                                                         <ejs-documenteditorcontainer enableTrackChanges=true serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
@@ -308,7 +307,7 @@
                                         else if (fileExt == ".xlsx" || fileExt == ".xls")
                                         {
                                             @*allowEditing="false"*@
-                                            <button class="e-btn" onclick="saveToServer()">SaveAs To Server</button>
+                                            @*<button class="e-btn" onclick="saveToServer()">SaveAs To Server</button>*@
                                             <ejs-spreadsheet id="spreadsheet" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
                                                 <e-spreadsheet-sheets>
                                                     <e-spreadsheet-sheet>

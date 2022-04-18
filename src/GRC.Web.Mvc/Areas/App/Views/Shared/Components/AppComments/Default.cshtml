@@ -177,7 +177,7 @@ else if (ModuleId == 6)
             </button>
         </div>
     }
-    else if (ViewBag.CreatorId != AbpSession.UserId && ViewBag.UserId == AbpSession.UserId && (MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()))
+    else if ((ViewBag.CreatorId != AbpSession.UserId || ViewBag.UserId == ViewBag.CreatorId) && ViewBag.UserId == AbpSession.UserId && (MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()))
     {
         <div class="card-footer text-muted py-2">
             <button class="btn btn-xs btn-outline-success ml-auto waves-effect waves-themed approver">

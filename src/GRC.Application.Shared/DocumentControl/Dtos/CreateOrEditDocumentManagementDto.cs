@@ -13,7 +13,11 @@ namespace GRC.DocumentControl.Dtos
 
 		public string DocumentName { get; set; }
 		public IFormFile MyFile { get; set; }
+		public  string FileExtension { get; set; }
 
+		public  string FileName { get; set; }
+
+		public  int? FileSize { get; set; }
 		public virtual string DocumentCode { get; set; }
 		public virtual string DocumentVersion { get; set; }
 		public virtual string Statement { get; set; }

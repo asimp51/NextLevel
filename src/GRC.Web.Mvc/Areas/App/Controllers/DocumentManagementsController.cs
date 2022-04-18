@@ -191,18 +191,350 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_DocumentManagements_Create, AppPermissions.Pages_DocumentManagements_Edit)]
-        public async Task<ActionResult> CreateOrEdit(int? id)
+        public async Task<ActionResult> CreateOrEdit(int? id,bool IsMOC)
         {
 
             List<long> MemberedReviewer = null;
             List<long> MemberedViewer = null;
             List<long> MemberedEditor = null;
             ViewBag.IsReviewed = false;
+            ViewBag.IsMOC = false;
+
             List<CreateOrEditDocumentManagementReviewerDto> MemberedReviewers=null;
             GetDocumentManagementForEditOutput getDocumentManagementForEditOutput;
             var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+            if (IsMOC)
+            {
+                ViewBag.IsMOC = IsMOC;
+                GetDocumentManagementForEditOutput getDocumentManagementForEditOutput1;
 
-            if (id.HasValue)
+                getDocumentManagementForEditOutput1 = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
+
+                getDocumentManagementForEditOutput = new GetDocumentManagementForEditOutput
+                {
+                    DocumentManagement = new CreateOrEditDocumentManagementDto
+                    {
+                        DocumentCategoryId = getDocumentManagementForEditOutput1.DocumentManagement.DocumentCategoryId,
+                        DocumentTypeId = getDocumentManagementForEditOutput1.DocumentManagement.DocumentTypeId,
+                        DocumentVersion = getDocumentManagementForEditOutput1.DocumentManagement.DocumentVersion,
+                        DocumentName = getDocumentManagementForEditOutput1.DocumentManagement.DocumentName,
+                        DepartmentId = getDocumentManagementForEditOutput1.DocumentManagement.DepartmentId,
+                        DocumentCode = getDocumentManagementForEditOutput1.DocumentManagement.DocumentCode,
+                        FileName = getDocumentManagementForEditOutput1.DocumentManagement.FileName,
+                        FilePath = getDocumentManagementForEditOutput1.DocumentManagement.FilePath.Replace("Approved Documents", "Draft Documents"),
+
+                    }
+                };
+                var tenant = _tenantManager.GetByIdAsync(AbpSession.TenantId.Value).Result.TenancyName;
+
+                var Destdir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\Document Management\\Draft Documents", getDocumentManagementForEditOutput1.OrganizationUnitDisplayName, getDocumentManagementForEditOutput1.DocumentTypeDocumentTypeName);
+                var Sourcedir = Path.Combine(_env.ContentRootPath + getDocumentManagementForEditOutput1.DocumentManagement.FilePath.Replace("/", "\\"), getDocumentManagementForEditOutput1.DocumentManagement.FileName);
+
+                if (!Directory.Exists(Destdir))
+                {
+                    Directory.CreateDirectory(Destdir);
+                }
+                Destdir = Path.Combine(Destdir, getDocumentManagementForEditOutput1.DocumentManagement.FileName);
+                Destdir = Destdir.Replace("/", @"\");
+                Sourcedir = Sourcedir.Replace("/", @"\");
+                System.IO.File.Copy(Sourcedir, Destdir,true);
+
+
+                List<DiagramNodeAnnotation> Node1 = new List<DiagramNodeAnnotation>();
+                Node1.Add(new DiagramNodeAnnotation() { Content = "Start" });
+                List<DiagramNodeAnnotation> Node2 = new List<DiagramNodeAnnotation>();
+                Node2.Add(new DiagramNodeAnnotation() { Content = "Alarm Rings" });
+                List<DiagramNodeAnnotation> Node3 = new List<DiagramNodeAnnotation>();
+                Node3.Add(new DiagramNodeAnnotation() { Content = "Ready to Get Up" });
+                List<DiagramNodeAnnotation> Node4 = new List<DiagramNodeAnnotation>();
+                Node4.Add(new DiagramNodeAnnotation() { Content = "Climb Out of Bed" });
+                List<DiagramNodeAnnotation> Node5 = new List<DiagramNodeAnnotation>();
+                Node5.Add(new DiagramNodeAnnotation() { Content = "End" });
+                List<DiagramNodeAnnotation> Node6 = new List<DiagramNodeAnnotation>();
+                Node6.Add(new DiagramNodeAnnotation() { Content = "Relay" });
+                List<DiagramNodeAnnotation> Node7 = new List<DiagramNodeAnnotation>();
+                Node7.Add(new DiagramNodeAnnotation() { Content = "Hit Snooze Button", Margin = new DiagramMargin() { Left = 10, Right = 10, Bottom = 10, Top = 10 } });
+                List<DiagramNode> Nodes = new List<DiagramNode>();
+
+                List<DiagramConnectorAnnotation> Connector1 = new List<DiagramConnectorAnnotation>();
+                Connector1.Add(new DiagramConnectorAnnotation() { Content = "Yes", Style = new DiagramTextStyle() { Fill = "White" } });
+
+                List<DiagramConnectorAnnotation> Connector2 = new List<DiagramConnectorAnnotation>();
+                Connector2.Add(new DiagramConnectorAnnotation() { Content = "No", Style = new DiagramTextStyle() { Fill = "White" } });
+
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "Start",
+                    OffsetX = 250,
+                    OffsetY = 60,
+                    Width = 100,
+                    Height = 50,
+                    Style = new DiagramShapeStyle() { Fill = "#d0f0f1", StrokeColor = "#797979" },
+                    Annotations = Node1,
+                    Shape = new { type = "Flow", shape = "Terminator" }
+                });
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "Alarm",
+                    OffsetX = 250,
+                    OffsetY = 160,
+                    Width = 100,
+                    Height = 50,
+                    Style = new DiagramShapeStyle() { Fill = "#fbfdc5", StrokeColor = "#797979" },
+                    Annotations = Node2,
+                    Shape = new { type = "Flow", shape = "Process" }
+                });
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "Ready",
+                    OffsetX = 250,
+                    OffsetY = 260,
+                    Width = 100,
+                    Height = 80,
+                    Style = new DiagramShapeStyle() { Fill = "#c5efaf", StrokeColor = "#797979" },
+                    Annotations = Node3,
+                    Shape = new { type = "Flow", shape = "Decision" }
+                });
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "Climb",
+                    OffsetX = 250,
+                    OffsetY = 370,
+                    Width = 100,
+                    Height = 50,
+                    Style = new DiagramShapeStyle() { Fill = "#fbfdc5", StrokeColor = "#797979" },
+                    Annotations = Node4,
+                    Shape = new { type = "Flow", shape = "Process" }
+                });
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "End",
+                    OffsetX = 250,
+                    OffsetY = 460,
+                    Width = 100,
+                    Height = 50,
+                    Style = new DiagramShapeStyle() { Fill = "#d0f0f1", StrokeColor = "#797979" },
+                    Annotations = Node5,
+                    Shape = new { type = "Flow", shape = "Terminator" }
+                });
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "Relay",
+                    OffsetX = 450,
+                    OffsetY = 160,
+                    Width = 100,
+                    Height = 50,
+                    Style = new DiagramShapeStyle() { Fill = "#f8eee5", StrokeColor = "#797979" },
+                    Annotations = Node6,
+                    Shape = new { type = "Flow", shape = "Delay" }
+                });
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "Hit",
+                    OffsetX = 450,
+                    OffsetY = 260,
+                    Width = 100,
+                    Height = 50,
+                    Style = new DiagramShapeStyle() { Fill = "#fbfdc5", StrokeColor = "#797979" },
+                    Annotations = Node7,
+                    Shape = new { type = "Flow", shape = "Process" }
+                });
+
+                List<DiagramConnector> Connectors = new List<DiagramConnector>();
+                Connectors.Add(new DiagramConnector() { Id = "connector1", SourceID = "Start", TargetID = "Alarm", });
+                Connectors.Add(new DiagramConnector() { Id = "connector2", SourceID = "Alarm", TargetID = "Ready" });
+                Connectors.Add(new DiagramConnector() { Id = "connector3", SourceID = "Ready", TargetID = "Climb", Annotations = Connector1 });
+                Connectors.Add(new DiagramConnector() { Id = "connector4", SourceID = "Climb", TargetID = "End" });
+                Connectors.Add(new DiagramConnector() { Id = "connector5", SourceID = "Ready", TargetID = "Hit", Annotations = Connector2 });
+                Connectors.Add(new DiagramConnector() { Id = "connector6", SourceID = "Hit", TargetID = "Relay" });
+                Connectors.Add(new DiagramConnector() { Id = "connector7", SourceID = "Relay", TargetID = "Alarm" });
+                ViewBag.nodes = Nodes;
+                ViewBag.connectors = Connectors;
+
+
+                List<DiagramNode> SymbolPaletee = new List<DiagramNode>();
+                SymbolPaletee.Add(new DiagramNode() { Id = "Terminator", Shape = new { type = "Flow", shape = "Terminator" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Process", Shape = new { type = "Flow", shape = "Process" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Decision", Shape = new { type = "Flow", shape = "Decision" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Document", Shape = new { type = "Flow", shape = "Document" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "PreDefinedProcess", Shape = new { type = "Flow", shape = "PreDefinedProcess" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "PaperTap", Shape = new { type = "Flow", shape = "PaperTap" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "DirectData", Shape = new { type = "Flow", shape = "DirectData" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "SequentialData", Shape = new { type = "Flow", shape = "SequentialData" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Sort", Shape = new { type = "Flow", shape = "Sort" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "MultiDocument", Shape = new { type = "Flow", shape = "MultiDocument" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Collate", Shape = new { type = "Flow", shape = "Collate" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "SummingJunction", Shape = new { type = "Flow", shape = "SummingJunction" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Or", Shape = new { type = "Flow", shape = "Or" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "InternalStorage", Shape = new { type = "Flow", shape = "InternalStorage" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Extract", Shape = new { type = "Flow", shape = "Extract" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "ManualOperation", Shape = new { type = "Flow", shape = "ManualOperation" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Merge", Shape = new { type = "Flow", shape = "Merge" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "OffPageReference", Shape = new { type = "Flow", shape = "OffPageReference" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "SequentialAccessStorage", Shape = new { type = "Flow", shape = "SequentialAccessStorage" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Annotation", Shape = new { type = "Flow", shape = "Annotation" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Annotation2", Shape = new { type = "Flow", shape = "Annotation2" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Data", Shape = new { type = "Flow", shape = "Data" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Card", Shape = new { type = "Flow", shape = "Card" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Delay", Shape = new { type = "Flow", shape = "Delay" } });
+
+
+
+                List<Lane> lanes = new List<Lane>();
+                Lane lane1 = new Lane();
+                lane1.Id = "lane1";
+                lane1.Height = 60;
+                lane1.Width = 150;
+                lane1.Header = new Header() { Width = 50, Height = 50, Style = new DiagramTextStyle() { StrokeColor = "#757575", FontSize = 11 } };
+                lanes.Add(lane1);
+
+                List<Lane> lanes1 = new List<Lane>();
+                Lane lane2 = new Lane();
+                lane2.Id = "lane2";
+                lane2.Height = 150;
+                lane2.Width = 60;
+                lane2.Header = new Header() { Width = 50, Height = 50, Style = new DiagramTextStyle() { StrokeColor = "#757575", FontSize = 11 } };
+                lanes1.Add(lane2);
+
+                List<DiagramNode> swimlanePalette = new List<DiagramNode>();
+                Dictionary<string, object> addInfo5 = new Dictionary<string, object>();
+                addInfo5.Add("tooltip", "Horizontal swimlane");
+                swimlanePalette.Add(new DiagramNode()
+                {
+                    Id = "stackCanvas1",
+                    Height = 60,
+                    Width = 140,
+                    AddInfo = addInfo5,
+                    Shape = new SwimLaneModel()
+                    {
+                        Type = "SwimLane",
+                        Lanes = lanes,
+                        Orientation = "Horizontal",
+                        IsLane = true
+                    },
+                    OffsetX = 70,
+                    OffsetY = 30
+                });
+                Dictionary<string, object> addInfo6 = new Dictionary<string, object>();
+                addInfo6.Add("tooltip", "Vertical swimlane");
+                swimlanePalette.Add(new DiagramNode()
+                {
+                    Id = "stackCanvas2",
+                    Height = 140,
+                    Width = 60,
+                    AddInfo = addInfo6,
+                    Shape = new SwimLaneModel()
+                    {
+                        Type = "SwimLane",
+                        Lanes = lanes1,
+                        Orientation = "Vertical",
+                        IsLane = true
+                    },
+                    OffsetX = 70,
+                    OffsetY = 30
+                });
+                Dictionary<string, object> addInfo7 = new Dictionary<string, object>();
+                addInfo7.Add("tooltip", "Vertical phase");
+                swimlanePalette.Add(new DiagramNode()
+                {
+                    Id = "verticalPhase",
+                    Height = 60,
+                    Width = 140,
+                    AddInfo = addInfo7,
+                    Shape = new SwimLaneModel()
+                    {
+                        Type = "SwimLane",
+                        Orientation = "Horizontal",
+                        IsPhase = true
+                    }
+                });
+                Dictionary<string, object> addInfo8 = new Dictionary<string, object>();
+                addInfo8.Add("tooltip", "Horizontal phase");
+                swimlanePalette.Add(new DiagramNode()
+                {
+                    Id = "horizontalPhase",
+                    Height = 60,
+                    Width = 140,
+                    AddInfo = addInfo8,
+                    Shape = new SwimLaneModel()
+                    {
+                        Type = "SwimLane",
+                        Orientation = "Vertical",
+                        IsPhase = true
+                    }
+                });
+
+
+
+                List<DiagramConnector> SymbolPaletteConnectors = new List<DiagramConnector>();
+                SymbolPaletteConnectors.Add(new DiagramConnector()
+                {
+                    Id = "Link1",
+                    Type = Segments.Orthogonal,
+                    SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
+                    TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
+                    TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.Arrow, Style = new DiagramShapeStyle() { StrokeColor = "#757575", Fill = "#757575" } },
+                    Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
+                });
+                SymbolPaletteConnectors.Add(new DiagramConnector()
+                {
+                    Id = "Link2",
+                    Type = Segments.Orthogonal,
+                    SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
+                    TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
+                    TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.None },
+                    Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
+                });
+                SymbolPaletteConnectors.Add(new DiagramConnector()
+                {
+                    Id = "Link3",
+                    Type = Segments.Straight,
+                    SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
+                    TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
+                    TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.Arrow, Style = new DiagramShapeStyle() { StrokeColor = "#757575", Fill = "#757575" } },
+                    Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
+                });
+                SymbolPaletteConnectors.Add(new DiagramConnector()
+                {
+                    Id = "Link4",
+                    Type = Segments.Straight,
+                    SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
+                    TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
+                    TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.None },
+                    Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
+                });
+                SymbolPaletteConnectors.Add(new DiagramConnector()
+                {
+                    Id = "Link5",
+                    Type = Segments.Bezier,
+                    SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
+                    TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
+                    TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.None },
+                    Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
+                });
+
+                List<SymbolPalettePalette> Palette = new List<SymbolPalettePalette>();
+                Palette.Add(new SymbolPalettePalette() { Id = "flow", Expanded = true, Symbols = SymbolPaletee, IconCss = "e-ddb-icons1 e-flow", Title = "Flow Shapes" });
+                Palette.Add(new SymbolPalettePalette() { Id = "connectors", Expanded = true, Symbols = SymbolPaletteConnectors, IconCss = "e-ddb-icons1 e-connector", Title = "Connectors" });
+                Palette.Add(new SymbolPalettePalette() { Id = "swimlane", Expanded = true, Symbols = swimlanePalette, IconCss = "e-ddb-icons1 e-basic", Title = "Swimlane" });
+
+
+                ViewBag.Palette = Palette;
+                ViewBag.Spconnectors = SymbolPaletteConnectors;
+                ViewBag.getNodeDefaults = "getNodeDefaults";
+
+                double[] intervals = { 1, 9, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75 };
+                DiagramGridlines grIdLines = new DiagramGridlines()
+                { LineColor = "#e0e0e0", LineIntervals = intervals };
+                ViewBag.gridLines = grIdLines;
+
+                DiagramMargin margin = new DiagramMargin() { Left = 15, Right = 15, Bottom = 15, Top = 15 };
+                ViewBag.margin = margin;
+                ViewBag.getSymbolInfo = "getSymbolInfo";
+                //getDocumentManagementForEditOutput.DocumentManagement.FilePath= Path.Combine(_env.ContentRootPath + getDocumentManagementForEditOutput.DocumentManagement.FilePath);
+            }
+
+            else if (id.HasValue)
             {
                 getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
 
@@ -226,6 +558,299 @@ namespace GRC.Web.Areas.App.Controllers
                 };
                 getDocumentManagementForEditOutput.DocumentManagement.Retention = DateTime.Now;
                 getDocumentManagementForEditOutput.DocumentManagement.EffectiveDate = DateTime.Now;
+
+                List<DiagramNodeAnnotation> Node1 = new List<DiagramNodeAnnotation>();
+                Node1.Add(new DiagramNodeAnnotation() { Content = "Start" });
+                List<DiagramNodeAnnotation> Node2 = new List<DiagramNodeAnnotation>();
+                Node2.Add(new DiagramNodeAnnotation() { Content = "Alarm Rings" });
+                List<DiagramNodeAnnotation> Node3 = new List<DiagramNodeAnnotation>();
+                Node3.Add(new DiagramNodeAnnotation() { Content = "Ready to Get Up" });
+                List<DiagramNodeAnnotation> Node4 = new List<DiagramNodeAnnotation>();
+                Node4.Add(new DiagramNodeAnnotation() { Content = "Climb Out of Bed" });
+                List<DiagramNodeAnnotation> Node5 = new List<DiagramNodeAnnotation>();
+                Node5.Add(new DiagramNodeAnnotation() { Content = "End" });
+                List<DiagramNodeAnnotation> Node6 = new List<DiagramNodeAnnotation>();
+                Node6.Add(new DiagramNodeAnnotation() { Content = "Relay" });
+                List<DiagramNodeAnnotation> Node7 = new List<DiagramNodeAnnotation>();
+                Node7.Add(new DiagramNodeAnnotation() { Content = "Hit Snooze Button", Margin = new DiagramMargin() { Left = 10, Right = 10, Bottom = 10, Top = 10 } });
+                List<DiagramNode> Nodes = new List<DiagramNode>();
+
+                List<DiagramConnectorAnnotation> Connector1 = new List<DiagramConnectorAnnotation>();
+                Connector1.Add(new DiagramConnectorAnnotation() { Content = "Yes", Style = new DiagramTextStyle() { Fill = "White" } });
+
+                List<DiagramConnectorAnnotation> Connector2 = new List<DiagramConnectorAnnotation>();
+                Connector2.Add(new DiagramConnectorAnnotation() { Content = "No", Style = new DiagramTextStyle() { Fill = "White" } });
+
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "Start",
+                    OffsetX = 250,
+                    OffsetY = 60,
+                    Width = 100,
+                    Height = 50,
+                    Style = new DiagramShapeStyle() { Fill = "#d0f0f1", StrokeColor = "#797979" },
+                    Annotations = Node1,
+                    Shape = new { type = "Flow", shape = "Terminator" }
+                });
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "Alarm",
+                    OffsetX = 250,
+                    OffsetY = 160,
+                    Width = 100,
+                    Height = 50,
+                    Style = new DiagramShapeStyle() { Fill = "#fbfdc5", StrokeColor = "#797979" },
+                    Annotations = Node2,
+                    Shape = new { type = "Flow", shape = "Process" }
+                });
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "Ready",
+                    OffsetX = 250,
+                    OffsetY = 260,
+                    Width = 100,
+                    Height = 80,
+                    Style = new DiagramShapeStyle() { Fill = "#c5efaf", StrokeColor = "#797979" },
+                    Annotations = Node3,
+                    Shape = new { type = "Flow", shape = "Decision" }
+                });
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "Climb",
+                    OffsetX = 250,
+                    OffsetY = 370,
+                    Width = 100,
+                    Height = 50,
+                    Style = new DiagramShapeStyle() { Fill = "#fbfdc5", StrokeColor = "#797979" },
+                    Annotations = Node4,
+                    Shape = new { type = "Flow", shape = "Process" }
+                });
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "End",
+                    OffsetX = 250,
+                    OffsetY = 460,
+                    Width = 100,
+                    Height = 50,
+                    Style = new DiagramShapeStyle() { Fill = "#d0f0f1", StrokeColor = "#797979" },
+                    Annotations = Node5,
+                    Shape = new { type = "Flow", shape = "Terminator" }
+                });
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "Relay",
+                    OffsetX = 450,
+                    OffsetY = 160,
+                    Width = 100,
+                    Height = 50,
+                    Style = new DiagramShapeStyle() { Fill = "#f8eee5", StrokeColor = "#797979" },
+                    Annotations = Node6,
+                    Shape = new { type = "Flow", shape = "Delay" }
+                });
+                Nodes.Add(new DiagramNode()
+                {
+                    Id = "Hit",
+                    OffsetX = 450,
+                    OffsetY = 260,
+                    Width = 100,
+                    Height = 50,
+                    Style = new DiagramShapeStyle() { Fill = "#fbfdc5", StrokeColor = "#797979" },
+                    Annotations = Node7,
+                    Shape = new { type = "Flow", shape = "Process" }
+                });
+
+                List<DiagramConnector> Connectors = new List<DiagramConnector>();
+                Connectors.Add(new DiagramConnector() { Id = "connector1", SourceID = "Start", TargetID = "Alarm", });
+                Connectors.Add(new DiagramConnector() { Id = "connector2", SourceID = "Alarm", TargetID = "Ready" });
+                Connectors.Add(new DiagramConnector() { Id = "connector3", SourceID = "Ready", TargetID = "Climb", Annotations = Connector1 });
+                Connectors.Add(new DiagramConnector() { Id = "connector4", SourceID = "Climb", TargetID = "End" });
+                Connectors.Add(new DiagramConnector() { Id = "connector5", SourceID = "Ready", TargetID = "Hit", Annotations = Connector2 });
+                Connectors.Add(new DiagramConnector() { Id = "connector6", SourceID = "Hit", TargetID = "Relay" });
+                Connectors.Add(new DiagramConnector() { Id = "connector7", SourceID = "Relay", TargetID = "Alarm" });
+                ViewBag.nodes = Nodes;
+                ViewBag.connectors = Connectors;
+
+
+                List<DiagramNode> SymbolPaletee = new List<DiagramNode>();
+                SymbolPaletee.Add(new DiagramNode() { Id = "Terminator", Shape = new { type = "Flow", shape = "Terminator" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Process", Shape = new { type = "Flow", shape = "Process" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Decision", Shape = new { type = "Flow", shape = "Decision" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Document", Shape = new { type = "Flow", shape = "Document" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "PreDefinedProcess", Shape = new { type = "Flow", shape = "PreDefinedProcess" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "PaperTap", Shape = new { type = "Flow", shape = "PaperTap" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "DirectData", Shape = new { type = "Flow", shape = "DirectData" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "SequentialData", Shape = new { type = "Flow", shape = "SequentialData" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Sort", Shape = new { type = "Flow", shape = "Sort" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "MultiDocument", Shape = new { type = "Flow", shape = "MultiDocument" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Collate", Shape = new { type = "Flow", shape = "Collate" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "SummingJunction", Shape = new { type = "Flow", shape = "SummingJunction" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Or", Shape = new { type = "Flow", shape = "Or" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "InternalStorage", Shape = new { type = "Flow", shape = "InternalStorage" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Extract", Shape = new { type = "Flow", shape = "Extract" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "ManualOperation", Shape = new { type = "Flow", shape = "ManualOperation" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Merge", Shape = new { type = "Flow", shape = "Merge" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "OffPageReference", Shape = new { type = "Flow", shape = "OffPageReference" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "SequentialAccessStorage", Shape = new { type = "Flow", shape = "SequentialAccessStorage" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Annotation", Shape = new { type = "Flow", shape = "Annotation" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Annotation2", Shape = new { type = "Flow", shape = "Annotation2" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Data", Shape = new { type = "Flow", shape = "Data" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Card", Shape = new { type = "Flow", shape = "Card" } });
+                SymbolPaletee.Add(new DiagramNode() { Id = "Delay", Shape = new { type = "Flow", shape = "Delay" } });
+
+
+
+                List<Lane> lanes = new List<Lane>();
+                Lane lane1 = new Lane();
+                lane1.Id = "lane1";
+                lane1.Height = 60;
+                lane1.Width = 150;
+                lane1.Header = new Header() { Width = 50, Height = 50, Style = new DiagramTextStyle() { StrokeColor = "#757575", FontSize = 11 } };
+                lanes.Add(lane1);
+
+                List<Lane> lanes1 = new List<Lane>();
+                Lane lane2 = new Lane();
+                lane2.Id = "lane2";
+                lane2.Height = 150;
+                lane2.Width = 60;
+                lane2.Header = new Header() { Width = 50, Height = 50, Style = new DiagramTextStyle() { StrokeColor = "#757575", FontSize = 11 } };
+                lanes1.Add(lane2);
+
+                List<DiagramNode> swimlanePalette = new List<DiagramNode>();
+                Dictionary<string, object> addInfo5 = new Dictionary<string, object>();
+                addInfo5.Add("tooltip", "Horizontal swimlane");
+                swimlanePalette.Add(new DiagramNode()
+                {
+                    Id = "stackCanvas1",
+                    Height = 60,
+                    Width = 140,
+                    AddInfo = addInfo5,
+                    Shape = new SwimLaneModel()
+                    {
+                        Type = "SwimLane",
+                        Lanes = lanes,
+                        Orientation = "Horizontal",
+                        IsLane = true
+                    },
+                    OffsetX = 70,
+                    OffsetY = 30
+                });
+                Dictionary<string, object> addInfo6 = new Dictionary<string, object>();
+                addInfo6.Add("tooltip", "Vertical swimlane");
+                swimlanePalette.Add(new DiagramNode()
+                {
+                    Id = "stackCanvas2",
+                    Height = 140,
+                    Width = 60,
+                    AddInfo = addInfo6,
+                    Shape = new SwimLaneModel()
+                    {
+                        Type = "SwimLane",
+                        Lanes = lanes1,
+                        Orientation = "Vertical",
+                        IsLane = true
+                    },
+                    OffsetX = 70,
+                    OffsetY = 30
+                });
+                Dictionary<string, object> addInfo7 = new Dictionary<string, object>();
+                addInfo7.Add("tooltip", "Vertical phase");
+                swimlanePalette.Add(new DiagramNode()
+                {
+                    Id = "verticalPhase",
+                    Height = 60,
+                    Width = 140,
+                    AddInfo = addInfo7,
+                    Shape = new SwimLaneModel()
+                    {
+                        Type = "SwimLane",
+                        Orientation = "Horizontal",
+                        IsPhase = true
+                    }
+                });
+                Dictionary<string, object> addInfo8 = new Dictionary<string, object>();
+                addInfo8.Add("tooltip", "Horizontal phase");
+                swimlanePalette.Add(new DiagramNode()
+                {
+                    Id = "horizontalPhase",
+                    Height = 60,
+                    Width = 140,
+                    AddInfo = addInfo8,
+                    Shape = new SwimLaneModel()
+                    {
+                        Type = "SwimLane",
+                        Orientation = "Vertical",
+                        IsPhase = true
+                    }
+                });
+
+
+
+                List<DiagramConnector> SymbolPaletteConnectors = new List<DiagramConnector>();
+                SymbolPaletteConnectors.Add(new DiagramConnector()
+                {
+                    Id = "Link1",
+                    Type = Segments.Orthogonal,
+                    SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
+                    TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
+                    TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.Arrow, Style = new DiagramShapeStyle() { StrokeColor = "#757575", Fill = "#757575" } },
+                    Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
+                });
+                SymbolPaletteConnectors.Add(new DiagramConnector()
+                {
+                    Id = "Link2",
+                    Type = Segments.Orthogonal,
+                    SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
+                    TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
+                    TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.None },
+                    Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
+                });
+                SymbolPaletteConnectors.Add(new DiagramConnector()
+                {
+                    Id = "Link3",
+                    Type = Segments.Straight,
+                    SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
+                    TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
+                    TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.Arrow, Style = new DiagramShapeStyle() { StrokeColor = "#757575", Fill = "#757575" } },
+                    Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
+                });
+                SymbolPaletteConnectors.Add(new DiagramConnector()
+                {
+                    Id = "Link4",
+                    Type = Segments.Straight,
+                    SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
+                    TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
+                    TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.None },
+                    Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
+                });
+                SymbolPaletteConnectors.Add(new DiagramConnector()
+                {
+                    Id = "Link5",
+                    Type = Segments.Bezier,
+                    SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
+                    TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
+                    TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.None },
+                    Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
+                });
+
+                List<SymbolPalettePalette> Palette = new List<SymbolPalettePalette>();
+                Palette.Add(new SymbolPalettePalette() { Id = "flow", Expanded = true, Symbols = SymbolPaletee, IconCss = "e-ddb-icons1 e-flow", Title = "Flow Shapes" });
+                Palette.Add(new SymbolPalettePalette() { Id = "connectors", Expanded = true, Symbols = SymbolPaletteConnectors, IconCss = "e-ddb-icons1 e-connector", Title = "Connectors" });
+                Palette.Add(new SymbolPalettePalette() { Id = "swimlane", Expanded = true, Symbols = swimlanePalette, IconCss = "e-ddb-icons1 e-basic", Title = "Swimlane" });
+
+
+                ViewBag.Palette = Palette;
+                ViewBag.Spconnectors = SymbolPaletteConnectors;
+                ViewBag.getNodeDefaults = "getNodeDefaults";
+
+                double[] intervals = { 1, 9, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75 };
+                DiagramGridlines grIdLines = new DiagramGridlines()
+                { LineColor = "#e0e0e0", LineIntervals = intervals };
+                ViewBag.gridLines = grIdLines;
+
+                DiagramMargin margin = new DiagramMargin() { Left = 15, Right = 15, Bottom = 15, Top = 15 };
+                ViewBag.margin = margin;
+                ViewBag.getSymbolInfo = "getSymbolInfo";
+
             }
 
             var viewModel = new CreateOrEditDocumentManagementViewModel()
@@ -249,298 +874,7 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
 
-            List<DiagramNodeAnnotation> Node1 = new List<DiagramNodeAnnotation>();
-            Node1.Add(new DiagramNodeAnnotation() { Content = "Start" });
-            List<DiagramNodeAnnotation> Node2 = new List<DiagramNodeAnnotation>();
-            Node2.Add(new DiagramNodeAnnotation() { Content = "Alarm Rings" });
-            List<DiagramNodeAnnotation> Node3 = new List<DiagramNodeAnnotation>();
-            Node3.Add(new DiagramNodeAnnotation() { Content = "Ready to Get Up" });
-            List<DiagramNodeAnnotation> Node4 = new List<DiagramNodeAnnotation>();
-            Node4.Add(new DiagramNodeAnnotation() { Content = "Climb Out of Bed" });
-            List<DiagramNodeAnnotation> Node5 = new List<DiagramNodeAnnotation>();
-            Node5.Add(new DiagramNodeAnnotation() { Content = "End" });
-            List<DiagramNodeAnnotation> Node6 = new List<DiagramNodeAnnotation>();
-            Node6.Add(new DiagramNodeAnnotation() { Content = "Relay" });
-            List<DiagramNodeAnnotation> Node7 = new List<DiagramNodeAnnotation>();
-            Node7.Add(new DiagramNodeAnnotation() { Content = "Hit Snooze Button", Margin = new DiagramMargin() { Left = 10, Right = 10, Bottom = 10, Top = 10 } });
-            List<DiagramNode> Nodes = new List<DiagramNode>();
-
-            List<DiagramConnectorAnnotation> Connector1 = new List<DiagramConnectorAnnotation>();
-            Connector1.Add(new DiagramConnectorAnnotation() { Content = "Yes", Style = new DiagramTextStyle() { Fill = "White" } });
-
-            List<DiagramConnectorAnnotation> Connector2 = new List<DiagramConnectorAnnotation>();
-            Connector2.Add(new DiagramConnectorAnnotation() { Content = "No", Style = new DiagramTextStyle() { Fill = "White" } });
-
-            Nodes.Add(new DiagramNode()
-            {
-                Id = "Start",
-                OffsetX = 250,
-                OffsetY = 60,
-                Width = 100,
-                Height = 50,
-                Style = new DiagramShapeStyle() { Fill = "#d0f0f1", StrokeColor = "#797979" },
-                Annotations = Node1,
-                Shape = new { type = "Flow", shape = "Terminator" }
-            });
-            Nodes.Add(new DiagramNode()
-            {
-                Id = "Alarm",
-                OffsetX = 250,
-                OffsetY = 160,
-                Width = 100,
-                Height = 50,
-                Style = new DiagramShapeStyle() { Fill = "#fbfdc5", StrokeColor = "#797979" },
-                Annotations = Node2,
-                Shape = new { type = "Flow", shape = "Process" }
-            });
-            Nodes.Add(new DiagramNode()
-            {
-                Id = "Ready",
-                OffsetX = 250,
-                OffsetY = 260,
-                Width = 100,
-                Height = 80,
-                Style = new DiagramShapeStyle() { Fill = "#c5efaf", StrokeColor = "#797979" },
-                Annotations = Node3,
-                Shape = new { type = "Flow", shape = "Decision" }
-            });
-            Nodes.Add(new DiagramNode()
-            {
-                Id = "Climb",
-                OffsetX = 250,
-                OffsetY = 370,
-                Width = 100,
-                Height = 50,
-                Style = new DiagramShapeStyle() { Fill = "#fbfdc5", StrokeColor = "#797979" },
-                Annotations = Node4,
-                Shape = new { type = "Flow", shape = "Process" }
-            });
-            Nodes.Add(new DiagramNode()
-            {
-                Id = "End",
-                OffsetX = 250,
-                OffsetY = 460,
-                Width = 100,
-                Height = 50,
-                Style = new DiagramShapeStyle() { Fill = "#d0f0f1", StrokeColor = "#797979" },
-                Annotations = Node5,
-                Shape = new { type = "Flow", shape = "Terminator" }
-            });
-            Nodes.Add(new DiagramNode()
-            {
-                Id = "Relay",
-                OffsetX = 450,
-                OffsetY = 160,
-                Width = 100,
-                Height = 50,
-                Style = new DiagramShapeStyle() { Fill = "#f8eee5", StrokeColor = "#797979" },
-                Annotations = Node6,
-                Shape = new { type = "Flow", shape = "Delay" }
-            });
-            Nodes.Add(new DiagramNode()
-            {
-                Id = "Hit",
-                OffsetX = 450,
-                OffsetY = 260,
-                Width = 100,
-                Height = 50,
-                Style = new DiagramShapeStyle() { Fill = "#fbfdc5", StrokeColor = "#797979" },
-                Annotations = Node7,
-                Shape = new { type = "Flow", shape = "Process" }
-            });
-
-            List<DiagramConnector> Connectors = new List<DiagramConnector>();
-            Connectors.Add(new DiagramConnector() { Id = "connector1", SourceID = "Start", TargetID = "Alarm", });
-            Connectors.Add(new DiagramConnector() { Id = "connector2", SourceID = "Alarm", TargetID = "Ready" });
-            Connectors.Add(new DiagramConnector() { Id = "connector3", SourceID = "Ready", TargetID = "Climb", Annotations = Connector1 });
-            Connectors.Add(new DiagramConnector() { Id = "connector4", SourceID = "Climb", TargetID = "End" });
-            Connectors.Add(new DiagramConnector() { Id = "connector5", SourceID = "Ready", TargetID = "Hit", Annotations = Connector2 });
-            Connectors.Add(new DiagramConnector() { Id = "connector6", SourceID = "Hit", TargetID = "Relay" });
-            Connectors.Add(new DiagramConnector() { Id = "connector7", SourceID = "Relay", TargetID = "Alarm" });
-            ViewBag.nodes = Nodes;
-            ViewBag.connectors = Connectors;
-
-
-            List<DiagramNode> SymbolPaletee = new List<DiagramNode>();
-            SymbolPaletee.Add(new DiagramNode() { Id = "Terminator", Shape = new { type = "Flow", shape = "Terminator" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Process", Shape = new { type = "Flow", shape = "Process" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Decision", Shape = new { type = "Flow", shape = "Decision" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Document", Shape = new { type = "Flow", shape = "Document" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "PreDefinedProcess", Shape = new { type = "Flow", shape = "PreDefinedProcess" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "PaperTap", Shape = new { type = "Flow", shape = "PaperTap" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "DirectData", Shape = new { type = "Flow", shape = "DirectData" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "SequentialData", Shape = new { type = "Flow", shape = "SequentialData" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Sort", Shape = new { type = "Flow", shape = "Sort" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "MultiDocument", Shape = new { type = "Flow", shape = "MultiDocument" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Collate", Shape = new { type = "Flow", shape = "Collate" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "SummingJunction", Shape = new { type = "Flow", shape = "SummingJunction" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Or", Shape = new { type = "Flow", shape = "Or" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "InternalStorage", Shape = new { type = "Flow", shape = "InternalStorage" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Extract", Shape = new { type = "Flow", shape = "Extract" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "ManualOperation", Shape = new { type = "Flow", shape = "ManualOperation" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Merge", Shape = new { type = "Flow", shape = "Merge" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "OffPageReference", Shape = new { type = "Flow", shape = "OffPageReference" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "SequentialAccessStorage", Shape = new { type = "Flow", shape = "SequentialAccessStorage" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Annotation", Shape = new { type = "Flow", shape = "Annotation" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Annotation2", Shape = new { type = "Flow", shape = "Annotation2" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Data", Shape = new { type = "Flow", shape = "Data" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Card", Shape = new { type = "Flow", shape = "Card" } });
-            SymbolPaletee.Add(new DiagramNode() { Id = "Delay", Shape = new { type = "Flow", shape = "Delay" } });
-
-
-
-            List<Lane> lanes = new List<Lane>();
-            Lane lane1 = new Lane();
-            lane1.Id = "lane1";
-            lane1.Height = 60;
-            lane1.Width = 150;
-            lane1.Header = new Header() { Width = 50, Height = 50, Style = new DiagramTextStyle() { StrokeColor = "#757575", FontSize = 11 } };
-            lanes.Add(lane1);
-
-            List<Lane> lanes1 = new List<Lane>();
-            Lane lane2 = new Lane();
-            lane2.Id = "lane2";
-            lane2.Height = 150;
-            lane2.Width = 60;
-            lane2.Header = new Header() { Width = 50, Height = 50, Style = new DiagramTextStyle() { StrokeColor = "#757575", FontSize = 11 } };
-            lanes1.Add(lane2);
-
-            List<DiagramNode> swimlanePalette = new List<DiagramNode>();
-            Dictionary<string, object> addInfo5 = new Dictionary<string, object>();
-            addInfo5.Add("tooltip", "Horizontal swimlane");
-            swimlanePalette.Add(new DiagramNode()
-            {
-                Id = "stackCanvas1",
-                Height = 60,
-                Width = 140,
-                AddInfo = addInfo5,
-                Shape = new SwimLaneModel()
-                {
-                    Type = "SwimLane",
-                    Lanes = lanes,
-                    Orientation = "Horizontal",
-                    IsLane = true
-                },
-                OffsetX = 70,
-                OffsetY = 30
-            });
-            Dictionary<string, object> addInfo6 = new Dictionary<string, object>();
-            addInfo6.Add("tooltip", "Vertical swimlane");
-            swimlanePalette.Add(new DiagramNode()
-            {
-                Id = "stackCanvas2",
-                Height = 140,
-                Width = 60,
-                AddInfo = addInfo6,
-                Shape = new SwimLaneModel()
-                {
-                    Type = "SwimLane",
-                    Lanes = lanes1,
-                    Orientation = "Vertical",
-                    IsLane = true
-                },
-                OffsetX = 70,
-                OffsetY = 30
-            });
-            Dictionary<string, object> addInfo7 = new Dictionary<string, object>();
-            addInfo7.Add("tooltip", "Vertical phase");
-            swimlanePalette.Add(new DiagramNode()
-            {
-                Id = "verticalPhase",
-                Height = 60,
-                Width = 140,
-                AddInfo = addInfo7,
-                Shape = new SwimLaneModel()
-                {
-                    Type = "SwimLane",
-                    Orientation = "Horizontal",
-                    IsPhase = true
-                }
-            });
-            Dictionary<string, object> addInfo8 = new Dictionary<string, object>();
-            addInfo8.Add("tooltip", "Horizontal phase");
-            swimlanePalette.Add(new DiagramNode()
-            {
-                Id = "horizontalPhase",
-                Height = 60,
-                Width = 140,
-                AddInfo = addInfo8,
-                Shape = new SwimLaneModel()
-                {
-                    Type = "SwimLane",
-                    Orientation = "Vertical",
-                    IsPhase = true
-                }
-            });
-
-
-
-            List<DiagramConnector> SymbolPaletteConnectors = new List<DiagramConnector>();
-            SymbolPaletteConnectors.Add(new DiagramConnector()
-            {
-                Id = "Link1",
-                Type = Segments.Orthogonal,
-                SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
-                TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
-                TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.Arrow, Style = new DiagramShapeStyle() { StrokeColor = "#757575", Fill = "#757575" } },
-                Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
-            });
-            SymbolPaletteConnectors.Add(new DiagramConnector()
-            {
-                Id = "Link2",
-                Type = Segments.Orthogonal,
-                SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
-                TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
-                TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.None },
-                Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
-            });
-            SymbolPaletteConnectors.Add(new DiagramConnector()
-            {
-                Id = "Link3",
-                Type = Segments.Straight,
-                SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
-                TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
-                TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.Arrow, Style = new DiagramShapeStyle() { StrokeColor = "#757575", Fill = "#757575" } },
-                Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
-            });
-            SymbolPaletteConnectors.Add(new DiagramConnector()
-            {
-                Id = "Link4",
-                Type = Segments.Straight,
-                SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
-                TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
-                TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.None },
-                Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
-            });
-            SymbolPaletteConnectors.Add(new DiagramConnector()
-            {
-                Id = "Link5",
-                Type = Segments.Bezier,
-                SourcePoint = new DiagramPoint() { X = 0, Y = 0 },
-                TargetPoint = new DiagramPoint() { X = 40, Y = 40 },
-                TargetDecorator = new ConnectorTargetDecoratorConnectors() { Shape = DecoratorShapes.None },
-                Style = new DiagramStrokeStyle() { StrokeWidth = 2, StrokeColor = "#757575" }
-            });
-
-            List<SymbolPalettePalette> Palette = new List<SymbolPalettePalette>();
-            Palette.Add(new SymbolPalettePalette() { Id = "flow", Expanded = true, Symbols = SymbolPaletee, IconCss = "e-ddb-icons1 e-flow", Title = "Flow Shapes" });
-            Palette.Add(new SymbolPalettePalette() { Id = "connectors", Expanded = true, Symbols = SymbolPaletteConnectors, IconCss = "e-ddb-icons1 e-connector", Title = "Connectors" });
-            Palette.Add(new SymbolPalettePalette() { Id = "swimlane", Expanded = true, Symbols = swimlanePalette, IconCss = "e-ddb-icons1 e-basic", Title = "Swimlane" });
-
-
-            ViewBag.Palette = Palette;
-            ViewBag.Spconnectors = SymbolPaletteConnectors;
-            ViewBag.getNodeDefaults = "getNodeDefaults";
-
-            double[] intervals = { 1, 9, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75, 0.25, 9.75 };
-            DiagramGridlines grIdLines = new DiagramGridlines()
-            { LineColor = "#e0e0e0", LineIntervals = intervals };
-            ViewBag.gridLines = grIdLines;
-
-            DiagramMargin margin = new DiagramMargin() { Left = 15, Right = 15, Bottom = 15, Top = 15 };
-            ViewBag.margin = margin;
-            ViewBag.getSymbolInfo = "getSymbolInfo";
-
+           
 
             return View(viewModel);
         }
@@ -675,12 +1009,12 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             string filePath = string.Empty;
-            string DirPath = "/Clients/" + tenant + "/DocumentManagement/"+ obj.DepartmentName + "/" + obj.DocumentCategoryName + "/";
+            string DirPath = "/wwwroot/Clients/" + tenant + "/Document Management/Draft Documents/"+ obj.DepartmentName + "/" + obj.DocumentTypeName ;
             string DirPathWithFileName = string.Empty;
             string fileName = string.Empty;
             string fileNameWithExtension = string.Empty;
             string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", obj.DepartmentName, obj.DocumentCategoryName);
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant+ "\\Document Management", "Draft Documents", obj.DepartmentName, obj.DocumentTypeName);
 
             if (obj.DocumentTemplateType == 1)
             {
@@ -694,8 +1028,9 @@ namespace GRC.Web.Areas.App.Controllers
                 document.Save(stream, Syncfusion.DocIO.FormatType.Docx);
                 stream.Position = 0;
                 document.Close();
-                var uniqueFileName = GetUniqueFileName(obj.DocumentName);
-                
+                var uniqueFileName = obj.DocumentName;//GetUniqueFileName(obj.DocumentName);
+
+
                 DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
                 if (!Directory.Exists(dir))
                 {
@@ -713,78 +1048,79 @@ namespace GRC.Web.Areas.App.Controllers
                 if (Request.Form.Files.Count > 0)
                 {
                     var file = Request.Form.Files.First();
-                    var uniqueFileName = GetUniqueFileName(file.FileName);
+                   // var uniqueFileName = GetUniqueFileName(file.FileName);
                     ;
-                    DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+                    DirPathWithFileName = file.FileName;//Path.Combine(DirPath, uniqueFileName);
                     if (!Directory.Exists(dir))
                     {
                         Directory.CreateDirectory(dir);
                     }
-                    filePath = Path.Combine(dir, uniqueFileName);
-                    fileName = Path.GetFileNameWithoutExtension(file.FileName);
-                    fileExt = Path.GetExtension(file.FileName);
-                    fileNameWithExtension = DirPath + Path.GetFileName(uniqueFileName);
-                    obj.FilePath = fileNameWithExtension;
-                    if (fileExt == ".docx" || fileExt == ".doc")
-                    {
+                    filePath = Path.Combine(dir, file.FileName);
+                   // fileName = Path.GetFileNameWithoutExtension(file.FileName);
+                    obj.FileExtension = Path.GetExtension(file.FileName);
+                   // fileNameWithExtension = DirPath + Path.GetFileName(uniqueFileName);
+                    obj.FilePath = DirPath;
+                    obj.FileName = file.FileName;
+                   // if (fileExt == ".docx" || fileExt == ".doc")
+                   // {
+                   //     await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+                   //     // obj.FilePath = DirPath + file.FileName + FormatType.Odt;
+
+                   ////     FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                   //     //Opens an existing document from file system through constructor of WordDocument class
+                   //     //using (Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(fileStreamPath, (fileExt == ".docx") ? FormatType.Docx : FormatType.Doc))
+                   //     //{
+                   //     //    MemoryStream stream = new MemoryStream();
+                   //     //    Request.Form.Files[0].CopyTo(stream);
+                   //     //Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(stream, FormatType.Automatic);
+                   //     //    stream.Dispose();
+                   //     //    stream = null;
+                   //     //    //Convert word document into ODT document
+                   //     //    try
+                   //     //    {
+                   //     //        #region Document SaveOption
+                   //     //        //Save as .odt format
+                   //     //        FormatType type = FormatType.Odt;
+                   //     //        #endregion Document SaveOption
+                   //     //        MemoryStream ms = new MemoryStream();
+                   //     //        document.Save(ms, type);
+                   //     //        document.Close();
+                   //     //        ms.Position = 0;
+                   //     //        //Download Word document in the browser
+                   //     //        //  return File(stream, "application/msword", "WordToODT.odt");
+
+                   //     //             }
+                   //     //catch (Exception ex)
+                   //     //{ }
+                   // }
+                   // else if (fileExt == ".xlsx" || fileExt == ".xls")
+                   // {
+                   //     await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+
+                   //     //using (ExcelEngine excelEngine = new ExcelEngine())
+                   //     //{
+
+                   //     //    FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                   //     //    //IWorkbook workbook = excelEngine.Excel.Workbooks.Open(fileStreamPath);
+
+                   //     //    ////Saving the workbook as stream
+                   //     //    //FileStream stream = new FileStream(fileName + ".ods", FileMode.Create, FileAccess.ReadWrite);
+                   //     //    //workbook.SaveAs(stream, ExcelSaveType.SaveAsODS);
+                   //     //    //workbook.Close();
+
+                   //     //    //stream.Dispose();
+                   //     //}
+                   // }
+
+
+                   // //   await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+                   // //  SaveImagePathToDb(input.Description, filePath);
+
+                   // else
+                   // {
                         await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-                        // obj.FilePath = DirPath + file.FileName + FormatType.Odt;
 
-                   //     FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                        //Opens an existing document from file system through constructor of WordDocument class
-                        //using (Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(fileStreamPath, (fileExt == ".docx") ? FormatType.Docx : FormatType.Doc))
-                        //{
-                        //    MemoryStream stream = new MemoryStream();
-                        //    Request.Form.Files[0].CopyTo(stream);
-                        //Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(stream, FormatType.Automatic);
-                        //    stream.Dispose();
-                        //    stream = null;
-                        //    //Convert word document into ODT document
-                        //    try
-                        //    {
-                        //        #region Document SaveOption
-                        //        //Save as .odt format
-                        //        FormatType type = FormatType.Odt;
-                        //        #endregion Document SaveOption
-                        //        MemoryStream ms = new MemoryStream();
-                        //        document.Save(ms, type);
-                        //        document.Close();
-                        //        ms.Position = 0;
-                        //        //Download Word document in the browser
-                        //        //  return File(stream, "application/msword", "WordToODT.odt");
-
-                        //             }
-                        //catch (Exception ex)
-                        //{ }
-                    }
-                    else if (fileExt == ".xlsx" || fileExt == ".xls")
-                    {
-                        await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-
-                        using (ExcelEngine excelEngine = new ExcelEngine())
-                        {
-
-                            FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                            //IWorkbook workbook = excelEngine.Excel.Workbooks.Open(fileStreamPath);
-
-                            ////Saving the workbook as stream
-                            //FileStream stream = new FileStream(fileName + ".ods", FileMode.Create, FileAccess.ReadWrite);
-                            //workbook.SaveAs(stream, ExcelSaveType.SaveAsODS);
-                            //workbook.Close();
-
-                            //stream.Dispose();
-                        }
-                    }
-
-
-                    //   await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-                    //  SaveImagePathToDb(input.Description, filePath);
-
-                    else
-                    {
-                        await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-
-                    }
+                   // }
                 }
 
             }
@@ -1024,16 +1360,16 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         [Route("LoadDefault")]
         [IgnoreAntiforgeryToken]
-        public async Task<string> LoadDefault([FromQuery]int id, [FromQuery] string fileName, [FromQuery]int tenantId)
+        public async Task<string> LoadDefault([FromQuery] string filePath, [FromQuery] string fileName)
         {
-            string tenant = "Next Level";
+          //  string tenant = "Next Level";
 
            
-                tenant = _tenantManager.GetByIdAsync(tenantId).Result.TenancyName;
-           var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
+          //      tenant = _tenantManager.GetByIdAsync(tenantId).Result.TenancyName;
+         //  var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
 
             // Add your code to get files from database
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", getDocumentManagementForEditOutput.OrganizationUnitDisplayName, getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName, fileName);
+            var dir = Path.Combine(_env.ContentRootPath + filePath.Replace("/", "\\"), fileName);
 
             
             if (!System.IO.File.Exists(dir))
@@ -1086,7 +1422,7 @@ namespace GRC.Web.Areas.App.Controllers
             var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)param.id });
 
             // Add your code to get files from database
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", getDocumentManagementForEditOutput.OrganizationUnitDisplayName, getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName, param.fileName);
+            var dir = Path.Combine(_env.ContentRootPath + getDocumentManagementForEditOutput.DocumentManagement.FilePath.Replace("/", "\\"), getDocumentManagementForEditOutput.DocumentManagement.FileName);
             int index = param.fileName.LastIndexOf('.');
             string type = index > -1 && index < param.fileName.Length - 1 ? param.fileName.Substring(index + 1) : "";
             Byte[] byteArray = Convert.FromBase64String(param.documentData);

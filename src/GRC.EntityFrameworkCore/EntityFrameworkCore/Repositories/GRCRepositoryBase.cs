@@ -167,14 +167,14 @@ namespace GRC.EntityFrameworkCore.Repositories
 
             properties.ForEach(property =>
             {
-                if (!property.Equals("Id_Num"))
+                if (!property.Equals("Id"))
                 {
                     updateQuery.Append($"{property}=@{property},");
                 }
             });
 
             updateQuery.Remove(updateQuery.Length - 1, 1); //remove last comma
-            updateQuery.Append(" WHERE Id_Num=@Id_Num");
+            updateQuery.Append(" WHERE Id=@Id");
 
             return updateQuery.ToString();
         }

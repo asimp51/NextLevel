@@ -408,11 +408,77 @@ namespace GRC.DocumentControl
         public async Task UpdateApprover(CreateOrEditDocumentManagementDto input)
         {
             var documentManagement = await _documentManagementRepository.FirstOrDefaultAsync((int)input.Id);
+           var tenant = _tenantManager.GetByIdAsync(AbpSession.TenantId.Value).Result.TenancyName;
+            var getDocumentManagementForEditOutput = await GetDocumentManagementForEdit(new EntityDto { Id = (int)input.Id });
+
+
+            var Destdir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant+ "\\Document Management\\Approved Documents", getDocumentManagementForEditOutput.OrganizationUnitDisplayName, getDocumentManagementForEditOutput.DocumentTypeDocumentTypeName);
+            var Sourcedir = Path.Combine(_env.ContentRootPath + documentManagement.FilePath.Replace("/", "\\"), documentManagement.FileName);
+
+            if (!Directory.Exists(Destdir))
+            {
+                Directory.CreateDirectory(Destdir);
+            }
+             Destdir = Path.Combine(Destdir, documentManagement.FileName);
+             Destdir = Destdir.Replace("/", @"\");
+             Sourcedir = Sourcedir.Replace("/", @"\");
+
+            //if (!File.Exists(filePath))
+            //{
+            //    // This statement ensures that the file is created,
+            //    // but the handle is not kept.
+            //    using (FileStream fs = File.Create(filePath)) { }
+            //}
+           
+          //  File.Create(Destdir);
+              //new FileStream(filePath, FileMode.);
+
+            if (File.Exists(Destdir))
+            {
+             string   Destdir1 = Destdir.Replace(documentManagement.FileName, Path.GetFileNameWithoutExtension(documentManagement.FileName) + "V_" + documentManagement.DocumentVersion + Path.GetExtension(documentManagement.FileName));
+                File.Copy(Destdir1, Destdir, true);
+                File.Delete(Destdir);
+            }
+            File.Move(Sourcedir, Destdir, true);
 
             documentManagement.IsApproved = true;
             documentManagement.ApprovalDate = DateTime.Now;
             documentManagement.EffectiveDate = input.EffectiveDate;
+            documentManagement.FilePath = "/wwwroot/Clients/" + tenant + "/Document Management/Approved Documents/" + getDocumentManagementForEditOutput.OrganizationUnitDisplayName + "/" + getDocumentManagementForEditOutput.DocumentTypeDocumentTypeName;
+
             await _documentManagementRepository.UpdateAsync(documentManagement);
+
+            //string path = @"d:\temp\MySample.txt";
+            //string path2 = @"d:\temp2\MySample.txt";
+            //try
+            //{
+            //    if (!File.Exists(path))
+            //    {
+            //        // This statement ensures that the file is created,  
+            //        // but the handle is not kept.  
+            //        using (FileStream fs = File.Create(path)) { }
+            //    }
+            //    // Ensure that the target does not exist.  
+            //    if (File.Exists(path2))
+            //        File.Delete(path2);
+            //    // Move the file.  
+            //    File.Move(path, path2);
+            //    Console.WriteLine("{0} was moved to {1}.", path, path2);
+
+            //    // See if the original exists now.  
+            //    if (File.Exists(path))
+            //    {
+            //        Console.WriteLine("The original file still exists, which is unexpected.");
+            //    }
+            //    else
+            //    {
+            //        Console.WriteLine("The original file no longer exists, which is expected.");
+            //    }
+            //}
+            //catch (Exception e)
+            //{
+            //    Console.WriteLine("The process failed: {0}", e.ToString());
+            //}
 
         }
 
