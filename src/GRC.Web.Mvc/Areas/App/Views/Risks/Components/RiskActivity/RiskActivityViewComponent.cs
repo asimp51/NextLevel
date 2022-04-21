@@ -28,7 +28,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
             _riskActivitiesAppService = riskActivitiesAppService;
 
         }
-        public async Task<IViewComponentResult> InvokeAsync(int RiskId)
+        public async Task<IViewComponentResult> InvokeAsync(int RiskId,bool IsView=false)
         {
             var getRiskActivityForViewDto = await _riskActivitiesAppService.GetRiskActivity(RiskId);
             var model = new RiskActivityViewModel()
@@ -36,6 +36,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
                 RiskActivities = getRiskActivityForViewDto.RiskActivities
                
             };
+            ViewBag.IsView= IsView;
             return View(model);
         }
     }

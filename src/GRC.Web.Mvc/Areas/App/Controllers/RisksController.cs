@@ -85,19 +85,26 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [HttpPost]
-        public async Task<PartialViewResult> GetRiskAssessment(int id)
+        // Instead if this method iam using VC
+
+        //[HttpPost]
+        //public async Task<PartialViewResult> GetRiskAssessment(int id)
+        //{
+
+
+        //    IEnumerable<dynamic> viewModel = await _risksAppService.GetRiskAssessment(id);
+
+        //    ViewBag.Data = viewModel;
+
+
+        //    return PartialView("_GetRiskAssessment", viewModel);
+        //}
+
+        public async Task<ViewComponentResult> GetRiskAssessment(int? RiskId)
         {
 
-
-            IEnumerable<dynamic> viewModel = await _risksAppService.GetRiskAssessment(id);
-
-            ViewBag.Data = viewModel;
-
-
-            return PartialView("_GetRiskAssessment", viewModel);
+            return ViewComponent("RiskActivity", new { RiskId = RiskId, IsView =true });
         }
-
 
         [UnitOfWork]
         public async Task<ActionResult> RiskMatrix()

@@ -180,10 +180,10 @@ else if (ModuleId == 6)
     else if ((ViewBag.CreatorId != AbpSession.UserId || ViewBag.UserId == ViewBag.CreatorId) && ViewBag.UserId == AbpSession.UserId && (MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()))
     {
         <div class="card-footer text-muted py-2">
-            <button class="btn btn-xs btn-outline-success ml-auto waves-effect waves-themed approver">
+            <button class="btn btn-sm btn-outline-success ml-auto waves-effect waves-themed approver">
                 @L("Approve")
             </button>
-            <button class="btn btn-xs btn-outline-danger ml-auto waves-effect waves-themed rejecter">
+            <button class="btn btn-sm btn-outline-danger ml-auto waves-effect waves-themed rejecter">
                 @L("Reject")
             </button>
         </div>

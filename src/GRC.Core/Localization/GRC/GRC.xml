@@ -1181,6 +1181,7 @@
     <text name="Hierarchy">Hierarchy</text>
     <text name="Tree">Tree</text>
     <text name="Stats">Stats</text>
+    <text name="CreateNewTask">Create New Task</text>
 
     <text name="GRC.MRM.Todolist">Todolist</text>
     <text name="Title">Title</text>

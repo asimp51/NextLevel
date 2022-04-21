@@ -10,12 +10,13 @@
 
 @{
     ViewBag.CurrentPageName = AppPageNames.Application.Documents;
-    string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
+    
+string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
     string fileName = Model.DocumentManagement.FileName;
     string filePath = Model.DocumentManagement.FilePath;
     bool IsMOC = ViewBag.IsMOC;
     int? Id = Model.DocumentManagement.Id ==null ? 0 : Model.DocumentManagement.Id;
-    string filePath1 = Model.DocumentManagement.FilePath.Substring(8);
+    string filePath1 = Model.DocumentManagement.FilePath==null ? string.Empty : Model.DocumentManagement.FilePath.Substring(8);
 
 }
 
@@ -1435,87 +1436,110 @@
 
         <div class="row pt-3">
 
-
-            @if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(AbpSession.UserId.Value) || Model.DocumentManagement.Approver == AbpSession.UserId || Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
+            <div class="col-xl-12">
+                @if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(AbpSession.UserId.Value) || Model.DocumentManagement.Approver == AbpSession.UserId || Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
             {
-                <div class="col-xl-9">
-                    <div class="card border mb-g">
-                        <!-- notice the additions of utility paddings and display properties on .card-header -->
-                        <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
-                            <!-- we wrap header title inside a div tag with utility padding -->
-                            <div class="card-title">
-                                <i class="fal fa-pen"></i>
-                                @L("DocumentViewer")
-                            </div>
-                            @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
-                            Add new
-                        </button>
-                        <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
-                            <i class="fal fa-arrow-down"></i>
-                        </button>*@
-                        </div>
-                        <div class="card-body">
-                            <div class="form-group">
 
-                                @if (fileExt == ".doc" || fileExt == ".docx")
-                                {
-                                    <script src="~/lib/DocumentEditor/import-helper.js" asp-append-version="true"></script>
+                <div class="panel-content mt-3">
+                    <ul class="nav nav-pills" role="tablist">
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>@L("DOCUMENTINFORMATION")</a></li>
 
-                                    <div id="ControlRegion">
-                                        <div class="control-section">
-                                            <div class="control-section">
-                                                @*@if (Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
-                                                {*@
-                                                    <div style=" margin-bottom:12px">
-                                                        @*<ejs-dropdownbutton id="fileBtn" items="ViewBag.filePathInfo" select="onSelect" content="Documents"></ejs-dropdownbutton>*@
-                                                        <ejs-button id="savebtn" content="Save Document" isPrimary="true"></ejs-button>
-                                                    </div>
-                                                @*}*@
-                                                <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
-                                                @*enableRtl=true locale='ar-AE'*@
-                                                <ejs-documenteditorcontainer enableTrackChanges=true serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
-                                            </div>
+                        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("DocumentViewer")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("Collaboration")</a></li>
+
+                    </ul>
+                    <div class="tab-content py-3">
+                        <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
+                                <div class="card border mb-g">
+                                    <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                    <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
+                                        <!-- we wrap header title inside a div tag with utility padding -->
+                                        <div class="card-title">
+                                            <i class="fal fa-pen"></i>
+                                            @L("DocumentViewer")
                                         </div>
+                                        @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
+                                    Add new
+                                </button>
+                                <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
+                                    <i class="fal fa-arrow-down"></i>
+                                </button>*@
                                     </div>
+                                    <div class="card-body">
+                                        <div class="form-group">
+
+                                            @if (fileExt == ".doc" || fileExt == ".docx")
+                                {
+                                            <script src="~/lib/DocumentEditor/import-helper.js" asp-append-version="true"></script>
+
+                                            <div id="ControlRegion">
+                                                <div class="control-section">
+                                                    <div class="control-section">
+                                                        @*@if (Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
+                                                {*@
+                                                        <div style=" margin-bottom:12px">
+                                                            @*<ejs-dropdownbutton id="fileBtn" items="ViewBag.filePathInfo" select="onSelect" content="Documents"></ejs-dropdownbutton>*@
+                                                            <ejs-button id="savebtn" content="Save Document" isPrimary="true"></ejs-button>
+                                                        </div>
+                                                        @*}*@
+                                                        <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
+                                                        @*enableRtl=true locale='ar-AE'*@
+                                                        <ejs-documenteditorcontainer enableTrackChanges=true serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
+                                                    </div>
+                                                </div>
+                                            </div>
 
 
                                 }
                                 else if (fileExt == ".xlsx" || fileExt == ".xls")
                                 {
-                                    @*allowEditing="false"*@
-                                    <button class="e-btn" onclick="saveToServer()">SaveAs To Server</button>
-                                    <ejs-spreadsheet id="spreadsheet" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
-                                        <e-spreadsheet-sheets>
-                                            <e-spreadsheet-sheet>
-                                                <e-spreadsheet-ranges>
-                                                    <e-spreadsheet-range></e-spreadsheet-range>
-                                                </e-spreadsheet-ranges>
-                                            </e-spreadsheet-sheet>
-                                        </e-spreadsheet-sheets>
-                                    </ejs-spreadsheet>
+                                            @*allowEditing="false"*@
+                                            <button class="e-btn" onclick="saveToServer()">SaveAs To Server</button>
+                                            <ejs-spreadsheet id="spreadsheet" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
+                                                <e-spreadsheet-sheets>
+                                                    <e-spreadsheet-sheet>
+                                                        <e-spreadsheet-ranges>
+                                                            <e-spreadsheet-range></e-spreadsheet-range>
+                                                        </e-spreadsheet-ranges>
+                                                    </e-spreadsheet-sheet>
+                                                </e-spreadsheet-sheets>
+                                            </ejs-spreadsheet>
 
                                 }
                                 else if (fileExt == ".pdf" || fileExt == ".PDF")
                                 {
-                                    <div style="width:100%;height:600px">
-                                        <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
-                                    </div>
+                                            <div style="width:100%;height:600px">
+                                                <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
+                                            </div>
                                 }
-                                @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
+                                            @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
 
+                                        </div>
+
+                                    </div>
+                                </div>
+
+
+
+
+                        </div>
+                        <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+
+                            <div class="chat-panel">
+                                @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 6, UserId = Model.DocumentManagement.Approver, CreatorId = Model.DocumentManagement.CreatorUserId })
                             </div>
 
                         </div>
+                        `  <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+
+                        </div>
+
                     </div>
+                </div>
 
-                </div>
-                <div class="col-xl-3 chat-panel">
-                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 6, UserId = Model.DocumentManagement.Approver, CreatorId = Model.DocumentManagement.CreatorUserId })
-                </div>
-                
-               
+
             }
-
+            </div>
 
         </div>
 

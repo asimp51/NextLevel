@@ -6,165 +6,221 @@
 
 @using GRC.Common.Dtos
 @model RiskActivityViewModel
-<div id="kt_repeater_1">
+@{
+    bool IsView = ViewBag.IsView;
 
-    <div data-repeater-list="Repeated" class="repeat">
+}
+@if (IsView)
+{
+    @if (Model.RiskActivities.Count() > 0)
 
-        <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Activities")</label>
+    {
+        int j = 0;
+<table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+    <thead style="background-color: #cbc3c7f7">
+        <tr>
+            <th>@L("Activity")</th>
+            <th>@L("Hazard")</th>
+            <th>@L("BaseRiskRatingName")</th>
+            <th>@L("ResidualRiskRatingName")</th>
+        </tr>
+    </thead>
+    @foreach (var itm in Model.RiskActivities)
+    {
+        int i = 0;
 
-        @if (Model.RiskActivities.Count() > 0)
-
+        @foreach (var itm1 in Model.RiskActivities[j].RiskHazards)
         {
-            int i = 1;
-            int j = 0;
 
-            @foreach (var itm in Model.RiskActivities)
+<tr>
+    @if (i == 0)
+    {
+        <td rowspan="@Model.RiskActivities[j].RiskHazards.Count">@itm.Activity</td>
+    }
+    <td>@itm1.Description</td>
+    <td><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
+    <td><span class="color-d mr-2" style="background-color:@itm1.ResidualRiskRatingColor"></span>@itm1.ResidualRiskRatingName</td>
+</tr>
+            i = i + 1;
+        }
+            
+
+
+            j = j + 1;
+
+        }
+    </table>
+    }
+
+
+}
+
+
+
+
+
+else
+{
+    <div id="kt_repeater_1">
+
+        <div data-repeater-list="Repeated" class="repeat">
+
+            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Activities")</label>
+
+            @if (Model.RiskActivities.Count() > 0)
+
             {
-    <div data-repeater-item="">
-        <input type="hidden" id="ActivityId" name="ActivityId" value="@itm.Id" />
-        <div class="row">
-            <div class="col-md-8 mb-3">
-                <div class="form-group">
-                    <div class="input-group">
-                        <div class="input-group-prepend">
-                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
-                                <span class="icon-stack fs-xxl">
-                                    <i class="base-7 icon-stack-3x color-primary-500"></i>
-                                    <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
-                                </span>
-                            </span>
-                        </div>
-                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity">@itm.Activity</textarea>
-                        <div class="input-group-text R">
-                            <div class="custom-control custom-radio">
-                                <input type="radio" id="customRadio1@(i)" value="1" name="activiyType" @Html.Raw(itm.ActiviyType == 1 ? "checked=\"checked\"" : "") class="custom-control-input">
-                                <label class="custom-control-label" for="customRadio1@(i)">Routine</label>
-                            </div>
-                        </div>
-                        <div class="input-group-text N">
-                            <div class="custom-control custom-radio">
-                                <input type="radio" id="customRadio2@(i)" value="2" @Html.Raw(itm.ActiviyType == 2 ? "checked=\"checked\"" : "") name="activiyType" class="custom-control-input">
-                                <label class="custom-control-label" for="customRadio2@(i)">Non Routine</label>
-                            </div>
-                        </div>
-                        <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
-                            <span class="input-group-text bg-transparent border-left-0">
-                                <i class="fal fa-trash"></i>
-                            </span>
-                        </div>
-                        @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
-            <i class="fal fa-sticky-note"></i> Add Notes
-        </a>*@
+                int i = 1;
+                int j = 0;
 
-                    </div>
-                </div>
-            </div>
-            <!--<div class="col-md-2 mb-3">
-                <div class="form-group">-->
-                    @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
-                    <!--@Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text", itm.ActiviyType.ToString()), @L("ActivityFrequency"), new { @class = "form-control" })
+                @foreach (var itm in Model.RiskActivities)
+                {
+                    <div data-repeater-item="">
+                        <input type="hidden" id="ActivityId" name="ActivityId" value="@itm.Id" />
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                                    <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity">@itm.Activity</textarea>
+                                        <div class="input-group-text R">
+                                            <div class="custom-control custom-radio">
+                                                <input type="radio" id="customRadio1@(i)" value="1" name="activiyType" @Html.Raw(itm.ActiviyType == 1 ? "checked=\"checked\"" : "") class="custom-control-input">
+                                                <label class="custom-control-label" for="customRadio1@(i)">Routine</label>
+                                            </div>
+                                        </div>
+                                        <div class="input-group-text N">
+                                            <div class="custom-control custom-radio">
+                                                <input type="radio" id="customRadio2@(i)" value="2" @Html.Raw(itm.ActiviyType == 2 ? "checked=\"checked\"" : "") name="activiyType" class="custom-control-input">
+                                                <label class="custom-control-label" for="customRadio2@(i)">Non Routine</label>
+                                            </div>
+                                        </div>
+                                        <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
+                                            <span class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </span>
+                                        </div>
+                                        @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
+                                                <i class="fal fa-sticky-note"></i> Add Notes
+                                            </a>*@
 
-                </div>
-            </div>-->
-            <div class="col-md-4">
-                    <a class="btn btn-outline-warning1 waves-effect waves-themed addhazard" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.Activity" title="" data-placement="bottom" data-original-title="Add Hazard">
-                        <i class="fal fa-exclamation-triangle mr-1"></i> @(Model.RiskActivities[j].RiskHazards.Count > 0 ? "Edit Hazard" : "Add Hazard")
-                        <span class="badge badge-pill badge-warning fw-400 l-h-n">
-                            @Model.RiskActivities[j].RiskHazards.Count
-                        </span>
-                    </a>
-
-                    <a class="btn btn-outline-danger waves-effect waves-themed addrisk" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.Activity" title="" data-placement="bottom" data-original-title="Add Risk">
-                        <i class="fal fa-bomb mr-1"></i>Add Risk @*@(Model.RiskActivities[i].RiskHazard.Count > 0 ? "Edit Risk" : "Add Risk")*@
-                    </a>
-                    @*<a class="ml-3 mt-3" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                        <strong><i class="fal fa-trash-alt"></i></strong>
-                    </a>*@
-            </div>
-         
-          
-
-        </div>
-    </div>
-
-                i = i + 1;
-                j = j + 1;
-
-            }
-        }
-        else
-        {
-            <div data-repeater-item="">
-                <input type="hidden" id="AgendaId" name="AgendaId" />
-                <div class="row">
-                    <div class="col-md-8 mb-3">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
-                                        <span class="icon-stack fs-xxl">
-                                            <i class="base-7 icon-stack-3x color-primary-500"></i>
-                                            <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
-                                        </span>
-                                    </span>
-                                </div>
-                                <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity"></textarea>
-                                <div class="input-group-text R">
-                                    <div class="custom-control custom-radio">
-                                        <input type="radio" id="customRadio11" value="1" name="activiyType" class="custom-control-input">
-                                        <label class="custom-control-label" for="customRadio11">Routine</label>
                                     </div>
                                 </div>
-                                <div class="input-group-text N">
-                                    <div class="custom-control custom-radio">
-                                        <input type="radio" id="customRadio21" value="2" name="activiyType" class="custom-control-input">
-                                        <label class="custom-control-label" for="customRadio21">Non Routine</label>
-                                    </div>
-                                </div>
-                                <div class="input-group-append" id=" " data-repeater-delete="">
-                                    <span class="input-group-text bg-transparent border-left-0">
-                                        <i class="fal fa-trash"></i>
-                                    </span>
-                                </div>
-                                @*<div class="input-group-append">
-            <a class="ml-2 mt-3" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                <strong><i class="fal fa-trash-alt"></i></strong>
-            </a>
-        </div>*@
-                                @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
-            <i class="fal fa-sticky-note"></i> Add Notes
-        </a>*@
-
                             </div>
-                        </div>
-                    </div>
-                    <!--<div class="col-md-2 mb-3">
-                        <div class="form-group">-->
+                            <!--<div class="col-md-2 mb-3">
+                                <div class="form-group">-->
                             @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
-                            <!--@Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text"), @L("ActivityFrequency"), new { @class = "form-control" })
+                            <!--@Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text", itm.ActiviyType.ToString()), @L("ActivityFrequency"), new { @class = "form-control" })
+
+                                </div>
+                            </div>-->
+                            <div class="col-md-4">
+                                <a class="btn btn-outline-warning1 waves-effect waves-themed addhazard" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.Activity" title="" data-placement="bottom" data-original-title="Add Hazard">
+                                    <i class="fal fa-exclamation-triangle mr-1"></i> @(Model.RiskActivities[j].RiskHazards.Count > 0 ? "Edit Hazard" : "Add Hazard")
+                                    <span class="badge badge-pill badge-warning fw-400 l-h-n">
+                                        @Model.RiskActivities[j].RiskHazards.Count
+                                    </span>
+                                </a>
+
+                                <a class="btn btn-outline-danger waves-effect waves-themed addrisk" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.Activity" title="" data-placement="bottom" data-original-title="Add Risk">
+                                    <i class="fal fa-bomb mr-1"></i>Add Risk @*@(Model.RiskActivities[i].RiskHazard.Count > 0 ? "Edit Risk" : "Add Risk")*@
+                                </a>
+                                @*<a class="ml-3 mt-3" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                    </a>*@
+                            </div>
+
+
 
                         </div>
-                    </div>-->
-                    @*<div class="col-md-1 mb-3">
-                        <div class="form-group">
-                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                <strong><i class="fal fa-trash-alt"></i></strong>
-                            </a>
+                    </div>
+
+                    i = i + 1;
+                    j = j + 1;
+
+                }
+            }
+            else
+            {
+                <div data-repeater-item="">
+                    <input type="hidden" id="ActivityId" name="ActivityId" />
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                            <span class="icon-stack fs-xxl">
+                                                <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                                <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity"></textarea>
+                                    <div class="input-group-text R">
+                                        <div class="custom-control custom-radio">
+                                            <input type="radio" id="customRadio11" value="1" name="activiyType" class="custom-control-input">
+                                            <label class="custom-control-label" for="customRadio11">Routine</label>
+                                        </div>
+                                    </div>
+                                    <div class="input-group-text N">
+                                        <div class="custom-control custom-radio">
+                                            <input type="radio" id="customRadio21" value="2" name="activiyType" class="custom-control-input">
+                                            <label class="custom-control-label" for="customRadio21">Non Routine</label>
+                                        </div>
+                                    </div>
+                                    <div class="input-group-append" id=" " data-repeater-delete="">
+                                        <span class="input-group-text bg-transparent border-left-0">
+                                            <i class="fal fa-trash"></i>
+                                        </span>
+                                    </div>
+                                    @*<div class="input-group-append">
+                                            <a class="ml-2 mt-3" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                <strong><i class="fal fa-trash-alt"></i></strong>
+                                            </a>
+                                        </div>*@
+                                    @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
+                                            <i class="fal fa-sticky-note"></i> Add Notes
+                                        </a>*@
+
+                                </div>
+                            </div>
                         </div>
-                    </div>*@
-                    
+                        <!--<div class="col-md-2 mb-3">
+                            <div class="form-group">-->
+                        @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                        <!--@Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text"), @L("ActivityFrequency"), new { @class = "form-control" })
+
+                            </div>
+                        </div>-->
+                        @*<div class="col-md-1 mb-3">
+                                <div class="form-group">
+                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                    </a>
+                                </div>
+                            </div>*@
+
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4">
+                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                    <i class="la la-plus"></i>Add another activity
                 </div>
             </div>
-        }
-    </div>
-
-    <div class="row">
-        <div class="col-lg-4">
-            <div data-repeater-create="" class="deletebutton btn btn-primary">
-                <i class="la la-plus"></i>Add another activity
-            </div>
         </div>
+
     </div>
 
-</div>
-
+}

@@ -65,6 +65,8 @@
                                                                 documenteditor.documentName = '@fileName';
                                                                 documenteditor.currentUser = '@Model.LoginUserName';
                                                                 documenteditor.showComments = true;
+                                                                documenteditor.isReadOnly = true;
+
                                                                 documenteditor.commentDelete = function (args) {
                                                                     if (args.author !== documenteditor.currentUser) {
                                                                         args.cancel = true;

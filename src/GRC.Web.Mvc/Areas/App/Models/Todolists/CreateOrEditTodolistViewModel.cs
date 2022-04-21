@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 
 using Abp.Extensions;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.Todolists
 {
@@ -16,7 +17,29 @@ namespace GRC.Web.Areas.App.Models.Todolists
 
 
 	   public bool IsEditMode => Todolist.Id.HasValue;
-    }
+
+
+		public List<SelectListItem> TaskStatus { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "New" },
+		new SelectListItem { Value = "2", Text = "In Progress" },
+		new SelectListItem { Value = "3", Text = "On Hold" },
+		new SelectListItem { Value = "4", Text = "Completed" },
+		
+
+
+	};
+
+		public List<SelectListItem> TaskPriority { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "Low" },
+		new SelectListItem { Value = "2", Text = "Medium" },
+		new SelectListItem { Value = "3", Text = "High" },
+
+
+
+	};
+	}
 
     public class TaskStatuses
     {

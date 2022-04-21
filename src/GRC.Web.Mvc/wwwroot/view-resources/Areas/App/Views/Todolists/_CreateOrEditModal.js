@@ -44,27 +44,81 @@
                 return $state;
 
             }
-            function formatState1(state) {
-                if (!state.id) {
-                    return state.text;
-                }
-                var profileId = (state.element.title == "" ? null : state.element.title)
-                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
-                var $state = $(
-                    '<span><img class="profile-image-sm rounded-circle" /> <span></span></span>'
-                );
-
-                // Use .text() instead of HTML string concatenation to avoid script injection issues
-                $state.find("span").text(state.text);
-                $state.find("img").attr("src", profilePicture);
-
-                return $state;
-            }
 
 
             modal.find(".select2-employee").select2({
                 templateResult: formatState,
+                templateSelection: formatState
+
+            });
+
+
+            function formatState1(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                debugger;
+                var profileId;
+                if (state.id == 1) {
+                     profileId = '<span style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);">🆕 ' + state.text + '</span>'
+
+                }
+                else if (state.id == 2) {
+                    profileId = '<span style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">🏃‍ ' + state.text + '</span>'
+
+                }
+                else if (state.id == 3) {
+                    profileId = '<span style="background: #d36969; color: rgb(35, 109, 56);">🚩 ' + state.text + '</span>'
+
+                }
+                else {
+                    profileId = '<span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">✅  ' + state.text + '</span>'
+
+                }
+                
+                var $state = $(
+                    profileId
+                );
+                return $state;
+
+            }
+
+            modal.find(".status-input").select2({
+                templateResult: formatState1,
                 templateSelection: formatState1
+
+            });
+
+            function formatState2(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                debugger;
+                var profileId;
+                if (state.id == 1) {
+                    profileId = '<span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);"> ' + state.text + '</span>'
+
+                }
+                else if (state.id == 2) {
+                    profileId = '<span style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);"> ' + state.text + '</span>'
+
+                }
+                else  {
+                    profileId = '<span style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);"> ' + state.text + '</span>'
+
+                }
+               
+
+                var $state = $(
+                    profileId
+                );
+                return $state;
+
+            }
+
+            modal.find(".priority-input").select2({
+                templateResult: formatState2,
+                templateSelection: formatState2
 
             });
         };

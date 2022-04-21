@@ -124,22 +124,23 @@ namespace GRC.MRM
 
 		 public async Task<object> CreateOrEdit(CreateOrEditTodolistDto input)
          {
-			//         if(input.Id == null){
-			//	await Create(input);
-			//}
-			//else{
-			//	await Update(input);
-			//}
-			var todolist = ObjectMapper.Map<Todolist>(input);
-
-
-			if (AbpSession.TenantId != null)
-			{
-				todolist.TenantId = (int?)AbpSession.TenantId;
+			int Id = 0;
+            if (input.Id == null)
+            {
+				var todolist = ObjectMapper.Map<Todolist>(input);
+				if (AbpSession.TenantId != null)
+				{
+					todolist.TenantId = (int?)AbpSession.TenantId;
+				}
+				 Id = await _todolistRepository.InsertOrUpdateAndGetIdAsync(todolist);
+			}
+            else
+            {
+				var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+				ObjectMapper.Map(input, todolist);
+			    Id =input.Id.Value;
 			}
 
-
-		var Id=	await _todolistRepository.InsertOrUpdateAndGetIdAsync(todolist);
 			return Id;
 		}
 
@@ -175,7 +176,7 @@ namespace GRC.MRM
 		public async Task<List<TodolistDto>> GetTasks()
 		{
 			var Tasks = ObjectMapper.Map<List<TodolistDto>>((from at in await _todolistRepository.GetAllListAsync()
-															   where /*at.AssignedTo == AbpSession.UserId.Value &&*/ at.ModuleId != 2
+														//	   where /*at.AssignedTo == AbpSession.UserId.Value &&*/ at.ModuleId != 2
 															   select at).ToList());
 			return Tasks;
 		}

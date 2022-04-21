@@ -186,7 +186,7 @@
                             <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.objective.id}">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/Objectives/CreateOrEdit/${full.objective.id}' title='Go to Meeting'>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/Objectives/CreateOrEdit/${full.objective.id}' title='Click To Edit'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
                        

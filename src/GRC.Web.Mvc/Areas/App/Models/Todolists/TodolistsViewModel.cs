@@ -1,4 +1,6 @@
-﻿using System;
+﻿using GRC.MRM.Dtos;
+using System;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Models.Todolists
 {
@@ -17,6 +19,7 @@ namespace GRC.Web.Areas.App.Models.Todolists
 
 		public bool IsCompleted { get; set; }
 
+		public List<TodolistUserLookupTableDto> TodolistUserList { get; set; }
 
 		public long? AssignedTo { get; set; }
 	}

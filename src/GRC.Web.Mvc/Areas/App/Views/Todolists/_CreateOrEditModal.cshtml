@@ -79,38 +79,15 @@
                                 <div class="form-row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
-                                        <div class="form-group">
-                                            <select class="form-control m-input" id="AgendaTask_TaskStatus" name="status">
+                                            @Html.DropDownList("status", new SelectList(Model.TaskStatus, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
 
-                                                {
-                                                <option value="1" selected="@(Model.Todolist.Status==1 ? "selected" : "")"><span style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);">🆕 New</option>
-                                                <option value="2" selected="@(Model.Todolist.Status==2 ? "selected" : "")"><span style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">🏃‍♂️ In Progress</span></option>
-                                                <option value="3" selected="@(Model.Todolist.Status==3 ? "selected" : "")"><span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">🚩 On Hold</span></option>
-
-                                                <option value="4" selected="@(Model.Todolist.Status==4 ? "selected" : "")"><span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">✅  Completed</span></option>
-                                                }
-
-
-
-                                            </select>
-                                        </div>
 
 
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
-                                        <div class="form-group">
-                                            <select class="form-control m-input" id="AgendaTask_TaskPriority" name="priority">
+                                            @Html.DropDownList("priority", new SelectList(Model.TaskPriority, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
 
-
-                                                <option value="1" selected="@(Model.Todolist.Priority==1 ? "selected" : "")" style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">Low</option>
-                                                <option value="2" selected="@(Model.Todolist.Priority==1 ? "selected" : "")" style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);">Medium</option>
-                                                <option value="3" selected="@(Model.Todolist.Priority==1 ? "selected" : "")" style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">High</option>
-
-
-
-                                            </select>
-                                        </div>
 
                                     </div>
 

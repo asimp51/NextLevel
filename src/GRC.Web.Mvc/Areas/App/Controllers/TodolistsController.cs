@@ -30,12 +30,14 @@ namespace GRC.Web.Areas.App.Controllers
             _userManager = userManager;
         }
 
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
             var model = new TodolistsViewModel
 			{
-				FilterText = ""
-			};
+				FilterText = "",
+                TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
+
+            };
 
             return View(model);
         } 
