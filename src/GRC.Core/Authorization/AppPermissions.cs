@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Administration_TodoPriorities = "Pages.Administration.TodoPriorities";
+        public const string Pages_Administration_TodoPriorities_Create = "Pages.Administration.TodoPriorities.Create";
+        public const string Pages_Administration_TodoPriorities_Edit = "Pages.Administration.TodoPriorities.Edit";
+        public const string Pages_Administration_TodoPriorities_Delete = "Pages.Administration.TodoPriorities.Delete";
+
+        public const string Pages_Administration_TodoStatuses = "Pages.Administration.TodoStatuses";
+        public const string Pages_Administration_TodoStatuses_Create = "Pages.Administration.TodoStatuses.Create";
+        public const string Pages_Administration_TodoStatuses_Edit = "Pages.Administration.TodoStatuses.Edit";
+        public const string Pages_Administration_TodoStatuses_Delete = "Pages.Administration.TodoStatuses.Delete";
+
         public const string Pages_LinkedCorporateObjectives = "Pages.LinkedCorporateObjectives";
         public const string Pages_LinkedCorporateObjectives_Create = "Pages.LinkedCorporateObjectives.Create";
         public const string Pages_LinkedCorporateObjectives_Edit = "Pages.LinkedCorporateObjectives.Edit";

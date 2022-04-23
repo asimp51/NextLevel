@@ -48,7 +48,26 @@
             }
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
+        function formatState(state) {
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
 
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+            );
+            return $state;
+
+        }
+
+
+        $(".select2-employee").select2({
+            templateResult: formatState,
+            templateSelection: formatState
+
+        });
         var dataTable = _$todolistsTable.DataTable({
             paging: true,
             serverSide: true,
@@ -189,7 +208,7 @@
                 traditional: true,
                 async: false,
                 // contentType: "application/json; charset=utf-8",
-                //  data: { MasterRecordId: data.MasterRecordId },
+                data: { Assignedto: $("#assignedTo").val(), Status: $("#status").val(), Priority: $("#priority").val() },
                 success: function (data) {
                     debugger;
                     abp.ui.clearBusy();
@@ -256,7 +275,9 @@
                     // when an item is clicked
                     debugger;
                     var data = parseInt(el.getAttribute('data-creatorid'))
-                    if (data == abp.session.userId)
+                    var data1 = parseInt(el.getAttribute('data-userid'))
+
+                    if (data == abp.session.userId || data1 == abp.session.userId)
                         _createOrEditModal.open({ id: el.getAttribute('data-eid') });
 
                 },
@@ -342,6 +363,9 @@
             $('#ShowAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideUp();
         });
+        $('#Search').click(function () {
+            abp.event.trigger('app.UpdateKanbanBoard');
+        });
 
 
 
@@ -403,7 +427,7 @@ var KTKanbanBoardDemo = function () {
             traditional: true,
             async: false,
             // contentType: "application/json; charset=utf-8",
-            //  data: { MasterRecordId: data.MasterRecordId },
+            //data: { Assignedto: $("#assignedTo").val(), Status: $("#status").val(), Prioritys: $("#priority").val() },
             success: function (data) {
                 debugger;
                 abp.ui.clearBusy();
@@ -470,7 +494,9 @@ var KTKanbanBoardDemo = function () {
                 // when an item is clicked
                 debugger;
                 var data = parseInt(el.getAttribute('data-creatorid'))
-                if (data == abp.session.userId)
+                var data1 = parseInt(el.getAttribute('data-userid'))
+
+                if (data == abp.session.userId || data1 == abp.session.userId)
                     _createOrEditModal.open({ id: el.getAttribute('data-eid') });
 
             },

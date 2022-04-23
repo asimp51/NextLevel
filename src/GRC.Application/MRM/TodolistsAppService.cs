@@ -162,9 +162,13 @@ namespace GRC.MRM
 		 public async Task Update(CreateOrEditTodolistDto input)
          {
             var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+			if (todolist.Status == 4)
+				todolist.IsCompleted = false;
 			todolist.Status = input.Status;
 			if(input.Status==4)
 			todolist.IsCompleted = true;
+			
+
 			await _todolistRepository.UpdateAsync(todolist);
 		}
 	

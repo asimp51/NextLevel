@@ -1505,6 +1505,20 @@ namespace GRC.Authorization
 
             var administration = pages.CreateChildPermission(AppPermissions.Pages_Administration, L("Administration"));
 
+            var todoPriorities = administration.CreateChildPermission(AppPermissions.Pages_Administration_TodoPriorities, L("TodoPriorities"));
+            todoPriorities.CreateChildPermission(AppPermissions.Pages_Administration_TodoPriorities_Create, L("CreateNewTodoPriority"));
+            todoPriorities.CreateChildPermission(AppPermissions.Pages_Administration_TodoPriorities_Edit, L("EditTodoPriority"));
+            todoPriorities.CreateChildPermission(AppPermissions.Pages_Administration_TodoPriorities_Delete, L("DeleteTodoPriority"));
+
+
+
+            var todoStatuses = administration.CreateChildPermission(AppPermissions.Pages_Administration_TodoStatuses, L("TodoStatuses"));
+            todoStatuses.CreateChildPermission(AppPermissions.Pages_Administration_TodoStatuses_Create, L("CreateNewTodoStatus"));
+            todoStatuses.CreateChildPermission(AppPermissions.Pages_Administration_TodoStatuses_Edit, L("EditTodoStatus"));
+            todoStatuses.CreateChildPermission(AppPermissions.Pages_Administration_TodoStatuses_Delete, L("DeleteTodoStatus"));
+
+
+
             //var tblQMSAuditTypes = administration.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditTypes, L("TblQMSAuditTypes"));
             //tblQMSAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditTypes_Create, L("CreateNewTblQMSAuditType"));
             //tblQMSAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_TblQMSAuditTypes_Edit, L("EditTblQMSAuditType"));

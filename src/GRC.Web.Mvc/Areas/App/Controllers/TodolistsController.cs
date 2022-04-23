@@ -14,6 +14,7 @@ using Newtonsoft.Json;
 using System.Text;
 using System.Linq;
 using GRC.Authorization.Users;
+using System.Dynamic;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -117,7 +118,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         [HttpPost]
         //    [AbpAllowAnonymous]
-        public async Task<ActionResult> GetTasks()
+        public async Task<ActionResult> GetTasks(int? Assignedto,int? Status,int? Priority)
         {
             var TaskStatusList = new List<TaskStatuses>
     {
@@ -128,10 +129,32 @@ namespace GRC.Web.Areas.App.Controllers
 
 
     };
-            var viewModel = from at in TaskStatusList
+            var viewModel = (from at in TaskStatusList
                             join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Status into gj
                             from subpet in gj.DefaultIfEmpty()
-                            select new { Title = subpet?.Title ?? string.Empty, DueDate = subpet?.DueDate, RId = subpet?.Id, Creator= subpet?.CreatorUserId, TaskStatus = subpet?.Status ?? null, User = subpet?.AssignedTo ?? null, StatusName = at?.StatusName ?? string.Empty, Id = at?.Id ?? null };
+                            select new { 
+                                Title = subpet?.Title ?? string.Empty,
+                                DueDate = subpet?.DueDate, RId = subpet?.Id,
+                                Creator= subpet?.CreatorUserId, 
+                                TaskStatus = subpet?.Status ?? null, 
+                                User = subpet?.AssignedTo ?? null,
+                                StatusName = at?.StatusName ?? string.Empty,
+                                Id = at?.Id ?? null,
+                                Prioriy = subpet.Priority}).AsQueryable();
+            if (Assignedto != null)
+            {
+                viewModel = viewModel.Where(c => c.User == Assignedto).AsQueryable();
+            }
+            if (Status != null)
+            {
+                viewModel = viewModel.Where(c => c.TaskStatus == Status).AsQueryable();
+
+            }
+            if (Priority != null)
+            {
+                viewModel = viewModel.Where(c => c.Prioriy == Priority).AsQueryable();
+
+            }
             var data = viewModel.GroupBy(x => new { x.StatusName, x.Id });
             var Datakanban = new List<TaskKanban>();
 

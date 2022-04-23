@@ -1,6 +1,20 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="TodoPriority">Todo priority</text>
+    <text name="GRC.MRM.TodoPriority">TodoPriority</text>
+    <text name="TodoPrioritiesHeaderInfo">Todo priorities header info</text>
+    <text name="CreateNewTodoPriority">Create new todo priority</text>
+    <text name="EditTodoPriority">Edit todo priority</text>
+    <text name="DeleteTodoPriority">Delete todo priority</text>
+    <text name="TodoPriorities">Todo priorities</text>
+    <text name="TodoStatus">Todo status</text>
+    <text name="GRC.MRM.TodoStatus">TodoStatus</text>
+    <text name="TodoStatusesHeaderInfo">Todo statuses header info</text>
+    <text name="CreateNewTodoStatus">Create new todo status</text>
+    <text name="EditTodoStatus">Edit todo status</text>
+    <text name="DeleteTodoStatus">Delete todo status</text>
+    <text name="TodoStatuses">Todo statuses</text>
+
     <text name="CreateNewKeyResults"> Arabic Text Here </text>
     <text name="EditKeyResults">Edit key results</text>
     <text name="DeleteKeyResults">Delete key results</text>

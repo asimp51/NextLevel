@@ -1,0 +1,32 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TodoStatuses
+@model TodoStatusViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="TodoStatusInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("Name") :</h6>
+                @Model.TodoStatus.Name
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Color") :</h6>
+                @Model.TodoStatus.Color
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Icon") :</h6>
+                @Model.TodoStatus.Icon
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

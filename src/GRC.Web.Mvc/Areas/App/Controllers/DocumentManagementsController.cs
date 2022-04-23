@@ -65,11 +65,15 @@ namespace GRC.Web.Areas.App.Controllers
             _tenantManager = tenantManager;
         }
 
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
             var model = new DocumentManagementsViewModel
             {
-                FilterText = ""
+                FilterText = "",
+                DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
+                DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
+                DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
+                DocumentManagementUserList = await _documentManagementsAppService.GetAllUserForTableDropdown(),
             };
 
             return View(model);

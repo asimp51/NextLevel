@@ -150,9 +150,9 @@
                         minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
                         maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
                         disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
-                        documentTypeDocumentTypeNameFilter: $('#DocumentTypeDocumentTypeNameFilterId').val(),
-                        documentCategoryDocumentCategoryNameFilter: $('#DocumentCategoryDocumentCategoryNameFilterId').val(),
-                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+                        documentTypeDocumentTypeNameFilter: $('#documentTypeId').val(),
+                        documentCategoryDocumentCategoryNameFilter: $('#documentCategoryId').val(),
+                        organizationUnitDisplayNameFilter: $('#departmentId').val(),
                         userNameFilter: $('#UserNameFilterId').val(),
                         userName2Filter: $('#UserName2FilterId').val()
                     };
@@ -457,9 +457,11 @@
                         return `
                           
                             <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEditForMaster/${full.documentManagement.id}' title='Go to Document'>
-                                 <i class=\"fal fa-edit\"></i>
+                                 <i class=\"fal fa-eye\"></i>
                             </a>
-                        
+                        <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/?Id=${full.documentManagement.id}&IsMOC=true' title='Go to Document'>
+                                 <i class=\"fal fa-repeat\"></i>
+                            </a>
                        
                         `;
 
@@ -608,7 +610,9 @@
         function getDocumentManagements1() {
             dataTable1.ajax.reload();
         }
-
+        $('#Search').click(function () {
+            getDocumentManagements()
+        });
 
         $(document).on('click', '.deletedata', function () {
             var userId = $(this).attr("data-id");
