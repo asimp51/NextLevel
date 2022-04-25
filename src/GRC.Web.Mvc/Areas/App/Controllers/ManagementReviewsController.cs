@@ -246,12 +246,12 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> MRMByDepartmentChart()
         {
-            IEnumerable<dynamic> ClassificationData = await _managementReviewsAppService.MRMByDepartmentChart();
+            IEnumerable<dynamic> MRMByDepartmentChart = await _managementReviewsAppService.MRMByDepartmentChart();
 
-            if (ClassificationData.Count() != 0)
+            if (MRMByDepartmentChart.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+                ViewBag.MRMByDepartmentChart = JsonConvert.SerializeObject(ChartData(MRMByDepartmentChart));
             }
             return PartialView("_MRMByDepartmentChart");
         }
@@ -259,12 +259,12 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> MRMByMeetingTypeChart()
         {
-            IEnumerable<dynamic> ClassificationData = await _managementReviewsAppService.MRMByMeetingTypeChart();
+            IEnumerable<dynamic> MRMByMeetingTypeChart = await _managementReviewsAppService.MRMByMeetingTypeChart();
 
-            if (ClassificationData.Count() != 0)
+            if (MRMByMeetingTypeChart.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+                ViewBag.MRMByMeetingTypeChart = JsonConvert.SerializeObject(ChartData(MRMByMeetingTypeChart));
             }
             return PartialView("_MRMByMeetingTypeChart");
         }

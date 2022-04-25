@@ -24,11 +24,11 @@ namespace GRC.DocumentControl.Dtos
 
 		 public string DisposalMethodDisposalMethodNameFilter { get; set; }
 
-		 		 public string DocumentTypeDocumentTypeNameFilter { get; set; }
+		 		 public int? DocumentTypeDocumentTypeNameFilter { get; set; }
 
-		 		 public string DocumentCategoryDocumentCategoryNameFilter { get; set; }
+		 		 public int? DocumentCategoryDocumentCategoryNameFilter { get; set; }
 
-		 		 public string OrganizationUnitDisplayNameFilter { get; set; }
+		 		 public int? OrganizationUnitDisplayNameFilter { get; set; }
 
 		 		 public string UserNameFilter { get; set; }
 

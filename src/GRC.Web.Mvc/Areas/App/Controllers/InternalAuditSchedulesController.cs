@@ -79,7 +79,7 @@ namespace GRC.Web.Areas.App.Controllers
 			var AuditorRole = (from u in _userRepository.GetAllList()
                                join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
                                join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-                               where (r.Name == "Auditor" || r.Name== "Management Representative") && u.Id == AbpSession.UserId
+                               where (r.Name == StaticRoleNames.Tenants.Auditor || r.Name== StaticRoleNames.Tenants.ManagementRepresentative) && u.Id == AbpSession.UserId
                                select u).FirstOrDefault();
             if (AuditorRole != null)
             {

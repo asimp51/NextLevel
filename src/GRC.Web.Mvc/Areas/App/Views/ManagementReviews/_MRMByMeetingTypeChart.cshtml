@@ -2,27 +2,27 @@
 
 @{
 
-    var ClassificationData = ViewBag.Classification == null ? null : JsonConvert.DeserializeObject(ViewBag.ClassificationData);
+    var MRMByMeetingTypeChart = ViewBag.MRMByMeetingTypeChart == null ? null : JsonConvert.DeserializeObject(ViewBag.MRMByMeetingTypeChart);
 
 
 }
 
 
-<div id="barChart2" style="width:100%; height:400px;"></div>
+<div id="barChart15" style="width:100%; height:400px;"></div>
 
 
 
 <script>
 
-                                var ByClassificationData=      @Html.Raw(ClassificationData);
+                                var ByMRMByMeetingTypeChart=      @Html.Raw(MRMByMeetingTypeChart);
 
-        if(ByClassificationData != null) {
+        if(ByMRMByMeetingTypeChart != null) {
 
             google.charts.load('current', { packages: ['corechart', 'bar']});
             google.charts.setOnLoadCallback(drawChart2);
         }
     function drawChart2() {
-        var data = google.visualization.arrayToDataTable(ByClassificationData);
+        var data = google.visualization.arrayToDataTable(ByMRMByMeetingTypeChart);
 
         var options = {
           //  title: 'YTD No Of Audit',
@@ -46,7 +46,7 @@
           //  series: { 5: { type: 'line' } }
         };
 
-        var chart = new google.visualization.ComboChart(document.getElementById('barChart2'));
+        var chart = new google.visualization.ComboChart(document.getElementById('barChart15'));
         //chart.draw(data, options);
         //        var dataArray = []
         //        debugger;

@@ -239,7 +239,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Auditor = (from u in _userRepository.GetAllList()
                            join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
                            join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-                           where r.Name=="Auditor"
+                           where r.Name== StaticRoleNames.Tenants.Auditor
                            select u).ToList();
 
                // AuditTeam = _userRepository.GetAllList();
@@ -269,7 +269,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Auditor = (from u in _userRepository.GetAllList()
                            join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
                            join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-                           where r.Name == "Auditor"
+                           where r.Name == StaticRoleNames.Tenants.Auditor
                            select u).ToList();
 
                 //  AuditTeam = _userRepository.GetAllList();
@@ -376,8 +376,8 @@ namespace GRC.Web.Areas.App.Controllers
             var MR = (from u in _userRepository.GetAllList()
                        join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
                        join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-                       where r.Name == "Management Representative"
-                       select u.FullName).FirstOrDefault();
+                       where r.Name == StaticRoleNames.Tenants.ManagementRepresentative
+                      select u.FullName).FirstOrDefault();
             ViewBag.MR = MR;
 
 

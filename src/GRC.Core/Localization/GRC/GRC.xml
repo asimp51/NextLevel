@@ -1173,6 +1173,8 @@
     <text name="PickAgendaMinute">Pick agenda minute</text>
     <text name="TaskStatus">Task status</text>
     <text name="Tasks">Tasks</text>
+    <text name="DocumentController">Document Controller</text>
+
     <text name="MeetingObjective">Meeting Objective</text>
     <text name="MeetingPurpose">Enter the purpose and objectivesof the meeting</text>
 
@@ -2322,6 +2324,8 @@
     <text name="GRC.DocumentControl.DocumentManagement">DocumentManagement</text>
     <text name="DocumentTypeId">Document Type</text>
     <text name="DocumentName">Document Name</text>
+    <text name="Document">CREATE DOCUMENT</text>
+
     <text name="DocumentViewer">Document Viewer</text>
 
     <text name="DocumentCategoryId">Document Category</text>

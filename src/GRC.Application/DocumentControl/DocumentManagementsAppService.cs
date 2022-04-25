@@ -25,6 +25,8 @@ using Abp.Runtime.Session;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
+using Abp.Authorization.Users;
+using GRC.Authorization.Roles;
 
 namespace GRC.DocumentControl
 {
@@ -46,8 +48,9 @@ namespace GRC.DocumentControl
         private readonly IRepository<DocumentChangeRight> _documentChangeRightRepository;
         private readonly IRepository<DocumentManagementReviewer> _documentManagementReviewerRepository;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
-
-        public DocumentManagementsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,UserManager userManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
+        private readonly IRepository<UserRole, long> _userRoleRepository;
+        private readonly IRepository<Role> _roleRepository;
+        public DocumentManagementsAppService(IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,UserManager userManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
 		  {
 			_documentManagementRepository = documentManagementRepository;
 			_documentManagementsExcelExporter = documentManagementsExcelExporter;
@@ -64,8 +67,8 @@ namespace GRC.DocumentControl
             _tenantManager = tenantManager;
             _httpContextAccessor = httpContextAccessor;
             _storeProcedureRepository = storeProcedureRepository;
-
-
+            _userRoleRepository = userRoleRepository;
+            _roleRepository = roleRepository;
           }
 
 		 public async Task<PagedResultDto<GetDocumentManagementForViewDto>> GetAll(GetAllDocumentManagementsInput input)
@@ -89,9 +92,9 @@ namespace GRC.DocumentControl
 						.WhereIf(input.MinMediaTypeIdFilter != null, e => e.MediaTypeId >= input.MinMediaTypeIdFilter)
 						.WhereIf(input.MaxMediaTypeIdFilter != null, e => e.MediaTypeId <= input.MaxMediaTypeIdFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DisposalMethodDisposalMethodNameFilter), e => e.DisposalMethodFk != null && e.DisposalMethodFk.DisposalMethodName == input.DisposalMethodDisposalMethodNameFilter)
-						.WhereIf(input.DocumentTypeDocumentTypeNameFilter!="Select Please", e => e.DocumentTypeFk != null && e.DocumentTypeFk.DocumentTypeName == input.DocumentTypeDocumentTypeNameFilter)
-						.WhereIf( input.DocumentCategoryDocumentCategoryNameFilter != "Select Please", e => e.DocumentCategoryFk != null && e.DocumentCategoryFk.DocumentCategoryName == input.DocumentCategoryDocumentCategoryNameFilter)
-						.WhereIf( input.OrganizationUnitDisplayNameFilter != "Select Please", e => e.DepartmentFk != null && e.DepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+						.WhereIf(input.DocumentTypeDocumentTypeNameFilter!=null, e =>  e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
+						.WhereIf( input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
+						.WhereIf( input.OrganizationUnitDisplayNameFilter != null, e =>  e.DepartmentId == input.OrganizationUnitDisplayNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AuthorFk != null && e.AuthorFk.Name == input.UserNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ApproverFk != null && e.ApproverFk.Name == input.UserName2Filter)
                                                 .Where(c => c.IsApproved != true);
@@ -119,6 +122,9 @@ namespace GRC.DocumentControl
                          
                          join o6 in _lookup_userRepository.GetAll() on o.Approver equals o6.Id into j6
                          from s6 in j6.DefaultIfEmpty()
+
+                                      join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+                                      from s7 in j7.DefaultIfEmpty()
 
                                       let Reviewer = (from o7 in _documentManagementReviewerRepository.GetAll()
                                                       where o.Id == o7.DocumentManagementId
@@ -152,7 +158,9 @@ namespace GRC.DocumentControl
                          	OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
                          	UserName = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
                          	UserName2 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
-                            DocumentReviewersName = string.Join(",", Reviewer),
+                            UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+
+                                          DocumentReviewersName = string.Join(",", Reviewer),
                               ReviewerIds = (from u in _documentManagementReviewerRepository.GetAll() where u.DocumentManagementId == o.Id select u.ReviewerId).ToList()
 
 
@@ -190,9 +198,9 @@ namespace GRC.DocumentControl
                         .WhereIf(input.MinMediaTypeIdFilter != null, e => e.MediaTypeId >= input.MinMediaTypeIdFilter)
                         .WhereIf(input.MaxMediaTypeIdFilter != null, e => e.MediaTypeId <= input.MaxMediaTypeIdFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DisposalMethodDisposalMethodNameFilter), e => e.DisposalMethodFk != null && e.DisposalMethodFk.DisposalMethodName == input.DisposalMethodDisposalMethodNameFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentTypeDocumentTypeNameFilter), e => e.DocumentTypeFk != null && e.DocumentTypeFk.DocumentTypeName == input.DocumentTypeDocumentTypeNameFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentCategoryDocumentCategoryNameFilter), e => e.DocumentCategoryFk != null && e.DocumentCategoryFk.DocumentCategoryName == input.DocumentCategoryDocumentCategoryNameFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.DepartmentFk != null && e.DepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+                      //  .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentTypeDocumentTypeNameFilter), e => e.DocumentTypeFk != null && e.DocumentTypeFk.DocumentTypeName == input.DocumentTypeDocumentTypeNameFilter)
+                      //  .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentCategoryDocumentCategoryNameFilter), e => e.DocumentCategoryFk != null && e.DocumentCategoryFk.DocumentCategoryName == input.DocumentCategoryDocumentCategoryNameFilter)
+                      //  .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.DepartmentFk != null && e.DepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AuthorFk != null && e.AuthorFk.Name == input.UserNameFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ApproverFk != null && e.ApproverFk.Name == input.UserName2Filter)
                         .Where(c => c.IsApproved == true);
@@ -219,7 +227,8 @@ namespace GRC.DocumentControl
 
                                       join o6 in _lookup_userRepository.GetAll() on o.Approver equals o6.Id into j6
                                       from s6 in j6.DefaultIfEmpty()
-
+                                      join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+                                      from s7 in j7.DefaultIfEmpty()
                                       let Viewer = (from o7 in _documentViewRightRepository.GetAll()
                                                       where o.Id == o7.DocumentManagementId
                                                       select o7.UserId).ToList()
@@ -255,6 +264,8 @@ namespace GRC.DocumentControl
                                           OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
                                           UserName = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
                                           UserName2 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
+                                          UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+
                                           DocumentViewerName = string.Join(",", Viewer),
                                           DocumentChangerName = string.Join(",", Changer)
 
@@ -725,6 +736,21 @@ namespace GRC.DocumentControl
 					}).ToListAsync();
 			}
 
+
+        [AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
+        public async Task<List<DocumentManagementUserLookupTableDto>> GetAllDocumentControllerForTableDropdown()
+        {
+            return await (from u in _lookup_userRepository.GetAll()
+                          join ur in _userRoleRepository.GetAll() on u.Id equals ur.UserId 
+                          join r in _roleRepository.GetAll() on ur.RoleId equals r.Id 
+                               where (r.Name == StaticRoleNames.Tenants.DocumentController)
+                               select new DocumentManagementUserLookupTableDto
+                               {
+                                   Id = u.Id,
+                                   DisplayName = u == null || u.FullName == null ? "" : u.FullName.ToString()
+                               }).ToListAsync();
+             
+        }
 
         public async Task<dynamic> DMTypeByDepartmentChart()
         {

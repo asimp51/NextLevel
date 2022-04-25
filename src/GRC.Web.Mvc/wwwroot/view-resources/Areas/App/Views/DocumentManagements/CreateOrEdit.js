@@ -1187,11 +1187,12 @@
             }).done(function (data) {
                 //  abp.notify.info(app.localize('SavedSuccessfully'));
                 //$("#P" + data.id).attr("data-percent", data.progress.toString());
-                var dataR = $("#MasterRecordId").val();
                 abp.event.trigger('app.UpdateCommentVC', {
                     MasterRecordId: $("#id").val(),
                     ModuleId: 6,
-                    UserId: $("#approver").val()
+                    Approver: $("#approver").val(),
+                    Controller: $("#author").val(),
+                    CreatorId: $("#approver").val(),
 
 
                 });
@@ -1332,9 +1333,37 @@
 
         $("#author,#approver,#ReviewRights,#ViewRights,#ViewAndChangeRights").select2({
             templateResult: formatState,
-            templateSelection: formatState1
+            templateSelection: formatState
 
         });
-        //$("#approver").select2({
+        $("#author").change(function () {
+            debugger;
+            //for new option
+            //var newOption = new Option($(this).find("option:selected").text(), $(this).val(), false, false);
+            //$('#ViewAndChangeRights').append(newOption).trigger('change');
+            //$('#ViewRights').append(newOption).trigger('change');
+
+            //for selected trigger
+            var ids = [];
+            ids.push($(this).val());
+            if ($("#approver").val() != "") {
+                ids.push($("#approver").val())
+            }
+            $('#ViewAndChangeRights').val(ids).trigger('change');
+            $('#ViewRights').val(ids).trigger('change');
+        });
+
+        $("#approver").change(function () {
+            var ids = [];
+            ids.push($(this).val());
+            if ($("#author").val() != "") {
+                ids.push($("#author").val())
+            }
+            $('#ViewAndChangeRights').val(ids).trigger('change');
+            $('#ViewRights').val(ids).trigger('change');
+
+        });
+
+
     });
 })(jQuery);

@@ -334,12 +334,12 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> ByCARCategoryChart()
         {
-            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.ByCARCategoryChart();
+            IEnumerable<dynamic> ByCARCategoryChart = await _correctiveActionsAppService.ByCARCategoryChart();
 
-            if (ClassificationData.Count() != 0)
+            if (ByCARCategoryChart.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+                ViewBag.ByCARCategoryChart = JsonConvert.SerializeObject(ChartData(ByCARCategoryChart));
             }
             return PartialView("_ByCARCategoryChart");
         }
@@ -348,26 +348,38 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> ByCARSourceChart()
         {
-            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.ByCARSourceChart();
+            IEnumerable<dynamic> ByCARSourceChart = await _correctiveActionsAppService.ByCARSourceChart();
 
-            if (ClassificationData.Count() != 0)
+            if (ByCARSourceChart.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+                ViewBag.ByCARSourceChart = JsonConvert.SerializeObject(ChartData(ByCARSourceChart));
             }
             return PartialView("_ByCARSourceChart");
         }
 
+        [HttpPost]
+        public async Task<ActionResult> ByCARCountBySource()
+        {
+            IEnumerable<dynamic> ByCARCountBySource = await _correctiveActionsAppService.ByCARCountBySource();
+
+            if (ByCARCountBySource.Count() != 0)
+            {
+
+                ViewBag.ByCARCountBySource = JsonConvert.SerializeObject(ChartData(ByCARCountBySource));
+            }
+            return PartialView("_ByCARCountBySource");
+        }
 
         [HttpPost]
         public async Task<ActionResult> CARByDepartmentChart()
         {
-            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.CARByDepartmentChart();
+            IEnumerable<dynamic> CARByDepartmentChart = await _correctiveActionsAppService.CARByDepartmentChart();
 
-            if (ClassificationData.Count() != 0)
+            if (CARByDepartmentChart.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+                ViewBag.CARByDepartmentChart = JsonConvert.SerializeObject(ChartData(CARByDepartmentChart));
             }
             return PartialView("_CARByDepartmentChart");
         }
@@ -376,12 +388,12 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> CARIssuanceByMonth()
         {
-            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.CARIssuanceByMonth();
+            IEnumerable<dynamic> CARIssuanceByMonth = await _correctiveActionsAppService.CARIssuanceByMonth();
 
-            if (ClassificationData.Count() != 0)
+            if (CARIssuanceByMonth.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartDataYTD(ClassificationData));
+                ViewBag.CARIssuanceByMonth = JsonConvert.SerializeObject(ChartDataYTD(CARIssuanceByMonth));
             }
             return PartialView("_CARIssuanceByMonth");
         }
@@ -390,12 +402,12 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> CARIssuanceByMonthByDepartment()
         {
-            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.CARIssuanceByMonthByDepartment();
+            IEnumerable<dynamic> CARIssuanceByMonthByDepartment = await _correctiveActionsAppService.CARIssuanceByMonthByDepartment();
 
-            if (ClassificationData.Count() != 0)
+            if (CARIssuanceByMonthByDepartment.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartDataYTD(ClassificationData));
+                ViewBag.CARIssuanceByMonthByDepartment = JsonConvert.SerializeObject(ChartDataYTD(CARIssuanceByMonthByDepartment));
             }
             return PartialView("_CARIssuanceByMonthByDepartment");
         }
@@ -404,12 +416,12 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> CARStatusByDepartmentChart()
         {
-            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.CARStatusByDepartmentChart();
+            IEnumerable<dynamic> CARStatusByDepartmentChart = await _correctiveActionsAppService.CARStatusByDepartmentChart();
 
-            if (ClassificationData.Count() != 0)
+            if (CARStatusByDepartmentChart.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+                ViewBag.CARStatusByDepartmentChart = JsonConvert.SerializeObject(ChartData(CARStatusByDepartmentChart));
             }
             return PartialView("_CARStatusByDepartmentChart");
         }
@@ -418,12 +430,11 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> CARCategoryByDepartmentChart()
         {
-            IEnumerable<dynamic> ClassificationData = await _correctiveActionsAppService.CARCategoryByDepartmentChart();
-
-            if (ClassificationData.Count() != 0)
+            IEnumerable<dynamic> CARCategoryByDepartmentChart = await _correctiveActionsAppService.CARCategoryByDepartmentChart();
+            if (CARCategoryByDepartmentChart.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+                ViewBag.CARCategoryByDepartmentChart = JsonConvert.SerializeObject(ChartData(CARCategoryByDepartmentChart));
             }
             return PartialView("_CARCategoryByDepartmentChart");
         }

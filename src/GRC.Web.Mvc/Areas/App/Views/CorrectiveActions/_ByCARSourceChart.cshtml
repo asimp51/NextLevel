@@ -1,0 +1,82 @@
+﻿@using Newtonsoft.Json;
+
+@{
+
+    var ClassificationData = ViewBag.ClassificationData == null ? null : JsonConvert.DeserializeObject(ViewBag.ClassificationData);
+
+
+}
+
+
+<div id="barChart5" style="width:100%; height:400px;"></div>
+
+
+
+<script>
+
+                                var ByClassificationData=      @Html.Raw(ClassificationData);
+
+        if(ByClassificationData != null) {
+
+            google.charts.load('current', { packages: ['corechart', 'bar']});
+            google.charts.setOnLoadCallback(drawChart2);
+        }
+    function drawChart2() {
+        var data = google.visualization.arrayToDataTable(ByClassificationData);
+
+        var options = {
+            //title: 'CAR By Source',
+
+         //   vAxis: { title: 'No Of Audits' },
+          //  hAxis: { title: 'Departments' },
+            backgroundColor: {
+                fill: '#f2f2f2'
+            },
+            seriesType: 'bars',
+           // chartArea: { left: 0, top: 0, width: "100%", height: "100%" }
+            //'width': 650,
+            //'height': 300,
+            //chartArea: {
+            //    left: 40,
+            //    width: '60%'
+            //},
+            legend: {
+                position: 'top'
+            },
+            //width: '100%'
+          //  series: { 5: { type: 'line' } }
+        };
+
+        var chart = new google.visualization.ComboChart(document.getElementById('barChart5'));
+        //chart.draw(data, options);
+        //        var dataArray = []
+        //        debugger;
+        //         for (var i = 0; i < ByDepartmentData.Count; i++) {
+        //             dataArray.push(['Department', '2020 Population', '2010 Population', '2000 Population', '1990 Population'])
+
+        //        }
+
+        //        $.each(ByDepartmentData, function (i, item) {
+        //            dataArray.push([item.cityName, item.populationYear2020, item.populationYear2010, item.populationYear2000, item.populationYear1990]);
+        //        });
+        //        var data = google.visualization.arrayToDataTable(dataArray);
+
+
+        //        var options = {
+        //            title: 'Overall Compliance',
+        //            legend: { alignment: 'center', textStyle: {  fontSize: 12 } },
+        //            is3D: true,
+        //        };
+
+
+
+        //            // Create the chart.
+        //        var chart = new google.visualization.PieChart(document.getElementById('pieChart'));
+        //            // Draw the chart, setting the allowHtml option to true for the tooltips.
+               chart.draw(data, options);
+
+
+
+
+        }
+</script>

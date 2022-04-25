@@ -160,7 +160,7 @@
             },
             columnDefs: [
                 {
-                    targets: 7,
+                    targets: 8,
                     title: 'Actions',
                     orderable: false,
                     render: function (data, type, full, meta) {
@@ -169,7 +169,7 @@
                         //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
                         //    alert("hello")
                         //}
-                        if (full.documentManagement.isApproved == null && (($.inArray(abp.session.userId, toNumbers) != -1) || full.documentManagement.approver == abp.session.userId) && full.documentManagement.creatorUserId != abp.session.userId) {
+                        if (full.documentManagement.isApproved == null && (($.inArray(abp.session.userId, toNumbers) != -1) || full.documentManagement.approver == abp.session.userId || full.documentManagement.author == abp.session.userId) && full.documentManagement.creatorUserId != abp.session.userId) {
                             return `
                           
                             <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/${full.documentManagement.id}' title='Go to Document'>
@@ -269,10 +269,10 @@
                 },
                 {
                     targets: 4,
-                    data: "userName",
+                    data: "UserName2",
                     render: function (userName, type, row, meta) {
                         var $container = $("<span/>");
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.author;
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.approver;
 
                         if (profilePicture) {
                             var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
@@ -288,8 +288,30 @@
                         return $container[0].outerHTML;
                     }
                 },
+
                 {
                     targets: 5,
+                    data: "userName",
+                    render: function (userName3, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.author;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName3);
+                        return $container[0].outerHTML;
+                    }
+                },
+                {
+                    targets: 6,
                     data: "",
                     render: function (userName2, type, row, meta) {
                         var html = "";
@@ -307,11 +329,11 @@
                 },
 
                 {
-                    targets: 6,
-                    data: "userName2",
+                    targets: 7,
+                    data: "userName3",
                     render: function (userName2, type, row, meta) {
                         var $container = $("<span/>");
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.approver;
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.creatorUserId;
 
                         if (profilePicture) {
                             var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
@@ -334,25 +356,47 @@
             serverSide: true,
             processing: true,
             bFilter: false,
-
-            ajax: function (data, callback, settings) {
-                debugger
-
-                var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
-                filter.maxResultCount = data.length;
-                filter.skipCount = data.start;
-                abp.ui.setBusy(_$documentManagementsTable);
-                _documentManagementsService.getAllMasterDoc(filter).done(function (result) {
-                    callback({
-                        recordsTotal: result.totalCount,
-                        recordsFiltered: result.totalCount,
-                        data: result.items
-                    });
-                }).always(function () {
-                    abp.ui.clearBusy(_$documentManagementsTable);
-                });
-
+            listAction: {
+                ajaxFunction: _documentManagementsService.getAllMasterDoc,
+                inputFilter: function () {
+                    return {
+                        filter: $('#DocumentManagementsTableFilter').val(),
+                        documentNameFilter: $('#DocumentNameFilterId').val(),
+                        documentFreeStyleFilter: $('#DocumentFreeStyleFilterId').val(),
+                        filePathFilter: $('#FilePathFilterId').val(),
+                        recordLocationFilter: $('#RecordLocationFilterId').val(),
+                        //   minRetentionFilter:  getDateFilter($('#MinRetentionFilterId')),
+                        //   maxRetentionFilter:  getDateFilter($('#MaxRetentionFilterId')),
+                        minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
+                        maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
+                        disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
+                        documentTypeDocumentTypeNameFilter: $('#documentTypeId').val(),
+                        documentCategoryDocumentCategoryNameFilter: $('#documentCategoryId').val(),
+                        organizationUnitDisplayNameFilter: $('#departmentId').val(),
+                        userNameFilter: $('#UserNameFilterId').val(),
+                        userName2Filter: $('#UserName2FilterId').val()
+                    };
+                }
             },
+
+            //ajax: function (data, callback, settings) {
+            //    debugger
+
+            //    var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
+            //    filter.maxResultCount = data.length;
+            //    filter.skipCount = data.start;
+            //    abp.ui.setBusy(_$documentManagementsTable);
+            //    _documentManagementsService.getAllMasterDoc(filter).done(function (result) {
+            //        callback({
+            //            recordsTotal: result.totalCount,
+            //            recordsFiltered: result.totalCount,
+            //            data: result.items
+            //        });
+            //    }).always(function () {
+            //        abp.ui.clearBusy(_$documentManagementsTable);
+            //    });
+
+            //},
             responsive: true,
             fixedHeader: true,
             dom:
@@ -449,7 +493,7 @@
             //       },
             columnDefs: [
                 {
-                    targets: 9,
+                    targets: 10,
                     title: 'Actions',
                     orderable: false,
                     render: function (data, type, full, meta) {
@@ -551,10 +595,10 @@
                 },
                 {
                     targets: 6,
-                    data: "userName",
+                    data: "userName2",
                     render: function (userName, type, row, meta) {
                         var $container = $("<span/>");
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.author;
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.approver;
 
                         if (profilePicture) {
                             var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
@@ -570,12 +614,36 @@
                         return $container[0].outerHTML;
                     }
                 },
+
                 {
                     targets: 7,
-                    data: "userName2",
+                    data: "userName",
+                    render: function (userName3, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.author;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName3);
+                        return $container[0].outerHTML;
+                    }
+                },
+
+
+                {
+                    targets: 8,
+                    data: "userName3",
                     render: function (userName2, type, row, meta) {
                         var $container = $("<span/>");
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.approver;
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.creatorUserId;
 
                         if (profilePicture) {
                             var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
@@ -590,10 +658,9 @@
                         $container.append(userName2);
                         return $container[0].outerHTML;
                     }
-
                 },
                 {
-                    targets: 8,
+                    targets: 9,
                     data: "documentManagement.effectiveDate",
                     name: "effectiveDate",
                     render: function (effectiveDate) {

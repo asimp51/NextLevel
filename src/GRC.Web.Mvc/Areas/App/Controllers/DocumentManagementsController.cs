@@ -871,6 +871,7 @@ namespace GRC.Web.Areas.App.Controllers
                 DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
                 DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
                 DocumentManagementUserList = await _documentManagementsAppService.GetAllUserForTableDropdown(),
+                DocumentManagementControllerList= await _documentManagementsAppService.GetAllDocumentControllerForTableDropdown(),
                 MemberedEditor = MemberedEditor,
                 MemberedReviewer = MemberedReviewer,
                 MemberedViewer = MemberedViewer,
@@ -981,10 +982,10 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId, int? ModuleId)
+        public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId, int? ModuleId, long? Approver, long? Controller, long? CreatorId)
         {
 
-            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId });
+            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId,  Approver= Approver, Controller= Controller, CreatorId= CreatorId });
         }
 
         [HttpPost]
@@ -1199,12 +1200,12 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> ByDocCategoryCount()
         {
-            IEnumerable<dynamic> ClassificationData = await _documentManagementsAppService.ByDocCategoryCount();
+            IEnumerable<dynamic> ByDocCategoryCount = await _documentManagementsAppService.ByDocCategoryCount();
 
-            if (ClassificationData.Count() != 0)
+            if (ByDocCategoryCount.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+                ViewBag.ByDocCategoryCount = JsonConvert.SerializeObject(ChartData(ByDocCategoryCount));
             }
             return PartialView("_ByDocCategoryCount");
         }
@@ -1213,12 +1214,12 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> ByDocTypeCount()
         {
-            IEnumerable<dynamic> ClassificationData = await _documentManagementsAppService.ByDocTypeCount();
+            IEnumerable<dynamic> ByDocTypeCount = await _documentManagementsAppService.ByDocTypeCount();
 
-            if (ClassificationData.Count() != 0)
+            if (ByDocTypeCount.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+                ViewBag.ByDocTypeCount = JsonConvert.SerializeObject(ChartData(ByDocTypeCount));
             }
             return PartialView("_ByDocTypeCount");
         }
@@ -1227,12 +1228,12 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> DMCategoryByDepartmentChart()
         {
-            IEnumerable<dynamic> ClassificationData = await _documentManagementsAppService.DMCategoryByDepartmentChart();
+            IEnumerable<dynamic> DMCategoryByDepartmentChart = await _documentManagementsAppService.DMCategoryByDepartmentChart();
 
-            if (ClassificationData.Count() != 0)
+            if (DMCategoryByDepartmentChart.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+                ViewBag.DMCategoryByDepartmentChart = JsonConvert.SerializeObject(ChartData(DMCategoryByDepartmentChart));
             }
             return PartialView("_DMCategoryByDepartmentChart");
         }
@@ -1241,12 +1242,12 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> DMTypeByDepartmentChart()
         {
-            IEnumerable<dynamic> ClassificationData = await _documentManagementsAppService.DMTypeByDepartmentChart();
+            IEnumerable<dynamic> DMTypeByDepartmentChart = await _documentManagementsAppService.DMTypeByDepartmentChart();
 
-            if (ClassificationData.Count() != 0)
+            if (DMTypeByDepartmentChart.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+                ViewBag.DMTypeByDepartmentChart = JsonConvert.SerializeObject(ChartData(DMTypeByDepartmentChart));
             }
             return PartialView("_DMTypeByDepartmentChart");
         }

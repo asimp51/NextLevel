@@ -505,7 +505,7 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
 
 }
-
+<input type="hidden" id="CreatorId" name="creatorUserId" value="@Model.DocumentManagement.CreatorUserId" />
 <div class="subheader">
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-books"></i>@L("DocumentManagement")
@@ -566,124 +566,93 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
     }
 </div>
-<div class="row">
+<div class="row border">
     <div class="col-lg-12">
-
-        @if (!Model.IsEditMode || IsMOC==true)
+        @if (!Model.IsEditMode || IsMOC == true)
         {
         <form id="DocumentManagementInformationsForm" name="DocumentManagementInformationsForm" method="post" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/DocumentManagements/AddFile">
 
-            <div class="panel-content">
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" name="id" value="@Model.DocumentManagement.Id" />
+            }
 
-                <div class="row pt-3">
+        <div class="panel-content mt-3">
+            <button class="btn btn-primary ml-auto waves-effect waves-themed" style="float:right" type="submit">@L("Save")</button>
 
-                    <div class="col-xl-6">
-                        <div class="card border mb-g">
-                            <!-- notice the additions of utility paddings and display properties on .card-header -->
-                            <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
-                                <!-- we wrap header title inside a span tag with utility padding -->
-                                <div class="card-title">
-                                    <i class="fal fa-file-alt"></i>
-                                    <b>@L("DOCUMENTINFORMATION")</b>
+            <ul class="nav nav-pills" role="tablist">
+                <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("DOCUMENTINFORMATION")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("REVIEWAPPROVALWORKFLOW")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>@L("RIGHTSADMINISTRATION")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-7"><i class="fal fa-clock mr-1"></i>@L("Document")</a></li>
+
+            </ul>
+
+            <div class="tab-content py-3">
+                <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
+                    <div class="card-body">
+
+
+
+
+                        <div class="row">
+                            <div class="col-md-6 mt-3">
+                                <div class="form-group">
+
+                                    <label class="form-label">@L("Department")*</label>
+                                    @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DepartmentId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
                                 </div>
-                                @*<button class="btn btn-icon btn-xs btn-danger ml-auto fs-xl waves-effect waves-themed" data-toggle="dropdown">
-                            <i class="fal fa-ellipsis-v"></i>
-                        </button>
-                        <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
-                            <button class="dropdown-item">
-                                Option 1
-                            </button>
-                            <button class="dropdown-item">
-                                Option 2
-                            </button>
-                            <div class="dropdown-divider m-0"></div>
-                            <button class="dropdown-item">
-                                Refresh
-                            </button>
-                        </div>*@
                             </div>
-                            <div class="card-body">
-                                @if (Model.IsEditMode)
-                                {
-                                    <input type="hidden" name="id" value="@Model.DocumentManagement.Id" />
-                                }
+                            <div class="col-md-3 mt-3">
+                                <div class="form-group">
 
-
-
-                                <div class="row">
-                                    <div class="col-md-6 mt-3">
-                                        <div class="form-group">
-
-                                            <label class="form-label">@L("Department")*</label>
-                                            @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DepartmentId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 mt-3">
-                                        <div class="form-group">
-
-                                            <label class="form-label">@L("DocumentType")*</label>
-                                            @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DocumentTypeId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
-                                        </div>
-                                    </div>
-                                    <div class="col-md-9 mt-3">
-                                        <div class="form-group">
-
-                                            <label class="form-label">@L("DocumentName")*</label>
-                                            <input class="form-control form-control-sm" id="DocumentManagement_DocumentName" required value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3 mt-3">
-                                        <div class="form-group">
-
-                                            <label class="form-label">@L("DocumentCode")*</label>
-                                            <input class="form-control form-control-sm" id="DocumentManagement_DocumentCode" required placeholder="@L("DocumentCode")" value="@Model.DocumentManagement.DocumentCode" type="text" name="documentCode" />
-                                        </div>
-                                    </div>
-
-
-                                    <div class="col-md-6 mt-3">
-                                        <div class="form-group">
-                                            <label class="form-label">@L("DocumentCurrentVersion")</label>
-                                            <input class="form-control form-control-sm" id="DocumentManagement_DocumentVersion" placeholder="@L("DocumentVersion")" value="@Model.DocumentManagement.DocumentVersion" type="text" name="documentVersion" />
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 mt-3">
-                                        <div class="form-group">
-                                            <label class="form-label">@L("DocumentCategory")*</label>
-                                            @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DocumentCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "js-example-basic-single js-states form-control", @required = "required" })
-
-                                        </div>
-                                    </div>
+                                    <label class="form-label">@L("DocumentTypeId")*</label>
+                                    @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DocumentTypeId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
                                 </div>
-
-
-
                             </div>
+                            <div class="col-md-3 mt-3">
+                                <div class="form-group">
+                                    <label class="form-label">@L("DocumentCategory")*</label>
+                                    @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DocumentCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "js-example-basic-single js-states form-control", @required = "required" })
+
+                                </div>
+                            </div>
+                            <div class="col-md-6 mt-3">
+                                <div class="form-group">
+
+                                    <label class="form-label">@L("DocumentName")*</label>
+                                    <input class="form-control form-control-sm" id="DocumentManagement_DocumentName" required value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
+                                </div>
+                            </div>
+                            <div class="col-md-3 mt-3">
+                                <div class="form-group">
+
+                                    <label class="form-label">@L("DocumentCode")*</label>
+                                    <input class="form-control form-control-sm" id="DocumentManagement_DocumentCode" required placeholder="@L("DocumentCode")" value="@Model.DocumentManagement.DocumentCode" type="text" name="documentCode" />
+                                </div>
+                            </div>
+
+
+                            <div class="col-md-3 mt-3">
+                                <div class="form-group">
+                                    <label class="form-label">@L("DocumentCurrentVersion")</label>
+                                    <input class="form-control form-control-sm" id="DocumentManagement_DocumentVersion" placeholder="@L("DocumentVersion")" value="@Model.DocumentManagement.DocumentVersion" type="text" name="documentVersion" />
+                                </div>
+                            </div>
+
                         </div>
+
+
+
                     </div>
 
-                    <div class="col-xl-3">
-                        <div class="card border mb-g">
-                            <!-- notice the additions of utility paddings and display properties on .card-header -->
-                            <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
-                                <!-- we wrap header title inside a div tag with utility padding -->
-                                <div class="card-title">
-                                    <i class="fal fa-pen"></i>
-                                    <b>@L("REVIEWAPPROVALWORKFLOW")</b>
-                                </div>
-                                @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
-                            Add new
-                        </button>
-                        <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
-                            <i class="fal fa-arrow-down"></i>
-                        </button>*@
-                            </div>
-                            <div class="card-body">
-                                <div class="form-group">
-                                    <label>@L("Author")*</label>
+                </div>
+                <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
 
-                                    @Html.DropDownList("author", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Author.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
-                                </div>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div class="col-md-6 mt-3">
                                 <div class="form-group">
 
                                     <label class="">@L("DocumentManagent_Reviewers")</label>
@@ -705,262 +674,190 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
                                     </select>
                                 </div>
-
+                            </div>
+                            <div class="col-md-3 mt-3">
                                 <div class="form-group">
 
                                     <label class="">@L("DocumentManagement_Approver")*</label>
                                     @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="col-xl-3">
-                        <div class="card border mb-0">
-                            <!-- notice the additions of utility paddings and display properties on .card-header -->
-                            <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
-                                <!-- we wrap header title inside a span tag with utility padding -->
-                                <div class="card-title">
-                                    <i class="fal fa-user-lock"></i>
-                                    <b>@L("RIGHTSADMINISTRATION")</b>
-                                </div>
-                                @*<div class="custom-control d-flex custom-switch ml-auto">
-                            <input id="demo-switch" type="checkbox" class="custom-control-input" checked="checked">
-                            <label class="custom-control-label fw-500" for="demo-switch"></label>
-                        </div>*@
-                            </div>
-                            <div class="card-body">
-                                <div class="form-group">
-                                    <label>@L("ViewRights")</label>
-
-                                    <select id="ViewRights" name="viewRights[]" class="form-control select2" multiple>
-                                        <option value="" disabled>Please Select</option>
-
-                                        @foreach (var flag in Model.DocumentManagementUserList)
-                                        {
-
-                                            if (Model.MemberedViewer != null && Model.MemberedViewer.Contains(flag.Id))
-                                            {
-                                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                            }
-                                            else
-                                            {
-                                                <option value="@flag.Id">@flag.DisplayName</option>
-                                            }
-
-                                        }
-                                    </select>
-                                </div>
-
-
+                            <div class="col-md-3 mt-3">
                                 <div class="form-group">
 
-                                    <label class="">@L("ViewAndChangeRights")</label>
-                                    <select id="ViewAndChangeRights" name="viewAndChangeRights[]" class="form-control select2" multiple>
-                                        <option value="" disabled>Please Select</option>
-                                        @foreach (var flag in Model.DocumentManagementUserList)
-                                        {
+                                    <label>@L("DocumentController")*</label>
 
-                                            if (Model.MemberedEditor != null && Model.MemberedEditor.Contains(flag.Id))
-                                            {
-                                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                            }
-                                            else
-                                            {
-                                                <option value="@flag.Id">@flag.DisplayName</option>
-                                            }
-
-                                        }
-
-                                    </select>
+                                    @Html.DropDownList("author", new SelectList(Model.DocumentManagementControllerList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Author.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
                                 </div>
                             </div>
+
+
+
                         </div>
+
 
                     </div>
                 </div>
-                <div class="row pt-3">
+                `
+                <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>@L("ViewRights")</label>
 
-                    <div class="col-xl-12">
-                        <div class="card border mb-g">
-                            <!-- notice the additions of utility paddings and display properties on .card-header -->
-                            <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
-                                <!-- we wrap header title inside a span tag with utility padding -->
-                                <div class="card-title">
-                                    <b>Select your option</b>
+                            <select id="ViewRights" name="viewRights[]" class="form-control select2" multiple>
+                                <option value="" disabled>Please Select</option>
+
+                                @foreach (var flag in Model.DocumentManagementUserList)
+                                {
+
+                                    if (Model.MemberedViewer != null && Model.MemberedViewer.Contains(flag.Id))
+                                    {
+                                        <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@flag.Id">@flag.DisplayName</option>
+                                    }
+
+                                }
+                            </select>
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label class="">@L("ViewAndChangeRights")</label>
+                            <select id="ViewAndChangeRights" name="viewAndChangeRights[]" class="form-control select2" multiple>
+                                <option value="" disabled>Please Select</option>
+                                @foreach (var flag in Model.DocumentManagementUserList)
+                                {
+
+                                    if (Model.MemberedEditor != null && Model.MemberedEditor.Contains(flag.Id))
+                                    {
+                                        <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@flag.Id">@flag.DisplayName</option>
+                                    }
+
+                                }
+
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="js_pill_border_icon-7" role="tabpanel">
+                    <div class="card-body">
+
+
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="documentTemplateType" value="1" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == 1 ? "checked=\"checked\"" : "")>
+                                        <label class="custom-control-label" for="Objective_OrganizationUnitId">@L("FreeStyle")</label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input type="radio" class="custom-control-input" id="Objective_IsTeam" name="documentTemplateType" value="2" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == 2 ? "checked=\"checked\"" : "")>
+                                        <label class="custom-control-label" for="Objective_IsTeam">@L("DraftDocument")</label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input type="radio" class="custom-control-input" id="Objective_IsTeam2" name="documentTemplateType" value="3" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == 3 ? "checked=\"checked\"" : "")>
+                                        <label class="custom-control-label" for="Objective_IsTeam2"> @L("UploadDraftDocument")</label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input type="radio" class="custom-control-input" id="Objective_IsTeam3" name="documentTemplateType" value="4" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == 4 ? "checked=\"checked\"" : "")>
+                                        <label class="custom-control-label" for="Objective_IsTeam3"> @L("MakeFlowChart")</label>
+                                    </div>
+
+
                                 </div>
-                            </div>
-                            <div class="card-body">
+                                <div class="form-group">
 
+                                    <input type="hidden" id="DocumentFreeStyle" name="documentFreeStyle" />
 
+                                    <div class="form-group row" id="freestyle" style="display:none">
 
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="form-group">
-                                            <div class="custom-control custom-radio custom-control-inline">
-                                                <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="documentTemplateType" value="1" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == 1 ? "checked=\"checked\"" : "")>
-                                                <label class="custom-control-label" for="Objective_OrganizationUnitId">@L("FreeStyle")</label>
-                                            </div>
-                                            <div class="custom-control custom-radio custom-control-inline">
-                                                <input type="radio" class="custom-control-input" id="Objective_IsTeam" name="documentTemplateType" value="2" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == 2 ? "checked=\"checked\"" : "")>
-                                                <label class="custom-control-label" for="Objective_IsTeam">@L("DraftDocument")</label>
-                                            </div>
-                                            <div class="custom-control custom-radio custom-control-inline">
-                                                <input type="radio" class="custom-control-input" id="Objective_IsTeam2" name="documentTemplateType" value="3" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == 3 ? "checked=\"checked\"" : "")>
-                                                <label class="custom-control-label" for="Objective_IsTeam2"> @L("UploadDraftDocument")</label>
-                                            </div>
-                                            <div class="custom-control custom-radio custom-control-inline">
-                                                <input type="radio" class="custom-control-input" id="Objective_IsTeam3" name="documentTemplateType" value="4" @Html.Raw(Model.DocumentManagement.DocumentTemplateType == 4 ? "checked=\"checked\"" : "")>
-                                                <label class="custom-control-label" for="Objective_IsTeam3"> @L("MakeFlowChart")</label>
-                                            </div>
-
-
-                                        </div>
-                                        <div class="form-group">
-
-                                            <input type="hidden" id="DocumentFreeStyle" name="documentFreeStyle" />
-
-                                            <div class="form-group row" id="freestyle" style="display:none">
-
-                                                <div class="container">
-                                                    <textarea id="editor" name="editor">
+                                        <div class="container">
+                                            <textarea id="editor" name="editor">
 	
 	</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="col" id="template" style="display:none">
+                                        <ul class="nav nav-tabs mt-6" role="tablist">
+                                            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab">@L("PurposeAndScope")</a></li>
+                                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab">@L("OverallResponsibility")</a></li>
+                                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab">@L("ProcessSteps")</a></li>
+                                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-4" role="tab">@L("AssociatedRecord")</a></li>
+                                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-5" role="tab">@L("ConfidentialityStatement")</a></li>
+
+                                        </ul>
+                                        <div class="tab-content p-3">
+                                            <div class="tab-pane fade show active" id="tab_direction-1" role="tabpanel">
+
+                                                <div class="form-group">
+                                                    @*<label for="RiskHazard_ExistingControls">Existing controls</label>*@
+                                                    <textarea rows="4" class="form-control" name="purpose">@Model.DocumentManagement.Purpose</textarea>
                                                 </div>
                                             </div>
-                                            <div class="col" id="template" style="display:none">
-                                                <ul class="nav nav-tabs mt-6" role="tablist">
-                                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab">@L("PurposeAndScope")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab">@L("OverallResponsibility")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab">@L("ProcessSteps")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-4" role="tab">@L("AssociatedRecord")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-5" role="tab">@L("ConfidentialityStatement")</a></li>
+                                            <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
 
-                                                </ul>
-                                                <div class="tab-content p-3">
-                                                    <div class="tab-pane fade show active" id="tab_direction-1" role="tabpanel">
+                                                <div class="form-group">
+                                                    @*<label for="RiskHazard_ExistingControls">Existing controls</label>*@
+                                                    <textarea rows="4" class="form-control" name="processOwner">@Model.DocumentManagement.ProcessOwner</textarea>
 
-                                                        <div class="form-group">
-                                                            @*<label for="RiskHazard_ExistingControls">Existing controls</label>*@
-                                                            <textarea rows="4" class="form-control" name="purpose">@Model.DocumentManagement.Purpose</textarea>
-                                                        </div>
-                                                    </div>
-                                                    <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                                                </div>
+                                            </div>
+                                            <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                                                <div id="demowindow">
+                                                    <div id="edittable2"></div>
+                                                    @*<table id="ProcessMap" class="table table-bordered table-condensed">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>@L("SectionNo")</th>
+                                                            <th>@L("KeyProcessTitle")</th>
+                                                            <th>@L("SubSectionNo")</th>
+                                                            <th>@L("ActivityDescription")</th>
+                                                            <th>@L("Responsibility")</th>
+                                                            <th>@L("RelatedRecords")</th>
 
-                                                        <div class="form-group">
-                                                            @*<label for="RiskHazard_ExistingControls">Existing controls</label>*@
-                                                            <textarea rows="4" class="form-control" name="processOwner">@Model.DocumentManagement.ProcessOwner</textarea>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>1</td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>*@
+                                                    @*<a href="javascript:void(0);" class="btn btn-outline-success btn-icon waves-effect waves-themed addProcess">
+                                                    <i class="fal fa-plus"></i>
+                                                </a>*@
+                                                </div>
 
-                                                        </div>
-                                                    </div>
-                                                    <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
-                                                        <div id="demowindow">
-                                                            <div id="edittable2"></div>
-                                                            @*<table id="ProcessMap" class="table table-bordered table-condensed">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>@L("SectionNo")</th>
-                                                                <th>@L("KeyProcessTitle")</th>
-                                                                <th>@L("SubSectionNo")</th>
-                                                                <th>@L("ActivityDescription")</th>
-                                                                <th>@L("Responsibility")</th>
-                                                                <th>@L("RelatedRecords")</th>
+                                                @*<div id="kt_repeater_1" class="repeater">
+                                                <div class="col-lg-12" data-repeater-list="Repeated">
 
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            <tr>
-                                                                <td>1</td>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td></td>
-                                                                <td></td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>*@
-                                                            @*<a href="javascript:void(0);" class="btn btn-outline-success btn-icon waves-effect waves-themed addProcess">
-                                                        <i class="fal fa-plus"></i>
-                                                    </a>*@
-                                                        </div>
-
-                                                        @*<div id="kt_repeater_1" class="repeater">
-                                                    <div class="col-lg-12" data-repeater-list="Repeated">
-
-                                                        @if (Model.IsEditMode)
+                                                    @if (Model.IsEditMode)
+                                                    {
+                                                        for (int j = 0; j < Model.DocumentProcessList.Count; j++)
                                                         {
-                                                            for (int j = 0; j < Model.DocumentProcessList.Count; j++)
-                                                            {
-                                                                <div class="col-lg-12" id="outer" data-repeater-item>
-                                                                    <input type="hidden" id="ProcessId" value="@Model.DocumentProcessList[j].Id" />
+                                                            <div class="col-lg-12" id="outer" data-repeater-item>
+                                                                <input type="hidden" id="ProcessId" value="@Model.DocumentProcessList[j].Id" />
 
-                                                                    <div class="form-group row">
-
-                                                                        <div class="col-lg-5">
-                                                                            <label for="DocumentProcess_ProcessName">@L("ProcessName")</label>
-                                                                            <textarea class="form-control" id="DocumentProcess_ProcessName" value="@Model.DocumentProcessList[j].ProcessName" type="text" name="processName">@Model.DocumentProcessList[j].ProcessName</textarea>
-                                                                        </div>
-                                                                        <div class="col-lg-2" style="padding-top:30px">
-                                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
-                                                                                <i class="la la-trash-o"></i>
-                                                                            </a>
-                                                                        </div>
-                                                                    </div>
-
-                                                                    <div class="inner-repeater">
-
-                                                                        <div id="inner" data-repeater-list="Repeated0">
-                                                                            @for (int i = 0; i < Model.DocumentProcessList[j].DocumentActivityList.Count; i++)
-                                                                            {
-                                                                                <div data-repeater-item>
-                                                                                    <input type="hidden" id="ActivityId" value="@Model.DocumentProcessList[j].DocumentActivityList[i].Id" />
-
-                                                                                    <div class="form-group row">
-                                                                                        <div class="col-md-3">
-                                                                                            <label for="DocumentActivity_Activity">@L("Activity")</label>
-                                                                                            <input class="form-control" id="DocumentActivity_Activity" value="@Model.DocumentProcessList[j].DocumentActivityList[i].Activity" type="text" name="activity" />
-
-                                                                                        </div>
-                                                                                        <div class="col-md-3">
-                                                                                            <label for="DocumentActivity_ResponsibilityName">@L("ResponsibilityName")</label>
-                                                                                            <input class="form-control" id="DocumentActivity_ResponsibilityName" value="@Model.DocumentProcessList[j].DocumentActivityList[i].ResponsibilityName" type="text" name="responsibilityName" />
-                                                                                        </div>
-                                                                                        <div class="col-md-3">
-                                                                                            <label for="DocumentActivity_Records">@L("Records")</label>
-                                                                                            <input class="form-control" id="DocumentActivity_Records" value="@Model.DocumentProcessList[j].DocumentActivityList[i].Records" type="text" name="records" />
-                                                                                        </div>
-                                                                                        <div class="col-lg-2" style="padding-top:30px">
-                                                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
-                                                                                                <i class="la la-trash-o"></i>
-                                                                                            </a>
-                                                                                        </div>
-                                                                                    </div>
-
-
-                                                                                </div>
-                                                                            }
-                                                                        </div>
-                                                                        <div class="form-group row my-3">
-                                                                            <div class="col-lg-4">
-                                                                                <div data-repeater-create="" class="btn btn-labeled btn-primary">
-                                                                                    <span class="btn-label"><i class="la la-plus"></i></span>
-                                                                                    Add Activity
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            }
-
-                                                        }
-
-                                                        else
-                                                        {
-                                                            <div data-repeater-item>
                                                                 <div class="form-group row">
+
                                                                     <div class="col-lg-5">
                                                                         <label for="DocumentProcess_ProcessName">@L("ProcessName")</label>
-                                                                        <textarea class="form-control" id="DocumentProcess_ProcessName" type="text" name="processName"></textarea>
+                                                                        <textarea class="form-control" id="DocumentProcess_ProcessName" value="@Model.DocumentProcessList[j].ProcessName" type="text" name="processName">@Model.DocumentProcessList[j].ProcessName</textarea>
                                                                     </div>
                                                                     <div class="col-lg-2" style="padding-top:30px">
                                                                         <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
@@ -970,29 +867,37 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                                                 </div>
 
                                                                 <div class="inner-repeater">
-                                                                    <div data-repeater-list="Repeated0">
-                                                                        <div data-repeater-item>
-                                                                            <div class="form-group row">
-                                                                                <div class="col-md-3">
-                                                                                    <label for="DocumentActivity_Activity">@L("Activity")</label>
-                                                                                    <input class="form-control" id="DocumentActivity_Activity" value="" type="text" name="activity" />
 
+                                                                    <div id="inner" data-repeater-list="Repeated0">
+                                                                        @for (int i = 0; i < Model.DocumentProcessList[j].DocumentActivityList.Count; i++)
+                                                                        {
+                                                                            <div data-repeater-item>
+                                                                                <input type="hidden" id="ActivityId" value="@Model.DocumentProcessList[j].DocumentActivityList[i].Id" />
+
+                                                                                <div class="form-group row">
+                                                                                    <div class="col-md-3">
+                                                                                        <label for="DocumentActivity_Activity">@L("Activity")</label>
+                                                                                        <input class="form-control" id="DocumentActivity_Activity" value="@Model.DocumentProcessList[j].DocumentActivityList[i].Activity" type="text" name="activity" />
+
+                                                                                    </div>
+                                                                                    <div class="col-md-3">
+                                                                                        <label for="DocumentActivity_ResponsibilityName">@L("ResponsibilityName")</label>
+                                                                                        <input class="form-control" id="DocumentActivity_ResponsibilityName" value="@Model.DocumentProcessList[j].DocumentActivityList[i].ResponsibilityName" type="text" name="responsibilityName" />
+                                                                                    </div>
+                                                                                    <div class="col-md-3">
+                                                                                        <label for="DocumentActivity_Records">@L("Records")</label>
+                                                                                        <input class="form-control" id="DocumentActivity_Records" value="@Model.DocumentProcessList[j].DocumentActivityList[i].Records" type="text" name="records" />
+                                                                                    </div>
+                                                                                    <div class="col-lg-2" style="padding-top:30px">
+                                                                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
+                                                                                            <i class="la la-trash-o"></i>
+                                                                                        </a>
+                                                                                    </div>
                                                                                 </div>
-                                                                                <div class="col-md-3">
-                                                                                    <label for="DocumentActivity_ResponsibilityName">@L("ResponsibilityName")</label>
-                                                                                    <input class="form-control" id="DocumentActivity_ResponsibilityName" value="" type="text" name="responsibilityName" />
-                                                                                </div>
-                                                                                <div class="col-md-3">
-                                                                                    <label for="DocumentActivity_Records">@L("Records")</label>
-                                                                                    <input class="form-control" id="DocumentActivity_Records" value="" type="text" name="records" />
-                                                                                </div>
-                                                                                <div class="col-lg-2" style="padding-top:30px">
-                                                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
-                                                                                        <i class="la la-trash-o"></i>
-                                                                                    </a>
-                                                                                </div>
+
+
                                                                             </div>
-                                                                        </div>
+                                                                        }
                                                                     </div>
                                                                     <div class="form-group row my-3">
                                                                         <div class="col-lg-4">
@@ -1004,325 +909,381 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                                                     </div>
                                                                 </div>
                                                             </div>
-
-
-
-
-
                                                         }
-                                                    </div>
 
-                                                    <div class="form-group row">
-                                                        <div class="col-lg-4">
-                                                            <div data-repeater-create="" class="btn btn-labeled btn-primary">
-                                                                <span class="btn-label"><i class="la la-plus"></i></span>
-                                                                Add Process
+                                                    }
+
+                                                    else
+                                                    {
+                                                        <div data-repeater-item>
+                                                            <div class="form-group row">
+                                                                <div class="col-lg-5">
+                                                                    <label for="DocumentProcess_ProcessName">@L("ProcessName")</label>
+                                                                    <textarea class="form-control" id="DocumentProcess_ProcessName" type="text" name="processName"></textarea>
+                                                                </div>
+                                                                <div class="col-lg-2" style="padding-top:30px">
+                                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
+                                                                        <i class="la la-trash-o"></i>
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="inner-repeater">
+                                                                <div data-repeater-list="Repeated0">
+                                                                    <div data-repeater-item>
+                                                                        <div class="form-group row">
+                                                                            <div class="col-md-3">
+                                                                                <label for="DocumentActivity_Activity">@L("Activity")</label>
+                                                                                <input class="form-control" id="DocumentActivity_Activity" value="" type="text" name="activity" />
+
+                                                                            </div>
+                                                                            <div class="col-md-3">
+                                                                                <label for="DocumentActivity_ResponsibilityName">@L("ResponsibilityName")</label>
+                                                                                <input class="form-control" id="DocumentActivity_ResponsibilityName" value="" type="text" name="responsibilityName" />
+                                                                            </div>
+                                                                            <div class="col-md-3">
+                                                                                <label for="DocumentActivity_Records">@L("Records")</label>
+                                                                                <input class="form-control" id="DocumentActivity_Records" value="" type="text" name="records" />
+                                                                            </div>
+                                                                            <div class="col-lg-2" style="padding-top:30px">
+                                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
+                                                                                    <i class="la la-trash-o"></i>
+                                                                                </a>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group row my-3">
+                                                                    <div class="col-lg-4">
+                                                                        <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                                                                            <span class="btn-label"><i class="la la-plus"></i></span>
+                                                                            Add Activity
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                    </div>
 
-                                                </div>*@
-                                                    </div>
-                                                    <div class="tab-pane fade" id="tab_direction-4" role="tabpanel">
-                                                        <div id="RelatedR"></div>
-                                                    </div>
-                                                    <div class="tab-pane fade" id="tab_direction-5" role="tabpanel">
 
-                                                        <div class="form-group">
-                                                            @*<label for="RiskHazard_ExistingControls">Existing controls</label>*@
-                                                            <textarea rows="4" class="form-control" name="statement">@Model.DocumentManagement.Statement</textarea>
+
+
+
+                                                    }
+                                                </div>
+
+                                                <div class="form-group row">
+                                                    <div class="col-lg-4">
+                                                        <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                                                            <span class="btn-label"><i class="la la-plus"></i></span>
+                                                            Add Process
                                                         </div>
                                                     </div>
                                                 </div>
 
-
+                                            </div>*@
                                             </div>
-                                            <div id="explorer" style="display:none">
-
-                                                <div class="dropzone needsclick" id="myDropzone">
-                                                    <div class="dz-message needsclick">
-                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                        <br>
-                                                    </div>
-                                                </div>
+                                            <div class="tab-pane fade" id="tab_direction-4" role="tabpanel">
+                                                <div id="RelatedR"></div>
                                             </div>
+                                            <div class="tab-pane fade" id="tab_direction-5" role="tabpanel">
 
-                                            <div id="flowchart" style="display:none">
-                                                <script>
-                                                    function getConnectorDefaults(args, diagram) {
-                                                        args.targetDecorator.height = 5;
-                                                        args.targetDecorator.width = 5;
-                                                        args.style.strokeColor = '#797979';
-                                                        args.targetDecorator.style = { fill: '#797979', strokeColor: '#797979' };
-                                                        return args;
-                                                    }
-
-                                                    //function dragEnter(args) {
-                                                    //    var obj = args.element;
-                                                    //    if (obj) {
-                                                    //        var ratio = 100 / obj.width;
-                                                    //        obj.width = 100;
-                                                    //        obj.height *= ratio;
-                                                    //    }
-                                                    //}
-
-
-                                                    function fitToPage() {
-                                                        var diagram = document.getElementById("container").ej2_instances[0];
-                                                        diagram.fitToPage();
-                                                    }
-
-                                                    function getNodeDefaults(symbol) {
-                                                        if (symbol.id === 'Terminator' || symbol.id === 'Process' || symbol.id === 'Delay') {
-                                                            symbol.width = 80;
-                                                            symbol.height = 40;
-                                                        } else if (symbol.id === 'Decision' || symbol.id === 'Document' || symbol.id === 'PreDefinedProcess' ||
-                                                            symbol.id === 'PaperTap' || symbol.id === 'DirectData' || symbol.id === 'MultiDocument' || symbol.id === 'Data') {
-                                                            symbol.width = 50;
-                                                            symbol.height = 40;
-                                                        } else {
-                                                            symbol.width = 50;
-                                                            symbol.height = 50;
-                                                        }
-                                                        symbol.style.strokeColor = "#757575";
-                                                    }
-                                                    function getSymbolInfo(symbol) {
-                                                        return { fit: true };
-                                                    }
-
-                                                    function toolbarClick(args) {
-                                                        var diagram = document.getElementById("container1").ej2_instances[0];
-                                                        if (args.item.text === 'New') {
-                                                            diagram.clear();
-                                                        } else if (args.item.text === 'Load') {
-                                                            document.getElementsByClassName('e-file-select-wrap')[0].querySelector('button').click();
-                                                        } else if (args.item.id === 'palette-icon') {
-                                                            openPalette();
-                                                        } else {
-                                                            download(diagram.saveDiagram());
-                                                        }
-                                                    }
-
-                                                    function onUploadSuccess(args) {
-                                                        var file1 = args.file;
-                                                        var file = file1.rawFile;
-                                                        let reader = new FileReader();
-                                                        reader.readAsText(file);
-                                                        reader.onloadend = loadDiagram;
-                                                    }
-
-                                                    function loadDiagram(event) {
-                                                        var diagram = document.getElementById("container1").ej2_instances[0];
-                                                        diagram.loadDiagram((event.target).result);
-                                                    }
-
-                                                    function download(data) {
-                                                        if (window.navigator.msSaveBlob) {
-                                                            var blob = new Blob([data], { type: 'data:text/json;charset=utf-8,' });
-                                                            window.navigator.msSaveOrOpenBlob(blob, 'Diagram.json');
-                                                        } else {
-                                                            var dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(data);
-                                                            var a = document.createElement('a');
-                                                            a.href = dataStr;
-                                                            a.download = 'Diagram.json';
-                                                            document.body.appendChild(a);
-                                                            a.click();
-                                                            a.remove();
-                                                        }
-                                                    }
-
-                                                    function getPorts(obj) {
-                                                        var ports = [
-                                                            { id: 'port1', shape: 'Circle', offset: { x: 0, y: 0.5 } },
-                                                            { id: 'port2', shape: 'Circle', offset: { x: 0.5, y: 1 } },
-                                                            { id: 'port3', shape: 'Circle', offset: { x: 1, y: .5 } },
-                                                            { id: 'port4', shape: 'Circle', offset: { x: .5, y: 0 } }
-                                                        ];
-                                                        var additionalports =
-                                                            [{ id: 'port2', shape: 'Circle', offset: { x: 0.5, y: 1 } },
-                                                            { id: 'port4', shape: 'Circle', offset: { x: .5, y: 0 } }];
-                                                        if (obj.id === 'Data') {
-                                                            return additionalports;
-                                                        } else {
-                                                            return ports;
-                                                        }
-                                                    }
-
-                                                    function getSymbolInfo(symbol) {
-                                                        return { tooltip: symbol.addInfo ? symbol.addInfo.tooltip : symbol.id };
-                                                    }
-                                                    function getConnectorDefaults(connector) {
-                                                        if (connector.id.indexOf("Link21") !== -1) {
-                                                            connector.type = 'Straight';
-                                                        }
-                                                        else if (connector.id.indexOf("Link22") !== -1) {
-                                                            connector.type = 'Straight';
-                                                        }
-                                                        else {
-                                                            connector.type = 'Orthogonal';
-                                                        }
-                                                        connector.style.strokeColor = "black";
-                                                        connector.sourceDecorator.style.strokeColor = "black";
-                                                        connector.targetDecorator.style.strokeColor = "black";
-                                                        connector.sourceDecorator.style.fill = "black";
-                                                        connector.targetDecorator.style.fill = "black";
-                                                        return connector;
-                                                    }
-
-                                                    function getNodeDefaults(node) {
-                                                        node.style.strokeColor = "black";
-                                                        return node;
-                                                    }
-
-                                                    function getSymbolNodes(symbol, diagram) {
-                                                        if (symbol.id === 'Terminator' || symbol.id === 'Process' || symbol.id === 'Document' || symbol.id === 'PreDefinedProcess' || symbol.id === 'data' || symbol.id === 'stackCanvas1' || symbol.id === 'stackCanvas2') {
-                                                            symbol.style.strokeWidth = 1;
-                                                        }
-                                                        symbol.style.strokeColor = '#757575';
-                                                    }
-
-                                                    function dragEnter(arg) {
-                                                        if (arg.element) {
-                                                            let shape = arg.element.shape;
-                                                            if (shape.isLane) {
-                                                                if (shape.orientation === 'Horizontal') {
-                                                                    shape.lanes[0].height = 100;
-                                                                    shape.lanes[0].width = 500;
-                                                                } else if (shape.orientation === 'Vertical') {
-                                                                    shape.lanes[0].height = 500;
-                                                                    shape.lanes[0].width = 100;
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-
-                                                    function contextMenuClick(args) {
-                                                        debugger;
-
-                                                        var diagram = document.getElementById("container1").ej2_instances[0];
-
-                                                        if (args.item.id === 'InsertLaneBefore' || args.item.id === 'InsertLaneAfter') {
-                                                            if (diagram.selectedItems.nodes.length > 0 && diagram.selectedItems.nodes[0].isLane) {
-                                                                var index;
-                                                                var node = diagram.selectedItems.nodes[0];
-                                                                var swimlane = diagram.getObject(diagram.selectedItems.nodes[0].parentId);
-                                                                var shape = swimlane.shape;
-                                                                var existingLane = ej.diagrams.cloneObject(shape.lanes[0]);
-
-                                                                var newLane = {
-                                                                    id: ej.diagrams.randomId(),
-                                                                    header: {
-                                                                        width: existingLane.header.width, height: existingLane.header.height,
-                                                                        style: existingLane.header.style
-                                                                    },
-                                                                    style: existingLane.style,
-                                                                    height: existingLane.height, width: existingLane.width,
-                                                                };
-
-                                                                if (shape.orientation === 'Horizontal') {
-                                                                    var exclude = 0;
-                                                                    exclude += (shape.header) ? 1 : 0;
-                                                                    exclude += (shape.phases.length) ? 1 : 0;
-                                                                    index = node.rowIndex - exclude;
-                                                                    newLane.header.width = existingLane.header.width;
-                                                                    newLane.header.height = existingLane.height;
-                                                                } else {
-                                                                    index = node.columnIndex - (shape.phases.length) ? 1 : 0;
-                                                                    newLane.header.width = existingLane.width;
-                                                                    newLane.header.height = existingLane.header.height;
-                                                                }
-                                                                if (args.item.id === 'InsertLaneBefore') {
-                                                                    diagram.addLanes(swimlane, [newLane], index);
-                                                                } else {
-                                                                    diagram.addLanes(swimlane, [newLane], index + 1);
-                                                                }
-                                                                diagram.clearSelection();
-                                                            }
-                                                        } else if (args.item.id === 'Cut') {
-                                                            diagram.cut();
-                                                        } else if (args.item.id === 'Clone') {
-                                                            diagram.copy();
-                                                            diagram.paste();
-                                                        }
-                                                    }
-
-                                                    function contextMenuOpen(args) {
-                                                        debugger;
-                                                        var diagram = document.getElementById("container1").ej2_instances[0];
-                                                        //  diagram.Inject(UndoRedo)
-                                                        //  diagram.Inject(DiagramContextMenu)
-                                                        for (var item of args.items) {
-                                                            if ((diagram.selectedItems.connectors.length + diagram.selectedItems.nodes.length) > 0) {
-                                                                if (item.id === 'InsertLaneBefore' || item.id === 'InsertLaneAfter') {
-                                                                    if (diagram.selectedItems.connectors.length || (diagram.selectedItems.nodes.length && !diagram.selectedItems.nodes[0].isLane)) {
-                                                                        args.hiddenItems.push(item.text);
-                                                                    }
-                                                                }
-                                                            } else {
-                                                                args.hiddenItems.push(item.text);
-                                                            }
-                                                        }
-                                                    }
-                                                    function created() {
-                                                        var diagram = document.getElementById("container1").ej2_instances[0];
-                                                        var bounds = document.getElementById('diagram-space').getBoundingClientRect();
-                                                        var node = diagram.nodes[0]; download
-                                                        node.offsetX = bounds.width / 2;
-                                                        node.offsetY = bounds.height / 2;
-                                                        diagram.dataBind();
-                                                    }
-                                                </script>
-                                                <ejs-toolbar id="toolbar" clicked="toolbarClick">
-                                                    <e-toolbar-items>
-                                                        <e-toolbar-item prefixIcon="e-ddb-icons2 e-toggle-palette" align="Right" id="palette-icon"></e-toolbar-item>
-                                                        <e-toolbar-item text="New" tooltipText="New" prefixIcon="e-ddb-icons e-new"></e-toolbar-item>
-                                                        <e-toolbar-item type="Separator"></e-toolbar-item>
-                                                        <e-toolbar-item text="Save" tooltipText="Save" prefixIcon="e-ddb-icons e-save"></e-toolbar-item>
-                                                        <e-toolbar-item type="Separator"></e-toolbar-item>
-                                                        <e-toolbar-item text="Load" tooltipText="Load" prefixIcon="e-ddb-icons e-open"></e-toolbar-item>
-                                                        @*<e-toolbar-item type="Separator"></e-toolbar-item>
-                                                <e-toolbar-item text="InsertInformation" tooltipText="Load" prefixIcon="e-ddb-icons e-open"></e-toolbar-item>*@
-                                                    </e-toolbar-items>
-                                                </ejs-toolbar>
-
-                                                <div id="palette-space" class="sb-mobile-palette">
-                                                    <div>
-                                                        <ejs-symbolpalette id="symbolPalette" width="100%" height="645px" symbolHeight="60" symbolWidth="60" palettes="@ViewBag.Palette" getNodeDefaults="@ViewBag.getNodeDefaults" getSymbolInfo="@ViewBag.getSymbolInfo" symbolMargin="new Syncfusion.EJ2.Diagrams.SymbolPaletteMargin() { Left=15,Right=15,Top=15,Bottom=15}"></ejs-symbolpalette>
-                                                    </div>
+                                                <div class="form-group">
+                                                    @*<label for="RiskHazard_ExistingControls">Existing controls</label>*@
+                                                    <textarea rows="4" class="form-control" name="statement">@Model.DocumentManagement.Statement</textarea>
                                                 </div>
-                                                <div id="diagram-space" class="sb-mobile-diagram">
-                                                    <ejs-diagram id="container1" width="100%" height="645px" nodes="@ViewBag.nodes" connectors="@ViewBag.connectors" dragEnter="dragEnter" getConnectorDefaults="@ViewBag.getConnectorDefaults" contextMenuOpen="contextMenuOpen" contextMenuClick="contextMenuClick">
-                                                        <e-diagram-snapsettings horizontalGridlines="@ViewBag.gridLines" verticalGridlines="@ViewBag.gridLines"></e-diagram-snapsettings>
-                                                        <e-diagram-rulersettings showRulers="true">
-                                                        </e-diagram-rulersettings>
-                                                        <e-diagram-snapsettings constraints="ShowLines"></e-diagram-snapsettings>
-                                                        <e-diagram-selecteditems constraints="All &~Syncfusion.EJ2.Diagrams.SelectorConstraints.Rotate"></e-diagram-selecteditems>
-                                                        <e-diagram-contextmenusettings show="true" showCustomMenuOnly="false"></e-diagram-contextmenusettings>
-                                                    </ejs-diagram>
-                                                </div>
-                                                <ejs-uploader id="fileupload" success="onUploadSuccess" showFileList="false">
-                                                    <e-uploader-asyncsettings saveUrl="https://aspnetmvc.syncfusion.com/services/api/uploadbox/Save" removeUrl="https://aspnetmvc.syncfusion.com/services/api/uploadbox/Remove">
-                                                    </e-uploader-asyncsettings>
-                                                </ejs-uploader>
                                             </div>
                                         </div>
 
 
                                     </div>
+                                    <div id="explorer" style="display:none">
+
+                                        <div class="dropzone needsclick" id="myDropzone">
+                                            <div class="dz-message needsclick">
+                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                <br>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="flowchart" style="display:none">
+                                        <script>
+                                            function getConnectorDefaults(args, diagram) {
+                                                args.targetDecorator.height = 5;
+                                                args.targetDecorator.width = 5;
+                                                args.style.strokeColor = '#797979';
+                                                args.targetDecorator.style = { fill: '#797979', strokeColor: '#797979' };
+                                                return args;
+                                            }
+
+                                            //function dragEnter(args) {
+                                            //    var obj = args.element;
+                                            //    if (obj) {
+                                            //        var ratio = 100 / obj.width;
+                                            //        obj.width = 100;
+                                            //        obj.height *= ratio;
+                                            //    }
+                                            //}
 
 
+                                            function fitToPage() {
+                                                var diagram = document.getElementById("container").ej2_instances[0];
+                                                diagram.fitToPage();
+                                            }
+
+                                            function getNodeDefaults(symbol) {
+                                                if (symbol.id === 'Terminator' || symbol.id === 'Process' || symbol.id === 'Delay') {
+                                                    symbol.width = 80;
+                                                    symbol.height = 40;
+                                                } else if (symbol.id === 'Decision' || symbol.id === 'Document' || symbol.id === 'PreDefinedProcess' ||
+                                                    symbol.id === 'PaperTap' || symbol.id === 'DirectData' || symbol.id === 'MultiDocument' || symbol.id === 'Data') {
+                                                    symbol.width = 50;
+                                                    symbol.height = 40;
+                                                } else {
+                                                    symbol.width = 50;
+                                                    symbol.height = 50;
+                                                }
+                                                symbol.style.strokeColor = "#757575";
+                                            }
+                                            function getSymbolInfo(symbol) {
+                                                return { fit: true };
+                                            }
+
+                                            function toolbarClick(args) {
+                                                var diagram = document.getElementById("container1").ej2_instances[0];
+                                                if (args.item.text === 'New') {
+                                                    diagram.clear();
+                                                } else if (args.item.text === 'Load') {
+                                                    document.getElementsByClassName('e-file-select-wrap')[0].querySelector('button').click();
+                                                } else if (args.item.id === 'palette-icon') {
+                                                    openPalette();
+                                                } else {
+                                                    download(diagram.saveDiagram());
+                                                }
+                                            }
+
+                                            function onUploadSuccess(args) {
+                                                var file1 = args.file;
+                                                var file = file1.rawFile;
+                                                let reader = new FileReader();
+                                                reader.readAsText(file);
+                                                reader.onloadend = loadDiagram;
+                                            }
+
+                                            function loadDiagram(event) {
+                                                var diagram = document.getElementById("container1").ej2_instances[0];
+                                                diagram.loadDiagram((event.target).result);
+                                            }
+
+                                            function download(data) {
+                                                if (window.navigator.msSaveBlob) {
+                                                    var blob = new Blob([data], { type: 'data:text/json;charset=utf-8,' });
+                                                    window.navigator.msSaveOrOpenBlob(blob, 'Diagram.json');
+                                                } else {
+                                                    var dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(data);
+                                                    var a = document.createElement('a');
+                                                    a.href = dataStr;
+                                                    a.download = 'Diagram.json';
+                                                    document.body.appendChild(a);
+                                                    a.click();
+                                                    a.remove();
+                                                }
+                                            }
+
+                                            function getPorts(obj) {
+                                                var ports = [
+                                                    { id: 'port1', shape: 'Circle', offset: { x: 0, y: 0.5 } },
+                                                    { id: 'port2', shape: 'Circle', offset: { x: 0.5, y: 1 } },
+                                                    { id: 'port3', shape: 'Circle', offset: { x: 1, y: .5 } },
+                                                    { id: 'port4', shape: 'Circle', offset: { x: .5, y: 0 } }
+                                                ];
+                                                var additionalports =
+                                                    [{ id: 'port2', shape: 'Circle', offset: { x: 0.5, y: 1 } },
+                                                    { id: 'port4', shape: 'Circle', offset: { x: .5, y: 0 } }];
+                                                if (obj.id === 'Data') {
+                                                    return additionalports;
+                                                } else {
+                                                    return ports;
+                                                }
+                                            }
+
+                                            function getSymbolInfo(symbol) {
+                                                return { tooltip: symbol.addInfo ? symbol.addInfo.tooltip : symbol.id };
+                                            }
+                                            function getConnectorDefaults(connector) {
+                                                if (connector.id.indexOf("Link21") !== -1) {
+                                                    connector.type = 'Straight';
+                                                }
+                                                else if (connector.id.indexOf("Link22") !== -1) {
+                                                    connector.type = 'Straight';
+                                                }
+                                                else {
+                                                    connector.type = 'Orthogonal';
+                                                }
+                                                connector.style.strokeColor = "black";
+                                                connector.sourceDecorator.style.strokeColor = "black";
+                                                connector.targetDecorator.style.strokeColor = "black";
+                                                connector.sourceDecorator.style.fill = "black";
+                                                connector.targetDecorator.style.fill = "black";
+                                                return connector;
+                                            }
+
+                                            function getNodeDefaults(node) {
+                                                node.style.strokeColor = "black";
+                                                return node;
+                                            }
+
+                                            function getSymbolNodes(symbol, diagram) {
+                                                if (symbol.id === 'Terminator' || symbol.id === 'Process' || symbol.id === 'Document' || symbol.id === 'PreDefinedProcess' || symbol.id === 'data' || symbol.id === 'stackCanvas1' || symbol.id === 'stackCanvas2') {
+                                                    symbol.style.strokeWidth = 1;
+                                                }
+                                                symbol.style.strokeColor = '#757575';
+                                            }
+
+                                            function dragEnter(arg) {
+                                                if (arg.element) {
+                                                    let shape = arg.element.shape;
+                                                    if (shape.isLane) {
+                                                        if (shape.orientation === 'Horizontal') {
+                                                            shape.lanes[0].height = 100;
+                                                            shape.lanes[0].width = 500;
+                                                        } else if (shape.orientation === 'Vertical') {
+                                                            shape.lanes[0].height = 500;
+                                                            shape.lanes[0].width = 100;
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            function contextMenuClick(args) {
+                                                debugger;
+
+                                                var diagram = document.getElementById("container1").ej2_instances[0];
+
+                                                if (args.item.id === 'InsertLaneBefore' || args.item.id === 'InsertLaneAfter') {
+                                                    if (diagram.selectedItems.nodes.length > 0 && diagram.selectedItems.nodes[0].isLane) {
+                                                        var index;
+                                                        var node = diagram.selectedItems.nodes[0];
+                                                        var swimlane = diagram.getObject(diagram.selectedItems.nodes[0].parentId);
+                                                        var shape = swimlane.shape;
+                                                        var existingLane = ej.diagrams.cloneObject(shape.lanes[0]);
+
+                                                        var newLane = {
+                                                            id: ej.diagrams.randomId(),
+                                                            header: {
+                                                                width: existingLane.header.width, height: existingLane.header.height,
+                                                                style: existingLane.header.style
+                                                            },
+                                                            style: existingLane.style,
+                                                            height: existingLane.height, width: existingLane.width,
+                                                        };
+
+                                                        if (shape.orientation === 'Horizontal') {
+                                                            var exclude = 0;
+                                                            exclude += (shape.header) ? 1 : 0;
+                                                            exclude += (shape.phases.length) ? 1 : 0;
+                                                            index = node.rowIndex - exclude;
+                                                            newLane.header.width = existingLane.header.width;
+                                                            newLane.header.height = existingLane.height;
+                                                        } else {
+                                                            index = node.columnIndex - (shape.phases.length) ? 1 : 0;
+                                                            newLane.header.width = existingLane.width;
+                                                            newLane.header.height = existingLane.header.height;
+                                                        }
+                                                        if (args.item.id === 'InsertLaneBefore') {
+                                                            diagram.addLanes(swimlane, [newLane], index);
+                                                        } else {
+                                                            diagram.addLanes(swimlane, [newLane], index + 1);
+                                                        }
+                                                        diagram.clearSelection();
+                                                    }
+                                                } else if (args.item.id === 'Cut') {
+                                                    diagram.cut();
+                                                } else if (args.item.id === 'Clone') {
+                                                    diagram.copy();
+                                                    diagram.paste();
+                                                }
+                                            }
+
+                                            function contextMenuOpen(args) {
+                                                debugger;
+                                                var diagram = document.getElementById("container1").ej2_instances[0];
+                                                //  diagram.Inject(UndoRedo)
+                                                //  diagram.Inject(DiagramContextMenu)
+                                                for (var item of args.items) {
+                                                    if ((diagram.selectedItems.connectors.length + diagram.selectedItems.nodes.length) > 0) {
+                                                        if (item.id === 'InsertLaneBefore' || item.id === 'InsertLaneAfter') {
+                                                            if (diagram.selectedItems.connectors.length || (diagram.selectedItems.nodes.length && !diagram.selectedItems.nodes[0].isLane)) {
+                                                                args.hiddenItems.push(item.text);
+                                                            }
+                                                        }
+                                                    } else {
+                                                        args.hiddenItems.push(item.text);
+                                                    }
+                                                }
+                                            }
+                                            function created() {
+                                                var diagram = document.getElementById("container1").ej2_instances[0];
+                                                var bounds = document.getElementById('diagram-space').getBoundingClientRect();
+                                                var node = diagram.nodes[0]; download
+                                                node.offsetX = bounds.width / 2;
+                                                node.offsetY = bounds.height / 2;
+                                                diagram.dataBind();
+                                            }
+                                        </script>
+                                        <ejs-toolbar id="toolbar" clicked="toolbarClick">
+                                            <e-toolbar-items>
+                                                <e-toolbar-item prefixIcon="e-ddb-icons2 e-toggle-palette" align="Right" id="palette-icon"></e-toolbar-item>
+                                                <e-toolbar-item text="New" tooltipText="New" prefixIcon="e-ddb-icons e-new"></e-toolbar-item>
+                                                <e-toolbar-item type="Separator"></e-toolbar-item>
+                                                <e-toolbar-item text="Save" tooltipText="Save" prefixIcon="e-ddb-icons e-save"></e-toolbar-item>
+                                                <e-toolbar-item type="Separator"></e-toolbar-item>
+                                                <e-toolbar-item text="Load" tooltipText="Load" prefixIcon="e-ddb-icons e-open"></e-toolbar-item>
+                                                @*<e-toolbar-item type="Separator"></e-toolbar-item>
+                                            <e-toolbar-item text="InsertInformation" tooltipText="Load" prefixIcon="e-ddb-icons e-open"></e-toolbar-item>*@
+                                            </e-toolbar-items>
+                                        </ejs-toolbar>
+
+                                        <div id="palette-space" class="sb-mobile-palette">
+                                            <div>
+                                                <ejs-symbolpalette id="symbolPalette" width="100%" height="645px" symbolHeight="60" symbolWidth="60" palettes="@ViewBag.Palette" getNodeDefaults="@ViewBag.getNodeDefaults" getSymbolInfo="@ViewBag.getSymbolInfo" symbolMargin="new Syncfusion.EJ2.Diagrams.SymbolPaletteMargin() { Left=15,Right=15,Top=15,Bottom=15}"></ejs-symbolpalette>
+                                            </div>
+                                        </div>
+                                        <div id="diagram-space" class="sb-mobile-diagram">
+                                            <ejs-diagram id="container1" width="100%" height="645px" nodes="@ViewBag.nodes" connectors="@ViewBag.connectors" dragEnter="dragEnter" getConnectorDefaults="@ViewBag.getConnectorDefaults" contextMenuOpen="contextMenuOpen" contextMenuClick="contextMenuClick">
+                                                <e-diagram-snapsettings horizontalGridlines="@ViewBag.gridLines" verticalGridlines="@ViewBag.gridLines"></e-diagram-snapsettings>
+                                                <e-diagram-rulersettings showRulers="true">
+                                                </e-diagram-rulersettings>
+                                                <e-diagram-snapsettings constraints="ShowLines"></e-diagram-snapsettings>
+                                                <e-diagram-selecteditems constraints="All &~Syncfusion.EJ2.Diagrams.SelectorConstraints.Rotate"></e-diagram-selecteditems>
+                                                <e-diagram-contextmenusettings show="true" showCustomMenuOnly="false"></e-diagram-contextmenusettings>
+                                            </ejs-diagram>
+                                        </div>
+                                        <ejs-uploader id="fileupload" success="onUploadSuccess" showFileList="false">
+                                            <e-uploader-asyncsettings saveUrl="https://aspnetmvc.syncfusion.com/services/api/uploadbox/Save" removeUrl="https://aspnetmvc.syncfusion.com/services/api/uploadbox/Remove">
+                                            </e-uploader-asyncsettings>
+                                        </ejs-uploader>
+                                    </div>
                                 </div>
 
 
-
                             </div>
-                        </div>
-                    </div>
 
+
+                        </div>
+
+
+
+                    </div>
                 </div>
-                @if (IsMOC)
-                {
+            </div>
+        </div>
+
+
+
+            @if (IsMOC)
+            {
                 <div class="row viewpanel">
                     <div class="col-lg-12">
 
@@ -1347,8 +1308,8 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                                 Delete
                                             </button>
                                             @*<button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
-                                        <i class="fal fa-arrow-down"></i>
-                                    </button>*@
+                                            <i class="fal fa-arrow-down"></i>
+                                        </button>*@
                                         </div>
                                         <div class="card-body">
                                             <div class="form-group">
@@ -1362,9 +1323,9 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                                             <div class="control-section">
 
                                                                 <!--<div style=" margin-bottom:12px">-->
-                                                                    @*<ejs-dropdownbutton id="fileBtn" items="ViewBag.filePathInfo" select="onSelect" content="Documents"></ejs-dropdownbutton>*@
-                                                                    <!--<ejs-button id="savebtn" content="Save Document" isPrimary="true"></ejs-button>
-                                                                </div>-->
+                                                                @*<ejs-dropdownbutton id="fileBtn" items="ViewBag.filePathInfo" select="onSelect" content="Documents"></ejs-dropdownbutton>*@
+                                                                <!--<ejs-button id="savebtn" content="Save Document" isPrimary="true"></ejs-button>
+                                                        </div>-->
 
                                                                 <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
                                                                 @*enableRtl=true locale='ar-AE'*@
@@ -1418,132 +1379,279 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                     </div>
 
                 </div>
-                }
-            </div>
+            }
 
             <button type="button" style="display:none" id="reportBtn" class="btn btn-primary ml-auto waves-effect waves-themed mb-3"><i class="fa fa-eye"></i> @L("ViewDraft")</button>
 
-            <button class="btn btn-primary ml-auto waves-effect waves-themed mb-3" type="submit">@L("Save")</button>
         </form>
-
-
         }
+           
+
         else
         {
-    <div class="panel-content">
-        <input type="hidden" id="id" name="id" value="@Model.DocumentManagement.Id" />
-        <input type="hidden" id="approver" name="approver" value="@Model.DocumentManagement.Id" />
+            <div class="panel-content">
+                <input type="hidden" id="id" name="id" value="@Model.DocumentManagement.Id" />
+                @*<input type="hidden" id="approver" name="approver" value="@Model.DocumentManagement.Id" />*@
 
-        <div class="row pt-3">
+                <div class="row pt-3">
 
-            <div class="col-xl-12">
-                @if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(AbpSession.UserId.Value) || Model.DocumentManagement.Approver == AbpSession.UserId || Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
-            {
+                    <div class="col-xl-12">
+                        @if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(AbpSession.UserId.Value) || Model.DocumentManagement.Approver == AbpSession.UserId || Model.DocumentManagement.CreatorUserId == AbpSession.UserId || Model.DocumentManagement.Author == AbpSession.UserId)
+                        {
 
-                <div class="panel-content mt-3">
-                    <ul class="nav nav-pills" role="tablist">
-                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>@L("DOCUMENTINFORMATION")</a></li>
+                            <div class="panel-content mt-3">
+                                <ul class="nav nav-pills" role="tablist">
+                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>@L("DOCUMENTINFORMATION")</a></li>
 
-                        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("DocumentViewer")</a></li>
-                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("Collaboration")</a></li>
+                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("DocumentViewer")</a></li>
+                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("Collaboration")</a></li>
 
-                    </ul>
-                    <div class="tab-content py-3">
-                        <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
-                                <div class="card border mb-g">
-                                    <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                    <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
-                                        <!-- we wrap header title inside a div tag with utility padding -->
-                                        <div class="card-title">
-                                            <i class="fal fa-pen"></i>
-                                            @L("DocumentViewer")
-                                        </div>
-                                        @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
-                                    Add new
-                                </button>
-                                <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
-                                    <i class="fal fa-arrow-down"></i>
-                                </button>*@
-                                    </div>
-                                    <div class="card-body">
-                                        <div class="form-group">
+                                </ul>
+                                <div class="tab-content py-3">
+                                    <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
+                                          
+                                            <div class="card-body">
+                                                <div class="form-group">
 
-                                            @if (fileExt == ".doc" || fileExt == ".docx")
-                                {
-                                            <script src="~/lib/DocumentEditor/import-helper.js" asp-append-version="true"></script>
+                                                    @if (fileExt == ".doc" || fileExt == ".docx")
+                                                    {
+                                                        <script src="~/lib/DocumentEditor/import-helper.js" asp-append-version="true"></script>
 
-                                            <div id="ControlRegion">
-                                                <div class="control-section">
-                                                    <div class="control-section">
-                                                        @*@if (Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
-                                                {*@
-                                                        <div style=" margin-bottom:12px">
-                                                            @*<ejs-dropdownbutton id="fileBtn" items="ViewBag.filePathInfo" select="onSelect" content="Documents"></ejs-dropdownbutton>*@
-                                                            <ejs-button id="savebtn" content="Save Document" isPrimary="true"></ejs-button>
+                                                        <div id="ControlRegion">
+                                                            <div class="control-section">
+                                                                <div class="control-section">
+                                                                    @*@if (Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
+                                                                    {*@
+                                                                    <div style=" margin-bottom:12px">
+                                                                        @*<ejs-dropdownbutton id="fileBtn" items="ViewBag.filePathInfo" select="onSelect" content="Documents"></ejs-dropdownbutton>*@
+                                                                        <ejs-button id="savebtn" content="Save Document" isPrimary="true"></ejs-button>
+                                                                    </div>
+                                                                    @*}*@
+                                                                    <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
+                                                                    @*enableRtl=true locale='ar-AE'*@
+                                                                    <ejs-documenteditorcontainer enableTrackChanges=true serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
+                                                                </div>
+                                                            </div>
                                                         </div>
-                                                        @*}*@
-                                                        <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
-                                                        @*enableRtl=true locale='ar-AE'*@
-                                                        <ejs-documenteditorcontainer enableTrackChanges=true serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
-                                                    </div>
+
+
+                                                    }
+                                                    else if (fileExt == ".xlsx" || fileExt == ".xls")
+                                                    {
+                                                        @*allowEditing="false"*@
+                                                <button class="e-control e-btn e-lib e-primary mb-2" onclick="saveToServer()">Save Document</button>
+                                                        <ejs-spreadsheet id="spreadsheet" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
+                                                            <e-spreadsheet-sheets>
+                                                                <e-spreadsheet-sheet>
+                                                                    <e-spreadsheet-ranges>
+                                                                        <e-spreadsheet-range></e-spreadsheet-range>
+                                                                    </e-spreadsheet-ranges>
+                                                                </e-spreadsheet-sheet>
+                                                            </e-spreadsheet-sheets>
+                                                        </ejs-spreadsheet>
+
+                                                    }
+                                                    else if (fileExt == ".pdf" || fileExt == ".PDF")
+                                                    {
+                                                        <div style="width:100%;height:600px">
+                                                            <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
+                                                        </div>
+                                                    }
+                                                    @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
+
                                                 </div>
+
                                             </div>
 
+                                    </div>
+                                    <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
 
-                                }
-                                else if (fileExt == ".xlsx" || fileExt == ".xls")
-                                {
-                                            @*allowEditing="false"*@
-                                            <button class="e-btn" onclick="saveToServer()">SaveAs To Server</button>
-                                            <ejs-spreadsheet id="spreadsheet" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
-                                                <e-spreadsheet-sheets>
-                                                    <e-spreadsheet-sheet>
-                                                        <e-spreadsheet-ranges>
-                                                            <e-spreadsheet-range></e-spreadsheet-range>
-                                                        </e-spreadsheet-ranges>
-                                                    </e-spreadsheet-sheet>
-                                                </e-spreadsheet-sheets>
-                                            </ejs-spreadsheet>
-
-                                }
-                                else if (fileExt == ".pdf" || fileExt == ".PDF")
-                                {
-                                            <div style="width:100%;height:600px">
-                                                <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
-                                            </div>
-                                }
-                                            @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
-
+                                        <div class="chat-panel">
+                                            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 6, Approver = Model.DocumentManagement.Approver, Controller = Model.DocumentManagement.Author, CreatorId = Model.DocumentManagement.CreatorUserId })
                                         </div>
 
                                     </div>
-                                </div>
+                                    `  <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+    <div class="panel-content mt-3">
+        <ul class="nav nav-pills" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-4"><i class="fal fa-calendar mr-1"></i>@L("DOCUMENTINFORMATION")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa-chart-area mr-1"></i>@L("REVIEWAPPROVALWORKFLOW")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-clock mr-1"></i>@L("RIGHTSADMINISTRATION")</a></li>
+
+        </ul>
+        <div class="tab-content py-3">
+            <div class="tab-pane fade active show" id="js_pill_border_icon-4" role="tabpanel">
+                <div class="card-body">
 
 
 
 
-                        </div>
-                        <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6 mt-3">
+                            <div class="form-group">
 
-                            <div class="chat-panel">
-                                @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 6, UserId = Model.DocumentManagement.Approver, CreatorId = Model.DocumentManagement.CreatorUserId })
+                                <label class="form-label">@L("Department")*</label>
+                                @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DepartmentId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
                             </div>
-
                         </div>
-                        `  <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+                        <div class="col-md-6 mt-3">
+                            <div class="form-group">
 
+                                <label class="form-label">@L("DocumentTypeId")*</label>
+                                @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DocumentTypeId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                            </div>
+                        </div>
+                        <div class="col-md-9 mt-3">
+                            <div class="form-group">
+
+                                <label class="form-label">@L("DocumentName")*</label>
+                                <input class="form-control form-control-sm" id="DocumentManagement_DocumentName" required value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
+                            </div>
+                        </div>
+                        <div class="col-md-3 mt-3">
+                            <div class="form-group">
+
+                                <label class="form-label">@L("DocumentCode")*</label>
+                                <input class="form-control form-control-sm" id="DocumentManagement_DocumentCode" required placeholder="@L("DocumentCode")" value="@Model.DocumentManagement.DocumentCode" type="text" name="documentCode" />
+                            </div>
                         </div>
 
+
+                        <div class="col-md-6 mt-3">
+                            <div class="form-group">
+                                <label class="form-label">@L("DocumentCurrentVersion")</label>
+                                <input class="form-control form-control-sm" id="DocumentManagement_DocumentVersion" placeholder="@L("DocumentVersion")" value="@Model.DocumentManagement.DocumentVersion" type="text" name="documentVersion" />
+                            </div>
+                        </div>
+                        <div class="col-md-6 mt-3">
+                            <div class="form-group">
+                                <label class="form-label">@L("DocumentCategory")*</label>
+                                @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DocumentCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "js-example-basic-single js-states form-control", @required = "required" })
+
+                            </div>
+                        </div>
                     </div>
+
+
+
                 </div>
 
-
-            }
             </div>
+            <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
 
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-md-6 mt-3">
+                            <div class="form-group">
+
+                                <label class="">@L("DocumentManagent_Reviewers")</label>
+                                <select id="ReviewRights" name="ReviewRights[]" class="form-control select2" multiple required>
+                                    <option value="" disabled>Please Select</option>
+                                    @foreach (var flag in Model.DocumentManagementUserList)
+                                    {
+
+                                        if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(flag.Id))
+                                        {
+                                            <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@flag.Id">@flag.DisplayName</option>
+                                        }
+
+                                    }
+
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mt-3">
+                            <div class="form-group">
+
+                                <label class="">@L("DocumentManagement_Approver")*</label>
+                                @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                            </div>
+                        </div>
+                        <div class="col-md-3 mt-3">
+                            <div class="form-group">
+
+                                <label>@L("DocumentController")*</label>
+
+                                @Html.DropDownList("author", new SelectList(Model.DocumentManagementControllerList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Author.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                            </div>
+                        </div>
+
+
+
+                    </div>
+
+
+                </div>
+            </div>
+            `
+            <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>@L("ViewRights")</label>
+
+                        <select id="ViewRights" name="viewRights[]" class="form-control select2" multiple>
+                            <option value="" disabled>Please Select</option>
+
+                            @foreach (var flag in Model.DocumentManagementUserList)
+                            {
+
+                                if (Model.MemberedViewer != null && Model.MemberedViewer.Contains(flag.Id))
+                                {
+                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                }
+                                else
+                                {
+                                    <option value="@flag.Id">@flag.DisplayName</option>
+                                }
+
+                            }
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label class="">@L("ViewAndChangeRights")</label>
+                        <select id="ViewAndChangeRights" name="viewAndChangeRights[]" class="form-control select2" multiple>
+                            <option value="" disabled>Please Select</option>
+                            @foreach (var flag in Model.DocumentManagementUserList)
+                            {
+
+                                if (Model.MemberedEditor != null && Model.MemberedEditor.Contains(flag.Id))
+                                {
+                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                }
+                                else
+                                {
+                                    <option value="@flag.Id">@flag.DisplayName</option>
+                                }
+
+                            }
+
+                        </select>
+                    </div>
+                </div>
+            </div>
         </div>
-
     </div>
+
+</div>
+
+                                </div>
+                            </div>
+
+
+                        }
+                    </div>
+
+                </div>
+
+            </div>
 
         }
 

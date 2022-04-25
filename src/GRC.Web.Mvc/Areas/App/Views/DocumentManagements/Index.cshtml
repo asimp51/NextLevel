@@ -20,33 +20,46 @@
         <a class="btn btn-danger btn-sm mt-3 waves-effect waves-themed" href="\App\DocumentManagements\CreateOrEdit"><i class="fa fa-plus"></i>  @L("CreateNewDocumentManagement")</a>
     }
 </div>
-<div class="form-row">
-    <div class="col-md-3 mb-3">
-        <label class="form-label" for="ManagementReview_StartTime">@L("Department")</label>
-        @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", ""), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
-    </div>
-    <div class="col-md-3 mb-3">
-        <label class="form-label" for="ManagementReview_StartTime">@L("DocumentType")</label>
-        @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName", ""),  @L("SelectPlease"), new { @class = "form-control", @required = "required" })
-
-    </div>
-    <div class="col-md-3 mb-3">
-        <label class="form-label" for="ManagementReview_MeetingLocation">@L("DocumentCategory")</label>
-        @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName",  ""), @L("SelectPlease"), new { @class = "js-example-basic-single js-states form-control", @required = "required" })
 
 
-    </div>
 
-    <div class="form-group align-items-center mt-4">
-        <div class="input-group">
-            <button id="Search" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
-                <span class="fal fa-search mr-1"></span>
-                Search
-            </button>
+    <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("Department")</label>
+            @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
+        </div>
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("DocumentType")</label>
+            @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
 
         </div>
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_MeetingLocation">@L("DocumentCategory")</label>
+            @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "js-example-basic-single js-states form-control" })
+
+
+        </div>
+
+        <div class="form-group align-items-center mt-4">
+            <div class="input-group">
+                <button id="Search" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
+                    <span class="fal fa-search mr-1"></span>
+                    Search
+                </button>
+
+            </div>
+        </div>
+
+
     </div>
-</div>
+    <div class="row mb-4">
+        <div class="col-xl-12">
+            <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+            <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+        </div>
+    </div>
+
 <div class="row border">
     <div class="col-lg-12">
         <div class="panel-content mt-3">
@@ -77,10 +90,12 @@
                                                     <th>@L("DocumentName")</th>
                                                     <th>@L("DocumentCategoryId")</th>
                                                     <th>@L("DepartmentId")</th>
-                                                    <th>@L("Author")</th>
+                                                    <th>@L("Approver")</th>
+                                                    <th>@L("DocumentController")</th>
                                                     <th>@L("DocumentManagent_Reviewers")</th>
 
-                                                    <th>@L("Approver")</th>
+                                                    <th>@L("Author")</th>
+
                                                     <th>@L("Actions")</th>
 
                                                 </tr>
@@ -113,8 +128,9 @@
 
                                                     <th>@L("DocumentCategoryId")</th>
                                                     <th>@L("DepartmentId")</th>
-                                                    <th>@L("Author")</th>
                                                     <th>@L("Approver")</th>
+                                                    <th>@L("DocumentController")</th>
+                                                    <th>@L("Author")</th>
                                                     <th>@L("EffectiveDate")</th>
 
                                                     <th>@L("Actions")</th>
@@ -132,7 +148,7 @@
                             Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
                         </div>*@
                 </div>
-               `
+                `
                 <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
 
                 </div>

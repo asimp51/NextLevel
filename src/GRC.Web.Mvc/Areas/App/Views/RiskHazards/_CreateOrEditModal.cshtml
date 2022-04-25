@@ -10,6 +10,7 @@
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityActivity.ToString()))
 
+<input type="hidden" id="hazardId" />
 
 <style>
     table {
@@ -401,14 +402,13 @@
                                                         <div class="tab-pane fade" id="js_pill_border_icon-5@(j)" role="tabpanel">
                                                             @if (IsGranted(AppPermissions.Pages_Todolists_Create))
                                                             {
-                                                                <button style="float:left;" id="@itm.Id" class="btn btn-primary btn-sm mr-3"><i class="fa fa-plus"></i> @L("CreateNewTask")</button>
+                                                                <a href="#" style="float:left;" id="@itm.Id" class="btn btn-primary btn-sm mr-3 addTask"><i class="fa fa-plus"></i> @L("CreateNewTask")</a>
 
                                                             }
                                                             <table id="TodolistsTable@(itm.Id)" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
                                                                 <thead>
                                                                     <tr>
                                                                         <th>@L("TaskTitle")</th>
-                                                                        <th>@L("TaskDetail")</th>
                                                                         <th>@L("DueDate")</th>
 
                                                                         <th>@L("TaskStatus")</th>
@@ -747,14 +747,13 @@
                                                         <div class="tab-pane fade" id="js_pill_border_icon-5@(j)" role="tabpanel">
                                                             @if (IsGranted(AppPermissions.Pages_Todolists_Create))
                                                             {
-                                                                <button style="float:left;" id="@itm.Id" class="btn btn-primary btn-sm mr-3"><i class="fa fa-plus"></i> @L("CreateNewTask")</button>
+                                                                <a href="#" style="float:left;" id="@itm.Id" class="btn btn-primary btn-sm mr-3 addTask"><i class="fa fa-plus"></i> @L("CreateNewTask")</a>
 
                                                             }
                                                             <table id="TodolistsTable@(itm.Id)" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
                                                                 <thead>
                                                                     <tr>
                                                                         <th>@L("TaskTitle")</th>
-                                                                        <th>@L("TaskDetail")</th>
                                                                         <th>@L("DueDate")</th>
 
                                                                         <th>@L("TaskStatus")</th>
@@ -797,7 +796,7 @@
 
                                     var _$todolistsTable = $('#TodolistsTable'+@itm.Id);
 
-                                    var dataTable = _$todolistsTable.DataTable({
+                                    var dataTable@(itm.Id) = _$todolistsTable.DataTable({
                                         paging: true,
                                         serverSide: true,
                                         processing: true,
@@ -818,7 +817,7 @@
                                         columnDefs: [
                                             {
                                                 width: 120,
-                                                targets: 6,
+                                                targets: 5,
                                                 data: null,
                                                 orderable: false,
                                                 autoWidth: false,
@@ -830,7 +829,7 @@
                             <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.todolist.id}">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' data-id="${full.todolist.id}" >
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' data-id="${full.todolist.id}" data-hid="@itm.Id" >
                                  <i class=\"fal fa-edit\"></i>
                             </a>
 
@@ -884,13 +883,9 @@
                                                 data: "todolist.title",
                                                 name: "title"
                                             },
+
                                             {
                                                 targets: 1,
-                                                data: "todolist.description",
-                                                name: "description"
-                                            },
-                                            {
-                                                targets: 2,
                                                 data: "todolist.dueDate",
                                                 name: "dueDate",
                                                 render: function (dueDate) {
@@ -902,7 +897,7 @@
 
                                             },
                                             {
-                                                targets: 3,
+                                                targets: 2,
                                                 data: "todolist.status",
                                                 name: "Status",
                                                 render: function (Status) {
@@ -924,7 +919,7 @@
 
                                             },
                                             {
-                                                targets: 4,
+                                                targets: 3,
                                                 data: "todolist.priority",
                                                 name: "Priority",
                                                 render: function (Priority) {
@@ -943,13 +938,48 @@
 
 
                                             {
-                                                targets: 5,
+                                                targets: 4,
                                                 data: "userName",
                                                 name: "assignedToFk.name"
                                             }
                                         ]
                                     });
 
+
+                                    $(document).on("click", ".addTask", function (e) {
+                                        debugger;
+                                        e.stopImmediatePropagation();
+
+                                        $("#hazardId").val(this.id)
+                                        _createOrEditModal.open({ MasterRecordId: this.id, ModuleId: 9 });
+                                    });
+
+                                    $(document).on("click", '.editdata', function (e) {
+                                        debugger
+                                        e.stopImmediatePropagation();
+                                        var button = $(this);
+                                        $("#hazardId").val(button.attr("data-hid"))
+                                        _createOrEditModal.open({ id: button.attr("data-id"), MasterRecordId: button.attr("data-id"), ModuleId: 9  });
+
+
+                                    });
+
+                                    var _createOrEditModal = new app.ModalManager({
+                                        viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
+                                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
+                                        modalClass: 'CreateOrEditTaskModal'
+                                    });
+
+                                    abp.event.on('app.createOrEditTodolist@(itm.Id)', function () {
+                                        debugger;
+                                        getTodolists@(itm.Id)();
+                                    });
+
+                                    function getTodolists@(itm.Id)() {
+                                        debugger;
+
+                                        dataTable@(itm.Id).ajax.reload();
+                                    }
 
                                     $('.date-picker').datetimepicker({
                                         locale: abp.localization.currentLanguage.name,

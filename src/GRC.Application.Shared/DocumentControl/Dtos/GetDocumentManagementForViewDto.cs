@@ -22,7 +22,8 @@ namespace GRC.DocumentControl.Dtos
 		public string UserName { get; set;}
 
 		public string UserName2 { get; set;}
+		public string UserName3 { get; set; }
 
 
-    }
+	}
 }

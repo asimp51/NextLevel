@@ -161,6 +161,7 @@
                 abp.event.trigger('app.UpdateKanbanBoard');
                 abp.event.trigger('app.createOrEditTodoModalSaved');
                 abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val() });
+                abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
 
 
             }).always(function () {

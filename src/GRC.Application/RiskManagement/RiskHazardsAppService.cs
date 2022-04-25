@@ -283,16 +283,19 @@ namespace GRC.RiskManagement
 					await _riskHazardResponsibiltyRepository.HardDeleteAsync(itm);
 				}
 			}
-			foreach (var itm in input.MemberedParticipant)
+			if (input.MemberedParticipant != null)
 			{
-				var RiskHazardResponsibilty = new RiskHazardResponsibilty();
-				if (AbpSession.TenantId != null)
+				foreach (var itm in input.MemberedParticipant)
 				{
-					RiskHazardResponsibilty.TenantId = (int?)AbpSession.TenantId;
+					var RiskHazardResponsibilty = new RiskHazardResponsibilty();
+					if (AbpSession.TenantId != null)
+					{
+						RiskHazardResponsibilty.TenantId = (int?)AbpSession.TenantId;
+					}
+					RiskHazardResponsibilty.RiskHazardId = (int)input.Id;
+					RiskHazardResponsibilty.UserId = itm;
+					await _riskHazardResponsibiltyRepository.InsertAsync(RiskHazardResponsibilty);
 				}
-				RiskHazardResponsibilty.RiskHazardId = (int)input.Id;
-				RiskHazardResponsibilty.UserId = itm;
-				await _riskHazardResponsibiltyRepository.InsertAsync(RiskHazardResponsibilty);
 			}
 			//var agendas = (from mp in _managementReviewAgendaRepository.GetAll()
 			//						 where mp.ManagementReviewId == id

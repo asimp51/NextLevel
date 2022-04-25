@@ -9,9 +9,10 @@
     int? MasterRecordId = ViewBag.MasterRecordId;
     int? ModuleId = ViewBag.ModuleId;
     bool IsReviewed = ViewBag.IsReviewed;
-    long? UserId = ViewBag.UserId ;
-    long? CreatorId = ViewBag.CreatorId;
+    long? Approver = ViewBag.Approver;
+    long? Controller = ViewBag.Controller;
 
+    long? CreatorId = ViewBag.CreatorId;
     string profilePicture = string.Empty;
     List<CreateOrEditDocumentManagementReviewerDto> MemberedReviewers = ViewBag.MemberedReviewers == null ? null : ViewBag.MemberedReviewers;
 }
@@ -91,15 +92,8 @@
 }
 else if (ModuleId == 6)
 {
-<div class="card border mb-0">
     <!-- notice the additions of utility paddings and display properties on .card-header -->
-    <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
-        <!-- we wrap header title inside a span tag with utility padding -->
-        <div class="card-title">
-            <i class="fal fa-user-lock"></i>
-            @L("Collaboration")
-        </div>
-    </div>
+  
     <div class="card-body">
         <div class="d-flex flex-column">
             <div class="bg-subtlelight-fade custom-scroll" style="height: 244px">
@@ -177,7 +171,7 @@ else if (ModuleId == 6)
             </button>
         </div>
     }
-    else if ((ViewBag.CreatorId != AbpSession.UserId || ViewBag.UserId == ViewBag.CreatorId) && ViewBag.UserId == AbpSession.UserId && (MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()))
+    else if ((ViewBag.CreatorId != AbpSession.UserId || ViewBag.Approver == ViewBag.CreatorId ) && ViewBag.Approver == AbpSession.UserId )   /*&& (MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count())*/
     {
         <div class="card-footer text-muted py-2">
             <button class="btn btn-sm btn-outline-success ml-auto waves-effect waves-themed approver">
@@ -190,7 +184,7 @@ else if (ModuleId == 6)
     }
 
 
-    @if ((MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()) && ViewBag.UserId == AbpSession.UserId)
+    @if ((MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()) && ViewBag.Controller == AbpSession.UserId)
     {
         <div class="row mb-3 mt-2 ml-2 mr-2">
             
@@ -202,7 +196,6 @@ else if (ModuleId == 6)
             </div>
         </div>
     }
-</div>
 }
 else
 {

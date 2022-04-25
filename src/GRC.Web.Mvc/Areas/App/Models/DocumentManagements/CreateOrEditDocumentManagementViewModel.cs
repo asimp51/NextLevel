@@ -44,7 +44,8 @@ public List<DocumentManagementOrganizationUnitLookupTableDto> DocumentManagement
 
 public List<DocumentManagementUserLookupTableDto> DocumentManagementUserList { get; set;}
 
+		public List<DocumentManagementUserLookupTableDto> DocumentManagementControllerList { get; set; }
 
-	   public bool IsEditMode => DocumentManagement.Id.HasValue;
+		public bool IsEditMode => DocumentManagement.Id.HasValue;
     }
 }

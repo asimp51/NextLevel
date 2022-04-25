@@ -156,6 +156,7 @@
         });
 
         function getLTAuditCriterias() {
+            debugger
             dataTable.ajax.reload();
         }
 
