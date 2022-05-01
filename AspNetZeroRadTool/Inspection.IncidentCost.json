@@ -1,5 +1,5 @@
 {
-  "IsRegenerate": false,
+  "IsRegenerate": true,
   "MenuPosition": "main",
   "RelativeNamespace": "Inspection",
   "EntityName": "IncidentCost",
@@ -22,8 +22,8 @@
     {
       "Name": "WorkerRate",
       "Type": "decimal",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -41,8 +41,8 @@
     {
       "Name": "SupervisorRate",
       "Type": "decimal",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -60,8 +60,8 @@
     {
       "Name": "ManagerRate",
       "Type": "decimal",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -79,6 +79,25 @@
     {
       "Name": "ExecutiveManagement",
       "Type": "decimal",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0,
+        "MaximumValue": 0
+      },
+      "Required": false,
+      "Nullable": true,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": true,
+        "List": true,
+        "CreateOrUpdate": true
+      }
+    },
+    {
+      "Name": "IsActive",
+      "Type": "bool",
       "MaxLength": 0,
       "MinLength": 0,
       "Range": {
@@ -87,7 +106,7 @@
         "MaximumValue": 0
       },
       "Required": false,
-      "Nullable": true,
+      "Nullable": false,
       "Regex": "",
       "UserInterface": {
         "AdvancedFilter": true,

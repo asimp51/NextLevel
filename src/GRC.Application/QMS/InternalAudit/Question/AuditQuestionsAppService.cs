@@ -17,7 +17,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.QMS.InternalAudit.Question
 {
-    [AbpAuthorize(AppPermissions.Pages_AuditQuestions)]
     public class AuditQuestionsAppService : GRCAppServiceBase, IAuditQuestionsAppService
     {
         private readonly IRepository<AuditQuestion> _auditQuestionRepository;
@@ -81,7 +80,6 @@ namespace GRC.QMS.InternalAudit.Question
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_AuditQuestions_Edit)]
         public async Task<GetAuditQuestionForEditOutput> GetAuditQuestionForEdit(EntityDto input)
         {
             var auditQuestion = await _auditQuestionRepository.FirstOrDefaultAsync(input.Id);
@@ -105,7 +103,6 @@ namespace GRC.QMS.InternalAudit.Question
             return id;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_AuditQuestions_Create)]
         protected virtual async Task<int?> Create(CreateOrEditAuditQuestionDto input)
         {
             var auditQuestion = ObjectMapper.Map<AuditQuestion>(input);
@@ -120,7 +117,6 @@ namespace GRC.QMS.InternalAudit.Question
            return await _auditQuestionRepository.InsertAndGetIdAsync(auditQuestion);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_AuditQuestions_Edit)]
         protected virtual async Task<int?> Update(CreateOrEditAuditQuestionDto input)
         {
             var auditQuestion = await _auditQuestionRepository.FirstOrDefaultAsync((int)input.Id);

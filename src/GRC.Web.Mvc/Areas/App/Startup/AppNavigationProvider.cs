@@ -16,6 +16,14 @@ namespace GRC.Web.Areas.App.Startup
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fal fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
 //.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.IncidentCosts,
+//                        L("IncidentCosts"),
+//                        url: "App/IncidentCosts",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCosts)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.LinkedCorporateObjectives,
 //                        L("LinkedCorporateObjectives"),
 //                        url: "App/LinkedCorporateObjectives",
@@ -1461,7 +1469,7 @@ namespace GRC.Web.Areas.App.Startup
 
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentEstimators, L("IncidentCostEstimator"), icon: "fal fa-calculator")
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentEstimators, L("Dashboard"), url: "App/IncidentEstimators", icon: "fal fa-calculator-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentEstimators)))
-                                 .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentCosts, L("Setup"),url: "App/IncidentCosts", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCosts))))
+                                 .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentCosts, L("Setup"),url: "App/IncidentEstimators/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCosts))))
 
 
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("IncidentManagement"), icon: "fas fa-exclamation-circle")

@@ -94,7 +94,7 @@ namespace GRC.RiskManagement
 			var filteredRiskActivities = _riskActivityRepository.GetAll().Include(e => e.RiskFk).Include(e => e.RiskHazards)
 						.Where(e => e.RiskId == id);
 		
-			var output = new GetRiskActivityForViewDto { RiskActivities = ObjectMapper.Map<List<RiskActivityDto>>((filteredRiskActivities))};
+			var output = new GetRiskActivityForViewDto { RiskActivities = ObjectMapper.Map<List<RiskActivityDto>>(filteredRiskActivities)};
 			return output;
 		}
 

@@ -24,7 +24,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentAssaults)]
     public class IncidentAssaultsAppService : GRCAppServiceBase, IIncidentAssaultsAppService
     {
 		 private readonly IRepository<IncidentAssault> _incidentAssaultRepository;
@@ -115,7 +114,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentAssaults_Edit)]
 		 public async Task<GetIncidentAssaultForEditOutput> GetIncidentAssaultForEdit(EntityDto input)
          {
             var incidentAssault = await _incidentAssaultRepository.FirstOrDefaultAsync(input.Id);
@@ -153,7 +151,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentAssaults_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentAssaultDto input)
          {
             var incidentAssault = ObjectMapper.Map<IncidentAssault>(input);
@@ -168,7 +165,6 @@ namespace GRC.Inspection
             await _incidentAssaultRepository.InsertAsync(incidentAssault);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentAssaults_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentAssaultDto input)
          {
             var incidentAssault = await _incidentAssaultRepository.FirstOrDefaultAsync((int)input.Id);
@@ -220,7 +216,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentAssaults)]
 			public async Task<List<IncidentAssaultUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()
@@ -231,7 +226,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentAssaults)]
 			public async Task<List<IncidentAssaultOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
 			{
 				return await _lookup_organizationUnitRepository.GetAll()
@@ -242,7 +236,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentAssaults)]
 			public async Task<List<IncidentAssaultIncidentLookupTableDto>> GetAllIncidentForTableDropdown()
 			{
 				return await _lookup_incidentRepository.GetAll()

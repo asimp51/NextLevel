@@ -40,6 +40,8 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
+
             listAction: {
                 ajaxFunction: _incidentEstimatorsService.getAll,
                 inputFilter: function () {

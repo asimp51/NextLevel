@@ -15,6 +15,9 @@ namespace GRC.RiskManagement
 
         Task<GetRiskForViewDto> GetRiskForView(int id);
 
+		Task<GetRiskForViewDto> RiskRegister(int[] id);
+
+
 		Task<GetRiskForEditOutput> GetRiskForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditRiskDto input);

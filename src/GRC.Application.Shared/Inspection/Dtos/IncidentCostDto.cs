@@ -14,6 +14,8 @@ namespace GRC.Inspection.Dtos
 
 		public decimal? ExecutiveManagement { get; set; }
 
+		public bool IsActive { get; set; }
+
 
 		 public int? CountryId { get; set; }
 

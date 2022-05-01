@@ -17,6 +17,7 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Abp.UI;
 
 namespace GRC.Inspection
 {
@@ -50,6 +51,7 @@ namespace GRC.Inspection
 						.WhereIf(input.MaxManagerRateFilter != null, e => e.ManagerRate <= input.MaxManagerRateFilter)
 						.WhereIf(input.MinExecutiveManagementFilter != null, e => e.ExecutiveManagement >= input.MinExecutiveManagementFilter)
 						.WhereIf(input.MaxExecutiveManagementFilter != null, e => e.ExecutiveManagement <= input.MaxExecutiveManagementFilter)
+						.WhereIf(input.IsActiveFilter > -1,  e => (input.IsActiveFilter == 1 && e.IsActive) || (input.IsActiveFilter == 0 && !e.IsActive) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Countrycurrency_nameFilter), e => e.CountryFk != null && e.CountryFk.currency_name == input.Countrycurrency_nameFilter);
 
 			var pagedAndFilteredIncidentCosts = filteredIncidentCosts
@@ -67,6 +69,7 @@ namespace GRC.Inspection
                                 SupervisorRate = o.SupervisorRate,
                                 ManagerRate = o.ManagerRate,
                                 ExecutiveManagement = o.ExecutiveManagement,
+                                IsActive = o.IsActive,
                                 Id = o.Id
 							},
                          	Countrycurrency_name = s1 == null || s1.currency_name == null ? "" : s1.currency_name.ToString()
@@ -124,16 +127,25 @@ namespace GRC.Inspection
 		 [AbpAuthorize(AppPermissions.Pages_IncidentCosts_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentCostDto input)
          {
-            var incidentCost = ObjectMapper.Map<IncidentCost>(input);
+			var IsAction=_incidentCostRepository.GetAll().Where(c=>c.IsActive==true);
+			var incidentCost = ObjectMapper.Map<IncidentCost>(input);
 
-			
-			if (AbpSession.TenantId != null)
+			if (IsAction.Count() == 0)
 			{
-				incidentCost.TenantId = (int?) AbpSession.TenantId;
-			}
-		
 
-            await _incidentCostRepository.InsertAsync(incidentCost);
+
+				if (AbpSession.TenantId != null)
+				{
+					incidentCost.TenantId = (int?)AbpSession.TenantId;
+				}
+
+
+				await _incidentCostRepository.InsertAsync(incidentCost);
+			}
+            else
+            {
+				throw new UserFriendlyException(L("AlreadyActiveRecordExist"));
+			}
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_IncidentCosts_Edit)]
@@ -163,6 +175,7 @@ namespace GRC.Inspection
 						.WhereIf(input.MaxManagerRateFilter != null, e => e.ManagerRate <= input.MaxManagerRateFilter)
 						.WhereIf(input.MinExecutiveManagementFilter != null, e => e.ExecutiveManagement >= input.MinExecutiveManagementFilter)
 						.WhereIf(input.MaxExecutiveManagementFilter != null, e => e.ExecutiveManagement <= input.MaxExecutiveManagementFilter)
+						.WhereIf(input.IsActiveFilter > -1,  e => (input.IsActiveFilter == 1 && e.IsActive) || (input.IsActiveFilter == 0 && !e.IsActive) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Countrycurrency_nameFilter), e => e.CountryFk != null && e.CountryFk.currency_name == input.Countrycurrency_nameFilter);
 
 			var query = (from o in filteredIncidentCosts
@@ -176,6 +189,7 @@ namespace GRC.Inspection
                                 SupervisorRate = o.SupervisorRate,
                                 ManagerRate = o.ManagerRate,
                                 ExecutiveManagement = o.ExecutiveManagement,
+                                IsActive = o.IsActive,
                                 Id = o.Id
 							},
                          	Countrycurrency_name = s1 == null || s1.currency_name == null ? "" : s1.currency_name.ToString()
@@ -189,15 +203,15 @@ namespace GRC.Inspection
 
 
 			[AbpAuthorize(AppPermissions.Pages_IncidentCosts)]
-			public async Task<List<IncidentCostCountryLookupTableDto>> GetAllCountryForTableDropdown()
-			{
-				return await _lookup_countryRepository.GetAll()
-					.Select(country => new IncidentCostCountryLookupTableDto
-					{
-						Id = country.Id,
-						DisplayName = country == null || country.currency_name == null ? "" : country.currency_name.ToString()+"("+country.code + ")"
-					}).ToListAsync();
-			}
-							
-    }
+		public async Task<List<IncidentCostCountryLookupTableDto>> GetAllCountryForTableDropdown()
+		{
+			return await _lookup_countryRepository.GetAll()
+				.Select(country => new IncidentCostCountryLookupTableDto
+				{
+					Id = country.Id,
+					DisplayName = country == null || country.currency_name == null ? "" : country.currency_name.ToString() + "(" + country.code + ")"
+				}).ToListAsync();
+		}
+
+	}
 }

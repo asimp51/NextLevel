@@ -185,8 +185,9 @@
 
         function loadNotifications() {
             _notificationService.getUserNotifications({
-                maxResultCount: 3
+                maxResultCount: 7
             }).done(function (result) {
+                debugger;
                 result.notifications = [];
                 result.unreadMessageExists = result.unreadCount > 0;
                 $.each(result.items, function (index, item) {

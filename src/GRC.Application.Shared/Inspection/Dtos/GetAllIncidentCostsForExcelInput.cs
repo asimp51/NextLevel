@@ -19,6 +19,8 @@ namespace GRC.Inspection.Dtos
 		public decimal? MaxExecutiveManagementFilter { get; set; }
 		public decimal? MinExecutiveManagementFilter { get; set; }
 
+		public int IsActiveFilter { get; set; }
+
 
 		 public string Countrycurrency_nameFilter { get; set; }
 

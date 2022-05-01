@@ -7,6 +7,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 using GRC.MOC;
+using System.Collections.Generic;
 
 namespace GRC.RiskManagement
 {
@@ -70,6 +71,7 @@ namespace GRC.RiskManagement
 
 		[ForeignKey("ManagementOfChangeId")]
 		public ManagementOfChange ManagementOfChangeFk { get; set; }
+		public virtual List<RiskMitigation> RiskMitigations { get; set; }
 
 	}
 }

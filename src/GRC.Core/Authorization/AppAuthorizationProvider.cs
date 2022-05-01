@@ -248,10 +248,10 @@ namespace GRC.Authorization
 
 
 
-            //var incidentCostHeads = pages.CreateChildPermission(AppPermissions.Pages_IncidentCostHeads, L("IncidentCostHeads"));
-            //incidentCostHeads.CreateChildPermission(AppPermissions.Pages_IncidentCostHeads_Create, L("CreateNewIncidentCostHead"));
-            //incidentCostHeads.CreateChildPermission(AppPermissions.Pages_IncidentCostHeads_Edit, L("EditIncidentCostHead"));
-            //incidentCostHeads.CreateChildPermission(AppPermissions.Pages_IncidentCostHeads_Delete, L("DeleteIncidentCostHead"));
+            var incidentCostHeads = pages.CreateChildPermission(AppPermissions.Pages_IncidentCostHeads, L("IncidentCostHeads"));
+            incidentCostHeads.CreateChildPermission(AppPermissions.Pages_IncidentCostHeads_Create, L("CreateNewIncidentCostHead"));
+            incidentCostHeads.CreateChildPermission(AppPermissions.Pages_IncidentCostHeads_Edit, L("EditIncidentCostHead"));
+            incidentCostHeads.CreateChildPermission(AppPermissions.Pages_IncidentCostHeads_Delete, L("DeleteIncidentCostHead"));
 
 
 

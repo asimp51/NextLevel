@@ -2339,7 +2339,7 @@
     <text name="Retention">Retention</text>
     <text name="MediaTypeId">Media type id</text>
     <text name="DocumentManagementsHeaderInfo">Document managements header info</text>
-    <text name="CreateNewDocumentManagement">Create new document</text>
+    <text name="CreateNewDocumentManagement">Create New Document</text>
     <text name="EditDocumentManagement">Edit document</text>
     <text name="DeleteDocumentManagement">Delete document management</text>
     <text name="DocumentManagements">Document managements</text>

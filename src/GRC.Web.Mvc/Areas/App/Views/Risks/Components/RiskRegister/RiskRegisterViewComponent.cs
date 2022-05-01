@@ -1,0 +1,149 @@
+﻿using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.Runtime.Session;
+using GRC.Authorization.Users;
+using GRC.Common;
+using GRC.Common.Dtos;
+using GRC.RiskManagement;
+using GRC.Web.Areas.App.Models.RiskActivities;
+using GRC.Web.Areas.App.Models.Risks;
+using GRC.Web.Session;
+using GRC.Web.Views;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Hosting;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+
+
+namespace GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
+{
+    public class RiskRegisterViewComponent : GRCViewComponent
+    {
+        private readonly IRisksAppService _risksAppService;
+
+
+        public RiskRegisterViewComponent(IRisksAppService risksAppService)
+        {
+            _risksAppService = risksAppService;
+
+        }
+        public async Task<IViewComponentResult> InvokeAsync(int[] RiskId)
+        {
+            var getRiskActivityForViewDto = await _risksAppService.RiskRegister(RiskId);
+            var model = new RiskViewModel()
+            {
+                Risks = getRiskActivityForViewDto.Risks
+
+            };
+            string html = string.Empty;
+            if (model.Risks.Count > 0)
+
+             {
+                 html = "<table class='table m-0 table-sm table-striped table-light table-bordered table-hover table-responsive'>" +
+                      "<thead style='background-color: #cbc3c7f7'>" +
+                          "<tr>" +
+                              "<th valign=middle rowspan='3'>'" + @L("SRNo") + "'</th>" +
+                              "<th valign=middle rowspan='3'>'" + @L("Project") + "'</th>" +
+                              "<th valign=middle rowspan='3'>'" + @L("Activities") + "'</th>" +
+                              "<th>'" + @L("ActivityType") + "' </th>" +
+                              "<th rowspan='3'>'" + @L("Hazard") + "'</th>" +
+                              "<th rowspan='3'>'" + @L("RiskImpact") + "' </th>" +
+                              "<th rowspan='3'>'" + @L("RiskType") + "'</th>" +
+                              "<th rowspan='3'>'" + @L("LegalConcern") + "'</th>" +
+                              "<th rowspan='3'>'" + @L("ExistingControl") + "' </th>" +
+                              "<th rowspan='3'>'" + @L("BaseRisk") + "'</th>" +
+                              "<th rowspan='3'>'" + @L("IsRiskAcceptable") + "' </th>" +
+                              "<th colspan=5 rowspan='2'>'" + @L("FurtherControls") + "'</th>" +
+                              "<th rowspan='3'>'" + @L("ResidualRisk") + "' </th>" +
+                              "<th rowspan='3'>'" + @L("IsRiskAcceptable") + "'</th>" +
+                              "<th rowspan='3'>'" + @L("ControlDocument") + "'</th>" +
+                              "<th rowspan='3'>'" + @L("ResponsibilityOfControls") + "'</th>" +
+
+
+                          "</tr> " +
+                          "<tr> " +
+                              "<th>'" + @L("R") + "'</th> " +
+
+                          "</tr> " +
+                          "<tr> " +
+                             " <th>'" + @L("N") + "'</th> " +
+                             " <th>'" + @L("Elimination") + "'</th> " +
+                            "  <th>'" + @L("Substitution") + "'</th> " +
+                            "  <th>'" + @L("Engineering / Maint. Controls") + "'</th> " +
+                            "  <th>'" + @L("Administrative Controls") + "'</th> " +
+                             " <th>'" + @L("PPE's") + "' </th>" +
+                          "</tr> " +
+
+                      "</thead>" ;
+        foreach(var itm in model.Risks)
+        {
+                    int j = 0;
+
+          html+=  "<tr>";
+        if(j == 0)
+        {
+                        html += "<td rowspan='"+model.Risks[j].RiskActivities.Count+"'>1</td>";
+          html += "<td rowspan='" + model.Risks[j].RiskActivities.Count + "'>"+itm.Title+"</td>";
+
+        }
+
+            int i = 0;
+      
+
+        foreach(var itm1 in model.Risks[j].RiskActivities)
+        {
+
+            if (i == 0)
+            {
+                            html += " <td rowspan='" + model.Risks[j].RiskActivities[i].RiskHazards.Count + "'>"+itm1.Activity+"</td>";
+                            html += "<td rowspan='" + model.Risks[j].RiskActivities[i].RiskHazards.Count + "'>"+(itm1.ActiviyType==1 ? "R" : "NR")+"</td>";
+
+            }
+
+            foreach (var itm2 in model.Risks[j].RiskActivities[i].RiskHazards)
+            {
+                            html += "<td>"+itm2.Description+"</td>";
+                            html += "<td>"+(itm2.RiskImpactFk == null ? "" :@itm2.RiskImpactFk.Title)+"</td> ";
+                             html += "<td>" +(itm2.RiskTypeFk==null ? "" : @itm2.RiskTypeFk.Title)+"</td>";
+                            html += "<td>" +(itm2.IsLegelConcern==1 ? "Yes" : "No")+ "</td>";
+                            html += "<td>" + itm2.ExistingControls + "</td>";
+                            html += "<td>" + itm2.BaseRiskRatingName + "</td>";
+                            html += " <td>" +(itm2.IsBaseRiskAcceptable==1 ? "Yes" : "No") + "</td>";
+                            int k = 0;
+                foreach (var itm3 in model.Risks[j].RiskActivities[i].RiskHazards[k].RiskMitigations)
+                {
+                                html += "<td>" +(itm3.ControlId==1 ? itm3.Description : "NA") + "</td>";
+                                html += "<td>" +(itm3.ControlId == 2 ? itm3.Description : "NA") + "</td>";
+                                html += "<td>" +(itm3.ControlId == 3 ? itm3.Description : "NA") + "</td>";
+                                html += "<td>" +(itm3.ControlId == 4 ? itm3.Description : "NA") + "</td>";
+                                html += "<td>" +(itm3.ControlId == 5 ? itm3.Description : "NA") + "</td>";
+                                break;
+                }
+                            html += "<td>" + @itm2.ResidualRiskRatingName + "</td>";
+                            html += "<td>" +(itm2.IsResidualRiskAcceptable==1 ? "Yes" : "No") + "</td>";
+                            html += "<td></td>";
+                            html += "<td></td>";
+
+                            html += "</tr>";
+            }
+
+            i = i + 1;
+
+
+
+        }
+                j = j + 1;
+            }
+                html += "</table>";
+
+            }
+
+           
+
+
+            return Content(html);
+        }
+    }
+}

@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentVehicles)]
     public class IncidentVehiclesAppService : GRCAppServiceBase, IIncidentVehiclesAppService
     {
 		 private readonly IRepository<IncidentVehicle> _incidentVehicleRepository;
@@ -97,7 +96,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentVehicles_Edit)]
 		 public async Task<GetIncidentVehicleForEditOutput> GetIncidentVehicleForEdit(EntityDto input)
          {
             var incidentVehicle = await _incidentVehicleRepository.FirstOrDefaultAsync(input.Id);
@@ -123,7 +121,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentVehicles_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentVehicleDto input)
          {
             var incidentVehicle = ObjectMapper.Map<IncidentVehicle>(input);
@@ -138,14 +135,12 @@ namespace GRC.Inspection
             await _incidentVehicleRepository.InsertAsync(incidentVehicle);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentVehicles_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentVehicleDto input)
          {
             var incidentVehicle = await _incidentVehicleRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentVehicle);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentVehicles_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentVehicleRepository.DeleteAsync(input.Id);
@@ -192,7 +187,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentVehicles)]
 			public async Task<List<IncidentVehicleIncidentLookupTableDto>> GetAllIncidentForTableDropdown()
 			{
 				return await _lookup_incidentRepository.GetAll()

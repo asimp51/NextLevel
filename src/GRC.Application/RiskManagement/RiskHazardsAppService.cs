@@ -295,6 +295,9 @@ namespace GRC.RiskManagement
 					RiskHazardResponsibilty.RiskHazardId = (int)input.Id;
 					RiskHazardResponsibilty.UserId = itm;
 					await _riskHazardResponsibiltyRepository.InsertAsync(RiskHazardResponsibilty);
+					var user = await UserManager.GetUserByIdAsync(itm);
+					//await _userEmailer.(
+					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
 				}
 			}
 			//var agendas = (from mp in _managementReviewAgendaRepository.GetAll()
@@ -318,13 +321,7 @@ namespace GRC.RiskManagement
 				}
 				await _riskMitigationRepository.InsertOrUpdateAsync(RiskMitigation);
 			}
-			foreach (var itm in input.MemberedParticipant)
-			{
-				var user = await UserManager.GetUserByIdAsync(itm);
-				//await _userEmailer.(
-				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
-
-			}
+			
 		}
 
          public async Task Delete(EntityDto input)

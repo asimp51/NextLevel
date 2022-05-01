@@ -21,6 +21,8 @@ namespace GRC.Inspection
 		
 		public virtual decimal? ExecutiveManagement { get; set; }
 		
+		public virtual bool IsActive { get; set; }
+		
 
 		public virtual int? CountryId { get; set; }
 		

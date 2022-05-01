@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.RiskManagement.Dtos
@@ -40,7 +41,12 @@ namespace GRC.RiskManagement.Dtos
 		 		 public int? RiskTypeId { get; set; }
 
 		 		 public int? RiskActivityId { get; set; }
+		public RiskTypeDto RiskTypeFk { get; set; }
 
-		 
-    }
+
+		public RiskImpactDto RiskImpactFk { get; set; }
+
+		public virtual List<RiskMitigationDto> RiskMitigations { get; set; }
+
+	}
 }

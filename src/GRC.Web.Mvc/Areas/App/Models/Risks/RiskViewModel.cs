@@ -5,6 +5,7 @@ namespace GRC.Web.Areas.App.Models.Risks
 {
     public class RiskViewModel : GetRiskForViewDto
     {
+        public List<RiskDto> Risks { get; set; }
 
     }
 

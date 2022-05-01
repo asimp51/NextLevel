@@ -1,0 +1,120 @@
+﻿@using GRC.Web.Areas.App.Models.Risks
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using System.Globalization
+@using GRC.Common.Dtos
+@model String
+
+
+
+<div>@Model</div>
+
+@*@if(Model.Risks.Count > 0)
+
+{
+    <table class="table m-0 table-sm table-striped table-light table-bordered table-hover table-responsive">
+        <thead style="background-color: #cbc3c7f7">
+            <tr>
+                <th valign=middle rowspan="3">@L("SRNo")</th>
+                <th valign=middle rowspan="3">@L("Project")</th>
+                <th valign=middle rowspan="3">@L("Activities")</th>
+                <th>@L("ActivityType")</th>
+                <th rowspan="3">@L("Hazard")</th>
+                <th rowspan="3">@L("RiskImpact")</th>
+                <th rowspan="3">@L("RiskType")</th>
+                <th rowspan="3">@L("LegalConcern")</th>
+                <th rowspan="3">@L("ExistingControl")</th>
+                <th rowspan="3">@L("BaseRisk")</th>
+                <th rowspan="3">@L("IsRiskAcceptable")</th>
+                <th colspan=5 rowspan="2">@L("FurtherControls")</th>
+                <th rowspan="3">@L("ResidualRisk")</th>
+                <th rowspan="3">@L("IsRiskAcceptable")</th>
+                <th rowspan="3">@L("ControlDocument")</th>
+                <th rowspan="3">@L("ResponsibilityOfControls")</th>
+
+
+            </tr>
+            <tr>
+                <th>R</th>
+              
+            </tr>
+            <tr>
+                <th>N</th>
+                <th>Elimination</th>
+                <th>Substitution</th>
+                <th>Engineering/ Maint. Controls</th>
+                <th>Administrative Controls</th>
+                <th>PPE's</th>
+            </tr>
+          
+        </thead>
+        @foreach (var itm in Model.Risks)
+        {
+            int j = 0;
+
+    <tr>
+        @if (j == 0)
+        {
+            <td rowspan="@Model.Risks[j].RiskActivities.Count">1</td>
+            <td rowspan="@Model.Risks[j].RiskActivities.Count">@itm.Title</td>
+
+        }
+
+        @{
+            int i = 0;
+        }
+
+        @foreach (var itm1 in Model.Risks[j].RiskActivities)
+        {
+
+            @if (i == 0)
+            {
+                <td rowspan="@Model.Risks[j].RiskActivities[i].RiskHazards.Count">@itm1.Activity</td>
+                <td rowspan="@Model.Risks[j].RiskActivities[i].RiskHazards.Count">@(itm1.ActiviyType==1 ? "R" : "NR")</td>
+
+            }
+
+            @foreach (var itm2 in Model.Risks[j].RiskActivities[i].RiskHazards)
+            {
+                <td>@itm2.Description</td>
+                <td>@(itm2.RiskImpactFk == null ? "" :@itm2.RiskImpactFk.Title)</td>
+                <td>@(itm2.RiskTypeFk==null ? "" : @itm2.RiskTypeFk.Title)</td>
+                <td>@(itm2.IsLegelConcern==1 ? "Yes" : "No")</td>
+                <td>@itm2.ExistingControls</td>
+                <td>@itm2.BaseRiskRatingName</td>
+                <td>@(itm2.IsBaseRiskAcceptable==1 ? "Yes" : "No")</td>
+                int k = 0;
+                @foreach (var itm3 in Model.Risks[j].RiskActivities[i].RiskHazards[k].RiskMitigations)
+                {
+                    <td>@(itm3.ControlId==1 ? itm3.Description : "NA")</td>
+                    <td>@(itm3.ControlId == 2 ? itm3.Description : "NA")</td>
+                    <td>@(itm3.ControlId == 3 ? itm3.Description : "NA")</td>
+                    <td>@(itm3.ControlId == 4 ? itm3.Description : "NA")</td>
+                    <td>@(itm3.ControlId == 5 ? itm3.Description : "NA")</td>
+
+                }
+                <td>@itm2.ResidualRiskRatingName</td>
+                <td>@(itm2.IsResidualRiskAcceptable==1 ? "Yes" : "No")</td>
+                <td></td>
+                <td></td>
+
+
+            }
+
+            i = i + 1;
+
+
+
+        }
+    </tr>
+                j = j + 1;
+            }
+       
+        </table>
+ }*@
+
+
+
+
+

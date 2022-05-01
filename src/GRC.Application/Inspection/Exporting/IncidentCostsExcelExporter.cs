@@ -39,6 +39,7 @@ namespace GRC.Inspection.Exporting
                         L("SupervisorRate"),
                         L("ManagerRate"),
                         L("ExecutiveManagement"),
+                        L("IsActive"),
                         (L("Country")) + L("currency_name")
                         );
 
@@ -48,6 +49,7 @@ namespace GRC.Inspection.Exporting
                         _ => _.IncidentCost.SupervisorRate,
                         _ => _.IncidentCost.ManagerRate,
                         _ => _.IncidentCost.ExecutiveManagement,
+                        _ => _.IncidentCost.IsActive,
                         _ => _.Countrycurrency_name
                         );
 

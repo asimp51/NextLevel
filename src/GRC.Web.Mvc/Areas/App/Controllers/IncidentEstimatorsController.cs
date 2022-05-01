@@ -31,10 +31,20 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
             return View(model);
-        } 
-       
+        }
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_IncidentEstimators_Create, AppPermissions.Pages_IncidentEstimators_Edit)]
+
+		public ActionResult Setup()
+		{
+			var model = new IncidentEstimatorsViewModel
+			{
+				FilterText = ""
+			};
+
+			return View(model);
+		}
+
+		[AbpMvcAuthorize(AppPermissions.Pages_IncidentEstimators_Create, AppPermissions.Pages_IncidentEstimators_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id , int? Type, string Description)
 			{
 				GetIncidentEstimatorForEditOutput getIncidentEstimatorForEditOutput;

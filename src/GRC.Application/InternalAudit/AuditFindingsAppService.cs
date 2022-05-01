@@ -234,7 +234,6 @@ namespace GRC.InternalAudit
              ObjectMapper.Map(input, auditFinding);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AuditFindings_Delete)]
          public async Task Delete(EntityDto input)
          {
 			var data = (from a in _auditFindingRepository.GetAll()

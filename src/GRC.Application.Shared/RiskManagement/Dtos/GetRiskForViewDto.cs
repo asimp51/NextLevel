@@ -1,4 +1,6 @@
-﻿namespace GRC.RiskManagement.Dtos
+﻿using System.Collections.Generic;
+
+namespace GRC.RiskManagement.Dtos
 {
     public class GetRiskForViewDto
     {
@@ -7,6 +9,7 @@
 		public string OrganizationUnitDisplayName { get; set;}
         public RiskActivityDto RiskActivity { get; set; }
 
+        public List<RiskDto> Risks { get; set; }
 
     }
 }

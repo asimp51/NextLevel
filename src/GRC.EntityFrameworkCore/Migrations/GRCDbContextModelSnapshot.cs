@@ -6654,6 +6654,9 @@ namespace GRC.Migrations
                     b.Property<decimal?>("ExecutiveManagement")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<decimal?>("ManagerRate")
                         .HasColumnType("decimal(18,2)");
 
@@ -13562,7 +13565,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.RiskManagement.RiskMitigation", b =>
                 {
                     b.HasOne("GRC.RiskManagement.RiskHazard", "RiskHazardFk")
-                        .WithMany()
+                        .WithMany("RiskMitigations")
                         .HasForeignKey("RiskHazardId");
                 });
 
