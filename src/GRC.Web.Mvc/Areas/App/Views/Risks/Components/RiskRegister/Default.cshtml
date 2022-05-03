@@ -4,11 +4,12 @@
 @using Abp.Extensions
 @using System.Globalization
 @using GRC.Common.Dtos
-@model String
 
+@{ 
+    var table = ViewBag.Html;
+}
 
-
-<div>@Model</div>
+<div>@Html.Raw(table)</div>
 
 @*@if(Model.Risks.Count > 0)
 
