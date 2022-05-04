@@ -380,5 +380,68 @@
                 getRisks();
             }
         });
+
+
+
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href") // activated tab
+            debugger;
+
+            if (target == "#tab_default-2") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Risks/GetRiskRegister',
+                    dataType: "html",
+                    //  data: { RiskId: id },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+                        $("#FullRegister").html("");
+                        $("#FullRegister").html(data);
+                        // record= data;
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+            }
+
+            if (target == "#tab_default-3") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Risks/GetRiskRegister',
+                    dataType: "html",
+                    data: { IsList: true },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+                        $("#SelectedRegister").html("");
+                        $("#SelectedRegister").html(data);
+                        // record= data;
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+            }
+
+        });
+
     });
 })();

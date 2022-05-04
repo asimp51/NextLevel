@@ -11,6 +11,13 @@
 @section Scripts
 {
     <script src="/lib/jquery.nestable.min.js"></script>
+    <script src="/lib/ultimate-export/libs/FileSaver/FileSaver.min.js"></script>
+    <script src="/lib/ultimate-export/libs/js-xlsx/xlsx.core.min.js"></script>
+    <script src="/lib/ultimate-export/libs/jsPDF/polyfills.umd.min.js"></script>
+    <script src="/lib/ultimate-export/libs/jsPDF/jspdf.umd.min.js"></script>
+    <script src="/lib/ultimate-export/libs/html2canvas/html2canvas.min.js"></script>
+
+    <script src="/lib/ultimate-export/tableExport.js"></script>
 
 
     <script src="/lib/FamilyTree/Family-Tree-Organization-Chart-jHTree/js/jquery-ui-1.10.4.custom.min.js" asp-append-version="true"></script>
@@ -41,6 +48,7 @@
     tr.shown td.details-control {
         background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
     }
+
     .hpanel > .panel-heading {
         color: inherit;
         font-weight: 600;

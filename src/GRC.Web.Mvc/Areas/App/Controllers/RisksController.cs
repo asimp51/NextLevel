@@ -107,10 +107,10 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        public async Task<ViewComponentResult> GetRiskRegister(int[] RiskId)
+        public async Task<ViewComponentResult> GetRiskRegister(int[] RiskId,bool IsList)
         {
 
-            return ViewComponent("RiskRegister", new { RiskId = RiskId});
+            return ViewComponent("RiskRegister", new { RiskId = RiskId, IsList = IsList });
         }
         [UnitOfWork]
         public async Task<ActionResult> RiskMatrix()

@@ -648,6 +648,24 @@
     <text name="UploadEvidence">Upload evidence</text>
     <text name="SelectANCSource">Select a Source</text>
     <text name="ReviewAndApproval">Review And Approval Of Proposed Corrective Action</text>
+    <text name="SRNo">S.No</text>
+    <text name="ActivityType">Activity Type</text>
+    <text name="R">R</text>
+    <text name="N">N</text>
+    <text name="LegalConcern">Legal Concern</text>
+    <text name="ExistingControl">Existing Control</text>
+    <text name="BaseRisk">Base Risk</text>
+    <text name="FurtherControls">Further Controls</text>
+    <text name="ResidualRisk">Residual Risk</text>
+    <text name="ControlDocument">Control Document</text>
+    <text name="ResponsibilityOfControls">Responsibility Of Controls</text>
+    <text name="Elimination">Elimination</text>
+    <text name="Substitution">Substitution</text>
+    <text name="Engineering">Engineering / Maint. Controls</text>
+    <text name="AdministrativeControls">Administrative Controls</text>
+    <text name="PPE">PPE's</text>
+
+
 
     <text name="IsAccepted">Is accepted</text>
     <text name="NotIsAccepted">Not is accepted</text>

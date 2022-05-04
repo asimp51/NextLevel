@@ -5,115 +5,392 @@
 @using System.Globalization
 @using GRC.Common.Dtos
 
-@{ 
+@{
     var table = ViewBag.Html;
-}
+    var IsList = ViewBag.IsList;
 
-<div>@Html.Raw(table)</div>
+}
+@if (IsList)
+{
+    <button style="float:left" id="CreateRiskReport" class="btn btn-primary blue"><i class="fa fa-print"></i> @L("CreateRiskRegister")</button>
+
+    <table id="RisksTableRegister" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+        <thead>
+            <tr>
+                <th><input name="select_all" type="checkbox"></th>
+                <th>@L("Title")</th>
+
+                <th>@L("OrganizationUnitDisplayName")</th>
+                <th>@L("CreationTime")</th>
+
+            </tr>
+        </thead>
+    </table>
+    <script>
+        var rows_selected = [];
+        var detailRows = [];
+        var _$risksTable = $('#RisksTableRegister');
+        var _risksService = abp.services.app.risks;
+
+        var dataTable = _$risksTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            bFilter: false,
+
+            listAction: {
+                ajaxFunction: _risksService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#RisksTableFilter').val(),
+                        titleFilter: $('#TitleFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val(),
+                        minRiskTypeFilter: $('#MinRiskTypeFilterId').val(),
+                        maxRiskTypeFilter: $('#MaxRiskTypeFilterId').val(),
+                        minRiskScopeFilter: $('#MinRiskScopeFilterId').val(),
+                        maxRiskScopeFilter: $('#MaxRiskScopeFilterId').val(),
+                        //minDueDateFilter:  getDateFilter($('#MinDueDateFilterId')),
+                        //maxDueDateFilter:  getDateFilter($('#MaxDueDateFilterId')),
+                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
+                    };
+                }
+            },
+
+            "fnCreatedRow": function (nRow, aData, iDataIndex) {
+                $(nRow).attr('id', "Ri" + aData.risk.id);
+            },
+            'rowCallback': function (nRow, aData, iDataIndex) {
+                // Get row ID
+                var rowId = aData.risk.id;
+                // If row ID is in the list of selected row IDs
+                if ($.inArray(rowId, rows_selected) !== -1) {
+                    $(row).find('input[type="checkbox"]').prop('checked', true);
+                    $(row).addClass('selected');
+                }
+            },
+            columnDefs: [
+
+                {
+                    'targets': 0,
+                    'searchable': false,
+                    'orderable': false,
+                    "visible": true,
+                    'width': '1%',
+                    'className': 'dt-body-center',
+                    'render': function (data, type, full, meta) {
+                        return "<input id=" + full.risk.id + " name=" + full.risk.id + "  type='checkbox'>";
+                    }
+
+                    // 'targets': 0,
+
+                    //'render': function (data, type, row, meta) {
+                    //    if (type === 'display') {
+                    //        data = '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>';
+                    //    }
+
+                    //    return data;
+                    //},
+                    //'checkboxes': {
+                    //    'selectRow': true,
+                    //    'selectAllRender': '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>'
+                    //}
+                },
+                {
+                    targets: 1,
+                    data: "risk.title",
+                    name: "title"
+                },
+                //{
+                //	targets: 2,
+                //	 data: "risk.description",
+                //	 name: "description"
+                //},
+                //{
+                //	targets: 3,
+                //	 data: "risk.riskType",
+                //	 name: "riskType"
+                //},
+                //{
+                //	targets: 4,
+                //	 data: "risk.riskScope",
+                //	 name: "riskScope"
+                //},
+                //{
+                //	targets: 5,
+                //	 data: "risk.dueDate",
+                //	 name: "dueDate" ,
+                //render: function (dueDate) {
+                //	if (dueDate) {
+                //		return moment(dueDate).format('L');
+                //	}
+                //	return "";
+                //}
+
+                //},
+                {
+                    targets: 2,
+                    data: "organizationUnitDisplayName",
+                    name: "organizationUnitFk.displayName"
+                },
+                {
+                    targets: 3,
+                    data: "risk.creationTime",
+                    render: function (creationTime) {
+                        return moment(creationTime).format('L');
+                    }
+                }
+            ]
+        });
+
+
+        $('#RisksTableRegister tbody').on('click', 'input[type="checkbox"]', function (e) {
+            debugger;
+            var $row = $(this).closest('tr');
+            // Get row data
+            var data = dataTable.row($row).data();
+
+            // Get row ID
+            var rowId = data.risk.id;
+
+            // Determine whether row ID is in the list of selected row IDs
+            var index = $.inArray(rowId, rows_selected);
+
+            // If checkbox is checked and row ID is not in list of selected row IDs
+            if (this.checked && index === -1) {
+                rows_selected.push(rowId);
+
+                // Otherwise, if checkbox is not checked and row ID is in list of selected row IDs
+            }
+            else if (!this.checked && index !== -1) {
+                rows_selected.splice(index, 1);
+            }
+            else if (this.checked && index >= 0) {
+                rows_selected.splice(index, 1);
+                $row.attr("checked", false);
+            }
+            if (this.checked) {
+                $row.addClass('selected');
+            } else {
+                $row.removeClass('selected');
+            }
+
+            //populate Destination grid
+            //  InventoryStockDestination(rows_selected)
+            // Update state of "Select all" control
+            updateDataTableSelectAllCtrl(dataTable);
+
+            // Prevent click event from propagating to parent
+            e.stopPropagation();
+        });
+        // Handle click on table cells with checkboxes
+        $('#RisksTableRegister').on('click', 'tbody td, thead th:first-child', function (e) {
+            $(this).parent().find('input[type="checkbox"]').trigger('click');
+        });
+
+        // Handle click on "Select all" control
+        $('thead input[name="select_all"]', dataTable.table().container()).on('click', function (e) {
+            if (this.checked) {
+                $('#RisksTableRegister tbody input[type="checkbox"]:not(:checked)').trigger('click');
+            } else {
+                $('#RisksTableRegister tbody input[type="checkbox"]:checked').trigger('click');
+            }
+
+            // Prevent click event from propagating to parent
+            e.stopPropagation();
+        });
+
+        // Handle table draw event
+        dataTable.on('draw', function () {
+            // Update state of "Select all" control
+            updateDataTableSelectAllCtrl(dataTable);
+        });
+
+
+
+
+
+
+        $('#CreateRiskReport').click(function () {
+            debugger
+            var IdsObj = rows_selected;// $(".riskspec").filter(":checked").map(function () { return this.id });
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/Risks/GetRiskRegister',
+                dataType: "html",
+                data: { RiskId: IdsObj },
+                async: false,
+                success: function (data) {
+                    //debugger
+                    abp.ui.clearBusy();
+
+                    $("#SelectedRegister").html("");
+                    $("#SelectedRegister").html(data);
+                    // record= data;
+
+
+                },
+                error: function (data) {
+
+                },
+            });
+
+        });
+
+
+
+
+
+
+
+
+        // Updates "Select all" control in a data table
+
+        function updateDataTableSelectAllCtrl(table) {
+            var $table = table.table().node();
+            var $chkbox_all = $('tbody input[type="checkbox"]', $table);
+            var $chkbox_checked = $('tbody input[type="checkbox"]:checked', $table);
+            var chkbox_select_all = $('thead input[name="select_all"]', $table).get(0);
+
+            // If none of the checkboxes are checked
+            if ($chkbox_checked.length === 0) {
+                chkbox_select_all.checked = false;
+                if ('indeterminate' in chkbox_select_all) {
+                    chkbox_select_all.indeterminate = false;
+                }
+
+                // If all of the checkboxes are checked
+            } else if ($chkbox_checked.length === $chkbox_all.length) {
+                chkbox_select_all.checked = true;
+                if ('indeterminate' in chkbox_select_all) {
+                    chkbox_select_all.indeterminate = false;
+                }
+
+                // If some of the checkboxes are checked
+            } else {
+                chkbox_select_all.checked = true;
+                if ('indeterminate' in chkbox_select_all) {
+                    chkbox_select_all.indeterminate = true;
+                }
+            }
+        }
+
+
+
+    </script>
+
+}
+else
+{
+    <button style="float:left" id="Exportxcel" class="btn btn-primary blue"><i class="fa fa-print"></i> @L("Export")</button>
+
+    <div>@Html.Raw(table)</div>
+
+}
 
 @*@if(Model.Risks.Count > 0)
 
-{
-    <table class="table m-0 table-sm table-striped table-light table-bordered table-hover table-responsive">
-        <thead style="background-color: #cbc3c7f7">
-            <tr>
-                <th valign=middle rowspan="3">@L("SRNo")</th>
-                <th valign=middle rowspan="3">@L("Project")</th>
-                <th valign=middle rowspan="3">@L("Activities")</th>
-                <th>@L("ActivityType")</th>
-                <th rowspan="3">@L("Hazard")</th>
-                <th rowspan="3">@L("RiskImpact")</th>
-                <th rowspan="3">@L("RiskType")</th>
-                <th rowspan="3">@L("LegalConcern")</th>
-                <th rowspan="3">@L("ExistingControl")</th>
-                <th rowspan="3">@L("BaseRisk")</th>
-                <th rowspan="3">@L("IsRiskAcceptable")</th>
-                <th colspan=5 rowspan="2">@L("FurtherControls")</th>
-                <th rowspan="3">@L("ResidualRisk")</th>
-                <th rowspan="3">@L("IsRiskAcceptable")</th>
-                <th rowspan="3">@L("ControlDocument")</th>
-                <th rowspan="3">@L("ResponsibilityOfControls")</th>
+    {
+        <table class="table m-0 table-sm table-striped table-light table-bordered table-hover table-responsive">
+            <thead style="background-color: #cbc3c7f7">
+                <tr>
+                    <th valign=middle rowspan="3">@L("SRNo")</th>
+                    <th valign=middle rowspan="3">@L("Project")</th>
+                    <th valign=middle rowspan="3">@L("Activities")</th>
+                    <th>@L("ActivityType")</th>
+                    <th rowspan="3">@L("Hazard")</th>
+                    <th rowspan="3">@L("RiskImpact")</th>
+                    <th rowspan="3">@L("RiskType")</th>
+                    <th rowspan="3">@L("LegalConcern")</th>
+                    <th rowspan="3">@L("ExistingControl")</th>
+                    <th rowspan="3">@L("BaseRisk")</th>
+                    <th rowspan="3">@L("IsRiskAcceptable")</th>
+                    <th colspan=5 rowspan="2">@L("FurtherControls")</th>
+                    <th rowspan="3">@L("ResidualRisk")</th>
+                    <th rowspan="3">@L("IsRiskAcceptable")</th>
+                    <th rowspan="3">@L("ControlDocument")</th>
+                    <th rowspan="3">@L("ResponsibilityOfControls")</th>
 
 
-            </tr>
-            <tr>
-                <th>R</th>
-              
-            </tr>
-            <tr>
-                <th>N</th>
-                <th>Elimination</th>
-                <th>Substitution</th>
-                <th>Engineering/ Maint. Controls</th>
-                <th>Administrative Controls</th>
-                <th>PPE's</th>
-            </tr>
-          
-        </thead>
-        @foreach (var itm in Model.Risks)
-        {
-            int j = 0;
+                </tr>
+                <tr>
+                    <th>R</th>
 
-    <tr>
-        @if (j == 0)
-        {
-            <td rowspan="@Model.Risks[j].RiskActivities.Count">1</td>
-            <td rowspan="@Model.Risks[j].RiskActivities.Count">@itm.Title</td>
+                </tr>
+                <tr>
+                    <th>N</th>
+                    <th>Elimination</th>
+                    <th>Substitution</th>
+                    <th>Engineering/ Maint. Controls</th>
+                    <th>Administrative Controls</th>
+                    <th>PPE's</th>
+                </tr>
 
-        }
-
-        @{
-            int i = 0;
-        }
-
-        @foreach (var itm1 in Model.Risks[j].RiskActivities)
-        {
-
-            @if (i == 0)
+            </thead>
+            @foreach (var itm in Model.Risks)
             {
-                <td rowspan="@Model.Risks[j].RiskActivities[i].RiskHazards.Count">@itm1.Activity</td>
-                <td rowspan="@Model.Risks[j].RiskActivities[i].RiskHazards.Count">@(itm1.ActiviyType==1 ? "R" : "NR")</td>
+                int j = 0;
+
+        <tr>
+            @if (j == 0)
+            {
+                <td rowspan="@Model.Risks[j].RiskActivities.Count">1</td>
+                <td rowspan="@Model.Risks[j].RiskActivities.Count">@itm.Title</td>
 
             }
 
-            @foreach (var itm2 in Model.Risks[j].RiskActivities[i].RiskHazards)
+            @{
+                int i = 0;
+            }
+
+            @foreach (var itm1 in Model.Risks[j].RiskActivities)
             {
-                <td>@itm2.Description</td>
-                <td>@(itm2.RiskImpactFk == null ? "" :@itm2.RiskImpactFk.Title)</td>
-                <td>@(itm2.RiskTypeFk==null ? "" : @itm2.RiskTypeFk.Title)</td>
-                <td>@(itm2.IsLegelConcern==1 ? "Yes" : "No")</td>
-                <td>@itm2.ExistingControls</td>
-                <td>@itm2.BaseRiskRatingName</td>
-                <td>@(itm2.IsBaseRiskAcceptable==1 ? "Yes" : "No")</td>
-                int k = 0;
-                @foreach (var itm3 in Model.Risks[j].RiskActivities[i].RiskHazards[k].RiskMitigations)
+
+                @if (i == 0)
                 {
-                    <td>@(itm3.ControlId==1 ? itm3.Description : "NA")</td>
-                    <td>@(itm3.ControlId == 2 ? itm3.Description : "NA")</td>
-                    <td>@(itm3.ControlId == 3 ? itm3.Description : "NA")</td>
-                    <td>@(itm3.ControlId == 4 ? itm3.Description : "NA")</td>
-                    <td>@(itm3.ControlId == 5 ? itm3.Description : "NA")</td>
+                    <td rowspan="@Model.Risks[j].RiskActivities[i].RiskHazards.Count">@itm1.Activity</td>
+                    <td rowspan="@Model.Risks[j].RiskActivities[i].RiskHazards.Count">@(itm1.ActiviyType==1 ? "R" : "NR")</td>
 
                 }
-                <td>@itm2.ResidualRiskRatingName</td>
-                <td>@(itm2.IsResidualRiskAcceptable==1 ? "Yes" : "No")</td>
-                <td></td>
-                <td></td>
+
+                @foreach (var itm2 in Model.Risks[j].RiskActivities[i].RiskHazards)
+                {
+                    <td>@itm2.Description</td>
+                    <td>@(itm2.RiskImpactFk == null ? "" :@itm2.RiskImpactFk.Title)</td>
+                    <td>@(itm2.RiskTypeFk==null ? "" : @itm2.RiskTypeFk.Title)</td>
+                    <td>@(itm2.IsLegelConcern==1 ? "Yes" : "No")</td>
+                    <td>@itm2.ExistingControls</td>
+                    <td>@itm2.BaseRiskRatingName</td>
+                    <td>@(itm2.IsBaseRiskAcceptable==1 ? "Yes" : "No")</td>
+                    int k = 0;
+                    @foreach (var itm3 in Model.Risks[j].RiskActivities[i].RiskHazards[k].RiskMitigations)
+                    {
+                        <td>@(itm3.ControlId==1 ? itm3.Description : "NA")</td>
+                        <td>@(itm3.ControlId == 2 ? itm3.Description : "NA")</td>
+                        <td>@(itm3.ControlId == 3 ? itm3.Description : "NA")</td>
+                        <td>@(itm3.ControlId == 4 ? itm3.Description : "NA")</td>
+                        <td>@(itm3.ControlId == 5 ? itm3.Description : "NA")</td>
+
+                    }
+                    <td>@itm2.ResidualRiskRatingName</td>
+                    <td>@(itm2.IsResidualRiskAcceptable==1 ? "Yes" : "No")</td>
+                    <td></td>
+                    <td></td>
+
+
+                }
+
+                i = i + 1;
+
 
 
             }
+        </tr>
+                    j = j + 1;
+                }
 
-            i = i + 1;
-
-
-
-        }
-    </tr>
-                j = j + 1;
-            }
-       
-        </table>
- }*@
+            </table>
+     }*@
 
 
 
