@@ -99,7 +99,6 @@
 
                                             </div>
                                             <div class="border px-3 pt-3 pb-0 rounded">
-                                                <button type="button" id="@itm.Id" class="btn btn-success float-right edithazard"><i class="fa fa-save"></i> @L("Save")</button>
 
                                                 <ul class="nav nav-pills" role="tablist">
                                                     <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1@(j)" href="#js_pill_border_icon-1@(j)">@L("General")</a></li>
@@ -236,12 +235,12 @@
                                                                             </div>
 
                                                                             @*<div class="col-md-1 mb-3">
-                                        <div class="form-group">
-                                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                <strong><i class="fal fa-trash-alt"></i></strong>
-                                            </a>
-                                        </div>
-                                    </div>*@
+                                                <div class="form-group">
+                                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                                    </a>
+                                                </div>
+                                            </div>*@
 
                                                                         </div>
                                                                     </div>
@@ -276,12 +275,12 @@
                                                                             </div>
 
                                                                             @*<div class="col-md-1 mb-3">
-                                        <div class="form-group">
-                                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                <strong><i class="fal fa-trash-alt"></i></strong>
-                                            </a>
-                                        </div>
-                                    </div>*@
+                                                <div class="form-group">
+                                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                                    </a>
+                                                </div>
+                                            </div>*@
 
                                                                         </div>
                                                                     </div>
@@ -364,13 +363,13 @@
                                                                 <textarea rows="9" class="form-control" id="RiskHazard_ContigencyPlan" value="" type="text" name="contigencyPlan">@itm.ContigencyPlan</textarea>
                                                             </div>
                                                             <!--<div class="form-group">
-                                                                <label class="form-label" for="RiskHazard_FilePath">@L("Attachment")</label>-->
-                                                                @*<input class="form-control" id="RiskHazard_FilePath" value="@Model.RiskHazard.FilePath" type="text" name="filePath" />*@
-                                                                <!--<div class="custom-file">
-                                                                    <input type="file" class="custom-file-input" id="RiskHazard_FilePath">
-                                                                    <label class="custom-file-label" for="RiskHazard_FilePath">Choose file</label>
-                                                                </div>
-                                                            </div>-->
+                            <label class="form-label" for="RiskHazard_FilePath">@L("Attachment")</label>-->
+                                                            @*<input class="form-control" id="RiskHazard_FilePath" value="@Model.RiskHazard.FilePath" type="text" name="filePath" />*@
+                                                            <!--<div class="custom-file">
+                                <input type="file" class="custom-file-input" id="RiskHazard_FilePath">
+                                <label class="custom-file-label" for="RiskHazard_FilePath">Choose file</label>
+                            </div>
+                        </div>-->
                                                             <div class="form-group">
                                                                 <label class="form-label" for="RiskHazard_FilePath">@L("Responsibility")</label>
                                                                 <select id="Participant@(itm.Id)" name="MemberedParticipant[]" placeholder="Select Attendees" class="form-control select2-employee" multiple>
@@ -428,7 +427,8 @@
 
                                             </div>
                                         </div>
-                                       
+                                        <button type="button" id="@itm.Id" class="btn btn-success float-right mt-4 edithazard"><i class="fa fa-save"></i> @L("Save")</button>
+
                                     </div>
                                 }
                                 else
@@ -444,7 +444,7 @@
 
                                             </div>
                                             <div class="border px-3 pt-3 pb-0 rounded">
-                                                <button type="button" id="@itm.Id" class="btn btn-success float-right edithazard"><i class="fa fa-save"></i> @L("Save")</button>
+                                                @*<button type="button" id="@itm.Id" class="btn btn-success float-right edithazard"><i class="fa fa-save"></i> @L("Save")</button>*@
 
                                                 <ul class="nav nav-pills" role="tablist">
                                                     <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1@(j)" href="#js_pill_border_icon-1@(j)">@L("General")</a></li>
@@ -581,12 +581,12 @@
                                                                             </div>
 
                                                                             @*<div class="col-md-1 mb-3">
-                                        <div class="form-group">
-                                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                <strong><i class="fal fa-trash-alt"></i></strong>
-                                            </a>
-                                        </div>
-                                    </div>*@
+                                                <div class="form-group">
+                                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                                    </a>
+                                                </div>
+                                            </div>*@
 
                                                                         </div>
                                                                     </div>
@@ -621,12 +621,12 @@
                                                                             </div>
 
                                                                             @*<div class="col-md-1 mb-3">
-                                        <div class="form-group">
-                                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                <strong><i class="fal fa-trash-alt"></i></strong>
-                                            </a>
-                                        </div>
-                                    </div>*@
+                                                <div class="form-group">
+                                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                                    </a>
+                                                </div>
+                                            </div>*@
 
                                                                         </div>
                                                                     </div>
@@ -709,13 +709,13 @@
                                                                 <textarea rows="9" class="form-control" id="RiskHazard_ContigencyPlan" value="" type="text" name="contigencyPlan">@itm.ContigencyPlan</textarea>
                                                             </div>
                                                             <!--<div class="form-group">
-                                                                <label class="form-label" for="RiskHazard_FilePath">@L("Attachment")</label>-->
-                                                                @*<input class="form-control" id="RiskHazard_FilePath" value="@Model.RiskHazard.FilePath" type="text" name="filePath" />*@
-                                                                <!--<div class="custom-file">
-                                                                    <input type="file" class="custom-file-input" id="RiskHazard_FilePath">
-                                                                    <label class="custom-file-label" for="RiskHazard_FilePath">Choose file</label>
-                                                                </div>
-                                                            </div>-->
+                            <label class="form-label" for="RiskHazard_FilePath">@L("Attachment")</label>-->
+                                                            @*<input class="form-control" id="RiskHazard_FilePath" value="@Model.RiskHazard.FilePath" type="text" name="filePath" />*@
+                                                            <!--<div class="custom-file">
+                                <input type="file" class="custom-file-input" id="RiskHazard_FilePath">
+                                <label class="custom-file-label" for="RiskHazard_FilePath">Choose file</label>
+                            </div>
+                        </div>-->
                                                             <div class="form-group">
                                                                 <label class="form-label" for="RiskHazard_FilePath">@L("Responsibility")</label>
                                                                 <select id="Participant@(itm.Id)" name="MemberedParticipant[]" placeholder="Select Attendees" class="form-control select2-employee" multiple>
@@ -772,7 +772,8 @@
                                                 </form>
                                             </div>
                                         </div>
-                                       
+                                        <button type="button" id="@itm.Id" class="btn btn-success float-right mt-4 edithazard"><i class="fa fa-save"></i> @L("Save")</button>
+
                                     </div>
 
                                 }
@@ -1445,4 +1446,4 @@
     </div>
 </div>
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+@*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")*@

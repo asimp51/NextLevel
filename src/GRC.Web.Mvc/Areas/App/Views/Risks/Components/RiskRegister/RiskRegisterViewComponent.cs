@@ -129,7 +129,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
                                 foreach (var itm3 in model.Risks[j].RiskActivities[i].RiskHazards[k].RiskMitigations)
                                 {
                                     //rowspan = '" + model.Risks[j].RiskActivities[i].RiskHazards[k].RiskMitigations.Count + "'
-                                    html += "<td >" + (itm3.ControlId == 1 ? itm3.Description : "NA") + "</td>";
+                                    html += "<td>" + (itm3.ControlId == 1 ? itm3.Description : "NA") + "</td>";
                                     html += "<td>" + (itm3.ControlId == 2 ? itm3.Description : "NA") + "</td>";
                                     html += "<td>" + (itm3.ControlId == 3 ? itm3.Description : "NA") + "</td>";
                                     html += "<td>" + (itm3.ControlId == 4 ? itm3.Description : "NA") + "</td>";

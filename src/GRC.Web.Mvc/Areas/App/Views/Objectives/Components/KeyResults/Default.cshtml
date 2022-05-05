@@ -277,10 +277,15 @@
                     onFinish: function (data) {
                                     // Called every time handle position is changed
                         debugger;
-                        if (data.from == data.min || data.from == data.max)
-                        {
-                          //  $("#M"+@itm.KeyResult.Id).addClass('hover');
+                      // alert(data.input[0].dataset.reverse);
+                        if (data.from == data.min && data.input[0].dataset.reverse == "true" ) {
+                            //  $("#M"+@itm.KeyResult.Id).addClass('hover');
                             sparkle($(".P" +@itm.KeyResult.Id).parent(),@itm.KeyResult.Id)
+                        }
+                        else if (data.from == data.max && data.from_percent != data.to_percent && data.input[0].dataset.reverse != "true") {
+                        //    data.from == data.max
+                                                        sparkle($(".P" +@itm.KeyResult.Id).parent(),@itm.KeyResult.Id)
+
                         }
                                     // alert(data.input[0].id)
                                     //console.log(data.from);
@@ -411,7 +416,7 @@
                 el.addClass("sparkler").append('<span style="margin-left:150px" class="sparkle"></span>');
                 clearTimeout(timeout);
                 var element = el;
-               // $(".B" +id).trigger("click");
+                $(".B" +id).trigger("click");
 
                 var timeout = setTimeout(function () {
                     element.removeClass("sparkler").find(".sparkle").remove();
