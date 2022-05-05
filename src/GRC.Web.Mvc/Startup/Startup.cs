@@ -179,6 +179,10 @@ namespace GRC.Web.Startup
                 ConfigureKestrel(services);
             }
 
+            services.Configure<IISServerOptions>(options =>
+            {
+                options.AllowSynchronousIO = true;
+            });
             IdentityRegistrar.Register(services);
 
             //Identity server

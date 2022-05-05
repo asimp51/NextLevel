@@ -72,6 +72,7 @@ namespace GRC.RiskManagement
 		[ForeignKey("ManagementOfChangeId")]
 		public ManagementOfChange ManagementOfChangeFk { get; set; }
 		public virtual List<RiskMitigation> RiskMitigations { get; set; }
+		public virtual List<RiskHazardResponsibilty> RiskHazardResponsibilties { get; set; }
 
 	}
 }

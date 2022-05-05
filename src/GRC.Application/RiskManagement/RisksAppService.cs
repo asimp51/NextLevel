@@ -209,7 +209,8 @@ namespace GRC.RiskManagement
 						.Include(e => e.OrganizationUnitFk).Include(e => e.RiskActivities)
 						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskImpactFk).Include(e => e.RiskActivities)
 						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskTypeFk).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskMitigations);
+						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskMitigations).Include(e => e.RiskActivities)
+						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskHazardResponsibilties).ThenInclude(e=>e.UserFk);
 
 				var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities)};
 				return output;
@@ -221,7 +222,8 @@ namespace GRC.RiskManagement
 						.Include(e => e.OrganizationUnitFk).Include(e => e.RiskActivities)
 						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskImpactFk).Include(e => e.RiskActivities)
 						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskTypeFk).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskMitigations)
+						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskMitigations).Include(e => e.RiskActivities)
+						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskHazardResponsibilties).ThenInclude(e => e.UserFk)
 						.Where(e => id.Contains(e.Id));
 
 				var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities) };

@@ -11,6 +11,328 @@
     overflow-y: scroll;
 }*/
 
+.sparkler {
+    position: relative
+}
+
+.sparkle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 3;
+    -webkit-animation: rotatesparkle 1s linear infinite;
+    -moz-animation: rotatesparkle 1s linear infinite;
+    -o-animation: rotatesparkle 1s linear infinite;
+    animation: rotatesparkle 1s linear infinite
+}
+
+@-webkit-keyframes rotatesparkle {
+    0% {
+        -webkit-transform: rotate(0);
+        transform: rotate(0)
+    }
+
+    100% {
+        -webkit-transform: rotate(45deg);
+        transform: rotate(45deg)
+    }
+}
+
+@-moz-keyframes rotatesparkle {
+    0% {
+        -moz-transform: rotate(0);
+        transform: rotate(0)
+    }
+
+    100% {
+        -moz-transform: rotate(45deg);
+        transform: rotate(45deg)
+    }
+}
+
+@-o-keyframes rotatesparkle {
+    0% {
+        -o-transform: rotate(0);
+        transform: rotate(0)
+    }
+
+    100% {
+        -o-transform: rotate(45deg);
+        transform: rotate(45deg)
+    }
+}
+
+@keyframes rotatesparkle {
+    0% {
+        -webkit-transform: rotate(0);
+        -moz-transform: rotate(0);
+        -o-transform: rotate(0);
+        transform: rotate(0)
+    }
+
+    100% {
+        -webkit-transform: rotate(45deg);
+        -moz-transform: rotate(45deg);
+        -o-transform: rotate(45deg);
+        transform: rotate(45deg)
+    }
+}
+
+.sparkle:after, .sparkle:before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: -.25rem;
+    width: .5rem;
+    height: .5rem;
+    -webkit-border-radius: 100%;
+    -moz-border-radius: 100%;
+    border-radius: 100%
+}
+
+.sparkle:before {
+    -webkit-box-shadow: .32476rem -3rem 0 -.1875rem #ff8080,-.32476rem -2.625rem 0 -.1875rem #ffed80,2.54798rem -1.61656rem 0 -.1875rem #ffed80,1.84982rem -1.89057rem 0 -.1875rem #a4ff80,2.85252rem .98418rem 0 -.1875rem #a4ff80,2.63145rem .2675rem 0 -.1875rem #80ffc8,1.00905rem 2.84381rem 0 -.1875rem #80ffc8,1.43154rem 2.22414rem 0 -.1875rem #80c8ff,-1.59425rem 2.562rem 0 -.1875rem #80c8ff,-.84635rem 2.50595rem 0 -.1875rem #a480ff,-2.99705rem .35095rem 0 -.1875rem #a480ff,-2.48692rem .90073rem 0 -.1875rem #ff80ed,-2.14301rem -2.12438rem 0 -.1875rem #ff80ed,-2.25479rem -1.38275rem 0 -.1875rem #ff8080;
+    -moz-box-shadow: .32476rem -3rem 0 -.1875rem #ff8080,-.32476rem -2.625rem 0 -.1875rem #ffed80,2.54798rem -1.61656rem 0 -.1875rem #ffed80,1.84982rem -1.89057rem 0 -.1875rem #a4ff80,2.85252rem .98418rem 0 -.1875rem #a4ff80,2.63145rem .2675rem 0 -.1875rem #80ffc8,1.00905rem 2.84381rem 0 -.1875rem #80ffc8,1.43154rem 2.22414rem 0 -.1875rem #80c8ff,-1.59425rem 2.562rem 0 -.1875rem #80c8ff,-.84635rem 2.50595rem 0 -.1875rem #a480ff,-2.99705rem .35095rem 0 -.1875rem #a480ff,-2.48692rem .90073rem 0 -.1875rem #ff80ed,-2.14301rem -2.12438rem 0 -.1875rem #ff80ed,-2.25479rem -1.38275rem 0 -.1875rem #ff8080;
+    box-shadow: .32476rem -3rem 0 -.1875rem #ff8080,-.32476rem -2.625rem 0 -.1875rem #ffed80,2.54798rem -1.61656rem 0 -.1875rem #ffed80,1.84982rem -1.89057rem 0 -.1875rem #a4ff80,2.85252rem .98418rem 0 -.1875rem #a4ff80,2.63145rem .2675rem 0 -.1875rem #80ffc8,1.00905rem 2.84381rem 0 -.1875rem #80ffc8,1.43154rem 2.22414rem 0 -.1875rem #80c8ff,-1.59425rem 2.562rem 0 -.1875rem #80c8ff,-.84635rem 2.50595rem 0 -.1875rem #a480ff,-2.99705rem .35095rem 0 -.1875rem #a480ff,-2.48692rem .90073rem 0 -.1875rem #ff80ed,-2.14301rem -2.12438rem 0 -.1875rem #ff80ed,-2.25479rem -1.38275rem 0 -.1875rem #ff8080;
+    -webkit-animation: sparkles 1s ease-out infinite;
+    -moz-animation: sparkles 1s ease-out infinite;
+    -o-animation: sparkles 1s ease-out infinite;
+    animation: sparkles 1s ease-out infinite
+}
+
+.sparkle:after {
+    background: 0 0;
+    margin: -2.25rem;
+    border: solid 2.25rem #e2264d;
+    width: 4.5rem;
+    height: 4.5rem;
+    -webkit-transform: scale(0);
+    -moz-transform: scale(0);
+    -ms-transform: scale(0);
+    -o-transform: scale(0);
+    transform: scale(0);
+    -webkit-animation: bubble 1s ease-out infinite;
+    -moz-animation: bubble 1s ease-out infinite;
+    -o-animation: bubble 1s ease-out infinite;
+    animation: bubble 1s ease-out infinite
+}
+
+@-webkit-keyframes bubble {
+    15% {
+        -webkit-transform: scale(1);
+        transform: scale(1);
+        border-color: #cc8ef5;
+        border-width: 2.25rem
+    }
+
+    100%,30% {
+        -webkit-transform: scale(1);
+        transform: scale(1);
+        border-color: #cc8ef5;
+        border-width: 0
+    }
+}
+
+@-moz-keyframes bubble {
+    15% {
+        -moz-transform: scale(1);
+        transform: scale(1);
+        border-color: #cc8ef5;
+        border-width: 2.25rem
+    }
+
+    100%,30% {
+        -moz-transform: scale(1);
+        transform: scale(1);
+        border-color: #cc8ef5;
+        border-width: 0
+    }
+}
+
+@-o-keyframes bubble {
+    15% {
+        -o-transform: scale(1);
+        transform: scale(1);
+        border-color: #cc8ef5;
+        border-width: 2.25rem
+    }
+
+    100%,30% {
+        -o-transform: scale(1);
+        transform: scale(1);
+        border-color: #cc8ef5;
+        border-width: 0
+    }
+}
+
+@keyframes bubble {
+    15% {
+        -webkit-transform: scale(1);
+        -moz-transform: scale(1);
+        -o-transform: scale(1);
+        transform: scale(1);
+        border-color: #cc8ef5;
+        border-width: 2.25rem
+    }
+
+    100%,30% {
+        -webkit-transform: scale(1);
+        -moz-transform: scale(1);
+        -o-transform: scale(1);
+        transform: scale(1);
+        border-color: #cc8ef5;
+        border-width: 0
+    }
+}
+
+@-webkit-keyframes sparkles {
+    0%,20% {
+        opacity: 0
+    }
+
+    25% {
+        opacity: 1;
+        -webkit-box-shadow: .32476rem -2.4375rem 0 0 #ff8080,-.32476rem -2.0625rem 0 0 #ffed80,2.1082rem -1.26585rem 0 0 #ffed80,1.41004rem -1.53985rem 0 0 #a4ff80,2.30412rem .85901rem 0 0 #a4ff80,2.08305rem .14233rem 0 0 #80ffc8,.76499rem 2.33702rem 0 0 #80ffc8,1.18748rem 1.71734rem 0 0 #80c8ff,-1.35019rem 2.0552rem 0 0 #80c8ff,-.60229rem 1.99916rem 0 0 #a480ff,-2.44865rem .22578rem 0 0 #a480ff,-1.93852rem .77557rem 0 0 #ff80ed,-1.70323rem -1.77366rem 0 0 #ff80ed,-1.81501rem -1.03204rem 0 0 #ff8080;
+        box-shadow: .32476rem -2.4375rem 0 0 #ff8080,-.32476rem -2.0625rem 0 0 #ffed80,2.1082rem -1.26585rem 0 0 #ffed80,1.41004rem -1.53985rem 0 0 #a4ff80,2.30412rem .85901rem 0 0 #a4ff80,2.08305rem .14233rem 0 0 #80ffc8,.76499rem 2.33702rem 0 0 #80ffc8,1.18748rem 1.71734rem 0 0 #80c8ff,-1.35019rem 2.0552rem 0 0 #80c8ff,-.60229rem 1.99916rem 0 0 #a480ff,-2.44865rem .22578rem 0 0 #a480ff,-1.93852rem .77557rem 0 0 #ff80ed,-1.70323rem -1.77366rem 0 0 #ff80ed,-1.81501rem -1.03204rem 0 0 #ff8080
+    }
+}
+
+@-moz-keyframes sparkles {
+    0%,20% {
+        opacity: 0
+    }
+
+    25% {
+        opacity: 1;
+        -moz-box-shadow: .32476rem -2.4375rem 0 0 #ff8080,-.32476rem -2.0625rem 0 0 #ffed80,2.1082rem -1.26585rem 0 0 #ffed80,1.41004rem -1.53985rem 0 0 #a4ff80,2.30412rem .85901rem 0 0 #a4ff80,2.08305rem .14233rem 0 0 #80ffc8,.76499rem 2.33702rem 0 0 #80ffc8,1.18748rem 1.71734rem 0 0 #80c8ff,-1.35019rem 2.0552rem 0 0 #80c8ff,-.60229rem 1.99916rem 0 0 #a480ff,-2.44865rem .22578rem 0 0 #a480ff,-1.93852rem .77557rem 0 0 #ff80ed,-1.70323rem -1.77366rem 0 0 #ff80ed,-1.81501rem -1.03204rem 0 0 #ff8080;
+        box-shadow: .32476rem -2.4375rem 0 0 #ff8080,-.32476rem -2.0625rem 0 0 #ffed80,2.1082rem -1.26585rem 0 0 #ffed80,1.41004rem -1.53985rem 0 0 #a4ff80,2.30412rem .85901rem 0 0 #a4ff80,2.08305rem .14233rem 0 0 #80ffc8,.76499rem 2.33702rem 0 0 #80ffc8,1.18748rem 1.71734rem 0 0 #80c8ff,-1.35019rem 2.0552rem 0 0 #80c8ff,-.60229rem 1.99916rem 0 0 #a480ff,-2.44865rem .22578rem 0 0 #a480ff,-1.93852rem .77557rem 0 0 #ff80ed,-1.70323rem -1.77366rem 0 0 #ff80ed,-1.81501rem -1.03204rem 0 0 #ff8080
+    }
+}
+
+@-o-keyframes sparkles {
+    0%,20% {
+        opacity: 0
+    }
+
+    25% {
+        opacity: 1;
+        box-shadow: .32476rem -2.4375rem 0 0 #ff8080,-.32476rem -2.0625rem 0 0 #ffed80,2.1082rem -1.26585rem 0 0 #ffed80,1.41004rem -1.53985rem 0 0 #a4ff80,2.30412rem .85901rem 0 0 #a4ff80,2.08305rem .14233rem 0 0 #80ffc8,.76499rem 2.33702rem 0 0 #80ffc8,1.18748rem 1.71734rem 0 0 #80c8ff,-1.35019rem 2.0552rem 0 0 #80c8ff,-.60229rem 1.99916rem 0 0 #a480ff,-2.44865rem .22578rem 0 0 #a480ff,-1.93852rem .77557rem 0 0 #ff80ed,-1.70323rem -1.77366rem 0 0 #ff80ed,-1.81501rem -1.03204rem 0 0 #ff8080
+    }
+}
+
+@keyframes sparkles {
+    0%,20% {
+        opacity: 0
+    }
+
+    25% {
+        opacity: 1;
+        -webkit-box-shadow: .32476rem -2.4375rem 0 0 #ff8080,-.32476rem -2.0625rem 0 0 #ffed80,2.1082rem -1.26585rem 0 0 #ffed80,1.41004rem -1.53985rem 0 0 #a4ff80,2.30412rem .85901rem 0 0 #a4ff80,2.08305rem .14233rem 0 0 #80ffc8,.76499rem 2.33702rem 0 0 #80ffc8,1.18748rem 1.71734rem 0 0 #80c8ff,-1.35019rem 2.0552rem 0 0 #80c8ff,-.60229rem 1.99916rem 0 0 #a480ff,-2.44865rem .22578rem 0 0 #a480ff,-1.93852rem .77557rem 0 0 #ff80ed,-1.70323rem -1.77366rem 0 0 #ff80ed,-1.81501rem -1.03204rem 0 0 #ff8080;
+        -moz-box-shadow: .32476rem -2.4375rem 0 0 #ff8080,-.32476rem -2.0625rem 0 0 #ffed80,2.1082rem -1.26585rem 0 0 #ffed80,1.41004rem -1.53985rem 0 0 #a4ff80,2.30412rem .85901rem 0 0 #a4ff80,2.08305rem .14233rem 0 0 #80ffc8,.76499rem 2.33702rem 0 0 #80ffc8,1.18748rem 1.71734rem 0 0 #80c8ff,-1.35019rem 2.0552rem 0 0 #80c8ff,-.60229rem 1.99916rem 0 0 #a480ff,-2.44865rem .22578rem 0 0 #a480ff,-1.93852rem .77557rem 0 0 #ff80ed,-1.70323rem -1.77366rem 0 0 #ff80ed,-1.81501rem -1.03204rem 0 0 #ff8080;
+        box-shadow: .32476rem -2.4375rem 0 0 #ff8080,-.32476rem -2.0625rem 0 0 #ffed80,2.1082rem -1.26585rem 0 0 #ffed80,1.41004rem -1.53985rem 0 0 #a4ff80,2.30412rem .85901rem 0 0 #a4ff80,2.08305rem .14233rem 0 0 #80ffc8,.76499rem 2.33702rem 0 0 #80ffc8,1.18748rem 1.71734rem 0 0 #80c8ff,-1.35019rem 2.0552rem 0 0 #80c8ff,-.60229rem 1.99916rem 0 0 #a480ff,-2.44865rem .22578rem 0 0 #a480ff,-1.93852rem .77557rem 0 0 #ff80ed,-1.70323rem -1.77366rem 0 0 #ff80ed,-1.81501rem -1.03204rem 0 0 #ff8080
+    }
+}
+
+
+.magic {
+    display: inline-block;
+/*    margin: 50px;
+*/    position: relative;
+    --r: 45px;
+}
+
+    .magic i {
+        color: orange;
+        filter: grayscale(100%);
+    }
+
+    .magic:hover i {
+        animation: change 1s forwards;
+    }
+
+
+@keyframes change {
+    50% {
+        transform: scale(0);
+        filter: grayscale(100%);
+    }
+
+    51% {
+        filter: grayscale(0%);
+    }
+
+    100% {
+        transform: scale(1);
+        filter: grayscale(0%);
+    }
+}
+/**/
+
+.magic:before {
+    content: "";
+    position: absolute;
+    top: calc(50% - var(--r));
+    left: calc(50% - var(--r));
+    width: calc(2*var(--r));
+    height: calc(2*var(--r));
+    border-radius: 50%;
+    border: solid orange var(--r);
+    transform: scale(0);
+    box-sizing: border-box;
+}
+
+.magic:hover::before {
+    border-width: 0;
+    transform: scale(1);
+    transition: transform 0.5s, border-width 0.5s 0.5s;
+}
+
+/**/
+
+.magic::after,
+.magic i::after {
+    content: "";
+    position: absolute;
+    width: calc(4*var(--r));
+    height: calc(4*var(--r));
+    left: calc(50% - 2*var(--r));
+    top: calc(50% - 2*var(--r));
+    --c1: radial-gradient(circle,red 50%,transparent 60%);
+    --c2: radial-gradient(circle,orange 50%,transparent 60%);
+    background:
+    /*4 reds*/
+    var(--c1),var(--c1),var(--c1),var(--c1),
+    /*4 oranges*/
+    var(--c2),var(--c2),var(--c2),var(--c2);
+    background-size: calc(var(--r)/3) calc(var(--r)/3);
+    background-position: calc(50% - var(--r)) calc(50% - var(--r)), calc(50% + var(--r)) calc(50% - var(--r)), calc(50% - var(--r)) calc(50% + var(--r)), calc(50% + var(--r)) calc(50% + var(--r)), calc(50% + 0px) calc(50% + var(--r)*1.414), calc(50% + var(--r)*1.414) calc(50% + 0px), calc(50% - var(--r)*1.414) calc(50% + 0px), calc(50% + 0px) calc(50% - var(--r)*1.414);
+    background-repeat: no-repeat;
+    transform: scale(0);
+}
+
+.magic i::after {
+    background-size: calc(var(--r)/5) calc(var(--r)/5);
+    transform: rotate(55deg) scale(0);
+}
+
+.magic:hover:after {
+    transform: scale(1);
+    opacity: 0;
+    background-size: 0 0;
+    transition: transform 0.5s 0.5s, opacity 0.4s 0.9s, background-size 0.5s 0.9s;
+}
+
+.magic:hover i:after {
+    transform: rotate(55deg) scale(1);
+    opacity: 0;
+    background-size: 0 0;
+    transition: transform 0.5s 0.5s, opacity 0.4s 0.9s, background-size 0.5s 0.9s;
+}
+
+/**/
+
+
 
 @-webkit-keyframes pulse {
     0% {

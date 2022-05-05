@@ -10,7 +10,8 @@
     <script src="/lib/jquery.nestable.min.js"></script>
     @*<script src="https://cdnjs.cloudflare.com/ajax/libs/nestable2/1.6.0/jquery.nestable.min.js"></script>*@
 
-    
+    <script src="https://cdn.jsdelivr.net/npm/party-js@latest/bundle/party.min.js"></script>
+
     <script src="/lib/FamilyTree/Family-Tree-Organization-Chart-jHTree/js/jquery-ui-1.10.4.custom.min.js" asp-append-version="true"></script>
 
     <script src="/lib/FamilyTree/Family-Tree-Organization-Chart-jHTree/js/jQuery.jHTree.js" asp-append-version="true"></script>
@@ -57,7 +58,7 @@
     </h1>
     @if (IsGranted(AppPermissions.Pages_Objectives_Create))
     {
-    <a href="\App\Objectives\CreateOrEdit" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i>  @L("CreateNewObjective")</a>
+        <a href="\App\Objectives\CreateOrEdit" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i>  @L("CreateNewObjective")</a>
     }
 </div>
 

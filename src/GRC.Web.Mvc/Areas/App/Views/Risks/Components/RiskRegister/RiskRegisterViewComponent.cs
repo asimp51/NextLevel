@@ -123,25 +123,27 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
                                 html += "<td>" + (itm2.RiskTypeFk == null ? "" : @itm2.RiskTypeFk.Title) + "</td>";
                                 html += "<td>" + (itm2.IsLegelConcern == 1 ? "Yes" : "No") + "</td>";
                                 html += "<td>" + itm2.ExistingControls + "</td>";
-                                html += "<td style='background-color:" + itm2.BaseRiskRatingColor + "'><span class='color-d mr-2' style='background-color:" + itm2.BaseRiskRatingColor + "'></span>" + itm2.BaseRiskRatingName + "</td>";
+                                html += "<td><span class='color-d mr-2' style='background-color:" + itm2.BaseRiskRatingColor + "'></span>" + itm2.BaseRiskRatingName + "</td>";
                                 html += " <td>" + (itm2.IsBaseRiskAcceptable == 1 ? "Yes" : "No") + "</td>";
                                 int k = 0;
                                 foreach (var itm3 in model.Risks[j].RiskActivities[i].RiskHazards[k].RiskMitigations)
                                 {
-                                    html += "<td>" + (itm3.ControlId == 1 ? itm3.Description : "NA") + "</td>";
+                                    //rowspan = '" + model.Risks[j].RiskActivities[i].RiskHazards[k].RiskMitigations.Count + "'
+                                    html += "<td >" + (itm3.ControlId == 1 ? itm3.Description : "NA") + "</td>";
                                     html += "<td>" + (itm3.ControlId == 2 ? itm3.Description : "NA") + "</td>";
                                     html += "<td>" + (itm3.ControlId == 3 ? itm3.Description : "NA") + "</td>";
                                     html += "<td>" + (itm3.ControlId == 4 ? itm3.Description : "NA") + "</td>";
                                     html += "<td>" + (itm3.ControlId == 5 ? itm3.Description : "NA") + "</td>";
-                                    break;
+                                    //html += "</tr>";
+                                    //html += "<tr>";
+                                      break;
                                 }
-                                html += "<td style='background-color:" + itm2.ResidualRiskRatingColor + "4" +
-                                    "." +
-                                    "023'><span class='color-d mr-2' style='background-color:" + itm2.ResidualRiskRatingColor + "'></span>" + itm2.ResidualRiskRatingName + "</td>";
+                                html += "<td><span class='color-d mr-2' style='background-color:" + itm2.ResidualRiskRatingColor + "'></span>" + itm2.ResidualRiskRatingName + "</td>";
 
                                 html += "<td>" + (itm2.IsResidualRiskAcceptable == 1 ? "Yes" : "No") + "</td>";
                                 html += "<td></td>";
-                                html += "<td></td>"; 
+                                var Responsibility = itm2.RiskHazardResponsibilties.Select(c => c.UserFk.Name +" "+c.UserFk.Surname).ToList();
+                                html += "<td>"+ string.Join(", ", Responsibility) + "</td>";
 
                                 html += "</tr>";
                                 html += "<tr>";

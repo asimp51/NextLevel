@@ -1,6 +1,7 @@
 ﻿
 using System;
 using Abp.Application.Services.Dto;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.RiskManagement.Dtos
 {
@@ -11,6 +12,7 @@ namespace GRC.RiskManagement.Dtos
 
 		 		 public long? UserId { get; set; }
 
-		 
+        public UserEditDto UserFk { get; set; }
+
     }
 }
