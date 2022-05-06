@@ -49,7 +49,8 @@
                     url: getUrl(userNotification),
                     isUnread: userNotification.state === abp.notifications.userNotificationState.UNREAD,
                     timeAgo: moment(userNotification.notification.creationTime).fromNow(),
-                    iconFontClass: app.notification.getIconFontClassBySeverity(userNotification.notification.severity)
+                    iconFontClass: app.notification.getIconFontClassBySeverity(userNotification.notification.severity),
+                    creatorUserId:userNotification.creatorUserId
                 };
 
                 if (truncateText || truncateText === undefined) {

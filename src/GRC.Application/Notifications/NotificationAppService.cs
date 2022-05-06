@@ -6,10 +6,13 @@ using Abp.Application.Services.Dto;
 using Abp.Auditing;
 using Abp.Authorization;
 using Abp.Configuration;
+using Abp.Domain.Repositories;
 using Abp.Notifications;
 using Abp.Runtime.Session;
 using Abp.UI;
 using GRC.Notifications.Dto;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.Notifications
 {
@@ -19,15 +22,18 @@ namespace GRC.Notifications
         private readonly INotificationDefinitionManager _notificationDefinitionManager;
         private readonly IUserNotificationManager _userNotificationManager;
         private readonly INotificationSubscriptionManager _notificationSubscriptionManager;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
         public NotificationAppService(
             INotificationDefinitionManager notificationDefinitionManager,
             IUserNotificationManager userNotificationManager,
-            INotificationSubscriptionManager notificationSubscriptionManager)
+            INotificationSubscriptionManager notificationSubscriptionManager,
+            IStoreProcedureRepository storeProcedureRepository)
         {
             _notificationDefinitionManager = notificationDefinitionManager;
             _userNotificationManager = userNotificationManager;
             _notificationSubscriptionManager = notificationSubscriptionManager;
+            _storeProcedureRepository = storeProcedureRepository;
         }
 
         [DisableAuditing]
@@ -43,8 +49,19 @@ namespace GRC.Notifications
             var notifications = await _userNotificationManager.GetUserNotificationsAsync(
                 AbpSession.ToUserIdentifier(), input.State, input.SkipCount, input.MaxResultCount, input.StartDate, input.EndDate
                 );
+            List<long> CreatorUserId = new List<long>();
+            foreach(var itm in notifications)
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new  SqlParameter("Id", itm.Notification.Id)
 
-            return new GetNotificationsOutput(totalCount, unreadCount, notifications);
+                 };
+
+                var data = await _storeProcedureRepository.GetStoreProcedureService("GetNotificationCreatorUserId", parameters);
+                CreatorUserId.Add(data.Select(c=>c.CreatorUserId).FirstOrDefault());
+            }
+            return new GetNotificationsOutput(totalCount, unreadCount, notifications, CreatorUserId);
         }
 
         public async Task SetAllNotificationsAsRead()
