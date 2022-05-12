@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string LinkedObjectives = "ObjectiveManagement.LinkedObjectives";
             public const string TodoPriorities = "Administration.MRM.TodoPriorities";
             public const string TodoStatuses = "Administration.MRM.TodoStatuses";
             public const string LinkedCorporateObjectives = "ObjectiveManagement.LinkedCorporateObjectives";

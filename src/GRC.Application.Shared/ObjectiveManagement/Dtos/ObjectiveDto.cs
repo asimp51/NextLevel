@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.ObjectiveManagement.Dtos
@@ -7,12 +8,13 @@ namespace GRC.ObjectiveManagement.Dtos
     public class ObjectiveDto : EntityDto
     {
 		public string Description { get; set; }
-
+		public virtual bool IsLinked { get; set; }
+		public virtual bool Favorite { get; set; }
 		public bool IsArchieve { get; set; }
 
 		public string Score { get; set; }
 
-		public int? ObjectivePeriod { get; set; }
+		public string ObjectivePeriod { get; set; }
 
 		public DateTime? FromDate { get; set; }
 
@@ -33,6 +35,7 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		 		 public int? TeamId { get; set; }
 
-		 
-    }
+		public virtual List<KeyResultDto> KeyResults { get; set; }
+
+	}
 }

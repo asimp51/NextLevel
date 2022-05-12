@@ -17,8 +17,8 @@ namespace GRC.ObjectiveManagement.Exporting
         public LinkedCorporateObjectivesExcelExporter(
             ITimeZoneConverter timeZoneConverter,
             IAbpSession abpSession,
-			ITempFileCacheManager tempFileCacheManager) :  
-	base(tempFileCacheManager)
+            ITempFileCacheManager tempFileCacheManager) :
+    base(tempFileCacheManager)
         {
             _timeZoneConverter = timeZoneConverter;
             _abpSession = abpSession;
@@ -30,7 +30,7 @@ namespace GRC.ObjectiveManagement.Exporting
                 "LinkedCorporateObjectives.xlsx",
                 excelPackage =>
                 {
-                    
+
                     var sheet = excelPackage.CreateSheet(L("LinkedCorporateObjectives"));
 
                     AddHeader(
@@ -45,8 +45,8 @@ namespace GRC.ObjectiveManagement.Exporting
                         _ => _.CorporateObjectiveObjective
                         );
 
-					
-					
+
+
                 });
         }
     }

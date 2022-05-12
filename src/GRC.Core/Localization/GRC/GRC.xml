@@ -1,6 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="TodoPriority">Todo priority</text>
+  <texts>    <text name="LinkedObjective">Linked objective</text>
+    <text name="GRC.ObjectiveManagement.LinkedObjective">LinkedObjective</text>
+    <text name="LinkedObjectivesHeaderInfo">Linked objectives header info</text>
+    <text name="CreateNewLinkedObjective">Create new linked objective</text>
+    <text name="EditLinkedObjective">Edit linked objective</text>
+    <text name="DeleteLinkedObjective">Delete linked objective</text>
+    <text name="LinkedObjectives">Linked objectives</text>
+    <text name="LinkedObjectiveId">Linked objective id</text>
+    <text name="TodoPriority">Todo priority</text>
     <text name="GRC.MRM.TodoPriority">TodoPriority</text>
     <text name="TodoPrioritiesHeaderInfo">Todo priorities header info</text>
     <text name="CreateNewTodoPriority">Create new todo priority</text>
@@ -475,8 +483,13 @@
     <text name="FiveWhy">Five why</text>
     <text name="GRC.CAR.FiveWhy">FiveWhy</text>
     <text name="FiveWhiesHeaderInfo">Five whies header info</text>
-    <text name="CreateNewFiveWhy">Create new five why</text>
-    <text name="EditFiveWhy">Edit five why</text>
+    <text name="CreateNewFiveWhy">Create New 5 whys</text>
+    <text name="EditFishbone">Edit Fishbone</text>
+    <text name="CreateNewFishbone">Create New Fishbone</text>
+    <text name="EditFiveWhy">Edit 5 whys</text>
+    <text name="CreateRiskRegister">Create Risk Register</text>
+    <text name="LinkedSelectedObjectives">Link selected objectives</text>
+
     <text name="DeleteFiveWhy">Delete five why</text>
     <text name="FiveWhies">Five whies</text>
     <text name="5Why">5 why</text>
@@ -652,6 +665,8 @@
     <text name="ActivityType">Activity Type</text>
     <text name="R">R</text>
     <text name="N">N</text>
+    <text name="FishboneDiagram">Fishbone Diagram</text>
+
     <text name="LegalConcern">Legal Concern</text>
     <text name="ExistingControl">Existing Control</text>
     <text name="BaseRisk">Base Risk</text>

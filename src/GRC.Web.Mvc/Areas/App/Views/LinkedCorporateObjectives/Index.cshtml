@@ -57,16 +57,19 @@
 						<div class="kt-separator kt-separator--border-dashed"></div>
 					</div>
 
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinLinkedObjectiveIdFilterId">@L("MinMax") @L("LinkedObjectiveId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minLinkedObjectiveIdFilter" id="MinLinkedObjectiveIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxLinkedObjectiveIdFilter"  id="MaxLinkedObjectiveIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
 							<div class="col-md-3">
 								<div class="form-group">
 									<label for="ObjectiveDescriptionFilterId">(@L("Objective")) @L("Description")</label>
 									<input type="text" class="form-control" name="objectiveDescriptionFilter" id="ObjectiveDescriptionFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="CorporateObjectiveObjectiveFilterId">(@L("CorporateObjective")) @L("Objective")</label>
-									<input type="text" class="form-control" name="corporateObjectiveObjectiveFilter" id="CorporateObjectiveObjectiveFilterId">
 								</div>
                             </div>
                 </div>
@@ -81,8 +84,8 @@
                     <thead>
                         <tr>
                             <th>@L("Actions")</th>
+								<th>@L("LinkedObjectiveId")</th>
 								<th>@L("ObjectiveDescription")</th>
-								<th>@L("CorporateObjectiveObjective")</th>
                         </tr>
                     </thead>
                 </table>

@@ -198,32 +198,34 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var itm in Model.agendaTask)
+                @if (Model.agendaTask != null)
                 {
-                <tr>
-                    <td class="">@itm.Title</td>
-                    <td class="">@itm.ResultTypeName</td>
-                    <td class="">@itm.StartValue</td>
-                    <td class="">@itm.TargetValue</td>
-                    @{
-                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.UserId;
-                    }
-                   
-                    <td class="">
-                        <div class="d-flex w-100 px-3 py-2 text-dark hover-white cursor-pointer show-child-on-hover">
-                            <div class="profile-image-sm rounded-circle" style="background-image:url('@profilePicture'); background-size: cover;"></div>
-                            <div class="px-2 flex-1">
-                                <div class="text-truncate text-truncate-md">
-                                    @itm.AssignedToName
+                foreach (var itm in Model.agendaTask)
+                {
+                    <tr>
+                        <td class="">@itm.Title</td>
+                        <td class="">@itm.ResultTypeName</td>
+                        <td class="">@itm.StartValue</td>
+                        <td class="">@itm.TargetValue</td>
+                        @{
+                            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.UserId;
+                        }
+
+                        <td class="">
+                            <div class="d-flex w-100 px-3 py-2 text-dark hover-white cursor-pointer show-child-on-hover">
+                                <div class="profile-image-sm rounded-circle" style="background-image:url('@profilePicture'); background-size: cover;"></div>
+                                <div class="px-2 flex-1">
+                                    <div class="text-truncate text-truncate-md">
+                                        @itm.AssignedToName
+                                    </div>
                                 </div>
+
                             </div>
-                         
-                        </div>
-                    </td>
+                        </td>
 
-                </tr>
-                }
-
+                    </tr>
+                            }
+                            }
             </tbody>
         </table>
 

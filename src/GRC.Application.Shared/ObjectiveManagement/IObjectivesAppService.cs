@@ -24,6 +24,10 @@ namespace GRC.ObjectiveManagement
 
 		Task<object> GetAllObjective(Hierarchy input);
 
+		Task<GetObjectiveForViewDto> LinkedObjective(int[] id);
+		Task<GetObjectiveForViewDto> GetObjective(int id);
+		Task<GetObjectiveForViewDto> GetObjective();
+
 
 		Task Delete(EntityDto input);
 
@@ -41,6 +45,10 @@ namespace GRC.ObjectiveManagement
 		Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdown();
 		
 		Task<List<ObjectiveTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown();
-		
-    }
+
+		Task<dynamic> ByObjectiveDepartmentCount();
+
+		Task<dynamic> ByObjectiveLevelCount();
+
+	}
 }

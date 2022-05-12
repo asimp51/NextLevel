@@ -19,6 +19,11 @@ using Microsoft.EntityFrameworkCore;
 using Abp.Domain.Uow;
 using Microsoft.Extensions.Hosting;
 using System.IO;
+using Abp.Net.Mail;
+using GRC.Notifications;
+using GRC.StoreProcedure;
+using Abp.Notifications;
+using Abp.Linq;
 
 namespace GRC.MRM
 {
@@ -30,14 +35,29 @@ namespace GRC.MRM
 		 private readonly IRepository<User,long> _lookup_userRepository;
 		private readonly IUnitOfWorkManager _unitOfWorkManager;
 		private readonly IHostEnvironment _env;
+		private readonly IEmailSender _emailSender;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-		public TodolistsAppService(IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		private readonly IUserEmailer _userEmailer;
+		private readonly IAppNotifier _appNotifier;
+
+		public IAsyncQueryableExecuter AsyncQueryableExecuter
+		{
+			get;
+			set;
+		}
+		public TodolistsAppService(IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_todolistRepository = todolistRepository;
 			_todolistsExcelExporter = todolistsExcelExporter;
 			_lookup_userRepository = lookup_userRepository;
 			_env = env;
 			_unitOfWorkManager = unitOfWorkManager;
+			_userEmailer = userEmailer;
+			_emailSender = emailSender;
+			_appNotifier = appNotifier;
+		
+			_storeProcedureRepository = storeProcedureRepository;
 		}
 
 		 public async Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input)
@@ -125,23 +145,32 @@ namespace GRC.MRM
 		 public async Task<object> CreateOrEdit(CreateOrEditTodolistDto input)
          {
 			int Id = 0;
+			
             if (input.Id == null)
             {
-				var todolist = ObjectMapper.Map<Todolist>(input);
-				if (AbpSession.TenantId != null)
-				{
-					todolist.TenantId = (int?)AbpSession.TenantId;
-				}
-				 Id = await _todolistRepository.InsertOrUpdateAndGetIdAsync(todolist);
-			}
+                var todolist = ObjectMapper.Map<Todolist>(input);
+                if (AbpSession.TenantId != null)
+                {
+                    todolist.TenantId = (int?)AbpSession.TenantId;
+                }
+                //Id = await _todolistRepository.InsertOrUpdateAndGetIdAsync(todolist);
+                //var todolist = new Todolist(AbpSession.TenantId, input.AssignedTo, input.ParentId);
+                todolist.Code = await GetNextChildCodeAsync(todolist.ParentId);
+				Id = await _todolistRepository.InsertAndGetIdAsync(todolist);
+				await CurrentUnitOfWork.SaveChangesAsync();
+				ObjectMapper.Map<TodolistDto>(todolist);
+				var user = await UserManager.GetUserByIdAsync(input.AssignedTo.Value);
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+
+            }
             else
             {
-				var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
-				ObjectMapper.Map(input, todolist);
-			    Id =input.Id.Value;
-			}
+                var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+                ObjectMapper.Map(input, todolist);
+                Id = input.Id.Value;
+            }
 
-			return Id;
+            return Id;
 		}
 
 		 [AbpAuthorize(AppPermissions.Pages_Todolists_Create)]
@@ -165,9 +194,16 @@ namespace GRC.MRM
 			if (todolist.Status == 4)
 				todolist.IsCompleted = false;
 			todolist.Status = input.Status;
-			if(input.Status==4)
-			todolist.IsCompleted = true;
-			
+			var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
+
+			if (input.Status == 4)
+			{
+				todolist.IsCompleted = true;
+				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title+" (This task is completed)", NotificationSeverity.Info);
+
+			}
+			//await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+
 
 			await _todolistRepository.UpdateAsync(todolist);
 		}
@@ -257,12 +293,60 @@ namespace GRC.MRM
 									   Id = o.Id,
 									   AssignedTo=o.AssignedTo
 								   },
-								   UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+								   UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString()
 							   });
 			return UserTodo;
 
         }
 
+		public virtual async Task<string> GetNextChildCodeAsync(int? parentId)
+		{
+			Todolist Todolist = await GetLastChildOrNullAsync(parentId);
+			if (Todolist == null)
+			{
+				string parentCode = (!parentId.HasValue) ? null : (await GetCodeAsync((int)parentId.Value));
+				return Todolist.AppendCode(parentCode, Todolist.CreateCode(1));
+			}
 
-    }
+			return Todolist.CalculateNextCode(Todolist.Code);
+		}
+
+		public virtual string GetNextChildCode(int? parentId)
+		{
+			Todolist lastChildOrNull = GetLastChildOrNull(parentId);
+			if (lastChildOrNull == null)
+			{
+				return Todolist.AppendCode(parentId.HasValue ? GetCode(parentId.Value) : null, Todolist.CreateCode(1));
+			}
+
+			return Todolist.CalculateNextCode(lastChildOrNull.Code);
+		}
+
+		public virtual async Task<Todolist> GetLastChildOrNullAsync(int? parentId)
+		{
+			IOrderedQueryable<Todolist> queryable = from ou in _todolistRepository.GetAll()
+															   where ou.ParentId == parentId
+															   orderby ou.Code descending
+															   select ou;
+			return await AsyncQueryableExecuter.FirstOrDefaultAsync(queryable);
+		}
+
+		public virtual Todolist GetLastChildOrNull(int? parentId)
+		{
+			return (from ou in _todolistRepository.GetAll()
+					where ou.ParentId == parentId
+					orderby ou.Code descending
+					select ou).FirstOrDefault();
+		}
+
+		public virtual async Task<string> GetCodeAsync(int id)
+		{
+			return (await _todolistRepository.GetAsync(id)).Code;
+		}
+
+		public virtual string GetCode(int id)
+		{
+			return _todolistRepository.Get(id).Code;
+		}
+	}
 }

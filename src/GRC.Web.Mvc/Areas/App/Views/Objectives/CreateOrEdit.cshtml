@@ -4,15 +4,19 @@
 @using GRC.Web.Areas.App.Models.Objectives
 @using GRC.Web.Areas.App.Startup
 @using GRC.ObjectiveManagement;
-
+@using GRC.Web.Areas.App.Views.Objectives.Components.LinkedObjective
 @model CreateOrEditObjectiveViewModel
 
 @{ ViewBag.CurrentPageName = AppPageNames.Common.Objectives; }
 @section Scripts
 {
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.3.0/js/bootstrap-datepicker.js" asp-append-version="true"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.4/js/bootstrap-datepicker.js" asp-append-version="true"></script>
+
     <script abp-src="/view-resources/Areas/App/Views/Objectives/CreateOrEdit.js" asp-append-version="true"></script>
     <script src="~/SmartAdmin1/js/formplugins/formValidation/formValidation.js" asp-append-version="true"></script>
-
     <script src="~/lib/Wizard/wizard-4.js" asp-append-version="true"></script>
 
 }
@@ -20,8 +24,12 @@
 {
     <link rel="stylesheet" href="~/SmartAdmin1/css/formplugins/formValidation/formValidation.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/Wizard/wizard-4.css" asp-append-version="true" />
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.3.0/css/datepicker.min.css" asp-append-version="true" />*@
+
 
 }
+<input type="hidden" id="lnkobj" name="LinkedObjective[]" />
+
 <div class="subheader">
     <h1 class="subheader-title">
         <i class="subheader-icon fas fa-bullseye"></i>@L("Objective")
@@ -34,702 +42,727 @@
 </div>
 <div class="row border">
     <div class="col-lg-12">
-          
-        
-                    <input type="hidden" id="TeamIdsave"/>
 
 
-                    <div class="row d-flex">
-                        <div class="col-md-12">
+        <input type="hidden" id="TeamIdsave" />
 
-                            <div class="wizard wizard-4" id="kt_wizard" data-wizard-state="step-first" data-wizard-clickable="false">
-                                <!--begin: Wizard Nav-->
-                                <div class="wizard-nav">
-                                    <div class="wizard-steps">
-                                        <!--begin::Wizard Step 1 Nav-->
-                                        <div class="wizard-step" data-wizard-type="step" data-wizard-state="current">
-                                            <div class="wizard-wrapper">
-                                                <div class="wizard-number">1</div>
-                                                <div class="wizard-label">
-                                                    <div class="wizard-title">@L("Objective")</div>
-                                                    <div class="wizard-desc">@L("SetupYourObjectives")</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!--end::Wizard Step 1 Nav-->
-                                        <!--begin::Wizard Step 2 Nav-->
-                                        <div class="wizard-step" data-wizard-type="step">
-                                            <div class="wizard-wrapper">
-                                                <div class="wizard-number">2</div>
-                                                <div class="wizard-label">
-                                                    <div class="wizard-title">@L("KeyResults")</div>
-                                                    <div class="wizard-desc">Setup Your Key Results</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!--end::Wizard Step 2 Nav-->
-                                        <!--begin::Wizard Step 3 Nav-->
-                                        <div class="wizard-step" data-wizard-type="step">
-                                            <div class="wizard-wrapper">
-                                                <div class="wizard-number">3</div>
-                                                <div class="wizard-label">
-                                                    <div class="wizard-title">@L("ViewandSave")</div>
-                                                    <div class="wizard-desc">You are all set!</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!--end::Wizard Step 3 Nav-->
-                                       
+
+        <div class="row d-flex">
+            <div class="col-md-12">
+
+                <div class="wizard wizard-4" id="kt_wizard" data-wizard-state="step-first" data-wizard-clickable="false">
+                    <!--begin: Wizard Nav-->
+                    <div class="wizard-nav">
+                        <div class="wizard-steps">
+                            <!--begin::Wizard Step 1 Nav-->
+                            <div class="wizard-step" data-wizard-type="step" data-wizard-state="current">
+                                <div class="wizard-wrapper">
+                                    <div class="wizard-number">1</div>
+                                    <div class="wizard-label">
+                                        <div class="wizard-title">@L("Objective")</div>
+                                        <div class="wizard-desc">@L("SetupYourObjectives")</div>
                                     </div>
                                 </div>
-                                <!--end: Wizard Nav-->
-                                <!--begin: Wizard Body-->
-                                <div class="card card-custom card-shadowless rounded-top-0">
-                                    <div class="card-body p-0">
-                                        <div class="row justify-content-center py-8 px-8 py-lg-15 px-lg-10">
-                                            <div class="col-xl-12 col-xxl-7">
-                                                <!--begin: Wizard Form-->
-                                                <form name="ObjectiveInformationsForm" novalidate="novalidate" class="form" id="kt_form">
-                                                    @if (Model.IsEditMode)
-                                                    {
-                                                        <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
-                                                        <input type="hidden" id="IsEdit" value="true" />
-                                                    }                                                    <!--begin: Wizard Step 1-->
-                                                <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
-                                                    @*<div class="mb-10 font-weight-bold text-dark">Enter your Account Details</div>*@
-                                                    <div class="form-row">
-                                                        <div class="col-md-3 mb-3">
-                                                            <div class="form-group">
-                                                                <label class="form-label" for="objectiveLevelId">@L("ObjectiveLevel")</label>
-                                                                @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
-                                                            </div>
-                                                            <div class="form-group mt-4">
-                                                                <h5 class="frame-heading">@L("Ownership")</h5>
-                                                                <div class="custom-control custom-radio custom-control-inline">
-                                                                    <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
-                                                                    <label class="custom-control-label" for="Objective_OrganizationUnitId">@L("ByDepartment")</label>
-                                                                </div>
-                                                                <div class="custom-control custom-radio custom-control-inline">
-                                                                    <input type="radio" class="custom-control-input" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2>
-                                                                    <label class="custom-control-label" for="Objective_IsTeam">@L("Createcustomteam")</label>
-                                                                </div>
-
-                                                                @*<div class="btn-group btn-group-toggle" data-toggle="buttons">
-
-                <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==1) ? "active" : "" )">
-                    <input type="radio" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
-                </label>
-
-                <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==2) ? "active" : "" )">
-                    <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Createcustomteam")
-                </label>
-
-            </div>*@
-                                                            </div>
-                                                            <div class="form-group" id="Department" style="display:none">
-                                                                <label class="form-label" for="organizationUnitId">@L("Department")</label>
-                                                                @Html.DropDownList("organizationUnitId", new SelectList(Model.ObjectiveOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
-                                                            </div>
-
-                                                            <div class="form-group" id="User">
-                                                                <label class="form-label" for="userId">@L("ObjectiveResponsibility")</label>
-                                                                @Html.DropDownList("userId", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2", @required = "required" })
-                                                            </div>
-                                                            <div class="form-group" id="Team" style="display:none">
-                                                                <label class="form-label" for="teamId">@L("TblTeam")</label>
-                                                                <div class="icon-addon addon-sm">
-                                                                    @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
-
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-4 mt-2 team" style="display:none">
-
-                                                            </div>
-
-
-                                                            <div class="form-group mt-4">
-                                                                <h5 class="frame-heading">@L("Timeline")</h5>
-
-                                                                <div class="custom-control custom-radio custom-control-inline">
-                                                                    <input type="radio" class="custom-control-input" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1>
-                                                                    <label class="custom-control-label" for="Objective_IsQuarterly">@L("Quarterly")</label>
-                                                                </div>
-                                                                <div class="custom-control custom-radio custom-control-inline ml-5">
-                                                                    <input type="radio" class="custom-control-input" id="Objective_Customtimeline" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=2>
-                                                                    <label class="custom-control-label" for="Objective_Customtimeline">@L("Customtimeline")</label>
-                                                                </div>
-
-                                                                @*<div class="btn-group btn-group-toggle" data-toggle="buttons">
-
-                <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==1) ? "active" : "" )">
-
-                    <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1> @L("Quarterly")
-                </label>
-
-                <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==2) ? "active" : "" )">
-                    <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Customtimeline")
-                </label>
-
-            </div>*@
-                                                            </div>
-                                                            <div class="form-group" id="Period" style="display:none">
-                                                                <label class="form-label" for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
-                                                                <select class="form-control" id="Objective_ObjectivePeriod" name="objectivePeriod">
-                                                                    <option value="1">Quarter 1 @DateTime.Now.Year</option>
-                                                                    <option value="2">Quarter 2 @DateTime.Now.Year</option>
-                                                                    <option value="3">Quarter 3 @DateTime.Now.Year</option>
-                                                                    <option value="4">Quarter 4 @DateTime.Now.Year</option>
-
-                                                                </select>
-                                                            </div>
-                                                            <div class="form-group" id="From" style="display:none">
-                                                                <label class="form-label" for="Objective_FromDate">@L("FromDate")</label>
-                                                                <input class="form-control m-input date-picker" id="Objective_FromDate" type="text" name="fromDate" value="@Model.Objective.FromDate" />
-                                                            </div>
-                                                            <div class="form-group" id="To" style="display:none">
-                                                                <label class="form-label" for="Objective_ToDate">@L("ToDate")</label>
-                                                                <input class="form-control m-input date-picker" id="Objective_ToDate" type="text" name="toDate" value="@Model.Objective.ToDate" />
-                                                            </div>
-
-                                                        </div>
-
-                                                        <div class="col-md-6 mb-3 mt-4">
-                                                            @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
-                                                            <div class="input-group">
-
-                                                                <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>
-                                                                @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
-                    <span class="input-group-text">
-                        <a id="start_button" href="#" style="display: inline-block;">
-                            <img alt="Start" id="start_img" src="~/common/images/mic.gif">
-                        </a>
-                    </span>
-                </div>*@
-
-                                                            </div>
-                                                            @*<div id="info" style="visibility: visible;">
-                <p id="info_start" style="display: inline;">
-                    Click on the microphone icon and begin speaking for as long as you like.
-                </p>
-                <p id="info_speak_now" style="display: none;">
-                    Speak now.
-                </p>
-                <p id="info_no_speech" style="display:none">
-                    No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                        microphone
-                        settings
-                    </a>.
-                </p>
-                <p id="info_no_microphone" style="display:none">
-                    No microphone was found. Ensure that a microphone is installed and that
-                    <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                        microphone settings
-                    </a> are configured correctly.
-                </p>
-                <p id="info_allow" style="display: none;">
-                    Click the "Allow" button above to enable your microphone.
-                </p>
-                <p id="info_denied" style="display:none">
-                    Permission to use microphone was denied.
-                </p>
-                <p id="info_blocked" style="display:none">
-                    Permission to use microphone is blocked. To change, go to
-                    chrome://settings/contentExceptions#media-stream
-                </p>
-                <p id="info_upgrade" style="display:none">
-                    Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
-                </p>
-            </div>*@
-
-                                                        </div>
-
-                                                        <div class="col-md-3 mb-3 mt-4">
-                                                            @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
-                                                            <div class="form-group">
-                                                                <label class="form-label" for="objectiveLevelId">@L("CorporateObjectives")</label>
-                                                                <select id="CorporateObjectives" name="CorporateObjectives[]" class="form-control" multiple required>
-                                                                    <option value="" disabled>Please Select</option>
-                                                                    @foreach (var flag in Model.CorporateObjectiveList)
-                                                                    {
-
-                                                                        if (Model.LinkedCorporateObjective != null && Model.LinkedCorporateObjective.Contains(flag.Id))
-                                                                        {
-                                                                            <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            <option value="@flag.Id">@flag.DisplayName</option>
-                                                                        }
-
-                                                                    }
-
-                                                                </select>
-                                                            
-                                                            </div>
-
-                                                        </div>
-
-                                                    </div>
-
-                                                </div>
-                                                    <!--end: Wizard Step 1-->
-                                                    <!--begin: Wizard Step 2-->
-                                                <div class="pb-5" data-wizard-type="step-content">
-                                                    <div class="mb-10 font-weight-bold text-dark"></div>
-                                                    <div id="kt_repeater_1">
-                                                        <div data-repeater-list="Repeated">
-
-                                                            <div data-repeater-item="">
-                                                                <div id="panel-10" class="panel" data-panel-sortable, data-panel-collapsed, data-panel-fullscreen, data-panel-close, data-panel-locked, data-panel-refresh, data-panel-reset, data-panel-color>
-
-
-                                                                    <div>
-                                                                        <div class="input-group flex-nowrap">
-                                                                            <input class="form-control" type="text" required id="KeyResult_Title" name="title" placeholder="Add a key result">
-                                                                            <div class="input-group-append">
-                                                                                <span class="input-group-text"><i class="fal fa-trash fs-xl" data-repeater-delete=""></i></span>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-
-
-                                                                    <div class="panel-container show">
-                                                                        <div class="panel-content">
-                                                                            <div class="panel-tag">
-                                                                                <div class="row">
-
-                                                                                    <div class="col-md-3">
-                                                                                        <label class="form-label">@L("ResultType")</label>
-
-
-                                                                                        @Html.DropDownList("resultType", new SelectList(Model.KeyResultSingle.ResultTypeList, "Value", "Text"), @L("PleaseSelect"), new { @class = "form-control" })
-
-
-                                                                                    </div>
-                                                                                    <div class="col-md-3">
-                                                                                        <label class="form-label"></label>
-
-                                                                                        <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" />
-                                                                                    </div>
-                                                                                    <div class="col-md-2">
-
-                                                                                        <label class="form-label">@L("StartValue")</label>
-                                                                                        <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" />
-
-                                                                                    </div>
-                                                                                    <div class="col-md-2">
-
-                                                                                        <label class="form-label">@L("TargetValue")</label>
-                                                                                        <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" />
-
-                                                                                    </div>
-                                                                                    <div class="col-md-2">
-
-                                                                                        <label class="form-label">@L("AssignedTo")</label>
-                                                                                        @*<select class="form-select" data-kt-repeater="select2" id="assignedTo" name="assignedTo" data-placeholder="@L("SelectAUser")">
-                                                                                            <option></option>
-                                                                                            @foreach (var itm in Model.ObjectiveUserList)
-                                                                                            {
-                                                                                                <option value="@itm.Id">@itm.DisplayName</option>
-
-                                                                                            }
-                                                                                           
-                                                                                        </select>*@
-                                                                                        @Html.DropDownList("assignedTo", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName"), @L("SelectAUser"), new { @class = "form-control" })
-
-                                                                                    </div>
-                                                                                </div>
-
-
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                        <!-- end widget div -->
-                                                        <div class="row">
-                                                            <div class="col-lg-4">
-                                                                <div data-repeater-create="" class="deletebutton btn btn-primary">
-                                                                    <i class="la la-plus"></i>Add another Key Result
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                    </div>
-
-                                                </div>
-                                                    <!--end: Wizard Step 2-->
-                                                    <!--begin: Wizard Step 3-->
-                                                <div class="pb-5" data-wizard-type="step-content">
-                                                    @*<div class="mb-10 font-weight-bold text-dark"></div>*@
-                                                    <div class="form-group report">
-                                                    </div>
-                                                </div>
-                                                    <!--end: Wizard Step 3-->
-                                                   
-                                                    <!--begin: Wizard Actions-->
-                                                    <div class="d-flex justify-content-between  mt-5 pt-10">
-                                                        <div class="mr-2">
-                                                            <button type="button" class="btn btn-primary font-weight-bolder text-uppercase " data-wizard-type="action-prev">@L("Previous")</button>
-                                                        </div>
-                                                        <div>
-                                                            <button type="button" class="btn btn-success font-weight-bolder text-uppercase " data-wizard-type="action-submit">@L("SaveAndNotify")</button>
-                                                            <button type="button" class="btn btn-primary font-weight-bolder text-uppercase " data-wizard-type="action-next">@L("Next")</button>
-                                                        </div>
-                                                    </div>
-                                                    <!--end: Wizard Actions-->
-                                                </form>
-                                                <!--end: Wizard Form-->
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!--end: Wizard Bpdy-->
                             </div>
+                            <!--end::Wizard Step 1 Nav-->
+                            <!--begin::Wizard Step 2 Nav-->
+                            <div class="wizard-step" data-wizard-type="step">
+                                <div class="wizard-wrapper">
+                                    <div class="wizard-number">2</div>
+                                    <div class="wizard-label">
+                                        <div class="wizard-title">@L("KeyResults")</div>
+                                        <div class="wizard-desc">Setup Your Key Results</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--end::Wizard Step 2 Nav-->
+                            <!--begin::Wizard Step 3 Nav-->
+                            <div class="wizard-step" data-wizard-type="step">
+                                <div class="wizard-wrapper">
+                                    <div class="wizard-number">3</div>
+                                    <div class="wizard-label">
+                                        <div class="wizard-title">@L("ViewandSave")</div>
+                                        <div class="wizard-desc">You are all set!</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--end::Wizard Step 3 Nav-->
 
-                            <!--<div class="wizard wizard-1" id="kt_wizard" data-wizard-state="step-first" data-wizard-clickable="false">
-                                <!--begin::Wizard Nav-->
-                                <!--<div class="wizard-nav ">
-                                    <div class="wizard-steps p-lg-10">-->
-                                        <!--begin::Wizard Step 1 Nav-->
-                                        <!--<div class="wizard-step" data-wizard-type="step" data-wizard-state="current">
-                                            <div class="wizard-label">
-                                                <i class="wizard-icon flaticon-bus-stop"></i>
-                                                <h3 class="wizard-title">1. @L("Objective")</h3>
-                                            </div>
-                                            <span class="svg-icon svg-icon-xl wizard-arrow">-->
-                                                <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/Navigation/Arrow-right.svg-->
-                                                <!--<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                        <polygon points="0 0 24 0 24 24 0 24" />
-                                                        <rect fill="#000000" opacity="0.3" transform="translate(12.000000, 12.000000) rotate(-90.000000) translate(-12.000000, -12.000000)" x="11" y="5" width="2" height="14" rx="1" />
-                                                        <path d="M9.70710318,15.7071045 C9.31657888,16.0976288 8.68341391,16.0976288 8.29288961,15.7071045 C7.90236532,15.3165802 7.90236532,14.6834152 8.29288961,14.2928909 L14.2928896,8.29289093 C14.6714686,7.914312 15.281055,7.90106637 15.675721,8.26284357 L21.675721,13.7628436 C22.08284,14.136036 22.1103429,14.7686034 21.7371505,15.1757223 C21.3639581,15.5828413 20.7313908,15.6103443 20.3242718,15.2371519 L15.0300721,10.3841355 L9.70710318,15.7071045 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.999999, 11.999997) scale(1, -1) rotate(90.000000) translate(-14.999999, -11.999997)" />
-                                                    </g>
-                                                </svg>-->
-                                                <!--end::Svg Icon-->
-                                            <!--</span>
-                                        </div>-->
-                                        <!--end::Wizard Step 1 Nav-->
-                                        <!--begin::Wizard Step 2 Nav-->
-                                        <!--<div class="wizard-step" data-wizard-type="step">
-                                            <div class="wizard-label">
-                                                <i class="wizard-icon flaticon-list"></i>
-                                                <h3 class="wizard-title">2. @L("KeyResults")</h3>
-                                            </div>
-                                            <span class="svg-icon svg-icon-xl wizard-arrow">-->
-                                                <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/Navigation/Arrow-right.svg-->
-                                                <!--<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                        <polygon points="0 0 24 0 24 24 0 24" />
-                                                        <rect fill="#000000" opacity="0.3" transform="translate(12.000000, 12.000000) rotate(-90.000000) translate(-12.000000, -12.000000)" x="11" y="5" width="2" height="14" rx="1" />
-                                                        <path d="M9.70710318,15.7071045 C9.31657888,16.0976288 8.68341391,16.0976288 8.29288961,15.7071045 C7.90236532,15.3165802 7.90236532,14.6834152 8.29288961,14.2928909 L14.2928896,8.29289093 C14.6714686,7.914312 15.281055,7.90106637 15.675721,8.26284357 L21.675721,13.7628436 C22.08284,14.136036 22.1103429,14.7686034 21.7371505,15.1757223 C21.3639581,15.5828413 20.7313908,15.6103443 20.3242718,15.2371519 L15.0300721,10.3841355 L9.70710318,15.7071045 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.999999, 11.999997) scale(1, -1) rotate(90.000000) translate(-14.999999, -11.999997)" />
-                                                    </g>
-                                                </svg>-->
-                                                <!--end::Svg Icon-->
-                                            <!--</span>
-                                        </div>-->
-                                        <!--end::Wizard Step 2 Nav-->
-                                        <!--begin::Wizard Step 3 Nav-->
-                                        <!--<div class="wizard-step" data-wizard-type="step">
-                                            <div class="wizard-label">
-                                                <i class="wizard-icon flaticon-globe"></i>
-                                                <h3 class="wizard-title">3. @L("ViewandSave")</h3>
-                                            </div>
-                                            <span class="svg-icon svg-icon-xl wizard-arrow last">-->
-                                                <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/Navigation/Arrow-right.svg-->
-                                                <!--<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                        <polygon points="0 0 24 0 24 24 0 24" />
-                                                        <rect fill="#000000" opacity="0.3" transform="translate(12.000000, 12.000000) rotate(-90.000000) translate(-12.000000, -12.000000)" x="11" y="5" width="2" height="14" rx="1" />
-                                                        <path d="M9.70710318,15.7071045 C9.31657888,16.0976288 8.68341391,16.0976288 8.29288961,15.7071045 C7.90236532,15.3165802 7.90236532,14.6834152 8.29288961,14.2928909 L14.2928896,8.29289093 C14.6714686,7.914312 15.281055,7.90106637 15.675721,8.26284357 L21.675721,13.7628436 C22.08284,14.136036 22.1103429,14.7686034 21.7371505,15.1757223 C21.3639581,15.5828413 20.7313908,15.6103443 20.3242718,15.2371519 L15.0300721,10.3841355 L9.70710318,15.7071045 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.999999, 11.999997) scale(1, -1) rotate(90.000000) translate(-14.999999, -11.999997)" />
-                                                    </g>
-                                                </svg>-->
-                                                <!--end::Svg Icon-->
-                                            <!--</span>
-                                        </div>-->
-                                        <!--end::Wizard Step 3 Nav-->
+                        </div>
+                    </div>
+                    <!--end: Wizard Nav-->
+                    <!--begin: Wizard Body-->
+                    <div class="card card-custom card-shadowless rounded-top-0">
+                        <div class="card-body p-0">
+                            <div class="row justify-content-center py-8 px-8 py-lg-15 px-lg-10">
+                                <div class="col-xl-12 col-xxl-7">
+                                    <!--begin: Wizard Form-->
+                                    <form name="ObjectiveInformationsForm" novalidate="novalidate" class="form" id="kt_form">
+                                        @if (Model.IsEditMode)
+                                        {
+                                            <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
+                                            <input type="hidden" id="IsEdit" value="true" />
+                                        }
 
-                                    <!--</div>
-                                </div>-->
-                                <!--end::Wizard Nav-->
-                                <!--begin::Wizard Body-->
-                                <!--<div class="row justify-content-center my-10 px-8 my-lg-15 px-lg-10">
-                                    <div class="col-xl-12 col-xxl-7">-->
-                                        <!--begin::Wizard Form-->
-                                        <!--<form name="ObjectiveInformationsForm" novalidate="novalidate" class="form" id="kt_form">
-                                            @if (Model.IsEditMode)
-                                            {
-                                                <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
-                                                <input type="hidden" id="IsEdit" value="true" />
-                                            }-->
-                                            <!--begin::Wizard Step 1-->
-                                            <!--<div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
-                                                <h3 class="mb-10 font-weight-bold text-dark">@L("SetupYourObjectives")</h3>
-                                                <div class="form-row">
-                                                    <div class="col-md-3 mb-3">
-                                                        <div class="form-group">
-                                                            <label class="form-label" for="objectiveLevelId">@L("ObjectiveLevel")</label>
-                                                            @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+                                        <!--begin: Wizard Step 1-->
+                                        <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
+                                            @*<div class="mb-10 font-weight-bold text-dark">Enter your Account Details</div>*@
+                                            <div class="form-row">
+                                                <div class="col-md-3 mb-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="objectiveLevelId">@L("ObjectiveLevel")</label>
+                                                        @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+                                                    </div>
+                                                    <div class="form-group mt-4">
+                                                        <h6 class="form-label">@L("Ownership")</h6>
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                                                            <label class="custom-control-label" for="Objective_OrganizationUnitId">@L("ByDepartment")</label>
                                                         </div>
-                                                        <div class="form-group mt-4">
-                                                            <h5 class="frame-heading">@L("Ownership")</h5>
-                                                            <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
-                                                                <label class="custom-control-label" for="Objective_OrganizationUnitId">@L("ByDepartment")</label>
-                                                            </div>
-                                                            <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2>
-                                                                <label class="custom-control-label" for="Objective_IsTeam">@L("Createcustomteam")</label>
-                                                            </div>-->
-
-                                                            @*<div class="btn-group btn-group-toggle" data-toggle="buttons">
-
-                                            <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==1) ? "active" : "" )">
-                                                <input type="radio" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
-                                            </label>
-
-                                            <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==2) ? "active" : "" )">
-                                                <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Createcustomteam")
-                                            </label>
-
-                                        </div>*@
-                                                        <!--</div>
-                                                        <div class="form-group" id="Department" style="display:none">
-                                                            <label class="form-label" for="organizationUnitId">@L("Department")</label>
-                                                            @Html.DropDownList("organizationUnitId", new SelectList(Model.ObjectiveOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2>
+                                                            <label class="custom-control-label" for="Objective_IsTeam">@L("Createcustomteam")</label>
                                                         </div>
 
-                                                        <div class="form-group" id="User" style="display:none">
-                                                            <label class="form-label" for="userId">@L("Responsibility")</label>
-                                                            @Html.DropDownList("userId", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+
+                                                    </div>
+                                                    <div class="form-group" id="Department" style="display:none">
+                                                        <label class="form-label" for="organizationUnitId">@L("Department")</label>
+                                                        @Html.DropDownList("organizationUnitId", new SelectList(Model.ObjectiveOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
+                                                    </div>
+
+                                                    <div class="form-group" id="User">
+                                                        <label class="form-label" for="userId">@L("ObjectiveResponsibility")</label>
+                                                        @Html.DropDownList("userId", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2", @required = "required" })
+                                                    </div>
+                                                    <div class="form-group" id="Team" style="display:none">
+                                                        <label class="form-label" for="teamId">@L("TblTeam")</label>
+                                                        <div class="icon-addon addon-sm">
+                                                            @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+
                                                         </div>
-                                                        <div class="form-group" id="Team" style="display:none">
-                                                            <label class="form-label" for="teamId">@L("TblTeam")</label>
-                                                            <div class="icon-addon addon-sm">
-                                                                @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+                                                    </div>
+                                                    <div class="mt-2 team" style="display:none">
 
-                                                            </div>
-                                                        </div>-->
-                                                        @*<div class="team"></div>*@
+                                                    </div>
 
 
-                                                        <!--<div class="form-group mt-4">
-                                                            <h5 class="frame-heading">@L("Timeline")</h5>
+                                                    <div class="form-group mt-4">
+                                                        <h5 class="frame-heading">@L("Timeline")</h5>
 
-                                                            <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1>
-                                                                <label class="custom-control-label" for="Objective_IsQuarterly">@L("Quarterly")</label>
-                                                            </div>
-                                                            <div class="custom-control custom-radio custom-control-inline ml-5">
-                                                                <input type="radio" class="custom-control-input" id="Objective_Customtimeline" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=2>
-                                                                <label class="custom-control-label" for="Objective_Customtimeline">@L("Customtimeline")</label>
-                                                            </div>-->
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                                                            <label class="custom-control-label" for="Objective_IsQuarterly">@L("Quarterly")</label>
+                                                        </div>
+                                                        <div class="custom-control custom-radio custom-control-inline ml-5">
+                                                            <input type="radio" class="custom-control-input" id="Objective_Customtimeline" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=2>
+                                                            <label class="custom-control-label" for="Objective_Customtimeline">@L("Customtimeline")</label>
+                                                        </div>
 
-                                                            @*<div class="btn-group btn-group-toggle" data-toggle="buttons">
 
-                                            <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==1) ? "active" : "" )">
+                                                    </div>
+                                                    <div class="form-group" id="Period" style="display:none">
+                                                        <label class="form-label" for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
+                                                        <input class="form-control m-input date-picker1" id="Objective_ObjectivePeriod" type="text" name="objectivePeriod" value="@Model.Objective.ObjectivePeriod" />
 
-                                                <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1> @L("Quarterly")
-                                            </label>
-
-                                            <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==2) ? "active" : "" )">
-                                                <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Customtimeline")
-                                            </label>
-
-                                        </div>*@
-                                                        <!--</div>
-                                                        <div class="form-group" id="Period" style="display:none">
-                                                            <label class="form-label" for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
-                                                            <select class="form-control" id="Objective_ObjectivePeriod" name="objectivePeriod">
+                                                        @*<select class="form-control" id="Objective_ObjectivePeriod" name="objectivePeriod">
                                                                 <option value="1">Quarter 1 @DateTime.Now.Year</option>
                                                                 <option value="2">Quarter 2 @DateTime.Now.Year</option>
                                                                 <option value="3">Quarter 3 @DateTime.Now.Year</option>
                                                                 <option value="4">Quarter 4 @DateTime.Now.Year</option>
 
-                                                            </select>
-                                                        </div>
-                                                        <div class="form-group" id="From" style="display:none">
+                                                            </select>*@
+                                                    </div>
+                                                    <div class="form-group row" id="From" style="display:none">
+                                                        <div class="col-md-6">
                                                             <label class="form-label" for="Objective_FromDate">@L("FromDate")</label>
                                                             <input class="form-control m-input date-picker" id="Objective_FromDate" type="text" name="fromDate" value="@Model.Objective.FromDate" />
                                                         </div>
-                                                        <div class="form-group" id="To" style="display:none">
+                                                        <div class="col-md-6">
                                                             <label class="form-label" for="Objective_ToDate">@L("ToDate")</label>
                                                             <input class="form-control m-input date-picker" id="Objective_ToDate" type="text" name="toDate" value="@Model.Objective.ToDate" />
                                                         </div>
 
+
                                                     </div>
 
-                                                    <div class="col-md-8 mb-3 mt-4">-->
-                                                        @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
-                                                        <!--<div class="input-group">
+                                                </div>
 
-                                                            <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>-->
-                                                            @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
-                                            <span class="input-group-text">
-                                                <a id="start_button" href="#" style="display: inline-block;">
-                                                    <img alt="Start" id="start_img" src="~/common/images/mic.gif">
-                                                </a>
-                                            </span>
-                                        </div>*@
+                                                <div class="col-md-6 mb-3 mt-4">
+                                                    @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
+                                                    <div class="input-group">
 
-                                                        <!--</div>-->
-                                                        @*<div id="info" style="visibility: visible;">
-                                        <p id="info_start" style="display: inline;">
-                                            Click on the microphone icon and begin speaking for as long as you like.
-                                        </p>
-                                        <p id="info_speak_now" style="display: none;">
-                                            Speak now.
-                                        </p>
-                                        <p id="info_no_speech" style="display:none">
-                                            No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                                                microphone
-                                                settings
-                                            </a>.
-                                        </p>
-                                        <p id="info_no_microphone" style="display:none">
-                                            No microphone was found. Ensure that a microphone is installed and that
-                                            <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                                                microphone settings
-                                            </a> are configured correctly.
-                                        </p>
-                                        <p id="info_allow" style="display: none;">
-                                            Click the "Allow" button above to enable your microphone.
-                                        </p>
-                                        <p id="info_denied" style="display:none">
-                                            Permission to use microphone was denied.
-                                        </p>
-                                        <p id="info_blocked" style="display:none">
-                                            Permission to use microphone is blocked. To change, go to
-                                            chrome://settings/contentExceptions#media-stream
-                                        </p>
-                                        <p id="info_upgrade" style="display:none">
-                                            Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
-                                        </p>
-                                    </div>*@
+                                                        <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>
+                                                        @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
+                                                                <span class="input-group-text">
+                                                                    <a id="start_button" href="#" style="display: inline-block;">
+                                                                        <img alt="Start" id="start_img" src="~/common/images/mic.gif">
+                                                                    </a>
+                                                                </span>
+                                                            </div>*@
 
-                                                    <!--</div>
+                                                    </div>
+                                                    @*<div id="info" style="visibility: visible;">
+                                                            <p id="info_start" style="display: inline;">
+                                                                Click on the microphone icon and begin speaking for as long as you like.
+                                                            </p>
+                                                            <p id="info_speak_now" style="display: none;">
+                                                                Speak now.
+                                                            </p>
+                                                            <p id="info_no_speech" style="display:none">
+                                                                No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                                                    microphone
+                                                                    settings
+                                                                </a>.
+                                                            </p>
+                                                            <p id="info_no_microphone" style="display:none">
+                                                                No microphone was found. Ensure that a microphone is installed and that
+                                                                <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                                                    microphone settings
+                                                                </a> are configured correctly.
+                                                            </p>
+                                                            <p id="info_allow" style="display: none;">
+                                                                Click the "Allow" button above to enable your microphone.
+                                                            </p>
+                                                            <p id="info_denied" style="display:none">
+                                                                Permission to use microphone was denied.
+                                                            </p>
+                                                            <p id="info_blocked" style="display:none">
+                                                                Permission to use microphone is blocked. To change, go to
+                                                                chrome://settings/contentExceptions#media-stream
+                                                            </p>
+                                                            <p id="info_upgrade" style="display:none">
+                                                                Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
+                                                            </p>
+                                                        </div>*@
 
                                                 </div>
-                                            </div>-->
-                                            <!--end::Wizard Step 1-->
-                                            <!--begin::Wizard Step 2-->
-                                            <!--<div class="pb-5" data-wizard-type="step-content">
-                                                <h4 class="mb-10 font-weight-bold text-dark">@L("ListdownAllTheKeyResult")</h4>
-                                                <div id="kt_repeater_1">
-                                                    <div data-repeater-list="Repeated">
 
-                                                        <div data-repeater-item="">
-                                                            <div id="panel-10" class="panel" data-panel-sortable, data-panel-collapsed, data-panel-fullscreen, data-panel-close, data-panel-locked, data-panel-refresh, data-panel-reset, data-panel-color>
+                                                <!--<div class="col-md-3 mb-3 mt-4">-->
+                                                @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
+                                                <!--<div class="form-group">
+                                                        <label class="form-label" for="objectiveLevelId">@L("CorporateObjectives")</label>
+                                                        <select id="CorporateObjectives" name="CorporateObjectives[]" class="form-control" multiple required>
+                                                            <option value="" disabled>Please Select</option>
+                                                            @foreach (var flag in Model.CorporateObjectiveList)
+                                                            {
+
+                                                                if (Model.LinkedCorporateObjective != null && Model.LinkedCorporateObjective.Contains(flag.Id))
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.DisplayName</option>
+                                                                }
+
+                                                            }
+
+                                                        </select>
+
+                                                    </div>
+
+                                                </div>-->
+
+                                            </div>
+
+                                            <div class="row mb-3">
+                                                <div class="col-md-4 mb-3">
+                                                    <div class="custom-control custom-checkbox">
+
+                                                        <input type="checkbox" class="custom-control-input" id="isLinked" name="isLinked" value="true">
+                                                        <label class="custom-control-label" for="isLinked">Link / unlink with other objectives?<i class="fa fa-link" aria-hidden="true"></i></label>
+                                                    </div>
+                                                </div>
+                                                <!--<div class="col-md-12">
 
 
-                                                                <div>
-                                                                    <div class="input-group flex-nowrap">
-                                                                        <input class="form-control" type="text" required id="AgendaTask_TaskTitle" name="taskTitle" placeholder="Add a key result">
-                                                                        <div class="input-group-append">
-                                                                            <span class="input-group-text"><i class="fal fa-trash fs-xl" data-repeater-delete=""></i></span>
-                                                                        </div>
+                                                <div class="form-check-inline ml-auto">
+                                                    <div class="custom-control custom-radio">
+                                                        <input type="radio" id="customRadio5" value="1" name="isLinked" class="custom-control-input">
+                                                        <label class="custom-control-label" for="customRadio5">Yes</label>
+                                                    </div>
+                                                </div>-->
+                                                @*<div class="form-check-inline">
+                                                        <div class="custom-control custom-radio">
+                                                            <input type="radio" id="customRadio6" value="2" name="isLinked" class="custom-control-input">
+                                                            <label class="custom-control-label" for="customRadio6">No</label>
+                                                        </div>
+                                                    </div>*@
+                                                <!--</div>-->
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6" id="linkedObj">
+                                                    @if (Model.IsEditMode)
+                                                    {
+                                                        int[] Id= { Model.Objective.Id.Value };
+                                                        @await Component.InvokeAsync("LinkedObjective", new { ObjectiveId = Id })
+                                                    }
+                                                </div>
+                                                <div class="col-md-6" id="linkedObjList">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!--end: Wizard Step 1-->
+                                        <!--begin: Wizard Step 2-->
+                                        <div class="pb-5" data-wizard-type="step-content">
+                                            <div class="mb-10 font-weight-bold text-dark"></div>
+                                            <div id="kt_repeater_1">
+                                                <div data-repeater-list="Repeated">
+
+                                                    <div data-repeater-item="">
+                                                        <div id="panel-10" class="panel" data-panel-sortable, data-panel-collapsed, data-panel-fullscreen, data-panel-close, data-panel-locked, data-panel-refresh, data-panel-reset, data-panel-color>
+
+
+                                                            <div>
+                                                                <div class="input-group flex-nowrap">
+                                                                    <input class="form-control" type="text" id="KeyResult_Title" name="title" placeholder="Add a key result">
+                                                                    <div class="input-group-append">
+                                                                        <span class="input-group-text"><i class="fal fa-trash fs-xl" data-repeater-delete=""></i></span>
                                                                     </div>
                                                                 </div>
+                                                            </div>
 
 
-                                                                <div class="panel-container show">
-                                                                    <div class="panel-content">
-                                                                        <div class="panel-tag">
-                                                                            <div class="row">
+                                                            <div class="panel-container show">
+                                                                <div class="panel-content">
+                                                                    <div class="panel-tag">
+                                                                        <div class="row">
 
-                                                                                <div class="col-md-3">
-                                                                                    <label class="form-label">@L("ResultType")</label>
-
-
-                                                                                    @Html.DropDownList("resultType", new SelectList(Model.KeyResultSingle.ResultTypeList, "Value", "Text"), @L("SelectAType"), new { @class = "form-control" })
+                                                                            <div class="col-md-3">
+                                                                                <label class="form-label">@L("ResultType")</label>
 
 
-                                                                                </div>
-                                                                                <div class="col-md-3">
-                                                                                    <label class="form-label"></label>
+                                                                                @Html.DropDownList("resultType", new SelectList(Model.KeyResultSingle.ResultTypeList, "Value", "Text"), @L("PleaseSelect"), new { @class = "form-control" })
 
-                                                                                    <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" />
-                                                                                </div>
-                                                                                <div class="col-md-2">
 
-                                                                                    <label class="form-label">@L("StartValue")</label>
-                                                                                    <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" />
-
-                                                                                </div>
-                                                                                <div class="col-md-2">
-
-                                                                                    <label class="form-label">@L("TargetValue")</label>
-                                                                                    <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" />
-
-                                                                                </div>
-                                                                                <div class="col-md-2">
-
-                                                                                    <label class="form-label">@L("AssignedTo")</label>
-                                                                                    @Html.DropDownList("assignedTo", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName"), @L("SelectAUser"), new { @class = "form-control" })
-
-                                                                                </div>
                                                                             </div>
+                                                                            <div class="col-md-3">
+                                                                                <label class="form-label"></label>
 
+                                                                                <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" />
+                                                                            </div>
+                                                                            <div class="col-md-2">
 
+                                                                                <label class="form-label">@L("StartValue")</label>
+                                                                                <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" />
+
+                                                                            </div>
+                                                                            <div class="col-md-2">
+
+                                                                                <label class="form-label">@L("TargetValue")</label>
+                                                                                <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" />
+
+                                                                            </div>
+                                                                            <div class="col-md-2">
+
+                                                                                <label class="form-label">@L("AssignedTo")</label>
+                                                                                @*<select class="form-select" data-kt-repeater="select2" id="assignedTo" name="assignedTo" data-placeholder="@L("SelectAUser")">
+                                                                                        <option></option>
+                                                                                        @foreach (var itm in Model.ObjectiveUserList)
+                                                                                        {
+                                                                                            <option value="@itm.Id">@itm.DisplayName</option>
+
+                                                                                        }
+
+                                                                                    </select>*@
+                                                                                @Html.DropDownList("assignedTo", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName"), @L("SelectAUser"), new { @class = "form-control" })
+
+                                                                            </div>
                                                                         </div>
+
+
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                    </div>-->
+                                                    </div>
+                                                </div>
 
-                                                    <!-- end widget div -->
-                                                    <!--<div class="row">
-                                                        <div class="col-lg-4">
-                                                            <div data-repeater-create="" class="deletebutton btn btn-primary">
-                                                                <i class="la la-plus"></i>Add another Key Result
-                                                            </div>
+                                                <!-- end widget div -->
+                                                <div class="row">
+                                                    <div class="col-lg-4">
+                                                        <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                            <i class="la la-plus"></i>Add another Key Result
                                                         </div>
                                                     </div>
-
                                                 </div>
 
-                                            </div>-->
-                                            <!--end::Wizard Step 2-->
-                                            <!--begin::Wizard Step 3-->
-                                            <!--<div class="pb-5" data-wizard-type="step-content">-->
-                                                @*<h4 class="mb-10 font-weight-bold text-dark">Select your Services</h4>*@
-                                                <!--begin::Select-->
-                                                <!--<div class="form-group report">
-                                                </div>
+                                            </div>
 
-                                            </div>-->
-                                            <!--end::Wizard Step 3-->
-                                            <!--begin::Wizard Actions-->
-                                            <!--<div class="d-flex justify-content-between border-top mt-5 pt-10">
-                                                <div class="mr-2">
-                                                    <button type="button" class="btn btn-primary  text-uppercase" data-wizard-type="action-prev">Previous</button>
-                                                </div>
-                                                <div>
-                                                    <button type="button" class="btn btn-success text-uppercase" data-wizard-type="action-submit">Submit</button>
-                                                    <button type="button" class="btn btn-primary  text-uppercase" data-wizard-type="action-next">Next</button>
-                                                </div>
-                                            </div>-->
-                                            <!--end::Wizard Actions-->
-                                        <!--</form>-->
-                                        <!--end::Wizard Form-->
-                                    <!--</div>
-                                </div>-->
-                                <!--end::Wizard Body-->
-                            <!--</div>-->
-
-
-
-
+                                        </div>
+                                        <!--end: Wizard Step 2-->
+                                        <!--begin: Wizard Step 3-->
+                                        <div class="pb-5" data-wizard-type="step-content">
+                                            @*<div class="mb-10 font-weight-bold text-dark"></div>*@
+                                            <div class="form-group report">
+                                            </div>
+                                        </div>
+                                        <!--end: Wizard Step 3-->
+                                        <!--begin: Wizard Actions-->
+                                        <div class="d-flex justify-content-between  mt-5 pt-10">
+                                            <div class="mr-2">
+                                                <button type="button" class="btn btn-primary font-weight-bolder text-uppercase " data-wizard-type="action-prev">@L("Previous")</button>
+                                            </div>
+                                            <div>
+                                                <button type="button" class="btn btn-success font-weight-bolder text-uppercase " data-wizard-type="action-submit">@L("SaveAndNotify")</button>
+                                                <button type="button" class="btn btn-primary font-weight-bolder text-uppercase " data-wizard-type="action-next">@L("Next")</button>
+                                            </div>
+                                        </div>
+                                        <!--end: Wizard Actions-->
+                                    </form>
+                                    <!--end: Wizard Form-->
+                                </div>
+                            </div>
                         </div>
-                      
+                    </div>
+                    <!--end: Wizard Bpdy-->
+                </div>
+
+
+
+
+
+
+
+                <!--<div class="wizard wizard-1" id="kt_wizard" data-wizard-state="step-first" data-wizard-clickable="false">
+                    <!--begin::Wizard Nav-->
+                <!--<div class="wizard-nav ">
+                    <div class="wizard-steps p-lg-10">-->
+                <!--begin::Wizard Step 1 Nav-->
+                <!--<div class="wizard-step" data-wizard-type="step" data-wizard-state="current">
+                    <div class="wizard-label">
+                        <i class="wizard-icon flaticon-bus-stop"></i>
+                        <h3 class="wizard-title">1. @L("Objective")</h3>
+                    </div>
+                    <span class="svg-icon svg-icon-xl wizard-arrow">-->
+                <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/Navigation/Arrow-right.svg-->
+                <!--<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                        <polygon points="0 0 24 0 24 24 0 24" />
+                        <rect fill="#000000" opacity="0.3" transform="translate(12.000000, 12.000000) rotate(-90.000000) translate(-12.000000, -12.000000)" x="11" y="5" width="2" height="14" rx="1" />
+                        <path d="M9.70710318,15.7071045 C9.31657888,16.0976288 8.68341391,16.0976288 8.29288961,15.7071045 C7.90236532,15.3165802 7.90236532,14.6834152 8.29288961,14.2928909 L14.2928896,8.29289093 C14.6714686,7.914312 15.281055,7.90106637 15.675721,8.26284357 L21.675721,13.7628436 C22.08284,14.136036 22.1103429,14.7686034 21.7371505,15.1757223 C21.3639581,15.5828413 20.7313908,15.6103443 20.3242718,15.2371519 L15.0300721,10.3841355 L9.70710318,15.7071045 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.999999, 11.999997) scale(1, -1) rotate(90.000000) translate(-14.999999, -11.999997)" />
+                    </g>
+                </svg>-->
+                <!--end::Svg Icon-->
+                <!--</span>
+                </div>-->
+                <!--end::Wizard Step 1 Nav-->
+                <!--begin::Wizard Step 2 Nav-->
+                <!--<div class="wizard-step" data-wizard-type="step">
+                    <div class="wizard-label">
+                        <i class="wizard-icon flaticon-list"></i>
+                        <h3 class="wizard-title">2. @L("KeyResults")</h3>
+                    </div>
+                    <span class="svg-icon svg-icon-xl wizard-arrow">-->
+                <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/Navigation/Arrow-right.svg-->
+                <!--<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                        <polygon points="0 0 24 0 24 24 0 24" />
+                        <rect fill="#000000" opacity="0.3" transform="translate(12.000000, 12.000000) rotate(-90.000000) translate(-12.000000, -12.000000)" x="11" y="5" width="2" height="14" rx="1" />
+                        <path d="M9.70710318,15.7071045 C9.31657888,16.0976288 8.68341391,16.0976288 8.29288961,15.7071045 C7.90236532,15.3165802 7.90236532,14.6834152 8.29288961,14.2928909 L14.2928896,8.29289093 C14.6714686,7.914312 15.281055,7.90106637 15.675721,8.26284357 L21.675721,13.7628436 C22.08284,14.136036 22.1103429,14.7686034 21.7371505,15.1757223 C21.3639581,15.5828413 20.7313908,15.6103443 20.3242718,15.2371519 L15.0300721,10.3841355 L9.70710318,15.7071045 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.999999, 11.999997) scale(1, -1) rotate(90.000000) translate(-14.999999, -11.999997)" />
+                    </g>
+                </svg>-->
+                <!--end::Svg Icon-->
+                <!--</span>
+                </div>-->
+                <!--end::Wizard Step 2 Nav-->
+                <!--begin::Wizard Step 3 Nav-->
+                <!--<div class="wizard-step" data-wizard-type="step">
+                    <div class="wizard-label">
+                        <i class="wizard-icon flaticon-globe"></i>
+                        <h3 class="wizard-title">3. @L("ViewandSave")</h3>
+                    </div>
+                    <span class="svg-icon svg-icon-xl wizard-arrow last">-->
+                <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/Navigation/Arrow-right.svg-->
+                <!--<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                        <polygon points="0 0 24 0 24 24 0 24" />
+                        <rect fill="#000000" opacity="0.3" transform="translate(12.000000, 12.000000) rotate(-90.000000) translate(-12.000000, -12.000000)" x="11" y="5" width="2" height="14" rx="1" />
+                        <path d="M9.70710318,15.7071045 C9.31657888,16.0976288 8.68341391,16.0976288 8.29288961,15.7071045 C7.90236532,15.3165802 7.90236532,14.6834152 8.29288961,14.2928909 L14.2928896,8.29289093 C14.6714686,7.914312 15.281055,7.90106637 15.675721,8.26284357 L21.675721,13.7628436 C22.08284,14.136036 22.1103429,14.7686034 21.7371505,15.1757223 C21.3639581,15.5828413 20.7313908,15.6103443 20.3242718,15.2371519 L15.0300721,10.3841355 L9.70710318,15.7071045 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.999999, 11.999997) scale(1, -1) rotate(90.000000) translate(-14.999999, -11.999997)" />
+                    </g>
+                </svg>-->
+                <!--end::Svg Icon-->
+                <!--</span>
+                </div>-->
+                <!--end::Wizard Step 3 Nav-->
+                <!--</div>
+                </div>-->
+                <!--end::Wizard Nav-->
+                <!--begin::Wizard Body-->
+                <!--<div class="row justify-content-center my-10 px-8 my-lg-15 px-lg-10">
+                    <div class="col-xl-12 col-xxl-7">-->
+                <!--begin::Wizard Form-->
+                <!--<form name="ObjectiveInformationsForm" novalidate="novalidate" class="form" id="kt_form">
+                    @if (Model.IsEditMode)
+                    {
+                        <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
+                        <input type="hidden" id="IsEdit" value="true" />
+                    }-->
+                <!--begin::Wizard Step 1-->
+                <!--<div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
+                    <h3 class="mb-10 font-weight-bold text-dark">@L("SetupYourObjectives")</h3>
+                    <div class="form-row">
+                        <div class="col-md-3 mb-3">
+                            <div class="form-group">
+                                <label class="form-label" for="objectiveLevelId">@L("ObjectiveLevel")</label>
+                                @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+                            </div>
+                            <div class="form-group mt-4">
+                                <h5 class="frame-heading">@L("Ownership")</h5>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                    <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                                    <label class="custom-control-label" for="Objective_OrganizationUnitId">@L("ByDepartment")</label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                    <input type="radio" class="custom-control-input" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2>
+                                    <label class="custom-control-label" for="Objective_IsTeam">@L("Createcustomteam")</label>
+                                </div>-->
+                @*<div class="btn-group btn-group-toggle" data-toggle="buttons">
+
+                        <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==1) ? "active" : "" )">
+                            <input type="radio" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                        </label>
+
+                        <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsTeam!=null && Model.Objective.IsTeam.Value==2) ? "active" : "" )">
+                            <input type="radio" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Createcustomteam")
+                        </label>
+
+                    </div>*@
+                <!--</div>
+                <div class="form-group" id="Department" style="display:none">
+                    <label class="form-label" for="organizationUnitId">@L("Department")</label>
+                    @Html.DropDownList("organizationUnitId", new SelectList(Model.ObjectiveOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
+                </div>
+
+                <div class="form-group" id="User" style="display:none">
+                    <label class="form-label" for="userId">@L("Responsibility")</label>
+                    @Html.DropDownList("userId", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                </div>
+                <div class="form-group" id="Team" style="display:none">
+                    <label class="form-label" for="teamId">@L("TblTeam")</label>
+                    <div class="icon-addon addon-sm">
+                        @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+
+                    </div>
+                </div>-->
+                @*<div class="team"></div>*@
+
+
+                <!--<div class="form-group mt-4">
+                    <h5 class="frame-heading">@L("Timeline")</h5>
+
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input type="radio" class="custom-control-input" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                        <label class="custom-control-label" for="Objective_IsQuarterly">@L("Quarterly")</label>
+                    </div>
+                    <div class="custom-control custom-radio custom-control-inline ml-5">
+                        <input type="radio" class="custom-control-input" id="Objective_Customtimeline" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=2>
+                        <label class="custom-control-label" for="Objective_Customtimeline">@L("Customtimeline")</label>
+                    </div>-->
+                @*<div class="btn-group btn-group-toggle" data-toggle="buttons">
+
+                        <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==1) ? "active" : "" )">
+
+                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1> @L("Quarterly")
+                        </label>
+
+                        <label class="btn btn-info active waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.Objective.IsQuarterly!=null && Model.Objective.IsQuarterly.Value==2) ? "active" : "" )">
+                            <input type="radio" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 2) ? "checked=\"checked\"" : "") value=2> @L("Customtimeline")
+                        </label>
+
+                    </div>*@
+                <!--</div>
+                    <div class="form-group" id="Period" style="display:none">
+                        <label class="form-label" for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
+                        <select class="form-control" id="Objective_ObjectivePeriod" name="objectivePeriod">
+                            <option value="1">Quarter 1 @DateTime.Now.Year</option>
+                            <option value="2">Quarter 2 @DateTime.Now.Year</option>
+                            <option value="3">Quarter 3 @DateTime.Now.Year</option>
+                            <option value="4">Quarter 4 @DateTime.Now.Year</option>
+
+                        </select>
+                    </div>
+                    <div class="form-group" id="From" style="display:none">
+                        <label class="form-label" for="Objective_FromDate">@L("FromDate")</label>
+                        <input class="form-control m-input date-picker" id="Objective_FromDate" type="text" name="fromDate" value="@Model.Objective.FromDate" />
+                    </div>
+                    <div class="form-group" id="To" style="display:none">
+                        <label class="form-label" for="Objective_ToDate">@L("ToDate")</label>
+                        <input class="form-control m-input date-picker" id="Objective_ToDate" type="text" name="toDate" value="@Model.Objective.ToDate" />
                     </div>
 
                 </div>
-                    @*</form>*@
-               
+
+                <div class="col-md-8 mb-3 mt-4">-->
+                @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
+                <!--<div class="input-group">
+
+                    <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>-->
+                @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
+                        <span class="input-group-text">
+                            <a id="start_button" href="#" style="display: inline-block;">
+                                <img alt="Start" id="start_img" src="~/common/images/mic.gif">
+                            </a>
+                        </span>
+                    </div>*@
+
+                <!--</div>-->
+                @*<div id="info" style="visibility: visible;">
+                        <p id="info_start" style="display: inline;">
+                            Click on the microphone icon and begin speaking for as long as you like.
+                        </p>
+                        <p id="info_speak_now" style="display: none;">
+                            Speak now.
+                        </p>
+                        <p id="info_no_speech" style="display:none">
+                            No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                microphone
+                                settings
+                            </a>.
+                        </p>
+                        <p id="info_no_microphone" style="display:none">
+                            No microphone was found. Ensure that a microphone is installed and that
+                            <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                microphone settings
+                            </a> are configured correctly.
+                        </p>
+                        <p id="info_allow" style="display: none;">
+                            Click the "Allow" button above to enable your microphone.
+                        </p>
+                        <p id="info_denied" style="display:none">
+                            Permission to use microphone was denied.
+                        </p>
+                        <p id="info_blocked" style="display:none">
+                            Permission to use microphone is blocked. To change, go to
+                            chrome://settings/contentExceptions#media-stream
+                        </p>
+                        <p id="info_upgrade" style="display:none">
+                            Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
+                        </p>
+                    </div>*@
+
+                <!--</div>
+
+                    </div>
+                </div>-->
+                <!--end::Wizard Step 1-->
+                <!--begin::Wizard Step 2-->
+                <!--<div class="pb-5" data-wizard-type="step-content">
+                    <h4 class="mb-10 font-weight-bold text-dark">@L("ListdownAllTheKeyResult")</h4>
+                    <div id="kt_repeater_1">
+                        <div data-repeater-list="Repeated">
+
+                            <div data-repeater-item="">
+                                <div id="panel-10" class="panel" data-panel-sortable, data-panel-collapsed, data-panel-fullscreen, data-panel-close, data-panel-locked, data-panel-refresh, data-panel-reset, data-panel-color>
+
+
+                                    <div>
+                                        <div class="input-group flex-nowrap">
+                                            <input class="form-control" type="text" required id="AgendaTask_TaskTitle" name="taskTitle" placeholder="Add a key result">
+                                            <div class="input-group-append">
+                                                <span class="input-group-text"><i class="fal fa-trash fs-xl" data-repeater-delete=""></i></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="panel-container show">
+                                        <div class="panel-content">
+                                            <div class="panel-tag">
+                                                <div class="row">
+
+                                                    <div class="col-md-3">
+                                                        <label class="form-label">@L("ResultType")</label>
+
+
+                                                        @Html.DropDownList("resultType", new SelectList(Model.KeyResultSingle.ResultTypeList, "Value", "Text"), @L("SelectAType"), new { @class = "form-control" })
+
+
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label class="form-label"></label>
+
+                                                        <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" />
+                                                    </div>
+                                                    <div class="col-md-2">
+
+                                                        <label class="form-label">@L("StartValue")</label>
+                                                        <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" />
+
+                                                    </div>
+                                                    <div class="col-md-2">
+
+                                                        <label class="form-label">@L("TargetValue")</label>
+                                                        <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" />
+
+                                                    </div>
+                                                    <div class="col-md-2">
+
+                                                        <label class="form-label">@L("AssignedTo")</label>
+                                                        @Html.DropDownList("assignedTo", new SelectList(Model.ObjectiveUserList, "Id", "DisplayName"), @L("SelectAUser"), new { @class = "form-control" })
+
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>-->
+                <!-- end widget div -->
+                <!--<div class="row">
+                            <div class="col-lg-4">
+                                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                    <i class="la la-plus"></i>Add another Key Result
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>-->
+                <!--end::Wizard Step 2-->
+                <!--begin::Wizard Step 3-->
+                <!--<div class="pb-5" data-wizard-type="step-content">-->
+                @*<h4 class="mb-10 font-weight-bold text-dark">Select your Services</h4>*@
+                <!--begin::Select-->
+                <!--<div class="form-group report">
+                    </div>
+
+                </div>-->
+                <!--end::Wizard Step 3-->
+                <!--begin::Wizard Actions-->
+                <!--<div class="d-flex justify-content-between border-top mt-5 pt-10">
+                    <div class="mr-2">
+                        <button type="button" class="btn btn-primary  text-uppercase" data-wizard-type="action-prev">Previous</button>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-success text-uppercase" data-wizard-type="action-submit">Submit</button>
+                        <button type="button" class="btn btn-primary  text-uppercase" data-wizard-type="action-next">Next</button>
+                    </div>
+                </div>-->
+                <!--end::Wizard Actions-->
+                <!--</form>-->
+                <!--end::Wizard Form-->
+                <!--</div>
+                </div>-->
+                <!--end::Wizard Body-->
+                <!--</div>-->
+
+
+
+
+            </div>
+
+        </div>
+
+    </div>
+    @*</form>*@
+
 
 </div>
 

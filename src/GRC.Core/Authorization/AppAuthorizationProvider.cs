@@ -29,6 +29,16 @@ namespace GRC.Authorization
             //COMMON PERMISSIONS (FOR BOTH OF TENANTS AND HOST)
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
+
+            var linkedObjectives = pages.CreateChildPermission(AppPermissions.Pages_LinkedObjectives, L("LinkedObjectives"));
+            linkedObjectives.CreateChildPermission(AppPermissions.Pages_LinkedObjectives_Create, L("CreateNewLinkedObjective"));
+            linkedObjectives.CreateChildPermission(AppPermissions.Pages_LinkedObjectives_Edit, L("EditLinkedObjective"));
+            linkedObjectives.CreateChildPermission(AppPermissions.Pages_LinkedObjectives_Delete, L("DeleteLinkedObjective"));
+
+
+
+        
+
             pages.CreateChildPermission(AppPermissions.Pages_Workflows, L("Workflows"));
 
             //var keyResults = pages.CreateChildPermission(AppPermissions.Pages_KeyResults, L("KeyResults"));
@@ -38,10 +48,10 @@ namespace GRC.Authorization
 
 
 
-            //var linkedCorporateObjectives = pages.CreateChildPermission(AppPermissions.Pages_LinkedCorporateObjectives, L("LinkedCorporateObjectives"));
-            //linkedCorporateObjectives.CreateChildPermission(AppPermissions.Pages_LinkedCorporateObjectives_Create, L("CreateNewLinkedCorporateObjective"));
-            //linkedCorporateObjectives.CreateChildPermission(AppPermissions.Pages_LinkedCorporateObjectives_Edit, L("EditLinkedCorporateObjective"));
-            //linkedCorporateObjectives.CreateChildPermission(AppPermissions.Pages_LinkedCorporateObjectives_Delete, L("DeleteLinkedCorporateObjective"));
+            var linkedCorporateObjectives = pages.CreateChildPermission(AppPermissions.Pages_LinkedCorporateObjectives, L("LinkedCorporateObjectives"));
+            linkedCorporateObjectives.CreateChildPermission(AppPermissions.Pages_LinkedCorporateObjectives_Create, L("CreateNewLinkedCorporateObjective"));
+            linkedCorporateObjectives.CreateChildPermission(AppPermissions.Pages_LinkedCorporateObjectives_Edit, L("EditLinkedCorporateObjective"));
+            linkedCorporateObjectives.CreateChildPermission(AppPermissions.Pages_LinkedCorporateObjectives_Delete, L("DeleteLinkedCorporateObjective"));
 
 
 
@@ -573,14 +583,14 @@ namespace GRC.Authorization
 
 
 
-            //var tblTeams = pages.CreateChildPermission(AppPermissions.Pages_TblTeams, L("TblTeams"));
-            //tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Create, L("CreateNewTblTeam"));
-            //tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Edit, L("EditTblTeam"));
-            //tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Delete, L("DeleteTblTeam"));
+            var tblTeams = pages.CreateChildPermission(AppPermissions.Pages_TblTeams, L("TblTeams"));
+            tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Create, L("CreateNewTblTeam"));
+            tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Edit, L("EditTblTeam"));
+            tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Delete, L("DeleteTblTeam"));
 
 
 
-           
+
 
 
 

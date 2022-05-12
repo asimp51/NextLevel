@@ -41,8 +41,9 @@
                 inputFilter: function () {
                     return {
 					filter: $('#LinkedCorporateObjectivesTableFilter').val(),
-					objectiveDescriptionFilter: $('#ObjectiveDescriptionFilterId').val(),
-					corporateObjectiveObjectiveFilter: $('#CorporateObjectiveObjectiveFilterId').val()
+					minLinkedObjectiveIdFilter: $('#MinLinkedObjectiveIdFilterId').val(),
+					maxLinkedObjectiveIdFilter: $('#MaxLinkedObjectiveIdFilterId').val(),
+					objectiveDescriptionFilter: $('#ObjectiveDescriptionFilterId').val()
                     };
                 }
             },
@@ -86,13 +87,13 @@
                 },
 					{
 						targets: 1,
-						 data: "objectiveDescription" ,
-						 name: "objectiveFk.description" 
+						 data: "linkedCorporateObjective.linkedObjectiveId",
+						 name: "linkedObjectiveId"   
 					},
 					{
 						targets: 2,
-						 data: "corporateObjectiveObjective" ,
-						 name: "corporateObjectiveFk.objective" 
+						 data: "objectiveDescription" ,
+						 name: "objectiveFk.description" 
 					}
             ]
         });
@@ -136,8 +137,9 @@
             _linkedCorporateObjectivesService
                 .getLinkedCorporateObjectivesToExcel({
 				filter : $('#LinkedCorporateObjectivesTableFilter').val(),
-					objectiveDescriptionFilter: $('#ObjectiveDescriptionFilterId').val(),
-					corporateObjectiveObjectiveFilter: $('#CorporateObjectiveObjectiveFilterId').val()
+					minLinkedObjectiveIdFilter: $('#MinLinkedObjectiveIdFilterId').val(),
+					maxLinkedObjectiveIdFilter: $('#MaxLinkedObjectiveIdFilterId').val(),
+					objectiveDescriptionFilter: $('#ObjectiveDescriptionFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

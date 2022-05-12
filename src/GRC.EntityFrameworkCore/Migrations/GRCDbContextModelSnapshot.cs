@@ -9570,6 +9570,11 @@ namespace GRC.Migrations
                     b.Property<long?>("AssignedTo")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(95)")
+                        .HasMaxLength(95);
+
                     b.Property<string>("Color")
                         .HasColumnType("nvarchar(max)");
 
@@ -9612,6 +9617,9 @@ namespace GRC.Migrations
                     b.Property<int>("ModuleId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("Priority")
                         .HasColumnType("int");
 
@@ -9631,6 +9639,8 @@ namespace GRC.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AssignedTo");
+
+                    b.HasIndex("ParentId");
 
                     b.HasIndex("TenantId");
 
@@ -10154,6 +10164,31 @@ namespace GRC.Migrations
                     b.ToTable("LinkedCorporateObjectives");
                 });
 
+            modelBuilder.Entity("GRC.ObjectiveManagement.LinkedObjective", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("LinkedObjectiveId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ObjectiveId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ObjectiveId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("LinkedObjectives");
+                });
+
             modelBuilder.Entity("GRC.ObjectiveManagement.Objective", b =>
                 {
                     b.Property<int>("Id")
@@ -10176,6 +10211,9 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("Favorite")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("FromDate")
                         .HasColumnType("datetime2");
 
@@ -10183,6 +10221,9 @@ namespace GRC.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsLinked")
                         .HasColumnType("bit");
 
                     b.Property<int?>("IsQuarterly")
@@ -10203,8 +10244,8 @@ namespace GRC.Migrations
                     b.Property<int?>("ObjectiveLevelId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ObjectivePeriod")
-                        .HasColumnType("int");
+                    b.Property<string>("ObjectivePeriod")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
@@ -13378,6 +13419,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "AssignedToFk")
                         .WithMany()
                         .HasForeignKey("AssignedTo");
+
+                    b.HasOne("GRC.MRM.Todolist", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId");
                 });
 
             modelBuilder.Entity("GRC.MultiTenancy.Payments.SubscriptionPayment", b =>
@@ -13411,7 +13456,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.ObjectiveManagement.KeyResult", b =>
                 {
                     b.HasOne("GRC.ObjectiveManagement.Objective", "ObjectiveFk")
-                        .WithMany()
+                        .WithMany("KeyResults")
                         .HasForeignKey("ObjectiveId");
 
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
@@ -13427,6 +13472,13 @@ namespace GRC.Migrations
 
                     b.HasOne("GRC.ObjectiveManagement.Objective", "ObjectiveFk")
                         .WithMany()
+                        .HasForeignKey("ObjectiveId");
+                });
+
+            modelBuilder.Entity("GRC.ObjectiveManagement.LinkedObjective", b =>
+                {
+                    b.HasOne("GRC.ObjectiveManagement.Objective", "ObjectiveFk")
+                        .WithMany("LinkedObjectives")
                         .HasForeignKey("ObjectiveId");
                 });
 
@@ -13554,7 +13606,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.RiskManagement.RiskHazardResponsibilty", b =>
                 {
                     b.HasOne("GRC.RiskManagement.RiskHazard", "RiskHazardFk")
-                        .WithMany()
+                        .WithMany("RiskHazardResponsibilties")
                         .HasForeignKey("RiskHazardId");
 
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")

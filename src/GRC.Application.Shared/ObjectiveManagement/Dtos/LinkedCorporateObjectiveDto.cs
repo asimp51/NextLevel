@@ -7,10 +7,10 @@ namespace GRC.ObjectiveManagement.Dtos
     public class LinkedCorporateObjectiveDto : EntityDto
     {
 
-		 public int? ObjectiveId { get; set; }
+        public int? ObjectiveId { get; set; }
 
-		 		 public int? CorporateObjectiveId { get; set; }
+        public int? CorporateObjectiveId { get; set; }
 
-		 
+
     }
 }

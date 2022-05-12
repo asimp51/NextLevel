@@ -807,7 +807,7 @@ namespace GRC.CAR
 
                 //////////
                 var user1 = await UserManager.GetUserByIdAsync(input.CorrectionVerificationUserID.Value);
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for verification ", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(user1.ToUserIdentifier(), "A Corective action is Assigned for verification ", NotificationSeverity.Info);
 
                 //MailMessage mail1 = new MailMessage
                 //{

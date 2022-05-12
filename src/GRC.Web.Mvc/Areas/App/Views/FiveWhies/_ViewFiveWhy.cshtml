@@ -399,12 +399,12 @@ else
                         fishbone.force().start();
 
         // handle resizing the window
-        //d3.select(window).on("resize", function () {
-        //    fishbone.force()
-        //        .size([size().width, size().height])
-        //        .start();
-        //    svg.attr(size())
-        //});
+        d3.select(window).on("resize", function () {
+            fishbone.force()
+                .size([size().width, size().height])
+                .start();
+            svg.attr(size())
+        });
 
                     </script>
 

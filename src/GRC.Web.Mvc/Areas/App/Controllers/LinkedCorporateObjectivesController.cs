@@ -51,9 +51,7 @@ namespace GRC.Web.Areas.App.Controllers
 				{
 					LinkedCorporateObjective = getLinkedCorporateObjectiveForEditOutput.LinkedCorporateObjective,
 					ObjectiveDescription = getLinkedCorporateObjectiveForEditOutput.ObjectiveDescription,
-					CorporateObjectiveObjective = getLinkedCorporateObjectiveForEditOutput.CorporateObjectiveObjective,
-					LinkedCorporateObjectiveObjectiveList = await _linkedCorporateObjectivesAppService.GetAllObjectiveForTableDropdown(),
-					LinkedCorporateObjectiveCorporateObjectiveList = await _linkedCorporateObjectivesAppService.GetAllCorporateObjectiveForTableDropdown(),                
+					LinkedCorporateObjectiveObjectiveList = await _linkedCorporateObjectivesAppService.GetAllObjectiveForTableDropdown(),                
 				};
 
 				return View(viewModel);
@@ -68,8 +66,6 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 LinkedCorporateObjective = getLinkedCorporateObjectiveForViewDto.LinkedCorporateObjective
                 , ObjectiveDescription = getLinkedCorporateObjectiveForViewDto.ObjectiveDescription 
-
-                , CorporateObjectiveObjective = getLinkedCorporateObjectiveForViewDto.CorporateObjectiveObjective 
 
             };
 

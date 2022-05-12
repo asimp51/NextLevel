@@ -1,12 +1,12 @@
 {
-  "IsRegenerate": false,
+  "IsRegenerate": true,
   "MenuPosition": "main",
   "RelativeNamespace": "ObjectiveManagement",
   "EntityName": "LinkedCorporateObjective",
   "EntityNamePlural": "LinkedCorporateObjectives",
   "TableName": "LinkedCorporateObjectives",
   "PrimaryKeyType": "int",
-  "BaseClass": "FullAuditedEntity",
+  "BaseClass": "Entity",
   "EntityHistory": false,
   "AutoMigration": true,
   "UpdateDatabase": true,
@@ -18,7 +18,27 @@
     "Host": true,
     "Tenant": true
   },
-  "Properties": [],
+  "Properties": [
+    {
+      "Name": "LinkedObjectiveId",
+      "Type": "int",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0,
+        "MaximumValue": 0
+      },
+      "Required": false,
+      "Nullable": false,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": true,
+        "List": true,
+        "CreateOrUpdate": true
+      }
+    }
+  ],
   "NavigationProperties": [
     {
       "Namespace": "GRC.ObjectiveManagement",
@@ -27,17 +47,6 @@
       "IsNullable": true,
       "PropertyName": "ObjectiveId",
       "DisplayPropertyName": "Description",
-      "DuplicationNumber": 0,
-      "RelationType": "single",
-      "ViewType": "Dropdown"
-    },
-    {
-      "Namespace": "GRC.ObjectiveManagement",
-      "ForeignEntityName": "CorporateObjective",
-      "IdType": "int",
-      "IsNullable": true,
-      "PropertyName": "CorporateObjectiveId",
-      "DisplayPropertyName": "Objective",
       "DuplicationNumber": 0,
       "RelationType": "single",
       "ViewType": "Dropdown"

@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_LinkedObjectives = "Pages.LinkedObjectives";
+        public const string Pages_LinkedObjectives_Create = "Pages.LinkedObjectives.Create";
+        public const string Pages_LinkedObjectives_Edit = "Pages.LinkedObjectives.Edit";
+        public const string Pages_LinkedObjectives_Delete = "Pages.LinkedObjectives.Delete";
+
         public const string Pages_Administration_TodoPriorities = "Pages.Administration.TodoPriorities";
         public const string Pages_Administration_TodoPriorities_Create = "Pages.Administration.TodoPriorities.Create";
         public const string Pages_Administration_TodoPriorities_Edit = "Pages.Administration.TodoPriorities.Edit";

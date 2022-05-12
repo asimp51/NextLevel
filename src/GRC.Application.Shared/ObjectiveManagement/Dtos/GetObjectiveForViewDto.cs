@@ -15,6 +15,8 @@ namespace GRC.ObjectiveManagement.Dtos
 		public string TblTeamTeamName { get; set;}
 
 		public List<long> TblTeamId { get; set; }
+		public List<ObjectiveDto> Objectives { get; set; }
+
 
 	}
 }

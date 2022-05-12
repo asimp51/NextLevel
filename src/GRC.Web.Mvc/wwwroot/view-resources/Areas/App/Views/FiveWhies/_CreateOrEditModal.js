@@ -114,7 +114,7 @@
                 dataType: "html",
                 type: "post",
                 url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
-                data: { id: $("#ParentLeadid").val(), Type: data.Type },
+                data: { id: $("#Parentid").val(), Type: data.Type },
                 async: false,
                 success: function (data) {
                     debugger;
@@ -141,6 +141,7 @@
                 success: function (data) {
                     $("#5Whys").html("");
                     $("#5Whys").html(data);
+                    abp.event.trigger('app.GetFiveWhy', { Type: $("#Type").val() });
 
                     $('#kt_repeater_1').repeater({
                         initEmpty: false,

@@ -5,7 +5,6 @@ using Abp.Application.Services.Dto;
 using GRC.ObjectiveManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Collections.Generic;
 
 
 namespace GRC.ObjectiveManagement
@@ -26,8 +25,6 @@ namespace GRC.ObjectiveManagement
 
 		
 		Task<List<LinkedCorporateObjectiveObjectiveLookupTableDto>> GetAllObjectiveForTableDropdown();
-		
-		Task<List<LinkedCorporateObjectiveCorporateObjectiveLookupTableDto>> GetAllCorporateObjectiveForTableDropdown();
 		
     }
 }

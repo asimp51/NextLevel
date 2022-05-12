@@ -1,0 +1,158 @@
+﻿@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using GRC.Web.Areas.App.Models.Objectives
+@using System.Text.RegularExpressions
+@model ObjectiveViewModel
+
+@{
+    var table = ViewBag.Html;
+    var IsList = ViewBag.IsList;
+    var IsSelected = ViewBag.IsSelected;
+}
+
+@if (IsSelected)
+{
+    <div class="card mb-g border shadow-0">
+        <div class="card-header">
+            <div class="row no-gutters align-items-center">
+                <div class="col">
+                    <span class="h6 font-weight-bold text-uppercase">@L("LinkedObjective")</span>
+                </div>
+
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="row no-gutters row-grid">
+                @if (Model.Objectives.Count > 0)
+                {
+                    foreach (var itm in Model.Objectives)
+                    {
+                        <div class="col-12">
+                            <div class="row no-gutters row-grid align-items-stretch">
+                                <div class="col-md">
+                                    <div class="p-3">
+                                        <div class="d-flex">
+                                            <div class="d-inline-flex flex-column">
+                                                <a href="javascript:void(0)" class="fs-lg fw-500 d-block" id="@itm.Id">
+                                                    @Html.Raw(Regex.Replace(itm.Description, @"<[^>]*>", String.Empty))
+                                                </a>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                @*<div class="col-4 col-md-2 col-xl-1 hidden-md-down">
+                                        <div class="p-3 p-md-3">
+                                            <a href="#"  id="@itm.Id">X</a>
+                                        </div>
+                                    </div>*@
+                            </div>
+                        </div>
+                    }
+
+                }
+                else
+                {
+                    <div class="col-12">
+                        <div class="row no-gutters row-grid align-items-stretch">
+                            <div class="col-md">
+                                <div class="p-3">
+                                    <div class="d-flex">
+                                        <div class="d-inline-flex flex-column">
+                                            <a href="javascript:void(0)" class="fs-lg fw-500 d-block" id="">
+                                                No Objective is linked
+                                            </a>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @*<div class="col-4 col-md-2 col-xl-1 hidden-md-down">
+                                    <div class="p-3 p-md-3">
+                                        <a href="#"  id="@itm.Id">X</a>
+                                    </div>
+                                </div>*@
+                        </div>
+                    </div>
+
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card mb-g border shadow-0">
+        <div class="card-header">
+            <div class="row no-gutters align-items-center">
+                <div class="col">
+                    <span class="h6 font-weight-bold text-uppercase">@L("LinkedObjective")</span>
+                </div>
+
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="row no-gutters row-grid">
+                @if (Model.Objectives.Count > 0)
+                {
+                    foreach (var itm in Model.Objectives)
+                    {
+                        <div class="col-12">
+                            <div class="row no-gutters row-grid align-items-stretch">
+                                <div class="col-md">
+                                    <div class="p-3">
+                                        <div class="d-flex">
+                                            <div class="d-inline-flex flex-column">
+                                                <a href="javascript:void(0)" class="fs-lg fw-500 d-block" id="@itm.Id">
+                                                    @Html.Raw(Regex.Replace(itm.Description, @"<[^>]*>", String.Empty))
+                                                </a>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                @*<div class="col-4 col-md-2 col-xl-1 hidden-md-down">
+                                        <div class="p-3 p-md-3">
+                                            <a href="#"  id="@itm.Id">X</a>
+                                        </div>
+                                    </div>*@
+                            </div>
+                        </div>
+                    }
+
+                }
+                else
+                {
+                    <div class="col-12">
+                        <div class="row no-gutters row-grid align-items-stretch">
+                            <div class="col-md">
+                                <div class="p-3">
+                                    <div class="d-flex">
+                                        <div class="d-inline-flex flex-column">
+                                            <a href="javascript:void(0)" class="fs-lg fw-500 d-block" id="">
+                                                No Objective is linked
+                                            </a>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @*<div class="col-4 col-md-2 col-xl-1 hidden-md-down">
+                                    <div class="p-3 p-md-3">
+                                        <a href="#"  id="@itm.Id">X</a>
+                                    </div>
+                                </div>*@
+                        </div>
+                    </div>
+
+                }
+            </div>
+        </div>
+    </div>
+
+
+}
+
+
+

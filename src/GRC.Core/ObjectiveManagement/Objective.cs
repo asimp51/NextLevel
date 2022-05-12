@@ -7,6 +7,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.Collections.Generic;
 
 namespace GRC.ObjectiveManagement
 {
@@ -20,10 +21,12 @@ namespace GRC.ObjectiveManagement
 		public virtual string Description { get; set; }
 		
 		public virtual bool IsArchieve { get; set; }
-		
+		public virtual bool IsLinked { get; set; }
+		public virtual bool Favorite { get; set; }
+
 		public virtual string Score { get; set; }
 		
-		public virtual int? ObjectivePeriod { get; set; }
+		public virtual string ObjectivePeriod { get; set; }
 		
 		public virtual DateTime? FromDate { get; set; }
 		
@@ -55,6 +58,10 @@ namespace GRC.ObjectiveManagement
 		
         [ForeignKey("TeamId")]
 		public TblTeam TeamFk { get; set; }
-		
-    }
+
+		public List<LinkedObjective> LinkedObjectives { get; set; }
+		public virtual List<KeyResult> KeyResults { get; set; }
+
+
+	}
 }

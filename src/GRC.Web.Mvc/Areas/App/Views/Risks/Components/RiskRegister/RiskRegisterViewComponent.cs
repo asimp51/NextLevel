@@ -29,14 +29,28 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
             _risksAppService = risksAppService;
 
         }
-        public async Task<IViewComponentResult> InvokeAsync(int[] RiskId,bool IsList)
+        public async Task<IViewComponentResult> InvokeAsync(int[] RiskId,bool IsList,bool IsTree)
         {
             ViewBag.Html = string.Empty;
             ViewBag.IsList = false;
+            ViewBag.IsTree = false;
+            if (IsTree)
+            {
+                ViewBag.IsTree = IsTree;
 
+                var getRiskActivityForViewDto = await _risksAppService.RiskRegister(RiskId);
+                var model = new RiskViewModel()
+                {
+                    Risks = getRiskActivityForViewDto.Risks
+
+                };
+                return View(model);
+
+            }
             if (IsList)
             {
                 ViewBag.IsList = IsList;
+                return View();
 
             }
             else
@@ -163,8 +177,9 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
 
 
                 ViewBag.Html = html;
+                return View();
+
             }
-            return View();
         }
     }
 }

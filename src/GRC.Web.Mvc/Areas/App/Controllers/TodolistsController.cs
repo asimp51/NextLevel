@@ -118,7 +118,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         [HttpPost]
         //    [AbpAllowAnonymous]
-        public async Task<ActionResult> GetTasks(int? Assignedto,int? Status,int? Priority)
+        public async Task<ActionResult> GetTasks(int? Assignedto, int? Status, int? Priority)
         {
             var TaskStatusList = new List<TaskStatuses>
     {
@@ -130,17 +130,21 @@ namespace GRC.Web.Areas.App.Controllers
 
     };
             var viewModel = (from at in TaskStatusList
-                            join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Status into gj
-                            from subpet in gj.DefaultIfEmpty()
-                            select new { 
-                                Title = subpet?.Title ?? string.Empty,
-                                DueDate = subpet?.DueDate, RId = subpet?.Id,
-                                Creator= subpet?.CreatorUserId, 
-                                TaskStatus = subpet?.Status ?? null, 
-                                User = subpet?.AssignedTo ?? null,
-                                StatusName = at?.StatusName ?? string.Empty,
-                                Id = at?.Id ?? null,
-                                Prioriy = subpet.Priority}).AsQueryable();
+                             join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Status
+                             //into gj
+                             //from subpet in gj.DefaultIfEmpty()
+                                 //where subpet != null
+                             select new {
+                                 Title = tl == null ? string.Empty : tl.Title,
+                                 DueDate = tl == null ? string.Empty : tl.DueDate.ToString("dd/MM/yyyy"),
+                                 RId = tl == null ? 0 : tl.Id,
+                                 Creator = tl == null ? null : tl.CreatorUserId,
+                                 TaskStatus = tl == null ? null : tl.Status,
+                                 User = tl == null ? null : tl.AssignedTo,
+                                 StatusName = at?.StatusName ?? string.Empty,
+                                 Id = at?.Id ?? null,
+                                 Prioriy = tl == null ? null : tl.Priority
+                             }).AsQueryable();
             if (Assignedto != null)
             {
                 viewModel = viewModel.Where(c => c.User == Assignedto).AsQueryable();
@@ -158,66 +162,83 @@ namespace GRC.Web.Areas.App.Controllers
             var data = viewModel.GroupBy(x => new { x.StatusName, x.Id });
             var Datakanban = new List<TaskKanban>();
 
-            foreach (var group in data)
+            foreach (var itm in TaskStatusList)
             {
                 var kanban = new TaskKanban();
+
+                kanban.id = itm.Id.ToString();
+                kanban.title = itm.StatusName;
+                kanban.@class = (itm.StatusName == "New" ? "light-primary" : itm.StatusName == "In Progress" ? "light-danger" : itm.StatusName == "On Hold" ? "light-dark" : "light-success");
+                Datakanban.Add(kanban);
+
+            }
+
+            foreach (var group1 in data)
+            {
                 var kanbanlist = new List<TaskKanban>();
 
-                kanban.id = group.Key.Id.ToString();
-                kanban.title = group.Key.StatusName;
-                kanban.@class = (group.Key.StatusName == "New" ? "light-primary" : group.Key.StatusName == "In Progress" ? "light-danger" : group.Key.StatusName == "On Hold" ? "light-dark" : "light-success");
-                foreach (var sta in group)
+                foreach (var sta in group1)
                 {
-                    if (sta.Title != "")
+
+                    var kanban1 = new TaskKanban();
+                    kanban1.id = sta.RId.ToString();
+                    kanban1.creatorid = sta.Creator.ToString();
+                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + sta.User;
+                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
+                    var user = _userManager.GetUserById(sta.Creator.Value);
+
+                    if (AbpSession.UserId == sta.User || AbpSession.UserId == sta.Creator)
                     {
-                        var kanban1 = new TaskKanban();
-                        kanban1.id = sta.RId.ToString();
-                        kanban1.creatorid = sta.Creator.ToString();
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + sta.User;
-                        var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
-                        var user =  _userManager.GetUserById(sta.Creator.Value);
 
-                        if (AbpSession.UserId == sta.User || AbpSession.UserId==sta.Creator)
-                        {
-                         
-                            kanban1.title = "<div class='d-flex align-items-center mb-2'>" +
-                                       "<div class='symbol symbol-success mr-3'>" +
-                                           "<img alt='Pic' src='" + profilePicture + "' />" +
-                                      " </div>" +
-                                      " <div class='d-flex flex-column align-items-start'>" +
-                                           "<span class='text-dark-50 font-weight-bold mb-1' >" + sta.Title + "</span>" +
+                        kanban1.title = "<div class='d-flex align-items-center mb-2'>" +
+                                   "<div class='symbol symbol-success mr-3'>" +
+                                       "<img alt='Pic' src='" + profilePicture + "' />" +
+                                  " </div>" +
+                                  " <div class='d-flex flex-column align-items-start'>" +
+                                       "<span class='text-dark-50 font-weight-bold mb-1' >" + sta.Title + "</span>" +
 
-                                           "<span class='label label-inline label-light-primary font-weight-bold'>" + sta.DueDate.Value.ToString("dd/MM/yyyy")+ "</span>"+
-                                       "</div>"  +
-                                   "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>";
-                        }
-                        else
-                        {
-                            kanban1.title = "<div class='d-flex align-items-center mb-2'>" +
-                                       "<div class='symbol symbol-success mr-3'>" +
-                                           "<img alt='Pic' src='" + profilePicture + "' />" +
-                                      " </div>" +
-                                      " <div class='d-flex flex-column align-items-start'>" +
-                                           "<span class='text-dark-50 font-weight-bold mb-1 text-blur' >" + Encoding.UTF8.GetBytes(sta.Title) + "</span>" +
-
-                                           "<span class='label label-inline label-light-primary font-weight-bold'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>" +
-                                       "</div>"    +
-                                   "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>";
-                        }
-
-                        kanban1.userid = sta.User.ToString();
-                        kanbanlist.Add(kanban1);
+                                       "<span class='label label-inline label-light-primary font-weight-bold'>" + sta.DueDate + "</span>" +
+                                   "</div>" +
+                               "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>";
                     }
+                    else
+                    {
+                        kanban1.title = "<div class='d-flex align-items-center mb-2'>" +
+                                   "<div class='symbol symbol-success mr-3'>" +
+                                       "<img alt='Pic' src='" + profilePicture + "' />" +
+                                  " </div>" +
+                                  " <div class='d-flex flex-column align-items-start'>" +
+                                       "<span class='text-dark-50 font-weight-bold mb-1 text-blur' >" + Encoding.UTF8.GetBytes(sta.Title) + "</span>" +
+
+                                       "<span class='label label-inline label-light-primary font-weight-bold'>" + sta.DueDate + "</span>" +
+                                   "</div>" +
+                               "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>";
+                    }
+
+                    kanban1.userid = sta.User.ToString();
+                    kanbanlist.Add(kanban1);
+
                 }
-                kanban.item = kanbanlist;
+
+                var task = (from tk in Datakanban
+                            where tk.title == group1.Key.StatusName
+                            select tk).FirstOrDefault();
+                                                              
+                 task.item = kanbanlist;
+
                 // Console.WriteLine(group.Key + " : " + group.Count());
                 //Iterate through each student of a group
                 //foreach (var student in group)
                 //{
                 //    Console.WriteLine("  Name :" + student.Id + ", Age: " + student.TaskTitle + ", Gender :" + student.AssignedTo);
                 //}
-                Datakanban.Add(kanban);
+
+
+
             }
+
+
+
             var Settings = new JsonSerializerSettings
             {
                 NullValueHandling = NullValueHandling.Ignore,

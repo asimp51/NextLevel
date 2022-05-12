@@ -34,6 +34,12 @@
     <Compile Remove="Migrations\20220315084819_Added_KeyResult.Designer.cs" />
     <Compile Remove="Migrations\20220319142932_addfulauditedinKR.cs" />
     <Compile Remove="Migrations\20220319142932_addfulauditedinKR.Designer.cs" />
+    <Compile Remove="Migrations\20220508122808_changeLinkedObjective.cs" />
+    <Compile Remove="Migrations\20220508122808_changeLinkedObjective.Designer.cs" />
+    <Compile Remove="Migrations\20220508124516_Regenerated_LinkedCorporateObjective1863.cs" />
+    <Compile Remove="Migrations\20220508124516_Regenerated_LinkedCorporateObjective1863.Designer.cs" />
+    <Compile Remove="Migrations\20220508134214_Regenerated_LinkedObjective8464.cs" />
+    <Compile Remove="Migrations\20220508134214_Regenerated_LinkedObjective8464.Designer.cs" />
   </ItemGroup>
   
   <ItemGroup>

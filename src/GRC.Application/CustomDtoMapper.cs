@@ -117,6 +117,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditLinkedObjectiveDto, LinkedObjective>().ReverseMap();
+            configuration.CreateMap<LinkedObjectiveDto, LinkedObjective>().ReverseMap();
             configuration.CreateMap<CreateOrEditTodoPriorityDto, TodoPriority>().ReverseMap();
             configuration.CreateMap<TodoPriorityDto, TodoPriority>().ReverseMap();
             configuration.CreateMap<CreateOrEditTodoStatusDto, TodoStatus>().ReverseMap();

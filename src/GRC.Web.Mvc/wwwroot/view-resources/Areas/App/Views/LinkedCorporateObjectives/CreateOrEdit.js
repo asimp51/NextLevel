@@ -9,10 +9,6 @@
             viewUrl: abp.appPath + 'App/LinkedCorporateObjectives/ObjectiveLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/LinkedCorporateObjectives/_LinkedCorporateObjectiveObjectiveLookupTableModal.js',
             modalClass: 'ObjectiveLookupTableModal'
-        });        var _LinkedCorporateObjectivecorporateObjectiveLookupTableModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/LinkedCorporateObjectives/CorporateObjectiveLookupTableModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/LinkedCorporateObjectives/_LinkedCorporateObjectiveCorporateObjectiveLookupTableModal.js',
-            modalClass: 'CorporateObjectiveLookupTableModal'
         });
    
         $('.date-picker').datetimepicker({
@@ -35,21 +31,6 @@
                 _$linkedCorporateObjectiveInformationForm.find('input[name=objectiveId]').val(''); 
         });
 		
-        $('#OpenCorporateObjectiveLookupTableButton').click(function () {
-
-            var linkedCorporateObjective = _$linkedCorporateObjectiveInformationForm.serializeFormToObject();
-
-            _LinkedCorporateObjectivecorporateObjectiveLookupTableModal.open({ id: linkedCorporateObjective.corporateObjectiveId, displayName: linkedCorporateObjective.corporateObjectiveObjective }, function (data) {
-                _$linkedCorporateObjectiveInformationForm.find('input[name=corporateObjectiveObjective]').val(data.displayName); 
-                _$linkedCorporateObjectiveInformationForm.find('input[name=corporateObjectiveId]').val(data.id); 
-            });
-        });
-		
-		$('#ClearCorporateObjectiveObjectiveButton').click(function () {
-                _$linkedCorporateObjectiveInformationForm.find('input[name=corporateObjectiveObjective]').val(''); 
-                _$linkedCorporateObjectiveInformationForm.find('input[name=corporateObjectiveId]').val(''); 
-        });
-		
 
 
         function save(successCallback) {
@@ -58,10 +39,6 @@
             }
             if ($('#LinkedCorporateObjective_ObjectiveId').prop('required') && $('#LinkedCorporateObjective_ObjectiveId').val() == '') {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('Objective')));
-                return;
-            }
-            if ($('#LinkedCorporateObjective_CorporateObjectiveId').prop('required') && $('#LinkedCorporateObjective_CorporateObjectiveId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('CorporateObjective')));
                 return;
             }
 

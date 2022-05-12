@@ -8,21 +8,21 @@ using Abp.Domain.Entities;
 namespace GRC.ObjectiveManagement
 {
 	[Table("LinkedCorporateObjectives")]
-    public class LinkedCorporateObjective : FullAuditedEntity , IMayHaveTenant
-    {
-			public int? TenantId { get; set; }
-			
+	public class LinkedCorporateObjective : FullAuditedEntity, IMayHaveTenant
+	{
+		public int? TenantId { get; set; }
+
 
 
 		public virtual int? ObjectiveId { get; set; }
-		
-        [ForeignKey("ObjectiveId")]
+
+		[ForeignKey("ObjectiveId")]
 		public Objective ObjectiveFk { get; set; }
-		
+
 		public virtual int? CorporateObjectiveId { get; set; }
-		
-        [ForeignKey("CorporateObjectiveId")]
+
+		[ForeignKey("CorporateObjectiveId")]
 		public CorporateObjective CorporateObjectiveFk { get; set; }
-		
-    }
+
+	}
 }

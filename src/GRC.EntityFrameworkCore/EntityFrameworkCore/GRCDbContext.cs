@@ -56,6 +56,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<LinkedObjective> LinkedObjectives { get; set; }
+
         public virtual DbSet<TodoPriority> TodoPriorities { get; set; }
 
         public virtual DbSet<TodoStatus> TodoStatuses { get; set; }
@@ -831,7 +833,12 @@ namespace GRC.EntityFrameworkCore
            
 
            
-            modelBuilder.Entity<TodoPriority>(t =>
+           
+            modelBuilder.Entity<LinkedObjective>(l =>
+            {
+                l.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TodoPriority>(t =>
             {
                 t.HasIndex(e => new { e.TenantId });
             });

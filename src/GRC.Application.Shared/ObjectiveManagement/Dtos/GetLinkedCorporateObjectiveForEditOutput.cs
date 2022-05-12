@@ -6,11 +6,11 @@ namespace GRC.ObjectiveManagement.Dtos
 {
     public class GetLinkedCorporateObjectiveForEditOutput
     {
-		public CreateOrEditLinkedCorporateObjectiveDto LinkedCorporateObjective { get; set; }
+        public CreateOrEditLinkedCorporateObjectiveDto LinkedCorporateObjective { get; set; }
 
-		public string ObjectiveDescription { get; set;}
+        public string ObjectiveDescription { get; set; }
 
-		public string CorporateObjectiveObjective { get; set;}
+        public string CorporateObjectiveObjective { get; set; }
 
 
     }

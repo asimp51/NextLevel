@@ -68,7 +68,7 @@
                                     @if (itm.Objective.IsQuarterly == 1)
                                     {
                                         <div class="col-sm-3">
-                                            <div class="project-label">@(itm.Objective.ObjectivePeriod == 1 ? ("Quarter 1 " + @DateTime.Now.Year) : (itm.Objective.ObjectivePeriod == 2) ? ("Quarter 2" + @DateTime.Now.Year) : (itm.Objective.ObjectivePeriod == 3) ? ("Quarter 3" + @DateTime.Now.Year) : ("Quarter 4" + @DateTime.Now.Year)) </div>
+                                            <div class="project-label">@itm.Objective.ObjectivePeriod  </div>
                                             @*<small>2.5.2</small>*@
                                         </div>
                                     }

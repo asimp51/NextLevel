@@ -4,13 +4,201 @@
 @using Abp.Extensions
 @using System.Globalization
 @using GRC.Common.Dtos
+@model RiskViewModel
 
 @{
     var table = ViewBag.Html;
     var IsList = ViewBag.IsList;
+    var IsTree = ViewBag.IsTree;
 
 }
-@if (IsList)
+@if (IsTree)
+{
+<ol class="dd-list">
+    @if (Model.Risks.Count > 0)
+    {
+        foreach (var itm in Model.Risks)
+        {
+            <li class="dd-item" data-id="@itm.Id">
+                <div class="dd-handle1">
+                    <div class="row">
+                        <div class="col-md-11">
+                            @itm.Title
+                            @*<em class="pull-right badge badge-secondary">
+                                @if (itm. == 1)
+                                {
+                                    @itm.ObjectivePeriod
+                                }
+                                else
+                                {
+                                    @itm.FromDate.Value.ToString("D") @itm.ToDate.Value.ToString("D")
+                                }
+                            </em>*@
+                        </div>
+                        @*<div class="col-md-3">
+                            <div class="progress progress-striped active no-margin">
+                                @if (itm.Progress < 30 || itm.Progress == null)
+                                {
+                                    <div class="progress-bar progress-bar-animated progress-bar-striped bg-danger" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+                                }
+                                else if (itm.Progress > 30 && itm.Progress < 70)
+                                {
+                                    <div class="progress-bar progress-bar-animated progress-bar-striped bg-warning" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+
+                                }
+                                else
+                                {
+                                    <div class="progress-bar progress-bar-animated progress-bar-striped bg-success" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+
+                                }
+                            </div>
+                        </div>*@
+                        <div class="col-md-1">
+                            @*<h5 class="m-0">
+                                    <span class="badge badge-pill badge-danger fw-400 l-h-n">
+                                        @itm.KeyResults.Count()
+                                    </span>
+                                </h5>*@
+                            <div class="panel-toolbar pull-right">
+                                <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
+                                    <i class="fal fa-ellipsis-v"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
+                                    <button class="dropdown-item" data-action="panel-collapse">
+                                        Collapse
+                                    </button>
+                                    <button class="dropdown-item" data-action="panel-fullscreen">
+                                        Fullscreen
+                                    </button>
+                                    <div class="dropdown-divider m-0"></div>
+                                    <button class="dropdown-item" data-action="panel-close">
+                                        Close
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                @foreach (var itm1 in itm.RiskActivities)
+                {
+                    <ol class="dd-list">
+                        <li class="dd-item" data-id="@itm1.Id">
+                            <div class="dd-handle1">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <span class="font-xs text-muted">@itm1.Activity</span>
+
+                                    </div>
+                                    <div class="col-md-3">
+                                        <em class="pull-right badge badge-secondary">
+                                            @(itm1.ActiviyType==1 ? "Routine" : "Non-Routine")
+                                        </em>
+                                    </div>
+                                    <div class="col-md-1">
+                                        @*<h5 class="m-0">
+                        <span class="badge badge-pill badge-danger fw-400 l-h-n">
+                            @itm.KeyResults.Count()
+                        </span>
+                    </h5>*@
+                                        <div class="panel-toolbar pull-right">
+                                            <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
+                                                <i class="fal fa-ellipsis-v"></i>
+                                            </button>
+                                            <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
+                                                <button class="dropdown-item" data-action="panel-collapse">
+                                                    Collapse
+                                                </button>
+                                                <button class="dropdown-item" data-action="panel-fullscreen">
+                                                    Fullscreen
+                                                </button>
+                                                <div class="dropdown-divider m-0"></div>
+                                                <button class="dropdown-item" data-action="panel-close">
+                                                    Close
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                            @foreach (var itm2 in itm1.RiskHazards)
+                            {
+                                <ol class="dd-list">
+                                    <li class="dd-item" data-id="@itm2.Id">
+                                        <div class="dd-handle1">
+                                            <div class="row">
+                                                <div class="col-md-7">
+                                                    <span class="font-xs text-muted">@itm2.Description</span>
+
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <em class="pull-right badge" style="background-color:@(itm2.BaseRiskRatingColor)">
+                                                        @itm2.BaseRiskRatingName
+                                                    </em>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <em class="pull-right badge" style="background-color:@(itm2.ResidualRiskRatingColor)">
+                                                        @itm2.ResidualRiskRatingName
+                                                    </em>
+                                                </div>
+                                                <div class="col-md-1">
+                                                    @*<h5 class="m-0">
+                <span class="badge badge-pill badge-danger fw-400 l-h-n">
+                    @itm.KeyResults.Count()
+                </span>
+            </h5>*@
+                                                    <div class="panel-toolbar pull-right">
+                                                        <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
+                                                            <i class="fal fa-ellipsis-v"></i>
+                                                        </button>
+                                                        <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
+                                                            <button class="dropdown-item" data-action="panel-collapse">
+                                                                Collapse
+                                                            </button>
+                                                            <button class="dropdown-item" data-action="panel-fullscreen">
+                                                                Fullscreen
+                                                            </button>
+                                                            <div class="dropdown-divider m-0"></div>
+                                                            <button class="dropdown-item" data-action="panel-close">
+                                                                Close
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </li>
+
+                                </ol>
+                            }
+
+                        </li>
+
+                    </ol>
+                }
+            </li>
+        }
+
+    }
+    else
+    {
+
+        <li class="dd-item">
+            <div class="dd-handle">
+                No Record found
+            </div>
+        </li>
+    }
+
+</ol>
+
+
+}
+else if (IsList)
 {
     <button style="float:left" id="CreateRiskReport" class="btn btn-primary blue"><i class="fa fa-print"></i> @L("CreateRiskRegister")</button>
 
@@ -26,258 +214,7 @@
             </tr>
         </thead>
     </table>
-    <script>
-        var rows_selected = [];
-        var detailRows = [];
-        var _$risksTable = $('#RisksTableRegister');
-        var _risksService = abp.services.app.risks;
 
-        var dataTable = _$risksTable.DataTable({
-            paging: true,
-            serverSide: true,
-            processing: true,
-            bFilter: false,
-
-            listAction: {
-                ajaxFunction: _risksService.getAll,
-                inputFilter: function () {
-                    return {
-                        filter: $('#RisksTableFilter').val(),
-                        titleFilter: $('#TitleFilterId').val(),
-                        descriptionFilter: $('#DescriptionFilterId').val(),
-                        minRiskTypeFilter: $('#MinRiskTypeFilterId').val(),
-                        maxRiskTypeFilter: $('#MaxRiskTypeFilterId').val(),
-                        minRiskScopeFilter: $('#MinRiskScopeFilterId').val(),
-                        maxRiskScopeFilter: $('#MaxRiskScopeFilterId').val(),
-                        //minDueDateFilter:  getDateFilter($('#MinDueDateFilterId')),
-                        //maxDueDateFilter:  getDateFilter($('#MaxDueDateFilterId')),
-                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
-                    };
-                }
-            },
-
-            "fnCreatedRow": function (nRow, aData, iDataIndex) {
-                $(nRow).attr('id', "Ri" + aData.risk.id);
-            },
-            'rowCallback': function (nRow, aData, iDataIndex) {
-                // Get row ID
-                var rowId = aData.risk.id;
-                // If row ID is in the list of selected row IDs
-                if ($.inArray(rowId, rows_selected) !== -1) {
-                    $(row).find('input[type="checkbox"]').prop('checked', true);
-                    $(row).addClass('selected');
-                }
-            },
-            columnDefs: [
-
-                {
-                    'targets': 0,
-                    'searchable': false,
-                    'orderable': false,
-                    "visible": true,
-                    'width': '1%',
-                    'className': 'dt-body-center',
-                    'render': function (data, type, full, meta) {
-                        return "<input id=" + full.risk.id + " name=" + full.risk.id + "  type='checkbox'>";
-                    }
-
-                    // 'targets': 0,
-
-                    //'render': function (data, type, row, meta) {
-                    //    if (type === 'display') {
-                    //        data = '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>';
-                    //    }
-
-                    //    return data;
-                    //},
-                    //'checkboxes': {
-                    //    'selectRow': true,
-                    //    'selectAllRender': '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>'
-                    //}
-                },
-                {
-                    targets: 1,
-                    data: "risk.title",
-                    name: "title"
-                },
-                //{
-                //	targets: 2,
-                //	 data: "risk.description",
-                //	 name: "description"
-                //},
-                //{
-                //	targets: 3,
-                //	 data: "risk.riskType",
-                //	 name: "riskType"
-                //},
-                //{
-                //	targets: 4,
-                //	 data: "risk.riskScope",
-                //	 name: "riskScope"
-                //},
-                //{
-                //	targets: 5,
-                //	 data: "risk.dueDate",
-                //	 name: "dueDate" ,
-                //render: function (dueDate) {
-                //	if (dueDate) {
-                //		return moment(dueDate).format('L');
-                //	}
-                //	return "";
-                //}
-
-                //},
-                {
-                    targets: 2,
-                    data: "organizationUnitDisplayName",
-                    name: "organizationUnitFk.displayName"
-                },
-                {
-                    targets: 3,
-                    data: "risk.creationTime",
-                    render: function (creationTime) {
-                        return moment(creationTime).format('L');
-                    }
-                }
-            ]
-        });
-
-
-        $('#RisksTableRegister tbody').on('click', 'input[type="checkbox"]', function (e) {
-            debugger;
-            var $row = $(this).closest('tr');
-            // Get row data
-            var data = dataTable.row($row).data();
-
-            // Get row ID
-            var rowId = data.risk.id;
-
-            // Determine whether row ID is in the list of selected row IDs
-            var index = $.inArray(rowId, rows_selected);
-
-            // If checkbox is checked and row ID is not in list of selected row IDs
-            if (this.checked && index === -1) {
-                rows_selected.push(rowId);
-
-                // Otherwise, if checkbox is not checked and row ID is in list of selected row IDs
-            }
-            else if (!this.checked && index !== -1) {
-                rows_selected.splice(index, 1);
-            }
-            else if (this.checked && index >= 0) {
-                rows_selected.splice(index, 1);
-                $row.attr("checked", false);
-            }
-            if (this.checked) {
-                $row.addClass('selected');
-            } else {
-                $row.removeClass('selected');
-            }
-
-            //populate Destination grid
-            //  InventoryStockDestination(rows_selected)
-            // Update state of "Select all" control
-            updateDataTableSelectAllCtrl(dataTable);
-
-            // Prevent click event from propagating to parent
-            e.stopPropagation();
-        });
-        // Handle click on table cells with checkboxes
-        $('#RisksTableRegister').on('click', 'tbody td, thead th:first-child', function (e) {
-            $(this).parent().find('input[type="checkbox"]').trigger('click');
-        });
-
-        // Handle click on "Select all" control
-        $('thead input[name="select_all"]', dataTable.table().container()).on('click', function (e) {
-            if (this.checked) {
-                $('#RisksTableRegister tbody input[type="checkbox"]:not(:checked)').trigger('click');
-            } else {
-                $('#RisksTableRegister tbody input[type="checkbox"]:checked').trigger('click');
-            }
-
-            // Prevent click event from propagating to parent
-            e.stopPropagation();
-        });
-
-        // Handle table draw event
-        dataTable.on('draw', function () {
-            // Update state of "Select all" control
-            updateDataTableSelectAllCtrl(dataTable);
-        });
-
-
-
-
-
-
-        $('#CreateRiskReport').click(function () {
-            debugger
-            var IdsObj = rows_selected;// $(".riskspec").filter(":checked").map(function () { return this.id });
-
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + 'App/Risks/GetRiskRegister',
-                dataType: "html",
-                data: { RiskId: IdsObj },
-                async: false,
-                success: function (data) {
-                    //debugger
-                    abp.ui.clearBusy();
-
-                    $("#SelectedRegister").html("");
-                    $("#SelectedRegister").html(data);
-                    // record= data;
-
-
-                },
-                error: function (data) {
-
-                },
-            });
-
-        });
-
-
-
-
-
-
-
-
-        // Updates "Select all" control in a data table
-
-        function updateDataTableSelectAllCtrl(table) {
-            var $table = table.table().node();
-            var $chkbox_all = $('tbody input[type="checkbox"]', $table);
-            var $chkbox_checked = $('tbody input[type="checkbox"]:checked', $table);
-            var chkbox_select_all = $('thead input[name="select_all"]', $table).get(0);
-
-            // If none of the checkboxes are checked
-            if ($chkbox_checked.length === 0) {
-                chkbox_select_all.checked = false;
-                if ('indeterminate' in chkbox_select_all) {
-                    chkbox_select_all.indeterminate = false;
-                }
-
-                // If all of the checkboxes are checked
-            } else if ($chkbox_checked.length === $chkbox_all.length) {
-                chkbox_select_all.checked = true;
-                if ('indeterminate' in chkbox_select_all) {
-                    chkbox_select_all.indeterminate = false;
-                }
-
-                // If some of the checkboxes are checked
-            } else {
-                chkbox_select_all.checked = true;
-                if ('indeterminate' in chkbox_select_all) {
-                    chkbox_select_all.indeterminate = true;
-                }
-            }
-        }
-
-
-
-    </script>
 
 }
 else

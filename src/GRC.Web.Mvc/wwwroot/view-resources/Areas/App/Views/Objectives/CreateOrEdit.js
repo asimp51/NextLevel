@@ -25,11 +25,50 @@
             modalClass: 'TblTeamLookupTableModal'
         });
 
-        $('.date-picker').datetimepicker({
+        $('#Objective_FromDate').datetimepicker({
             locale: abp.localization.currentLanguage.name,
-            format: 'L'
+            format: 'L',
+            useCurrent: true
+        }).on("dp.change", function (e) {
+            $('#Objective_ToDate').data("DateTimePicker").minDate(e.date);
         });
 
+        $('#Objective_ToDate').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L',
+        }).on("dp.change", function (e) {
+            $('#Objective_FromDate').data("DateTimePicker").maxDate(e.date);
+        });;
+
+
+
+        $.fn.datepicker.dates['qtrs'] = {
+            days: ["Sunday", "Moonday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            daysShort: ["Sun", "Moon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+            daysMin: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+            months: ["Q1", "Q2", "Q3", "Q4", "", "", "", "", "", "", "", ""],
+            monthsShort: ["Q1", "Q2", "Q3", "Q4", "", "", "", "", "", "", "", ""],
+            today: "Today",
+            clear: "Clear",
+            format: "dd/mm/yyyy",
+            titleFormat: "MM yyyy",
+            /* Leverages same syntax as 'format' */
+            weekStart: 0
+        };
+
+        $('.date-picker1').datepicker({
+            format: "MM yyyy",
+            minViewMode: 1,
+            autoclose: true,
+            language: "qtrs",
+            forceParse: false
+        }).on("show", function (event) {
+
+            $(".month").each(function (index, element) {
+                if (index > 3) $(element).hide();
+            });
+
+        });
 
 
 
@@ -352,29 +391,13 @@
             return $state;
 
         }
-        function formatState1(state) {
-            if (!state.id) {
-                return state.text;
-            }
-            var profileId = (state.element.title == "" ? null : state.element.title)
-            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
-            var $state = $(
-                '<span><img class="profile-image-sm rounded-circle" /> <span></span></span>'
-            );
-
-            // Use .text() instead of HTML string concatenation to avoid script injection issues
-            $state.find("span").text(state.text);
-            $state.find("img").attr("src", profilePicture);
-
-            return $state;
-        }
 
         $(".select2").select2({
             templateResult: formatState,
-            templateSelection: formatState1
+            templateSelection: formatState
 
         });
-        $("#objectiveLevelId,#CorporateObjectives,#Objective_ObjectivePeriod").select2();
+        $("#objectiveLevelId").select2();
 
 
         $("#organizationUnitId").select2().on('select2:open', () => {
@@ -423,14 +446,38 @@
 
         });
 
+        $(document).on("change", '#isLinked', function () {
+            if (this.checked) {
+                _AddObjectiveModal.open();
+            }
+        });
+        //$("#isLinked").change(function () {
+        //    if (this.checked) {
+        //        $.ajax({
+        //            url: abp.appPath + "App/objectives/LinkedObjective",
+        //            type: 'POST',
+        //            datatype: 'html',
+        //            data: { IsList: true },
+        //            success: function (data) {
+        //                $("#linkedObjList").html("");
+        //                $("#linkedObjList").html(data);
 
+        //            }
+
+        //        });
+
+        //    }
+        //    else {
+        //        $("#linkedObjList").html("");
+        //    }
+        //});
 
 
 
         // switch style change
         $('input[name="isTeam"]').change(function () {
             $this = $(this);
-
+            debugger;
             if ($this.attr('value') === "1") {
                 $("#Department").show();
                 //   $("#User").show();
@@ -450,6 +497,7 @@
         $('input[name="isQuarterly"]').change(function () {
             //alert($(this).val())
             $this = $(this);
+            debugger;
 
             if ($this.attr('value') === "2") {
                 $("#From").show();
@@ -513,23 +561,29 @@
             }
             debugger;
             $("#description").val(CKEDITOR.instances.description.getData())
+            var IsQuar = $('input[type="radio"][id="Objective_IsQuarterly"]:checked').val();
+            if (IsQuar == "1") {
+                var period = $("#Objective_ObjectivePeriod").val();
+                $("#datetimepicker1").data("DateTimePicker").date("30/11/2017 11:30");
+
+            }
 
             var objective = _$objectiveInformationForm.serializeFormToObject();
             objective.agendaTask = getAllTasks(objective.Repeated);
 
             abp.ui.setBusy();
-            _objectivesService.createOrEdit(
-                objective
-            ).done(function () {
-                abp.notify.info(app.localize('SavedSuccessfully'));
-                abp.event.trigger('app.createOrEditObjectiveModalSaved');
+            //_objectivesService.createOrEdit(
+            //    objective
+            //).done(function () {
+            //    abp.notify.info(app.localize('SavedSuccessfully'));
+            //    abp.event.trigger('app.createOrEditObjectiveModalSaved');
 
-                if (typeof (successCallback) === 'function') {
-                    successCallback();
-                }
-            }).always(function () {
-                abp.ui.clearBusy();
-            });
+            //    if (typeof (successCallback) === 'function') {
+            //        successCallback();
+            //    }
+            //}).always(function () {
+            //    abp.ui.clearBusy();
+            //});
         };
 
 
@@ -551,7 +605,11 @@
             });
         });
 
-
+        var _AddObjectiveModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/objectives/LinkedObjectiveModal',
+            // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTblTeamModal'
+        });
 
         var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/TblTeams/CreateOrEditModal',
@@ -564,3 +622,38 @@
 
 
 
+
+
+
+
+// three month with name
+
+
+
+//$.fn.datepicker.dates['qtrs'] = {
+//    days: ["Sunday", "Moonday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+//    daysShort: ["Sun", "Moon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+//    daysMin: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+//    months: ["Q1", "Q2", "Q3", "Q4", "", "", "", "", "", "", "", ""],
+//    monthsShort: ["Jan&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Feb&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Mar", "Apr&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;May&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Jun", "Jul&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Aug&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Sep", "Oct&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Nov&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Dec", "", "", "", "", "", "", "", ""],
+//    today: "Today",
+//    clear: "Clear",
+//    format: "mm/dd/yyyy",
+//    titleFormat: "MM yyyy",
+//    /* Leverages same syntax as 'format' */
+//    weekStart: 0
+//};
+
+//$('#example1').datepicker({
+//    format: "MM yyyy",
+//    minViewMode: 1,
+//    autoclose: true,
+//    language: "qtrs",
+//    forceParse: false
+//}).on("show", function (event) {
+
+//    $(".month").each(function (index, element) {
+//        if (index > 3) $(element).hide();
+//    });
+
+//});

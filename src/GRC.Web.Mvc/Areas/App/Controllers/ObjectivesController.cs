@@ -23,6 +23,8 @@ using GRC.Common.Dtos;
 using System.IO;
 using GRC.Web.Areas.App.Models.Todolists;
 using System.Globalization;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -91,9 +93,9 @@ namespace GRC.Web.Areas.App.Controllers
 				task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
 																		 where m.MasterRecordId == id
 																		 select m).ToList();
-				CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
-									  where m.ObjectiveId == id
-									  select m.Id).ToList();
+				//CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
+				//					  where m.ObjectiveId == id
+				//					  select m.Id).ToList();
 			}
 			else {
 					getObjectiveForEditOutput = new GetObjectiveForEditOutput{
@@ -179,6 +181,20 @@ namespace GRC.Web.Areas.App.Controllers
 			return ViewComponent("ObjectiveTeamListing", new { id = id });
 		}
 		[HttpPost]
+		public async Task<PartialViewResult> LinkedObjectiveModal()
+		{
+
+
+			return PartialView("_LinkedObjectiveModal");
+		}
+		[HttpPost]
+		public async Task<ViewComponentResult> LinkedObjective(int[] ObjectiveId, bool IsList,bool IsSelected)
+		{
+
+
+			return ViewComponent("LinkedObjective", new { ObjectiveId = ObjectiveId, IsList= IsList, IsSelected= IsSelected });
+		}
+		[HttpPost]
 		public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId,int? ModuleId)
 		{
 
@@ -190,6 +206,161 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return ViewComponent("AppTodo", new { TaskId = TaskId });
 		}
+
+		//[HttpPost]
+		//public async Task<ActionResult> ByObjectiveDepartmentCount()
+		//{
+		//	IEnumerable<dynamic> DMCategoryByDepartmentChart = await _documentManagementsAppService.DMCategoryByDepartmentChart();
+
+		//	if (DMCategoryByDepartmentChart.Count() != 0)
+		//	{
+
+		//		ViewBag.DMCategoryByDepartmentChart = JsonConvert.SerializeObject(ChartData(DMCategoryByDepartmentChart));
+		//	}
+		//	return PartialView("_DMCategoryByDepartmentChart");
+		//}
+
+
+		[HttpPost]
+		public async Task<ActionResult> ByObjectiveLevelCount()
+		{
+			IEnumerable<dynamic> ByObjectiveLevelCount = await _objectivesAppService.ByObjectiveLevelCount();
+
+			if (ByObjectiveLevelCount.Count() != 0)
+			{
+
+				ViewBag.ByObjectiveLevelCount = JsonConvert.SerializeObject(ChartData(ByObjectiveLevelCount));
+			}
+			return PartialView("_ByObjectiveLevelCount");
+		}
+
+		[HttpPost]
+		public async Task<ActionResult> ByObjectiveDepartmentCount()
+		{
+			IEnumerable<dynamic> ByObjectiveDepartmentCount = await _objectivesAppService.ByObjectiveDepartmentCount();
+
+			if (ByObjectiveDepartmentCount.Count() != 0)
+			{
+
+				ViewBag.ByObjectiveDepartmentCount = JsonConvert.SerializeObject(ChartData(ByObjectiveDepartmentCount));
+			}
+			return PartialView("_ByObjectiveDepartmentCount");
+		}
+		[HttpPost]
+		public async Task<ViewComponentResult> GetStatsVC()
+		{
+
+			return ViewComponent("ObjectiveStats");
+		}
+		[HttpPost]
+		public async Task<ActionResult> GetTree(int LevelId,string timeline)
+		{
+			var getObjectiveForViewDto = await _objectivesAppService.GetObjective();
+			var model = new ObjectiveViewModel()
+			{
+				Objectives = getObjectiveForViewDto.Objectives
+
+			};
+			return PartialView("_GetTree", model);
+		}
+
+		public static object[] ChartData(dynamic chartdata)
+		{
+
+			object[] array = new object[chartdata.Count + 1];
+			for (int i = 0; i < 1; i++)
+			{
+				IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+				object[] array1 = new object[anonymousDictionary.Count];
+
+				int k = 0;
+				foreach (var item in anonymousDictionary)
+				{
+
+					array1[k] = item.Key;
+
+					k++;
+
+				}
+				array[i] = (array1);
+
+			}
+			int j = 1;
+			for (int i = 0; i < chartdata.Count; i++)
+			{
+				IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+				object[] array1 = new object[anonymousDictionary.Count];
+
+				int k = 0;
+				foreach (var item in anonymousDictionary)
+				{
+
+					array1[k] = item.Value;
+
+					k++;
+
+				}
+				array[j] = (array1);
+				j++;
+
+			}
+
+
+
+			return array;
+		}
+
+
+		        public static object[] ChartDataYTD(dynamic chartdata)
+        {
+
+            object[] array = new object[chartdata.Count + 1];
+
+            for (int i = 0; i < 1; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count - 1];
+                int k = -1;
+
+                foreach (var item in anonymousDictionary)
+                {
+                    if (k != -1)
+                    {
+                        array1[k] = item.Key;
+                    }
+                    // array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+
+                    k++;
+                }
+                array[i] = (array1);
+
+            }
+            int j = 1;
+            for (int i = 0; i < chartdata.Count; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count - 1];
+
+                int k = -1;
+                foreach (var item in anonymousDictionary)
+                {
+                    if (k != -1)
+                    {
+                        array1[k] = item.Value;
+                    }
+
+                    k++;
+
+                }
+                array[j] = (array1);
+                j++;
+            }
+
+
+
+            return array;
+        }
+
 		//[HttpPost]
 		//public async Task<PartialViewResult> GetKR(int id)
 		//{

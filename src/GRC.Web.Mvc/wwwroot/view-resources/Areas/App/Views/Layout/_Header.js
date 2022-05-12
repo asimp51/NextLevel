@@ -187,10 +187,10 @@
             _notificationService.getUserNotifications({
                 maxResultCount: 7
             }).done(function (result) {
-                debugger;
                 result.notifications = [];
                 result.unreadMessageExists = result.unreadCount > 0;
                 $.each(result.items, function (index, item) {
+                    item.creatorUserId = result.creatorUserId[index]
                     var formattedItem = _appUserNotificationHelper.format(item);
                     result.notifications.push(formattedItem);
                 });
@@ -202,7 +202,12 @@
                 var rendered = Mustache.render(template, result);
 
                 $li.html(rendered);
-
+                $('.slimscroll').slimScroll({
+                    position: 'left',
+                    height: '300px',
+                    railVisible: true,
+                    alwaysVisible: true
+                });
                 bindNotificationEvents();
             });
         }

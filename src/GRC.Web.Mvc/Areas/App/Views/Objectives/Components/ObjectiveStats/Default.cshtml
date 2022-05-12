@@ -1,0 +1,261 @@
+﻿@using Newtonsoft.Json;
+@{
+
+    var ByObjectiveDepartmentCount = ViewBag.ByObjectiveDepartmentCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveDepartmentCount);
+    var ByObjectiveLevelCount = ViewBag.ByObjectiveLevelCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveLevelCount);
+   
+}
+
+
+<div class="row">
+    <div class="col-lg-12">
+
+        @*<ul id="demo_panel-tabs" class="nav nav-tabs nav-tabs-clean" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" data-toggle="tab" href="#tab_default-1" role="tab" aria-selected="true">@L("OtherStats")</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="tab" href="#tab_default-2" role="tab" aria-selected="false">@L("ByDepartment")</a>
+                </li>
+            </ul>
+            <div class="tab-content py-3">
+                <div class="tab-pane fade active show" id="tab_default-1" role="tabpanel">*@
+        <div class="row">
+            <div class="col-lg-6 sortable-grid ui-sortable">
+                <div id="panel-6" class="" role="widget">
+
+                    <div class="panel-container show" role="content">
+
+                        <div class="panel-content">
+                            <div id="barChart5" style="width:100%; height:300px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 sortable-grid ui-sortable">
+                <div id="panel-5" class="" role="widget">
+
+                    <div class="panel-container show" role="content">
+
+                        <div class="panel-content">
+                            <div id="barChart6" style="width:100%; height:300px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    @*<div class="tab-pane fade" id="tab_default-2" role="tabpanel">
+                    <div class="row">
+                        <div class="col-lg-6 sortable-grid ui-sortable">
+                            <div id="panel-6" class="" role="widget">
+
+                                <div class="panel-container show" role="content">
+
+                                    <div class="panel-content">
+                                        <div id="barChart2" style="width:100%; height:300px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 sortable-grid ui-sortable">
+                            <div id="panel-5" class="" role="widget">
+
+                                <div class="panel-container show" role="content">
+                                    <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+                                    <div class="panel-content">
+
+                                        <div id="barChart3" style="width:100%; height:300px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>*@
+
+</div>
+<script type="text/javascript">
+        debugger;
+
+
+    var ByObjectiveDepartmentCount =   @Html.Raw(ByObjectiveDepartmentCount);
+    if (ByObjectiveDepartmentCount != null) {
+            google.charts.load('current', { packages: ['corechart']});
+            google.charts.setOnLoadCallback(drawChart6);
+        }
+    function drawChart6() {
+        var data = google.visualization.arrayToDataTable(ByObjectiveDepartmentCount);
+
+        var options = {
+            title: 'Count By Department',        //    vAxis: { title: 'No Of Document by Category' },
+        //    hAxis: { title: 'Departments' },
+        //    seriesType: 'bars',
+            backgroundColor: {
+                fill: '#f2f2f2'
+            },
+          //  title: 'YTD No Of Audit',
+         //   vAxis: { title: 'No Of Audits' },
+          //  hAxis: { title: 'Departments' },
+         //   seriesType: 'bars',
+           // chartArea: { left: 0, top: 0, width: "100%", height: "100%" }
+            //'width': 650,
+            //'height': 300,
+            //chartArea: {
+            //    left: 40,
+            //    width: '60%'
+            //},
+            //legend: {
+            //    position: 'top'
+            //},
+            //width: '100%'
+          //  series: { 5: { type: 'line' } }
+        };
+
+        var chart = new google.visualization.PieChart(document.getElementById('barChart6'));
+        //chart.draw(data, options);
+        //        var dataArray = []
+        //        debugger;
+        //         for (var i = 0; i < ByDepartmentData.Count; i++) {
+        //             dataArray.push(['Department', '2020 Population', '2010 Population', '2000 Population', '1990 Population'])
+
+        //        }
+
+        //        $.each(ByDepartmentData, function (i, item) {
+        //            dataArray.push([item.cityName, item.populationYear2020, item.populationYear2010, item.populationYear2000, item.populationYear1990]);
+        //        });
+        //        var data = google.visualization.arrayToDataTable(dataArray);
+
+
+        //        var options = {
+        //            title: 'Overall Compliance',
+        //            legend: { alignment: 'center', textStyle: {  fontSize: 12 } },
+        //            is3D: true,
+        //        };
+
+
+
+        //            // Create the chart.
+        //        var chart = new google.visualization.PieChart(document.getElementById('pieChart'));
+        //            // Draw the chart, setting the allowHtml option to true for the tooltips.
+               chart.draw(data, options);
+
+
+
+
+        }
+
+
+    var ByObjectiveLevelCount =   @Html.Raw(ByObjectiveLevelCount);
+    if (ByObjectiveLevelCount != null) {
+            google.charts.load('current', { packages: ['corechart']});
+            google.charts.setOnLoadCallback(drawChart5);
+        }
+    function drawChart5() {
+        var data = google.visualization.arrayToDataTable(ByObjectiveLevelCount);
+
+        var options = {
+            title: 'Count By Level',        //    vAxis: { title: 'No Of Document by Category' },
+        //    hAxis: { title: 'Departments' },
+        //    seriesType: 'bars',
+            backgroundColor: {
+                fill: '#f2f2f2'
+            },
+          //  title: 'YTD No Of Audit',
+         //   vAxis: { title: 'No Of Audits' },
+          //  hAxis: { title: 'Departments' },
+         //   seriesType: 'bars',
+           // chartArea: { left: 0, top: 0, width: "100%", height: "100%" }
+            //'width': 650,
+            //'height': 300,
+            //chartArea: {
+            //    left: 40,
+            //    width: '60%'
+            //},
+            //legend: {
+            //    position: 'top'
+            //},
+            //width: '100%'
+          //  series: { 5: { type: 'line' } }
+        };
+
+        var chart = new google.visualization.PieChart(document.getElementById('barChart5'));
+        //chart.draw(data, options);
+        //        var dataArray = []
+        //        debugger;
+        //         for (var i = 0; i < ByDepartmentData.Count; i++) {
+        //             dataArray.push(['Department', '2020 Population', '2010 Population', '2000 Population', '1990 Population'])
+
+        //        }
+
+        //        $.each(ByDepartmentData, function (i, item) {
+        //            dataArray.push([item.cityName, item.populationYear2020, item.populationYear2010, item.populationYear2000, item.populationYear1990]);
+        //        });
+        //        var data = google.visualization.arrayToDataTable(dataArray);
+
+
+        //        var options = {
+        //            title: 'Overall Compliance',
+        //            legend: { alignment: 'center', textStyle: {  fontSize: 12 } },
+        //            is3D: true,
+        //        };
+
+
+
+        //            // Create the chart.
+        //        var chart = new google.visualization.PieChart(document.getElementById('pieChart'));
+        //            // Draw the chart, setting the allowHtml option to true for the tooltips.
+               chart.draw(data, options);
+
+
+
+
+        }
+
+
+
+        $(window).resize(function () {
+            drawChart5();
+
+            drawChart6();
+         //   drawChart2();
+        });
+        //$('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+        //    drawChart();
+
+        //    drawChart1();
+        //    drawChart4();
+        //    drawChart5();
+        //  //  drawChart2();
+
+        //});
+</script>
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+
+            $('#slimtest3').slimScroll(
+                {
+                    color: color.primary._700,
+                    size: '20px',
+                    height: '300px',
+                    alwaysVisible: true
+                });
+
+            $('#slimtest2').slimScroll(
+                {
+                    position: 'left',
+                    //   height: '300px',
+                    railVisible: true,
+                    alwaysVisible: true
+                });
+
+        });
+    </script>
+}

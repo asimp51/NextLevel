@@ -2,11 +2,11 @@
 {
     public class GetLinkedCorporateObjectiveForViewDto
     {
-		public LinkedCorporateObjectiveDto LinkedCorporateObjective { get; set; }
+        public LinkedCorporateObjectiveDto LinkedCorporateObjective { get; set; }
 
-		public string ObjectiveDescription { get; set;}
+        public string ObjectiveDescription { get; set; }
 
-		public string CorporateObjectiveObjective { get; set;}
+        public string CorporateObjectiveObjective { get; set; }
 
 
     }

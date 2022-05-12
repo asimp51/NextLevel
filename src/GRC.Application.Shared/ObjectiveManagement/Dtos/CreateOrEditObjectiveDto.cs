@@ -15,14 +15,16 @@ namespace GRC.ObjectiveManagement.Dtos
 		
 		
 		public bool IsArchieve { get; set; }
-		
-		
-		public string Score { get; set; }
-		
-		
-		public int? ObjectivePeriod { get; set; }
-		
-		
+
+
+		public virtual bool IsLinked { get; set; }
+		public virtual bool Favorite { get; set; }
+
+		public virtual string Score { get; set; }
+
+		public virtual string ObjectivePeriod { get; set; }
+
+
 		public DateTime? FromDate { get; set; }
 		
 		
@@ -61,6 +63,7 @@ namespace GRC.ObjectiveManagement.Dtos
 		public string TeamName { get; set; }
 
 		public int[] CorporateObjectives { get; set; }
+		public List<int> LinkedObjective { get; set; }
 
 		public List<CreateOrEditKeyResultDto> agendaTask { get; set; }
 

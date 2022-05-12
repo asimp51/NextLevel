@@ -25,6 +25,8 @@ using Abp.Authorization.Users;
 using GRC.MRM;
 using GRC.Lookups;
 using System.Text.RegularExpressions;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.ObjectiveManagement
 {
@@ -44,9 +46,11 @@ namespace GRC.ObjectiveManagement
 		private readonly IRepository<TblTeam,int> _lookup_tblTeamRepository;
 		private readonly IRepository<KeyResult> _keyResultRepository;
 		private readonly IRepository<LinkedCorporateObjective> _linkedCorporateObjectiveRepository;
+		private readonly IRepository<LinkedObjective> _linkedObjectiveRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
 
-		public ObjectivesAppService(IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<KeyResult> keyResultRepository,IRepository<CorporateObjective> corporateObjectiveRepository,IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository) 
+		public ObjectivesAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<LinkedObjective> linkedObjectiveRepository ,IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<KeyResult> keyResultRepository,IRepository<CorporateObjective> corporateObjectiveRepository,IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository) 
 		  {
 			_objectiveRepository = objectiveRepository;
 			_objectivesExcelExporter = objectivesExcelExporter;
@@ -60,7 +64,8 @@ namespace GRC.ObjectiveManagement
 			_corporateObjectiveRepository = corporateObjectiveRepository;
 	_keyResultRepository= keyResultRepository;
 			_linkedCorporateObjectiveRepository = linkedCorporateObjectiveRepository;
-
+			_linkedObjectiveRepository = linkedObjectiveRepository;
+			_storeProcedureRepository = storeProcedureRepository;
 	}
 		public static string StripHTML(string input)
 		{
@@ -197,21 +202,21 @@ namespace GRC.ObjectiveManagement
 
 
 			var id = await _objectiveRepository.InsertOrUpdateAndGetIdAsync(objective);
-			if (input.CorporateObjectives != null)
+			if (input.LinkedObjective != null)
 			{
-				foreach (var item in input.CorporateObjectives)
+				foreach (var item in input.LinkedObjective)
 				{
-					var LinkedObjective = new LinkedCorporateObjective();
+					var LinkedObjective = new LinkedObjective();
 
 
 					if (AbpSession.TenantId != null)
 					{
 						LinkedObjective.TenantId = (int?)AbpSession.TenantId;
 					}
-					LinkedObjective.CorporateObjectiveId = item;
+					LinkedObjective.LinkedObjectiveId = item;
 					LinkedObjective.ObjectiveId = id;
 
-					await _linkedCorporateObjectiveRepository.InsertOrUpdateAsync(LinkedObjective);
+					await _linkedObjectiveRepository.InsertOrUpdateAsync(LinkedObjective);
 				}
 			}
 			if (input.agendaTask != null)
@@ -268,6 +273,53 @@ namespace GRC.ObjectiveManagement
 			await _objectiveRepository.InsertOrUpdateAsync(objective);
 			//   ObjectMapper.Map(input, objective);
 		}
+
+		public async Task<GetObjectiveForViewDto> LinkedObjective(int[] id)
+		{
+			
+				var filteredRiskActivities = _objectiveRepository.GetAll()
+						.Where(e => id.Contains(e.Id));
+
+				var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
+				return output;
+			
+
+		}
+		public async Task<GetObjectiveForViewDto> GetObjective(int id)
+		{
+
+			var filteredRiskActivities = (from o in _objectiveRepository.GetAll()
+										  join lo in _linkedObjectiveRepository.GetAll() on o.Id equals lo.LinkedObjectiveId
+										  select new ObjectiveDto
+										  {
+											  Description = o.Description,
+											  Id = o.Id
+										  }).ToList();
+
+
+
+			var output = new GetObjectiveForViewDto { Objectives = filteredRiskActivities};
+			return output;
+
+
+		}
+
+		public async Task<GetObjectiveForViewDto> GetObjective()
+		{
+
+			var filteredRiskActivities = _objectiveRepository.GetAll().Include(c => c.KeyResults);
+
+
+
+
+			var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
+			return output;
+
+
+		}
+
+
+
 		public async Task<object> GetAllObjective (Hierarchy input)
 		{
 			return null;
@@ -290,8 +342,8 @@ namespace GRC.ObjectiveManagement
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(input.IsArchieveFilter > -1,  e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve) )
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter),  e => e.Score == input.ScoreFilter)
-						.WhereIf(input.MinObjectivePeriodFilter != null, e => e.ObjectivePeriod >= input.MinObjectivePeriodFilter)
-						.WhereIf(input.MaxObjectivePeriodFilter != null, e => e.ObjectivePeriod <= input.MaxObjectivePeriodFilter)
+						//.WhereIf(input.MinObjectivePeriodFilter != null, e => e.ObjectivePeriod >= input.MinObjectivePeriodFilter)
+						//.WhereIf(input.MaxObjectivePeriodFilter != null, e => e.ObjectivePeriod <= input.MaxObjectivePeriodFilter)
 						.WhereIf(input.MinFromDateFilter != null, e => e.FromDate >= input.MinFromDateFilter)
 						.WhereIf(input.MaxFromDateFilter != null, e => e.FromDate <= input.MaxFromDateFilter)
 						.WhereIf(input.MinToDateFilter != null, e => e.ToDate >= input.MinToDateFilter)
@@ -420,6 +472,30 @@ namespace GRC.ObjectiveManagement
 						DisplayName = tblTeam == null || tblTeam.TeamName == null ? "" : tblTeam.TeamName.ToString()
 					}).ToListAsync();
 			}
-							
-    }
+
+
+		public async Task<dynamic> ByObjectiveDepartmentCount()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("ByObjectiveDepartmentCount", parameters);
+
+			return data;
+
+		}
+
+		public async Task<dynamic> ByObjectiveLevelCount()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("ByObjectiveLevelCount", parameters);
+
+			return data;
+
+		}
+	}
 }

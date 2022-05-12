@@ -82,11 +82,12 @@ namespace GRC.Web.Areas.App.Controllers
             StringBuilder sb = new StringBuilder();
             string html = string.Empty;
             string html1 = string.Empty;
-            if (Type == 1)
-            {
-                var parameters = new SqlParameter[] {
+            var parameters = new SqlParameter[] {
                 new  SqlParameter("@WhyId", id)
             };
+            if (Type == 1)
+            {
+              
                 var SPdata = ObjectMapper.Map<List<dynamic>>(await _storeProcedureRepository.GetStoreProcedureService("GetFiveWhys", parameters));
                 // ViewBag.data = ObjectMapper.Map<List<FiveWhyDto>>(SPdata.ToList();
                 var SP = SPdata.GroupBy(c => c.ParentId).ToList();
@@ -156,7 +157,7 @@ namespace GRC.Web.Areas.App.Controllers
             else
             {
                 
-                var fw = await _fiveWhyRepository.GetAllListAsync();
+                var fw = ObjectMapper.Map<List<dynamic>>(await _storeProcedureRepository.GetStoreProcedureService("GetFiveWhys", parameters));// await _fiveWhyRepository.GetAllListAsync();
                 var SP =  GetProblemHierachy(fw.AsEnumerable(), null);
 
 
@@ -180,9 +181,9 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_ViewFiveWhyModal", model);
         }
-        public IEnumerable<Parent> GetProblemHierachy(IEnumerable<FiveWhy> allEmployees, FiveWhy parentEmployee)
+        public IEnumerable<Parent> GetProblemHierachy(IEnumerable<dynamic> allEmployees, dynamic parentEmployee)
         {
-            int? parentEmployeeId = null;
+            int? parentEmployeeId = 0;
 
             if (parentEmployee != null)
                 parentEmployeeId = parentEmployee.Id;

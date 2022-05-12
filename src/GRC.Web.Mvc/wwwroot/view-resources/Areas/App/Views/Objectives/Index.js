@@ -441,6 +441,110 @@
 
         }
 
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href") // activated tab
+            debugger;
+
+            if (target == "#js_pill_border_icon-12") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Risks/GetRiskRegister',
+                    dataType: "html",
+                    //  data: { RiskId: id },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+                        $("#FullRegister").html("");
+                        $("#FullRegister").html(data);
+                        // record= data;
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+            }
+
+            if (target == "#js_pill_border_icon-13") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Objectives/GetTree',
+                    dataType: "html",
+                    //  data: { IsList: true },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+                        $("#nestable").html("");
+                        $("#nestable").html(data);
+                        // activate Nestable for list 1
+                        $('#nestable').nestable();
+                        //$('.dd').on('change', function () {
+                        //    return false;
+                        //});
+
+
+                        $('#nestable-menu').on('click', function (e) {
+                            var target = $(e.target), action = target.data('action');
+                            if (action === 'expand-all') {
+                                $('.dd').nestable('expandAll');
+                            }
+                            if (action === 'collapse-all') {
+                                $('.dd').nestable('collapseAll');
+                            }
+                        });
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+            }
+
+            if (target == "#js_pill_border_icon-14") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Objectives/GetStatsVC',
+                    dataType: "html",
+                    //  data: { IsList: true },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+                        $("#js_pill_border_icon-14").html("");
+                        $("#js_pill_border_icon-14").html(data);
+                        // activate Nestable for list 1
+
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+            }
+
+        });
+
+
         var _createOrEditKR = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/Objectives/GetKR',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/GetKR.js',
@@ -534,25 +638,7 @@
         //    }
         //};
 
-        // activate Nestable for list 1
-        $('#nestable').nestable({
-            group: 1,
 
-        });//.on('change', updateOutput);
-        $('.dd').on('change', function () {
-            return false;
-        });
-
-
-        $('#nestable-menu').on('click', function (e) {
-            var target = $(e.target), action = target.data('action');
-            if (action === 'expand-all') {
-                $('.dd').nestable('expandAll');
-            }
-            if (action === 'collapse-all') {
-                $('.dd').nestable('collapseAll');
-            }
-        });
 
         //  $('#nestable3').nestable();
 
