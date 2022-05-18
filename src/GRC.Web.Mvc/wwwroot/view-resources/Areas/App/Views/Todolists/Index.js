@@ -4,7 +4,19 @@
         var _$todolistsTable = $('#TodolistsTable');
         var _todolistsService = abp.services.app.todolists;
         var _entityTypeFullName = 'GRC.MRM.Todolist';
+        var _todoStatusesService = abp.services.app.todoStatuses;
 
+
+        var _createOrEditModal1 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/TodoStatuses/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TodoStatuses/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTodoStatusModal'
+        });
+
+
+        $('#AddBoard').click(function () {
+            _createOrEditModal1.open();
+        });
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'

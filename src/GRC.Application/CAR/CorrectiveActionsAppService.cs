@@ -1049,10 +1049,16 @@ namespace GRC.CAR
             return (int)input.Id;
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Delete)]
-         public async Task Delete(EntityDto input)
-         {
+        public async Task Delete(EntityDto input)
+        {
             await _correctiveActionRepository.DeleteAsync(input.Id);
+        }
+        [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Delete)]
+         public async Task UpdateFive(CreateOrEditCorrectiveActionDto input)
+         {
+            var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync((int)input.Id);
+            correctiveAction.FiveId = input.FiveId;
+            await _correctiveActionRepository.UpdateAsync(correctiveAction);
          } 
 
 		public async Task<FileDto> GetCorrectiveActionsToExcel(GetAllCorrectiveActionsForExcelInput input)

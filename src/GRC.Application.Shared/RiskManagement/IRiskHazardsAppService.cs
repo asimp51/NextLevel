@@ -5,8 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.RiskManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
+
 
 
 namespace GRC.RiskManagement
@@ -18,6 +17,8 @@ namespace GRC.RiskManagement
         Task<GetRiskHazardForViewDto> GetRiskHazardForView(int id);
 
 		Task<GetRiskHazardForEditOutput> GetRiskHazardForEdit(EntityDto input);
+		Task<RiskHazardDto> GetRiskHazardReport(int Id);
+
 		Task<GetRiskHazardForEditOutput> GetAllRiskHazard(EntityDto input);
 
 		

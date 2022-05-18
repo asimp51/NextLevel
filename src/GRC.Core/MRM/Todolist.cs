@@ -15,7 +15,7 @@ namespace GRC.MRM
 {
 	[Table("Todolists")]
     [Audited]
-    public class Todolist : AuditedEntity , IMayHaveTenant
+    public class Todolist : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
 
@@ -26,7 +26,7 @@ namespace GRC.MRM
 		
 		public virtual string Description { get; set; }
 		
-		public virtual DateTime DueDate { get; set; }
+		public virtual DateTime? DueDate { get; set; }
 		
 		public virtual int ModuleId { get; set; }
 

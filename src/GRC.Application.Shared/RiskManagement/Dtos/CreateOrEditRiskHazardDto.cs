@@ -62,7 +62,12 @@ namespace GRC.RiskManagement.Dtos
 		 		 public int? RiskTypeId { get; set; }
 		 
 		 		 public int? RiskActivityId { get; set; }
-		 
-		 
-    }
+		public RiskImpactDto RiskImpactFk { get; set; }
+
+
+		public RiskTypeDto RiskTypeFk { get; set; }
+
+		public virtual List<RiskMitigationDto> RiskMitigations { get; set; }
+		public virtual List<RiskHazardResponsibiltyDto> RiskHazardResponsibilties { get; set; }
+	}
 }

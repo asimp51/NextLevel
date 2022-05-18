@@ -4,15 +4,18 @@
 @using GRC.Authorization
 @using GRC.Web.Areas.App.Models.Todolists
 @using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Shared.Components.AppTodo
+@using GRC.Web.Areas.App.Views.Shared.Components.AppComments
+
 @model CreateOrEditTodolistViewModel
 
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.Todolists;
 }
 @*@section Scripts
-{
-    <script abp-src="/view-resources/Areas/App/Views/Todolists/CreateOrEdit.js" asp-append-version="true"></script>
-}*@
+    {
+        <script abp-src="/view-resources/Areas/App/Views/Todolists/CreateOrEdit.js" asp-append-version="true"></script>
+    }*@
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTask")) : L("CreateTask")))
 
@@ -20,7 +23,7 @@
     <div class="row">
         <div class="col-lg-12">
             <div id="panel-1" class="">
-                
+
                 <div class="panel-container show">
                     <div class="panel-content">
                         <form id="TodolistInformationsForm" name="TodolistInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AgendaTasks/AddTasks">
@@ -28,6 +31,8 @@
                             @if (Model.IsEditMode)
                             {
                                 <input type="hidden" name="Id" value="@Model.Todolist.Id" />
+                                <input type="hidden" name="ParentId" value="@Model.Todolist.Id" />
+
                             }
                             <input type="hidden" name="MasterRecordId" value="@Model.Todolist.MasterRecordId" />
                             <input type="hidden" id="ModuleId" value="@Model.Todolist.ModuleId" name="ModuleId" />
@@ -42,15 +47,15 @@
                                         </div>
                                     </div>
                                 </div>
-                                @*<div class="form-row">
+                                <div class="form-row">
 
-                                    <div class="col-md-12 mb-3">
-                                        <label class="form-label" for="ManagementReview_MeetingType">@L("Description")</label>
-                                        <textarea class="form-control" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
+                <div class="col-md-12 mb-3">
+                    <label class="form-label" for="ManagementReview_MeetingType">@L("Description")</label>
+                    <textarea class="form-control" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
 
 
-                                    </div>
-                                </div>*@
+                </div>
+            </div>
                                 <div class="form-row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label" for="ManagementReview_Department">@L("DueDate")<span class="text-danger">*</span></label>
@@ -60,7 +65,7 @@
                                                     <i class="fal fa-calendar"></i>
                                                 </span>
                                             </div>
-                                            <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="dueDate" value="@(Model.IsEditMode ? Model.Todolist.DueDate.ToString("dd'/'MM'/'yyyy") : "")" />
+                                            <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="dueDate" value="@(Model.Todolist.DueDate != null  ? Model.Todolist.DueDate.Value.ToString("dd'/'MM'/'yyyy") : "")" />
 
                                         </div>
 
@@ -79,14 +84,14 @@
                                 <div class="form-row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
-                                            @Html.DropDownList("status", new SelectList(Model.TaskStatus, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+                                        @Html.DropDownList("status", new SelectList(Model.TaskStatus, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
 
 
 
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
-                                            @Html.DropDownList("priority", new SelectList(Model.TaskPriority, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+                                        @Html.DropDownList("priority", new SelectList(Model.TaskPriority, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
 
 
                                     </div>
@@ -94,16 +99,16 @@
                                 </div>
 
                                 @*<div class="form-row">
-                                        <div class="col-md-12 mb-3">
-                                            <label class="form-label" for="AgendaTask_FilePath">@L("Attachment")</label>
-                                            <div class="custom-file">
-                                                <input class="custom-file-input" id="AgendaTask_FilePath" value="@Model.AgendaTask.FilePath" type="file" name="FilePath" />
-                                                <label class="custom-file-label" for="customFile">Choose file</label>
-                                            </div>
+                <div class="col-md-12 mb-3">
+                    <label class="form-label" for="AgendaTask_FilePath">@L("Attachment")</label>
+                    <div class="custom-file">
+                        <input class="custom-file-input" id="AgendaTask_FilePath" value="@Model.AgendaTask.FilePath" type="file" name="FilePath" />
+                        <label class="custom-file-label" for="customFile">Choose file</label>
+                    </div>
 
 
-                                        </div>
-                                    </div>*@
+                </div>
+            </div>*@
 
                             </div>
                         </form>
@@ -113,6 +118,52 @@
 
         </div>
     </div>
+    @if (Model.IsEditMode)
+    {
+        <div class="row">
+            <div class="col-lg-12">
+                <ul class="nav nav-pills" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("SubTasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa fa-sitemap mr-1"></i>@L("History")</a></li>
+                </ul>
+                <div class="tab-content py-3">
+                    <div class="tab-pane fade active show" id="js_pill_border_icon-4" role="tabpanel">
+                        <div id="taskManagement">
+                            @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = Model.Todolist.Id })
+
+                        </div>
+
+                        <button class="btn btn-primary btn-xs addKR"><i class="la la-plus"></i>@L("AddSubTask")</button>
+                    </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
+                        <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+                            @*<div class="panel-hdr" role="heading">
+                                    <h2 class="ui-sortable-handle">
+                                        Smart Chat
+                                    </h2>
+                                    <div class="panel-saving mr-2" style="display:none"><i class="fal fa-spinner-third fa-spin-4x fs-xl"></i></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-panel hover-effect-dot js-panel-collapse waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></a>  <a href="#" class="btn btn-panel hover-effect-dot js-panel-close waves-effect waves-themed" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></a></div><div class="panel-toolbar" role="menu"><a href="#" class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown"><i class="fal fa-ellipsis-v"></i></a><div class="dropdown-menu dropdown-menu-animated dropdown-menu-right p-0"><a href="#" class="dropdown-item js-panel-refresh"><span data-i18n="drpdwn.refreshpanel">Refresh Content</span></a> <a href="#" class="dropdown-item js-panel-locked"><span data-i18n="drpdwn.lockpanel">Lock Position</span></a>  <div class="dropdown-multilevel dropdown-multilevel-left">											<div class="dropdown-item">												<span data-i18n="drpdwn.panelcolor">Panel Style</span>											</div>											<div class="dropdown-menu d-flex flex-wrap" style="min-width: 9.5rem; width: 9.5rem; padding: 0.5rem"><a href="#" class="btn d-inline-block bg-primary-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-500 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-500 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-primray-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-primray-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-600 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-600 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-info-700 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-info-700 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-700 bg-primary-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-700 bg-primary-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-success-600 bg-success-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-success-600 bg-success-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-danger-900 bg-info-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-danger-900 bg-info-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a> <a href="#" class="btn d-inline-block bg-faded width-2 height-2 p-0 rounded-0 js-panel-color hover-effect-dot waves-effect waves-themed" data-panel-setstyle="bg-faded" style="margin:1px;"></a></div>										</div>  <div class="dropdown-divider m-0"></div><a href="#" class="dropdown-item js-panel-reset"><span data-i18n="drpdwn.resetpanel">Reset Panel</span></a></div></div>
+                                </div>*@
+                            <div class="panel-container show" role="content">
+
+                                @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @Model.Todolist.Id, ModuleId = 2 })
+
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
+                        @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
 
 </div>
 

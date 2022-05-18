@@ -91,11 +91,9 @@
 @*@await Component.InvokeAsync(typeof(IncidentStatsViewComponent), new { IsFavorite = true })*@
 
 
-<div class="row">
+<div class="row border px-3 pt-3 pb-0 rounded">
     <div class="col-lg-12">
-        <div class="panel-content">
-            <div class="border px-3 pt-3 pb-0 rounded">
-                <ul class="nav nav-pills" role="tablist">
+                <ul class="nav nav-pills mt-3" role="tablist">
                     <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("IncidentData")</a></li>
                     <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("IncidentStats")</a></li>
                     @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>Time</a></li>*@
@@ -118,15 +116,7 @@
                                 </div>
                             </div>*@
 
-                        <div class="row">
-                            <div class="col-lg-12">
-                                <div id="panel-1" class="panel">
-                                    @*<div class="panel-hdr">
-                                            <h2>
-                                                Example <span class="fw-300"><i>Table</i></span>
-                                            </h2>
-
-                                        </div>*@
+                     
                                     <div class="panel-container show">
                                         <div class="panel-content">
                                             @*<div class="kt-form">
@@ -173,7 +163,7 @@
                                                 </div>*@
                                             <!-- datatable start -->
 
-                                            <table id="IncidentsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                                            <table id="IncidentsTable" class="table table-striped table-bordered  table-sm table-hover">
                                                 <thead>
                                                     <tr>
                                                         <th>@L("Actions")</th>
@@ -182,7 +172,7 @@
                                                         <th>@L("DueDate")</th>
                                                         <th>@L("IncidentName")</th>
                                                         <th>@L("IncidentDescription")</th>
-                                                        <th>@L("NameReportedby")</th>
+                                                        @*<th>@L("NameReportedby")</th>
                                                         <th>@L("Location")</th>
                                                         <th>@L("Latitude")</th>
                                                         <th>@L("Longitude")</th>
@@ -227,7 +217,7 @@
                                                         <th>@L("OrganizationUnitDisplayName")</th>
                                                         <th>@L("IncidentUnsafeConditionName")</th>
                                                         <th>@L("IncidentUnsafePeopleName")</th>
-                                                        <th>@L("IncidentPreventionName")</th>
+                                                        <th>@L("IncidentPreventionName")</th>*@
                                                     </tr>
                                                 </thead>
                                             </table>
@@ -235,16 +225,11 @@
                                             <!-- datatable end -->
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-
-                        </div>
+                                
 
                     </div>
 
                 </div>
-            </div>
-        </div>
 
     </div>
 </div>

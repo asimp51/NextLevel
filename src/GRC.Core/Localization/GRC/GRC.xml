@@ -493,6 +493,11 @@
     <text name="DeleteFiveWhy">Delete five why</text>
     <text name="FiveWhies">Five whies</text>
     <text name="5Why">5 why</text>
+    <text name="5WhysAnalysis">5 whys analysis</text>
+
+    <text name="SubTasks">Sub Tasks</text>
+    <text name="AddSubTask">Add Sub Task</text>
+
     <text name="CARList">CAR List</text>
 
     <text name="GRC.CAR.5Why">5Why</text>

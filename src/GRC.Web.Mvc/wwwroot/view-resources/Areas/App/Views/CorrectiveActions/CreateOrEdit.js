@@ -262,7 +262,7 @@
         });
 
         $('.viewRCA').click(function () {
-            var id = this.value;
+            var id = this.id;
             _createOrEditModal.open({ id: id, Type: $("#rcaMethod").val() });
 
 
@@ -448,6 +448,25 @@
                 _$correctiveActionInformationForm.find('input[name=correctionAssignedTo]').val(data.id);
             });
         });
+
+        if ($("#FiveId").val() != "") {
+
+            $.ajax({
+                url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
+                type: 'POST',
+                datatype: 'html',
+                data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
+                success: function (data) {
+                    abp.ui.clearBusy();
+
+                    $("#WhysTables").html("");
+                    $("#WhysTables").html(data);
+                    //$("#CorrectiveAction_NCSignature").val(id);
+                }
+
+            });
+
+        }
 
         $('#ClearUserName3Button').click(function () {
             _$correctiveActionInformationForm.find('input[name=userName3]').val('');
@@ -785,7 +804,11 @@
         });
 
         $('.downloadRCA').click(function () {
-            html2canvas(document.querySelector("#WhysTables")).then(canvas => {
+            html2canvas(document.querySelector("#WhysTables"), {
+                height: window.outerHeight + window.innerHeight,
+                windowHeight: window.outerHeight + window.innerHeight,
+                scrollY: -window.scrollY
+            }).then(canvas => {
                 var base64 = canvas.toDataURL('image/png');
                 var a = document.createElement('a');
                 // toDataURL defaults to png, so we need to request a jpeg, then convert for file download.

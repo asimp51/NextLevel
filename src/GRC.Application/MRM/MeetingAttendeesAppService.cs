@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.MRM
 {
-    [AbpAuthorize(AppPermissions.Pages_MeetingAttendees)]
     public class MeetingAttendeesAppService : GRCAppServiceBase, IMeetingAttendeesAppService
     {
         private readonly IRepository<MeetingAttendee> _meetingAttendeeRepository;
@@ -100,7 +99,6 @@ namespace GRC.MRM
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_MeetingAttendees_Edit)]
         public async Task<GetMeetingAttendeeForEditOutput> GetMeetingAttendeeForEdit(EntityDto input)
         {
             var meetingAttendee = await _meetingAttendeeRepository.FirstOrDefaultAsync(input.Id);
@@ -134,7 +132,6 @@ namespace GRC.MRM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_MeetingAttendees_Create)]
         protected virtual async Task Create(CreateOrEditMeetingAttendeeDto input)
         {
             var meetingAttendee = ObjectMapper.Map<MeetingAttendee>(input);
@@ -149,14 +146,12 @@ namespace GRC.MRM
             await _meetingAttendeeRepository.InsertAsync(meetingAttendee);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_MeetingAttendees_Edit)]
         protected virtual async Task Update(CreateOrEditMeetingAttendeeDto input)
         {
             var meetingAttendee = await _meetingAttendeeRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, meetingAttendee);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_MeetingAttendees_Delete)]
         public async Task Delete(EntityDto input)
         {
             var filteredMeetingAttendees = (from a in _meetingAttendeeRepository.GetAll()
@@ -200,7 +195,6 @@ namespace GRC.MRM
         }
 
 
-        [AbpAuthorize(AppPermissions.Pages_MeetingAttendees)]
         public async Task<List<MeetingAttendeeManagementReviewLookupTableDto>> GetAllManagementReviewForTableDropdown()
         {
             return await _lookup_managementReviewRepository.GetAll()
@@ -211,7 +205,6 @@ namespace GRC.MRM
                 }).ToListAsync();
         }
 
-        [AbpAuthorize(AppPermissions.Pages_MeetingAttendees)]
         public async Task<List<MeetingAttendeeUserLookupTableDto>> GetAllUserForTableDropdown()
         {
             return await _lookup_userRepository.GetAll()

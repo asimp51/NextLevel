@@ -20,15 +20,18 @@
 
 @if (ModuleId == 2)
 {
+    <script>
+        $("#commnetscounts").html(@Model.Count())
+
+    </script>
     <div class="panel-container show" role="content">
         <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
         <div class="panel-content p-0">
             <div class="d-flex flex-column">
                 <div class="bg-subtlelight-fade custom-scroll" style="height: 244px">
-                    <div class="slimScrollDiv" style="position: relative; overflow: hidden; width: auto; height: 100%;">
-                        <div class="h-100" style="overflow: hidden; width: auto; height: 100%;">
+                        <div class="h-100">
 
-                           
+
                             @if (Model.Count() > 0)
                             {
                                 @foreach (var itm in Model)
@@ -46,7 +49,7 @@
                                                 <a href="javascript:void(0);" class="text-dark fw-500">
                                                     @itm.UserName
                                                 </a><span class="text-muted fs-xs opacity-70 ml-auto">
-                                                    @itm.ApplicationComments.CreationTime.ToString("yyyy-MM-dd")
+                                                    @itm.ApplicationComments.TimeAgo
                                                 </span>
                                             </div>
                                             <p class="mb-0">
@@ -57,13 +60,10 @@
                                     <hr class="m-0 w-100">
 
                                 }
-                              
+
                             }
 
                         </div>
-                        <div class="slimScrollBar" style="background: rgba(0, 0, 0, 0.6) none repeat scroll 0% 0%; width: 4px; position: absolute; top: 190px; opacity: 0.4; display: none; border-radius: 7px; z-index: 99; right: 4px; height: 53.9275px;"></div>
-                    </div>
-                    <div class="slimScrollRail" style="width: 4px; height: 100%; position: absolute; top: 0px; display: none; border-radius: 7px; background: rgb(250, 250, 250) none repeat scroll 0% 0%; opacity: 0.2; z-index: 90; right: 4px;"></div>
                 </div>
             </div>
         </div>
@@ -93,7 +93,7 @@
 else if (ModuleId == 6)
 {
     <!-- notice the additions of utility paddings and display properties on .card-header -->
-  
+
     <div class="card-body">
         <div class="d-flex flex-column">
             <div class="bg-subtlelight-fade custom-scroll" style="height: 244px">
@@ -171,7 +171,7 @@ else if (ModuleId == 6)
             </button>
         </div>
     }
-    else if ((ViewBag.CreatorId != AbpSession.UserId || ViewBag.Approver == ViewBag.CreatorId ) && ViewBag.Approver == AbpSession.UserId )   /*&& (MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count())*/
+    else if ((ViewBag.CreatorId != AbpSession.UserId || ViewBag.Approver == ViewBag.CreatorId) && ViewBag.Approver == AbpSession.UserId)   /*&& (MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count())*/
     {
         <div class="card-footer text-muted py-2">
             <button class="btn btn-sm btn-outline-success ml-auto waves-effect waves-themed approver">
@@ -187,11 +187,11 @@ else if (ModuleId == 6)
     @if ((MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()) && ViewBag.Controller == AbpSession.UserId)
     {
         <div class="row mb-3 mt-2 ml-2 mr-2">
-            
+
             <div class="col-xl-12">
                 <label class="form-label"> @L("EffeciveDate") </label>
                 <div class="form-group position-relative">
-                    <input class="form-control m-input date-picker" id="EffectiveDate" type="text" name="effectiveDate" value="" required/>
+                    <input class="form-control m-input date-picker" id="EffectiveDate" type="text" name="effectiveDate" value="" required />
                 </div>
             </div>
         </div>
@@ -213,8 +213,7 @@ else
             <div class="card-body">
                 <div class="d-flex flex-column">
                     <div class="bg-subtlelight-fade custom-scroll" style="height: 244px">
-                        <div class="slimScrollDiv" style="position: relative; overflow: hidden; width: auto; height: 100%;">
-                            <div class="h-100" style="overflow: hidden; width: auto; height: 100%;">
+                            <div class="h-100">
 
                                 <!-- message reply -->
                                 <!--<div class="d-flex flex-row px-3 pt-3 pb-2">-->
@@ -269,9 +268,7 @@ else
                                 }
 
                             </div>
-                            <div class="slimScrollBar" style="background: rgba(0, 0, 0, 0.6) none repeat scroll 0% 0%; width: 4px; position: absolute; top: 190px; opacity: 0.4; display: none; border-radius: 7px; z-index: 99; right: 4px; height: 53.9275px;"></div>
-                        </div>
-                        <div class="slimScrollRail" style="width: 4px; height: 100%; position: absolute; top: 0px; display: none; border-radius: 7px; background: rgb(250, 250, 250) none repeat scroll 0% 0%; opacity: 0.2; z-index: 90; right: 4px;"></div>
+                           
                     </div>
                 </div>
 
@@ -305,5 +302,13 @@ else
 
 
 
-
+<script>
+    $('.custom-scroll').slimScroll(
+        {
+            position: 'right',
+            height: '300px',
+            railVisible: true,
+            alwaysVisible: true
+        });
+</script>
 

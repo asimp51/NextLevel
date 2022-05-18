@@ -53,6 +53,24 @@ namespace GRC.Web.Areas.App.Views.FiveWhies.Components.FiveY
                 //  }).ToDictionaryAsync(x => x.ParentId, y => y.count);
                 ViewBag.FiveY = v;
             }
+            else
+            {
+                ViewBag.FiveY = ObjectMapper.Map<FiveWhyDto>((from p in await _fiveWhyRepository.GetAllListAsync()
+                                                                  where p.Id == id
+                                                                  select p).FirstOrDefault());
+
+              
+
+
+                //var fiveWhyRepositoryCounts = await _fiveWhyRepository.GetAll().Where(c=>c.Id==id).
+
+                //  .GroupBy(x => x.ParentId)
+                //  .Select(groupedfiveWhy => new
+                //  {
+                //      ParentId = groupedfiveWhy.Key,
+                //      count = groupedfiveWhy.Count()
+                //  }).ToDictionaryAsync(x => x.ParentId, y => y.count);
+            }
             ViewBag.isEdit = isEdit;
 
             return View();

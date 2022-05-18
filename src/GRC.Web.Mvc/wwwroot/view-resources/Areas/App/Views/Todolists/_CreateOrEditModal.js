@@ -20,7 +20,7 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-
+            
             //modal.find(".Prog").ionRangeSlider({
             //    min: 0,
             //    max: 100,
@@ -44,11 +44,12 @@
                 return $state;
 
             }
-
-
+            debugger;
+            modalId = _modalManager.getModalId();
             modal.find(".select2-employee").select2({
                 templateResult: formatState,
-                templateSelection: formatState
+                templateSelection: formatState,
+                dropdownParent: $('#' + modalId)
 
             });
 
@@ -85,7 +86,8 @@
 
             modal.find(".status-input").select2({
                 templateResult: formatState1,
-                templateSelection: formatState1
+                templateSelection: formatState1,
+                dropdownParent: $('#' + modalId)
 
             });
 
@@ -118,8 +120,8 @@
 
             modal.find(".priority-input").select2({
                 templateResult: formatState2,
-                templateSelection: formatState2
-
+                templateSelection: formatState2,
+                dropdownParent: $('#' + modalId)
             });
         };
 

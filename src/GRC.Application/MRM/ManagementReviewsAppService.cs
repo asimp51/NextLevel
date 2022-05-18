@@ -694,6 +694,17 @@ namespace GRC.MRM
 			return data;
 
 		}
+		public async Task<dynamic> ByMeetingTypeCount()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("ByMeetingTypeCount", parameters);
+
+			return data;
+
+		}
 
 	}
 }

@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.MRM
 {
-	[AbpAuthorize(AppPermissions.Pages_ManagementReviewParticipants)]
     public class ManagementReviewParticipantsAppService : GRCAppServiceBase, IManagementReviewParticipantsAppService
     {
 		 private readonly IRepository<ManagementReviewParticipant> _managementReviewParticipantRepository;
@@ -73,7 +72,6 @@ namespace GRC.MRM
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewParticipants_Edit)]
 		 public async Task<GetManagementReviewParticipantForEditOutput> GetManagementReviewParticipantForEdit(EntityDto input)
          {
             var managementReviewParticipant = await _managementReviewParticipantRepository.FirstOrDefaultAsync(input.Id);
@@ -93,7 +91,6 @@ namespace GRC.MRM
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewParticipants_Create)]
 		 protected virtual async Task Create(CreateOrEditManagementReviewParticipantDto input)
          {
             var managementReviewParticipant = ObjectMapper.Map<ManagementReviewParticipant>(input);
@@ -108,7 +105,6 @@ namespace GRC.MRM
             await _managementReviewParticipantRepository.InsertAsync(managementReviewParticipant);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewParticipants_Edit)]
 		 protected virtual async Task Update(CreateOrEditManagementReviewParticipantDto input)
          {
             var managementReviewParticipant = await _managementReviewParticipantRepository.FirstOrDefaultAsync((int)input.Id);

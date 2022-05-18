@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.MRM
 {
-	[AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas)]
     public class ManagementReviewAgendasAppService : GRCAppServiceBase, IManagementReviewAgendasAppService
     {
 		 private readonly IRepository<ManagementReviewAgenda> _managementReviewAgendaRepository;
@@ -75,7 +74,6 @@ namespace GRC.MRM
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Edit)]
 		 public async Task<GetManagementReviewAgendaForEditOutput> GetManagementReviewAgendaForEdit(EntityDto input)
          {
             var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync(input.Id);
@@ -95,7 +93,6 @@ namespace GRC.MRM
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Create)]
 		 protected virtual async Task Create(CreateOrEditManagementReviewAgendaDto input)
          {
 			input.Progress = 0;
@@ -110,7 +107,6 @@ namespace GRC.MRM
 
             await _managementReviewAgendaRepository.InsertOrUpdateAsync(managementReviewAgenda);
          }
-		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Edit)]
 		 protected virtual async Task Update(CreateOrEditManagementReviewAgendaDto input)
          {
             var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync((int)input.Id);

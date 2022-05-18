@@ -1,0 +1,113 @@
+﻿@using GRC.MRM.Dtos
+@using GRC.Web.Areas.App.Models.RiskHazards
+
+@model RiskHazardViewModel
+@section Styles
+{
+    <link rel="stylesheet" href="~/SmartAdmin1/css/page-invoice.css" asp-append-version="true" />
+
+}
+
+
+<div>
+    @*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("MeetingNotification")))*@
+    <div class="modal-body">
+
+        <div data-size="A4" id="tempMRM" class="templateMRM">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="d-flex align-items-center mb-5">
+                        <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
+                            <img src="@Model.GetLogoUrl(ApplicationPath,"")" width="150" height="55" alt="Next Level">
+                            <small class="text-muted mb-0 fs-xs">
+                            </small>
+                            <!-- barcode demo only -->
+                        </h2>
+                    </div>
+                    <h3 class="display-5 keep-print-font pt-4 l-h-n m-0">
+                        @Model.RiskHazard.Description
+
+                    </h3>
+                    @*<div class="text-dark fw-700 h1 mb-g keep-print-font">
+                    # 1
+                </div>*@
+                </div>
+            </div>
+            <div id="RiskHazardInformationsTab">
+                <div class="row mt-4">
+                    <div class="col-4 mb-3">
+                        <h6 class="form-label">@L("RiskImpact") :</h6>
+                        @Model.RiskHazard.RiskImpactFk.Title
+                    </div>
+                    <div class="col-4 mb-3">
+                        <h6 class="form-label">@L("RiskType") :</h6>
+                        @Model.RiskHazard.RiskTypeFk.Title
+                    </div>
+                    <div class="col-4 mb-3">
+                        <h6 class="form-label">@L("IsLegelConcern") :</h6>
+                        @(Model.RiskHazard.IsLegelConcern==1 ? "Yes" :"No")
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <h6 class="form-label">@L("ExistingControls") :</h6>
+                        @Model.RiskHazard.ExistingControls
+                    </div>
+                    <div class="col-6 mb-3">
+                        <h6 class="form-label">@L("BaseRiskRatingName") :</h6>
+                        <div class="col-6 col-xl-3 d-sm-flex align-items-center">
+                            <div class="p-2 mr-3  rounded" style="background-color:@Model.RiskHazard.BaseRiskRatingColor">
+                                <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">5,3,1,7,9</span><svg class="peity" height="27" width="27"><rect data-value="5" fill="#fff" x="0.54" y="12" width="4.32" height="15"></rect><rect data-value="3" fill="#fff" x="5.94" y="18" width="4.319999999999999" height="9"></rect><rect data-value="1" fill="#fff" x="11.34" y="24" width="4.32" height="3"></rect><rect data-value="7" fill="#fff" x="16.740000000000002" y="6" width="4.319999999999997" height="21"></rect><rect data-value="9" fill="#fff" x="22.139999999999997" y="0" width="4.320000000000004" height="27"></rect></svg>
+                            </div>
+                            <div>
+                                <label class="fs-sm mb-0" style="white-space: nowrap;"> @Model.RiskHazard.BaseRiskRatingName</label>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-6 mb-3">
+                        <h6 class="form-label">@L("IsBaseRiskAcceptable") :</h6>
+                        @(Model.RiskHazard.IsBaseRiskAcceptable == 1 ?"Yes" :"No")
+                    </div>
+                    @*<div class="col-6 mb-3">
+            <h6 class="form-label">@L("IsContigencyPlan") :</h6>
+            @(Model.RiskHazard.IsContigencyPlan
+        </div>
+
+        <div class="col-6 mb-3">
+            <h6 class="form-label">@L("ContigencyPlan") :</h6>
+            @Model.RiskHazard.ContigencyPlan
+        </div>*@
+                    <div class="col-6 mb-3">
+                        <h6 class="form-label">@L("ResidualRiskRatingName") :</h6>
+                        <div class="col-6 col-xl-3 d-sm-flex align-items-center">
+                            <div class="p-2 mr-3  rounded" style="background-color:@Model.RiskHazard.ResidualRiskRatingColor">
+                                <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">5,3,1,7,9</span><svg class="peity" height="27" width="27"><rect data-value="5" fill="#fff" x="0.54" y="12" width="4.32" height="15"></rect><rect data-value="3" fill="#fff" x="5.94" y="18" width="4.319999999999999" height="9"></rect><rect data-value="1" fill="#fff" x="11.34" y="24" width="4.32" height="3"></rect><rect data-value="7" fill="#fff" x="16.740000000000002" y="6" width="4.319999999999997" height="21"></rect><rect data-value="9" fill="#fff" x="22.139999999999997" y="0" width="4.320000000000004" height="27"></rect></svg>
+                            </div>
+                            <div>
+                                <label class="fs-sm mb-0" style="white-space: nowrap;"> @Model.RiskHazard.ResidualRiskRatingName</label>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-6 mb-3">
+                        <h6 class="form-label" >@L("IsResidualRiskAcceptable") :</h6>
+                        @(Model.RiskHazard.IsResidualRiskAcceptable ==1 ?"Yes" :"No")
+                    </div>
+
+
+
+
+                </div>
+            </div>
+
+
+
+        </div>
+    </div>
+
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+</div>

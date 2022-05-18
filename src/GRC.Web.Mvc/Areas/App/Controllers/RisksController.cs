@@ -11,6 +11,7 @@ using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using Abp.Domain.Uow;
 using System.Collections.Generic;
+using GRC.Web.Areas.App.Models.RiskHazards;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -19,10 +20,12 @@ namespace GRC.Web.Areas.App.Controllers
     public class RisksController : GRCControllerBase
     {
         private readonly IRisksAppService _risksAppService;
+        private readonly IRiskHazardsAppService _riskHazardsAppService;
 
-        public RisksController(IRisksAppService risksAppService)
+        public RisksController(IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
         {
             _risksAppService = risksAppService;
+            _riskHazardsAppService = riskHazardsAppService;
         }
 
         public ActionResult Index()
@@ -106,6 +109,20 @@ namespace GRC.Web.Areas.App.Controllers
             return ViewComponent("RiskActivity", new { RiskId = RiskId, IsView =true });
         }
 
+        public async Task<PartialViewResult> GetReport(int Id)
+        {
+
+            var Report = await _riskHazardsAppService.GetRiskHazardReport(Id);
+            var model = new RiskHazardViewModel()
+            {
+                RiskHazard = Report
+
+            };
+            
+
+
+            return PartialView("_Report", model);
+        }
 
         public async Task<ViewComponentResult> GetRiskRegister(int[] RiskId,bool IsList, bool IsTree)
         {

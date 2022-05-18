@@ -8,6 +8,7 @@ using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 using GRC.MOC;
 using System.Collections.Generic;
+using GRC.MRM;
 
 namespace GRC.RiskManagement
 {

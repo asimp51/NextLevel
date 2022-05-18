@@ -225,10 +225,16 @@
 
                                                                                         @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
                                                                                         <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
-                                                                                        <div class="input-group-append" data-repeater-delete="">
-                                                                                            <span class="input-group-text bg-transparent border-left-0">
+                                                                                        <div class="input-group-append" >
+                                                                                            <div data-repeater-delete="" class="input-group-text bg-transparent border-left-0">
                                                                                                 <i class="fal fa-trash"></i>
-                                                                                            </span>
+                                                                                            </div>
+                                                                                            <div class="input-group-text S">
+                                                                                                <div class="custom-control custom-checkbox">
+                                                                                                    <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" value="@itm.Id">
+                                                                                                    <label class="custom-control-label" for="checkmeout@(itm.Id)">Add Task</label>
+                                                                                                </div>
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -265,10 +271,16 @@
                                                                                     <div class="input-group">
                                                                                         @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
                                                                                         <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
-                                                                                        <div class="input-group-append" data-repeater-delete="">
-                                                                                            <span class="input-group-text bg-transparent border-left-0">
+                                                                                        <div class="input-group-append">
+                                                                                            <div data-repeater-delete="" class="input-group-text bg-transparent border-left-0">
                                                                                                 <i class="fal fa-trash"></i>
-                                                                                            </span>
+                                                                                            </div>
+                                                                                            <div class="input-group-text S">
+                                                                                                <div class="custom-control custom-checkbox">
+                                                                                                    <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)"  value="@itm.Id">
+                                                                                                    <label class="custom-control-label" for="checkmeout@(itm.Id)">Add Task</label>
+                                                                                                </div>
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -571,10 +583,16 @@
 
                                                                                         @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
                                                                                         <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
-                                                                                        <div class="input-group-append" data-repeater-delete="">
-                                                                                            <span class="input-group-text bg-transparent border-left-0">
+                                                                                        <div class="input-group-append">
+                                                                                            <div data-repeater-delete="" class="input-group-text bg-transparent border-left-0">
                                                                                                 <i class="fal fa-trash"></i>
-                                                                                            </span>
+                                                                                            </div>
+                                                                                            <div class="input-group-text S">
+                                                                                                <div class="custom-control custom-checkbox">
+                                                                                                    <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)"  value="@itm.Id">
+                                                                                                    <label class="custom-control-label" for="checkmeout@(itm.Id)">Add Task</label>
+                                                                                                </div>
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -611,10 +629,16 @@
                                                                                     <div class="input-group">
                                                                                         @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
                                                                                         <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
-                                                                                        <div class="input-group-append" data-repeater-delete="">
-                                                                                            <span class="input-group-text bg-transparent border-left-0">
+                                                                                        <div class="input-group-append">
+                                                                                            <div data-repeater-delete="" class="input-group-text bg-transparent border-left-0">
                                                                                                 <i class="fal fa-trash"></i>
-                                                                                            </span>
+                                                                                            </div>
+                                                                                            <div class="input-group-text S">
+                                                                                                <div class="custom-control custom-checkbox">
+                                                                                                    <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" value="@itm.Id" >
+                                                                                                    <label class="custom-control-label" for="checkmeout@(itm.Id)">Add Task</label>
+                                                                                                </div>
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -890,6 +914,7 @@
                                                 data: "todolist.dueDate",
                                                 name: "dueDate",
                                                 render: function (dueDate) {
+                                                    debugger;
                                                     if (dueDate) {
                                                         return moment(dueDate).format('L');
                                                     }
@@ -911,8 +936,13 @@
                                                     if (Status == 3) {
                                                         return "On Hold";
                                                     }
-                                                    else
+                                                    if (Status == 4) {
                                                         return "Completed";
+                                                    }
+                                                    else {
+                                                        return "";
+                                                    }
+                                                        
 
                                                     //   return Status + " %";
                                                 }
@@ -930,8 +960,12 @@
                                                     if (Priority == 2) {
                                                         return "Medium";
                                                     }
-                                                    else
+                                                    if (Priority == 2) {
                                                         return "High";
+                                                    }
+                                                    else {
+                                                        return "";
+                                                    }
 
                                                     //   return Status + " %";
                                                 }
@@ -945,8 +979,31 @@
                                             }
                                         ]
                                     });
+                                    $(document).on("click", ".custom-control-input", function (e) {
+                                        debugger;
+                                        if (this.checked) {
+                                            e.stopImmediatePropagation();
+                                            $("#hazardId").val(this.value)
+                                            _todolistsService.createOrEdit({
+                                                MasterRecordId: this.value,
+                                                ModuleId: 9,
+                                                title: $(this).parent().parent().parent().parent().find('textarea').val(),
+                                                status:1
+                                            }).done(function () {
+                                                abp.notify.info(app.localize('SavedSuccessfully'));
+                                                debugger;
+                                               
+                                                abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
 
 
+                                            }).always(function () {
+
+                                            });
+                                        }
+                                       //     $(this).parent().parent().parent().parent().find('textarea').val()                                        }
+                                    //    $("#hazardId").val(this.id)
+                                       // _createOrEditModal.open({ MasterRecordId: this.id, ModuleId: 9 });
+                                    });
                                     $(document).on("click", ".addTask", function (e) {
                                         debugger;
                                         e.stopImmediatePropagation();
@@ -1024,9 +1081,16 @@
 
                                             show: function () {
                                                 $(this).find("div[id='ion'").hide();
-
+                                                debugger;
                                                 var repeaterItems = $('span[id="incrementH"]').length;
-                                                $(this).find("span[id='incrementH'").text(repeaterItems);
+                                                var el = $(this).prev().find(".S").children().children("input").attr("id");
+                                                el = Math.random();//parseInt(el);
+                                                // $(this).find("div")[8].innerHTML = "";
+                                                //            if ($("#id").val() != undefined)
+                                                //{
+                                                $(this).find("input[id='checkmeout@(itm.Id)'").attr('id', "checkmeout@(itm.Id)" + el);
+                                                $(this).find("label[for='checkmeout@(itm.Id)'").attr('for', "checkmeout@(itm.Id)" + el);
+
                                                 $(this).slideDown();
                                             },
 

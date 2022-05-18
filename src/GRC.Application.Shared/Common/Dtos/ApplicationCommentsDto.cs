@@ -26,6 +26,7 @@ namespace GRC.Common.Dtos
 		public string Longitude { get; set; }
 
 		public string Coordinates { get; set; }
+		 public string TimeAgo { get; set; }
 
 		public int? ReadState { get; set; }
 

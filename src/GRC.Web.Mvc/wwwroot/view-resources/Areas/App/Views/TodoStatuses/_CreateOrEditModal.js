@@ -35,8 +35,10 @@
 				todoStatus
 			 ).done(function () {
                abp.notify.info(app.localize('SavedSuccessfully'));
-               _modalManager.close();
-               abp.event.trigger('app.createOrEditTodoStatusModalSaved');
+                 _modalManager.close();
+                 abp.event.trigger('app.UpdateKanbanBoard');
+
+             //  abp.event.trigger('app.createOrEditTodoStatusModalSaved');
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

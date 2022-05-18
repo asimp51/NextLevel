@@ -269,7 +269,12 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_MRMByMeetingTypeChart");
         }
 
+        [HttpPost]
+        public async Task<ViewComponentResult> GetStatsVC()
+        {
 
+            return ViewComponent("MeetingStats");
+        }
         public static object[] ChartDataYTD(dynamic chartdata)
         {
 

@@ -8,6 +8,7 @@ namespace GRC.RiskManagement.Dtos
     public class GetRiskHazardForEditOutput
     {
 		public CreateOrEditRiskHazardDto RiskHazard { get; set; }
+		public RiskHazardDto RiskHazardReport { get; set; }
 
 		public List<CreateOrEditRiskHazardDto> RiskHazards { get; set; }
 		public List<CreateOrEditRiskMitigationDto> RiskMitigation { get; set; }

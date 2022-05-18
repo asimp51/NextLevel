@@ -66,7 +66,7 @@
                                                         </div>
                                                         <div class="form-group">
                                                             <label class="form-label" for="incidentSubCategoryId">@L("IncidentSubCategory")</label>
-                                                            @Html.DropDownList("incidentSubCategoryId", new SelectList(Model.IncidentIncidentSubCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentSubCategoryId.ToString() : "")), @L("SelectAIncidentSubCategory"), new { @class = "form-control" })
+                                                            @Html.DropDownList("incidentSubCategoryId", new SelectList(Model.IncidentIncidentSubCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentSubCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
                                                         </div>
                                                         <div class="form-group position-relative">
                                                             <label class="form-label" for="Incident_IncidentDate">@L("IncidentDate")</label>
@@ -417,9 +417,9 @@
                                         </div>
 
 
-                                        <div class="card-body" id="Assault" style="display:none">
+                                        <div class="card-body" id="Assaultdiv" style="display:none">
 
-                                            @await Component.InvokeAsync("Assault")
+                                            @await Component.InvokeAsync("Assault", new { Id = Convert.ToInt32(Model.Incident.Id) })
 
 
 
@@ -493,9 +493,9 @@
                                             </div>
                                         </div>
 
-                                        <div class="card-body" id="Transportation" style="display:none">
+                                        <div class="card-body" id="Transportationdiv" style="display:none">
 
-                                            @await Component.InvokeAsync("Transportation")
+                                            @await Component.InvokeAsync("Transportation" , new { Id = Convert.ToInt32(Model.Incident.Id) })
 
 
 

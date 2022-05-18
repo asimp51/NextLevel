@@ -1202,19 +1202,13 @@
                                         </button>
                                         @if (Model.CorrectiveAction.RCAMethod == 1 || Model.CorrectiveAction.RCAMethod == 2)
                                         {
-                                            <div id="WhysTables">
+                                    <div id="WhysTables">
 
-                                                @await Component.InvokeAsync(typeof(FiveYViewComponent), new { id= @Model.CorrectiveAction.FiveId,Type = Model.CorrectiveAction.RCAMethod })
-                                            </div>
+                                    </div>
 
                                         }
 
-                                        else
-                                        {
-                                            <div id="WhysTables">
-
-                                            </div>
-                                        }
+                                       
 
 
                                     </div>

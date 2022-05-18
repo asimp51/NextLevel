@@ -162,6 +162,18 @@ namespace GRC.RiskManagement
             return output;
          }
 
+		public async Task<RiskHazardDto> GetRiskHazardReport(int Id)
+		{
+			var riskHazard = await _riskHazardRepository.GetAll()
+				.Include(e=>e.RiskImpactFk).Include(c=>c.RiskTypeFk).Include(c=>c.RiskMitigations)
+				.Where(c=>c.Id== Id).FirstOrDefaultAsync();
+
+			RiskHazardDto RiskHazardReport = ObjectMapper.Map<RiskHazardDto>(riskHazard);
+
+			
+
+			return RiskHazardReport;
+		}
 
 		public async Task<GetRiskHazardForEditOutput> GetAllRiskHazard(EntityDto input)
 		{

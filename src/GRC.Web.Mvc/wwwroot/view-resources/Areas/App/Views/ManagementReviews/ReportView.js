@@ -15,21 +15,7 @@
             debugger;
             
             $('#saveBtn').click(function () {
-                // Set the element with which we will work
-                let graph = document.querySelector("#tempMRM");
-                // Set the element's shadow style to default
-                const defaultShadowStyle = window.getComputedStyle(graph).boxShadow;
-                // Removing the shadow before starting html2canvas
-                setShadowStyle(graph, 'none');
-                // We perform all the necessary actions of html2canvas
-                html2canvas(graph).then(function (canvas) {
-                    var base64 = canvas.toDataURL('image/jpeg');
-                   // console.log(base64);
-                    //  alert(base64)
-                    $('#templateMRM').val(base64)
-                });
-                // Return the original style of the shadow to the corresponding block
-                setShadowStyle(graph, defaultShadowStyle);
+              
 
                 setTimeout(save(function (data) {
                     window.location = "/App/ManagementReviews";
@@ -38,7 +24,8 @@
                 }), 10000);
             });
          
-
+            // Set the element with which we will work
+          
         };
 
         $('#OpenUserLookupTableButton').click(function () {
@@ -230,6 +217,22 @@
 
     };
 })(jQuery);
+$(document).ready(function () {
+    let graph = document.querySelector("#tempMRM");
+    // Set the element's shadow style to default
+    const defaultShadowStyle = window.getComputedStyle(graph).boxShadow;
+    // Removing the shadow before starting html2canvas
+    setShadowStyle(graph, 'none');
+    // We perform all the necessary actions of html2canvas
+    html2canvas(graph).then(function (canvas) {
+        var base64 = canvas.toDataURL('image/jpeg');
+        // console.log(base64);
+        //  alert(base64)
+        $('#templateMRM').val(base64)
+    });
+    // Return the original style of the shadow to the corresponding block
+    setShadowStyle(graph, defaultShadowStyle);
+});
 
 function setShadowStyle(el, shadowStyle) {
     el.style.boxShadow = shadowStyle;

@@ -327,144 +327,144 @@
             window.location = "/App/ManagementReviews/CreateOrEdit/"
         });
 
-        var chartdata = _managementReviewsService.getChartDataWithStatus({
-            id: 0
-        }).done(function (data) {
-            debugger;
+        //var chartdata = _managementReviewsService.getChartDataWithStatus({
+        //    id: 0
+        //}).done(function (data) {
+        //    debugger;
 
-            // var randomScalingFacto = one;
-            var randomScalingFactor = function () { 22 };
-            //var randomScalingFactor1 = function () { return two };
-            //var randomScalingFactor2 = function () { return three };
-            // var barChartData = chartdata;
-            var randomScalingFactor = function () {
-                return (Math.random() > 0.5 ? 1.0 : -1.0) * Math.round(Math.random() * 100);
-            };
-            var randomColorFactor = function () {
-                return Math.round(Math.random() * 255);
-            };
-            var randomColor = function () {
-                return 'rgba(' +
-                    randomColorFactor() +
-                    ',' +
-                    randomColorFactor() +
-                    ',' +
-                    randomColorFactor() +
-                    ',.7)';
-            };
+        //    // var randomScalingFacto = one;
+        //    var randomScalingFactor = function () { 22 };
+        //    //var randomScalingFactor1 = function () { return two };
+        //    //var randomScalingFactor2 = function () { return three };
+        //    // var barChartData = chartdata;
+        //    var randomScalingFactor = function () {
+        //        return (Math.random() > 0.5 ? 1.0 : -1.0) * Math.round(Math.random() * 100);
+        //    };
+        //    var randomColorFactor = function () {
+        //        return Math.round(Math.random() * 255);
+        //    };
+        //    var randomColor = function () {
+        //        return 'rgba(' +
+        //            randomColorFactor() +
+        //            ',' +
+        //            randomColorFactor() +
+        //            ',' +
+        //            randomColorFactor() +
+        //            ',.7)';
+        //    };
 
-            var barChartData = chartdata;
-
-
-
-            var ctx = document.getElementById("barChart").getContext("2d");
-
-            Chart.Bar(ctx,
-                {
-                    data: barChartData,
-                    options: {
-                        responsive: true,
-                        hoverMode: 'label',
-                        hoverAnimationDuration: 400,
-                        stacked: false,
-                        tooltips: {
-                            mode: "label",
-                            callbacks: {
-                                title: function (tooltipItem, data) {
-
-                                    return tooltipItem[0].xLabel;
-                                },
-                                label: function (tooltipItem, data) {
-
-                                    if (tooltipItem.datasetIndex === 0) {
-                                        return "Completed: " + tooltipItem.yLabel;
-                                    } else if (tooltipItem.datasetIndex === 1) {
-                                        return "Not Completed: " + tooltipItem.yLabel;
-                                    }
-                                },
-                                beforeTitle: function () {
-                                    return "";
-                                },
-                                afterTitle: function () {
-                                    return "";
-                                },
-                                beforeBody: function () {
-                                    return "";
-                                },
-                                afterBody: function () {
-                                    return "";
-                                },
-                                beforeFooter: function () {
-                                    return "";
-                                },
-                                footer: function () {
-                                    return "";
-                                },
-                                afterFooter: function () {
-                                    return "";
-                                },
-                            }
-                        },
-                        scales: {
-                            yAxes: [
-                                {
-                                    scaleLabel: {
-                                        display: false,
-                                        labelString: '# of Failures Reported'
-                                    },
-                                    type: "linear",
-                                    // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
-                                    display: true,
-                                    position: "left",
-                                    id: "y-axis-1",
-                                    ticks: {
-                                        suggestedMin: 0 // minimum will be 0, unless there is a lower value.
-                                        // OR //
-                                        //beginAtZero: true   // minimum value will be 0.,
-
-                                    }
-                                }, {
-                                    scaleLabel: {
-                                        display: false,
-                                        labelString: 'Open'
-                                    },
-                                    type: "bar",
-                                    // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
-                                    display: true,
-                                    position: "left",
-                                    id: "y-axis-1",
-                                    ticks: {
-                                        userCallback: function (value, index, values) {
-                                            // Convert the number to a string and splite the string every 3 charaters from the end
-                                            //value = value.toString();
-                                            //value = value.split(/(?=(?:...)*$)/);
-
-                                            //// Convert the array to a string and format the output
-                                            //value = value.join('.');
-                                            return value;
-                                        }
-                                    },
-                                    gridLines: {
-                                        drawOnChartArea: false
-                                    }
-                                }
-                            ],
-                            xAxes: [
-                                {
-                                    ticks: {
-                                        minRotation: 90,
-                                        maxRotation: 90,
-                                        autoSkip: false
-                                    }
-                                }
-                            ]
-                        }
-
-                    }
-                });
+        //    var barChartData = chartdata;
 
 
-        })
+
+        //    var ctx = document.getElementById("barChart").getContext("2d");
+
+        //    Chart.Bar(ctx,
+        //        {
+        //            data: barChartData,
+        //            options: {
+        //                responsive: true,
+        //                hoverMode: 'label',
+        //                hoverAnimationDuration: 400,
+        //                stacked: false,
+        //                tooltips: {
+        //                    mode: "label",
+        //                    callbacks: {
+        //                        title: function (tooltipItem, data) {
+
+        //                            return tooltipItem[0].xLabel;
+        //                        },
+        //                        label: function (tooltipItem, data) {
+
+        //                            if (tooltipItem.datasetIndex === 0) {
+        //                                return "Completed: " + tooltipItem.yLabel;
+        //                            } else if (tooltipItem.datasetIndex === 1) {
+        //                                return "Not Completed: " + tooltipItem.yLabel;
+        //                            }
+        //                        },
+        //                        beforeTitle: function () {
+        //                            return "";
+        //                        },
+        //                        afterTitle: function () {
+        //                            return "";
+        //                        },
+        //                        beforeBody: function () {
+        //                            return "";
+        //                        },
+        //                        afterBody: function () {
+        //                            return "";
+        //                        },
+        //                        beforeFooter: function () {
+        //                            return "";
+        //                        },
+        //                        footer: function () {
+        //                            return "";
+        //                        },
+        //                        afterFooter: function () {
+        //                            return "";
+        //                        },
+        //                    }
+        //                },
+        //                scales: {
+        //                    yAxes: [
+        //                        {
+        //                            scaleLabel: {
+        //                                display: false,
+        //                                labelString: '# of Failures Reported'
+        //                            },
+        //                            type: "linear",
+        //                            // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
+        //                            display: true,
+        //                            position: "left",
+        //                            id: "y-axis-1",
+        //                            ticks: {
+        //                                suggestedMin: 0 // minimum will be 0, unless there is a lower value.
+        //                                // OR //
+        //                                //beginAtZero: true   // minimum value will be 0.,
+
+        //                            }
+        //                        }, {
+        //                            scaleLabel: {
+        //                                display: false,
+        //                                labelString: 'Open'
+        //                            },
+        //                            type: "bar",
+        //                            // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
+        //                            display: true,
+        //                            position: "left",
+        //                            id: "y-axis-1",
+        //                            ticks: {
+        //                                userCallback: function (value, index, values) {
+        //                                    // Convert the number to a string and splite the string every 3 charaters from the end
+        //                                    //value = value.toString();
+        //                                    //value = value.split(/(?=(?:...)*$)/);
+
+        //                                    //// Convert the array to a string and format the output
+        //                                    //value = value.join('.');
+        //                                    return value;
+        //                                }
+        //                            },
+        //                            gridLines: {
+        //                                drawOnChartArea: false
+        //                            }
+        //                        }
+        //                    ],
+        //                    xAxes: [
+        //                        {
+        //                            ticks: {
+        //                                minRotation: 90,
+        //                                maxRotation: 90,
+        //                                autoSkip: false
+        //                            }
+        //                        }
+        //                    ]
+        //                }
+
+        //            }
+        //        });
+
+
+        //})
 
 
         function getManagementReviews() {
@@ -555,6 +555,41 @@
             }
         });
 
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href") // activated tab
+            debugger;
+
+
+
+            if (target == "#js_pill_border_icon-2") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/ManagementReviews/GetStatsVC',
+                    dataType: "html",
+                    //  data: { IsList: true },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+                        $("#js_pill_border_icon-2").html("");
+                        $("#js_pill_border_icon-2").html(data);
+                        // activate Nestable for list 1
+
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+            }
+
+        });
 
     });
 })();

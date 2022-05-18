@@ -15,6 +15,7 @@ using System.Text;
 using System.Linq;
 using GRC.Authorization.Users;
 using System.Dynamic;
+using Abp.Domain.Repositories;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -24,11 +25,13 @@ namespace GRC.Web.Areas.App.Controllers
     {
         private readonly ITodolistsAppService _todolistsAppService;
         private readonly UserManager _userManager;
+        private readonly IRepository<TodoStatus> _todoStatusRepository;
 
-        public TodolistsController(ITodolistsAppService todolistsAppService, UserManager userManager)
+        public TodolistsController(IRepository<TodoStatus> todoStatusRepository, ITodolistsAppService todolistsAppService, UserManager userManager)
         {
             _todolistsAppService = todolistsAppService;
             _userManager = userManager;
+            _todoStatusRepository = todoStatusRepository;
         }
 
         public async Task<ActionResult> Index()
@@ -44,7 +47,7 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 [AbpMvcAuthorize(AppPermissions.Pages_Todolists_Create, AppPermissions.Pages_Todolists_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+			public async Task<PartialViewResult> CreateOrEdit(int? id)
 			{
 				GetTodolistForEditOutput getTodolistForEditOutput;
 
@@ -65,8 +68,8 @@ namespace GRC.Web.Areas.App.Controllers
 					TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),                
 				};
 
-				return View(viewModel);
-			}
+            return PartialView("_CreateOrEdit", viewModel);
+        }
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_Todolists_Create, AppPermissions.Pages_Todolists_Edit)]
@@ -118,8 +121,26 @@ namespace GRC.Web.Areas.App.Controllers
 
         [HttpPost]
         //    [AbpAllowAnonymous]
-        public async Task<ActionResult> GetTasks(int? Assignedto, int? Status, int? Priority)
+        public async Task<ActionResult> GetTasks(int? Assignedto, int? Status, int? Priority,int FilterBy)
         {
+            //  var TaskStatusList = _todoStatusRepository.GetAll();
+            //        var viewModel = (from at in _todoStatusRepository.GetAll()
+            //                         join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Status
+            //                         //into gj
+            //                         //from subpet in gj.DefaultIfEmpty()
+            //                         //where subpet != null
+            //                         select new
+            //                         {
+            //                             Title = tl == null ? string.Empty : tl.Title,
+            //                             DueDate = tl == null ? string.Empty : tl.DueDate.ToString("dd/MM/yyyy"),
+            //                             RId = tl == null ? 0 : tl.Id,
+            //                             Creator = tl == null ? null : tl.CreatorUserId,
+            //                             TaskStatus = tl == null ? null : tl.Status,
+            //                             User = tl == null ? null : tl.AssignedTo,
+            //                             StatusName = at.Name ,
+            //                             Id = at.Id ,
+            //                             Prioriy = tl == null ? null : tl.Priority
+            //                         }).AsQueryable();
             var TaskStatusList = new List<TaskStatuses>
     {
         new TaskStatuses { Id = 1,  StatusName= "New" },
@@ -133,17 +154,18 @@ namespace GRC.Web.Areas.App.Controllers
                              join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Status
                              //into gj
                              //from subpet in gj.DefaultIfEmpty()
-                                 //where subpet != null
+                             //where subpet != null
                              select new {
                                  Title = tl == null ? string.Empty : tl.Title,
-                                 DueDate = tl == null ? string.Empty : tl.DueDate.ToString("dd/MM/yyyy"),
+                                 DueDate = tl == null ? string.Empty : tl.DueDate == null ? "" : tl.DueDate.Value.ToString("dd/MM/yyyy"),
                                  RId = tl == null ? 0 : tl.Id,
-                                 Creator = tl == null ? null : tl.CreatorUserId,
-                                 TaskStatus = tl == null ? null : tl.Status,
-                                 User = tl == null ? null : tl.AssignedTo,
+                                 Creator = tl == null ? null : tl.CreatorUserId == null ? null : tl.CreatorUserId,
+                                 Assignee= tl == null ? null : tl.AssignedToFk == null ? null : String.Format("{0}{1}",tl.AssignedToFk.Name[0], tl.AssignedToFk.Surname[0]),
+                                 TaskStatus = tl == null ? null : tl.Status == null ? null : tl.Status,
+                                 User = tl == null ? null : tl.AssignedTo == null ? null : tl.AssignedTo,
                                  StatusName = at?.StatusName ?? string.Empty,
                                  Id = at?.Id ?? null,
-                                 Prioriy = tl == null ? null : tl.Priority
+                                 Prioriy = tl == null ? null : tl.Priority == null ? null : tl.Priority
                              }).AsQueryable();
             if (Assignedto != null)
             {

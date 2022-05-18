@@ -27,16 +27,19 @@
                 },
 
                 show: function () {
+                    debugger;
                     var repeaterItems = $('span[id="increment"]').length;
                     $(this).find("span[id='increment'").text(repeaterItems);
                     var id = $(this).find("a")[1].id;
                    $(this).find("a[id='" + id + "'").attr('id', "0");
-
+                    $(this).find("a[id='0'").hide();
 
                     $(this).slideDown();
                 },
 
                 hide: function (deleteElement) {
+                    debugger;
+
                     var id = $(this).find("a")[1].id;
                     var repeaterItems = $(".repeat").find('span[id="increment"]').length;
                     var innettext = this.innerText;
@@ -45,7 +48,7 @@
                         app.localize('AreYouSure'),
                         function (isConfirmed) {
                             if (isConfirmed) {
-                                if (id != "") {
+                                if (id != "0") {
                                     _fiveWhiesService.delete({
                                         id: id
                                     }).done(function () {
@@ -102,6 +105,10 @@
                 }
             });
 
+
+            modal.find('#CARId').val($("#id").val());
+
+
         };
         abp.event.on('app.GetFiveWhy', function (data) {
             getFiveWhyTable(data);
@@ -114,7 +121,7 @@
                 dataType: "html",
                 type: "post",
                 url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
-                data: { id: $("#Parentid").val(), Type: data.Type },
+                data: { id: $("#ParentLeadid").val(), Type: data.Type },
                 async: false,
                 success: function (data) {
                     debugger;
@@ -156,7 +163,7 @@
                             $(this).find("span[id='increment'").text(repeaterItems);
                             var id = $(this).find("a")[1].id;
                             $(this).find("a[id='" + id + "'").attr('id', "0");
-
+                            $(this).find("a[id='0'").hide();
 
                             $(this).slideDown();
                         },
@@ -171,7 +178,7 @@
                                 app.localize('AreYouSure'),
                                 function (isConfirmed) {
                                     if (isConfirmed) {
-                                        if (id != "") {
+                                        if (id != "0") {
                                             _fiveWhiesService.delete({
                                                 id: id
                                             }).done(function () {

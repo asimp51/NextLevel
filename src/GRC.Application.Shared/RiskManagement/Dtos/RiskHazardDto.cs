@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Abp.Application.Services.Dto;
+using GRC.MRM.Dtos;
 
 namespace GRC.RiskManagement.Dtos
 {
@@ -49,6 +50,7 @@ namespace GRC.RiskManagement.Dtos
 		public virtual List<RiskMitigationDto> RiskMitigations { get; set; }
 		public virtual List<RiskHazardResponsibiltyDto> RiskHazardResponsibilties { get; set; }
 
+		public virtual List<TodolistDto> Todolists { get; set; }
 
 	}
 }

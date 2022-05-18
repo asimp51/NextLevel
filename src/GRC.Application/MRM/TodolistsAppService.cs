@@ -159,10 +159,13 @@ namespace GRC.MRM
 				Id = await _todolistRepository.InsertAndGetIdAsync(todolist);
 				await CurrentUnitOfWork.SaveChangesAsync();
 				ObjectMapper.Map<TodolistDto>(todolist);
-				var user = await UserManager.GetUserByIdAsync(input.AssignedTo.Value);
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
-
-            }
+				if (input.AssignedTo != null)
+				{
+					var user = await UserManager.GetUserByIdAsync(input.AssignedTo.Value);
+					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+				}
+				
+			}
             else
             {
                 var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
@@ -215,9 +218,10 @@ namespace GRC.MRM
          }
 		public async Task<List<TodolistDto>> GetTasks()
 		{
-			var Tasks = ObjectMapper.Map<List<TodolistDto>>((from at in await _todolistRepository.GetAllListAsync()
-														//	   where /*at.AssignedTo == AbpSession.UserId.Value &&*/ at.ModuleId != 2
-															   select at).ToList());
+			var Tasks = ObjectMapper.Map<List<TodolistDto>>(_todolistRepository.GetAll()
+															 .Include(e => e.AssignedToFk));
+																 //	   where /*at.AssignedTo == AbpSession.UserId.Value &&*/ at.ModuleId != 2
+															 //.Select(c=>c).ToList());
 			return Tasks;
 		}
 		public async Task<FileDto> GetTodolistsToExcel(GetAllTodolistsForExcelInput input)

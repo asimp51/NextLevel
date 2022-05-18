@@ -31,5 +31,7 @@ namespace GRC.MRM
 
 		Task<dynamic> MRMByDepartmentChart();
 		Task<dynamic> MRMByMeetingTypeChart();
+		Task<dynamic> ByMeetingTypeCount();
+
 	}
 }

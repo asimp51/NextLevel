@@ -13,8 +13,9 @@ namespace GRC.CAR.Dtos
 		
 		
 		public int? ParentId { get; set; }
-		
-		
+		public int? CARId { get; set; }
+
+
 		public string Code { get; set; }
 		
 		

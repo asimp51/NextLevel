@@ -1032,8 +1032,10 @@
                 $("a[id='"+ agid+"'").html("<i class='fal fa-sticky-note'></i> Edit Note");
 
                 $("#minuteId").val(data.id);
+               
 
-                abp.event.trigger('app.createOrEditAgendaTaskModalSaved');
+                
+                abp.event.trigger('app.createOrEditTodoModalSaved');
                 abp.event.trigger('app.UpdateAgendaProgress', {
                     id: data.agendaId,
                 });

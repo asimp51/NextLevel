@@ -23,6 +23,8 @@ namespace GRC.CAR
     {
 		 private readonly IRepository<FiveWhy> _fiveWhyRepository;
 		 private readonly IFiveWhiesExcelExporter _fiveWhiesExcelExporter;
+		private readonly ICorrectiveActionsAppService _correctiveActionsAppService;
+
 		public IAsyncQueryableExecuter AsyncQueryableExecuter
 		{
 			get;
@@ -30,11 +32,11 @@ namespace GRC.CAR
 		}
 
 
-		public FiveWhiesAppService(IRepository<FiveWhy> fiveWhyRepository, IFiveWhiesExcelExporter fiveWhiesExcelExporter ) 
+		public FiveWhiesAppService(ICorrectiveActionsAppService correctiveActionsAppService,IRepository<FiveWhy> fiveWhyRepository, IFiveWhiesExcelExporter fiveWhiesExcelExporter ) 
 		  {
 			_fiveWhyRepository = fiveWhyRepository;
 			_fiveWhiesExcelExporter = fiveWhiesExcelExporter;
-			
+			_correctiveActionsAppService = correctiveActionsAppService;
 		  }
 
 		 public async Task<PagedResultDto<GetFiveWhyForViewDto>> GetAll(GetAllFiveWhiesInput input)
@@ -134,6 +136,14 @@ namespace GRC.CAR
 				await CurrentUnitOfWork.SaveChangesAsync();
 
 			}
+			if(input.ParentId==null)
+            {
+				var car =new CreateOrEditCorrectiveActionDto{
+					Id=input.CARId,
+					FiveId=Id
+                };
+				await _correctiveActionsAppService.UpdateFive(car);
+			}
 			return Id;
          }
 
@@ -141,25 +151,37 @@ namespace GRC.CAR
          {
             var fiveWhy = await _fiveWhyRepository.FirstOrDefaultAsync((int)input.Id);
 			fiveWhy.Question = input.Question;
-
+			await _fiveWhyRepository.UpdateAsync(fiveWhy);
+			await CurrentUnitOfWork.SaveChangesAsync();
 			//input.ParentId = fiveWhy.ParentId;
 			foreach (var itm in input.Whys)
 			{
-				var fiveWhy1 = ObjectMapper.Map<FiveWhy>(itm);
-				fiveWhy1.ParentId = input.Id;
-
-				if (AbpSession.TenantId != null)
+				var fiveWhy1 = await _fiveWhyRepository.FirstOrDefaultAsync((int)itm.Id);
+				if (fiveWhy1 == null)
 				{
-					fiveWhy1.TenantId = (int?)AbpSession.TenantId;
-				}
-				fiveWhy1.Code = await GetNextChildCodeAsync(fiveWhy1.ParentId);
+					fiveWhy1 = ObjectMapper.Map<FiveWhy>(itm);
+					fiveWhy1.ParentId = input.Id;
 
-				await _fiveWhyRepository.InsertAsync(fiveWhy1);
-				await CurrentUnitOfWork.SaveChangesAsync();
+					if (AbpSession.TenantId != null)
+					{
+						fiveWhy1.TenantId = (int?)AbpSession.TenantId;
+					}
+					fiveWhy1.Code = await GetNextChildCodeAsync(fiveWhy1.ParentId);
+
+					await _fiveWhyRepository.InsertAsync(fiveWhy1);
+					await CurrentUnitOfWork.SaveChangesAsync();
+				}
+                else
+                {
+					//ObjectMapper.Map(input, fiveWhy1);
+					fiveWhy1.Question = itm.Question;
+					await _fiveWhyRepository.UpdateAsync(fiveWhy1);
+
+
+				}
 
 			}
-			await _fiveWhyRepository.UpdateAsync(fiveWhy);
-			await CurrentUnitOfWork.SaveChangesAsync();
+			
 
 		}
 
