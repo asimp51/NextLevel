@@ -14,7 +14,9 @@ namespace GRC.RiskManagement
         Task<PagedResultDto<GetRiskForViewDto>> GetAll(GetAllRisksInput input);
 
         Task<GetRiskForViewDto> GetRiskForView(int id);
+		Task<GetRiskForViewDto> GetRiskReport(int id);
 
+		
 		Task<GetRiskForViewDto> RiskRegister(int[] id);
 
 
@@ -22,6 +24,12 @@ namespace GRC.RiskManagement
 
 		Task<object> CreateOrEdit(CreateOrEditRiskDto input);
 		Task<dynamic> GetRiskAssessment(int id);
+		Task<dynamic> RiskTypeByBaseRiskReport(int id);
+
+		Task<dynamic> ResidualeRiskChartForReport(int id);
+
+		Task<dynamic> BaseRiskChartForReport(int id);
+
 
 		Task Delete(EntityDto input);
 

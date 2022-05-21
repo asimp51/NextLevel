@@ -18,12 +18,14 @@
 
 
         var _viewRiskModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/Risks/ViewriskModal',
+            viewUrl: abp.appPath + 'App/Risks/GetReport',
             modalClass: 'ViewRiskModal'
         });
 
+        $(document).on('click', '.rpt', function () {
 
-
+            _viewRiskModal.open({ Id: this.id });
+        });
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
@@ -144,6 +146,7 @@
                             <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/Risks/CreateOrEdit/${full.risk.id}' title='Go to Meeting'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
+<a class="btn btn-sm btn-icon btn-inline-block mr-1 rpt" href="#"  id="${full.risk.id}"   title="Print"><span><i class="fal fa-print"></i></span></a>
                        
                         </div>`;
 
@@ -365,6 +368,16 @@
                     app.downloadTempFile(result);
                 });
         });
+        $(document).on('click', '#Exportxcel', function () {
+            $('#myTable').tableExport({
+                type: 'excel',
+                fileName: 'Risk Register',
+                //htmlContent: true,
+                //rtl: false,//abp.localization.currentLanguage.name
+                //htmlHyperlink: 'content'
+            });
+
+        });
 
         abp.event.on('app.createOrEditRiskModalSaved', function () {
             getRisks();
@@ -429,7 +442,255 @@
 
                         $("#SelectedRegister").html("");
                         $("#SelectedRegister").html(data);
-                        // record= data;
+                        var rows_selected = [];
+                        var detailRows = [];
+                        var _$risksTable = $('#RisksTableRegister');
+                        var _risksService = abp.services.app.risks;
+
+                        var dataTable = _$risksTable.DataTable({
+                            paging: true,
+                            serverSide: true,
+                            processing: true,
+                            bFilter: false,
+
+                            listAction: {
+                                ajaxFunction: _risksService.getAll,
+                                inputFilter: function () {
+                                    return {
+                                        filter: $('#RisksTableFilter').val(),
+                                        titleFilter: $('#TitleFilterId').val(),
+                                        descriptionFilter: $('#DescriptionFilterId').val(),
+                                        minRiskTypeFilter: $('#MinRiskTypeFilterId').val(),
+                                        maxRiskTypeFilter: $('#MaxRiskTypeFilterId').val(),
+                                        minRiskScopeFilter: $('#MinRiskScopeFilterId').val(),
+                                        maxRiskScopeFilter: $('#MaxRiskScopeFilterId').val(),
+                                        //minDueDateFilter:  getDateFilter($('#MinDueDateFilterId')),
+                                        //maxDueDateFilter:  getDateFilter($('#MaxDueDateFilterId')),
+                                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
+                                    };
+                                }
+                            },
+
+                            "fnCreatedRow": function (nRow, aData, iDataIndex) {
+                                $(nRow).attr('id', "Ri" + aData.risk.id);
+                            },
+                            'rowCallback': function (nRow, aData, iDataIndex) {
+                                // Get row ID
+                                var rowId = aData.risk.id;
+                                // If row ID is in the list of selected row IDs
+                                if ($.inArray(rowId, rows_selected) !== -1) {
+                                    $(nRow).find('input[type="checkbox"]').prop('checked', true);
+                                    $(nRow).addClass('selected');
+                                }
+                            },
+                            columnDefs: [
+
+                                {
+                                    'targets': 0,
+                                    'searchable': false,
+                                    'orderable': false,
+                                    "visible": true,
+                                    'width': '1%',
+                                    'className': 'dt-body-center',
+                                    'render': function (data, type, full, meta) {
+                                        return "<input id=" + full.risk.id + " name=" + full.risk.id + "  type='checkbox'>";
+                                    }
+
+                                    // 'targets': 0,
+
+                                    //'render': function (data, type, row, meta) {
+                                    //    if (type === 'display') {
+                                    //        data = '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>';
+                                    //    }
+
+                                    //    return data;
+                                    //},
+                                    //'checkboxes': {
+                                    //    'selectRow': true,
+                                    //    'selectAllRender': '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>'
+                                    //}
+                                },
+                                {
+                                    targets: 1,
+                                    data: "risk.title",
+                                    name: "title"
+                                },
+                                //{
+                                //	targets: 2,
+                                //	 data: "risk.description",
+                                //	 name: "description"
+                                //},
+                                //{
+                                //	targets: 3,
+                                //	 data: "risk.riskType",
+                                //	 name: "riskType"
+                                //},
+                                //{
+                                //	targets: 4,
+                                //	 data: "risk.riskScope",
+                                //	 name: "riskScope"
+                                //},
+                                //{
+                                //	targets: 5,
+                                //	 data: "risk.dueDate",
+                                //	 name: "dueDate" ,
+                                //render: function (dueDate) {
+                                //	if (dueDate) {
+                                //		return moment(dueDate).format('L');
+                                //	}
+                                //	return "";
+                                //}
+
+                                //},
+                                {
+                                    targets: 2,
+                                    data: "organizationUnitDisplayName",
+                                    name: "organizationUnitFk.displayName"
+                                },
+                                {
+                                    targets: 3,
+                                    data: "risk.creationTime",
+                                    render: function (creationTime) {
+                                        return moment(creationTime).format('L');
+                                    }
+                                }
+                            ]
+                        });
+
+
+                        $('#RisksTableRegister tbody').on('click', 'input[type="checkbox"]', function (e) {
+                            debugger;
+                            var $row = $(this).closest('tr');
+                            // Get row data
+                            var data = dataTable.row($row).data();
+
+                            // Get row ID
+                            var rowId = data.risk.id;
+
+                            // Determine whether row ID is in the list of selected row IDs
+                            var index = $.inArray(rowId, rows_selected);
+
+                            // If checkbox is checked and row ID is not in list of selected row IDs
+                            if (this.checked && index === -1) {
+                                rows_selected.push(rowId);
+
+                                // Otherwise, if checkbox is not checked and row ID is in list of selected row IDs
+                            }
+                            else if (!this.checked && index !== -1) {
+                                rows_selected.splice(index, 1);
+                            }
+                            else if (this.checked && index >= 0) {
+                                rows_selected.splice(index, 1);
+                                $row.attr("checked", false);
+                            }
+                            if (this.checked) {
+                                $row.addClass('selected');
+                            } else {
+                                $row.removeClass('selected');
+                            }
+
+                            //populate Destination grid
+                            //  InventoryStockDestination(rows_selected)
+                            // Update state of "Select all" control
+                            updateDataTableSelectAllCtrl(dataTable);
+
+                            // Prevent click event from propagating to parent
+                            e.stopPropagation();
+                        });
+                        // Handle click on table cells with checkboxes
+                        $('#RisksTableRegister').on('click', 'tbody td, thead th:first-child', function (e) {
+                            $(this).parent().find('input[type="checkbox"]').trigger('click');
+                        });
+
+                        // Handle click on "Select all" control
+                        $('thead input[name="select_all"]', dataTable.table().container()).on('click', function (e) {
+                            if (this.checked) {
+                                $('#RisksTableRegister tbody input[type="checkbox"]:not(:checked)').trigger('click');
+                            } else {
+                                $('#RisksTableRegister tbody input[type="checkbox"]:checked').trigger('click');
+                            }
+
+                            // Prevent click event from propagating to parent
+                            e.stopPropagation();
+                        });
+
+                        // Handle table draw event
+                        dataTable.on('draw', function () {
+                            // Update state of "Select all" control
+                            updateDataTableSelectAllCtrl(dataTable);
+                        });
+
+
+
+
+
+
+                        $('#CreateRiskReport').click(function () {
+                            debugger
+                            var IdsObj = rows_selected;// $(".riskspec").filter(":checked").map(function () { return this.id });
+
+                            $.ajax({
+                                type: "POST",
+                                url: abp.appPath + 'App/Risks/GetRiskRegister',
+                                dataType: "html",
+                                data: { RiskId: IdsObj },
+                                async: false,
+                                success: function (data) {
+                                    //debugger
+                                    abp.ui.clearBusy();
+
+                                    $("#SelectedRegister").html("");
+                                    $("#SelectedRegister").html(data);
+                                    // record= data;
+
+
+                                },
+                                error: function (data) {
+
+                                },
+                            });
+
+                        });
+
+
+
+
+
+
+
+
+                        // Updates "Select all" control in a data table
+
+                        function updateDataTableSelectAllCtrl(table) {
+                            var $table = table.table().node();
+                            var $chkbox_all = $('tbody input[type="checkbox"]', $table);
+                            var $chkbox_checked = $('tbody input[type="checkbox"]:checked', $table);
+                            var chkbox_select_all = $('thead input[name="select_all"]', $table).get(0);
+
+                            // If none of the checkboxes are checked
+                            if ($chkbox_checked.length === 0) {
+                                chkbox_select_all.checked = false;
+                                if ('indeterminate' in chkbox_select_all) {
+                                    chkbox_select_all.indeterminate = false;
+                                }
+
+                                // If all of the checkboxes are checked
+                            } else if ($chkbox_checked.length === $chkbox_all.length) {
+                                chkbox_select_all.checked = true;
+                                if ('indeterminate' in chkbox_select_all) {
+                                    chkbox_select_all.indeterminate = false;
+                                }
+
+                                // If some of the checkboxes are checked
+                            } else {
+                                chkbox_select_all.checked = true;
+                                if ('indeterminate' in chkbox_select_all) {
+                                    chkbox_select_all.indeterminate = true;
+                                }
+                            }
+                        }
+
+
 
 
                     },
@@ -440,6 +701,49 @@
 
 
             }
+
+            if (target == "#js_pill_border_icon-13") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Risks/GetRiskRegister',
+                    dataType: "html",
+                    data: { IsTree: true },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+                        $("#nestable").html("");
+                        $("#nestable").html(data);
+                        // activate Nestable for list 1
+                        $('#nestable').nestable();
+                        //$('.dd').on('change', function () {
+                        //    return false;
+                        //});
+
+
+                        $('#nestable-menu').on('click', function (e) {
+                            var target = $(e.target), action = target.data('action');
+                            if (action === 'expand-all') {
+                                $('.dd').nestable('expandAll');
+                            }
+                            if (action === 'collapse-all') {
+                                $('.dd').nestable('collapseAll');
+                            }
+                        });
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+            }
+
 
         });
 

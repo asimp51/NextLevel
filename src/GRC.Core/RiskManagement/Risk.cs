@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 using System.Collections.Generic;
+using GRC.Authorization.Users;
 
 namespace GRC.RiskManagement
 {
@@ -22,6 +23,7 @@ namespace GRC.RiskManagement
 		public virtual int? RiskType { get; set; }
 
 		public virtual int? Progress { get; set; }
+		public virtual int? IsDeparment { get; set; }
 
 
 		public virtual int? RiskScope { get; set; }
@@ -34,6 +36,11 @@ namespace GRC.RiskManagement
 		
         [ForeignKey("OrganizationUnitId")]
 		public OrganizationUnit OrganizationUnitFk { get; set; }
+
+		public virtual long? ApprovalId { get; set; }
+
+		[ForeignKey("ApprovalId")]
+		public User UserFk { get; set; }
 
 		public virtual List<RiskActivity> RiskActivities { get; set; }
 

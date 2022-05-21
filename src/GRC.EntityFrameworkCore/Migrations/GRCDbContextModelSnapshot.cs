@@ -11876,6 +11876,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<long?>("ApprovalId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -11896,6 +11899,9 @@ namespace GRC.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<int?>("IsDeparment")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
@@ -11928,6 +11934,8 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApprovalId");
 
                     b.HasIndex("OrganizationUnitId");
 
@@ -11995,6 +12003,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<int?>("BaseMatrixScore")
+                        .HasColumnType("int");
+
                     b.Property<int?>("BaseRiskMatrixToolId")
                         .HasColumnType("int");
 
@@ -12052,6 +12063,9 @@ namespace GRC.Migrations
                     b.Property<int?>("IsResidualRiskAcceptable")
                         .HasColumnType("int");
 
+                    b.Property<int?>("LKId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
 
@@ -12063,6 +12077,12 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("NextRiskDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("NoOfControls")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ResidualMatrixScore")
+                        .HasColumnType("int");
 
                     b.Property<int?>("ResidualRiskMatrixToolId")
                         .HasColumnType("int");
@@ -12081,6 +12101,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("RiskTypeId")
                         .HasColumnType("int");
+
+                    b.Property<bool?>("TaskAssigned")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
@@ -13581,6 +13604,10 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.RiskManagement.Risk", b =>
                 {
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("ApprovalId");
+
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
                         .HasForeignKey("OrganizationUnitId");

@@ -31,7 +31,10 @@ namespace GRC.RiskManagement
 		public virtual int? BaseRiskMatrixToolId { get; set; }
 		
 		public virtual int? IsBaseRiskAcceptable { get; set; }
-		
+		public virtual int? NoOfControls { get; set; }
+		public virtual bool? TaskAssigned { get; set; }
+
+
 		public virtual int? IsContigencyPlan { get; set; }
 		public virtual DateTime? NextRiskDate { get; set; }
 
@@ -41,6 +44,11 @@ namespace GRC.RiskManagement
 		public virtual string FileName { get; set; }
 
 		public virtual int? FileSize { get; set; }
+
+		public virtual int? LKId { get; set; }
+		public virtual int? BaseMatrixScore { get; set; }
+		public virtual int? ResidualMatrixScore { get; set; }
+
 
 		public virtual string ContigencyPlan { get; set; }
 		

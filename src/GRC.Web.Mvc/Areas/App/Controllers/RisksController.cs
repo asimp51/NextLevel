@@ -112,15 +112,13 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<PartialViewResult> GetReport(int Id)
         {
 
-            var Report = await _riskHazardsAppService.GetRiskHazardReport(Id);
-            var model = new RiskHazardViewModel()
+            var Report = await _risksAppService.GetRiskReport(Id);
+            var model = new RiskViewModel()
             {
-                RiskHazard = Report
+                Risks = Report.Risks
 
             };
             
-
-
             return PartialView("_Report", model);
         }
 

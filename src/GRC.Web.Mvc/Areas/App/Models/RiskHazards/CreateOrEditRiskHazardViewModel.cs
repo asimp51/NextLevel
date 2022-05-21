@@ -33,7 +33,8 @@ public List<RiskHazardRiskActivityLookupTableDto> RiskHazardRiskActivityList { g
         new SelectListItem { Value = "2", Text = "Substitution" },
          new SelectListItem { Value = "3", Text = "Engineering/ Maint. Controls" },
         new SelectListItem { Value = "4", Text = "Administrative Controls" },
-         new SelectListItem { Value = "5", Text = "PPE's" }
+         new SelectListItem { Value = "5", Text = "PPE's" },
+                  new SelectListItem { Value = "6", Text = "Risk Sharing" }
 
 
     };

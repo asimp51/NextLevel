@@ -1,4 +1,5 @@
 ﻿using GRC.RiskManagement.Dtos;
+using GRC.Sessions.Dto;
 using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Models.Risks
@@ -6,7 +7,18 @@ namespace GRC.Web.Areas.App.Models.Risks
     public class RiskViewModel : GetRiskForViewDto
     {
         public List<RiskDto> Risks { get; set; }
+        public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
+        public string GetLogoUrl(string appPath, string logoSkin)
+        {
+            if (LoginInformations?.Tenant?.LogoId == null)
+            {
+                return appPath + $"Common/Images/thinkproxlogo.png";
+            }
+
+            //id parameter is used to prevent caching only.
+            return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
+        }
     }
 
     public class RiskMatrixViewModel

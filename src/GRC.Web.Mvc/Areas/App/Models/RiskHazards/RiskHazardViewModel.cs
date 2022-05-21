@@ -6,17 +6,6 @@ namespace GRC.Web.Areas.App.Models.RiskHazards
     public class RiskHazardViewModel : GetRiskHazardForViewDto
     {
 
-		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
-
-		public string GetLogoUrl(string appPath, string logoSkin)
-		{
-			if (LoginInformations?.Tenant?.LogoId == null)
-			{
-				return appPath + $"Common/Images/thinkproxlogo.png";
-			}
-
-			//id parameter is used to prevent caching only.
-			return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
-		}
+		
 	}
 }

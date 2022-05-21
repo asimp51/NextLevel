@@ -120,6 +120,48 @@ namespace GRC.RiskManagement
 			return risk;
 		}
 
+		public async Task<dynamic> BaseRiskChartForReport(int id)
+		{
+
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+				new  SqlParameter("@RiskId", id)
+			};
+
+			var risk = await _storeProcedureRepository.GetStoreProcedureService("BaseRiskChartForReport", parameters);
+
+
+			return risk;
+		}
+
+		public async Task<dynamic> ResidualeRiskChartForReport(int id)
+		{
+
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+				new  SqlParameter("@RiskId", id)
+			};
+
+			var risk = await _storeProcedureRepository.GetStoreProcedureService("ResidualeRiskChartForReport", parameters);
+
+
+			return risk;
+		}
+
+		public async Task<dynamic> RiskTypeByBaseRiskReport(int id)
+		{
+
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+				new  SqlParameter("@RiskId", id)
+			};
+
+			var risk = await _storeProcedureRepository.GetStoreProcedureService("RiskTypeByBaseRiskReport", parameters);
+
+
+			return risk;
+		}
+
 		[AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
 		 public async Task<GetRiskForEditOutput> GetRiskForEdit(EntityDto input)
          {
@@ -200,6 +242,19 @@ namespace GRC.RiskManagement
             await _riskRepository.DeleteAsync(input.Id);
          }
 
+		public async Task<GetRiskForViewDto> GetRiskReport(int Id)
+		{
+			var filteredRiskActivities =await _riskRepository.GetAll()
+						.Include(e => e.OrganizationUnitFk).Include(e => e.RiskActivities)
+						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskImpactFk).Include(e => e.RiskActivities)
+						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskTypeFk).Include(e => e.RiskActivities)
+						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskMitigations).Include(e => e.RiskActivities)
+						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskHazardResponsibilties).ThenInclude(e => e.UserFk)
+						.Where(e => e.Id== Id).ToListAsync();
+
+			var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities) };
+			return output;
+		}
 
 		public async Task <GetRiskForViewDto> RiskRegister(int[] id)
 		{
