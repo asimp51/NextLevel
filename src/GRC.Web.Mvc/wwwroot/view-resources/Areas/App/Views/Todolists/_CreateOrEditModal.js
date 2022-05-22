@@ -140,7 +140,36 @@
             _$todolistInformationForm.find('input[name=assignedTo]').val('');
         });
 
+        //$(document).on("change", '#consent', function () {
+        //    if (this.checked) {
+        //        if (!_$todolistInformationForm.valid()) {
+        //            return;
+        //        }
+        //        if ($('#Todolist_AssignedTo').prop('required') && $('#Todolist_AssignedTo').val() == '') {
+        //            abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+        //            return;
+        //        }
 
+        //        var todolist = _$todolistInformationForm.serializeFormToObject();
+
+        //        _modalManager.setBusy(true);
+        //        _todolistsService.createOrEdit(
+        //            todolist
+        //        ).done(function () {
+        //            abp.notify.info(app.localize('SavedSuccessfully'));
+        //            _modalManager.close();
+        //            debugger;
+        //            abp.event.trigger('app.UpdateKanbanBoard');
+        //            abp.event.trigger('app.createOrEditTodoModalSaved');
+        //            abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val() });
+        //            abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
+
+
+        //        }).always(function () {
+        //            _modalManager.setBusy(false);
+        //        });
+        //    }
+        //});
 
         this.save = function () {
             if (!_$todolistInformationForm.valid()) {

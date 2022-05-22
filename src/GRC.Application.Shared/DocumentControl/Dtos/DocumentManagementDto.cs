@@ -21,6 +21,7 @@ namespace GRC.DocumentControl.Dtos
 
 		public virtual int? MediaTypeId { get; set; }
 
+		public int? Progress { get; set; }
 
 		public int? DisposalMethodId { get; set; }
 

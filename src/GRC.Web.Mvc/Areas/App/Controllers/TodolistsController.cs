@@ -146,6 +146,7 @@ namespace GRC.Web.Areas.App.Controllers
         new TaskStatuses { Id = 1,  StatusName= "New" },
         new TaskStatuses { Id = 2, StatusName = "In Progress" },
         new TaskStatuses { Id = 3, StatusName = "On Hold" },
+        new TaskStatuses { Id = 5, StatusName = "Overdue" },
         new TaskStatuses { Id = 4, StatusName = "Completed" },
 
 
@@ -190,7 +191,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                 kanban.id = itm.Id.ToString();
                 kanban.title = itm.StatusName;
-                kanban.@class = (itm.StatusName == "New" ? "light-primary" : itm.StatusName == "In Progress" ? "light-danger" : itm.StatusName == "On Hold" ? "light-dark" : "light-success");
+                kanban.@class = (itm.StatusName == "New" ? "light-primary" : itm.StatusName == "In Progress" ? "light-danger" : itm.StatusName == "On Hold" ? "light-dark" :  itm.StatusName == "Overdue" ? "light-warning" : "light-success");
                 Datakanban.Add(kanban);
 
             }

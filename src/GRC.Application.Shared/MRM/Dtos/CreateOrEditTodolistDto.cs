@@ -29,6 +29,8 @@ namespace GRC.MRM.Dtos
 		
 		
 		 public long? AssignedTo { get; set; }
+		public List<long> UserIds { get; set; }
+
 
 		public int ModuleId { get; set; }
 		public int MasterRecordId { get; set; }

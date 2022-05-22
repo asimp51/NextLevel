@@ -64,7 +64,7 @@ namespace GRC.RiskManagement.Dtos
 		 
 		 		 public int? RiskActivityId { get; set; }
 		public RiskImpactDto RiskImpactFk { get; set; }
-
+	
 
 		public RiskTypeDto RiskTypeFk { get; set; }
 

@@ -63,8 +63,16 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskAnalytics
                 int k = 0;
                 foreach (var item in anonymousDictionary)
                 {
+                    if(item.Key=="")
+                    {
+                        array1[k] = "{ role: 'style' }";
+                    }
+                    else
+                    {
+                        array1[k] = item.Key;
 
-                    array1[k] = item.Key;
+                    }
+                 //   array1[k] = item.Key;
 
                     k++;
 

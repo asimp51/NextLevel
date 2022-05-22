@@ -2931,6 +2931,9 @@ namespace GRC.Migrations
                     b.Property<string>("ProcessOwner")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("Progress")
+                        .HasColumnType("int");
+
                     b.Property<string>("Purpose")
                         .HasColumnType("nvarchar(max)");
 

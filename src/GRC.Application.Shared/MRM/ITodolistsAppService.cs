@@ -25,6 +25,7 @@ namespace GRC.MRM
 		Task Delete(EntityDto input);
 
 		Task Update(CreateOrEditTodolistDto input);
+		Task AddDocTask(CreateOrEditTodolistDto input);
 
 
 		Task<FileDto> GetTodolistsToExcel(GetAllTodolistsForExcelInput input);

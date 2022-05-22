@@ -198,6 +198,15 @@
 
                                                                     </div>
                                                                 </div>
+                                                                <div class="col-md-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NoOfControls")</label>
+                                                                        <input class="form-control" id="NextRiskTime" type="number" name="noOfControls" value=@itm.NoOfControls>
+                                                                        @*<label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
+                <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>*@
+                                                                    </div>
+                                                                </div>
+
                                                             </div>
                                                         </div>
 
@@ -314,7 +323,7 @@
 
                                                             </div>
                                                             <div class="row mt-3">
-                                                                <div class="col-md-4">
+                                                                <div class="col-md-3">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="RiskHazard_ResidualRiskRatingName">@L("ResidualRiskRatingName")</label>
                                                                         <input id="RiskHazard_ResidualRiskRatingName@(j)" value="@itm.ResidualRiskRatingName" type="hidden" name="residualRiskRatingName" />
@@ -350,7 +359,7 @@
                                                                     </div>
                                                                 </div>
 
-                                                                <div class="col-md-2">
+                                                                <div class="col-md-3">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">@L("IsContigencyPlan")?
                                                                         </label>
@@ -371,8 +380,10 @@
 
                                                                 <div class="col-md-3">
                                                                     <div class="form-group">
-                                                                        <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
-                                                                        <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>
+                                                                        <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NoOfControls")</label>
+                                                                        <input class="form-control" id="NextRiskTime" type="number" name="noOfControls" value=@itm.NoOfControls>
+                                                                        @*<label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
+        <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>*@
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -564,6 +575,16 @@
 
                                                                     </div>
                                                                 </div>
+
+                                                                <div class="col-md-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NoOfControls")</label>
+                                                                        <input class="form-control" id="NextRiskTime" type="number" name="noOfControls" value=@itm.NoOfControls>
+                                                                        @*<label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
+                <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>*@
+                                                                    </div>
+                                                                </div>
+
                                                             </div>
                                                         </div>
 
@@ -680,7 +701,7 @@
 
                                                             </div>
                                                             <div class="row mt-3">
-                                                                <div class="col-md-4">
+                                                                <div class="col-md-3">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="RiskHazard_ResidualRiskRatingName">@L("ResidualRiskRatingName")</label>
                                                                         <input id="RiskHazard_ResidualRiskRatingName@(j)" value="@itm.ResidualRiskRatingName" type="hidden" name="residualRiskRatingName" />
@@ -716,7 +737,7 @@
                                                                     </div>
                                                                 </div>
 
-                                                                <div class="col-md-2">
+                                                                <div class="col-md-3">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">@L("IsContigencyPlan")?</label>
                                                                         @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
@@ -734,12 +755,6 @@
                                                                     </div>
                                                                 </div>
 
-                                                                <div class="col-md-3">
-                                                                    <div class="form-group">
-                                                                        <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
-                                                                        <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>
-                                                                    </div>
-                                                                </div>
                                                             </div>
                                                         </div>
                                                         <div class="tab-pane fade" id="js_pill_border_icon-4@(j)" role="tabpanel">
@@ -996,7 +1011,7 @@
                                     });
                                     $(document).on("click", ".custom-control-input", function (e) {
                                         debugger;
-                                        if (this.checked) {
+                                        if (this.checked && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern") {
                                             e.stopImmediatePropagation();
                                             $("#hazardId").val(this.value)
                                             _todolistsService.createOrEdit({

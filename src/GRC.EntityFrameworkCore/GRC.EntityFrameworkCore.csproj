@@ -40,6 +40,8 @@
     <Compile Remove="Migrations\20220508124516_Regenerated_LinkedCorporateObjective1863.Designer.cs" />
     <Compile Remove="Migrations\20220508134214_Regenerated_LinkedObjective8464.cs" />
     <Compile Remove="Migrations\20220508134214_Regenerated_LinkedObjective8464.Designer.cs" />
+    <Compile Remove="Migrations\20220522195256_addprogressinDm.cs" />
+    <Compile Remove="Migrations\20220522195256_addprogressinDm.Designer.cs" />
   </ItemGroup>
   
   <ItemGroup>

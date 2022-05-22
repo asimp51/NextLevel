@@ -312,16 +312,21 @@
 
                 dropEl: function (el, target, source, sibling) {
                     // when an item is dropped
+                    debugger;
                     var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                         targetId = $(target).closest("div.kanban-board").attr("data-id");
-                    var data = parseInt(el.getAttribute('data-userid'))
-                    if (data == abp.session.userId)
+                    var data = parseInt(el.getAttribute('data-userid'));
+                    var id = el.getAttribute('data-eid');
+                    if (targetId == "5") {
+                        kanban.drake.cancel(true);
+                    }
+                    else if (data == abp.session.userId)
                         if (source === target) {
                             kanban.drake.cancel(true);
                         }
                         else {
                             _todolistsService.update({
-                                id: el.getAttribute('data-eid'),
+                                id: id,
                                 status: targetId
                             }).done(function (data) {
                                 abp.notify.info(app.localize('SavedSuccessfully'));
@@ -533,14 +538,18 @@ var KTKanbanBoardDemo = function () {
                 // when an item is dropped
                 var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                     targetId = $(target).closest("div.kanban-board").attr("data-id");
-                var data = parseInt(el.getAttribute('data-userid'))
-                if (data == abp.session.userId)
+                var data = parseInt(el.getAttribute('data-userid'));
+                var id = el.getAttribute('data-eid');
+                if (targetId == "5") {
+                    kanban.drake.cancel(true);
+                }
+                else if (data == abp.session.userId)
                     if (source === target) {
                         kanban.drake.cancel(true);
                     }
                     else {
                         _todolistsService.update({
-                            id: el.getAttribute('data-eid'),
+                            id: id,
                             status: targetId
                         }).done(function (data) {
                             abp.notify.info(app.localize('SavedSuccessfully'));

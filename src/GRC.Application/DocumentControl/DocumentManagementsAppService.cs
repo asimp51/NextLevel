@@ -27,6 +27,7 @@ using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
 using Abp.Authorization.Users;
 using GRC.Authorization.Roles;
+using GRC.MRM;
 
 namespace GRC.DocumentControl
 {
@@ -50,7 +51,9 @@ namespace GRC.DocumentControl
         private readonly IStoreProcedureRepository _storeProcedureRepository;
         private readonly IRepository<UserRole, long> _userRoleRepository;
         private readonly IRepository<Role> _roleRepository;
-        public DocumentManagementsAppService(IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,UserManager userManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
+        private readonly IRepository<Todolist> _todolistRepository;
+
+        public DocumentManagementsAppService(IRepository<Todolist> todolistRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,UserManager userManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
 		  {
 			_documentManagementRepository = documentManagementRepository;
 			_documentManagementsExcelExporter = documentManagementsExcelExporter;
@@ -69,6 +72,7 @@ namespace GRC.DocumentControl
             _storeProcedureRepository = storeProcedureRepository;
             _userRoleRepository = userRoleRepository;
             _roleRepository = roleRepository;
+            _todolistRepository = todolistRepository;
           }
 
 		 public async Task<PagedResultDto<GetDocumentManagementForViewDto>> GetAll(GetAllDocumentManagementsInput input)
@@ -159,9 +163,8 @@ namespace GRC.DocumentControl
                          	UserName = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
                          	UserName2 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
                             UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
-
-                                          DocumentReviewersName = string.Join(",", Reviewer),
-                              ReviewerIds = (from u in _documentManagementReviewerRepository.GetAll() where u.DocumentManagementId == o.Id select u.ReviewerId).ToList()
+                            DocumentReviewersName = string.Join(",", Reviewer),
+                             ReviewerIds = (from u in _documentManagementReviewerRepository.GetAll() where u.DocumentManagementId == o.Id select u.ReviewerId).ToList()
 
 
                                       };
@@ -230,18 +233,19 @@ namespace GRC.DocumentControl
                                       join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                       from s7 in j7.DefaultIfEmpty()
                                       let Viewer = (from o7 in _documentViewRightRepository.GetAll()
-                                                      where o.Id == o7.DocumentManagementId
-                                                      select o7.UserId).ToList()
+                                                    where o.Id == o7.DocumentManagementId
+                                                    select o7.UserId).ToList()
 
                                       let Changer = (from o8 in _documentChangeRightRepository.GetAll()
-                                                      where o.Id == o8.DocumentManagementId
-                                                      select o8.UserId).ToList()
+                                                     where o.Id == o8.DocumentManagementId
+                                                     select o8.UserId).ToList()
+                                     
 
                                       select new GetDocumentManagementForViewDto()
                                       {
                                           DocumentManagement = new DocumentManagementDto
                                           {
-                                              CreatorUserId=o.CreatorUserId,
+                                              CreatorUserId = o.CreatorUserId,
                                               DocumentName = o.DocumentName,
                                               DocumentFreeStyle = o.DocumentFreeStyle,
                                               FilePath = o.FilePath,
@@ -249,14 +253,15 @@ namespace GRC.DocumentControl
                                               Retention = o.Retention,
                                               MediaTypeId = o.MediaTypeId,
                                               Approver = o.Approver,
-                                              Author=o.Author,
+                                              Author = o.Author,
                                               DocumentCategoryId = o.DocumentCategoryId,
                                               DocumentTypeId = o.DocumentTypeId,
                                               DocumentVersion = o.DocumentVersion,
                                               DocumentCode = o.DocumentCode,
                                               Id = o.Id,
                                               IsApproved = o.IsApproved,
-                                              EffectiveDate = o.EffectiveDate
+                                              EffectiveDate = o.EffectiveDate,
+                                              Progress=o.Progress
                                           },
                                           DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
                                           DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
@@ -265,8 +270,6 @@ namespace GRC.DocumentControl
                                           UserName = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
                                           UserName2 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
                                           UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
-
-                                          DocumentViewerName = string.Join(",", Viewer),
                                           DocumentChangerName = string.Join(",", Changer)
 
 

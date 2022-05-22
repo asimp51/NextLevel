@@ -9,6 +9,7 @@ using Abp.Organizations;
 using GRC.Authorization.Roles;
 using GRC.MultiTenancy;
 using GRC.Authorization.Users;
+using GRC.RiskManagement;
 
 namespace GRC.EntityHistory
 {
@@ -18,6 +19,8 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(Risk),
+            typeof(RiskHazard),
             typeof(DocumentManagement),
             typeof(ImprovementProject),
             typeof(Objective),
@@ -29,6 +32,8 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(Risk),
+            typeof(RiskHazard),
             typeof(DocumentManagement),
             typeof(ImprovementProject),
             typeof(Objective),

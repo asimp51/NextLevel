@@ -24,6 +24,8 @@ using GRC.Notifications;
 using GRC.StoreProcedure;
 using Abp.Notifications;
 using Abp.Linq;
+using Abp.UI;
+using GRC.DocumentControl;
 
 namespace GRC.MRM
 {
@@ -40,13 +42,14 @@ namespace GRC.MRM
 
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
+		private readonly IRepository<DocumentManagement> _documentManagementRepository;
 
 		public IAsyncQueryableExecuter AsyncQueryableExecuter
 		{
 			get;
 			set;
 		}
-		public TodolistsAppService(IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public TodolistsAppService(IRepository<DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_todolistRepository = todolistRepository;
 			_todolistsExcelExporter = todolistsExcelExporter;
@@ -56,8 +59,8 @@ namespace GRC.MRM
 			_userEmailer = userEmailer;
 			_emailSender = emailSender;
 			_appNotifier = appNotifier;
-		
-			_storeProcedureRepository = storeProcedureRepository;
+			_documentManagementRepository = documentManagementRepository;
+				_storeProcedureRepository = storeProcedureRepository;
 		}
 
 		 public async Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input)
@@ -170,8 +173,24 @@ namespace GRC.MRM
             {
                 var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, todolist);
-                Id = input.Id.Value;
-            }
+				await CurrentUnitOfWork.SaveChangesAsync();
+
+				Id = input.Id.Value;
+				if (input.ModuleId == 5)
+				{
+					var total = (from td in _todolistRepository.GetAll()
+							   where td.ModuleId == 5 && td.MasterRecordId == input.MasterRecordId
+							   select td).Count();
+					var comp = (from td in _todolistRepository.GetAll()
+								 where td.ModuleId == 5 && td.MasterRecordId == input.MasterRecordId && td.IsCompleted==true
+								 select td).Count();
+					var progress = (comp / total) *100;
+					var documentManagement = await _documentManagementRepository.FirstOrDefaultAsync(input.MasterRecordId);
+					documentManagement.Progress = progress;
+					await _documentManagementRepository.UpdateAsync(documentManagement);
+				}
+
+			}
 
             return Id;
 		}
@@ -193,24 +212,72 @@ namespace GRC.MRM
 
 		 public async Task Update(CreateOrEditTodolistDto input)
          {
-            var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
-			if (todolist.Status == 4)
-				todolist.IsCompleted = false;
-			todolist.Status = input.Status;
-			var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
-
-			if (input.Status == 4)
+			if (input.ModuleId != 5)
 			{
-				todolist.IsCompleted = true;
-				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title+" (This task is completed)", NotificationSeverity.Info);
+				var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+				if (todolist.Status == 4)
+					todolist.IsCompleted = false;
+				todolist.Status = input.Status;
+				var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
+
+				if (input.Status == 4)
+				{
+					todolist.IsCompleted = true;
+					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+
+				}
+				//await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+
+
+				await _todolistRepository.UpdateAsync(todolist);
+			}
+            else
+            {
+				throw new UserFriendlyException("You didnt consent to read the document");
 
 			}
-			//await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
-
-
-			await _todolistRepository.UpdateAsync(todolist);
 		}
-	
+
+
+
+		public async Task AddDocTask(CreateOrEditTodolistDto input)
+		{
+			foreach(var itm in input.UserIds)
+            {
+				var todolist = (from td in _todolistRepository.GetAll()
+							   where td.MasterRecordId==input.MasterRecordId 
+							   && td.ModuleId==input.ModuleId
+				              && td.AssignedTo == itm
+								select td).FirstOrDefault();
+				if (todolist == null)
+				{
+					var todo = new Todolist();
+					todo.Title = input.Title;
+					todo.MasterRecordId = input.MasterRecordId;
+					todo.ModuleId = input.ModuleId;
+					todo.Description = input.Description;
+					todo.Status = 1;
+					todo.AssignedTo = itm;
+					if (AbpSession.TenantId != null)
+					{
+						todo.TenantId = (int?)AbpSession.TenantId;
+					}
+					//Id = await _todolistRepository.InsertOrUpdateAndGetIdAsync(todolist);
+					//var todolist = new Todolist(AbpSession.TenantId, input.AssignedTo, input.ParentId);
+					todo.Code = await GetNextChildCodeAsync(todo.ParentId);
+					await _todolistRepository.InsertAsync(todo);
+					await CurrentUnitOfWork.SaveChangesAsync();
+
+					var user = await UserManager.GetUserByIdAsync(itm);
+					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Description, NotificationSeverity.Info);
+				}
+
+			}
+
+			
+		}
+
+
 		[AbpAuthorize(AppPermissions.Pages_Todolists_Delete)]
          public async Task Delete(EntityDto input)
          {

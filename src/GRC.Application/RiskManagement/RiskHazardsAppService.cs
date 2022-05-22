@@ -199,6 +199,9 @@ namespace GRC.RiskManagement
 								  RiskImpactId = rh.RiskImpactId,
 								  RiskTypeId = rh.RiskTypeId,
 								  RiskActivityId = rh.RiskActivityId,
+								  NoOfControls=rh.NoOfControls,
+								  BaseMatrixScore=rh.BaseMatrixScore,
+								  ResidualMatrixScore=rh.ResidualMatrixScore,
 								  Mitigation= ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>((from rm in _riskMitigationRepository.GetAll() where rm.RiskHazardId == rh.Id select rm).ToList()),
 								  MemberedParticipant = (from o in _riskHazardResponsibiltyRepository.GetAll() where o.RiskHazardId == rh.Id select Convert.ToInt64(o.UserId)).ToList()
 		}).ToList();

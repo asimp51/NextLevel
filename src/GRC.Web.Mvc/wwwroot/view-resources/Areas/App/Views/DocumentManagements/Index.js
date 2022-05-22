@@ -3,6 +3,7 @@
 
         var _$documentManagementsTable = $('#DocumentManagementsTable');
         var _$documentManagementsTable1 = $('#DocumentManagementsTable1');
+        var _todolistsService = abp.services.app.todolists;
 
         var _documentManagementsService = abp.services.app.documentManagements;
         var _entityTypeFullName = 'GRC.DocumentControl.DocumentManagement';
@@ -318,7 +319,6 @@
                         if (row.reviewerIds.length > 0) {
                             for (i = 0; i < row.reviewerIds.length; i++) {
                                 var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.reviewerIds[i];
-                                debugger;
 
                                 html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '"}" class="profile-image-sm rounded-circle">  </a >';
                             }
@@ -493,7 +493,7 @@
             //       },
             columnDefs: [
                 {
-                    targets: 10,
+                    targets: 11,
                     title: 'Actions',
                     orderable: false,
                     render: function (data, type, full, meta) {
@@ -506,7 +506,9 @@
                         <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/?Id=${full.documentManagement.id}&IsMOC=true' title='Go to Document'>
                                  <i class=\"fal fa-repeat\"></i>
                             </a>
-                       
+                        <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 communicate' id='${full.documentManagement.id}' data-title='${full.documentManagement.documentName}' data-description='${full.documentManagement.documentCode}' title='Send for communication'>
+                                 <i class=\"fal fa-comments-alt\"></i>
+                            </a>
                         `;
 
                     }
@@ -667,8 +669,31 @@
                         return moment(effectiveDate).format('L');
                     }
                 },
+                {
+                    targets: 10,
+                    data: "documentManagement.progress",
+                    name: "progress",
+                    render: function (progress) {
+                        debugger
+                        if (progress) {
+                            return "<small class='mb-1 d-block'>Completion with: " + progress + "%</small><div class='progress progress-sm'><div class='progress-bar' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'></div></div>";
+                            //   return Status + " %";
+                        }
+
+                        return "<small class='mb-1 d-block'>Completion with: 0%</small><div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
+                    }
+
+                },
 
             ]
+        });
+        var _viewRiskModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/DocumentManagements/SendTask',
+            modalClass: 'ViewRiskModal'
+        });
+        $(document).on('click', '.communicate', function () {
+
+            _viewRiskModal.open({ Id: this.id, Title: $(this).attr("data-title"), Description: $(this).attr("data-description") });
         });
 
         function getDocumentManagements() {
@@ -746,6 +771,24 @@
 
             window.location = "/App/DocumentManagements/CreateOrEdit/"
         });
+        $(document).on('click', '#sendBtn', function (e) {
+            e.preventDefault();
+            debugger;
+            _todolistsService.addDocTask({
+                masterRecordId: $("#id").val(),
+                moduleId: 5,
+                title: $("#title").val(),
+                description: $("#description").val(),
+                userIds: $("#UserIds").val()
+            }).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+
+
+
+            }).always(function () {
+            });
+
+        });
 
 
         abp.event.on('app.createOrEditDocumentManagementModalSaved', function () {
@@ -758,7 +801,6 @@
         });
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("href") // activated tab
-            debugger;
             if (target == "#js_pill_border_icon-4") {
                 $.ajax({
                     url: abp.appPath + "App/DocumentManagements/GetStatsVC",
@@ -778,6 +820,8 @@
 
             }
         });
+
+
 
         $(document).keypress(function (e) {
             if (e.which === 13) {

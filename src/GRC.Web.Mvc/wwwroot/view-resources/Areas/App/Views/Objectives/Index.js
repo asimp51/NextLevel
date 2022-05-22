@@ -757,7 +757,6 @@
 
         }
 
-        var _todolistsService = abp.services.app.todolists;
     });
 })();
 

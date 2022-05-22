@@ -669,7 +669,10 @@
     <text name="SRNo">S.No</text>
     <text name="ActivityType">Activity Type</text>
     <text name="R">R</text>
+    <text name="SendAndNotify">Send and Notify</text>
+
     <text name="N">N</text>
+    <text name="NoOfControls">No Of Controls</text>
     <text name="FishboneDiagram">Fishbone Diagram</text>
     <text name="RiskReviewAndApproval">Review And Approvals</text>
     <text name="LegalConcern">Legal Concern</text>

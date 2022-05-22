@@ -52,6 +52,7 @@ namespace GRC.DocumentControl
 		public virtual string Statement { get; set; }
 
 		public virtual string ProcessOwner { get; set; }
+		public int? Progress { get; set; }
 
 
 		public virtual int? DisposalMethodId { get; set; }

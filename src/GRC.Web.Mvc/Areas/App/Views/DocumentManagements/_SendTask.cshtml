@@ -1,0 +1,55 @@
+﻿@using GRC.Web.Areas.App.Models.Common.Modals
+
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Todolists
+@using GRC.Web.Areas.App.Startup
+
+
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(""))
+<input type="hidden" id="id" value="@ViewBag.Id" />
+<input type="hidden" id="title" value="@ViewBag.Title" />
+<input type="hidden" id="description" value="@ViewBag.Description" />
+
+<div class="modal-body">
+    <div class="row">
+        <div class="col-lg-12">
+            @Html.ListBox("UserIds", (MultiSelectList)ViewBag.Users)
+
+            @*@Html.DropDownList("UserIds", new SelectList(ViewBag.UserList, "Id", "DisplayName", ""), @L("SelectPlease"), new { @class = "form-control status-input", @multiple = "multiple" })*@
+
+
+        </div>
+    </div>
+
+
+</div>
+<script>
+
+    function formatState(state) {
+        if (!state.id) {
+            return state.text;
+        }
+        var profileId = (state.element.title == "" ? null : state.element.title)
+        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+        var $state = $(
+            '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+        );
+        return $state;
+
+    }
+
+    $("#UserIds").select2({
+                                            templateResult: formatState,
+                                            templateSelection: formatState
+
+    });
+    @*$('#UserIds').val(@ViewBag.val).trigger('change');*@
+
+
+</script>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndSend.cshtml")

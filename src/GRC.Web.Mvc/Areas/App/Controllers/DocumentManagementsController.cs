@@ -34,6 +34,10 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Syncfusion.EJ2.Diagrams;
 using System.ComponentModel;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM;
+using GRC.Status;
+using System.Collections;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -50,8 +54,9 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly UserManager _userManager;
         private readonly TenantManager _tenantManager;
         private readonly IHostEnvironment _env;
+        private readonly IRepository<Todolist> _todolistRepository;
 
-        public DocumentManagementsController(TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
+        public DocumentManagementsController(IRepository<Todolist> todolistRepository,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
         {
             _documentManagementsAppService = documentManagementsAppService;
 
@@ -63,6 +68,7 @@ namespace GRC.Web.Areas.App.Controllers
             _env = env;
             _userManager = userManager;
             _tenantManager = tenantManager;
+            _todolistRepository = todolistRepository;
         }
 
         public async Task<ActionResult> Index()
@@ -1138,6 +1144,54 @@ namespace GRC.Web.Areas.App.Controllers
         {
 
             return ViewComponent("DocumentManagementStats");
+        }
+
+        public async Task<PartialViewResult> SendTask(int id,string title,string description)
+        {
+            ViewBag.UserList = await _documentManagementsAppService.GetAllUserForTableDropdown();
+
+            var todo = (from td in _todolistRepository.GetAll()
+                        where td.MasterRecordId == id && td.ModuleId == Convert.ToInt32(ModuleStatusNames.ChatModuleName.Document)
+                        select td.AssignedTo).ToList();
+            ViewBag.val = null;
+
+            if (todo.Count == 0)
+            {
+                ViewBag.MemberedViewer = (from o in _documentViewRightRepository.GetAllList()
+                                          where o.DocumentManagementId == id
+                                          select o.UserId).ToList();
+                if (ViewBag.MemberedViewer.Count != 0)
+                {
+                    ViewBag.val = new[] { string.Join(",",ViewBag.MemberedViewer) };
+                }
+                ViewBag.MemberedEditor = (from o in _documentChangeRightRepository.GetAllList()
+                                          where o.DocumentManagementId == id
+                                          select o.UserId).ToList();
+                if (ViewBag.MemberedEditor.Count != 0)
+                {
+                    ViewBag.val = new[] { string.Join(",", ViewBag.MemberedViewer) };
+                }
+                ViewBag.MemberedReviewer = (from o in _documentManagementReviewerRepository.GetAllList()
+                                            where o.DocumentManagementId == id
+                                            select o.ReviewerId).ToList();
+                if (ViewBag.MemberedReviewer.Count != 0)
+                {
+                    ViewBag.val = new[] { string.Join(",", ViewBag.MemberedReviewer) };
+                }
+            }
+            else
+            {
+                ViewBag.val = new[] { string.Join(",", todo) };
+
+            }
+            ViewBag.Id = id;
+            ViewBag.Title = title +" document is ready";
+            ViewBag.Description = description;
+
+            ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName", ViewBag.val[0]);
+
+            return PartialView("_SendTask");
+
         }
         public async Task<PartialViewResult> DraftDoc(CreateOrEditDocumentManagementDto obj)
         {
