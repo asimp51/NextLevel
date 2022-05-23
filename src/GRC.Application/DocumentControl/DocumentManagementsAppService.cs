@@ -792,6 +792,20 @@ namespace GRC.DocumentControl
 
         }
 
+
+        public async Task<dynamic> DocImplementationProgress()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("DocImplementationProgress", parameters);
+
+            return data;
+
+        }
+
+
         public async Task<dynamic> ByDocTypeCount()
         {
             var parameters = new SqlParameter[] {

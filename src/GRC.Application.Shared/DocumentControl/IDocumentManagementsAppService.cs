@@ -47,5 +47,7 @@ namespace GRC.DocumentControl
 
 		Task<dynamic> ByDocCategoryCount();
 
+		Task<dynamic> DocImplementationProgress();
+
 	}
 }

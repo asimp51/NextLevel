@@ -41,6 +41,8 @@
                     debugger;
 
                     var id = $(this).find("a")[1].id;
+                    id = id.split("-");
+
                     var repeaterItems = $(".repeat").find('span[id="increment"]').length;
                     var innettext = this.innerText;
                     abp.message.confirm(
@@ -48,11 +50,11 @@
                         app.localize('AreYouSure'),
                         function (isConfirmed) {
                             if (isConfirmed) {
-                                if (id != "0") {
+                                if (id[0] != "0") {
                                     _fiveWhiesService.delete({
-                                        id: id
+                                        id: id[0]
                                     }).done(function () {
-                                        getFiveWhies(true);
+                                       // getFiveWhies(true);
                                         $(this).slideUp(deleteElement);
                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                                         for (let i = 0; i < repeaterItems; i++) {
@@ -171,6 +173,8 @@
                         hide: function (deleteElement) {
                             debugger;
                             var id = $(this).find("a")[1].id;
+                            id = id.split("-");
+
                             var repeaterItems = $(".repeat").find('span[id="increment"]').length;
                             var innettext = this.innerText;
                             abp.message.confirm(
@@ -178,11 +182,11 @@
                                 app.localize('AreYouSure'),
                                 function (isConfirmed) {
                                     if (isConfirmed) {
-                                        if (id != "0") {
+                                        if (id[0] != "0") {
                                             _fiveWhiesService.delete({
-                                                id: id
+                                                id: id[0]
                                             }).done(function () {
-                                                getFiveWhies(true);
+                                            //    getFiveWhies(true);
                                                 $(this).slideUp(deleteElement);
                                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                 for (let i = 0; i < repeaterItems; i++) {

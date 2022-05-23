@@ -36,8 +36,10 @@ namespace GRC.RiskManagement.Dtos
 
 		public int? IsResidualRiskAcceptable { get; set; }
 
+		public int? BaseMatrixScore { get; set; }
 
-		 public int? RiskImpactId { get; set; }
+		public int? ResidualMatrixScore { get; set; }
+		public int? RiskImpactId { get; set; }
 
 		 		 public int? RiskTypeId { get; set; }
 

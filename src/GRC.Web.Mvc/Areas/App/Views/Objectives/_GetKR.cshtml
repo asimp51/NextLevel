@@ -124,7 +124,7 @@
                     debugger;
                             _applicationCommentsesService.createOrEdit({
                                 comment: $("#comment").val(),
-                                masterRecordId:@MasterRecordId,
+                                masterRecordId:$("#MasterRecordId").val(),
                                 moduleId:2,
 
                             }).done(function (data) {
@@ -133,7 +133,7 @@
                                 var dataR = $("#MasterRecordId").val();
                                 $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
                                 abp.event.trigger('app.UpdateCommentVC', {
-                                    MasterRecordId: @MasterRecordId,
+                                    MasterRecordId: $("#MasterRecordId").val(),
                                     ModuleId:2
 
                                 });

@@ -2,7 +2,7 @@
 
 @{
 
-    var ClassificationData = ViewBag.ClassificationData == null ? null : JsonConvert.DeserializeObject(ViewBag.ClassificationData);
+    var CARCategoryByDepartmentChart = ViewBag.CARCategoryByDepartmentChart == null ? null : JsonConvert.DeserializeObject(ViewBag.CARCategoryByDepartmentChart);
 
 
 }
@@ -14,21 +14,20 @@
 
 <script>
 
-                                var ByClassificationData=      @Html.Raw(ClassificationData);
+    var CARCategoryByDepartmentChart=      @Html.Raw(CARCategoryByDepartmentChart);
 
-        if(ByClassificationData != null) {
+    if (CARCategoryByDepartmentChart != null) {
 
             google.charts.load('current', { packages: ['corechart', 'bar']});
-            google.charts.setOnLoadCallback(drawChart2);
+            google.charts.setOnLoadCallback(drawChart24);
         }
-    function drawChart2() {
-        var data = google.visualization.arrayToDataTable(ByClassificationData);
+    function drawChart24() {
+        var data = google.visualization.arrayToDataTable(CARCategoryByDepartmentChart);
 
         var options = {
             title: 'Category By Department',
             vAxis: { title: 'No Of CAR by Category' },
             hAxis: { title: 'Departments' },
-            seriesType: 'bars',
             backgroundColor: {
                 fill: '#f2f2f2'
             },
@@ -78,5 +77,16 @@
 
 
 
-        }
+    }
+
+    $(window).resize(function () {
+
+        drawChart24();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+
+        drawChart24();
+
+    });
 </script>

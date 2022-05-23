@@ -19,9 +19,9 @@
         if(ByCARIssuanceByMonthByDepartment != null) {
 
             google.charts.load('current', { packages: ['corechart', 'bar']});
-            google.charts.setOnLoadCallback(drawChart2);
+            google.charts.setOnLoadCallback(drawChart25);
         }
-    function drawChart2() {
+    function drawChart25() {
         var data = google.visualization.arrayToDataTable(ByCARIssuanceByMonthByDepartment);
 
         var options = {
@@ -77,5 +77,16 @@
 
 
 
-        }
+    }
+
+    $(window).resize(function () {
+
+        drawChart25();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+
+        drawChart25();
+
+    });
 </script>

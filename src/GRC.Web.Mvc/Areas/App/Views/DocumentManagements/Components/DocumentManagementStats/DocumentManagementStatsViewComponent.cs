@@ -78,6 +78,13 @@ namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagem
                 ViewBag.ByDocTypeCount = JsonConvert.SerializeObject(ChartData(ByDocTypeCount));
             }
 
+            IEnumerable<dynamic> DocImplementationProgress = await _documentManagementsAppService.DocImplementationProgress();
+
+            if (DocImplementationProgress.Count() != 0)
+            {
+
+                ViewBag.DocImplementationProgress = JsonConvert.SerializeObject(ChartData(DocImplementationProgress));
+            }
 
             return await Task.FromResult((IViewComponentResult)View());
         }

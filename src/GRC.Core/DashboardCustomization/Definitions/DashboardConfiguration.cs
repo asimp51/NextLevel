@@ -112,32 +112,32 @@ namespace GRC.DashboardCustomization.Definitions
                              permissions: tenantWidgetsDefaultPermission);
             AuditChartYTD.Permissions.Add(AppPermissions.Pages_InternalAuditSchedules);
 
-            var AuditCount = new WidgetDefinition(
-                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCount,
-                             name: "AuditCount",//localized string key
-                             side: MultiTenancySides.Tenant,
-                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
-                             permissions: tenantWidgetsDefaultPermission);
-            AuditCount.Permissions.Add(AppPermissions.Pages_InternalAuditSchedules);
+            //var AuditCount = new WidgetDefinition(
+            //                 id: GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCount,
+            //                 name: "AuditCount",//localized string key
+            //                 side: MultiTenancySides.Tenant,
+            //                 usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+            //                 permissions: tenantWidgetsDefaultPermission);
+            //AuditCount.Permissions.Add(AppPermissions.Pages_InternalAuditSchedules);
 
 
 
-            var ByAuditFindingClassificationChart = new WidgetDefinition(
-                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByAuditFindingClassificationChart,
-                             name: "ByAuditFindingClassificationChart",//localized string key
-                             side: MultiTenancySides.Tenant,
-                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
-                             permissions: tenantWidgetsDefaultPermission);
-            ByAuditFindingClassificationChart.Permissions.Add(AppPermissions.Pages_InternalAuditSchedules);
+            //var ByAuditFindingClassificationChart = new WidgetDefinition(
+            //                 id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByAuditFindingClassificationChart,
+            //                 name: "ByAuditFindingClassificationChart",//localized string key
+            //                 side: MultiTenancySides.Tenant,
+            //                 usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+            //                 permissions: tenantWidgetsDefaultPermission);
+            //ByAuditFindingClassificationChart.Permissions.Add(AppPermissions.Pages_InternalAuditSchedules);
 
 
-            var ByCARCategoryChart = new WidgetDefinition(
-                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCategoryChart,
-                             name: "ByCARCategoryChart",//localized string key
-                             side: MultiTenancySides.Tenant,
-                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
-                             permissions: tenantWidgetsDefaultPermission);
-            ByCARCategoryChart.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
+            //var ByCARCategoryChart = new WidgetDefinition(
+            //                 id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCategoryChart,
+            //                 name: "ByCARCategoryChart",//localized string key
+            //                 side: MultiTenancySides.Tenant,
+            //                 usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+            //                 permissions: tenantWidgetsDefaultPermission);
+            //ByCARCategoryChart.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
 
             var ByCARCountBySource = new WidgetDefinition(
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCountBySource,
@@ -157,14 +157,14 @@ namespace GRC.DashboardCustomization.Definitions
             ByCARCountByStatus.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
 
 
-            var ByCARSourceChart = new WidgetDefinition(
-                             id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARSourceChart,
-                             name: "ByCARSourceChart",//localized string key
-                             side: MultiTenancySides.Tenant,
-                             usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
-                             permissions: tenantWidgetsDefaultPermission);
+            //var ByCARSourceChart = new WidgetDefinition(
+            //                 id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARSourceChart,
+            //                 name: "ByCARSourceChart",//localized string key
+            //                 side: MultiTenancySides.Tenant,
+            //                 usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+            //                 permissions: tenantWidgetsDefaultPermission);
 
-            ByCARSourceChart.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
+          //  ByCARSourceChart.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
 
 
             var CARByDepartmentChart = new WidgetDefinition(
@@ -293,12 +293,12 @@ namespace GRC.DashboardCustomization.Definitions
             //  // Add your tenant side widgets here
             WidgetDefinitions.Add(AuditByDepartmentChart);
             WidgetDefinitions.Add(AuditChartYTD);
-            WidgetDefinitions.Add(AuditCount);
-            WidgetDefinitions.Add(ByAuditFindingClassificationChart);
-            WidgetDefinitions.Add(ByCARCategoryChart);
+           // WidgetDefinitions.Add(AuditCount);
+        //    WidgetDefinitions.Add(ByAuditFindingClassificationChart);
+        //    WidgetDefinitions.Add(ByCARCategoryChart);
             WidgetDefinitions.Add(ByCARCountBySource);
             WidgetDefinitions.Add(ByCARCountByStatus);
-            WidgetDefinitions.Add(ByCARSourceChart);
+        //    WidgetDefinitions.Add(ByCARSourceChart);
             WidgetDefinitions.Add(CARByDepartmentChart);
             WidgetDefinitions.Add(CARCategoryByDepartmentChart);
             WidgetDefinitions.Add(CARStatusByDepartmentChart);
@@ -381,12 +381,12 @@ namespace GRC.DashboardCustomization.Definitions
                   //  helloWorld.Id,
                     AuditByDepartmentChart.Id,
                     AuditChartYTD.Id,
-                    AuditCount.Id,
-        ByAuditFindingClassificationChart.Id,
-        ByCARCategoryChart.Id,
+                   // AuditCount.Id,
+       // ByAuditFindingClassificationChart.Id,
+       // ByCARCategoryChart.Id,
         ByCARCountBySource.Id,
         ByCARCountByStatus.Id,
-        ByCARSourceChart.Id,
+      //  ByCARSourceChart.Id,
         CARByDepartmentChart.Id,
         CARCategoryByDepartmentChart.Id ,
         CARStatusByDepartmentChart.Id  ,

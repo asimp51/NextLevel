@@ -372,6 +372,19 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
+        public async Task<ActionResult> ByCARCountByStatus()
+        {
+            IEnumerable<dynamic> CARCountByStatus = await _correctiveActionsAppService.CARCountByStatus();
+
+            if (CARCountByStatus.Count() != 0)
+            {
+
+                ViewBag.CARCountByStatus = JsonConvert.SerializeObject(ChartData(CARCountByStatus));
+            }
+            return PartialView("_ByCARCountByStatus");
+        }
+
+        [HttpPost]
         public async Task<ActionResult> CARByDepartmentChart()
         {
             IEnumerable<dynamic> CARByDepartmentChart = await _correctiveActionsAppService.CARByDepartmentChart();

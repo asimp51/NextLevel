@@ -128,15 +128,15 @@ namespace GRC.Web.DashboardCustomization
                 defaultWidth: 6,
                 defaultHeight: 10));
 
-            WidgetViewDefinitions.Add(
-            GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCount,
-            new WidgetViewDefinition(
-                GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCount,
-                viewFileRoot + "AuditCount.cshtml",
-                jsAndCssFileRoot + "AuditCount/AuditCount.min.js",
-                jsAndCssFileRoot + "AuditCount/AuditCount.min.css",
-                defaultWidth: 6,
-                defaultHeight: 10));
+            //WidgetViewDefinitions.Add(
+            //GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCount,
+            //new WidgetViewDefinition(
+            //    GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCount,
+            //    viewFileRoot + "AuditCount.cshtml",
+            //    jsAndCssFileRoot + "AuditCount/AuditCount.min.js",
+            //    jsAndCssFileRoot + "AuditCount/AuditCount.min.css",
+            //    defaultWidth: 6,
+            //    defaultHeight: 10));
 
             //WidgetViewDefinitions.Add(
             //GRCDashboardCustomizationConsts.Widgets.Tenant.AuditCountbyStatus,
@@ -198,15 +198,15 @@ namespace GRC.Web.DashboardCustomization
                 defaultWidth: 6,
                 defaultHeight: 10));
 
-            WidgetViewDefinitions.Add(
-            GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARSourceChart,
-            new WidgetViewDefinition(
-                GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARSourceChart,
-                viewFileRoot + "ByCARSourceChart.cshtml",
-                jsAndCssFileRoot + "ByCARSourceChart/ByCARSourceChart.min.js",
-                jsAndCssFileRoot + "ByCARSourceChart/ByCARSourceChart.min.css",
-                defaultWidth: 6,
-                defaultHeight: 10));
+            //WidgetViewDefinitions.Add(
+            //GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARSourceChart,
+            //new WidgetViewDefinition(
+            //    GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARSourceChart,
+            //    viewFileRoot + "ByCARSourceChart.cshtml",
+            //    jsAndCssFileRoot + "ByCARSourceChart/ByCARSourceChart.min.js",
+            //    jsAndCssFileRoot + "ByCARSourceChart/ByCARSourceChart.min.css",
+            //    defaultWidth: 6,
+            //    defaultHeight: 10));
 
             WidgetViewDefinitions.Add(
             GRCDashboardCustomizationConsts.Widgets.Tenant.CARByDepartmentChart,

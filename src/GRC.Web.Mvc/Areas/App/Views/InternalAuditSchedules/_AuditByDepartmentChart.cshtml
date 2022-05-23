@@ -77,7 +77,16 @@
 
         }
 
+    $(window).resize(function () {
 
+        drawChart();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+
+        drawChart();
+
+    });
 
       
 </script>

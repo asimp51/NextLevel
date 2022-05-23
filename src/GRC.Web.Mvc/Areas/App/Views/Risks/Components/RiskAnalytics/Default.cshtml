@@ -22,7 +22,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-12 sortable-grid ui-sortable">
+                    <div class="col-lg-12 sortable-grid ui-sortable mt-3">
                         <div id="panel-5" class="" role="widget">
 
                             <div class="panel-container show" role="content">
@@ -36,13 +36,13 @@
               
 <script type="text/javascript">
         debugger;
-    var BaseRiskChartForReport =  @Html.Raw(BaseRiskChartForReport);
-    if (BaseRiskChartForReport != null) {
+    var ByBaseRiskChartForReport =  @Html.Raw(BaseRiskChartForReport);
+    if (ByBaseRiskChartForReport != null) {
             google.charts.load('current', { packages: ['corechart']});
             google.charts.setOnLoadCallback(drawChart);
         }
     function drawChart() {
-        var data = google.visualization.arrayToDataTable(BaseRiskChartForReport);
+        var data = google.visualization.arrayToDataTable(ByBaseRiskChartForReport);
 
         var options = {
             //title: 'Type By Department',
@@ -59,6 +59,8 @@
             //    left: 40,
             //    width: '60%'
             //},
+            legend: 'none'
+           
             //legend: {
             //    position: 'bottom'
             //},
@@ -66,7 +68,7 @@
           //  series: { 5: { type: 'line' } }
         };
 
-        var chart = new google.visualization.ComboChart(document.getElementById('barChart4'));
+        var chart = new google.visualization.BarChart(document.getElementById('barChart4'));
         //chart.draw(data, options);
         //        var dataArray = []
         //        debugger;
@@ -106,8 +108,29 @@
             google.charts.setOnLoadCallback(drawChart1);
         }
     function drawChart1() {
-        var data = google.visualization.arrayToDataTable(RiskTypeByBaseRiskReport);
+        debugger;
 
+        var data = google.visualization.arrayToDataTable(RiskTypeByBaseRiskReport);
+        var view = new google.visualization.DataView(data);
+        view.setColumns([0, 1, {
+            calc: function (dt, row) {
+                debugger;
+                if ((dt.getValue(row, 1) == "Extreme") && (dt.getValue(row, 1) <= 60)) {
+                    return 'red';
+                } else if ((dt.getValue(row, 1) > 60) && (dt.getValue(row, 1) <= 100)) {
+                    return 'yellow';
+                } else {
+                    return 'red';
+                }
+            },
+            type: 'string',
+            role: 'style'
+        }, {
+                calc: 'stringify',
+                sourceColumn: 1,
+                type: 'string',
+                role: 'annotation'
+            }]);
         var options = {
             legend: { position: 'top'},
            // bar: { groupWidth: '75%' },
@@ -115,6 +138,16 @@
             backgroundColor: {
                 fill: '#f2f2f2'
             },
+            hAxis: {
+                minValue: 0
+            },
+          //  series: {
+          //      0: { color: '#f10909' },
+          //      1: { color: '#f6b709' },
+          //      2: { color: '#51e203' },
+          //      3: { color: '#f7ef08' },
+          //      //    4: { color: '#EEE' }
+          //  }
           //  title: 'YTD No Of Audit',
          //   vAxis: { title: 'No Of Audits' },
           //  hAxis: { title: 'Departments' },

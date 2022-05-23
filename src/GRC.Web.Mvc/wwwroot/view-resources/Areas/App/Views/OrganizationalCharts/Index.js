@@ -85,6 +85,28 @@
         zoomOutButton.addEventListener('click', panzoom.zoomOut)
         resetButton.addEventListener('click', panzoom.reset)
 
+        function oc_print(options) {
+            var content = $("#" + options.container).html();
+            if (navigator.appName == 'Microsoft Internet Explorer') {
+                content = content.replace(
+                    /xmlns=\"http:\/\/www\.w3\.org\/2000\/svg\"/, ''
+                );
+                content = content.replace(
+                    /<defs \/>/, '<defs></defs><rect width="' + options.oc_zdp_width_internal + '" height="' + options.oc_zdp_height_internal + '" style="fill:rgb(255,255,255);"/>'
+                );
+            } else {
+                var regexp = RegExp('<defs[^><]*>|<.defs[^><]*>', 'g');
+                content = content.replace(regexp,
+                    '<rect width="' + options.oc_zdp_width_internal + '" height="' + options.oc_zdp_height_internal + '" style="fill:rgb(255,255,255);"/>'
+                );
+            }
+            canvg(options.pdf_canvas, content, { ignoreMouse: true, ignoreAnimation: true });
+            var canvas = document.getElementById(options.pdf_canvas);
+            var canvas_data = canvas.toDataURL("image/jpeg");
+            var pdf_document = new jsPDF('landscape', 'pt', 'ggorgchart');
+            pdf_document.addImage(canvas_data, 'JPEG', 8, 0, 0, 0);   // begin at x=8 in order to left space for lines of staffleft nodes
+            pdf_document.save(options.pdf_filename);
+        }
 
 
         function drawChart() {

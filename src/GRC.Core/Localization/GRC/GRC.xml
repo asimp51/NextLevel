@@ -483,17 +483,17 @@
     <text name="FiveWhy">Five why</text>
     <text name="GRC.CAR.FiveWhy">FiveWhy</text>
     <text name="FiveWhiesHeaderInfo">Five whies header info</text>
-    <text name="CreateNewFiveWhy">Create New 5 whys</text>
+    <text name="CreateNewFiveWhy">Create New 5 Yhys</text>
     <text name="EditFishbone">Edit Fishbone</text>
     <text name="CreateNewFishbone">Create New Fishbone</text>
-    <text name="EditFiveWhy">Edit 5 whys</text>
+    <text name="EditFiveWhy">Edit 5 Whys</text>
     <text name="CreateRiskRegister">Create Risk Register</text>
     <text name="LinkedSelectedObjectives">Link selected objectives</text>
 
     <text name="DeleteFiveWhy">Delete five why</text>
     <text name="FiveWhies">Five whies</text>
-    <text name="5Why">5 why</text>
-    <text name="5WhysAnalysis">5 whys analysis</text>
+    <text name="5Why">5 Why</text>
+    <text name="5WhysAnalysis">5 Whys analysis</text>
 
     <text name="SubTasks">Sub Tasks</text>
     <text name="AddSubTask">Add Sub Task</text>
@@ -672,7 +672,7 @@
     <text name="SendAndNotify">Send and Notify</text>
 
     <text name="N">N</text>
-    <text name="NoOfControls">No Of Controls</text>
+    <text name="NoOfControls">No Of Existing controls</text>
     <text name="FishboneDiagram">Fishbone Diagram</text>
     <text name="RiskReviewAndApproval">Review And Approvals</text>
     <text name="LegalConcern">Legal Concern</text>
@@ -765,6 +765,8 @@
     <text name="CorrectiveActionComments">Corrective action comments</text>
     <text name="CorrectiveActionSignature">Corrective action signature</text>
     <text name="CorrectiveActionDate">Implementation date</text>
+    <text name="Implementation">Implementation</text>
+
     <text name="IsRequired">Required documents modified and updated as necessary</text>
     <text name="NotIsRequired">Not is required</text>
     <text name="IsConcerned">Concerned personnel notified and trained as necessary</text>
@@ -3503,6 +3505,8 @@
     <text name="ChatMessage_To">To</text>
     <text name="ReadState">Read state</text>
     <text name="You">You</text>
+    <text name="Consent">I acknowledge that i have reviewed and understand the policies and guidelines within the document provided by Company.I understand  it is my responsibility to comply with and implement all policies and procedure included in Company' policy document.</text>
+
     <text name="Anonymous">Anonymous</text>
     <text name="Messages">Messages</text>
     <text name="ThisNotificationDoesntBelongToYou">This notification doesn't belong to you.</text>

@@ -184,7 +184,7 @@ namespace GRC.MRM
 					var comp = (from td in _todolistRepository.GetAll()
 								 where td.ModuleId == 5 && td.MasterRecordId == input.MasterRecordId && td.IsCompleted==true
 								 select td).Count();
-					var progress = (comp / total) *100;
+					var progress = (comp *100)/total;
 					var documentManagement = await _documentManagementRepository.FirstOrDefaultAsync(input.MasterRecordId);
 					documentManagement.Progress = progress;
 					await _documentManagementRepository.UpdateAsync(documentManagement);

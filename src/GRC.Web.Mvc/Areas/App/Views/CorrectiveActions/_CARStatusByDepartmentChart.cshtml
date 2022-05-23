@@ -19,9 +19,9 @@
         if(ByCARStatusByDepartmentChart != null) {
 
             google.charts.load('current', { packages: ['corechart', 'bar']});
-            google.charts.setOnLoadCallback(drawChart2);
+            google.charts.setOnLoadCallback(drawChart26);
         }
-    function drawChart2() {
+    function drawChart26() {
         var data = google.visualization.arrayToDataTable(ByCARStatusByDepartmentChart);
 
         var options = {
@@ -77,6 +77,15 @@
 
 
 
-        }
+    }
+    $(window).resize(function () {
+
+        drawChart26();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+
+        drawChart26();
+
+    });
 </script>
-s

@@ -19,13 +19,13 @@
         if(ByDMCategoryByDepartmentChart != null) {
 
             google.charts.load('current', { packages: ['corechart', 'bar']});
-            google.charts.setOnLoadCallback(drawChart2);
+            google.charts.setOnLoadCallback(drawChart29);
         }
-    function drawChart2() {
+    function drawChart29() {
         var data = google.visualization.arrayToDataTable(ByDMCategoryByDepartmentChart);
 
         var options = {
-          //  title: 'YTD No Of Audit',
+            title: 'Document Category by Department',
          //   vAxis: { title: 'No Of Audits' },
           //  hAxis: { title: 'Departments' },
             backgroundColor: {
@@ -77,5 +77,15 @@
 
 
 
-        }
+    }
+    $(window).resize(function () {
+
+        drawChart29();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+
+        drawChart29();
+
+    });
 </script>

@@ -37,7 +37,10 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskAnalytics
             if (BaseRiskChartForReport.Count() != 0)
             {
 
-                ViewBag.BaseRiskChartForReport = JsonConvert.SerializeObject(ChartData(BaseRiskChartForReport));
+             //   ViewBag.BaseRiskChartForReport = JsonConvert.SerializeObject(ChartData(BaseRiskChartForReport));
+                var data = JsonConvert.SerializeObject(ChartData(BaseRiskChartForReport));
+                data = data.Replace("\"role: style\"", "{ role: 'style'}");
+                ViewBag.BaseRiskChartForReport = data;
             }
 
             IEnumerable<dynamic> RiskTypeByBaseRiskReport = await _risksAppService.RiskTypeByBaseRiskReport(RiskId);
@@ -65,7 +68,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskAnalytics
                 {
                     if(item.Key=="")
                     {
-                        array1[k] = "{ role: 'style' }";
+                        array1[k] = "role: style" ;
                     }
                     else
                     {
