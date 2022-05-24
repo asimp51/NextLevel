@@ -1148,14 +1148,15 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> SendTask(int id,string title,string description)
         {
-            ViewBag.UserList = await _documentManagementsAppService.GetAllUserForTableDropdown();
+            ViewBag.UserList = await _documentManagementsAppService.GetAllUserForDM();
+            ViewBag.Selected = await _documentManagementsAppService.GetSelectedUserForDM(id);
 
-            var todo = (from td in _todolistRepository.GetAll()
-                        where td.MasterRecordId == id && td.ModuleId == Convert.ToInt32(ModuleStatusNames.ChatModuleName.Document)
-                        select td.AssignedTo).ToList();
+            //var todo = (from td in _todolistRepository.GetAll()
+            //            where td.MasterRecordId == id && td.ModuleId == Convert.ToInt32(ModuleStatusNames.ChatModuleName.Document)
+            //            select td.AssignedTo).ToList();
             ViewBag.val = null;
 
-            if (todo.Count == 0)
+            if (ViewBag.Selected.Count == 0)
             {
                 ViewBag.MemberedViewer = (from o in _documentViewRightRepository.GetAllList()
                                           where o.DocumentManagementId == id
@@ -1178,17 +1179,24 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     ViewBag.val = new[] { string.Join(",", ViewBag.MemberedReviewer) };
                 }
-            }
-            else
-            {
-                ViewBag.val = new[] { string.Join(",", todo) };
+           }
+            //else
+            //{
+            //    ViewBag.val = new[] { string.Join(",", todo) };
 
-            }
+            //}
             ViewBag.Id = id;
             ViewBag.Title = title +" document is ready";
             ViewBag.Description = description;
+            if (ViewBag.val == null)
+            {
+                ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName");
+            }
+            else
+            {
+                ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName", ViewBag.val[0]);
 
-            ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName", ViewBag.val[0]);
+            }
 
             return PartialView("_SendTask");
 

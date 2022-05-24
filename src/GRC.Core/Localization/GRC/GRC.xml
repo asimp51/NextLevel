@@ -4012,6 +4012,8 @@
     <text name="MSDSType">MSDS Type</text>
     <text name="Approve">Approve</text>
     <text name="Reject">Reject</text>
+    <text name="ImplementationCircle">Implementation Circle</text>
+
     <text name="SelectAStaffSelectioMethod">Select Mehtod</text>
 
     <text name="SelectAInternalAuditSchedule">Select an Audit</text>

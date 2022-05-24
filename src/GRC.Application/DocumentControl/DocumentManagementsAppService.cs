@@ -739,6 +739,36 @@ namespace GRC.DocumentControl
 					}).ToListAsync();
 			}
 
+        public async Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForDM()
+        {
+            return (from u in await _lookup_userRepository.GetAllListAsync()
+
+                    join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
+                    from sub in ps2.DefaultIfEmpty()
+                    where u.Id != (sub == null ? 0 : sub.AssignedTo)
+
+                    select new DocumentManagementUserLookupTableDto
+                    {
+                        Id = u.Id,
+                        DisplayName = u.FullName
+                    }).ToList();
+        }
+
+        public async Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id)
+        {
+            return (from u in await _lookup_userRepository.GetAllListAsync()
+
+                    join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
+                    from sub in ps2.DefaultIfEmpty()
+                    where u.Id == (sub == null ? 0 : sub.AssignedTo) && sub.MasterRecordId==Id && sub.ModuleId==5
+
+                    select new DocumentManagementUserLookupTableDto
+                    {
+                        Id = u.Id,
+                        DisplayName = u.FullName
+                    }).ToList();
+        }
+
 
         [AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
         public async Task<List<DocumentManagementUserLookupTableDto>> GetAllDocumentControllerForTableDropdown()

@@ -41,9 +41,11 @@
             _CreateOrganizationalChartModal.open();
         });
         $(document).on("click", "#download", function () {
+            abp.ui.setBusy();
+
             html2canvas(document.getElementById("chart_div"),
                 {
-                    //     allowTaint: true,
+                    allowTaint: true,
                     //     useCORS: true
                 }).then(function (canvas) {
                     var anchorTag = document.createElement("a");
@@ -54,6 +56,7 @@
                     anchorTag.target = '_blank';
                     anchorTag.click();
                 });
+            abp.ui.clearBusy();
         });
         $(document).on("click", '.add', function () {
             _CreateOrganizationalChartModal.open({ parentId: this.id });
@@ -73,6 +76,11 @@
         //const panzoom = Panzoom(element, {
         //    // options here
         //});
+
+        $("#chart_div").contentZoomSlider({
+            toolContainer: ".zoom-tool-bar"
+        });
+
 
         const zoomInButton = document.getElementById('zoom-in');
         const zoomOutButton = document.getElementById('zoom-out');
@@ -198,6 +206,9 @@
                     var chart = new google.visualization.OrgChart(document.getElementById('chart_div'));
                     // Draw the chart, setting the allowHtml option to true for the tooltips.
                     chart.draw(chartdata, { 'allowHtml': true, 'allowCollapse': true });
+                    $("#orgChart").contentZoomSlider({
+                        toolContainer: ".zoom-tool-bar"
+                    });
                 }
             });
 

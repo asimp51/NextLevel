@@ -802,6 +802,8 @@
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("href") // activated tab
             if (target == "#js_pill_border_icon-4") {
+                abp.ui.setBusy();
+
                 $.ajax({
                     url: abp.appPath + "App/DocumentManagements/GetStatsVC",
                     type: 'POST',

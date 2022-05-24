@@ -46,7 +46,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-6 sortable-grid ui-sortable">
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div id="panel-5" class="" role="widget">
 
                             <div class="panel-container show" role="content">
@@ -452,7 +452,7 @@
 
     var DocImplementationProgress =   @Html.Raw(DocImplementationProgress);
     if (DocImplementationProgress != null) {
-            google.charts.load('current', { packages: ['corechart']});
+        google.charts.load('current', { packages: ['corechart', 'bar']});
         google.charts.setOnLoadCallback(drawChart15);
         }
     function drawChart15() {
@@ -466,10 +466,15 @@
                 fill: '#f2f2f2'
             },
             seriesType: 'bars',
-            vAxis: {
+            hAxis: {
+                title: 'Overall Progress',
                 minValue: 0,
-                maxValue:100
+                maxValue: 100
             },
+            vAxis: {
+                title: 'Document'
+            }
+            
           //  title: 'YTD No Of Audit',
          //   vAxis: { title: 'No Of Audits' },
           //  hAxis: { title: 'Departments' },
@@ -488,7 +493,7 @@
           //  series: { 5: { type: 'line' } }
         };
 
-        var chart = new google.visualization.ComboChart(document.getElementById('barChart15'));
+        var chart = new google.visualization.BarChart(document.getElementById('barChart15'));
         //chart.draw(data, options);
         //        var dataArray = []
         //        debugger;
@@ -583,17 +588,20 @@
 
         $(window).resize(function () {
             drawChart();
-
             drawChart1();
+            drawChart4();
+            drawChart5();
+            drawChart15();
          //   drawChart2();
         });
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
 
             drawChart();
-
             drawChart1();
             drawChart4();
             drawChart5();
+            drawChart15();
+
           //  drawChart2();
 
         });

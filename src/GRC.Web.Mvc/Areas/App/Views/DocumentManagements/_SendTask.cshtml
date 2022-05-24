@@ -8,7 +8,7 @@
 
 
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(""))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ImplementationCircle")))
 <input type="hidden" id="id" value="@ViewBag.Id" />
 <input type="hidden" id="title" value="@ViewBag.Title" />
 <input type="hidden" id="description" value="@ViewBag.Description" />
@@ -24,6 +24,36 @@
         </div>
     </div>
 
+    <div class="card mb-g  mt-5">
+        <div class="row row-grid no-gutters">
+            <div class="col-12">
+                <div class="p-3">
+                    <h2 class="mb-0 fs-xl">
+                        Already Communicated
+                    </h2>
+                </div>
+            </div>
+            @if(ViewBag.Selected.Count!=0)
+            {
+            @foreach(var itm in ViewBag.Selected)
+            {
+              var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id ;
+
+           
+            <div class="col-4">
+                <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                    <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('@profilePicture'); background-size: cover;"></span>
+                    <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.DisplayName</span>
+                </a>
+            </div>
+            }
+            }
+
+
+
+        </div>
+    </div>
+    
 
 </div>
 <script>
