@@ -141,7 +141,7 @@ else
                             </div>-->
                             <div class="col-md-4">
                                 <a class="btn btn-outline-warning1 waves-effect waves-themed addhazard" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.Activity" title="" data-placement="bottom" data-original-title="Add Hazard">
-                                    <i class="fal fa-exclamation-triangle mr-1"></i> @(Model.RiskActivities[j].RiskHazards.Count > 0 ? "Edit Hazard" : "Add Hazard")
+                                    <i class="fal fa-exclamation-triangle mr-1"></i> @(Model.RiskActivities[j].RiskHazards.Count > 0 ? L("EditHazard") : L("AddHazard"))
                                     <span class="badge badge-pill badge-warning fw-400 l-h-n">
                                         @Model.RiskActivities[j].RiskHazards.Count
                                     </span>

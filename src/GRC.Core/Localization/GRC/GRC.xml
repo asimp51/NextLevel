@@ -838,13 +838,15 @@
     <text name="MyMeetings">My Meetings</text>
     <text name="RiskMatrix">Risk Matrix</text>
     <text name="RiskMatrixTool">Risk Matrix Tool</text>
-    <text name="Hazard">Hazard</text>
+    <text name="Hazard">Hazard / Potential Threat</text>
     <text name="Activities">Activity / Process / Source / Situation / Event/ Incident</text>
     <text name="SetupYourProject">Setup Your Project</text>
 
     <text name="SetupYourObjectives">Setup Your Objectives</text>
 
-    <text name="AddHazard">Add Hazard</text>
+    <text name="AddHazard">Add Hazard / Potential Threat</text>
+    <text name="EditHazard">Edit Hazard / Potential Threat</text>
+
     <text name="EmployeeManagement">Employee Management</text>
     <text name="TrainingManagement">Training Management</text>
 

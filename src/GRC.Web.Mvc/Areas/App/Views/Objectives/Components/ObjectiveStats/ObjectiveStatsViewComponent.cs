@@ -55,7 +55,7 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveStats
                 ViewBag.ByObjectiveLevelCount = JsonConvert.SerializeObject(ChartData(ByObjectiveLevelCount));
             }
 
-          
+         // var Quarter = DateTime.Now.
 
 
             return await Task.FromResult((IViewComponentResult)View());

@@ -8,7 +8,31 @@
 }
 
 
-<div id="barChart11" style="width:100%; height:400px;"></div>
+<div id="barChart11" style="width:100%; height:400px;">
+    <div id="dashboard_div1">
+        <table class="columns">
+            <tbody>
+                <tr>
+                    <td>
+                        <div id="slider_div1" style="padding-left: 15px"></div>
+                    </td>
+                    <td>
+                        <div id="categoryPicker_div1"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div id="chart_div1" style="padding-top: 15px"></div>
+                    </td>
+                    <td>
+                        <div id="table_div1" style="padding-top: 30px"></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
 
 
 
@@ -18,66 +42,81 @@
 
         if(ByByDocCategoryCount != null) {
 
-            google.charts.load('current', { packages: ['corechart']});
+            google.charts.load('current', { 'packages': ['corechart', 'table', 'gauge', 'controls'] });
             google.charts.setOnLoadCallback(drawChart27);
         }
     function drawChart27() {
         var data = google.visualization.arrayToDataTable(ByByDocCategoryCount);
 
-        var options = {
-            title: 'Document Count By Category',
+        var dashboard = new google.visualization.Dashboard(
+            document.getElementById('dashboard_div1'));
 
-          //  title: 'YTD No Of Audit',
-         //   vAxis: { title: 'No Of Audits' },
-          //  hAxis: { title: 'Departments' },
-            backgroundColor: {
-                fill: '#f2f2f2'
+
+
+
+
+        var categoryPicker = new google.visualization.ControlWrapper({
+            'controlType': 'CategoryFilter',
+            'containerId': 'categoryPicker_div1',
+            'options': {
+                'filterColumnIndex': 0,
+                'ui': {
+                    'labelStacking': 'vertical',
+                    'label': 'Gender Selection:',
+                    'allowTyping': false,
+                    'allowMultiple': false
+                }
+            }
+        });
+        var slider = new google.visualization.ControlWrapper({
+            'controlType': 'NumberRangeFilter',
+            'containerId': 'slider_div1',
+            'options': {
+                'filterColumnIndex': 1,
+                'ui': {
+                    'labelStacking': 'vertical',
+                    'label': 'Count Filter:'
+                }
+            }
+        });
+        var categoryPicker = new google.visualization.ControlWrapper({
+            'controlType': 'CategoryFilter',
+            'containerId': 'categoryPicker_div1',
+            'options': {
+                'filterColumnIndex': 0,
+                'ui': {
+                    'labelStacking': 'vertical',
+                    'label': 'Type Selection:',
+                    'allowTyping': false,
+                    'allowMultiple': false
+                }
+            }
+        });
+        var pie = new google.visualization.ChartWrapper({
+            'chartType': 'PieChart',
+            'containerId': 'chart_div1',
+            'options': {
+                'width': 300,
+                'height': 300,
+                'legend': 'Document By Category',
+                'chartArea': { 'left': 15, 'top': 15, 'right': 0, 'bottom': 0 },
+                'pieSliceText': 'value',
+                //backgroundColor: {
+                //fill: '#f2f2f2'
+                //          },
+                is3D: true,
             },
-            pieSliceText: 'value',
-          //  pieHole: 0.4,
-           // seriesType: 'bars',
-           // chartArea: { left: 0, top: 0, width: "100%", height: "100%" }
-            //'width': 650,
-            //'height': 300,
-            //chartArea: {
-            //    left: 40,
-            //    width: '60%'
-            //},
-            legend: {
-                position: 'top'
-            },
-            //width: '100%'
-          //  series: { 5: { type: 'line' } }
-        };
+            'view': { 'columns': [0, 1] }
+        });
+        var table = new google.visualization.ChartWrapper({
+            'chartType': 'Table',
+            'containerId': 'table_div1',
+            'options': {
+            }
+        });
 
-        var chart = new google.visualization.PieChart(document.getElementById('barChart11'));
-        //chart.draw(data, options);
-        //        var dataArray = []
-        //        debugger;
-        //         for (var i = 0; i < ByDepartmentData.Count; i++) {
-        //             dataArray.push(['Department', '2020 Population', '2010 Population', '2000 Population', '1990 Population'])
-
-        //        }
-
-        //        $.each(ByDepartmentData, function (i, item) {
-        //            dataArray.push([item.cityName, item.populationYear2020, item.populationYear2010, item.populationYear2000, item.populationYear1990]);
-        //        });
-        //        var data = google.visualization.arrayToDataTable(dataArray);
-
-
-        //        var options = {
-        //            title: 'Overall Compliance',
-        //            legend: { alignment: 'center', textStyle: {  fontSize: 12 } },
-        //            is3D: true,
-        //        };
-
-
-
-        //            // Create the chart.
-        //        var chart = new google.visualization.PieChart(document.getElementById('pieChart'));
-        //            // Draw the chart, setting the allowHtml option to true for the tooltips.
-               chart.draw(data, options);
-
+        dashboard.bind([slider, categoryPicker], [pie, table]);
+        dashboard.draw(data);
 
 
 
