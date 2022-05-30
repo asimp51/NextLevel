@@ -28,7 +28,7 @@ namespace GRC.Inspection
 
 		Task<GetIncidentForEditOutput> GetIncidentForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditIncidentDto input);
+		Task<object> CreateOrEdit(CreateOrEditIncidentDto input);
 
 		Task Delete(EntityDto input);
 

@@ -417,18 +417,21 @@ namespace GRC.Inspection
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditIncidentDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditIncidentDto input)
          {
-            if(input.Id == null){
-				await Create(input);
+			int Id = 0;
+			if (input.Id == null){
+				Id = await Create(input);
 			}
 			else{
-				await Update(input);
+				Id = await Update(input);
 			}
-         }
+			return Id;
 
-		 [AbpAuthorize(AppPermissions.Pages_Incidents_Create)]
-		 protected virtual async Task Create(CreateOrEditIncidentDto input)
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_Incidents_Create)]
+		 protected virtual async Task<int> Create(CreateOrEditIncidentDto input)
          {
             var incident = ObjectMapper.Map<Incident>(input);
 
@@ -437,19 +440,23 @@ namespace GRC.Inspection
 			{
 				incident.TenantId = (int?) AbpSession.TenantId;
 			}
-		
 
-            await _incidentRepository.InsertAsync(incident);
-         }
 
-		 [AbpAuthorize(AppPermissions.Pages_Incidents_Edit)]
-		 protected virtual async Task Update(CreateOrEditIncidentDto input)
+			var Id = await _incidentRepository.InsertAndGetIdAsync(incident);
+			return Id;
+
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_Incidents_Edit)]
+		 protected virtual async Task<int> Update(CreateOrEditIncidentDto input)
          {
             var incident = await _incidentRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incident);
-         }
+			return (int)input.Id;
 
-		 [AbpAuthorize(AppPermissions.Pages_Incidents_Delete)]
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_Incidents_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentRepository.DeleteAsync(input.Id);
@@ -648,7 +655,7 @@ namespace GRC.Inspection
 					.Select(user => new IncidentUserLookupTableDto
 					{
 						Id = user.Id,
-						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
 					}).ToListAsync();
 			}
 							

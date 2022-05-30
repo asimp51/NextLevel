@@ -1,0 +1,48 @@
+{
+  "IsRegenerate": false,
+  "MenuPosition": "main",
+  "RelativeNamespace": "Analytics",
+  "EntityName": "AnalyticReportDetail",
+  "EntityNamePlural": "AnalyticReportDetails",
+  "TableName": "AnalyticReportDetails",
+  "PrimaryKeyType": "int",
+  "BaseClass": "CreationAuditedEntity",
+  "EntityHistory": false,
+  "AutoMigration": true,
+  "UpdateDatabase": true,
+  "CreateUserInterface": true,
+  "CreateViewOnly": true,
+  "CreateExcelExport": true,
+  "IsNonModalCRUDPage": false,
+  "PagePermission": {
+    "Host": true,
+    "Tenant": true
+  },
+  "Properties": [],
+  "NavigationProperties": [
+    {
+      "Namespace": "GRC.Analytics",
+      "ForeignEntityName": "AnalyticReport",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "AnalyticReportId",
+      "DisplayPropertyName": "ReportName",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.Analytics",
+      "ForeignEntityName": "AnayticsCategory",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "AnayticsCategoryId",
+      "DisplayPropertyName": "DisplayName",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "LookupTable"
+    }
+  ],
+  "EnumDefinitions": [],
+  "DbContext": null
+}

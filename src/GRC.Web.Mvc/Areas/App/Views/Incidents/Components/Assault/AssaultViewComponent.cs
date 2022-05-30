@@ -28,17 +28,17 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.Assault
         {
 			GetIncidentAssaultForEditOutput getIncidentAssaultForEditOutput;
 
-			if (id.HasValue)
-			{
-				getIncidentAssaultForEditOutput = await _incidentAssaultsAppService.GetIncidentAssaultForEdit(new EntityDto { Id = (int)id });
-			}
-			else
-			{
+			//if (id.HasValue)
+			//{
+			//	getIncidentAssaultForEditOutput = await _incidentAssaultsAppService.GetIncidentAssaultForEdit(new EntityDto { Id = (int)id });
+			//}
+			//else
+			//{
 				getIncidentAssaultForEditOutput = new GetIncidentAssaultForEditOutput
 				{
 					IncidentAssault = new CreateOrEditIncidentAssaultDto()
 				};
-			}
+			//}
 
 			var viewModel = new CreateOrEditIncidentAssaultViewModel()
 			{

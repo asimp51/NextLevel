@@ -30,6 +30,41 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var analyticsTwelves = pages.CreateChildPermission(AppPermissions.Pages_AnalyticsTwelves, L("AnalyticsTwelves"));
+            analyticsTwelves.CreateChildPermission(AppPermissions.Pages_AnalyticsTwelves_Create, L("CreateNewAnalyticsTwelve"));
+            analyticsTwelves.CreateChildPermission(AppPermissions.Pages_AnalyticsTwelves_Edit, L("EditAnalyticsTwelve"));
+            analyticsTwelves.CreateChildPermission(AppPermissions.Pages_AnalyticsTwelves_Delete, L("DeleteAnalyticsTwelve"));
+
+
+
+            var analyticReportDetails = pages.CreateChildPermission(AppPermissions.Pages_AnalyticReportDetails, L("AnalyticReportDetails"));
+            analyticReportDetails.CreateChildPermission(AppPermissions.Pages_AnalyticReportDetails_Create, L("CreateNewAnalyticReportDetail"));
+            analyticReportDetails.CreateChildPermission(AppPermissions.Pages_AnalyticReportDetails_Edit, L("EditAnalyticReportDetail"));
+            analyticReportDetails.CreateChildPermission(AppPermissions.Pages_AnalyticReportDetails_Delete, L("DeleteAnalyticReportDetail"));
+
+
+
+            var analyticReports = pages.CreateChildPermission(AppPermissions.Pages_AnalyticReports, L("AnalyticReports"));
+            analyticReports.CreateChildPermission(AppPermissions.Pages_AnalyticReports_Create, L("CreateNewAnalyticReport"));
+            analyticReports.CreateChildPermission(AppPermissions.Pages_AnalyticReports_Edit, L("EditAnalyticReport"));
+            analyticReports.CreateChildPermission(AppPermissions.Pages_AnalyticReports_Delete, L("DeleteAnalyticReport"));
+
+
+
+            var anayticsCategories = pages.CreateChildPermission(AppPermissions.Pages_AnayticsCategories, L("AnayticsCategories"));
+            anayticsCategories.CreateChildPermission(AppPermissions.Pages_AnayticsCategories_Create, L("CreateNewAnayticsCategory"));
+            anayticsCategories.CreateChildPermission(AppPermissions.Pages_AnayticsCategories_Edit, L("EditAnayticsCategory"));
+            anayticsCategories.CreateChildPermission(AppPermissions.Pages_AnayticsCategories_Delete, L("DeleteAnayticsCategory"));
+
+
+
+            var incidentHarms = pages.CreateChildPermission(AppPermissions.Pages_IncidentHarms, L("IncidentHarms"));
+            incidentHarms.CreateChildPermission(AppPermissions.Pages_IncidentHarms_Create, L("CreateNewIncidentHarm"));
+            incidentHarms.CreateChildPermission(AppPermissions.Pages_IncidentHarms_Edit, L("EditIncidentHarm"));
+            incidentHarms.CreateChildPermission(AppPermissions.Pages_IncidentHarms_Delete, L("DeleteIncidentHarm"));
+
+
+
             var linkedObjectives = pages.CreateChildPermission(AppPermissions.Pages_LinkedObjectives, L("LinkedObjectives"));
             linkedObjectives.CreateChildPermission(AppPermissions.Pages_LinkedObjectives_Create, L("CreateNewLinkedObjective"));
             linkedObjectives.CreateChildPermission(AppPermissions.Pages_LinkedObjectives_Edit, L("EditLinkedObjective"));

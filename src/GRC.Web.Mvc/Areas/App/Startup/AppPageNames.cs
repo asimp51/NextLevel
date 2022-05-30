@@ -4,6 +4,13 @@
     {
         public static class Common
         {
+            public const string AnalyticsTwelves = "Analytics.AnalyticsTwelves";
+            public const string AnalyticReportDetails = "Analytics.AnalyticReportDetails";
+            public const string AnalyticReports = "Analytics.AnalyticReports";
+            public const string AnayticsCategories = "Analytics.AnayticsCategories";
+            public const string AnayticsSetup = "Analytics.AnayticsSetup";
+
+            public const string IncidentHarms = "Inspection.IncidentHarms";
             public const string LinkedObjectives = "ObjectiveManagement.LinkedObjectives";
             public const string TodoPriorities = "Administration.MRM.TodoPriorities";
             public const string TodoStatuses = "Administration.MRM.TodoStatuses";

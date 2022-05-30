@@ -15,7 +15,7 @@
                 <div class="col-lg-6 col-md-12 col-sm-12">
                     <div class="form-group">
                         <label for="userId">@L("WhoInjured")</label>
-                        @Html.DropDownList("userId", new SelectList(Model.IncidentInjuryUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                        @Html.DropDownList("userId", new SelectList(Model.IncidentInjuryUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                     </div>
                     <div class="form-group">
                         <label for="IncidentInjury_EmployeeName">@L("InjuredName")</label>
@@ -52,7 +52,7 @@
 
 
                     <div class="form-group">
-                        <label for="IncidentInjury_Organizationname">@L("Organizationname")</label>
+                        <label for="IncidentInjury_Organizationname">@L("OrganizationName")</label>
                         <input class="form-control" id="IncidentInjury_Organizationname" value="@Model.IncidentInjury.Organizationname" type="text" name="organizationname" />
                     </div>
 
@@ -67,21 +67,21 @@
                         <div class="checkbox-wrapper">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="1">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper1">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="2">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="3">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -90,21 +90,21 @@
                         <div class="checkbox-wrapper">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="4">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper1">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="5">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="6">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -115,21 +115,21 @@
                         <div class="checkbox-wrapper">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="7">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper1">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="8">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="9">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -139,14 +139,14 @@
                         <div class="checkbox-wrapper checkbox-wrapper-left">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="10">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="11">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -156,14 +156,14 @@
                         <div class="checkbox-wrapper checkbox-wrapper-left">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="12">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="13">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -173,14 +173,14 @@
                         <div class="checkbox-wrapper checkbox-wrapper-left">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="14">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="15">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -190,14 +190,14 @@
                         <div class="checkbox-wrapper checkbox-wrapper-left">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="16">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="17">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -207,14 +207,14 @@
                         <div class="checkbox-wrapper checkbox-wrapper-left">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="18">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox">
+                                <input type="checkbox" value="19">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>

@@ -1,4 +1,6 @@
-﻿using GRC.Inpection.Dtos;
+﻿using GRC.Analytics.Dtos;
+using GRC.Analytics;
+using GRC.Inpection.Dtos;
 using GRC.Inpection;
 using GRC.HSE.Dtos;
 using GRC.HSE;
@@ -117,6 +119,16 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditAnalyticsTwelveDto, AnalyticsTwelve>().ReverseMap();
+            configuration.CreateMap<AnalyticsTwelveDto, AnalyticsTwelve>().ReverseMap();
+            configuration.CreateMap<CreateOrEditAnalyticReportDetailDto, AnalyticReportDetail>().ReverseMap();
+            configuration.CreateMap<AnalyticReportDetailDto, AnalyticReportDetail>().ReverseMap();
+            configuration.CreateMap<CreateOrEditAnalyticReportDto, AnalyticReport>().ReverseMap();
+            configuration.CreateMap<AnalyticReportDto, AnalyticReport>().ReverseMap();
+            configuration.CreateMap<CreateOrEditAnayticsCategoryDto, AnayticsCategory>().ReverseMap();
+            configuration.CreateMap<AnayticsCategoryDto, AnayticsCategory>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentHarmDto, IncidentHarm>().ReverseMap();
+            configuration.CreateMap<IncidentHarmDto, IncidentHarm>().ReverseMap();
             configuration.CreateMap<CreateOrEditLinkedObjectiveDto, LinkedObjective>().ReverseMap();
             configuration.CreateMap<LinkedObjectiveDto, LinkedObjective>().ReverseMap();
             configuration.CreateMap<CreateOrEditTodoPriorityDto, TodoPriority>().ReverseMap();

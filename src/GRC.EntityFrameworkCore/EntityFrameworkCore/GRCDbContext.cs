@@ -1,4 +1,5 @@
-﻿using GRC.Inpection;
+﻿using GRC.Analytics;
+using GRC.Inpection;
 using GRC.HSE;
 using GRC.MOC;
 using GRC.CAR;
@@ -56,6 +57,16 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<AnalyticsTwelve> AnalyticsTwelves { get; set; }
+
+        public virtual DbSet<AnalyticReportDetail> AnalyticReportDetails { get; set; }
+
+        public virtual DbSet<AnalyticReport> AnalyticReports { get; set; }
+
+        public virtual DbSet<AnayticsCategory> AnayticsCategories { get; set; }
+
+        public virtual DbSet<IncidentHarm> IncidentHarms { get; set; }
+
         public virtual DbSet<LinkedObjective> LinkedObjectives { get; set; }
 
         public virtual DbSet<TodoPriority> TodoPriorities { get; set; }
@@ -834,7 +845,32 @@ namespace GRC.EntityFrameworkCore
 
            
            
-            modelBuilder.Entity<LinkedObjective>(l =>
+           
+           
+           
+           
+           
+            modelBuilder.Entity<AnalyticsTwelve>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<AnalyticReportDetail>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<AnalyticReport>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<AnayticsCategory>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentHarm>(i =>
+            {
+                i.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<LinkedObjective>(l =>
             {
                 l.HasIndex(e => new { e.TenantId });
             });

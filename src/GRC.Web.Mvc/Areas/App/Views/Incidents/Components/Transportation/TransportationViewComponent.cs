@@ -28,17 +28,17 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.Transportation
 		{
 			GetIncidentVehicleForEditOutput getIncidentVehicleForEditOutput;
 
-			if (id.HasValue)
-			{
-				getIncidentVehicleForEditOutput = await _incidentVehiclesAppService.GetIncidentVehicleForEdit(new EntityDto { Id = (int)id });
-			}
-			else
-			{
+			//if (id.HasValue)
+			//{
+			//	getIncidentVehicleForEditOutput = await _incidentVehiclesAppService.GetIncidentVehicleForEdit(new EntityDto { Id = (int)id });
+			//}
+			//else
+			//{
 				getIncidentVehicleForEditOutput = new GetIncidentVehicleForEditOutput
 				{
 					IncidentVehicle = new CreateOrEditIncidentVehicleDto()
 				};
-			}
+			//}
 
 			var viewModel = new CreateOrEditIncidentVehicleViewModel()
 			{

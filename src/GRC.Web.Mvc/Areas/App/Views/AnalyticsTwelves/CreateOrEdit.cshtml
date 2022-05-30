@@ -1,0 +1,162 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.AnalyticsTwelves
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditAnalyticsTwelveViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.AnalyticsTwelves;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/AnalyticsTwelves/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditAnalyticsTwelve")) : L("CreateNewAnalyticsTwelve"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/AnalyticsTwelves" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("AnalyticsTwelves")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="AnalyticsTwelveInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="AnalyticsTwelveInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.AnalyticsTwelve.Id" />
+                            }
+
+				                        
+								<div class="form-group m-form__group">
+										<label for="UserName">@L("User")</label>
+									    <div class="input-group">
+											<input class="form-control" id="UserName" name="userName" value="@Model.UserName" type="text" disabled>
+										<div class="input-group-append">
+											<button class="btn btn-primary blue" id="OpenUserLookupTableButton" type="button"><i class="fa fa-search"></i> @L("Pick")</button>
+										</div> 
+										<div class="input-group-prepend">
+											<button class="btn btn-danger btn-icon" type="button" id="ClearUserNameButton"><i class="fa fa-times"></i></button>
+										</div>
+									</div>
+								</div>
+
+								@if (Model.IsEditMode)
+								{
+									<input class="form-control" id="AnalyticsTwelve_UserId" value="@Model.AnalyticsTwelve.UserId" type="text" name="userId"  hidden/>
+								}
+								 else
+								{ 
+									<input class="form-control" id="AnalyticsTwelve_UserId" value="" type="text" name="userId"  hidden/>
+								}
+
+            
+								<div class="form-group m-form__group">
+										<label for="OrganizationUnitDisplayName">@L("OrganizationUnit")</label>
+									    <div class="input-group">
+											<input class="form-control" id="OrganizationUnitDisplayName" name="organizationUnitDisplayName" value="@Model.OrganizationUnitDisplayName" type="text" disabled>
+										<div class="input-group-append">
+											<button class="btn btn-primary blue" id="OpenOrganizationUnitLookupTableButton" type="button"><i class="fa fa-search"></i> @L("Pick")</button>
+										</div> 
+										<div class="input-group-prepend">
+											<button class="btn btn-danger btn-icon" type="button" id="ClearOrganizationUnitDisplayNameButton"><i class="fa fa-times"></i></button>
+										</div>
+									</div>
+								</div>
+
+								@if (Model.IsEditMode)
+								{
+									<input class="form-control" id="AnalyticsTwelve_OrganizationUnitId" value="@Model.AnalyticsTwelve.OrganizationUnitId" type="text" name="organizationUnitId"  hidden/>
+								}
+								 else
+								{ 
+									<input class="form-control" id="AnalyticsTwelve_OrganizationUnitId" value="" type="text" name="organizationUnitId"  hidden/>
+								}
+
+            
+								<div class="form-group m-form__group">
+										<label for="HSESiteSiteName">@L("HSESite")</label>
+									    <div class="input-group">
+											<input class="form-control" id="HSESiteSiteName" name="hseSiteSiteName" value="@Model.HSESiteSiteName" type="text" disabled>
+										<div class="input-group-append">
+											<button class="btn btn-primary blue" id="OpenHSESiteLookupTableButton" type="button"><i class="fa fa-search"></i> @L("Pick")</button>
+										</div> 
+										<div class="input-group-prepend">
+											<button class="btn btn-danger btn-icon" type="button" id="ClearHSESiteSiteNameButton"><i class="fa fa-times"></i></button>
+										</div>
+									</div>
+								</div>
+
+								@if (Model.IsEditMode)
+								{
+									<input class="form-control" id="AnalyticsTwelve_HSESiteId" value="@Model.AnalyticsTwelve.HSESiteId" type="text" name="hseSiteId"  hidden/>
+								}
+								 else
+								{ 
+									<input class="form-control" id="AnalyticsTwelve_HSESiteId" value="" type="text" name="hseSiteId"  hidden/>
+								}
+
+
+
+				            
+								<div class="form-group">
+									<label for="AnalyticsTwelve_Title">@L("Title")</label>
+									<input class="form-control" id="AnalyticsTwelve_Title" value="@Model.AnalyticsTwelve.Title" type="text" name="title"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="AnalyticsTwelve_Description">@L("Description")</label>
+									<input class="form-control" id="AnalyticsTwelve_Description" value="@Model.AnalyticsTwelve.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group position-relative">
+									<label for="AnalyticsTwelve_StartDate">@L("StartDate")</label>
+									<input class="form-control m-input date-picker" id="AnalyticsTwelve_StartDate" type="text" name="startDate" value="@Model.AnalyticsTwelve.StartDate"/>
+								</div>
+					
+								<div class="form-group position-relative">
+									<label for="AnalyticsTwelve_EndDate">@L("EndDate")</label>
+									<input class="form-control m-input date-picker" id="AnalyticsTwelve_EndDate" type="text" name="endDate" value="@Model.AnalyticsTwelve.EndDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="AnalyticsTwelve_Period">@L("Period")</label>
+									<input class="form-control" id="AnalyticsTwelve_Period" value="@Model.AnalyticsTwelve.Period" type="text" name="period"     />
+								</div>
+					                   
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div>

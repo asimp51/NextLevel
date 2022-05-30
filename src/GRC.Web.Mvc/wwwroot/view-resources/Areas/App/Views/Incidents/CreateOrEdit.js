@@ -79,6 +79,11 @@
             _$incidentInformationForm.find('input[name=incidentCategoryCategoryName]').val('');
             _$incidentInformationForm.find('input[name=incidentCategoryId]').val('');
         });
+
+        if ($("#incidentSubCategoryId").val() == "2") {
+
+        }
+
         $("#injuryNatureId,#incidentTreatmentId,#injuryClassificationId,#sex,#userId,#userId1,#ltDesignationId,#organizationUnitId,#assaultDepartmentId,#incidentUnsafeConditionId,#incidentUnsafePeopleId,#incidentPreventionId,#incidentSubCategoryId,#classification,#weatherCondition").select2();
 
         const dropzones = []
@@ -483,60 +488,146 @@
             _$incidentInformationForm.find('input[name=incidentPreventionId]').val('');
         });
 
+        $('input:radio[name="incidentNotified"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#IncidentNotifiedName").show();
+            }
+            else {
+                $("#IncidentNotifiedName").hide();
+            }
 
 
+        });
+        $('input:radio[name="observationWitness"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#obsWitness").show();
+            }
+            else {
+                $("#obsWitness").hide();
+            }
+
+
+        });
+        $('input:checkbox[name="incidentharm"]').on('change', function (e) {
+            if (this.checked && (this.id == 2 || this.id == 3)) {
+                $("#injuryDetail").show();
+            }
+            else {
+                $("#injuryDetail").hide();
+            }
+        });
+        $('input:radio[name="incidentAnyWitness"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#IncidentWitnessName").show();
+            }
+            else {
+                $("#IncidentWitnessName").hide();
+            }
+
+
+        });
+
+        $('#incidentSubCategoryId').on('change', function (e) {
+            var id = this.value;
+            if (id == 10) {
+                $("#Assaultdiv").show();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").hide();
+                $("#AllAccidentdiv").hide();
+
+
+            }
+            else if (id == 3) {
+                $("#Transportationdiv").show();
+                $("#Assaultdiv").hide();
+                $("#AllAccident").hide();
+                $("#AllAccidentdiv").hide();
+
+            }
+            else {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+
+            }
+
+
+        });
+
+        $(".select2-employee").select2({
+            templateResult: formatState,
+            templateSelection: formatState
+
+        });
+        function formatState(state) {
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+            );
+            return $state;
+
+        }
         function save(successCallback) {
             if (!_$incidentInformationForm.valid()) {
                 return;
             }
-            if ($('#Incident_Assignee').prop('required') && $('#Incident_Assignee').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#Incident_IncidentCategoryId').prop('required') && $('#Incident_IncidentCategoryId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentCategory')));
-                return;
-            }
-            if ($('#Incident_IncidentSubCategoryId').prop('required') && $('#Incident_IncidentSubCategoryId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentSubCategory')));
-                return;
-            }
-            if ($('#Incident_ReportedById').prop('required') && $('#Incident_ReportedById').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#Incident_EmployeeId').prop('required') && $('#Incident_EmployeeId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#Incident_IncidentAnalysisId').prop('required') && $('#Incident_IncidentAnalysisId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentAnalysis')));
-                return;
-            }
-            if ($('#Incident_IncidentTreatmentId').prop('required') && $('#Incident_IncidentTreatmentId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentTreatment')));
-                return;
-            }
-            if ($('#Incident_AssaultUserId').prop('required') && $('#Incident_AssaultUserId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#Incident_AssaultDepartmentId').prop('required') && $('#Incident_AssaultDepartmentId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
-                return;
-            }
-            if ($('#Incident_IncidentUnsafeConditionId').prop('required') && $('#Incident_IncidentUnsafeConditionId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentUnsafeCondition')));
-                return;
-            }
-            if ($('#Incident_IncidentUnsafePeopleId').prop('required') && $('#Incident_IncidentUnsafePeopleId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentUnsafePeople')));
-                return;
-            }
-            if ($('#Incident_IncidentPreventionId').prop('required') && $('#Incident_IncidentPreventionId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentPrevention')));
-                return;
-            }
+            //if ($('#Incident_Assignee').prop('required') && $('#Incident_Assignee').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+            //    return;
+            //}
+            //if ($('#Incident_IncidentCategoryId').prop('required') && $('#Incident_IncidentCategoryId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentCategory')));
+            //    return;
+            //}
+            //if ($('#Incident_IncidentSubCategoryId').prop('required') && $('#Incident_IncidentSubCategoryId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentSubCategory')));
+            //    return;
+            //}
+            //if ($('#Incident_ReportedById').prop('required') && $('#Incident_ReportedById').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+            //    return;
+            //}
+            //if ($('#Incident_EmployeeId').prop('required') && $('#Incident_EmployeeId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+            //    return;
+            //}
+            //if ($('#Incident_IncidentAnalysisId').prop('required') && $('#Incident_IncidentAnalysisId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentAnalysis')));
+            //    return;
+            //}
+            //if ($('#Incident_IncidentTreatmentId').prop('required') && $('#Incident_IncidentTreatmentId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentTreatment')));
+            //    return;
+            //}
+            //if ($('#Incident_AssaultUserId').prop('required') && $('#Incident_AssaultUserId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+            //    return;
+            //}
+            //if ($('#Incident_AssaultDepartmentId').prop('required') && $('#Incident_AssaultDepartmentId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
+            //    return;
+            //}
+            //if ($('#Incident_IncidentUnsafeConditionId').prop('required') && $('#Incident_IncidentUnsafeConditionId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentUnsafeCondition')));
+            //    return;
+            //}
+            //if ($('#Incident_IncidentUnsafePeopleId').prop('required') && $('#Incident_IncidentUnsafePeopleId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentUnsafePeople')));
+            //    return;
+            //}
+            //if ($('#Incident_IncidentPreventionId').prop('required') && $('#Incident_IncidentPreventionId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('IncidentPrevention')));
+            //    return;
+            //}
 
             var incident = _$incidentInformationForm.serializeFormToObject();
 
@@ -554,6 +645,109 @@
                 abp.ui.clearBusy();
             });
         };
+
+        $("#IncidentInformationsForm").submit(function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            debugger;
+            if (!_$incidentInformationForm.valid()) {
+                return;
+            }
+
+            var selected = new Array();
+
+            $("input:checkbox[name=incidentharm]:checked").each(function () {
+
+                selected.push(this.value);
+
+            });
+            debugger;
+            abp.ui.setBusy();
+
+            let Form = new FormData($('form[name=IncidentInformationsForm]')[0]);
+
+            dropzones.forEach(dropzone => {
+                let { paramName } = dropzone.options
+                dropzone.files.forEach((file, i) => {
+                    debugger;
+
+                    Form.append(paramName + '[' + i + ']', file)
+                })
+            })
+
+
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/Incidents/AddFile",
+                datatype: 'Json',
+                data: Form,
+                processData: false,
+                contentType: false,
+
+            }).done(function () {
+                debugger;
+
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                window.location = "/App/CorrectiveActions";
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+
+            //var options = {
+            //    //beforeSerialize: function ($form, options) {
+
+            //    //},
+            //    beforeSubmit: function (formData, jqForm, options) {
+            //        // formData is an array; here we use $.param to convert it to a string to display it 
+            //        // but the form plugin does this for you automatically when it submits the data 
+            //        debugger;
+
+            //        var queryString = $.param(formData);
+
+            //        // jqForm is a jQuery object encapsulating the form element.  To access the 
+            //        // DOM element for the form do this: 
+            //        // var formElement = jqForm[0]; 
+            //        alert('About to submit: \n\n' + queryString);
+
+            //        //$.each(documentManagement, function (key, el) {
+            //        //    formData.append(key, el);
+            //        //});
+
+            //        //var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
+            //        //$.each(documentManagement, function (key, el) {
+            //        //    formData.append(key, el);
+            //        //});
+
+            //        // here we could return false to prevent the form from being submitted; 
+            //        // returning anything other than false will allow the form submit to continue 
+            //        return true;
+            //    },  // pre-submit callback 
+            //    data: { obj: documentManagement, Form: Form },
+            //    datatype: 'Json',
+            //    success: function (responseText, statusText, xhr, $form) {
+            //        // for normal html responses, the first argument to the success callback 
+            //        // is the XMLHttpRequest object's responseText property 
+
+            //        // if the ajaxSubmit method was passed an Options Object with the dataType 
+            //        // property set to 'xml' then the first argument to the success callback 
+            //        // is the XMLHttpRequest object's responseXML property 
+
+            //        // if the ajaxSubmit method was passed an Options Object with the dataType 
+            //        // property set to 'json' then the first argument to the success callback 
+            //        // is the json data object returned by the server 
+
+            //        abp.notify.info(app.localize('SavedSuccessfully'));
+            //    }  
+            //     }; 
+            //    // wrap it in a jQuery object and then invoke ajaxSubmit
+            //$(this).ajaxSubmit(options);
+
+            // !!! Important !!!
+            // always return false to prevent standard browser submit and page navigation
+            return false;
+        });
+
+
 
         function clearForm() {
             _$incidentInformationForm[0].reset();

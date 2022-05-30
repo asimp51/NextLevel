@@ -119,7 +119,7 @@
                             },
                                 function (updatedOu) {
                                     node.original.displayName = updatedOu.displayName;
-                                    instance.rename_node(node, organizationTree.generateTextOnTree(updatedOu));
+                                  //  instance.rename_node(node, organizationTree.generateTextOnTree(updatedOu));
                                 });
                         }
                     },
@@ -210,9 +210,9 @@
                             parent: newOu.parentId ? newOu.parentId : '#',
                             code: newOu.code,
                             displayName: newOu.displayName,
-                            memberCount: 0,
-                            roleCount: 0,
-                            text: organizationTree.generateTextOnTree(newOu),
+                         //   memberCount: 0,
+                         //   roleCount: 0,
+                          //  text: organizationTree.generateTextOnTree(newOu),
                             state: {
                                 opened: true
                             }
@@ -222,28 +222,28 @@
                 });
             },
 
-            generateTextOnTree: function (ou) {
-                var itemClass = (ou.memberCount > 0 || ou.roleCount) ? ' ou-text-has-members' : ' ou-text-no-members';
-                return '<span title="' + ou.code + '" class="ou-text text-dark' + itemClass + '" data-ou-id="' + ou.id + '">' +
-                    app.htmlUtils.htmlEncodeText(ou.displayName) +
-                    ' <i class="fa fa-caret-down text-muted"></i> ' +
-                    ' <span style="font-size: .82em; opacity: .5;">' +
-                    '<span class="ou-text-member-count ml-2">' + ou.memberCount + ' ' + app.localize('Members') +
-                    ' ,</span> <span class="ou-text-role-count ml-1">' + ou.roleCount + ' ' + app.localize('Roles') +
-                    '</span></span></span>';
-            },
+            //generateTextOnTree: function (ou) {
+            //    var itemClass = (ou.memberCount > 0 || ou.roleCount) ? ' ou-text-has-members' : ' ou-text-no-members';
+            //    return '<span title="' + ou.code + '" class="ou-text text-dark' + itemClass + '" data-ou-id="' + ou.id + '">' +
+            //        app.htmlUtils.htmlEncodeText(ou.displayName) +
+            //        ' <i class="fa fa-caret-down text-muted"></i> ' +
+            //        ' <span style="font-size: .82em; opacity: .5;">' +
+            //        '<span class="ou-text-member-count ml-2">' + ou.memberCount + ' ' + app.localize('Members') +
+            //        ' ,</span> <span class="ou-text-role-count ml-1">' + ou.roleCount + ' ' + app.localize('Roles') +
+            //        '</span></span></span>';
+            //},
 
-            incrementMemberCount: function (ouId, incrementAmount) {
-                var treeNode = organizationTree.$tree.jstree('get_node', ouId);
-                treeNode.original.memberCount = treeNode.original.memberCount + incrementAmount;
-                organizationTree.$tree.jstree('rename_node', treeNode, organizationTree.generateTextOnTree(treeNode.original));
-            },
+            //incrementMemberCount: function (ouId, incrementAmount) {
+            //    var treeNode = organizationTree.$tree.jstree('get_node', ouId);
+            //    treeNode.original.memberCount = treeNode.original.memberCount + incrementAmount;
+            //    organizationTree.$tree.jstree('rename_node', treeNode, organizationTree.generateTextOnTree(treeNode.original));
+            //},
 
-            incrementRoleCount: function (ouId, incrementAmount) {
-                var treeNode = organizationTree.$tree.jstree('get_node', ouId);
-                treeNode.original.roleCount = treeNode.original.roleCount + incrementAmount;
-                organizationTree.$tree.jstree('rename_node', treeNode, organizationTree.generateTextOnTree(treeNode.original));
-            },
+            //incrementRoleCount: function (ouId, incrementAmount) {
+            //    var treeNode = organizationTree.$tree.jstree('get_node', ouId);
+            //    treeNode.original.roleCount = treeNode.original.roleCount + incrementAmount;
+            //    organizationTree.$tree.jstree('rename_node', treeNode, organizationTree.generateTextOnTree(treeNode.original));
+            //},
 
             getTreeDataFromServer: function (callback) {
                 _organizationUnitService.getOrganizationUnits({}).done(function (result) {
@@ -253,9 +253,9 @@
                             parent: item.parentId ? item.parentId : '#',
                             code: item.code,
                             displayName: item.displayName,
-                            memberCount: item.memberCount,
-                            roleCount: item.roleCount,
-                            text: organizationTree.generateTextOnTree(item),
+                          //  memberCount: item.memberCount,
+                          //  roleCount: item.roleCount,
+                          //  text: organizationTree.generateTextOnTree(item),
                             state: {
                                 opened: true
                             }

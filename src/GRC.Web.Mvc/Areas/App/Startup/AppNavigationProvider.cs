@@ -16,6 +16,46 @@ namespace GRC.Web.Areas.App.Startup
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fal fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
 //.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.AnalyticsTwelves,
+//                        L("AnalyticsTwelves"),
+//                        url: "App/AnalyticsTwelves",
+//                        icon: "fal fa-analytics",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.AnalyticReportDetails,
+//                        L("AnalyticReportDetails"),
+//                        url: "App/AnalyticReportDetails",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticReportDetails)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.AnalyticReports,
+//                        L("AnalyticReports"),
+//                        url: "App/AnalyticReports",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticReports)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.AnayticsCategories,
+//                        L("AnayticsCategories"),
+//                        url: "App/AnayticsCategories",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnayticsCategories)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.IncidentHarms,
+//                        L("IncidentHarms"),
+//                        url: "App/IncidentHarms",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentHarms)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.LinkedObjectives,
 //                        L("LinkedObjectives"),
 //                        url: "App/LinkedObjectives",
@@ -1367,6 +1407,15 @@ namespace GRC.Web.Areas.App.Startup
                           .AddItem(new MenuItemDefinition(AppPageNames.Host.Settings, L("Settings"), url: "App/HostSettings", icon: "fal fa-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Settings)))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.OrganizationalCharts,L("OrganizationalCharts"), url: "App/OrganizationalCharts", icon: "fal fa-sitemap", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_OrganizationalCharts)))
+                         
+                          
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.AnalyticsTwelves, L("AnalyticsTwelves"), icon: "fal fa-analytics", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.AnalyticsTwelves, L("Dashboard"), url: "App/AnalyticsTwelves", icon: "fal fa-analytics", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.AnayticsSetup, L("Setup"), url: "App/AnalyticsTwelves/Setup", icon: "fa fa-wrench")))
+
+
+
+                     
 
 
                                             ////           QMS                      //////////////////////////////
@@ -1513,7 +1562,7 @@ namespace GRC.Web.Areas.App.Startup
             
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.QHSE, L("HSEMains"), icon: "fal fa-monitor-heart-rate", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSEMains))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEMains, L("Dashboard"), url: "App/HSEMains", icon: "fal fa-heart-rate", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEMains, L("Dashboard"), url: "App/HSEMains", icon: "fal fa-heart-rate", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSEMains)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.QHSESetup, L("Setup"), url: "App/HSEMains/Setup", icon: "fa fa-wrench")));
 
 

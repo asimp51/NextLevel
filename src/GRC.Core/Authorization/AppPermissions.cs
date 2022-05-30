@@ -6,6 +6,31 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_AnalyticsTwelves = "Pages.AnalyticsTwelves";
+        public const string Pages_AnalyticsTwelves_Create = "Pages.AnalyticsTwelves.Create";
+        public const string Pages_AnalyticsTwelves_Edit = "Pages.AnalyticsTwelves.Edit";
+        public const string Pages_AnalyticsTwelves_Delete = "Pages.AnalyticsTwelves.Delete";
+
+        public const string Pages_AnalyticReportDetails = "Pages.AnalyticReportDetails";
+        public const string Pages_AnalyticReportDetails_Create = "Pages.AnalyticReportDetails.Create";
+        public const string Pages_AnalyticReportDetails_Edit = "Pages.AnalyticReportDetails.Edit";
+        public const string Pages_AnalyticReportDetails_Delete = "Pages.AnalyticReportDetails.Delete";
+
+        public const string Pages_AnalyticReports = "Pages.AnalyticReports";
+        public const string Pages_AnalyticReports_Create = "Pages.AnalyticReports.Create";
+        public const string Pages_AnalyticReports_Edit = "Pages.AnalyticReports.Edit";
+        public const string Pages_AnalyticReports_Delete = "Pages.AnalyticReports.Delete";
+
+        public const string Pages_AnayticsCategories = "Pages.AnayticsCategories";
+        public const string Pages_AnayticsCategories_Create = "Pages.AnayticsCategories.Create";
+        public const string Pages_AnayticsCategories_Edit = "Pages.AnayticsCategories.Edit";
+        public const string Pages_AnayticsCategories_Delete = "Pages.AnayticsCategories.Delete";
+
+        public const string Pages_IncidentHarms = "Pages.IncidentHarms";
+        public const string Pages_IncidentHarms_Create = "Pages.IncidentHarms.Create";
+        public const string Pages_IncidentHarms_Edit = "Pages.IncidentHarms.Edit";
+        public const string Pages_IncidentHarms_Delete = "Pages.IncidentHarms.Delete";
+
         public const string Pages_LinkedObjectives = "Pages.LinkedObjectives";
         public const string Pages_LinkedObjectives_Create = "Pages.LinkedObjectives.Create";
         public const string Pages_LinkedObjectives_Edit = "Pages.LinkedObjectives.Edit";

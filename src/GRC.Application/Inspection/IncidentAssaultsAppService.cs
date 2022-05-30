@@ -120,19 +120,19 @@ namespace GRC.Inspection
            
 		    var output = new GetIncidentAssaultForEditOutput {IncidentAssault = ObjectMapper.Map<CreateOrEditIncidentAssaultDto>(incidentAssault)};
 
-		    if (output.IncidentAssault.UserId != null)
+		    if (output.IncidentAssault != null && output.IncidentAssault.UserId != null)
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.IncidentAssault.UserId);
                 output.UserName = _lookupUser?.Name?.ToString();
             }
 
-		    if (output.IncidentAssault.OrganizationUnitId != null)
+		    if (output.IncidentAssault != null && output.IncidentAssault.OrganizationUnitId != null)
             {
                 var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.IncidentAssault.OrganizationUnitId);
                 output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
             }
 
-		    if (output.IncidentAssault.IncidentId != null)
+		    if (output.IncidentAssault != null && output.IncidentAssault.IncidentId != null)
             {
                 var _lookupIncident = await _lookup_incidentRepository.FirstOrDefaultAsync((int)output.IncidentAssault.IncidentId);
                 output.IncidentIncidentName = _lookupIncident?.IncidentName?.ToString();

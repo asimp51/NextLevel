@@ -10,6 +10,11 @@ using GRC.Inspection.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using System.Collections.Generic;
+using GRC.MultiTenancy;
+using GRC.Authorization.Users;
+using Microsoft.Extensions.Hosting;
+using System.IO;
+using Abp.Runtime.Session;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -18,10 +23,15 @@ namespace GRC.Web.Areas.App.Controllers
     public class IncidentsController : GRCControllerBase
     {
         private readonly IIncidentsAppService _incidentsAppService;
-
-        public IncidentsController(IIncidentsAppService incidentsAppService)
+        private readonly UserManager _userManager;
+        private readonly TenantManager _tenantManager;
+        private readonly IHostEnvironment _env;
+        public IncidentsController(TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
         {
             _incidentsAppService = incidentsAppService;
+            _env = env;
+            _userManager = userManager;
+            _tenantManager = tenantManager;
         }
 
         public ActionResult Index()
@@ -126,70 +136,70 @@ namespace GRC.Web.Areas.App.Controllers
 				return View(viewModel);
 			}
         [AbpMvcAuthorize(AppPermissions.Pages_Incidents_Create, AppPermissions.Pages_Incidents_Edit)]
-        //public async Task<ActionResult> AddFile(CreateOrEditCorrectiveActionDto obj)
-        //{
+        public async Task<ActionResult> AddFile(CreateOrEditIncidentDto obj)
+        {
 
 
-        //    ///////////////////   Non AjaxBased      /////////////////
-        //    //var uniqueFileName = GetUniqueFileName(items.FileUpload.FileName);
-        //    //var dir = Path.Combine(_env.ContentRootPath, "Images");
-        //    //if (!Directory.Exists(dir))
-        //    //{
-        //    //    Directory.CreateDirectory(dir);
-        //    //}
-        //    //var filePath = Path.Combine(dir, uniqueFileName);
-        //    //await items.FileUpload.CopyToAsync(new FileStream(filePath, FileMode.Create));
+            ///////////////////   Non AjaxBased      /////////////////
+            //var uniqueFileName = GetUniqueFileName(items.FileUpload.FileName);
+            //var dir = Path.Combine(_env.ContentRootPath, "Images");
+            //if (!Directory.Exists(dir))
+            //{
+            //    Directory.CreateDirectory(dir);
+            //}
+            //var filePath = Path.Combine(dir, uniqueFileName);
+            //await items.FileUpload.CopyToAsync(new FileStream(filePath, FileMode.Create));
 
 
-        //    var id = await _correctiveActionsAppService.CreateOrEdit(obj);
+            var id = await _incidentsAppService.CreateOrEdit(obj);
 
 
-        //    ////////////////////// AjaxBased ///////////////////////////////
-        //    var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+            ////////////////////// AjaxBased ///////////////////////////////
+            var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
 
-        //    string tenant = "Think ISO";
+            string tenant = "Next Level";
 
-        //    if (AbpSession.TenantId != null)
-        //    {
-        //        tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-        //    }
+            if (AbpSession.TenantId != null)
+            {
+                tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+            }
 
-        //    string filePath = string.Empty;
-        //    string DirPath = "/Clients/" + tenant + "/CAR/" + id + "/";
-        //    string DirPathWithFileName = string.Empty;
-        //    string fileName = string.Empty;
-        //    string fileExt = string.Empty;
-        //    var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "CAR\\" + id);
+            string filePath = string.Empty;
+            string DirPath = "/Clients/" + tenant + "/Incident/" + id + "/";
+            string DirPathWithFileName = string.Empty;
+            string fileName = string.Empty;
+            string fileExt = string.Empty;
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "CAR\\" + id);
 
-        //    if (Request.Form.Files.Count > 0)
-        //    {
-        //        CreateOrEditCorrectiveActionFileDto CorectiveFile = new CreateOrEditCorrectiveActionFileDto();
-        //        CorectiveFile.CorrectiveActionId = (int)id;
-        //        CorectiveFile.StatusName = obj.StatusName;
-        //        CorectiveFile.Status = obj.Status;
+            //if (Request.Form.Files.Count > 0)
+            //{
+            //    CreateOrEditCorrectiveActionFileDto CorectiveFile = new CreateOrEditCorrectiveActionFileDto();
+            //    CorectiveFile.CorrectiveActionId = (int)id;
+            //    CorectiveFile.StatusName = obj.StatusName;
+            //    CorectiveFile.Status = obj.Status;
 
-        //        var file = Request.Form.Files.First();
-        //        var uniqueFileName = GetUniqueFileName(file.FileName);
+            //    var file = Request.Form.Files.First();
+            //    var uniqueFileName = GetUniqueFileName(file.FileName);
 
-        //        CorectiveFile.FilePath = DirPath + uniqueFileName;
-        //        DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
-        //        CorectiveFile.FileName = Path.GetFileName(DirPathWithFileName);
-        //        CorectiveFile.FileExtension = Path.GetExtension(DirPathWithFileName);
-        //        if (!Directory.Exists(dir))
-        //        {
-        //            Directory.CreateDirectory(dir);
-        //        }
-        //        filePath = Path.Combine(dir, uniqueFileName);
-        //        //  fileName = Path.GetFileNameWithoutExtension(file.FileName);
-        //        //  fileExt = Path.GetExtension(file.FileName);
-        //        await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-        //        CorectiveFile.FileSize = (int)new System.IO.FileInfo(filePath).Length;
+            //    CorectiveFile.FilePath = DirPath + uniqueFileName;
+            //    DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+            //    CorectiveFile.FileName = Path.GetFileName(DirPathWithFileName);
+            //    CorectiveFile.FileExtension = Path.GetExtension(DirPathWithFileName);
+            //    if (!Directory.Exists(dir))
+            //    {
+            //        Directory.CreateDirectory(dir);
+            //    }
+            //    filePath = Path.Combine(dir, uniqueFileName);
+            //    //  fileName = Path.GetFileNameWithoutExtension(file.FileName);
+            //    //  fileExt = Path.GetExtension(file.FileName);
+            //    await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+            //    CorectiveFile.FileSize = (int)new System.IO.FileInfo(filePath).Length;
 
-        //        await _correctiveActionFilesAppService.CreateOrEdit(CorectiveFile);
-        //    }
+            //    await _correctiveActionFilesAppService.CreateOrEdit(CorectiveFile);
+            //}
 
-        //    return Json(true);
-        //}
+            return Json(true);
+        }
 
 
         public async Task<ActionResult> ViewIncident(int id)

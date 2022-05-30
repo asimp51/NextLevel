@@ -1,6 +1,56 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="LinkedObjective">Linked objective</text>
+  <texts>    <text name="AnalyticsTwelve">Analytics twelve</text>
+    <text name="GRC.Analytics.AnalyticsTwelve">AnalyticsTwelve</text>
+    <text name="AnalyticsTwelvesHeaderInfo">Analytics twelves header info</text>
+    <text name="CreateNewAnalyticsTwelve">Create new analytics twelve</text>
+    <text name="EditAnalyticsTwelve">Edit analytics twelve</text>
+    <text name="DeleteAnalyticsTwelve">Delete analytics twelve</text>
+    <text name="AnalyticsTwelves">Analytics 12</text>
+    <text name="AnalyticReportDetail">Analytic report detail</text>
+    <text name="GRC.Analytics.AnalyticReportDetail">AnalyticReportDetail</text>
+    <text name="AnalyticReportDetailsHeaderInfo">Analytic report details header info</text>
+    <text name="CreateNewAnalyticReportDetail">Create new analytic report detail</text>
+    <text name="EditAnalyticReportDetail">Edit analytic report detail</text>
+    <text name="DeleteAnalyticReportDetail">Delete analytic report detail</text>
+    <text name="AnalyticReportDetails">Analytic report details</text>
+    <text name="AnalyticReportReportName">Analytic report report name</text>
+    <text name="PickAnalyticReport">Pick analytic report</text>
+    <text name="AnayticsCategoryDisplayName">Anaytics category display name</text>
+    <text name="PickAnayticsCategory">Pick anaytics category</text>
+    <text name="AnalyticReport">Analytic report</text>
+    <text name="GRC.Analytics.AnalyticReport">AnalyticReport</text>
+    <text name="ReportName">Report name</text>
+    <text name="AnalyticReportsHeaderInfo">Analytic reports header info</text>
+    <text name="CreateNewAnalyticReport">Create new analytic report</text>
+    <text name="EditAnalyticReport">Edit analytic report</text>
+    <text name="DeleteAnalyticReport">Delete analytic report</text>
+    <text name="AnalyticReports">Analytic reports</text>
+    <text name="AnayticsCategory">Anaytics category</text>
+    <text name="GRC.Analytics.AnayticsCategory">AnayticsCategory</text>
+    <text name="DisplayName">Display name</text>
+    <text name="AddCategory">Add category</text>
+    <text name="AddSubCategory">Add sub category</text>
+
+    
+    <text name="NoCategoryDefinedYet">No category defined yet</text>
+
+    <text name="AnayticsCategoriesHeaderInfo">Anaytics categories header info</text>
+    <text name="CreateNewAnayticsCategory">Create new anaytics category</text>
+    <text name="EditAnayticsCategory">Edit anaytics category</text>
+    <text name="DeleteAnayticsCategory">Delete anaytics category</text>
+    <text name="AnayticsCategories">Anaytics Categories</text>
+    <text name="AnalyticsReportTemplate">Analytics Report Template</text>
+
+    <text name="IncidentHarm">Incident harm</text>
+    <text name="GRC.Inspection.IncidentHarm">IncidentHarm</text>
+    <text name="HarmId">Harm id</text>
+    <text name="IncidentHarmsHeaderInfo">Incident harms header info</text>
+    <text name="CreateNewIncidentHarm">Create new incident harm</text>
+    <text name="EditIncidentHarm">Edit incident harm</text>
+    <text name="DeleteIncidentHarm">Delete incident harm</text>
+    <text name="IncidentHarms">Incident harms</text>
+    <text name="LinkedObjective">Linked objective</text>
     <text name="GRC.ObjectiveManagement.LinkedObjective">LinkedObjective</text>
     <text name="LinkedObjectivesHeaderInfo">Linked objectives header info</text>
     <text name="CreateNewLinkedObjective">Create new linked objective</text>
@@ -749,6 +799,7 @@
     <text name="ViewAndChangeRights">View And Change Rights</text>
 
     <text name="RCAProposedBy">Root cause, MOC and CA proposed by</text>
+    <text name="CommunicatedToIncident">This incident will be communicated to</text>
 
     <text name="CommunicatedTo">Once implemented changes to be communicated to</text>
     <text name="Effective">Effective and this CAR is closed</text>
@@ -2589,7 +2640,7 @@
 
     <text name="CancellationReason">Cancellation Reason</text>
 
-    <text name="OrganizationName">Organization name</text>
+    <text name="OrganizationName">Organization Name</text>
     <text name="SupplierId">Supplier id</text>
     <text name="Plan">Plan</text>
 

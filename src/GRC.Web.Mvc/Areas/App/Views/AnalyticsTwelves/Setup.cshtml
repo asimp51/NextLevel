@@ -1,0 +1,135 @@
+﻿@using GRC.Authorization
+@using GRC.Analytics.Dtos
+@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.AnayticsSetup;
+}
+@section Scripts
+{
+
+    <script abp-src="/view-resources/Areas/App/Views/AnayticsCategories/Setup.js" asp-append-version="true"></script>
+
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-wrench"></i>@L("Setup") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
+    </h1>
+
+</div>
+<div class="row border">
+    <div class="col-lg-12">
+
+        <ul class="nav nav-tabs mt-3" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("AnayticsCategories")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("AnalyticsReportTemplate")</a></li>
+            @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">Time</a></li>*@
+        </ul>
+        <div class="tab-content p-3">
+            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div id="panel-1" class="panel" data-panel-collapsed data-panel-fullscreen data-panel-close data-panel-locked data-panel-refresh data-panel-reset data-panel-color>
+                                <div class="panel-hdr">
+                                    @*<h2>
+                                        @L("OrganizationTree")
+                                    </h2>*@
+                                    @if (IsGranted(AppPermissions.Pages_AnayticsCategories_Create))
+                                    {
+                                        <button type="button" id="AddCategoryButton" class="btn btn-sm btn-primary mr-3">
+                                            <i class="la la-plus"></i> @L("AddCategory")
+                                        </button>
+                                    }
+
+                                </div>
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+
+                                        <div id="OrganizationUnitEditTree"></div>
+                                        <div id="OrganizationUnitTreeEmptyInfo" ng-if="!vm.organizationTree.unitCount" class="text-muted">
+                                            @L("NoCategoryDefinedYet")
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <div class="row align-items-center mb-4">
+                                <div class="col-md-4">
+                                    <div class="input-group">
+                                        <input type="text" id="AnalyticReportsTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                        <div class="input-group-btn">
+                                            <button id="GetAnalyticReportsButton" class="btn btn-sm btn-primary" type="submit">
+                                                <i class="fal fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- datatable start -->
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <div id="AdvacedAuditFiltersArea" style="display: none">
+
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="ReportNameFilterId">@L("ReportName")</label>
+                                                    <input type="text" class="form-control" name="reportNameFilter" id="ReportNameFilterId">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            <div class="row mb-4">
+                                <div class="col-xl-12">
+                                    <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                    <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                </div>
+                            </div>
+                            @if (IsGranted(AppPermissions.Pages_AnalyticReports_Create))
+                            {
+                                <button style="float:left" class="btn btn-primary btn-sm mr-3 createag"><i class="fa fa-plus"></i> @L("CreateNewAnalyticReport")</button>
+
+                            }
+                           
+                            <table id="AnalyticReportsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>@L("Actions")</th>
+                                        <th>@L("ReportName")</th>
+                                    </tr>
+                                </thead>
+                            </table>
+
+                            <!-- datatable end -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @*<div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                    Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
+                </div>*@
+        </div>
+
+
+    </div>
+</div>

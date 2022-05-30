@@ -28,17 +28,17 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.Injury
 		{
 			GetIncidentInjuryForEditOutput getIncidentInjuryForEditOutput;
 
-			if (id.HasValue)
-			{
-				getIncidentInjuryForEditOutput = await _incidentInjuriesAppService.GetIncidentInjuryForEdit(new EntityDto { Id = (int)id });
-			}
-			else
-			{
+			//if (id.HasValue)
+			//{
+			//	getIncidentInjuryForEditOutput = await _incidentInjuriesAppService.GetIncidentInjuryForEdit(new EntityDto { Id = (int)id });
+			//}
+			//else
+			//{
 				getIncidentInjuryForEditOutput = new GetIncidentInjuryForEditOutput
 				{
 					IncidentInjury = new CreateOrEditIncidentInjuryDto()
 				};
-			}
+			//}
 
 			var viewModel = new CreateOrEditIncidentInjuryViewModel()
 			{

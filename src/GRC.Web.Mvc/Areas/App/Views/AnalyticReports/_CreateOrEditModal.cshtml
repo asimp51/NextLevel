@@ -1,0 +1,85 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.AnalyticReports
+@model CreateOrEditAnalyticReportModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAnalyticReport")) : L("CreateNewAnalyticReport")))
+<style>
+    .dual-listbox__search--hidden
+    {
+        display:none
+    }
+</style>
+<div class="modal-body">
+        <div id="AnalyticReportInformationsTab">
+            <form name="AnalyticReportInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.AnalyticReport.Id" />
+                }
+
+
+
+
+               
+
+                <div class="row">
+                    <div class="col-md-3"></div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="AnalyticReport_ReportName">@L("ReportName")</label>
+                            <input class="form-control" id="AnalyticReport_ReportName" value="@Model.AnalyticReport.ReportName" type="text" name="reportName" />
+                        </div>
+                    </div>
+                    <div class="col-md-3"></div>
+
+                </div>
+                <div class="row">
+                    <div class="col-md-2"></div>
+
+                    <div class="col-md-8">
+                        <label class="input">
+                            <select id="Category" class="dual-listbox" multiple
+                                    data-available-title="Categories"
+                                    data-selected-title="Report Categories"
+                                    data-add="<i class='flaticon2-next'></i>"
+                                    data-remove="<i class='flaticon2-back'></i>"
+                                    data-add-all="<i class='flaticon2-fast-next'></i>"
+                                    data-remove-all="<i class='flaticon2-fast-back'></i>">
+                                @foreach (var flag in Model.AnayticsCategory.Items)
+                                {
+                                    @if (Model.IsEditMode)
+                                    {
+                                        if (Model.AnayticsCategory.Items.Where(c=>c.Id==flag.Id).Count() >0)
+                                        {
+                                            <option value="@flag.Id" selected="@flag.Id.ToString().ToLower()">@flag.DisplayName</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@flag.Id">@flag.DisplayName</option>
+
+                                        }
+
+                                    }
+                                    else
+                                    {
+                                        <option value="@flag.Id">@flag.DisplayName</option>
+                                    }
+                                }
+                            </select>
+
+
+                        </label>
+                    </div>
+                    <div class="col-md-2"></div>
+
+                </div>
+
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
