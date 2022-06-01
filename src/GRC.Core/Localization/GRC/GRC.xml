@@ -1,6 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="AnalyticsTwelve">Analytics twelve</text>
+  <texts>    <text name="AnalyticsTwelveDetail">Analytics twelve detail</text>
+    <text name="GRC.Analytics.AnalyticsTwelveDetail">AnalyticsTwelveDetail</text>
+    <text name="Count">Count</text>
+    <text name="AnalyticsTwelveDetailsHeaderInfo">Analytics twelve details header info</text>
+    <text name="CreateNewAnalyticsTwelveDetail">Create new analytics twelve detail</text>
+    <text name="EditAnalyticsTwelveDetail">Edit analytics twelve detail</text>
+    <text name="DeleteAnalyticsTwelveDetail">Delete analytics twelve detail</text>
+    <text name="AnalyticsTwelveDetails">Analytics twelve details</text>
+    <text name="AnalyticsTwelveTitle">Analytics twelve title</text>
+    <text name="PickAnalyticsTwelve">Pick analytics twelve</text>
+    <text name="AnalyticsTwelve">Analytics twelve</text>
     <text name="GRC.Analytics.AnalyticsTwelve">AnalyticsTwelve</text>
     <text name="AnalyticsTwelvesHeaderInfo">Analytics twelves header info</text>
     <text name="CreateNewAnalyticsTwelve">Create new analytics twelve</text>
@@ -517,6 +527,7 @@
     <text name="HSEStats">HSE Analytics</text>
     <text name="EditHSEData">Edit HSE Data</text>
     <text name="CreateNewHSEData">Report HSE Data</text>
+    <text name="CreateNewAnalysisData">Report New Analysis Data</text>
 
     <text name="HSEDashboard">HSE Dashboard</text>
 

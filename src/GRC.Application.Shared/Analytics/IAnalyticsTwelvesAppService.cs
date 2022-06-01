@@ -4,6 +4,10 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.Analytics.Dtos;
 using GRC.Dto;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Collections.Generic;
 
 
 namespace GRC.Analytics
@@ -23,11 +27,15 @@ namespace GRC.Analytics
 		Task<FileDto> GetAnalyticsTwelvesToExcel(GetAllAnalyticsTwelvesForExcelInput input);
 
 		
-		Task<PagedResultDto<AnalyticsTwelveUserLookupTableDto>> GetAllUserForLookupTable(GetAllForLookupTableInput input);
+		Task<List<AnalyticsTwelveUserLookupTableDto>> GetAllUserForTableDropdown();
 		
-		Task<PagedResultDto<AnalyticsTwelveOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForLookupTable(GetAllForLookupTableInput input);
+		Task<List<AnalyticsTwelveOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 		
-		Task<PagedResultDto<AnalyticsTwelveHSESiteLookupTableDto>> GetAllHSESiteForLookupTable(GetAllForLookupTableInput input);
+		Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllHSESiteForTableDropdown();
 		
-    }
+		Task<List<AnalyticsTwelveAnalyticReportLookupTableDto>> GetAllAnalyticReportForTableDropdown();
+		Task<dynamic> GetReportTemplate(int Id);
+
+
+	}
 }

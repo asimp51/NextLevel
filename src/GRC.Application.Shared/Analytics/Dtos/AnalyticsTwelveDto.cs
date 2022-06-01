@@ -23,6 +23,8 @@ namespace GRC.Analytics.Dtos
 
 		 		 public int? HSESiteId { get; set; }
 
+		 		 public int? AnalyticReportId { get; set; }
+
 		 
     }
 }

@@ -1,6 +1,7 @@
 ﻿using GRC.Authorization.Users;
 using Abp.Organizations;
 using GRC.HSE;
+using GRC.Analytics;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -40,6 +41,11 @@ namespace GRC.Analytics
 		
         [ForeignKey("HSESiteId")]
 		public HSESite HSESiteFk { get; set; }
+		
+		public virtual int? AnalyticReportId { get; set; }
+		
+        [ForeignKey("AnalyticReportId")]
+		public AnalyticReport AnalyticReportFk { get; set; }
 		
     }
 }

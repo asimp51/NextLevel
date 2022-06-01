@@ -1,0 +1,20 @@
+﻿using Abp.Application.Services.Dto;
+using System;
+
+namespace GRC.Analytics.Dtos
+{
+    public class GetAllAnalyticsTwelveDetailsForExcelInput
+    {
+		public string Filter { get; set; }
+
+		public decimal? MaxCountFilter { get; set; }
+		public decimal? MinCountFilter { get; set; }
+
+
+		 public string AnalyticsTwelveTitleFilter { get; set; }
+
+		 		 public string AnayticsCategoryDisplayNameFilter { get; set; }
+
+		 
+    }
+}

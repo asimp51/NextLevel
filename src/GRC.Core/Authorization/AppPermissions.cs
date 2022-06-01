@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_AnalyticsTwelveDetails = "Pages.AnalyticsTwelveDetails";
+        public const string Pages_AnalyticsTwelveDetails_Create = "Pages.AnalyticsTwelveDetails.Create";
+        public const string Pages_AnalyticsTwelveDetails_Edit = "Pages.AnalyticsTwelveDetails.Edit";
+        public const string Pages_AnalyticsTwelveDetails_Delete = "Pages.AnalyticsTwelveDetails.Delete";
+
         public const string Pages_AnalyticsTwelves = "Pages.AnalyticsTwelves";
         public const string Pages_AnalyticsTwelves_Create = "Pages.AnalyticsTwelves.Create";
         public const string Pages_AnalyticsTwelves_Edit = "Pages.AnalyticsTwelves.Edit";

@@ -1,0 +1,79 @@
+﻿@using Newtonsoft.Json;
+
+@{
+
+    var table = ViewBag.Html == null ? null : JsonConvert.DeserializeObject(ViewBag.Html);
+    string html = string.Empty;
+    int i = 0;
+    html = "<table id='myTable' class='table m-0 table-striped  table-bordered  table-responsive-xl'>" +
+    "<thead style='background-color: #cbc3c7f7'>";
+}
+@*<button style="float:left" id="Exportxcel" class="btn btn-primary blue"><i class="fa fa-print"></i> @L("Export")</button>*@
+
+@foreach (var itm in table)
+{
+    html += "<tr>";
+    int j = 0;
+    @foreach (var itm1 in itm)
+    {
+        if (i == 0)
+        {
+            if (j != 0)
+            {
+                html += " <th>" + (itm1== "DisplayName" ? "Category Name" :itm1) + "</th> ";
+
+            }
+            if (j == 13)
+            {
+                html += " <th>Total</th> ";
+
+            }
+        }
+        else
+        {
+            if (j != 0)
+            {
+                html += "<td contenteditable='true'>" + itm1 + "</td>";
+
+            }
+            if (j == 13)
+            {
+                html += " <td>0</td> ";
+
+            }
+        }
+        j++;
+    }
+
+
+        html += "</tr>";
+        if (i == 0)
+        {
+            html+= " <tr>" +
+                "<th>Total.</th> " +
+                
+               " <th></th> " +
+               " <th></th> " +
+               " <th></th> " +
+              "  <th></th> " +
+              "  <th></th> " +
+              "  <th></th> " +
+              "  <th></th> " +
+              "  <th></th> " +
+              "  <th></th> " +
+              "  <th></th> " +
+              "  <th></th> " +
+              "  <th></th> " +
+               "  <th></th> " +
+              "</tr>       ";
+            html += "</thead>";
+        }
+        i++;
+   
+    }
+
+@{ 
+    html += "</table>";
+}
+<div>@Html.Raw(html)</div>
+

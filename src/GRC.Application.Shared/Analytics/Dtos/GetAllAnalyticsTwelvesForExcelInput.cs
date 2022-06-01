@@ -26,6 +26,8 @@ namespace GRC.Analytics.Dtos
 
 		 		 public string HSESiteSiteNameFilter { get; set; }
 
+		 		 public string AnalyticReportReportNameFilter { get; set; }
+
 		 
     }
 }

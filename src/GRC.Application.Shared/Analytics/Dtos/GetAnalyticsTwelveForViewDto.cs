@@ -10,6 +10,8 @@
 
 		public string HSESiteSiteName { get; set;}
 
+		public string AnalyticReportReportName { get; set;}
+
 
     }
 }

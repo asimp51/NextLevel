@@ -119,6 +119,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditAnalyticsTwelveDetailDto, AnalyticsTwelveDetail>().ReverseMap();
+            configuration.CreateMap<AnalyticsTwelveDetailDto, AnalyticsTwelveDetail>().ReverseMap();
             configuration.CreateMap<CreateOrEditAnalyticsTwelveDto, AnalyticsTwelve>().ReverseMap();
             configuration.CreateMap<AnalyticsTwelveDto, AnalyticsTwelve>().ReverseMap();
             configuration.CreateMap<CreateOrEditAnalyticReportDetailDto, AnalyticReportDetail>().ReverseMap();

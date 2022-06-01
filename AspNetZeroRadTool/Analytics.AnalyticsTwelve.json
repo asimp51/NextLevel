@@ -1,5 +1,5 @@
 {
-  "IsRegenerate": false,
+  "IsRegenerate": true,
   "MenuPosition": "main",
   "RelativeNamespace": "Analytics",
   "EntityName": "AnalyticsTwelve",
@@ -60,8 +60,8 @@
     {
       "Name": "StartDate",
       "Type": "DateTime",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -79,8 +79,8 @@
     {
       "Name": "EndDate",
       "Type": "DateTime",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
         "MinimumValue": 0,
@@ -125,7 +125,7 @@
       "DisplayPropertyName": "Name",
       "DuplicationNumber": 0,
       "RelationType": "single",
-      "ViewType": "LookupTable"
+      "ViewType": "Dropdown"
     },
     {
       "Namespace": "Abp.Organizations",
@@ -136,7 +136,7 @@
       "DisplayPropertyName": "DisplayName",
       "DuplicationNumber": 0,
       "RelationType": "single",
-      "ViewType": "LookupTable"
+      "ViewType": "Dropdown"
     },
     {
       "Namespace": "GRC.HSE",
@@ -147,7 +147,18 @@
       "DisplayPropertyName": "SiteName",
       "DuplicationNumber": 0,
       "RelationType": "single",
-      "ViewType": "LookupTable"
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.Analytics",
+      "ForeignEntityName": "AnalyticReport",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "AnalyticReportId",
+      "DisplayPropertyName": "ReportName",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
     }
   ],
   "EnumDefinitions": [],

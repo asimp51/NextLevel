@@ -50,7 +50,8 @@
 					periodFilter: $('#PeriodFilterId').val(),
 					userNameFilter: $('#UserNameFilterId').val(),
 					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-					hseSiteSiteNameFilter: $('#HSESiteSiteNameFilterId').val()
+					hseSiteSiteNameFilter: $('#HSESiteSiteNameFilterId').val(),
+					analyticReportReportNameFilter: $('#AnalyticReportReportNameFilterId').val()
                     };
                 }
             },
@@ -145,6 +146,11 @@
 						targets: 8,
 						 data: "hseSiteSiteName" ,
 						 name: "hseSiteFk.siteName" 
+					},
+					{
+						targets: 9,
+						 data: "analyticReportReportName" ,
+						 name: "analyticReportFk.reportName" 
 					}
             ]
         });
@@ -197,7 +203,8 @@
 					periodFilter: $('#PeriodFilterId').val(),
 					userNameFilter: $('#UserNameFilterId').val(),
 					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-					hseSiteSiteNameFilter: $('#HSESiteSiteNameFilterId').val()
+					hseSiteSiteNameFilter: $('#HSESiteSiteNameFilterId').val(),
+					analyticReportReportNameFilter: $('#AnalyticReportReportNameFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

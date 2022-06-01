@@ -1,6 +1,11 @@
 ﻿using GRC.Authorization.Users;
+					using System.Collections.Generic;
 using Abp.Organizations;
+					using System.Collections.Generic;
 using GRC.HSE;
+					using System.Collections.Generic;
+using GRC.Analytics;
+					using System.Collections.Generic;
 
 
 using System;
@@ -18,6 +23,8 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.Analytics
 {
@@ -29,16 +36,21 @@ namespace GRC.Analytics
 		 private readonly IRepository<User,long> _lookup_userRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 private readonly IRepository<HSESite,int> _lookup_hseSiteRepository;
-		 
+		 private readonly IRepository<AnalyticReport,int> _lookup_analyticReportRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-		  public AnalyticsTwelvesAppService(IRepository<AnalyticsTwelve> analyticsTwelveRepository, IAnalyticsTwelvesExcelExporter analyticsTwelvesExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<HSESite, int> lookup_hseSiteRepository) 
+
+		public AnalyticsTwelvesAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<AnalyticsTwelve> analyticsTwelveRepository, IAnalyticsTwelvesExcelExporter analyticsTwelvesExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<HSESite, int> lookup_hseSiteRepository, IRepository<AnalyticReport, int> lookup_analyticReportRepository) 
 		  {
 			_analyticsTwelveRepository = analyticsTwelveRepository;
 			_analyticsTwelvesExcelExporter = analyticsTwelvesExcelExporter;
 			_lookup_userRepository = lookup_userRepository;
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 		_lookup_hseSiteRepository = lookup_hseSiteRepository;
-		
+		_lookup_analyticReportRepository = lookup_analyticReportRepository;
+			_storeProcedureRepository = storeProcedureRepository;
+
+
 		  }
 
 		 public async Task<PagedResultDto<GetAnalyticsTwelveForViewDto>> GetAll(GetAllAnalyticsTwelvesInput input)
@@ -48,6 +60,7 @@ namespace GRC.Analytics
 						.Include( e => e.UserFk)
 						.Include( e => e.OrganizationUnitFk)
 						.Include( e => e.HSESiteFk)
+						.Include( e => e.AnalyticReportFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter) || e.Period.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
@@ -58,7 +71,8 @@ namespace GRC.Analytics
 						.WhereIf(!string.IsNullOrWhiteSpace(input.PeriodFilter),  e => e.Period == input.PeriodFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.HSESiteSiteNameFilter), e => e.HSESiteFk != null && e.HSESiteFk.SiteName == input.HSESiteSiteNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.HSESiteSiteNameFilter), e => e.HSESiteFk != null && e.HSESiteFk.SiteName == input.HSESiteSiteNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AnalyticReportReportNameFilter), e => e.AnalyticReportFk != null && e.AnalyticReportFk.ReportName == input.AnalyticReportReportNameFilter);
 
 			var pagedAndFilteredAnalyticsTwelves = filteredAnalyticsTwelves
                 .OrderBy(input.Sorting ?? "id asc")
@@ -74,6 +88,9 @@ namespace GRC.Analytics
                          join o3 in _lookup_hseSiteRepository.GetAll() on o.HSESiteId equals o3.Id into j3
                          from s3 in j3.DefaultIfEmpty()
                          
+                         join o4 in _lookup_analyticReportRepository.GetAll() on o.AnalyticReportId equals o4.Id into j4
+                         from s4 in j4.DefaultIfEmpty()
+                         
                          select new GetAnalyticsTwelveForViewDto() {
 							AnalyticsTwelve = new AnalyticsTwelveDto
 							{
@@ -86,7 +103,8 @@ namespace GRC.Analytics
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
                          	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
-                         	HSESiteSiteName = s3 == null || s3.SiteName == null ? "" : s3.SiteName.ToString()
+                         	HSESiteSiteName = s3 == null || s3.SiteName == null ? "" : s3.SiteName.ToString(),
+                         	AnalyticReportReportName = s4 == null || s4.ReportName == null ? "" : s4.ReportName.ToString()
 						};
 
             var totalCount = await filteredAnalyticsTwelves.CountAsync();
@@ -120,6 +138,12 @@ namespace GRC.Analytics
                 var _lookupHSESite = await _lookup_hseSiteRepository.FirstOrDefaultAsync((int)output.AnalyticsTwelve.HSESiteId);
                 output.HSESiteSiteName = _lookupHSESite?.SiteName?.ToString();
             }
+
+		    if (output.AnalyticsTwelve.AnalyticReportId != null)
+            {
+                var _lookupAnalyticReport = await _lookup_analyticReportRepository.FirstOrDefaultAsync((int)output.AnalyticsTwelve.AnalyticReportId);
+                output.AnalyticReportReportName = _lookupAnalyticReport?.ReportName?.ToString();
+            }
 			
             return output;
          }
@@ -147,6 +171,12 @@ namespace GRC.Analytics
             {
                 var _lookupHSESite = await _lookup_hseSiteRepository.FirstOrDefaultAsync((int)output.AnalyticsTwelve.HSESiteId);
                 output.HSESiteSiteName = _lookupHSESite?.SiteName?.ToString();
+            }
+
+		    if (output.AnalyticsTwelve.AnalyticReportId != null)
+            {
+                var _lookupAnalyticReport = await _lookup_analyticReportRepository.FirstOrDefaultAsync((int)output.AnalyticsTwelve.AnalyticReportId);
+                output.AnalyticReportReportName = _lookupAnalyticReport?.ReportName?.ToString();
             }
 			
             return output;
@@ -197,6 +227,7 @@ namespace GRC.Analytics
 						.Include( e => e.UserFk)
 						.Include( e => e.OrganizationUnitFk)
 						.Include( e => e.HSESiteFk)
+						.Include( e => e.AnalyticReportFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter) || e.Period.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
@@ -207,7 +238,8 @@ namespace GRC.Analytics
 						.WhereIf(!string.IsNullOrWhiteSpace(input.PeriodFilter),  e => e.Period == input.PeriodFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.HSESiteSiteNameFilter), e => e.HSESiteFk != null && e.HSESiteFk.SiteName == input.HSESiteSiteNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.HSESiteSiteNameFilter), e => e.HSESiteFk != null && e.HSESiteFk.SiteName == input.HSESiteSiteNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AnalyticReportReportNameFilter), e => e.AnalyticReportFk != null && e.AnalyticReportFk.ReportName == input.AnalyticReportReportNameFilter);
 
 			var query = (from o in filteredAnalyticsTwelves
                          join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
@@ -218,6 +250,9 @@ namespace GRC.Analytics
                          
                          join o3 in _lookup_hseSiteRepository.GetAll() on o.HSESiteId equals o3.Id into j3
                          from s3 in j3.DefaultIfEmpty()
+                         
+                         join o4 in _lookup_analyticReportRepository.GetAll() on o.AnalyticReportId equals o4.Id into j4
+                         from s4 in j4.DefaultIfEmpty()
                          
                          select new GetAnalyticsTwelveForViewDto() { 
 							AnalyticsTwelve = new AnalyticsTwelveDto
@@ -231,7 +266,8 @@ namespace GRC.Analytics
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
                          	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
-                         	HSESiteSiteName = s3 == null || s3.SiteName == null ? "" : s3.SiteName.ToString()
+                         	HSESiteSiteName = s3 == null || s3.SiteName == null ? "" : s3.SiteName.ToString(),
+                         	AnalyticReportReportName = s4 == null || s4.ReportName == null ? "" : s4.ReportName.ToString()
 						 });
 
 
@@ -241,92 +277,63 @@ namespace GRC.Analytics
          }
 
 
-
-		[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves)]
-         public async Task<PagedResultDto<AnalyticsTwelveUserLookupTableDto>> GetAllUserForLookupTable(GetAllForLookupTableInput input)
-         {
-             var query = _lookup_userRepository.GetAll().WhereIf(
-                    !string.IsNullOrWhiteSpace(input.Filter),
-                   e=> e.Name != null && e.Name.Contains(input.Filter)
-                );
-
-            var totalCount = await query.CountAsync();
-
-            var userList = await query
-                .PageBy(input)
-                .ToListAsync();
-
-			var lookupTableDtoList = new List<AnalyticsTwelveUserLookupTableDto>();
-			foreach(var user in userList){
-				lookupTableDtoList.Add(new AnalyticsTwelveUserLookupTableDto
-				{
-					Id = user.Id,
-					DisplayName = user.Name?.ToString()
-				});
+			[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves)]
+			public async Task<List<AnalyticsTwelveUserLookupTableDto>> GetAllUserForTableDropdown()
+			{
+				return await _lookup_userRepository.GetAll()
+					.Select(user => new AnalyticsTwelveUserLookupTableDto
+					{
+						Id = user.Id,
+						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves)]
+			public async Task<List<AnalyticsTwelveOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+			{
+				return await _lookup_organizationUnitRepository.GetAll()
+					.Select(organizationUnit => new AnalyticsTwelveOrganizationUnitLookupTableDto
+					{
+						Id = organizationUnit.Id,
+						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves)]
+			public async Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllHSESiteForTableDropdown()
+			{
+				return await _lookup_hseSiteRepository.GetAll()
+					.Select(hseSite => new AnalyticsTwelveHSESiteLookupTableDto
+					{
+						Id = hseSite.Id,
+						DisplayName = hseSite == null || hseSite.SiteName == null ? "" : hseSite.SiteName.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves)]
+			public async Task<List<AnalyticsTwelveAnalyticReportLookupTableDto>> GetAllAnalyticReportForTableDropdown()
+			{
+				return await _lookup_analyticReportRepository.GetAll()
+					.Select(analyticReport => new AnalyticsTwelveAnalyticReportLookupTableDto
+					{
+						Id = analyticReport.Id,
+						DisplayName = analyticReport == null || analyticReport.ReportName == null ? "" : analyticReport.ReportName.ToString()
+					}).ToListAsync();
 			}
 
-            return new PagedResultDto<AnalyticsTwelveUserLookupTableDto>(
-                totalCount,
-                lookupTableDtoList
-            );
-         }
+		public async Task<dynamic> GetReportTemplate(int Id)
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+			    new  SqlParameter("@Id", Id)
 
-		[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves)]
-         public async Task<PagedResultDto<AnalyticsTwelveOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForLookupTable(GetAllForLookupTableInput input)
-         {
-             var query = _lookup_organizationUnitRepository.GetAll().WhereIf(
-                    !string.IsNullOrWhiteSpace(input.Filter),
-                   e=> e.DisplayName != null && e.DisplayName.Contains(input.Filter)
-                );
+			};
 
-            var totalCount = await query.CountAsync();
+			var data = await _storeProcedureRepository.GetStoreProcedureService("AnalyticsReport", parameters);
 
-            var organizationUnitList = await query
-                .PageBy(input)
-                .ToListAsync();
+			return data;
 
-			var lookupTableDtoList = new List<AnalyticsTwelveOrganizationUnitLookupTableDto>();
-			foreach(var organizationUnit in organizationUnitList){
-				lookupTableDtoList.Add(new AnalyticsTwelveOrganizationUnitLookupTableDto
-				{
-					Id = organizationUnit.Id,
-					DisplayName = organizationUnit.DisplayName?.ToString()
-				});
-			}
+		}
 
-            return new PagedResultDto<AnalyticsTwelveOrganizationUnitLookupTableDto>(
-                totalCount,
-                lookupTableDtoList
-            );
-         }
-
-		[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves)]
-         public async Task<PagedResultDto<AnalyticsTwelveHSESiteLookupTableDto>> GetAllHSESiteForLookupTable(GetAllForLookupTableInput input)
-         {
-             var query = _lookup_hseSiteRepository.GetAll().WhereIf(
-                    !string.IsNullOrWhiteSpace(input.Filter),
-                   e=> e.SiteName != null && e.SiteName.Contains(input.Filter)
-                );
-
-            var totalCount = await query.CountAsync();
-
-            var hseSiteList = await query
-                .PageBy(input)
-                .ToListAsync();
-
-			var lookupTableDtoList = new List<AnalyticsTwelveHSESiteLookupTableDto>();
-			foreach(var hseSite in hseSiteList){
-				lookupTableDtoList.Add(new AnalyticsTwelveHSESiteLookupTableDto
-				{
-					Id = hseSite.Id,
-					DisplayName = hseSite.SiteName?.ToString()
-				});
-			}
-
-            return new PagedResultDto<AnalyticsTwelveHSESiteLookupTableDto>(
-                totalCount,
-                lookupTableDtoList
-            );
-         }
-    }
+	}
 }

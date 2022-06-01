@@ -42,7 +42,8 @@ namespace GRC.Analytics.Exporting
                         L("Period"),
                         (L("User")) + L("Name"),
                         (L("OrganizationUnit")) + L("DisplayName"),
-                        (L("HSESite")) + L("SiteName")
+                        (L("HSESite")) + L("SiteName"),
+                        (L("AnalyticReport")) + L("ReportName")
                         );
 
                     AddObjects(
@@ -54,7 +55,8 @@ namespace GRC.Analytics.Exporting
                         _ => _.AnalyticsTwelve.Period,
                         _ => _.UserName,
                         _ => _.OrganizationUnitDisplayName,
-                        _ => _.HSESiteSiteName
+                        _ => _.HSESiteSiteName,
+                        _ => _.AnalyticReportReportName
                         );
 
 					

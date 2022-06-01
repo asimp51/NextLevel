@@ -1444,6 +1444,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<int?>("AnalyticReportId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -1494,6 +1497,8 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AnalyticReportId");
+
                     b.HasIndex("HSESiteId");
 
                     b.HasIndex("OrganizationUnitId");
@@ -1503,6 +1508,57 @@ namespace GRC.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("AnalyticsTwelves");
+                });
+
+            modelBuilder.Entity("GRC.Analytics.AnalyticsTwelveDetail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("AnalyticsTwelveId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AnayticsCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Count")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnalyticsTwelveId");
+
+                    b.HasIndex("AnayticsCategoryId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("AnalyticsTwelveDetails");
                 });
 
             modelBuilder.Entity("GRC.Analytics.AnayticsCategory", b =>
@@ -12819,6 +12875,10 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.Analytics.AnalyticsTwelve", b =>
                 {
+                    b.HasOne("GRC.Analytics.AnalyticReport", "AnalyticReportFk")
+                        .WithMany()
+                        .HasForeignKey("AnalyticReportId");
+
                     b.HasOne("GRC.HSE.HSESite", "HSESiteFk")
                         .WithMany()
                         .HasForeignKey("HSESiteId");
@@ -12830,6 +12890,17 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
                         .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.Analytics.AnalyticsTwelveDetail", b =>
+                {
+                    b.HasOne("GRC.Analytics.AnalyticsTwelve", "AnalyticsTwelveFk")
+                        .WithMany()
+                        .HasForeignKey("AnalyticsTwelveId");
+
+                    b.HasOne("GRC.Analytics.AnayticsCategory", "AnayticsCategoryFk")
+                        .WithMany()
+                        .HasForeignKey("AnayticsCategoryId");
                 });
 
             modelBuilder.Entity("GRC.Analytics.AnayticsCategory", b =>
