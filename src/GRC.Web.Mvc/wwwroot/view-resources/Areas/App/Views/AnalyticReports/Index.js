@@ -45,7 +45,14 @@
                 inputFilter: function () {
                     return {
 					filter: $('#AnalyticReportsTableFilter').val(),
-					reportNameFilter: $('#ReportNameFilterId').val()
+					reportNameFilter: $('#ReportNameFilterId').val(),
+					startPeriodFilter: $('#StartPeriodFilterId').val(),
+					minFromFilter:  getDateFilter($('#MinFromFilterId')),
+					maxFromFilter:  getDateFilter($('#MaxFromFilterId')),
+					minToFilter:  getDateFilter($('#MinToFilterId')),
+					maxToFilter:  getDateFilter($('#MaxToFilterId')),
+					userNameFilter: $('#UserNameFilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
                     };
                 }
             },
@@ -91,6 +98,45 @@
 						targets: 1,
 						 data: "analyticReport.reportName",
 						 name: "reportName"   
+					},
+					{
+						targets: 2,
+						 data: "analyticReport.startPeriod",
+						 name: "startPeriod"   
+					},
+					{
+						targets: 3,
+						 data: "analyticReport.from",
+						 name: "from" ,
+					render: function (from) {
+						if (from) {
+							return moment(from).format('L');
+						}
+						return "";
+					}
+			  
+					},
+					{
+						targets: 4,
+						 data: "analyticReport.to",
+						 name: "to" ,
+					render: function (to) {
+						if (to) {
+							return moment(to).format('L');
+						}
+						return "";
+					}
+			  
+					},
+					{
+						targets: 5,
+						 data: "userName" ,
+						 name: "userFk.name" 
+					},
+					{
+						targets: 6,
+						 data: "organizationUnitDisplayName" ,
+						 name: "organizationUnitFk.displayName" 
 					}
             ]
         });
@@ -136,7 +182,14 @@
             _analyticReportsService
                 .getAnalyticReportsToExcel({
 				filter : $('#AnalyticReportsTableFilter').val(),
-					reportNameFilter: $('#ReportNameFilterId').val()
+					reportNameFilter: $('#ReportNameFilterId').val(),
+					startPeriodFilter: $('#StartPeriodFilterId').val(),
+					minFromFilter:  getDateFilter($('#MinFromFilterId')),
+					maxFromFilter:  getDateFilter($('#MaxFromFilterId')),
+					minToFilter:  getDateFilter($('#MinToFilterId')),
+					maxToFilter:  getDateFilter($('#MaxToFilterId')),
+					userNameFilter: $('#UserNameFilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

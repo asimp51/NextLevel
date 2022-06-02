@@ -15,14 +15,22 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fal fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
-.                AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.AnalyticsTwelveDetails,
-                        L("AnalyticsTwelveDetails"),
-                        url: "App/AnalyticsTwelveDetails",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelveDetails)
-                    )
-                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.AnalyticReports,
+//                        L("AnalyticReports"),
+//                        url: "App/AnalyticReports",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticReports)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.AnalyticsTwelveDetails,
+//                        L("AnalyticsTwelveDetails"),
+//                        url: "App/AnalyticsTwelveDetails",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelveDetails)
+//                    )
+//                )
 //.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.AnalyticsTwelves,
 //                        L("AnalyticsTwelves"),

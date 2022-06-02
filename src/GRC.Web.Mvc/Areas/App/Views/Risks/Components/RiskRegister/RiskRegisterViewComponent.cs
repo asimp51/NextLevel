@@ -11,6 +11,7 @@ using GRC.Web.Session;
 using GRC.Web.Views;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -63,8 +64,9 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
                 };
                 string html = string.Empty;
                 if (model.Risks.Count > 0)
-
                 {
+               //     var Register = JsonConvert.SerializeObject(model.Risks);
+
                     html = "<table id='myTable' class='table m-0 table-sm table-striped  table-bordered  table-responsive-xl'>" +
                          "<thead style='background-color: #cbc3c7f7'>" +
                              "<tr>" +

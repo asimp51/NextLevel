@@ -1,6 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="AnalyticsTwelveDetail">Analytics twelve detail</text>
+  <texts>    <text name="StartPeriod">Start period</text>
+    <text name="FromRange">From range</text>
+    <text name="ToRange">To range</text>
+    <text name="AnalyticsTwelveDetail">Analytics twelve detail</text>
     <text name="GRC.Analytics.AnalyticsTwelveDetail">AnalyticsTwelveDetail</text>
     <text name="Count">Count</text>
     <text name="AnalyticsTwelveDetailsHeaderInfo">Analytics twelve details header info</text>

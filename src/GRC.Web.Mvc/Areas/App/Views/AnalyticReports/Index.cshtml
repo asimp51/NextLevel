@@ -63,6 +63,44 @@
 									<input type="text" class="form-control" name="reportNameFilter" id="ReportNameFilterId">
 								</div>
                             </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="StartPeriodFilterId">@L("StartPeriod")</label>
+									<input type="text" class="form-control" name="startPeriodFilter" id="StartPeriodFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinFromFilterId">@L("FromRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinFromFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxFromFilterId">
+										</div>
+									</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinToFilterId">@L("ToRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinToFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxToFilterId">
+										</div>
+									</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="OrganizationUnitDisplayNameFilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+									<input type="text" class="form-control" name="organizationUnitDisplayNameFilter" id="OrganizationUnitDisplayNameFilterId">
+								</div>
+                            </div>
                 </div>
                 <div class="row mb-4">
                     <div class="col-xl-12">
@@ -76,6 +114,11 @@
                         <tr>
                             <th>@L("Actions")</th>
 								<th>@L("ReportName")</th>
+								<th>@L("StartPeriod")</th>
+								<th>@L("From")</th>
+								<th>@L("To")</th>
+								<th>@L("UserName")</th>
+								<th>@L("OrganizationUnitDisplayName")</th>
                         </tr>
                     </thead>
                 </table>

@@ -35,16 +35,34 @@ namespace GRC.Analytics.Exporting
 
                     AddHeader(
                         sheet,
-                        L("ReportName")
+                        L("ReportName"),
+                        L("StartPeriod"),
+                        L("From"),
+                        L("To"),
+                        (L("User")) + L("Name"),
+                        (L("OrganizationUnit")) + L("DisplayName")
                         );
 
                     AddObjects(
                         sheet, 2, analyticReports,
-                        _ => _.AnalyticReport.ReportName
+                        _ => _.AnalyticReport.ReportName,
+                        _ => _.AnalyticReport.StartPeriod,
+                        _ => _timeZoneConverter.Convert(_.AnalyticReport.From, _abpSession.TenantId, _abpSession.GetUserId()),
+                        _ => _timeZoneConverter.Convert(_.AnalyticReport.To, _abpSession.TenantId, _abpSession.GetUserId()),
+                        _ => _.UserName,
+                        _ => _.OrganizationUnitDisplayName
                         );
 
 					
-					
+					for (var i = 1; i <= analyticReports.Count; i++)
+                    {
+                        SetCellDataFormat(sheet.GetRow(i).Cells[3], "yyyy-mm-dd");
+                    }
+                    sheet.AutoSizeColumn(3);for (var i = 1; i <= analyticReports.Count; i++)
+                    {
+                        SetCellDataFormat(sheet.GetRow(i).Cells[4], "yyyy-mm-dd");
+                    }
+                    sheet.AutoSizeColumn(4);
                 });
         }
     }

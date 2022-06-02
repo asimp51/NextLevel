@@ -1,4 +1,6 @@
-﻿using System;
+﻿using GRC.Authorization.Users;
+using Abp.Organizations;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
@@ -14,6 +16,22 @@ namespace GRC.Analytics
 
 		public virtual string ReportName { get; set; }
 		
+		public virtual string StartPeriod { get; set; }
+		
+		public virtual DateTime? From { get; set; }
+		
+		public virtual DateTime? To { get; set; }
+		
 
+		public virtual long? UserId { get; set; }
+		
+        [ForeignKey("UserId")]
+		public User UserFk { get; set; }
+		
+		public virtual long? OrganizationUnitId { get; set; }
+		
+        [ForeignKey("OrganizationUnitId")]
+		public OrganizationUnit OrganizationUnitFk { get; set; }
+		
     }
 }

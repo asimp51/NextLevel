@@ -16,17 +16,17 @@ namespace GRC.Web.Areas.App.Controllers
     [AbpMvcAuthorize(AppPermissions.Pages_AnalyticReports)]
     public class AnalyticReportsController : GRCControllerBase
     {
-        private readonly IAnalyticReportsAppService _analyticReportsAppService;
+		private readonly IAnalyticReportsAppService _analyticReportsAppService;
 
-        private readonly IAnayticsCategoriesAppService _anayticsCategoriesAppService;
+		private readonly IAnayticsCategoriesAppService _anayticsCategoriesAppService;
 
-        public AnalyticReportsController(IAnayticsCategoriesAppService anayticsCategoriesAppService,IAnalyticReportsAppService analyticReportsAppService)
-        {
-            _analyticReportsAppService = analyticReportsAppService;
-            _anayticsCategoriesAppService = anayticsCategoriesAppService;
-        }
+		public AnalyticReportsController(IAnayticsCategoriesAppService anayticsCategoriesAppService, IAnalyticReportsAppService analyticReportsAppService)
+		{
+			_analyticReportsAppService = analyticReportsAppService;
+			_anayticsCategoriesAppService = anayticsCategoriesAppService;
+		}
 
-        public ActionResult Index()
+		public ActionResult Index()
         {
             var model = new AnalyticReportsViewModel
 			{
@@ -44,21 +44,29 @@ namespace GRC.Web.Areas.App.Controllers
 
 				if (id.HasValue){
 					getAnalyticReportForEditOutput = await _analyticReportsAppService.GetAnalyticReportForEdit(new EntityDto { Id = (int) id });
-                getAnalyticReportForEditOutput.AnayticsCategory = await _analyticReportsAppService.GetAllCategory((int)id);
+				getAnalyticReportForEditOutput.AnayticsCategory = await _analyticReportsAppService.GetAllCategory((int)id);
 
-                }
-				else {
-                getAnalyticReportForEditOutput = new GetAnalyticReportForEditOutput {
-                    AnalyticReport = new CreateOrEditAnalyticReportDto(),
-                    AnayticsCategory = await _anayticsCategoriesAppService.GetAnayticsCategories()
-                    };
+			}
+			else {
+					getAnalyticReportForEditOutput = new GetAnalyticReportForEditOutput{
+						AnalyticReport = new CreateOrEditAnalyticReportDto(),
+						AnayticsCategory = await _anayticsCategoriesAppService.GetAnayticsCategories()
+
+					};
+				getAnalyticReportForEditOutput.AnalyticReport.From = DateTime.Now;
+				getAnalyticReportForEditOutput.AnalyticReport.To = DateTime.Now;
 				}
 
 				var viewModel = new CreateOrEditAnalyticReportModalViewModel()
 				{
 					AnalyticReport = getAnalyticReportForEditOutput.AnalyticReport,
-                    AnayticsCategory=getAnalyticReportForEditOutput.AnayticsCategory
-                };
+					UserName = getAnalyticReportForEditOutput.UserName,
+					OrganizationUnitDisplayName = getAnalyticReportForEditOutput.OrganizationUnitDisplayName,
+					AnalyticReportUserList = await _analyticReportsAppService.GetAllUserForTableDropdown(),
+					AnalyticReportOrganizationUnitList = await _analyticReportsAppService.GetAllOrganizationUnitForTableDropdown(),
+					AnayticsCategory = getAnalyticReportForEditOutput.AnayticsCategory
+
+				};
 
 				return PartialView("_CreateOrEditModal", viewModel);
 			}
@@ -71,6 +79,10 @@ namespace GRC.Web.Areas.App.Controllers
             var model = new AnalyticReportViewModel()
             {
                 AnalyticReport = getAnalyticReportForViewDto.AnalyticReport
+                , UserName = getAnalyticReportForViewDto.UserName 
+
+                , OrganizationUnitDisplayName = getAnalyticReportForViewDto.OrganizationUnitDisplayName 
+
             };
 
             return PartialView("_ViewAnalyticReportModal", model);
