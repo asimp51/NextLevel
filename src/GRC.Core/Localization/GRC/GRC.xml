@@ -2581,6 +2581,11 @@
 
     <text name="InPlanning">In Planning</text>
     <text name="InProgress">In Progress</text>
+    <text name="OnHold">On Hold</text>
+    <text name="Overdue">Overdue</text>
+    <text name="Open">Open</text>
+    <text name="Closed">Closed</text>
+
     <text name="Compliant">Compliant</text>
     <text name="AuditorCollaboration">Auditor Collaboration</text>
 

@@ -143,7 +143,7 @@
                             <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.risk.id}">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/Risks/CreateOrEdit/${full.risk.id}' title='Go to Meeting'>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/Risks/CreateOrEdit/${full.risk.id}' title='Go to Risk'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
 <a class="btn btn-sm btn-icon btn-inline-block mr-1 rpt" href="#"  id="${full.risk.id}"   title="Print"><span><i class="fal fa-print"></i></span></a>
@@ -319,6 +319,11 @@
             dataTable.ajax.reload();
         }
 
+        $(document).on('click', '.deletedata', function () {
+            var userId = $(this).attr("data-id");
+
+            deleteRisk(userId);
+        });
         function deleteRisk(risk) {
             abp.message.confirm(
                 '',
@@ -326,7 +331,7 @@
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _risksService.delete({
-                            id: risk.id
+                            id: risk
                         }).done(function () {
                             getRisks(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));

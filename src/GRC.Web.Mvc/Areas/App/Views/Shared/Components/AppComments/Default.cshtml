@@ -10,7 +10,7 @@
     int? ModuleId = ViewBag.ModuleId;
     bool IsReviewed = ViewBag.IsReviewed;
     long? Approver = ViewBag.Approver;
-    long? Controller = ViewBag.Controller;
+    long? DocController = ViewBag.DocController;
 
     long? CreatorId = ViewBag.CreatorId;
     string profilePicture = string.Empty;
@@ -184,7 +184,7 @@ else if (ModuleId == 6)
     }
 
 
-    @if ((MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()) && ViewBag.Controller == AbpSession.UserId)
+    @if ((MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()) && ViewBag.DocController == AbpSession.UserId)
     {
         <div class="row mb-3 mt-2 ml-2 mr-2">
 

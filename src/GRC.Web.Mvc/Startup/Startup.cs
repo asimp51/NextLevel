@@ -160,7 +160,7 @@ namespace GRC.Web.Startup
             services.AddDataProtection();
             services.AddProgressiveWebApp();
             //only for test site
-            services.AddSameSiteCookiePolicy();
+          //  services.AddSameSiteCookiePolicy();
 
            
             //    new PwaOptions

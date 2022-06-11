@@ -1,6 +1,8 @@
 ﻿@using GRC.Authorization
 @using GRC.Web.Areas.App.Models.Todolists
 @using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Todolists.Components.TodoStats
+
 @model TodolistsViewModel
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.Todolists;
@@ -24,6 +26,7 @@
     </h1>
     <a href="#" id="addTask" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-pen"></i>  @L("CreateNewTask")</a>
 </div>
+@await Component.InvokeAsync(typeof(TodoStatsViewComponent), new { IsFavorite = true })
 
 
 
@@ -65,12 +68,12 @@
         <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
     </div>
     @*<div class="col-xl-2">
-        <button id="AddBoard" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
-            <span class="fal fa-rectangle-landscape mr-1"></span>
-            Add New Board
-        </button>
-    </div>*@
-    
+            <button id="AddBoard" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
+                <span class="fal fa-rectangle-landscape mr-1"></span>
+                Add New Board
+            </button>
+        </div>*@
+
 </div>
 
 
@@ -93,7 +96,7 @@
                 <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
 
                 </div>
-                
+
 
             </div>
         </div>

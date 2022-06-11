@@ -19,16 +19,16 @@
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
-			var modal = _modalManager.getModal();
-            modal.find('.date-picker').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'L'
-            });
+			
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
-                format: 'L'
+                viewMode: 'months',
+                format: 'MM/YYYY',
+                //    viewMode: 'months',
+                minDate: new Date(),
             });
+
             // Dual Listbox
             var listBoxes = modal.find(".dual-listbox");
             listBoxes.each(function () {

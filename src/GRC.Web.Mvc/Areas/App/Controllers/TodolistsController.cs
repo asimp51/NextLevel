@@ -214,7 +214,7 @@ namespace GRC.Web.Areas.App.Controllers
                     {
 
                         kanban1.title = "<div class='d-flex align-items-center mb-2'>" +
-                                   "<div class='symbol symbol-success mr-3'>" +
+                                   "<div class='symbol symbol-success mr-3' data-tooltip='" + user.FullName + "'>" +
                                        "<img alt='Pic' src='" + profilePicture + "' />" +
                                   " </div>" +
                                   " <div class='d-flex flex-column align-items-start'>" +
@@ -227,7 +227,7 @@ namespace GRC.Web.Areas.App.Controllers
                     else
                     {
                         kanban1.title = "<div class='d-flex align-items-center mb-2'>" +
-                                   "<div class='symbol symbol-success mr-3'>" +
+                                   "<div class='symbol symbol-success mr-3' data-tooltip='" + user.FullName + "'>" +
                                        "<img alt='Pic' src='" + profilePicture + "' />" +
                                   " </div>" +
                                   " <div class='d-flex flex-column align-items-start'>" +

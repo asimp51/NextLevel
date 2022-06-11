@@ -26,6 +26,7 @@ using Abp.Notifications;
 using Abp.Linq;
 using Abp.UI;
 using GRC.DocumentControl;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.MRM
 {
@@ -418,6 +419,29 @@ namespace GRC.MRM
 		public virtual string GetCode(int id)
 		{
 			return _todolistRepository.Get(id).Code;
+		}
+
+		public async Task<dynamic> TodoCountbyStatus()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("TodoCountbyStatus", parameters);
+
+			return data;
+
+		}
+		public async Task<dynamic> TodoUserStatus()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("TodoUserStatus", parameters);
+
+			return data;
+
 		}
 	}
 }

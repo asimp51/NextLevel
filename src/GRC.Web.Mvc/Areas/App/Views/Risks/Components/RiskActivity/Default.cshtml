@@ -41,20 +41,29 @@
     }
     <td>@itm1.Description</td>
     <td><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
-    <td><span class="color-d mr-2" style="background-color:@itm1.ResidualRiskRatingColor"></span>@itm1.ResidualRiskRatingName</td>
+    @if (itm1.IsBaseRiskAcceptable == 1)
+    {
+        <td><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
+
+    }
+    else
+    {
+        <td><span class="color-d mr-2" style="background-color:@itm1.ResidualRiskRatingColor"></span>@itm1.ResidualRiskRatingName</td>
+
+    }
     <td>
-        @if(itm1.BaseMatrixScore > itm1.ResidualMatrixScore)
+        @if (itm1.BaseMatrixScore > itm1.ResidualMatrixScore)
         {
-        <i class="fal fa-arrow-alt-down"></i>
+            <i class="fal fa-arrow-alt-down"></i>
 
         }
-        else if(itm1.BaseMatrixScore < itm1.ResidualMatrixScore)
+        else if (itm1.BaseMatrixScore < itm1.ResidualMatrixScore)
         {
-        <i class="fal fa-arrow-alt-up"></i>
+            <i class="fal fa-arrow-alt-up"></i>
         }
         else
         {
-        <i class="fal fa-arrow-alt-right"></i>
+            <i class="fal fa-arrow-alt-right"></i>
         }
     </td>
 

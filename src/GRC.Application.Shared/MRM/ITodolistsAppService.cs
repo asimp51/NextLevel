@@ -32,6 +32,7 @@ namespace GRC.MRM
 
 		
 		Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdown();
-		
-    }
+		Task<dynamic> TodoCountbyStatus();
+		Task<dynamic> TodoUserStatus();
+	}
 }

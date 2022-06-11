@@ -92,7 +92,7 @@
                                     <input type="hidden" id="tagText@(j)" value="@itm.Description" />
                                     <div class="tab-pane fade active show" id="v-pills-H@(j)" role="tabpanel" aria-labelledby="v-pills-@(i)">
                                         <div class="panel-content">
-                                            <div class="panel-tag@(i)">
+                                            <div class="panel-tag@(i) mb-3">
                                                 <h5 class="modal-title">
                                                     <span><b>@itm.Description</b></span>
                                                 </h5>
@@ -233,14 +233,14 @@
 
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="col-md-6 mb-3">
+                                                                            <div class="col-md-9 mb-3">
                                                                                 <div class="form-group">
                                                                                     <div class="input-group">
 
                                                                                         @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
                                                                                         <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
                                                                                         <div class="input-group-append" >
-                                                                                            <div data-repeater-delete=""  id="@itm.Id" class="input-group-text bg-transparent border-left-0">
+                                                                                            <div data-repeater-delete=""  id="@it.Id" class="input-group-text bg-transparent border-left-0">
                                                                                                 <i class="fal fa-trash"></i>
                                                                                             </div>
                                                                                             <div class="input-group-text S">
@@ -468,7 +468,7 @@
 
                                     <div class="tab-pane fade" id="v-pills-H@(j)" role="tabpanel" aria-labelledby="v-pills-@(i)">
                                         <div class="panel-content">
-                                            <div class="panel-tag@(i)">
+                                            <div class="panel-tag@(i) mb-3">
                                                 <h5 class="modal-title">
                                                     <span><b>@itm.Description</b></span>
                                                 </h5>
@@ -611,14 +611,14 @@
 
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="col-md-6 mb-3">
+                                                                            <div class="col-md-9 mb-3">
                                                                                 <div class="form-group">
                                                                                     <div class="input-group">
 
                                                                                         @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
                                                                                         <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
                                                                                         <div class="input-group-append">
-                                                                                            <div data-repeater-delete="" id="@itm.Id" class="input-group-text bg-transparent border-left-0">
+                                                                                            <div data-repeater-delete="" id="@it.Id" class="input-group-text bg-transparent border-left-0">
                                                                                                 <i class="fal fa-trash"></i>
                                                                                             </div>
                                                                                             <div class="input-group-text S">
@@ -1136,7 +1136,7 @@
                                                             if (isConfirmed) {
                                                                 abp.ui.setBusy();
 
-                                                                _riskHazardsService.delete({
+                                                                _riskMitigationsService.delete({
                                                                     id: id
                                                                 }).done(function () {
                                                                     abp.ui.clearBusy();
@@ -1211,6 +1211,8 @@
 
 
                                     var _riskHazardsService = abp.services.app.riskHazards;
+                                    var _riskMitigationsService = abp.services.app.riskMitigations;
+
                                     $('.editdetailplan,.addKR').click(function (e) {
                                         e.preventDefault();
                                         var button = $(this);

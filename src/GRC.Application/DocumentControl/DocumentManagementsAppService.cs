@@ -765,7 +765,8 @@ namespace GRC.DocumentControl
                     select new DocumentManagementUserLookupTableDto
                     {
                         Id = u.Id,
-                        DisplayName = u.FullName
+                        DisplayName = u.FullName,
+                        Status=sub.Status
                     }).ToList();
         }
 

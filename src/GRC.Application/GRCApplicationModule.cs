@@ -1,6 +1,8 @@
 ﻿using Abp.AutoMapper;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
+using Abp.Threading.BackgroundWorkers;
+using GRC.BackgroundJob;
 using GRC.Authorization;
 
 namespace GRC
@@ -21,8 +23,14 @@ namespace GRC
 
             //Adding custom AutoMapper configuration
             Configuration.Modules.AbpAutoMapper().Configurators.Add(CustomDtoMapper.CreateMappings);
-        }
+            Configuration.BackgroundJobs.IsJobExecutionEnabled = true;
 
+        }
+        public override void PostInitialize()
+        {
+            var workManager = IocManager.Resolve<IBackgroundWorkerManager>();
+            workManager.Add(IocManager.Resolve<OverdueTaskStatus>());
+        }
         public override void Initialize()
         {
             IocManager.RegisterAssemblyByConvention(typeof(GRCApplicationModule).GetAssembly());

@@ -988,10 +988,10 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId, int? ModuleId, long? Approver, long? Controller, long? CreatorId)
+        public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId, int? ModuleId, long? Approver, long? DocController, long? CreatorId)
         {
 
-            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId,  Approver= Approver, Controller= Controller, CreatorId= CreatorId });
+            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId,  Approver= Approver, DocController = DocController, CreatorId= CreatorId });
         }
 
         [HttpPost]

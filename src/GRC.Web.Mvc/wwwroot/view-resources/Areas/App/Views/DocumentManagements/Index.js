@@ -782,7 +782,7 @@
                 userIds: $("#UserIds").val()
             }).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
-
+                _viewRiskModal.close();
 
 
             }).always(function () {

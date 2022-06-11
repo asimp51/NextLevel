@@ -32,10 +32,10 @@ namespace GRC.Web.Areas.App.Controllers
                 }
             );
 
-            var page = userDashboard.Pages.Single(p => p.Id == pageId);
+            var page = userDashboard.Pages.ToList();//.Single(p => p.Id == pageId);
 
             var filteredWidgetsByPermission = DashboardCustomizationAppService.GetAllWidgetDefinitions(new GetDashboardInput() { DashboardName = dashboardName })
-                .Where(widgetDef => page.Widgets.All(widgetOnPage => widgetOnPage.WidgetId != widgetDef.Id))
+                .Where(widgetDef => page.All(c=>c.Widgets.All(widgetOnPage => widgetOnPage.WidgetId != widgetDef.Id)))
                 .ToList();
 
             var viewModel = new AddWidgetViewModel
