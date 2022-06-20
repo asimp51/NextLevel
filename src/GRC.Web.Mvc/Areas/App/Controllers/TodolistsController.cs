@@ -117,7 +117,12 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(model);
         }
+        [HttpPost]
+        public async Task<ViewComponentResult> GetStatsVC()
+        {
 
+            return ViewComponent("TodoStats");
+        }
 
         [HttpPost]
         //    [AbpAllowAnonymous]

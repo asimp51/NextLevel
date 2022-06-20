@@ -1569,6 +1569,9 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AnalyticsTwelveId");
@@ -12895,7 +12898,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.Analytics.AnalyticReportDetail", b =>
                 {
                     b.HasOne("GRC.Analytics.AnalyticReport", "AnalyticReportFk")
-                        .WithMany()
+                        .WithMany("AnalyticReportDetails")
                         .HasForeignKey("AnalyticReportId");
 
                     b.HasOne("GRC.Analytics.AnayticsCategory", "AnayticsCategoryFk")

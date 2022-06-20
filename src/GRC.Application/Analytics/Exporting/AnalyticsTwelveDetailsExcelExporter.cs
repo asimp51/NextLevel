@@ -36,6 +36,7 @@ namespace GRC.Analytics.Exporting
                     AddHeader(
                         sheet,
                         L("Count"),
+                        L("Value"),
                         (L("AnalyticsTwelve")) + L("Title"),
                         (L("AnayticsCategory")) + L("DisplayName")
                         );
@@ -43,6 +44,7 @@ namespace GRC.Analytics.Exporting
                     AddObjects(
                         sheet, 2, analyticsTwelveDetails,
                         _ => _.AnalyticsTwelveDetail.Count,
+                        _ => _.AnalyticsTwelveDetail.Value,
                         _ => _.AnalyticsTwelveTitle,
                         _ => _.AnayticsCategoryDisplayName
                         );

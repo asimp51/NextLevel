@@ -8,6 +8,8 @@ namespace GRC.Analytics.Dtos
     {
 		public decimal? Count { get; set; }
 
+		public string Value { get; set; }
+
 
 		 public int? AnalyticsTwelveId { get; set; }
 

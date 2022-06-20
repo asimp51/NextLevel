@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.Collections.Generic;
 
 namespace GRC.Analytics
 {
@@ -32,6 +33,8 @@ namespace GRC.Analytics
 		
         [ForeignKey("OrganizationUnitId")]
 		public OrganizationUnit OrganizationUnitFk { get; set; }
-		
-    }
+		public virtual List<AnalyticReportDetail> AnalyticReportDetails { get; set; }
+
+
+	}
 }

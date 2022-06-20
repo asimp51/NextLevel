@@ -10,6 +10,8 @@ namespace GRC.Analytics.Dtos
 		public decimal? MaxCountFilter { get; set; }
 		public decimal? MinCountFilter { get; set; }
 
+		public string ValueFilter { get; set; }
+
 
 		 public string AnalyticsTwelveTitleFilter { get; set; }
 

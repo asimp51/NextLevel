@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.RiskManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_RiskMitigations)]
     public class RiskMitigationsAppService : GRCAppServiceBase, IRiskMitigationsAppService
     {
 		 private readonly IRepository<RiskMitigation> _riskMitigationRepository;
@@ -88,7 +87,6 @@ namespace GRC.RiskManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_RiskMitigations_Edit)]
 		 public async Task<GetRiskMitigationForEditOutput> GetRiskMitigationForEdit(EntityDto input)
          {
             var riskMitigation = await _riskMitigationRepository.FirstOrDefaultAsync(input.Id);
@@ -114,7 +112,6 @@ namespace GRC.RiskManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskMitigations_Create)]
 		 protected virtual async Task Create(CreateOrEditRiskMitigationDto input)
          {
             var riskMitigation = ObjectMapper.Map<RiskMitigation>(input);
@@ -129,14 +126,12 @@ namespace GRC.RiskManagement
             await _riskMitigationRepository.InsertAsync(riskMitigation);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskMitigations_Edit)]
 		 protected virtual async Task Update(CreateOrEditRiskMitigationDto input)
          {
             var riskMitigation = await _riskMitigationRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, riskMitigation);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskMitigations_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _riskMitigationRepository.DeleteAsync(input.Id);

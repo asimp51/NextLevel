@@ -13,7 +13,18 @@
     @*<link href="https://nightly.datatables.net/css/jquery.dataTables.css" rel="stylesheet" type="text/css" />*@
     <script src="https://nightly.datatables.net/js/jquery.dataTables.js"></script>
     <script src="https://cdn.datatables.net/plug-ins/1.10.9/api/sum().js"></script>
+    <script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
+
+    <script src="https://jsuites.net/v4/jsuites.js"></script>
+
+
     <script abp-src="/view-resources/Areas/App/Views/AnalyticsTwelves/CreateOrEdit.js" asp-append-version="true"></script>
+
+}
+@section Styles
+{
+    <link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css" />
+    <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
 
 }
 <div class="subheader">
@@ -49,11 +60,11 @@
                         <div id="HSEMainInformationsTab">
                             @if (Model.IsEditMode)
                             {
-                            <input type="hidden" id="id" name="id" value="@Model.AnalyticsTwelve.Id" />
+                                <input type="hidden" id="id" name="id" value="@Model.AnalyticsTwelve.Id" />
                             }
                             else
                             {
-                            <input type="hidden" id="id" value="" />
+                                <input type="hidden" id="id" value="" />
 
                             }
 

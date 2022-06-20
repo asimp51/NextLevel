@@ -21,12 +21,16 @@
 
 			
             var modal = _modalManager.getModal();
+            modal.find('.datepicker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L'
+            });
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 viewMode: 'months',
                 format: 'MM/YYYY',
                 //    viewMode: 'months',
-                minDate: new Date(),
+                //minDate: new Date(),
             });
 
             // Dual Listbox
@@ -83,6 +87,29 @@
 
             _$analyticReportInformationForm = _modalManager.getModal().find('form[name=AnalyticReportInformationsForm]');
             _$analyticReportInformationForm.validate();
+
+            function formatState(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var profileId = (state.element.title == "" ? null : state.element.title)
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+                var $state = $(
+                    '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+                );
+                return $state;
+
+            }
+            modalId = _modalManager.getModalId();
+
+            modal.find(".select2-employee").select2({
+                templateResult: formatState,
+                templateSelection: formatState,
+                dropdownParent: $('#' + modalId)
+
+            });
+            modal.find("#organizationUnitId").select2();
         };
 
 		          $('#OpenUserLookupTableButton').click(function () {
@@ -135,9 +162,121 @@
             $("#Category :selected").each(function () {
                 MemberedTeam.push(this.value);
             });
-            var analyticReport = _$analyticReportInformationForm.serializeFormToObject();
-            analyticReport.MemberedTeam = MemberedTeam,
-			
+            debugger;
+          
+            var period = $("#AnalyticReport_StartPeriod").val();
+            const myArray = period.split("/");
+            //var myDateArray = "2008-03-02".split("-");
+            //var theDate = moment(period).year(1);
+            //alert(theDate);
+            var Date = new window.Date(myArray[1],myArray[0]-1, "01");
+            Date.setFullYear(Date.getFullYear() + 1);
+            if (myArray[0] == "01") {
+
+                $("#AnalyticReport_From").data("DateTimePicker").date("01/01/" + myArray[1]);
+                $("#AnalyticReport_To").data("DateTimePicker").date("12/31/" + myArray[1]);
+
+            }
+            else if (myArray[0] == "02") {
+
+                $("#AnalyticReport_From").data("DateTimePicker").date("02/01/" + myArray[1]);
+                Date.setMonth(0);
+                Date.setDate(31)
+                $("#AnalyticReport_To").data("DateTimePicker").date(Date);
+
+            }
+            else if (myArray[0] == "03") {
+
+                $("#AnalyticReport_From").data("DateTimePicker").date("03/01/" + myArray[1]);
+                Date.setMonth(1);
+                Date.setDate(28)
+
+                $("#AnalyticReport_To").data("DateTimePicker").date(Date);
+
+            }
+            else if (myArray[0] == "04") {
+
+                $("#AnalyticReport_From").data("DateTimePicker").date("04/01/" + myArray[1]);
+                Date.setMonth(2);
+                Date.setDate(31)
+
+                $("#AnalyticReport_To").data("DateTimePicker").date(Date);
+
+            }
+            else if (myArray[0] == "05") {
+
+                $("#AnalyticReport_From").data("DateTimePicker").date("05/01/" + myArray[1]);
+                Date.setMonth(3);
+                Date.setDate(30)
+
+                $("#AnalyticReport_To").data("DateTimePicker").date(Date);
+
+            }
+            else if (myArray[0] == "06") {
+
+                $("#AnalyticReport_From").data("DateTimePicker").date("06/01/" + myArray[1]);
+                Date.setMonth(4);
+                Date.setDate(31)
+
+                $("#AnalyticReport_To").data("DateTimePicker").date(Date);
+
+            }
+            else if (myArray[0] == "07") {
+
+                $("#AnalyticReport_From").data("DateTimePicker").date("07/01/" + myArray[1]);
+                Date.setMonth(5);
+                Date.setDate(30)
+
+                $("#AnalyticReport_To").data("DateTimePicker").date(Date);
+
+            }
+            else if (myArray[0] == "08") {
+
+                $("#AnalyticReport_From").data("DateTimePicker").date("08/01/" + myArray[1]);
+                Date.setMonth(6);
+                Date.setDate(31)
+
+                $("#AnalyticReport_To").data("DateTimePicker").date(Date);
+
+            }
+            else if (myArray[0] == "09") {
+
+                $("#AnalyticReport_From").data("DateTimePicker").date("09/01/" + myArray[1]);
+                Date.setMonth(7);
+                Date.setDate(31)
+
+                $("#AnalyticReport_To").data("DateTimePicker").date(Date);
+
+            }
+            else if (myArray[0] == "10") {
+
+                $("#AnalyticReport_From").data("DateTimePicker").date("10/01/" + myArray[1]);
+                Date.setMonth(8);
+                Date.setDate(30)
+
+                $("#AnalyticReport_To").data("DateTimePicker").date(Date);
+
+            }
+            else if (myArray[0] == "11") {
+
+                $("#AnalyticReport_From").data("DateTimePicker").date("11/01/" + myArray[1]);
+                Date.setMonth(9);
+                Date.setDate(31)
+
+                $("#AnalyticReport_To").data("DateTimePicker").date(Date);
+
+            }
+            else if (myArray[0] == "12") {
+
+                $("#AnalyticReport_From").data("DateTimePicker").date("12/01/" + myArray[1]);
+                Date.setMonth(10);
+                Date.setDate(30)
+
+                $("#AnalyticReport_To").data("DateTimePicker").date(Date);
+
+            }
+              var analyticReport = _$analyticReportInformationForm.serializeFormToObject();
+            analyticReport.MemberedTeam = MemberedTeam;
 			 _modalManager.setBusy(true);
 			 _analyticReportsService.createOrEdit(
 				analyticReport

@@ -16,28 +16,28 @@
                 }
 
                 <div class="form-group">
-                    <label for="AnalyticReport_ReportName">@L("ReportName")</label>
+                    <label class="form-label" for="AnalyticReport_ReportName">@L("ReportName")</label>
                     <input class="form-control" id="AnalyticReport_ReportName" value="@Model.AnalyticReport.ReportName" type="text" name="reportName" />
                 </div>
                 <div class="form-group">
-                    <label for="userId">@L("Responsibility")</label>
-                    @Html.DropDownList("userId", new SelectList(Model.AnalyticReportUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticReport.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                    <label class="form-label" for="userId">@L("Responsibility")</label>
+                    @Html.DropDownList("userId", new SelectList(Model.AnalyticReportUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticReport.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                 </div>
 
                 <div class="form-group">
-                    <label for="organizationUnitId">@L("Department")</label>
+                    <label class="form-label" for="organizationUnitId">@L("Department")</label>
                     @Html.DropDownList("organizationUnitId", new SelectList(Model.AnalyticReportOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticReport.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
                 </div>
 
 
 
                 @*<div class="form-group">
-                    <label for="AnalyticReport_ReportName">@L("ReportName")</label>
-                    <input class="form-control" id="AnalyticReport_ReportName" value="@Model.AnalyticReport.ReportName" type="text" name="reportName" />
-                </div>*@
+            <label for="AnalyticReport_ReportName">@L("ReportName")</label>
+            <input class="form-control" id="AnalyticReport_ReportName" value="@Model.AnalyticReport.ReportName" type="text" name="reportName" />
+        </div>*@
 
                 <div class="form-group">
-                    <label for="AnalyticReport_StartPeriod">@L("StartPeriod")</label>
+                    <label class="form-label" for="AnalyticReport_StartPeriod">@L("StartPeriod")</label>
                     <input class="form-control date-picker" id="AnalyticReport_StartPeriod" value="@Model.AnalyticReport.StartPeriod" type="text" name="startPeriod" />
                 </div>
                 <div class="form-group">
@@ -52,7 +52,7 @@
                         {
                             @if (Model.IsEditMode)
                             {
-                                if (Model.AnayticsCategory.Items.Where(c => c.Id == flag.Id).Count() > 0)
+                                if (Model.SelectedAnayticsCategory.Items.Where(c => c.Id == flag.Id).Count() > 0)
                                 {
                                     <option value="@flag.Id" selected="@flag.Id.ToString().ToLower()">@flag.DisplayName</option>
                                 }
@@ -73,16 +73,16 @@
 
 
                 </div>
+                <input class="form-control m-input datepicker"  id="AnalyticReport_From" type="hidden" name="from" value="@Model.AnalyticReport.From" />
+                <input class="form-control m-input datepicker" id="AnalyticReport_To" type="hidden" name="to" value="@Model.AnalyticReport.To" />
 
                 @*<div class="form-group">
             <label for="AnalyticReport_From">@L("From")</label>
-            <input class="form-control m-input date-picker" id="AnalyticReport_From" type="text" name="from" value="@Model.AnalyticReport.From"/>
         </div>
 
 
         <div class="form-group">
             <label for="AnalyticReport_To">@L("To")</label>
-            <input class="form-control m-input date-picker" id="AnalyticReport_To" type="text" name="to" value="@Model.AnalyticReport.To"/>
         </div>*@
 
 

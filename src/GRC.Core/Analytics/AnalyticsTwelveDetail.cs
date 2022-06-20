@@ -16,6 +16,8 @@ namespace GRC.Analytics
 
 		public virtual decimal? Count { get; set; }
 		
+		public virtual string Value { get; set; }
+		
 
 		public virtual int? AnalyticsTwelveId { get; set; }
 		

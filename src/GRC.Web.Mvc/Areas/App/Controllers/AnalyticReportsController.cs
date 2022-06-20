@@ -44,13 +44,12 @@ namespace GRC.Web.Areas.App.Controllers
 
 				if (id.HasValue){
 					getAnalyticReportForEditOutput = await _analyticReportsAppService.GetAnalyticReportForEdit(new EntityDto { Id = (int) id });
-				getAnalyticReportForEditOutput.AnayticsCategory = await _analyticReportsAppService.GetAllCategory((int)id);
+				getAnalyticReportForEditOutput.SelectedAnayticsCategory = await _analyticReportsAppService.GetAllCategory((int)id);
 
 			}
 			else {
 					getAnalyticReportForEditOutput = new GetAnalyticReportForEditOutput{
 						AnalyticReport = new CreateOrEditAnalyticReportDto(),
-						AnayticsCategory = await _anayticsCategoriesAppService.GetAnayticsCategories()
 
 					};
 				getAnalyticReportForEditOutput.AnalyticReport.From = DateTime.Now;
@@ -64,7 +63,8 @@ namespace GRC.Web.Areas.App.Controllers
 					OrganizationUnitDisplayName = getAnalyticReportForEditOutput.OrganizationUnitDisplayName,
 					AnalyticReportUserList = await _analyticReportsAppService.GetAllUserForTableDropdown(),
 					AnalyticReportOrganizationUnitList = await _analyticReportsAppService.GetAllOrganizationUnitForTableDropdown(),
-					AnayticsCategory = getAnalyticReportForEditOutput.AnayticsCategory
+					AnayticsCategory = await _anayticsCategoriesAppService.GetAnayticsCategories(),
+					SelectedAnayticsCategory= getAnalyticReportForEditOutput.SelectedAnayticsCategory
 
 				};
 

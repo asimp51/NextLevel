@@ -21,6 +21,7 @@ namespace GRC.Web.Areas.App.Models.AnalyticReports
 public List<AnalyticReportOrganizationUnitLookupTableDto> AnalyticReportOrganizationUnitList { get; set;}
 
         public ListResultDto<AnayticsCategoryDto> AnayticsCategory { get; set; }
+        public ListResultDto<AnayticsCategoryDto> SelectedAnayticsCategory { get; set; }
 
         public bool IsEditMode => AnalyticReport.Id.HasValue;
     }

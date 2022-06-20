@@ -44,9 +44,10 @@ namespace GRC.Analytics
 			var filteredAnalyticsTwelveDetails = _analyticsTwelveDetailRepository.GetAll()
 						.Include( e => e.AnalyticsTwelveFk)
 						.Include( e => e.AnayticsCategoryFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Value.Contains(input.Filter))
 						.WhereIf(input.MinCountFilter != null, e => e.Count >= input.MinCountFilter)
 						.WhereIf(input.MaxCountFilter != null, e => e.Count <= input.MaxCountFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ValueFilter),  e => e.Value == input.ValueFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.AnalyticsTwelveTitleFilter), e => e.AnalyticsTwelveFk != null && e.AnalyticsTwelveFk.Title == input.AnalyticsTwelveTitleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.AnayticsCategoryDisplayNameFilter), e => e.AnayticsCategoryFk != null && e.AnayticsCategoryFk.DisplayName == input.AnayticsCategoryDisplayNameFilter);
 
@@ -65,6 +66,7 @@ namespace GRC.Analytics
 							AnalyticsTwelveDetail = new AnalyticsTwelveDetailDto
 							{
                                 Count = o.Count,
+                                Value = o.Value,
                                 Id = o.Id
 							},
                          	AnalyticsTwelveTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
@@ -166,9 +168,10 @@ namespace GRC.Analytics
 			var filteredAnalyticsTwelveDetails = _analyticsTwelveDetailRepository.GetAll()
 						.Include( e => e.AnalyticsTwelveFk)
 						.Include( e => e.AnayticsCategoryFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Value.Contains(input.Filter))
 						.WhereIf(input.MinCountFilter != null, e => e.Count >= input.MinCountFilter)
 						.WhereIf(input.MaxCountFilter != null, e => e.Count <= input.MaxCountFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ValueFilter),  e => e.Value == input.ValueFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.AnalyticsTwelveTitleFilter), e => e.AnalyticsTwelveFk != null && e.AnalyticsTwelveFk.Title == input.AnalyticsTwelveTitleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.AnayticsCategoryDisplayNameFilter), e => e.AnayticsCategoryFk != null && e.AnayticsCategoryFk.DisplayName == input.AnayticsCategoryDisplayNameFilter);
 
@@ -183,6 +186,7 @@ namespace GRC.Analytics
 							AnalyticsTwelveDetail = new AnalyticsTwelveDetailDto
 							{
                                 Count = o.Count,
+                                Value = o.Value,
                                 Id = o.Id
 							},
                          	AnalyticsTwelveTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),

@@ -43,6 +43,7 @@
 					filter: $('#AnalyticsTwelveDetailsTableFilter').val(),
 					minCountFilter: $('#MinCountFilterId').val(),
 					maxCountFilter: $('#MaxCountFilterId').val(),
+					valueFilter: $('#ValueFilterId').val(),
 					analyticsTwelveTitleFilter: $('#AnalyticsTwelveTitleFilterId').val(),
 					anayticsCategoryDisplayNameFilter: $('#AnayticsCategoryDisplayNameFilterId').val()
                     };
@@ -93,11 +94,16 @@
 					},
 					{
 						targets: 2,
+						 data: "analyticsTwelveDetail.value",
+						 name: "value"   
+					},
+					{
+						targets: 3,
 						 data: "analyticsTwelveTitle" ,
 						 name: "analyticsTwelveFk.title" 
 					},
 					{
-						targets: 3,
+						targets: 4,
 						 data: "anayticsCategoryDisplayName" ,
 						 name: "anayticsCategoryFk.displayName" 
 					}
@@ -145,6 +151,7 @@
 				filter : $('#AnalyticsTwelveDetailsTableFilter').val(),
 					minCountFilter: $('#MinCountFilterId').val(),
 					maxCountFilter: $('#MaxCountFilterId').val(),
+					valueFilter: $('#ValueFilterId').val(),
 					analyticsTwelveTitleFilter: $('#AnalyticsTwelveTitleFilterId').val(),
 					anayticsCategoryDisplayNameFilter: $('#AnayticsCategoryDisplayNameFilterId').val()
 				})

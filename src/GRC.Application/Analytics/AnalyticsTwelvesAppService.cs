@@ -25,6 +25,8 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
+using System.Dynamic;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace GRC.Analytics
 {
@@ -323,17 +325,54 @@ namespace GRC.Analytics
 
 		public async Task<dynamic> GetReportTemplate(int Id)
 		{
-			var parameters = new SqlParameter[] {
+			var analyticsTwelveReport = await _lookup_analyticReportRepository.FirstOrDefaultAsync((int)Id);
+			
+			if(analyticsTwelveReport.To >= DateTime.Now)
+            {
+				var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
-			    new  SqlParameter("@Id", Id)
-
+				new  SqlParameter("@Id", Id),
+				new  SqlParameter("@StartDate", analyticsTwelveReport.From)
 			};
 
-			var data = await _storeProcedureRepository.GetStoreProcedureService("AnalyticsReport", parameters);
+				var data = await _storeProcedureRepository.GetStoreProcedureService("AnalyticsReportByMonthWise", parameters);
 
-			return data;
+				return data;
+			}
+            else 
+			{
+
+				var diff = GetMonthDifference(analyticsTwelveReport.From.Value, DateTime.Now);
+				var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+				new  SqlParameter("@Id", Id),
+				new  SqlParameter("@StartDate", analyticsTwelveReport.From.Value.AddMonths(diff))
+			};
+
+				var data = await _storeProcedureRepository.GetStoreProcedureService("AnalyticsReportByMonthWise", parameters);
+
+				return data;
+			}
+
+
 
 		}
+		public static int GetMonthDifference(DateTime startDate, DateTime endDate)
+		{
+			int monthsApart = 12 * (startDate.Year - endDate.Year) + startDate.Month - endDate.Month;
+			return Math.Abs(monthsApart);
+		}
 
+	}
+	public static class Extensions
+	{
+		public static ExpandoObject ToExpando(this object anonymousObject)
+		{
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(anonymousObject);
+			IDictionary<string, object> expando = new ExpandoObject();
+			foreach (var item in anonymousDictionary)
+				expando.Add(item);
+			return (ExpandoObject)expando;
+		}
 	}
 }

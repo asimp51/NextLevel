@@ -12,7 +12,8 @@ namespace GRC.Analytics.Dtos
 
 		public string OrganizationUnitDisplayName { get; set;}
         public ListResultDto<AnayticsCategoryDto> AnayticsCategory { get; set; }
+        public ListResultDto<AnayticsCategoryDto> SelectedAnayticsCategory { get; set; }
 
-
+        
     }
 }

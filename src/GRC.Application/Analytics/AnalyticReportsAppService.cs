@@ -81,7 +81,7 @@ namespace GRC.Analytics
                                 To = o.To,
                                 Id = o.Id
 							},
-                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
+                         	UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
                          	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString()
 						};
 
@@ -98,6 +98,7 @@ namespace GRC.Analytics
 			var anayticsCategory = await (from ar in _analyticReportRepository.GetAll()
 										  join ard in _analyticReportDetailRepository.GetAll() on ar.Id equals ard.AnalyticReportId
 										  join ac in _anayticsCategoryRepository.GetAll() on ard.AnayticsCategoryId equals ac.Id
+										  where ar.Id==id
 										  select new AnayticsCategoryDto
 										  {
 											  DisplayName = ac.DisplayName,
@@ -171,6 +172,14 @@ namespace GRC.Analytics
 
 
 			var id = await _analyticReportRepository.InsertOrUpdateAndGetIdAsync(analyticReport);
+			var detail = (from ar in _analyticReportDetailRepository.GetAll()
+						  where ar.AnalyticReportId == input.Id
+						  select ar).ToList();
+			foreach(var itm in detail)
+            {
+				await _analyticReportDetailRepository.DeleteAsync(itm);
+
+			}
 			foreach (var item in input.MemberedTeam)
 			{
 
@@ -267,7 +276,7 @@ namespace GRC.Analytics
 					.Select(user => new AnalyticReportUserLookupTableDto
 					{
 						Id = user.Id,
-						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
 					}).ToListAsync();
 			}
 							

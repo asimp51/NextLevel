@@ -55,7 +55,9 @@ namespace GRC.Analytics
 							{
                                 DisplayName = o.DisplayName,
                                 Description = o.Description,
-                                Id = o.Id
+                                Id = o.Id,
+								Unit=o.Unit,
+								UnitName=o.UnitName
 							}
 						};
 

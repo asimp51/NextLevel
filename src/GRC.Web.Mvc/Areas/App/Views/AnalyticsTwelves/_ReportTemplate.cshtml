@@ -26,14 +26,42 @@
             if (j == 13)
             {
                 html += " <th>Total</th> ";
+                html += "</tr></thead>";
+                html += "<tfoot> <tr>" +
+"<th>Total.</th> " +
 
+" <th></th> " +
+" <th></th> " +
+" <th></th> " +
+"  <th></th> " +
+"  <th></th> " +
+"  <th></th> " +
+"  <th></th> " +
+"  <th></th> " +
+"  <th></th> " +
+"  <th></th> " +
+"  <th></th> " +
+"  <th></th> " +
+"  <th></th> " +
+"</tr>       ";
+                html += "</tfoot>";
             }
         }
         else
         {
             if (j != 0)
             {
-                html += "<td contenteditable='true'>" + itm1 + "</td>";
+                if(j==1)
+                {
+                    string[] category = ((Newtonsoft.Json.Linq.JValue)itm1).Value.ToString().Split('-');
+                    html += "<td  id='"+ category[1] + "'>" + category[0] + "</td>";
+
+                }
+                else
+                {
+                    html += "<td contenteditable='true'>" + itm1 + "</td>";
+
+                }
 
             }
             if (j == 13)
@@ -46,33 +74,34 @@
     }
 
 
-        html += "</tr>";
-        if (i == 0)
-        {
-            html+= " <tr>" +
-                "<th>Total.</th> " +
-                
-               " <th></th> " +
-               " <th></th> " +
-               " <th></th> " +
-              "  <th></th> " +
-              "  <th></th> " +
-              "  <th></th> " +
-              "  <th></th> " +
-              "  <th></th> " +
-              "  <th></th> " +
-              "  <th></th> " +
-              "  <th></th> " +
-              "  <th></th> " +
-               "  <th></th> " +
-              "</tr>       ";
-            html += "</thead>";
-        }
-        i++;
-   
-    }
+    
+    //if (i == 0)
+    //{
+    //    html += "<tfooter> <tr>" +
+    //        "<th>Total.</th> " +
+
+    //       " <th></th> " +
+    //       " <th></th> " +
+    //       " <th></th> " +
+    //      "  <th></th> " +
+    //      "  <th></th> " +
+    //      "  <th></th> " +
+    //      "  <th></th> " +
+    //      "  <th></th> " +
+    //      "  <th></th> " +
+    //      "  <th></th> " +
+    //      "  <th></th> " +
+    //      "  <th></th> " +
+    //       "  <th></th> " +
+    //      "</tr>       ";
+    //    html += "</tfooter>";
+    //}
+    i++;
+
+}
 
 @{ 
+  
     html += "</table>";
 }
 <div>@Html.Raw(html)</div>

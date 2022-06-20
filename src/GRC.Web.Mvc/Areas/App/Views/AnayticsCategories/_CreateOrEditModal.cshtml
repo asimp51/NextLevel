@@ -24,13 +24,17 @@
 
 
                         <div class="form-group">
-                            <label for="AnayticsCategory_DisplayName">@L("DisplayName")</label>
+                            <label class="form-label" for="AnayticsCategory_DisplayName">@L("DisplayName")</label>
                             <input class="form-control" id="AnayticsCategory_DisplayName" value="@Model.AnayticsCategory.DisplayName" type="text" name="displayName" />
                         </div>
 
                         <div class="form-group">
-                            <label for="AnayticsCategory_Description">@L("Description")</label>
-                            <input class="form-control" id="AnayticsCategory_Description" value="@Model.AnayticsCategory.Description" type="text" name="description" />
+                            <label class="form-label" for="AnayticsCategory_Description">@L("Description")</label>
+                            <textarea class="form-control" id="AnayticsCategory_Description" value="@Model.AnayticsCategory.Description"  name="description">@Model.AnayticsCategory.Description</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="AnayticsCategory_UnitName">@L("Unit")</label>
+                            <input class="form-control" id="AnayticsCategory_UnitName" value="@Model.AnayticsCategory.UnitName" type="text" name="unitName" />
                         </div>
 
                     </div>
