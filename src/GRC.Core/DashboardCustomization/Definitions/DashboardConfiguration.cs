@@ -104,6 +104,16 @@ namespace GRC.DashboardCustomization.Definitions
                              permissions: tenantWidgetsDefaultPermission);
             AuditByDepartmentChart.Permissions.Add(AppPermissions.Pages_InternalAuditSchedules);
 
+
+            var DataVisualization = new WidgetDefinition(
+                           id: GRCDashboardCustomizationConsts.Widgets.Tenant.DataVisualization,
+                           name: "DataVisualization",//localized string key
+                           side: MultiTenancySides.Tenant,
+                           usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
+                           permissions: tenantWidgetsDefaultPermission);
+            DataVisualization.Permissions.Add(AppPermissions.Pages_AnalyticsTwelves);
+
+
             var AuditChartYTD = new WidgetDefinition(
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.AuditChartYTD,
                              name: "AuditChartYTD",//localized string key
@@ -292,6 +302,8 @@ namespace GRC.DashboardCustomization.Definitions
 
             //  // Add your tenant side widgets here
             WidgetDefinitions.Add(AuditByDepartmentChart);
+            WidgetDefinitions.Add(DataVisualization);
+
             WidgetDefinitions.Add(AuditChartYTD);
            // WidgetDefinitions.Add(AuditCount);
         //    WidgetDefinitions.Add(ByAuditFindingClassificationChart);
@@ -380,6 +392,7 @@ namespace GRC.DashboardCustomization.Definitions
                     //salesSummary.Id,
                   //  helloWorld.Id,
                     AuditByDepartmentChart.Id,
+                    DataVisualization.Id,
                     AuditChartYTD.Id,
                    // AuditCount.Id,
        // ByAuditFindingClassificationChart.Id,

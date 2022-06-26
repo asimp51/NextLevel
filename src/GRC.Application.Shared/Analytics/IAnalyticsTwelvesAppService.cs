@@ -34,6 +34,8 @@ namespace GRC.Analytics
 		Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllHSESiteForTableDropdown();
 		
 		Task<List<AnalyticsTwelveAnalyticReportLookupTableDto>> GetAllAnalyticReportForTableDropdown();
+		Task<List<AnalyticsTwelveAnalyticReportLookupTableDto>> GetAllAnalyticForTableDropdown();
+
 		Task<dynamic> GetReportTemplate(int Id);
 
 

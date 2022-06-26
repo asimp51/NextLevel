@@ -3,61 +3,76 @@
 @using GRC.Authorization
 @using GRC.Web.Areas.App.Models.AnalyticsTwelves
 @using GRC.Web.Areas.App.Startup
+@using Newtonsoft.Json;
+
 @model CreateOrEditAnalyticsTwelveViewModel
 
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.AnalyticsTwelves;
+    var Period = Model.AnalyticsTwelve.Period == null ? null : JsonConvert.DeserializeObject(Model.AnalyticsTwelve.Period);
+
 }
 @section Scripts
 {
     @*<link href="https://nightly.datatables.net/css/jquery.dataTables.css" rel="stylesheet" type="text/css" />*@
     <script src="https://nightly.datatables.net/js/jquery.dataTables.js"></script>
     <script src="https://cdn.datatables.net/plug-ins/1.10.9/api/sum().js"></script>
-    <script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
+    @*<script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
 
+        <script src="https://jsuites.net/v4/jsuites.js"></script>
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.13.5/jszip.js"></script>*@
+    <script src="https://jspreadsheet.com/v8/jspreadsheet.js"></script>
     <script src="https://jsuites.net/v4/jsuites.js"></script>
 
+
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.6.0/dist/jszip.min.js"></script>
+    <script src="https://jspreadsheet.com/v8/plugins/render.js"></script>
+    <script src="https://jspreadsheet.com/v8/plugins/parser.js"></script>
+
+    <script src="https://bossanova.uk/jspreadsheet/v3/xlsx.js"></script>
+    <script src="https://jspreadsheet.com/v8/plugins/formula-charts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+    <script src="https://jspreadsheet.com/v8/plugins/properties.js"></script>
+    <script src="https://demo.gbonnaire.fr/dist/jexcel.print.js"></script>
 
     <script abp-src="/view-resources/Areas/App/Views/AnalyticsTwelves/CreateOrEdit.js" asp-append-version="true"></script>
 
 }
 @section Styles
 {
-    <link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css" />
+    @*<link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css" />
+        <link rel="stylesheet" href="https://jsuites.net/v8/jsuites.css" type="text/css" />
+        <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Material+Icons" />*@
+    <link rel="stylesheet" href="https://jspreadsheet.com/v8/jspreadsheet.css" type="text/css" />
     <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Material+Icons" />
 
 }
 <div class="subheader">
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-users-class"></i>@L("AnalyticsTwelves")
         <small>
-            @L("CreateNewAnalysisData"))
+            @L("CreateNewAnalysisData")
         </small>
     </h1>
 
 </div>
-<div class="row">
+<div class="row border">
     <div class="col-lg-12">
-        <div id="panel-1" class="panel">
+        <div id="panel-1" class="">
             @*<div class="videos">
                 <video poster="~/SmartAdmin1/img/backgrounds/clouds.png" id="bgvid" playsinline autoplay muted loop>
                     <source src="media/video/cc.webm" type="video/webm">
                     <source src="media/video/cc.mp4" type="video/mp4">
                 </video>
                 </div>*@
-            <div class="panel-hdr">
-                <h2>
-                    @L("ReportingPeriod") <span class="fw-300">@*<i>Table</i>*@</span>
-                </h2>
-                <div class="panel-toolbar">
-
-                </div>
-            </div>
+          
             <div class="panel-container show">
-                <form name="HSEMainInformationsForm" role="form" novalidate class="form-validation">
+                <form name="AnalyticsTwelveInformationsForm" id="AnalyticsTwelveInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/AnalyticsTwelves/AddFile">
 
-                    <div class="panel-content">
-                        <div id="HSEMainInformationsTab">
+                    <div class="panel-content mt-3">
+                        <div id="AnalyticsTwelveInformationsTab">
                             @if (Model.IsEditMode)
                             {
                                 <input type="hidden" id="id" name="id" value="@Model.AnalyticsTwelve.Id" />
@@ -69,51 +84,24 @@
                             }
 
 
-                            <!--<div class="form-row">
+                            <div class="form-row">
 
-                                <div class="col-md-2 ">
+                                <div class="col-md-4">
                                     <div class="form-group position-relative">
                                         <label class="form-label" for="AnalyticsTwelve_Title">@L("Title")</label>
-                                        <input class="form-control" id="AnalyticsTwelve_Title" value="@Model.AnalyticsTwelve.Title" type="text" name="title" />
+                                        <input class="form-control" id="AnalyticsTwelve_Title" required value="@Model.AnalyticsTwelve.Title" type="text" name="title" />
                                     </div>
                                 </div>
-                                <div class="col-md-2">
+                                <div class="col-md-4">
                                     <div class="form-group position-relative">
                                         <label class="form-label" for="AnalyticsTwelve_Description">@L("Description")</label>
-                                        <input class="form-control" id="AnalyticsTwelve_Description" value="@Model.AnalyticsTwelve.Description" type="text" name="description" />
+                                        <input class="form-control" id="AnalyticsTwelve_Description" required value="@Model.AnalyticsTwelve.Description" type="text" name="description" />
                                     </div>
                                 </div>
-
-                            </div>
-
-
-                            <div class="form-row mt-2">
-
-                                <div class="form-group">
-                                    <label for="AnalyticsTwelve_Period">@L("Period")</label>
-                                    <input class="form-control date-picker" id="AnalyticsTwelve_Period" value="@Model.AnalyticsTwelve.Period" type="text" name="period" />
-                                </div>-->
-                            @*<div class="col-md-2 ">
-                                    <div class="form-group position-relative">
-                                        <label class="form-label" for="HSEMain_ReportingPeriod">@L("From")</label>
-                                        <input class="form-control form-control-sm m-input date-picker" required id="HSEMain_ReportingPeriod" type="text" name="reportingPeriod" value="@Model.AnalyticsTwelve.StartDate" />
-                                    </div>
-                                </div>
-                                <div class="col-md-2">
-                                    <div class="form-group position-relative">
-                                        <label class="form-label" for="AnalyticsTwelve_EndDate">@L("To")</label>
-                                        <input class="form-control m-input date-picker" id="AnalyticsTwelve_EndDate" type="text" name="endDate" value="@Model.AnalyticsTwelve.EndDate" />
-                                    </div>
-                                </div>*@
-
-                            <!--</div>
-
-                            <div class="form-row mt-2">
-
                                 <div class="col-md-2">
                                     <div class="form-group position-relative">
                                         <label class="form-label" for="userId">@L("Responsibility")</label>
-                                        @Html.DropDownList("userId", new SelectList(Model.AnalyticsTwelveUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                                        @Html.DropDownList("userId", new SelectList(Model.AnalyticsTwelveUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                                     </div>
                                 </div>
                                 <div class="col-md-2">
@@ -122,37 +110,80 @@
                                         @Html.DropDownList("organizationUnitId", new SelectList(Model.AnalyticsTwelveOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
                                     </div>
                                 </div>
-
-                            </div>-->
-
-                            <div class="form-row mt-2">
-
-
-                                <div class="col-md-2">
-                                    <div class="form-group position-relative">
-                                        <label class="form-label" for="hseSiteId">@L("Site")</label>
-                                        @Html.DropDownList("hseSiteId", new SelectList(Model.AnalyticsTwelveHSESiteList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.HSESiteId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
-                                    </div>
-                                </div>
-                                <div class="col-md-2">
-                                    <div class="form-group position-relative">
-                                        <label class="form-label" for="analyticReportId">@L("AnalyticReport")</label>
-                                        @Html.DropDownList("analyticReportId", new SelectList(Model.AnalyticsTwelveAnalyticReportList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.AnalyticReportId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
-                                    </div>
-                                </div>
                             </div>
-                            <div class="form-row mt-6" id="ReportTemplate">
+
+
+
+                            <input id="Period" value="@Period" type="hidden" name="period" />
+
+
+
+
+
+
+
+
+                            <!--  <div class="form-row mt-2">
+
+            <div class="form-group">
+                <label for="AnalyticsTwelve_Period">@L("Period")</label>
+            </div>-->
+                            @*<div class="col-md-2 ">
+                    <div class="form-group position-relative">
+                        <label class="form-label" for="HSEMain_ReportingPeriod">@L("From")</label>
+                        <input class="form-control form-control-sm m-input date-picker" required id="HSEMain_ReportingPeriod" type="text" name="reportingPeriod" value="@Model.AnalyticsTwelve.StartDate" />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group position-relative">
+                        <label class="form-label" for="AnalyticsTwelve_EndDate">@L("To")</label>
+                        <input class="form-control m-input date-picker" id="AnalyticsTwelve_EndDate" type="text" name="endDate" value="@Model.AnalyticsTwelve.EndDate" />
+                    </div>
+                </div>*@
+
+                            @*</div>-->*@
+
+
+
+                            @*<div class="form-row mt-2">
+
+
+                    <div class="col-md-2">
+                        <div class="form-group position-relative">
+                            <label class="form-label" for="hseSiteId">@L("Site")</label>
+                            @Html.DropDownList("hseSiteId", new SelectList(Model.AnalyticsTwelveHSESiteList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.HSESiteId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group position-relative">
+                            <label class="form-label" for="analyticReportId">@L("AnalyticReport")</label>
+                            @Html.DropDownList("analyticReportId", new SelectList(Model.AnalyticsTwelveAnalyticReportList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.AnalyticReportId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+                        </div>
+                    </div>
+                </div>*@
+                            <div class="form-row mt-6" id="ReportTemplate" @*style="display:none"*@>
 
 
                             </div>
                         </div>
 
                     </div>
-                    <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
-                        <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                    </div>
+                    @*<input type="file" name="file" id='file' onchange="load(event)" style='display:none'>
+        <input type='button' value='Load XLSX file' onclick="document.getElementById('file').click()">*@
+                    <button type="button" id="saveBtn" class="btn btn-success  mb-4"><i class="fa fa-save"></i> @L("Save")</button>
+                    @if (Model.IsEditMode)
+                    {
+                        <a href="#" id="showBtn" class="btn btn-primary  mb-4 float-right"><i class="fal fa-analytics"></i> @L("ShowCharts")</a>
+                    }
+
+                    @*<p><a href="#" id='download'>Export my spreadsheet as CSV</a></p>*@
+
                 </form>
 
+                <div class="mt-6" id="ChartTemplate" @*style="display:none"*@>
+
+
+                </div>
             </div>
         </div>
 

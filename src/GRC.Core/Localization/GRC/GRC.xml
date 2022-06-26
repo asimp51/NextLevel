@@ -14,12 +14,15 @@
     <text name="AnalyticsTwelveTitle">Analytics twelve title</text>
     <text name="PickAnalyticsTwelve">Pick analytics twelve</text>
     <text name="AnalyticsTwelve">Analytics twelve</text>
+    <text name="CreateNewReport">Create New Report</text>
+    <text name="ShowCharts">Show Charts</text>
+
     <text name="GRC.Analytics.AnalyticsTwelve">AnalyticsTwelve</text>
     <text name="AnalyticsTwelvesHeaderInfo">Analytics twelves header info</text>
     <text name="CreateNewAnalyticsTwelve">Create new analytics twelve</text>
     <text name="EditAnalyticsTwelve">Edit analytics twelve</text>
     <text name="DeleteAnalyticsTwelve">Delete analytics twelve</text>
-    <text name="AnalyticsTwelves">Analytics 12</text>
+    <text name="AnalyticsTwelves">Data Visualization</text>
     <text name="AnalyticReportDetail">Analytic report detail</text>
     <text name="GRC.Analytics.AnalyticReportDetail">AnalyticReportDetail</text>
     <text name="AnalyticReportDetailsHeaderInfo">Analytic report details header info</text>
@@ -530,7 +533,8 @@
     <text name="HSEStats">HSE Analytics</text>
     <text name="EditHSEData">Edit HSE Data</text>
     <text name="CreateNewHSEData">Report HSE Data</text>
-    <text name="CreateNewAnalysisData">Report New Analysis Data</text>
+    <text name="CreateNewAnalysisData">Report New Data</text>
+    <text name="ViewReport">View Report</text>
 
     <text name="HSEDashboard">HSE Dashboard</text>
 

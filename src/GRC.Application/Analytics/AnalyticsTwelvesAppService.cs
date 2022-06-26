@@ -286,7 +286,7 @@ namespace GRC.Analytics
 					.Select(user => new AnalyticsTwelveUserLookupTableDto
 					{
 						Id = user.Id,
-						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
 					}).ToListAsync();
 			}
 							
@@ -322,6 +322,17 @@ namespace GRC.Analytics
 						DisplayName = analyticReport == null || analyticReport.ReportName == null ? "" : analyticReport.ReportName.ToString()
 					}).ToListAsync();
 			}
+
+
+		public async Task<List<AnalyticsTwelveAnalyticReportLookupTableDto>> GetAllAnalyticForTableDropdown()
+		{
+			return await _analyticsTwelveRepository.GetAll()
+				.Select(analyticReport => new AnalyticsTwelveAnalyticReportLookupTableDto
+				{
+					Id = analyticReport.Id,
+					DisplayName = analyticReport == null || analyticReport.Title == null ? "" : analyticReport.Title.ToString()
+				}).ToListAsync();
+		}
 
 		public async Task<dynamic> GetReportTemplate(int Id)
 		{

@@ -314,7 +314,8 @@ else
             google.charts.load('current', { packages: ['corechart', 'bar']});
             google.charts.setOnLoadCallback(drawChart);
         }
-    function drawChart() {
+        function drawChart() {
+            debugger;
         var data = google.visualization.arrayToDataTable(ByDepartmentData);
 
         var options = {

@@ -12,6 +12,18 @@ using Abp.Extensions;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using GRC.Authorization.Users;
+using GRC.MultiTenancy;
+using Microsoft.Extensions.Hosting;
+using Abp.Runtime.Session;
+using System.IO;
+using Microsoft.AspNetCore.Http;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using System.Data;
+using System.Linq.Expressions;
+using System.Dynamic;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -20,10 +32,15 @@ namespace GRC.Web.Areas.App.Controllers
     public class AnalyticsTwelvesController : GRCControllerBase
     {
         private readonly IAnalyticsTwelvesAppService _analyticsTwelvesAppService;
-
-        public AnalyticsTwelvesController(IAnalyticsTwelvesAppService analyticsTwelvesAppService)
+        private readonly UserManager _userManager;
+        private readonly TenantManager _tenantManager;
+        private readonly IHostEnvironment _env;
+        public AnalyticsTwelvesController(IAnalyticsTwelvesAppService analyticsTwelvesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env)
         {
             _analyticsTwelvesAppService = analyticsTwelvesAppService;
+            _env = env;
+            _userManager = userManager;
+            _tenantManager = tenantManager;
         }
 
         public ActionResult Index()
@@ -53,7 +70,8 @@ namespace GRC.Web.Areas.App.Controllers
 
 				if (id.HasValue){
 					getAnalyticsTwelveForEditOutput = await _analyticsTwelvesAppService.GetAnalyticsTwelveForEdit(new EntityDto { Id = (int) id });
-				}
+               // getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period = JsonConvert.SerializeObject(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
+            }
 				else {
 					getAnalyticsTwelveForEditOutput = new GetAnalyticsTwelveForEditOutput{
 						AnalyticsTwelve = new CreateOrEditAnalyticsTwelveDto()
@@ -77,8 +95,110 @@ namespace GRC.Web.Areas.App.Controllers
 
 				return View(viewModel);
 			}
-			
 
+        //[HttpPost]
+        //public async Task<ActionResult> AddFile(CreateOrEditAnalyticsTwelveDto obj, IFormCollection Form)
+        //{
+
+
+        //    var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+
+        //    string tenant = "Next Level";
+
+        //    if (AbpSession.TenantId != null)
+        //    {
+        //        tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+        //    }
+
+        //    string filePath = string.Empty;
+        //    string DirPath = "/wwwroot/Clients/" + tenant + "/Analytics Report/" + obj.Title ;
+        //    string DirPathWithFileName = string.Empty;
+        //    string fileName = string.Empty;
+        //    string fileNameWithExtension = string.Empty;
+        //    string fileExt = string.Empty;
+        //    var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\Analytics Report", obj.Title);
+
+           
+        //        if (Request.Form.Files.Count > 0)
+        //        {
+        //            var file = Request.Form.Files.First();
+        //            // var uniqueFileName = GetUniqueFileName(file.FileName);
+        //            ;
+        //            DirPathWithFileName = file.FileName;//Path.Combine(DirPath, uniqueFileName);
+        //            if (!Directory.Exists(dir))
+        //            {
+        //                Directory.CreateDirectory(dir);
+        //            }
+        //            filePath = Path.Combine(dir, file.FileName);
+        //            // fileName = Path.GetFileNameWithoutExtension(file.FileName);
+        //            // fileNameWithExtension = DirPath + Path.GetFileName(uniqueFileName);
+        //            obj.Period = DirPath;
+        //            // if (fileExt == ".docx" || fileExt == ".doc")
+        //            // {
+        //            //     await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+        //            //     // obj.FilePath = DirPath + file.FileName + FormatType.Odt;
+
+        //            ////     FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        //            //     //Opens an existing document from file system through constructor of WordDocument class
+        //            //     //using (Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(fileStreamPath, (fileExt == ".docx") ? FormatType.Docx : FormatType.Doc))
+        //            //     //{
+        //            //     //    MemoryStream stream = new MemoryStream();
+        //            //     //    Request.Form.Files[0].CopyTo(stream);
+        //            //     //Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(stream, FormatType.Automatic);
+        //            //     //    stream.Dispose();
+        //            //     //    stream = null;
+        //            //     //    //Convert word document into ODT document
+        //            //     //    try
+        //            //     //    {
+        //            //     //        #region Document SaveOption
+        //            //     //        //Save as .odt format
+        //            //     //        FormatType type = FormatType.Odt;
+        //            //     //        #endregion Document SaveOption
+        //            //     //        MemoryStream ms = new MemoryStream();
+        //            //     //        document.Save(ms, type);
+        //            //     //        document.Close();
+        //            //     //        ms.Position = 0;
+        //            //     //        //Download Word document in the browser
+        //            //     //        //  return File(stream, "application/msword", "WordToODT.odt");
+
+        //            //     //             }
+        //            //     //catch (Exception ex)
+        //            //     //{ }
+        //            // }
+        //            // else if (fileExt == ".xlsx" || fileExt == ".xls")
+        //            // {
+        //            //     await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+
+        //            //     //using (ExcelEngine excelEngine = new ExcelEngine())
+        //            //     //{
+
+        //            //     //    FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        //            //     //    //IWorkbook workbook = excelEngine.Excel.Workbooks.Open(fileStreamPath);
+
+        //            //     //    ////Saving the workbook as stream
+        //            //     //    //FileStream stream = new FileStream(fileName + ".ods", FileMode.Create, FileAccess.ReadWrite);
+        //            //     //    //workbook.SaveAs(stream, ExcelSaveType.SaveAsODS);
+        //            //     //    //workbook.Close();
+
+        //            //     //    //stream.Dispose();
+        //            //     //}
+        //            // }
+
+
+        //            // //   await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+        //            // //  SaveImagePathToDb(input.Description, filePath);
+
+        //            // else
+        //            // {
+        //            await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+
+        //            // }
+        //        }
+
+            
+        //    await _analyticsTwelvesAppService.CreateOrEdit(obj);
+        //    return Json(true);
+        //}
         public async Task<ActionResult> ViewAnalyticsTwelve(int id)
         {
 			var getAnalyticsTwelveForViewDto = await _analyticsTwelvesAppService.GetAnalyticsTwelveForView(id);
@@ -98,52 +218,109 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(model);
         }
-		public async Task<PartialViewResult> GetReportTemplate(int Id)
+		public async Task<PartialViewResult> GetReportTemplate(int Id,bool IsModal=false)
 		{
+            ViewBag.IsModal = IsModal;
+          
+            GetAnalyticsTwelveForEditOutput getAnalyticsTwelveForEditOutput;
 
-            IEnumerable<dynamic> ReportData= await _analyticsTwelvesAppService.GetReportTemplate(Id);
-            string html = string.Empty;
-            if (ReportData != null)
+                getAnalyticsTwelveForEditOutput = await _analyticsTwelvesAppService.GetAnalyticsTwelveForEdit(new EntityDto { Id = (int)Id });
+
+            ViewBag.Period = getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period;
+            ViewBag.Title = getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Title;
+
+            var jArrayData = JArray.Parse(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
+            ViewBag.Combo = jArrayData;
+            var main = new List<List<object>>();
+            var main1 = new List<List<object>>();
+
+            for (int i=0; i< jArrayData.FirstOrDefault().Children().Count();i++)
             {
+                var sub = new List<object>();
 
-                var Report = JsonConvert.SerializeObject(ChartDataYTD(ReportData));
-                ViewBag.Html = Report;
+                for (int j = 0; j < jArrayData.Count();j++)
+                {
+                    if(i==0 && j==0 && jArrayData[j][i].ToString()=="")
+                    {
+                        sub.Add(jArrayData[j][i].ToString());
 
-                //int i = 0;
-                //html = "<table id='myTable' class='table m-0 table-sm table-striped  table-bordered  table-responsive-xl'>" +
-                //            "<thead style='background-color: #cbc3c7f7'>" +
-                //                "<tr>";
-                //int j= 0;
-                //foreach (var itm in Report)
-                //{
+                    }
+                    if (jArrayData[j][i].ToString() != "")
+                    {
+                        int numericValue;
 
-                //    if (i != 0)
-                //    {
-                //        html += "</tr>";
-                //    }
-                //    if (i==0)
-                //    {
-                //        html += " <th>" + itm+ "</th> ";
+                        bool isNumber = int.TryParse(jArrayData[j][i].ToString(), out numericValue);
+                        if(isNumber)
+                        {
+                            sub.Add(Convert.ToInt64(jArrayData[j][i].ToString()));
+                        }
+                        else
+                        {
+                            sub.Add(jArrayData[j][i].ToString());
+                        }
+                        
+                    }
+                }
+                main.Add(sub);
 
-
-                //    }
-                //    else
-                //    {
-                //        html += "<tr>";
-                //        html += "<td>"+ itm +"</td>";
-                //    }
-                //    i++;
-                //}
             }
 
-            html += "</table>";
+            ViewBag.ComboRev = JArray.Parse(JsonConvert.SerializeObject(main));
+            var jArrayData1 = JArray.Parse(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
 
-            //}
+            jArrayData1.RemoveAt(0);
 
+
+            for (int i = 0; i < jArrayData1.Count(); i++)
+            {
+                var sub = new List<object>();
+                if (i == 0)
+                {
+                    var sub1 = new List<object>();
+
+                    sub1.Add("");
+                    sub1.Add("Count");
+                    main1.Add(sub1);
+                }
+                if (jArrayData1[i][0].ToString() != "")
+                {
+                    sub.Add(jArrayData1[i][0].ToString());
+                    int sum = 0;
+
+                    for (int j = 1; j < jArrayData1.FirstOrDefault().Children().Count(); j++)
+                    {
+                        sum += Convert.ToInt32(jArrayData1[i][j].ToString());
+
+                    }
+
+                    //  var array = ;
+                    sub.Add(sum);
+
+
+                    main1.Add(sub);
+                }
+            }
+
+            ViewBag.Pie = JArray.Parse(JsonConvert.SerializeObject(main1)); 
 
 
             return PartialView("_ReportTemplate");
 		}
+
+
+        public async Task<PartialViewResult> DataVisualizationReport()
+        {
+
+
+            var AnalyticsTwelveAnalyticList = await _analyticsTwelvesAppService.GetAllAnalyticForTableDropdown();
+            ViewData["Report"] = AnalyticsTwelveAnalyticList.Select(x => new SelectListItem()
+            {
+                Text = x.DisplayName,
+                Value = x.Id.ToString(),
+            }).ToList();
+
+            return PartialView("DataVisualizationReport");
+        }
 
 
         public static object[] ChartDataYTD(dynamic chartdata)
@@ -154,15 +331,15 @@ namespace GRC.Web.Areas.App.Controllers
             for (int i = 0; i < 1; i++)
             {
                 IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
-                object[] array1 = new object[anonymousDictionary.Count];
-                int k = 0;
+                object[] array1 = new object[anonymousDictionary.Count - 1];
+                int k = -1;
 
                 foreach (var item in anonymousDictionary)
                 {
-                    //if (k != -1)
-                    //{
+                    if (k != -1)
+                    {
                         array1[k] = item.Key;
-                   // }
+                    }
                     // array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
 
                     k++;
@@ -174,15 +351,15 @@ namespace GRC.Web.Areas.App.Controllers
             for (int i = 0; i < chartdata.Count; i++)
             {
                 IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
-                object[] array1 = new object[anonymousDictionary.Count];
+                object[] array1 = new object[anonymousDictionary.Count - 1];
 
-                int k = 0;
+                int k = -1;
                 foreach (var item in anonymousDictionary)
                 {
-                    //if (k != -1)
-                    //{
+                    if (k != -1)
+                    {
                         array1[k] = item.Value;
-                   // }
+                    }
 
                     k++;
 
@@ -197,8 +374,100 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
+        public static object[] ChartData(dynamic chartdata)
+        {
+
+            object[] array = new object[chartdata.Count + 1];
+            for (int i = 0; i < 1; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
+
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
+
+                    array1[k] = item.Key;
+
+                    k++;
+
+                }
+                array[i] = (array1);
+
+            }
+            int j = 1;
+            for (int i = 0; i < chartdata.Count; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
+
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
+
+                    array1[k] = item.Value;
+
+                    k++;
+
+                }
+                array[j] = (array1);
+                j++;
+
+            }
+
+
+
+            return array;
+        }
+
     }
 
+   public static class Pivot
+    {
+        public static dynamic[] ToPivotArray<T, TColumn, TRow, TData>(this IEnumerable<T> source, Func<T, TColumn> columnSelector, Expression<Func<T, TRow>> rowSelector, Func<IEnumerable<T>, TData> dataSelector)
+        {
 
-   
+            var arr = new List<object>();
+            var cols = new List<string>();
+            String rowName = ((MemberExpression)rowSelector.Body).Member.Name;
+            var columns = source.Select(columnSelector).Distinct();
+
+            cols = (new[] { rowName }).Concat(columns.Select(x => x.ToString())).ToList();
+
+
+            var rows = source.GroupBy(rowSelector.Compile())
+                             .Select(rowGroup => new
+                             {
+                                 Key = rowGroup.Key,
+                                 Values = columns.GroupJoin(
+                                     rowGroup,
+                                     c => c,
+                                     r => columnSelector(r),
+                                     (c, columnGroup) => dataSelector(columnGroup))
+                             }).ToArray();
+
+
+            foreach (var row in rows)
+            {
+                var items = row.Values.Cast<object>().ToList();
+                items.Insert(0, row.Key);
+                var obj = GetAnonymousObject(cols, items);
+                arr.Add(obj);
+            }
+            return arr.ToArray();
+        }
+
+
+
+        public static dynamic GetAnonymousObject(IEnumerable<string> columns, IEnumerable<object> values)
+        {
+            IDictionary<string, object> eo = new ExpandoObject() as IDictionary<string, object>;
+            int i;
+            for (i = 0; i < columns.Count(); i++)
+            {
+                eo.Add(columns.ElementAt<string>(i), values.ElementAt<object>(i));
+            }
+            return eo;
+        }
+    }
 }

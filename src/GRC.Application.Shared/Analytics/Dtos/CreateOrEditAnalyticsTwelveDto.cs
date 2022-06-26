@@ -2,6 +2,7 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.Analytics.Dtos
 {
@@ -9,8 +10,9 @@ namespace GRC.Analytics.Dtos
     {
 
 		public string Title { get; set; }
-		
-		
+		public IFormFile MyFile { get; set; }
+
+
 		public string Description { get; set; }
 		
 		

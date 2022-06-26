@@ -26,7 +26,9 @@
 
                 public const string AuditByDepartmentChart = "Widgets_Tenant_AuditByDepartmentChart";
                 public const string AuditChartYTD = "Widgets_Tenant_AuditChartYTD";
-              //  public const string AuditCount = "Widgets_Tenant_AuditCount";
+                public const string DataVisualization = "DataVisualization";
+
+                //  public const string AuditCount = "Widgets_Tenant_AuditCount";
                 public const string AuditCountbyStatus = "Widgets_Tenant_AuditCountbyStatus";
                 public const string ByAuditFindingClassification = "Widgets_Tenant_ByAuditFindingClassification";
                 public const string ByAuditFindingClassificationChart = "Widgets_Tenant_ByAuditFindingClassificationChart";
