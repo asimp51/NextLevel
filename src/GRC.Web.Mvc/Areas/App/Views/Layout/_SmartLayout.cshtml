@@ -102,7 +102,7 @@
     <link rel="stylesheet" href="/lib/canvas-gauges-master/fonts/fonts.css" asp-append-version="true" />
     <link rel="stylesheet" href="/lib/editTable-master/jquery.edittable.css" asp-append-version="true" />
     <link rel="stylesheet" href="/lib/drag-drop-image-uploader/dist/image-uploader.min.css" asp-append-version="true" />
-    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <link href="https://cdn.webdatarocks.com/latest/webdatarocks.min.css" rel="stylesheet" />
 
     @*<link rel="stylesheet" href="~/lib/Editable-Table-Plugin-jQuery-TableEdit/css/tableEdit.css" asp-append-version="true" />*@
 
@@ -237,7 +237,7 @@
     <!-- begin::Chat Bar -->
     @if (isChatEnabled)
     {
-    @*@await Html.PartialAsync("~/Areas/App/Views/Layout/_ChatBar.cshtml")*@
+        @*@await Html.PartialAsync("~/Areas/App/Views/Layout/_ChatBar.cshtml")*@
     }
     <!-- end::Chat Bar -->
     <!-- begin::Theme Selection Panel -->
@@ -1138,12 +1138,12 @@
 
     @if (isChatEnabled)
     {
-    @*<script src="@(ApplicationPath)view-resources/Areas/App/Views/Layout/_ChatBar.js" asp-append-version="true"></script>*@
-    <script src="@(ApplicationPath)Common/Scripts/Chat/chat.signalr.js" asp-append-version="true"></script>
+        @*<script src="@(ApplicationPath)view-resources/Areas/App/Views/Layout/_ChatBar.js" asp-append-version="true"></script>*@
+        <script src="@(ApplicationPath)Common/Scripts/Chat/chat.signalr.js" asp-append-version="true"></script>
     }
     @if (await SettingManager.GetSettingValueAsync<bool>(AppSettings.UserManagement.SessionTimeOut.IsEnabled) && AbpSession.UserId.HasValue)
     {
-    <script src="@(ApplicationPath)view-resources/Areas/App/Views/_Bundles/InactivityController.min.js" asp-append-version="true"></script>
+        <script src="@(ApplicationPath)view-resources/Areas/App/Views/_Bundles/InactivityController.min.js" asp-append-version="true"></script>
     }
     <script src="~@ScriptPaths.JQuery_Validation_Localization" asp-append-version="true"></script>
     <script src="~@ScriptPaths.Bootstrap_Select_Localization" asp-append-version="true"></script>
@@ -1174,7 +1174,10 @@
     <script src="~/lib/signature-pad-master/assets/json2.min.js" asp-append-version="true"></script>
     <script src="~/lib/canvas-gauges-master/gauge.min.js" asp-append-version="true"></script>
     <script src="~/lib/drag-drop-image-uploader/dist/image-uploader.min.js" asp-append-version="true"></script>
-
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script src="~/lib/webdatarocks-1.4.4/webdatarocks.toolbar.js"></script>
+    <script src="~/lib/webdatarocks-1.4.4/webdatarocks.js"></script>
+    <script src="~/lib/webdatarocks-1.4.4/webdatarocks.googlecharts.js"></script>
     <script src="~/lib/content-zoom-slider-main/src/content-zoom-slider.min.js" asp-append-version="true"></script>
 
 

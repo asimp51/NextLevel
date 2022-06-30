@@ -26,6 +26,8 @@ using Microsoft.EntityFrameworkCore;
 using GRC.LookUps.Dtos;
 using Abp.Notifications;
 using GRC.Notifications;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.Improvement
 {
@@ -48,11 +50,14 @@ namespace GRC.Improvement
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
 		private readonly UserManager _userManager;
-		public ImprovementProjectsAppService(UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<Weekday> weekdayRepository,IRepository<ProjectGoal> projectGoalRepository,IRepository<ProjectResource> projectResourceRepository,IRepository<ProjectBudget> projectBudgetRepository,IRepository<RequiredResouse> requiredResouseRepository,IRepository<Goal> goalRepository,IRepository<ImprovementProject> improvementProjectRepository, IImprovementProjectsExcelExporter improvementProjectsExcelExporter , IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectType, int> lookup_projectTypeRepository, IRepository<ProjectSubType, int> lookup_projectSubTypeRepository) 
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
+
+		public ImprovementProjectsAppService(IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<Weekday> weekdayRepository,IRepository<ProjectGoal> projectGoalRepository,IRepository<ProjectResource> projectResourceRepository,IRepository<ProjectBudget> projectBudgetRepository,IRepository<RequiredResouse> requiredResouseRepository,IRepository<Goal> goalRepository,IRepository<ImprovementProject> improvementProjectRepository, IImprovementProjectsExcelExporter improvementProjectsExcelExporter , IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectType, int> lookup_projectTypeRepository, IRepository<ProjectSubType, int> lookup_projectSubTypeRepository) 
 		  {
 			_improvementProjectRepository = improvementProjectRepository;
 			_improvementProjectsExcelExporter = improvementProjectsExcelExporter;
 			_lookup_tblTeamRepository = lookup_tblTeamRepository;
+			_storeProcedureRepository = storeProcedureRepository;
 		_lookup_userRepository = lookup_userRepository;
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 		_lookup_projectTypeRepository = lookup_projectTypeRepository;
@@ -482,6 +487,16 @@ namespace GRC.Improvement
 					Id = tblTeam.Id,
 					Title = tblTeam == null || tblTeam.Title == null ? "" : tblTeam.Title.ToString()
 				}).ToListAsync();
+		}
+
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+
+
 		}
 
 		[AbpAuthorize(AppPermissions.Pages_ImprovementProjects)]

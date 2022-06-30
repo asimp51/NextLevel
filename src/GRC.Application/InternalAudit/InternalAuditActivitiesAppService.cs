@@ -17,6 +17,8 @@ using GRC.Authorization.Users;
 using GRC.Notifications;
 using Abp.Notifications;
 using Abp.Organizations;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.InternalAudit
 {
@@ -35,8 +37,9 @@ namespace GRC.InternalAudit
 		private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
 		private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
 		private readonly IRepository<User, long> _userRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-		public InternalAuditActivitiesAppService(IRepository<User, long> userRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository ) 
+		public InternalAuditActivitiesAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<User, long> userRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository ) 
 		  {
 			_internalAuditActivityRepository = internalAuditActivityRepository;
 			_internalAuditActivityAuditorRepository = internalAuditActivityAuditorRepository;
@@ -51,6 +54,7 @@ namespace GRC.InternalAudit
 			_userManager = userManager;
 			_internalAuditScheduleDepartmentsRepository = internalAuditScheduleDepartmentsRepository;
 			_userRepository = userRepository;
+			_storeProcedureRepository = storeProcedureRepository;
 		}
 
 		 public async Task<PagedResultDto<GetInternalAuditActivityForViewDto>> GetAll(GetAllInternalAuditActivitiesInput input)
@@ -281,7 +285,16 @@ namespace GRC.InternalAudit
             await _internalAuditActivityRepository.InsertOrUpdateAndGetIdAsync(internalAuditActivity);
          }
 
-		 protected virtual async Task Update(CreateOrEditInternalAuditActivityDto input)
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+
+
+		}
+		protected virtual async Task Update(CreateOrEditInternalAuditActivityDto input)
          {
             var internalAuditActivity = await _internalAuditActivityRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, internalAuditActivity);

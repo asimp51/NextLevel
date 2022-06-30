@@ -18,8 +18,9 @@ namespace GRC.InternalAudit
         Task<List<AuditActivityOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown(int? id);
 
         Task<object> CreateOrEdit(CreateOrEditInternalAuditActivityDto input);
+        Task<List<dynamic>> UserListWithDepartment();
 
-		Task Delete(EntityDto input);
+        Task Delete(EntityDto input);
         Task DeleteActivities(EntityDto input);
 
 

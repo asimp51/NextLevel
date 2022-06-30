@@ -20,6 +20,8 @@ using Microsoft.EntityFrameworkCore;
 using Abp.Notifications;
 using GRC.Authorization.Users;
 using GRC.Notifications;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.RiskManagement
 {
@@ -30,12 +32,13 @@ namespace GRC.RiskManagement
 		 private readonly IRepository<RiskImpact,int> _lookup_riskImpactRepository;
 		 private readonly IRepository<RiskType,int> _lookup_riskTypeRepository;
 		private readonly IRepository<RiskMitigation> _riskMitigationRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
 		private readonly IRepository<RiskHazardResponsibilty> _riskHazardResponsibiltyRepository;
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
 		private readonly UserManager _userManager;
-		public RiskHazardsAppService(UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
+		public RiskHazardsAppService(IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
 		  {
 			_riskHazardRepository = riskHazardRepository;
 			_riskHazardsExcelExporter = riskHazardsExcelExporter;
@@ -46,6 +49,7 @@ namespace GRC.RiskManagement
 			_userEmailer = userEmailer;
 			_appNotifier = appNotifier;
 			_userManager = userManager;
+			_storeProcedureRepository = storeProcedureRepository;
 		}
 
 		public async Task<PagedResultDto<GetRiskHazardForViewDto>> GetAll(GetAllRiskHazardsInput input)
@@ -119,8 +123,16 @@ namespace GRC.RiskManagement
                 await riskHazards.ToListAsync()
             );
          }
-		 
-		 public async Task<GetRiskHazardForViewDto> GetRiskHazardForView(int id)
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+
+
+		}
+		public async Task<GetRiskHazardForViewDto> GetRiskHazardForView(int id)
          {
             var riskHazard = await _riskHazardRepository.GetAsync(id);
 

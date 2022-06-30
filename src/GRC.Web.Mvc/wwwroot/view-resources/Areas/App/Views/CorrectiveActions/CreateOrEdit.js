@@ -455,6 +455,7 @@
                 url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
                 type: 'POST',
                 datatype: 'html',
+                async:false,
                 data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
                 success: function (data) {
                     abp.ui.clearBusy();

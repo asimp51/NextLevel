@@ -21,6 +21,8 @@ using Microsoft.Extensions.Hosting;
 using System.IO;
 using GRC.ObjectiveManagement;
 using Abp.Domain.Uow;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.MRM
 {
@@ -32,10 +34,11 @@ namespace GRC.MRM
 		 private readonly IRepository<User,long> _lookup_userRepository;
 		private readonly IRepository<Objective> _objectiveRepository;
 		private readonly IUnitOfWorkManager _unitOfWorkManager;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
 		private readonly IHostEnvironment _env;
 
-		public AgendaTasksAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<Objective> objectiveRepository,IHostEnvironment env,IRepository<AgendaTask> agendaTaskRepository, IAgendaTasksExcelExporter agendaTasksExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public AgendaTasksAppService(IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<Objective> objectiveRepository,IHostEnvironment env,IRepository<AgendaTask> agendaTaskRepository, IAgendaTasksExcelExporter agendaTasksExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_agendaTaskRepository = agendaTaskRepository;
 			_agendaTasksExcelExporter = agendaTasksExcelExporter;
@@ -43,6 +46,7 @@ namespace GRC.MRM
 			_env = env;
 			_objectiveRepository = objectiveRepository;
 			_unitOfWorkManager = unitOfWorkManager;
+			_storeProcedureRepository = storeProcedureRepository;
 		}
 
 		 public async Task<PagedResultDto<GetAgendaTaskForViewDto>> GetAll(GetAllAgendaTasksInput input)
@@ -290,8 +294,16 @@ namespace GRC.MRM
             return _agendaTasksExcelExporter.ExportToFile(agendaTaskListDtos);
          }
 
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
 
-			public async Task<List<AgendaTaskUserLookupTableDto>> GetAllUserForTableDropdown()
+
+		}
+		public async Task<List<AgendaTaskUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()
 					.Select(user => new AgendaTaskUserLookupTableDto

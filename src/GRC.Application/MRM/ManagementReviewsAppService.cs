@@ -531,7 +531,15 @@ namespace GRC.MRM
 			}
 
 		}
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
 
+
+		}
 
 		//var calendar = new Calendar();
 
@@ -547,10 +555,10 @@ namespace GRC.MRM
 
 		//calendar.Events.Add(icalEvent);
 
-  //  var iCalSerializer = new CalendarSerializer();
+		//  var iCalSerializer = new CalendarSerializer();
 		//string result = iCalSerializer.SerializeToString(calendar);
 
-  //  return File(Encoding.ASCII.GetBytes(result), "calendar/text", "calendar.ics");
+		//  return File(Encoding.ASCII.GetBytes(result), "calendar/text", "calendar.ics");
 
 		[AbpAuthorize(AppPermissions.Pages_ManagementReviews_Create)]
 		protected virtual async Task Create(CreateOrEditManagementReviewDto input)

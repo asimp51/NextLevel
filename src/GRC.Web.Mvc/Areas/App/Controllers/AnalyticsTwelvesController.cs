@@ -92,8 +92,9 @@ namespace GRC.Web.Areas.App.Controllers
 					AnalyticsTwelveHSESiteList = await _analyticsTwelvesAppService.GetAllHSESiteForTableDropdown(),
 					AnalyticsTwelveAnalyticReportList = await _analyticsTwelvesAppService.GetAllAnalyticReportForTableDropdown(),                
 				};
+            ViewBag.User = new SelectList(await _analyticsTwelvesAppService.UserListWithDepartment(), "Id", "FullName", getAnalyticsTwelveForEditOutput.AnalyticsTwelve.UserId, "Department");
 
-				return View(viewModel);
+            return View(viewModel);
 			}
 
         //[HttpPost]
@@ -226,85 +227,131 @@ namespace GRC.Web.Areas.App.Controllers
 
                 getAnalyticsTwelveForEditOutput = await _analyticsTwelvesAppService.GetAnalyticsTwelveForEdit(new EntityDto { Id = (int)Id });
 
-            ViewBag.Period = getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period;
-            ViewBag.Title = getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Title;
-
-            var jArrayData = JArray.Parse(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
-            ViewBag.Combo = jArrayData;
-            var main = new List<List<object>>();
-            var main1 = new List<List<object>>();
-
-            for (int i=0; i< jArrayData.FirstOrDefault().Children().Count();i++)
+            var viewModel = new CreateOrEditAnalyticsTwelveViewModel()
             {
-                var sub = new List<object>();
+                AnalyticsTwelve = getAnalyticsTwelveForEditOutput.AnalyticsTwelve,
+                UserName = getAnalyticsTwelveForEditOutput.UserName,
+                OrganizationUnitDisplayName = getAnalyticsTwelveForEditOutput.OrganizationUnitDisplayName,
+                HSESiteSiteName = getAnalyticsTwelveForEditOutput.HSESiteSiteName,
+                AnalyticReportReportName = getAnalyticsTwelveForEditOutput.AnalyticReportReportName,
+                AnalyticsTwelveUserList = await _analyticsTwelvesAppService.GetAllUserForTableDropdown(),
+                AnalyticsTwelveOrganizationUnitList = await _analyticsTwelvesAppService.GetAllOrganizationUnitForTableDropdown(),
+                AnalyticsTwelveHSESiteList = await _analyticsTwelvesAppService.GetAllHSESiteForTableDropdown(),
+                AnalyticsTwelveAnalyticReportList = await _analyticsTwelvesAppService.GetAllAnalyticReportForTableDropdown(),
+            };
+            ViewBag.User = new SelectList(await _analyticsTwelvesAppService.UserListWithDepartment(), "Id", "FullName", getAnalyticsTwelveForEditOutput.AnalyticsTwelve.UserId, "Department");
 
-                for (int j = 0; j < jArrayData.Count();j++)
-                {
-                    if(i==0 && j==0 && jArrayData[j][i].ToString()=="")
-                    {
-                        sub.Add(jArrayData[j][i].ToString());
+            //if (getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period != "")
+            //{
+            //    var jArrayData = JArray.Parse(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
+            //    for (int i = 0; i < jArrayData.Count(); i++)
+            //    {
+            //        var sub = new List<object>();
 
-                    }
-                    if (jArrayData[j][i].ToString() != "")
-                    {
-                        int numericValue;
+            //        for (int j = 0; j < jArrayData.FirstOrDefault().Children().Count(); j++)
+            //        {
+            //            if (i == 0 && j == 0 && jArrayData[i][j].ToString() == "")
+            //            {
+            //                sub.Add(jArrayData[i][j].ToString());
 
-                        bool isNumber = int.TryParse(jArrayData[j][i].ToString(), out numericValue);
-                        if(isNumber)
-                        {
-                            sub.Add(Convert.ToInt64(jArrayData[j][i].ToString()));
-                        }
-                        else
-                        {
-                            sub.Add(jArrayData[j][i].ToString());
-                        }
-                        
-                    }
-                }
-                main.Add(sub);
+            //            }
+            //            if (jArrayData[i][j].ToString() != "")
+            //            {
+            //                int numericValue;
 
-            }
+            //                bool isNumber = int.TryParse(jArrayData[i][j].ToString(), out numericValue);
+            //                if (isNumber)
+            //                {
+            //                    sub.Add(Convert.ToInt64(jArrayData[i][j].ToString()));
+            //                }
+            //                else
+            //                {
+            //                    sub.Add(jArrayData[i][j].ToString());
+            //                }
 
-            ViewBag.ComboRev = JArray.Parse(JsonConvert.SerializeObject(main));
-            var jArrayData1 = JArray.Parse(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
+            //            }
+            //        }
+            //        main2.Add(sub);
 
-            jArrayData1.RemoveAt(0);
+            //    }
+
+            //    ViewBag.Combo = JArray.Parse(JsonConvert.SerializeObject(main2.Where(c => c.Count > 0)));
+            //    var main = new List<List<object>>();
+            //    var main1 = new List<List<object>>();
+
+            //    for (int i = 0; i < jArrayData.FirstOrDefault().Children().Count(); i++)
+            //    {
+            //        var sub = new List<object>();
+
+            //        for (int j = 0; j < jArrayData.Count(); j++)
+            //        {
+            //            if (i == 0 && j == 0 && jArrayData[j][i].ToString() == "")
+            //            {
+            //                sub.Add(jArrayData[j][i].ToString());
+
+            //            }
+            //            if (jArrayData[j][i].ToString() != "")
+            //            {
+            //                int numericValue;
+
+            //                bool isNumber = int.TryParse(jArrayData[j][i].ToString(), out numericValue);
+            //                if (isNumber)
+            //                {
+            //                    sub.Add(Convert.ToInt64(jArrayData[j][i].ToString()));
+            //                }
+            //                else
+            //                {
+            //                    sub.Add(jArrayData[j][i].ToString());
+            //                }
+
+            //            }
+            //        }
+            //        main.Add(sub);
+
+            //    }
+
+            //    ViewBag.ComboRev = JArray.Parse(JsonConvert.SerializeObject(main.Where(c => c.Count > 0)));
+            //    var jArrayData1 = JArray.Parse(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
+
+            //    jArrayData1.RemoveAt(0);
 
 
-            for (int i = 0; i < jArrayData1.Count(); i++)
-            {
-                var sub = new List<object>();
-                if (i == 0)
-                {
-                    var sub1 = new List<object>();
+            //    for (int i = 0; i < jArrayData1.Count(); i++)
+            //    {
+            //        var sub = new List<object>();
+            //        if (i == 0)
+            //        {
+            //            var sub1 = new List<object>();
 
-                    sub1.Add("");
-                    sub1.Add("Count");
-                    main1.Add(sub1);
-                }
-                if (jArrayData1[i][0].ToString() != "")
-                {
-                    sub.Add(jArrayData1[i][0].ToString());
-                    int sum = 0;
+            //            sub1.Add("");
+            //            sub1.Add("Count");
+            //            main1.Add(sub1);
+            //        }
+            //        if (jArrayData1[i][0].ToString() != "")
+            //        {
+            //            sub.Add(jArrayData1[i][0].ToString());
+            //            int sum = 0;
 
-                    for (int j = 1; j < jArrayData1.FirstOrDefault().Children().Count(); j++)
-                    {
-                        sum += Convert.ToInt32(jArrayData1[i][j].ToString());
+            //            for (int j = 1; j < jArrayData1.FirstOrDefault().Children().Count(); j++)
+            //            {
+            //                if (jArrayData[i][j].ToString() != "")
+            //                {
+            //                    sum += Convert.ToInt32(jArrayData1[i][j].ToString());
+            //                }
+            //            }
 
-                    }
-
-                    //  var array = ;
-                    sub.Add(sum);
-
-
-                    main1.Add(sub);
-                }
-            }
-
-            ViewBag.Pie = JArray.Parse(JsonConvert.SerializeObject(main1)); 
+            //            //  var array = ;
+            //            sub.Add(sum);
 
 
-            return PartialView("_ReportTemplate");
+            //            main1.Add(sub);
+            //        }
+            //    }
+
+            //    ViewBag.Pie = JArray.Parse(JsonConvert.SerializeObject(main1));
+
+            //}
+            return PartialView("_ReportTemplate", viewModel);
 		}
 
 

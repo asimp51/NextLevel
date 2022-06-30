@@ -19,6 +19,8 @@ using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.Domain.Uow;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.ObjectiveManagement
 {
@@ -29,15 +31,17 @@ namespace GRC.ObjectiveManagement
 		 private readonly IRepository<Objective,int> _lookup_objectiveRepository;
 		private readonly IUnitOfWorkManager _unitOfWorkManager;
 		private readonly IRepository<Objective> _objectiveRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
 
-		public KeyResultsAppService(IRepository<Objective> objectiveRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<KeyResult> keyResultRepository , IRepository<User, long> lookup_userRepository, IRepository<Objective, int> lookup_objectiveRepository) 
+		public KeyResultsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<Objective> objectiveRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<KeyResult> keyResultRepository , IRepository<User, long> lookup_userRepository, IRepository<Objective, int> lookup_objectiveRepository) 
 		  {
 			_keyResultRepository = keyResultRepository;
 			_lookup_userRepository = lookup_userRepository;
 		_lookup_objectiveRepository = lookup_objectiveRepository;
 			_unitOfWorkManager = unitOfWorkManager;
 			_objectiveRepository = objectiveRepository;
+			_storeProcedureRepository = storeProcedureRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetKeyResultForViewDto>> GetAll(GetAllKeyResultsInput input)
@@ -155,13 +159,22 @@ namespace GRC.ObjectiveManagement
             await _keyResultRepository.InsertAsync(keyResult);
          }
 
-		 //[AbpAuthorize(AppPermissions.Pages_KeyResults_Edit)]
-		 //protected virtual async Task Update(CreateOrEditKeyResultDto input)
-   //      {
-   //         var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
-   //          ObjectMapper.Map(input, keyResult);
-   //      }
+		//[AbpAuthorize(AppPermissions.Pages_KeyResults_Edit)]
+		//protected virtual async Task Update(CreateOrEditKeyResultDto input)
+		//      {
+		//         var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
+		//          ObjectMapper.Map(input, keyResult);
+		//      }
 
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+
+
+		}
 		public async Task<object> Update(CreateOrEditKeyResultDto input)
 		{
 			var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);

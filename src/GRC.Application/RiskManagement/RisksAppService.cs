@@ -241,7 +241,15 @@ namespace GRC.RiskManagement
          {
             await _riskRepository.DeleteAsync(input.Id);
          }
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
 
+
+		}
 		public async Task<GetRiskForViewDto> GetRiskReport(int Id)
 		{
 			var filteredRiskActivities =await _riskRepository.GetAll()

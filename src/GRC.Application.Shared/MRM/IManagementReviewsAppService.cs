@@ -19,6 +19,7 @@ namespace GRC.MRM
 		Task<GetManagementReviewForEditOutput> GetManagementReviewForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditManagementReviewDto input);
+		Task<List<dynamic>> UserListWithDepartment();
 
 		Task Delete(EntityDto input);
 		Task<object> GetChartDataWithStatus(EntityDto input);

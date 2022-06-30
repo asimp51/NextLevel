@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using Abp.Domain.Repositories;
 using System.Linq;
 using GRC.Authorization.Users;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -67,8 +68,9 @@ namespace GRC.Web.Areas.App.Controllers
 					RiskActivityActivity = Activityname
 
 				};
+			//ViewBag.Users = new MultiSelectList(await _riskHazardsAppService.UserListWithDepartment(), "Id", "FullName", getRiskHazardForEditOutput.RiskHazard.MemberedParticipant.ToArray(), "Department");
 
-				return PartialView("_CreateOrEditModal", viewModel);
+			return PartialView("_CreateOrEditModal", viewModel);
 			}
 
 

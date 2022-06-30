@@ -769,7 +769,15 @@ namespace GRC.DocumentControl
                         Status=sub.Status
                     }).ToList();
         }
+        public async Task<List<dynamic>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
 
+
+        }
 
         [AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
         public async Task<List<DocumentManagementUserLookupTableDto>> GetAllDocumentControllerForTableDropdown()

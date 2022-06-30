@@ -884,8 +884,12 @@ namespace GRC.Web.Areas.App.Controllers
                 LoginUserName=Username
             };
 
+            ViewBag.MemberedReviewer = new MultiSelectList(await _documentManagementsAppService.UserListWithDepartment(), "Id", "FullName", MemberedReviewer.ToArray(), "Department");
+            ViewBag.MemberedEditor = new MultiSelectList(await _documentManagementsAppService.UserListWithDepartment(), "Id", "FullName", MemberedEditor.ToArray(), "Department");
 
-           
+            ViewBag.MemberedViewer = new MultiSelectList(await _documentManagementsAppService.UserListWithDepartment(), "Id", "FullName", MemberedViewer.ToArray(), "Department");
+            ViewBag.User = new SelectList(await _documentManagementsAppService.UserListWithDepartment(), "Id", "FullName", "", "Department");
+
 
             return View(viewModel);
         }

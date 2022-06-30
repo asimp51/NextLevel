@@ -62,6 +62,15 @@ namespace GRC.EntityFrameworkCore.StoreProcedure
                 await connection.OpenAsync();
             }
         }
+        private async Task EnsureConnectionCloseAsync()
+        {
+            var connection = Context.Database.GetDbConnection();
+
+            if (connection.State == ConnectionState.Open)
+            {
+                await connection.CloseAsync();
+            }
+        }
 
         private DbTransaction GetActiveTransaction()
         {

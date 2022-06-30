@@ -18,6 +18,9 @@ namespace GRC.MRM
 
 		Task<object> GetAllTodo(int TaskId);
 
+		Task<List<dynamic>> UserListWithDepartment();
+
+
 		Task<GetTodolistForEditOutput> GetTodolistForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditTodolistDto input);

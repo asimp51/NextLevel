@@ -438,7 +438,15 @@ namespace GRC.ObjectiveManagement
 					}).ToListAsync();
 			}
 
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
 
+
+		}
 		public async Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdownByDepartment(long Id)
 		{
 

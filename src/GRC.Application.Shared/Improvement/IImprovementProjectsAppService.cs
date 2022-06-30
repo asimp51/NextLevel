@@ -25,8 +25,10 @@ namespace GRC.Improvement
 
 		Task CreateOrEdit(CreateOrEditImprovementProjectDto input);
 		Task UpdateIsApprove(EntityDto input);
+		Task<List<dynamic>> UserListWithDepartment();
 
-		
+
+
 		Task Delete(EntityDto input);
 
 		Task<FileDto> GetImprovementProjectsToExcel(GetAllImprovementProjectsForExcelInput input);

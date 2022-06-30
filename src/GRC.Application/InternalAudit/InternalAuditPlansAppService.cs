@@ -28,13 +28,15 @@ namespace GRC.InternalAudit
 		private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
 		private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
 		private readonly IRepository<InternalAuditSchedule> _internalAuditScheduleRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-		public InternalAuditPlansAppService(IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository) 
+		public InternalAuditPlansAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository) 
 		  {
 			_internalAuditPlanRepository = internalAuditPlanRepository;
 			_internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
 			_internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
 			_internalAuditScheduleRepository = internalAuditScheduleRepository;
+			_storeProcedureRepository = storeProcedureRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetInternalAuditPlanForViewDto>> GetAll(GetAllInternalAuditPlansInput input)
@@ -221,6 +223,16 @@ namespace GRC.InternalAudit
          public async Task Delete(EntityDto input)
          {
             await _internalAuditPlanRepository.DeleteAsync(input.Id);
-         } 
-    }
+         }
+
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+
+
+		}
+	}
 }

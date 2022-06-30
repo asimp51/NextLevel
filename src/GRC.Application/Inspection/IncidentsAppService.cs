@@ -23,6 +23,8 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.Inspection
 {
@@ -42,10 +44,11 @@ namespace GRC.Inspection
 		 private readonly IRepository<IncidentUnsafeCondition,int> _lookup_incidentUnsafeConditionRepository;
 		 private readonly IRepository<IncidentUnsafePeople,int> _lookup_incidentUnsafePeopleRepository;
 		 private readonly IRepository<IncidentPrevention,int> _lookup_incidentPreventionRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
 		private readonly IRepository<EnvironmentCondition, int> _lookup_incidentEnvironmentConditionRepository;
 
-		public IncidentsAppService(IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
+		public IncidentsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
 		  {
 			_incidentRepository = incidentRepository;
 			_incidentsExcelExporter = incidentsExcelExporter;
@@ -61,6 +64,7 @@ namespace GRC.Inspection
 			_lookup_eventSubCategoryRepository = lookup_eventSubCategoryRepository;
 			_lookup_incidentEnvironmentConditionRepository = lookup_incidentEnvironmentConditionRepository;
 			_lookup_incidentClassificationRepository = lookup_incidentClassificationRepository;
+			_storeProcedureRepository = storeProcedureRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetIncidentForViewDto>> GetAll(GetAllIncidentsInput input)
@@ -713,8 +717,17 @@ namespace GRC.Inspection
 						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
 					}).ToListAsync();
 			}
-							
-			[AbpAuthorize(AppPermissions.Pages_Incidents)]
+
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+
+
+		}
+		[AbpAuthorize(AppPermissions.Pages_Incidents)]
 			public async Task<List<IncidentIncidentUnsafeConditionLookupTableDto>> GetAllIncidentUnsafeConditionForTableDropdown()
 			{
 				return await _lookup_incidentUnsafeConditionRepository.GetAll()

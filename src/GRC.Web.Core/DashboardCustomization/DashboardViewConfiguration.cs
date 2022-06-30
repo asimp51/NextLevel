@@ -124,7 +124,7 @@ namespace GRC.Web.DashboardCustomization
                jsAndCssFileRoot + "DataVisualization/DataVisualization.min.js",
                jsAndCssFileRoot + "DataVisualization/DataVisualization.min.css",
                defaultWidth: 12,
-               defaultHeight: 10));
+               defaultHeight: 30));
 
             WidgetViewDefinitions.Add(
             GRCDashboardCustomizationConsts.Widgets.Tenant.AuditChartYTD,

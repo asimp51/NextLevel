@@ -22872,3 +22872,110 @@ button.swiper-pagination-bullet {
 }
 
 *//*Weekdone Css Ends Here*/
+
+
+
+
+.demo-toolbar {
+    padding: 7px
+}
+
+    .demo-toolbar .theme-name {
+        margin-right: 7px;
+        text-transform: none;
+        display: none;
+        color: #fff
+    }
+
+    .demo-toolbar .btn-theme {
+        /*   width: 60px;
+                margin: 7px 7px 7px 0;*/
+        border-radius: 5px;
+        vertical-align: middle;
+        /*                padding: 7px;
+*/ background-color: #f5f5f5;
+        border: none;
+        white-space: nowrap;
+        text-transform: uppercase;
+        cursor: pointer;
+        display: inline-block;
+        font-weight: normal;
+        font-size: 11px;
+        text-align: center;
+        align-items: flex-start;
+        box-sizing: border-box
+    }
+
+        .demo-toolbar .btn-theme:hover {
+            border: none
+        }
+
+        .demo-toolbar .btn-theme.btn-active {
+            width: 100px;
+            position: relative
+        }
+
+            .demo-toolbar .btn-theme.btn-active::after {
+                content: '';
+                position: absolute;
+                top: 100%;
+                left: calc(50% - 7px);
+                width: 15px;
+                height: 7px;
+                clip-path: polygon(0 0,100% 0,50% 100%)
+            }
+
+            .demo-toolbar .btn-theme.btn-active .theme-name {
+                display: inline-block
+            }
+
+        .demo-toolbar .btn-theme .theme-name-short {
+            color: #fff;
+            display: inline-block;
+            padding: 7px;
+            border-radius: 5px
+        }
+
+    .demo-toolbar .striped-blue .theme-name-short, .demo-toolbar .striped-blue:hover, .demo-toolbar .striped-blue.btn-active, .demo-toolbar .striped-blue.btn-active::after {
+        background: repeating-linear-gradient(to bottom,#0277bd,#0277bd 50%,#0090de 50%,#0090de)
+    }
+
+    .demo-toolbar .orange .theme-name-short, .demo-toolbar .orange:hover, .demo-toolbar .orange.btn-active, .demo-toolbar .orange.btn-active::after {
+        background: #e64a19
+    }
+
+    .demo-toolbar .yellow .theme-name-short, .demo-toolbar .yellow:hover, .demo-toolbar .yellow.btn-active, .demo-toolbar .yellow.btn-active::after {
+        background: #fbc02d
+    }
+
+    .demo-toolbar .green .theme-name-short, .demo-toolbar .green:hover, .demo-toolbar .green.btn-active, .demo-toolbar .green.btn-active::after {
+        background: #69b01e
+    }
+
+    .demo-toolbar .striped-teal .theme-name-short, .demo-toolbar .striped-teal:hover, .demo-toolbar .striped-teal.btn-active, .demo-toolbar .striped-teal.btn-active::after {
+        background: repeating-linear-gradient(to bottom,#007a6e,#007a6e 50%,#009688 50%,#009688)
+    }
+
+    .demo-toolbar .light-blue .theme-name-short, .demo-toolbar .light-blue:hover, .demo-toolbar .light-blue.btn-active, .demo-toolbar .light-blue.btn-active::after {
+        background: #03a9f4
+    }
+
+    .demo-toolbar .teal .theme-name-short, .demo-toolbar .teal:hover, .demo-toolbar .teal.btn-active, .demo-toolbar .teal.btn-active::after {
+        background: #009688
+    }
+
+    .demo-toolbar .default .theme-name-short, .demo-toolbar .default:hover, .demo-toolbar .default.btn-active, .demo-toolbar .default.btn-active::after {
+        background: #999
+    }
+
+    .demo-toolbar .dark .theme-name-short, .demo-toolbar .dark:hover, .demo-toolbar .dark.btn-active, .demo-toolbar .dark.btn-active::after {
+        background: #212121
+    }
+
+    .demo-toolbar .black-orange .theme-name-short, .demo-toolbar .black-orange:hover, .demo-toolbar .black-orange.btn-active, .demo-toolbar .black-orange.btn-active::after {
+        background: linear-gradient(to left,#f56b30 50%,#222 50%)
+    }
+
+    .demo-toolbar .btn-theme.black-orange:hover .theme-name-short, .demo-toolbar .btn-theme.black-orange.btn-active .theme-name-short, .demo-toolbar .btn-theme.striped-teal:hover .theme-name-short, .demo-toolbar .btn-theme.striped-teal.btn-active .theme-name-short, .demo-toolbar .btn-theme.striped-blue:hover .theme-name-short, .demo-toolbar .btn-theme.striped-blue.btn-active .theme-name-short {
+        background: transparent
+    }

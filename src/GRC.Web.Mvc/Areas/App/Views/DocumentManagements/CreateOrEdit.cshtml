@@ -515,56 +515,7 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
     </h1>
     <a href="\App\DocumentManagements\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
 
-    @if (!Model.IsEditMode)
-    {
-    @*<div class="row">
-            <div class="col-sm-3 col-xl-3">
-                <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g">
-                    <div class="">
-                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                            21.5k
-                            <smal class="m-0 l-h-n">users s</smal>
-                        </h3>
-                    </div>
-                    <i class="fal fa-user position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>
-                </div>
-            </div>
-            <div class="col-sm-3 col-xl-3">
-                <div class="p-3 bg-warning-400 rounded overflow-hidden position-relative text-white mb-g">
-                    <div class="">
-                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                            $10,2
-                            <small class="m-0 l-h-n">Visual </small>
-                        </h3>
-                    </div>
-                    <i class="fal fa-gem position-absolute pos-right pos-bottom opacity-15  mb-n1 mr-n4" style="font-size: 6rem;"></i>
-                </div>
-            </div>
-            <div class="col-sm-3 col-xl-3">
-                <div class="p-3 bg-success-200 rounded overflow-hidden position-relative text-white mb-g">
-                    <div class="">
-                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                            10.72
-                            <small class="m-0 l-h-n">Offset Balance</small>
-                        </h3>
-                    </div>
-                    <i class="fal fa-lightbulb position-absolute pos-right pos-bottom opacity-15 mb-n5 mr-n6" style="font-size: 8rem;"></i>
-                </div>
-            </div>
-            <div class="col-sm-3 col-xl-3">
-                <div class="p-3 bg-info-200 rounded overflow-hidden position-relative text-white mb-g">
-                    <div class="">
-                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                            +40%
-                            <small class="m-0 l-h-n">Product </small>
-                        </h3>
-                    </div>
-                    <i class="fal fa-globe position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n4" style="font-size: 6rem;"></i>
-                </div>
-            </div>
-        </div>*@
 
-    }
 </div>
 <div class="row border">
     <div class="col-lg-12">
@@ -1399,251 +1350,230 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                         @if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(AbpSession.UserId.Value) || Model.DocumentManagement.Approver == AbpSession.UserId || Model.DocumentManagement.CreatorUserId == AbpSession.UserId || Model.DocumentManagement.Author == AbpSession.UserId)
                         {
 
-                            <div class="panel-content mt-3">
-                                <ul class="nav nav-pills" role="tablist">
-                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>@L("DOCUMENTINFORMATION")</a></li>
+                        <div class="panel-content mt-3">
+                           
+                            <ul class="nav nav-pills" role="tablist">
+                                <li class="nav-item"><a class="nav-link " data-toggle="tab" href="#js_pill_border_icon-3"><span class="mr-1">1. </span>@L("DOCUMENTINFORMATION")</a></li>
+                                <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><span class="mr-1">2. </span>@L("DocumentViewer")</a></li>
+                                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><span class="mr-1">3. </span>@L("Collaboration")</a></li>
 
-                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("DocumentViewer")</a></li>
-                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("Collaboration")</a></li>
+                            </ul>
+                            <div class="tab-content py-3">
+                                <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
 
-                                </ul>
-                                <div class="tab-content py-3">
-                                    <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
-                                          
-                                            <div class="card-body">
-                                                <div class="form-group">
+                                    <div class="card-body">
+                                        <div class="form-group">
 
-                                                    @if (fileExt == ".doc" || fileExt == ".docx")
-                                                    {
-                                                        <script src="~/lib/DocumentEditor/import-helper.js" asp-append-version="true"></script>
+                                            @if (fileExt == ".doc" || fileExt == ".docx")
+                                            {
+                                                <script src="~/lib/DocumentEditor/import-helper.js" asp-append-version="true"></script>
 
-                                                        <div id="ControlRegion">
-                                                            <div class="control-section">
-                                                                <div class="control-section">
-                                                                    @*@if (Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
-                                                                    {*@
-                                                                    <div style=" margin-bottom:12px">
-                                                                        @*<ejs-dropdownbutton id="fileBtn" items="ViewBag.filePathInfo" select="onSelect" content="Documents"></ejs-dropdownbutton>*@
-                                                                        <ejs-button id="savebtn" content="Save Document" isPrimary="true"></ejs-button>
-                                                                    </div>
-                                                                    @*}*@
-                                                                    <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
-                                                                    @*enableRtl=true locale='ar-AE'*@
-                                                                    <ejs-documenteditorcontainer enableTrackChanges=true serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
-                                                                </div>
+                                                <div id="ControlRegion">
+                                                    <div class="control-section">
+                                                        <div class="control-section">
+                                                            @*@if (Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
+                                        {*@
+                                                            <div style=" margin-bottom:12px">
+                                                                @*<ejs-dropdownbutton id="fileBtn" items="ViewBag.filePathInfo" select="onSelect" content="Documents"></ejs-dropdownbutton>*@
+                                                                <ejs-button id="savebtn" content="Save Document" isPrimary="true"></ejs-button>
+                                                            </div>
+                                                            @*}*@
+                                                            <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
+                                                            @*enableRtl=true locale='ar-AE'*@
+                                                            <ejs-documenteditorcontainer enableTrackChanges=true serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+
+                                            }
+                                            else if (fileExt == ".xlsx" || fileExt == ".xls")
+                                            {
+                                                @*allowEditing="false"*@
+                                                <button class="e-control e-btn e-lib e-primary mb-2" onclick="saveToServer()">Save Document</button>
+                                                <ejs-spreadsheet id="spreadsheet" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
+                                                    <e-spreadsheet-sheets>
+                                                        <e-spreadsheet-sheet>
+                                                            <e-spreadsheet-ranges>
+                                                                <e-spreadsheet-range></e-spreadsheet-range>
+                                                            </e-spreadsheet-ranges>
+                                                        </e-spreadsheet-sheet>
+                                                    </e-spreadsheet-sheets>
+                                                </ejs-spreadsheet>
+
+                                            }
+                                            else if (fileExt == ".pdf" || fileExt == ".PDF")
+                                            {
+                                                <div style="width:100%;height:600px">
+                                                    <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
+                                                </div>
+                                            }
+                                            @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+
+                                    <div class="chat-panel">
+                                        @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 6, Approver = Model.DocumentManagement.Approver, Controller = Model.DocumentManagement.Author, CreatorId = Model.DocumentManagement.CreatorUserId })
+                                    </div>
+
+                                </div>
+                                `  <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+                                    <div class="panel-content mt-3">
+                                      
+                                 
+                                                <div class="card-body">
+
+
+
+
+                                                    <div class="row">
+                                                        <div class="col-md-6 mt-3">
+                                                            <div class="form-group">
+
+                                                                <label class="form-label">@L("Department")*</label>
+                                                                @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DepartmentId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 mt-3">
+                                                            <div class="form-group">
+
+                                                                <label class="form-label">@L("DocumentTypeId")*</label>
+                                                                @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DocumentTypeId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-9 mt-3">
+                                                            <div class="form-group">
+
+                                                                <label class="form-label">@L("DocumentName")*</label>
+                                                                <input class="form-control form-control-sm" id="DocumentManagement_DocumentName" required value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 mt-3">
+                                                            <div class="form-group">
+
+                                                                <label class="form-label">@L("DocumentCode")*</label>
+                                                                <input class="form-control form-control-sm" id="DocumentManagement_DocumentCode" required placeholder="@L("DocumentCode")" value="@Model.DocumentManagement.DocumentCode" type="text" name="documentCode" />
                                                             </div>
                                                         </div>
 
 
-                                                    }
-                                                    else if (fileExt == ".xlsx" || fileExt == ".xls")
-                                                    {
-                                                        @*allowEditing="false"*@
-                                                <button class="e-control e-btn e-lib e-primary mb-2" onclick="saveToServer()">Save Document</button>
-                                                        <ejs-spreadsheet id="spreadsheet" openUrl="/App/DocumentManagements/Open" saveUrl="/App/DocumentManagements/Save" created="onCreated">
-                                                            <e-spreadsheet-sheets>
-                                                                <e-spreadsheet-sheet>
-                                                                    <e-spreadsheet-ranges>
-                                                                        <e-spreadsheet-range></e-spreadsheet-range>
-                                                                    </e-spreadsheet-ranges>
-                                                                </e-spreadsheet-sheet>
-                                                            </e-spreadsheet-sheets>
-                                                        </ejs-spreadsheet>
-
-                                                    }
-                                                    else if (fileExt == ".pdf" || fileExt == ".PDF")
-                                                    {
-                                                        <div style="width:100%;height:600px">
-                                                            <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
+                                                        <div class="col-md-6 mt-3">
+                                                            <div class="form-group">
+                                                                <label class="form-label">@L("DocumentCurrentVersion")</label>
+                                                                <input class="form-control form-control-sm" id="DocumentManagement_DocumentVersion" placeholder="@L("DocumentVersion")" value="@Model.DocumentManagement.DocumentVersion" type="text" name="documentVersion" />
+                                                            </div>
                                                         </div>
-                                                    }
-                                                    @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
+                                                        <div class="col-md-6 mt-3">
+                                                            <div class="form-group">
+                                                                <label class="form-label">@L("DocumentCategory")*</label>
+                                                                @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DocumentCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "js-example-basic-single js-states form-control", @required = "required" })
 
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="col-md-6 mt-3">
+                                                            <div class="form-group">
+
+                                                                <label class="">@L("DocumentManagent_Reviewers")</label>
+                                                                <select id="ReviewRights" name="ReviewRights[]" class="form-control select2" multiple required>
+                                                                    <option value="" disabled>Please Select</option>
+                                                                    @foreach (var flag in Model.DocumentManagementUserList)
+                                                                    {
+
+                                                                        if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(flag.Id))
+                                                                        {
+                                                                            <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option value="@flag.Id">@flag.DisplayName</option>
+                                                                        }
+
+                                                                    }
+
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 mt-3">
+                                                            <div class="form-group">
+
+                                                                <label class="">@L("DocumentManagement_Approver")*</label>
+                                                                @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 mt-3">
+                                                            <div class="form-group">
+
+                                                                <label>@L("DocumentController")*</label>
+
+                                                                @Html.DropDownList("author", new SelectList(Model.DocumentManagementControllerList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Author.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                                                            </div>
+                                                        </div>
+
+
+
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label>@L("ViewRights")</label>
+
+                                                        <select id="ViewRights" name="viewRights[]" class="form-control select2" multiple>
+                                                            <option value="" disabled>Please Select</option>
+
+                                                            @foreach (var flag in Model.DocumentManagementUserList)
+                                                            {
+
+                                                                if (Model.MemberedViewer != null && Model.MemberedViewer.Contains(flag.Id))
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.DisplayName</option>
+                                                                }
+
+                                                            }
+                                                        </select>
+                                                    </div>
+
+
+                                                    <div class="form-group">
+
+                                                        <label class="">@L("ViewAndChangeRights")</label>
+                                                        <select id="ViewAndChangeRights" name="viewAndChangeRights[]" class="form-control select2" multiple>
+                                                            <option value="" disabled>Please Select</option>
+                                                            @foreach (var flag in Model.DocumentManagementUserList)
+                                                            {
+
+                                                                if (Model.MemberedEditor != null && Model.MemberedEditor.Contains(flag.Id))
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.DisplayName</option>
+                                                                }
+
+                                                            }
+
+                                                        </select>
+                                                    </div>
                                                 </div>
 
-                                            </div>
-
+                                           
                                     </div>
-                                    <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
-
-                                        <div class="chat-panel">
-                                            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 6, Approver = Model.DocumentManagement.Approver, Controller = Model.DocumentManagement.Author, CreatorId = Model.DocumentManagement.CreatorUserId })
-                                        </div>
-
-                                    </div>
-                                    `  <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
-    <div class="panel-content mt-3">
-        <ul class="nav nav-pills" role="tablist">
-            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-4"><i class="fal fa-calendar mr-1"></i>@L("DOCUMENTINFORMATION")</a></li>
-            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa-chart-area mr-1"></i>@L("REVIEWAPPROVALWORKFLOW")</a></li>
-            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-clock mr-1"></i>@L("RIGHTSADMINISTRATION")</a></li>
-
-        </ul>
-        <div class="tab-content py-3">
-            <div class="tab-pane fade active show" id="js_pill_border_icon-4" role="tabpanel">
-                <div class="card-body">
-
-
-
-
-                    <div class="row">
-                        <div class="col-md-6 mt-3">
-                            <div class="form-group">
-
-                                <label class="form-label">@L("Department")*</label>
-                                @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DepartmentId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
-                            </div>
-                        </div>
-                        <div class="col-md-6 mt-3">
-                            <div class="form-group">
-
-                                <label class="form-label">@L("DocumentTypeId")*</label>
-                                @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DocumentTypeId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
-                            </div>
-                        </div>
-                        <div class="col-md-9 mt-3">
-                            <div class="form-group">
-
-                                <label class="form-label">@L("DocumentName")*</label>
-                                <input class="form-control form-control-sm" id="DocumentManagement_DocumentName" required value="@Model.DocumentManagement.DocumentName" type="text" name="documentName" />
-                            </div>
-                        </div>
-                        <div class="col-md-3 mt-3">
-                            <div class="form-group">
-
-                                <label class="form-label">@L("DocumentCode")*</label>
-                                <input class="form-control form-control-sm" id="DocumentManagement_DocumentCode" required placeholder="@L("DocumentCode")" value="@Model.DocumentManagement.DocumentCode" type="text" name="documentCode" />
-                            </div>
-                        </div>
-
-
-                        <div class="col-md-6 mt-3">
-                            <div class="form-group">
-                                <label class="form-label">@L("DocumentCurrentVersion")</label>
-                                <input class="form-control form-control-sm" id="DocumentManagement_DocumentVersion" placeholder="@L("DocumentVersion")" value="@Model.DocumentManagement.DocumentVersion" type="text" name="documentVersion" />
-                            </div>
-                        </div>
-                        <div class="col-md-6 mt-3">
-                            <div class="form-group">
-                                <label class="form-label">@L("DocumentCategory")*</label>
-                                @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DocumentCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "js-example-basic-single js-states form-control", @required = "required" })
-
-                            </div>
-                        </div>
-                    </div>
-
-
-
-                </div>
-
-            </div>
-            <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
-
-                <div class="card-body">
-
-                    <div class="row">
-                        <div class="col-md-6 mt-3">
-                            <div class="form-group">
-
-                                <label class="">@L("DocumentManagent_Reviewers")</label>
-                                <select id="ReviewRights" name="ReviewRights[]" class="form-control select2" multiple required>
-                                    <option value="" disabled>Please Select</option>
-                                    @foreach (var flag in Model.DocumentManagementUserList)
-                                    {
-
-                                        if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(flag.Id))
-                                        {
-                                            <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                        }
-                                        else
-                                        {
-                                            <option value="@flag.Id">@flag.DisplayName</option>
-                                        }
-
-                                    }
-
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-3 mt-3">
-                            <div class="form-group">
-
-                                <label class="">@L("DocumentManagement_Approver")*</label>
-                                @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
-                            </div>
-                        </div>
-                        <div class="col-md-3 mt-3">
-                            <div class="form-group">
-
-                                <label>@L("DocumentController")*</label>
-
-                                @Html.DropDownList("author", new SelectList(Model.DocumentManagementControllerList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Author.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
-                            </div>
-                        </div>
-
-
-
-                    </div>
-
-
-                </div>
-            </div>
-            `
-            <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
-                <div class="card-body">
-                    <div class="form-group">
-                        <label>@L("ViewRights")</label>
-
-                        <select id="ViewRights" name="viewRights[]" class="form-control select2" multiple>
-                            <option value="" disabled>Please Select</option>
-
-                            @foreach (var flag in Model.DocumentManagementUserList)
-                            {
-
-                                if (Model.MemberedViewer != null && Model.MemberedViewer.Contains(flag.Id))
-                                {
-                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                }
-                                else
-                                {
-                                    <option value="@flag.Id">@flag.DisplayName</option>
-                                }
-
-                            }
-                        </select>
-                    </div>
-
-
-                    <div class="form-group">
-
-                        <label class="">@L("ViewAndChangeRights")</label>
-                        <select id="ViewAndChangeRights" name="viewAndChangeRights[]" class="form-control select2" multiple>
-                            <option value="" disabled>Please Select</option>
-                            @foreach (var flag in Model.DocumentManagementUserList)
-                            {
-
-                                if (Model.MemberedEditor != null && Model.MemberedEditor.Contains(flag.Id))
-                                {
-                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                                }
-                                else
-                                {
-                                    <option value="@flag.Id">@flag.DisplayName</option>
-                                }
-
-                            }
-
-                        </select>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-</div>
 
                                 </div>
+
                             </div>
+                        </div>
 
 
                         }

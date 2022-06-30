@@ -16,6 +16,7 @@ namespace GRC.MRM
         Task<GetAgendaTaskForViewDto> GetAgendaTaskForView(int id);
 
 		Task<GetAgendaTaskForEditOutput> GetAgendaTaskForEdit(EntityDto input);
+		Task<List<dynamic>> UserListWithDepartment();
 
 		Task CreateOrEdit(CreateOrEditAgendaTaskDto input);
 		Task<List<AgendaTaskDto>> GetTasks();

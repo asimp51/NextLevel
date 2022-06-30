@@ -1443,7 +1443,6 @@ namespace GRC.CAR
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_CorrectiveActions)]
 			public async Task<List<dynamic>> GetAllUserForTableDropdown()
 			{
             var parameters = new SqlParameter[] {

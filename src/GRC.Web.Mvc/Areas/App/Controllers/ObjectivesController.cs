@@ -25,6 +25,7 @@ using GRC.Web.Areas.App.Models.Todolists;
 using System.Globalization;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -125,8 +126,9 @@ namespace GRC.Web.Areas.App.Controllers
 				LinkedCorporateObjective = CorporateObjective
 
 			};
+			ViewBag.User = new SelectList(await _objectivesAppService.UserListWithDepartment(), "Id", "FullName", getObjectiveForEditOutput.Objective.UserId, "Department");
 
-				return View(viewModel);
+			return View(viewModel);
 			}
 
 		[HttpPost]

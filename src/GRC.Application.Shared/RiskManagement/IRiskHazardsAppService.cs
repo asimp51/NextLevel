@@ -29,7 +29,8 @@ namespace GRC.RiskManagement
 
 		Task<FileDto> GetRiskHazardsToExcel(GetAllRiskHazardsForExcelInput input);
 
-		
+		Task<List<dynamic>> UserListWithDepartment();
+
 		Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllRiskImpactForTableDropdown();
 		
 		Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllRiskTypeForTableDropdown();

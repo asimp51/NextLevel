@@ -4,7 +4,7 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.InternalAudit.Dtos;
 using GRC.Dto;
-
+using System.Collections.Generic;
 
 namespace GRC.InternalAudit
 {
@@ -19,7 +19,8 @@ namespace GRC.InternalAudit
 		Task<object> CreateOrEdit(CreateOrEditInternalAuditPlanDto input);
 
 		Task Delete(EntityDto input);
+        Task<List<dynamic>> UserListWithDepartment();
 
-		
+
     }
 }

@@ -17,7 +17,7 @@
 
 
 
-        var _viewAnalyticsTwelveModal = new app.ModalManager({
+        var _viewAnalyticsTwelveModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/AnalyticsTwelves/GetReportTemplate',
             modalClass: 'ViewAnalyticsTwelveModal'
         });
@@ -137,7 +137,25 @@
                 {
                     targets: 3,
                     data: "userName",
-                    name: "userFk.name"
+                    name: "userFk.name",
+                    render: function (userName, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.analyticsTwelve.userId;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName);
+                        return $container[0].outerHTML;
+                    }
+
                 },
                 {
                     targets: 4,

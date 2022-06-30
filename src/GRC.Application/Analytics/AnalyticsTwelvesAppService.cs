@@ -101,9 +101,10 @@ namespace GRC.Analytics
                                 StartDate = o.StartDate,
                                 EndDate = o.EndDate,
                                 Period = o.Period,
-                                Id = o.Id
+                                Id = o.Id,
+								UserId=o.UserId
 							},
-                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
+                         	UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
                          	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
                          	HSESiteSiteName = s3 == null || s3.SiteName == null ? "" : s3.SiteName.ToString(),
                          	AnalyticReportReportName = s4 == null || s4.ReportName == null ? "" : s4.ReportName.ToString()
@@ -311,8 +312,18 @@ namespace GRC.Analytics
 						DisplayName = hseSite == null || hseSite.SiteName == null ? "" : hseSite.SiteName.ToString()
 					}).ToListAsync();
 			}
-							
-			[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves)]
+
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+
+
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves)]
 			public async Task<List<AnalyticsTwelveAnalyticReportLookupTableDto>> GetAllAnalyticReportForTableDropdown()
 			{
 				return await _lookup_analyticReportRepository.GetAll()

@@ -393,7 +393,15 @@ namespace GRC.MRM
 
 			return Todolist.CalculateNextCode(lastChildOrNull.Code);
 		}
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
 
+
+		}
 		public virtual async Task<Todolist> GetLastChildOrNullAsync(int? parentId)
 		{
 			IOrderedQueryable<Todolist> queryable = from ou in _todolistRepository.GetAll()

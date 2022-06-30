@@ -1446,7 +1446,9 @@
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label for="CorrectiveAction_StaffSelection">@L("CommunicatedTo")</label>
-                                            <select multiple class="form-control select2-employee " name="proposedPersons[]" id="proposedPersons">
+                                            @Html.ListBox("proposedPersons", ViewBag.Users, new { @name = "proposedPersons[]" })
+
+                                            @*<select multiple class="form-control select2-employee " name="proposedPersons[]" id="proposedPersons">
                                                 @foreach (var group in Model.CorrectiveActionUserList.GroupBy(c => c.DisplayName).ToList())
                                                 {
                                                     <optgroup class="select2-result-selectable" label="@group.Key">
@@ -1457,7 +1459,7 @@
                                                         }
                                                     </optgroup>
                                                 }
-                                            </select>
+                                            </select>*@
                                             @*@Html.DropDownList("proposedPersons", new SelectList(Model.CorrectiveActionUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.StaffSelection.ToString() : "")), @L("SelectAStaffSelectioMethod"), new { @class = "form-control select2-employee" })*@
 
                                         </div>

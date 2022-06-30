@@ -21,6 +21,8 @@ namespace GRC.ObjectiveManagement
 		Task CreateOrEdit(CreateOrEditKeyResultDto input);
 		Task<object> UpdateProgress(CreateOrEditKeyResultDto input);
 
+		Task<List<dynamic>> UserListWithDepartment();
+
 		Task Delete(EntityDto input);
 
 		Task<object> Update(CreateOrEditKeyResultDto input);

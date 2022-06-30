@@ -16,6 +16,7 @@ using System.Linq;
 using GRC.Authorization.Users;
 using System.Dynamic;
 using Abp.Domain.Repositories;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -67,6 +68,7 @@ namespace GRC.Web.Areas.App.Controllers
 					UserName = getTodolistForEditOutput.UserName,
 					TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),                
 				};
+            ViewBag.User = new SelectList(await _todolistsAppService.UserListWithDepartment(), "Id", "FullName", getTodolistForEditOutput.Todolist.AssignedTo, "Department");
 
             return PartialView("_CreateOrEdit", viewModel);
         }
@@ -99,6 +101,7 @@ namespace GRC.Web.Areas.App.Controllers
                 UserName = getTodolistForEditOutput.UserName,
                 TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
             };
+            ViewBag.User = new SelectList(await _todolistsAppService.UserListWithDepartment(), "Id", "FullName", getTodolistForEditOutput.Todolist.AssignedTo, "Department");
 
             return PartialView("_CreateOrEditModal", viewModel);
         }

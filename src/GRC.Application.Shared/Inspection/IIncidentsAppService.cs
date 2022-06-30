@@ -34,7 +34,8 @@ namespace GRC.Inspection
 
 		Task<FileDto> GetIncidentsToExcel(GetAllIncidentsForExcelInput input);
 
-		
+		Task<List<dynamic>> UserListWithDepartment();
+
 		Task<List<IncidentUserLookupTableDto>> GetAllUserForTableDropdown();
 		
 		Task<List<IncidentIncidentCategoryLookupTableDto>> GetAllIncidentCategoryForTableDropdown();

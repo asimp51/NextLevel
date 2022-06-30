@@ -5,9 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.Analytics.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
+
 
 
 namespace GRC.Analytics
@@ -21,6 +19,7 @@ namespace GRC.Analytics
 		Task<GetAnalyticsTwelveForEditOutput> GetAnalyticsTwelveForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditAnalyticsTwelveDto input);
+		Task<List<dynamic>> UserListWithDepartment();
 
 		Task Delete(EntityDto input);
 

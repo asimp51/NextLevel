@@ -62,7 +62,7 @@ public List<CorrectiveActionOrganizationUnitLookupTableDto> CorrectiveActionOrga
 
 public List<CorrectiveActionDocumentManagementLookupTableDto> CorrectiveActionDocumentManagementList { get; set;}
 
-public List<dynamic> CorrectiveActionUserList { get; set;}
+public MultiSelectList CorrectiveActionUserList { get; set;}
 		public List<CorrectiveActionUserLookupTableDto> CorrectiveActionUserWithoutDepartmentList { get; set; }
 
 

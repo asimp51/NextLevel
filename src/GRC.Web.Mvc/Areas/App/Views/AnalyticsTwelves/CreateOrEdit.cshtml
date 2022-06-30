@@ -14,27 +14,20 @@
 }
 @section Scripts
 {
-    @*<link href="https://nightly.datatables.net/css/jquery.dataTables.css" rel="stylesheet" type="text/css" />*@
-    <script src="https://nightly.datatables.net/js/jquery.dataTables.js"></script>
-    <script src="https://cdn.datatables.net/plug-ins/1.10.9/api/sum().js"></script>
-    @*<script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
 
-        <script src="https://jsuites.net/v4/jsuites.js"></script>
-
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.13.5/jszip.js"></script>*@
-    <script src="https://jspreadsheet.com/v8/jspreadsheet.js"></script>
+    <script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
     <script src="https://jsuites.net/v4/jsuites.js"></script>
 
 
+
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.6.0/dist/jszip.min.js"></script>
-    <script src="https://jspreadsheet.com/v8/plugins/render.js"></script>
-    <script src="https://jspreadsheet.com/v8/plugins/parser.js"></script>
 
     <script src="https://bossanova.uk/jspreadsheet/v3/xlsx.js"></script>
-    <script src="https://jspreadsheet.com/v8/plugins/formula-charts.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
-    <script src="https://jspreadsheet.com/v8/plugins/properties.js"></script>
     <script src="https://demo.gbonnaire.fr/dist/jexcel.print.js"></script>
+
+
+   
 
     <script abp-src="/view-resources/Areas/App/Views/AnalyticsTwelves/CreateOrEdit.js" asp-append-version="true"></script>
 
@@ -42,11 +35,13 @@
 @section Styles
 {
     @*<link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css" />
-        <link rel="stylesheet" href="https://jsuites.net/v8/jsuites.css" type="text/css" />
+        <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
         <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Material+Icons" />*@
-    <link rel="stylesheet" href="https://jspreadsheet.com/v8/jspreadsheet.css" type="text/css" />
-    <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
+    <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css">
+    <link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Material+Icons" />
+  
+
 
 }
 <div class="subheader">
@@ -67,7 +62,7 @@
                     <source src="media/video/cc.mp4" type="video/mp4">
                 </video>
                 </div>*@
-          
+
             <div class="panel-container show">
                 <form name="AnalyticsTwelveInformationsForm" id="AnalyticsTwelveInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/AnalyticsTwelves/AddFile">
 
@@ -75,11 +70,11 @@
                         <div id="AnalyticsTwelveInformationsTab">
                             @if (Model.IsEditMode)
                             {
-                                <input type="hidden" id="id" name="id" value="@Model.AnalyticsTwelve.Id" />
+                            <input type="hidden" id="id" name="id" value="@Model.AnalyticsTwelve.Id" />
                             }
                             else
                             {
-                                <input type="hidden" id="id" value="" />
+                            <input type="hidden" id="id" value="" />
 
                             }
 
@@ -101,7 +96,7 @@
                                 <div class="col-md-2">
                                     <div class="form-group position-relative">
                                         <label class="form-label" for="userId">@L("Responsibility")</label>
-                                        @Html.DropDownList("userId", new SelectList(Model.AnalyticsTwelveUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                                        @Html.DropDownList("userId", ViewBag.User , @L("SelectAUser"), new { @class = "form-control select2-employee" })
                                     </div>
                                 </div>
                                 <div class="col-md-2">
@@ -116,30 +111,27 @@
 
                             <input id="Period" value="@Period" type="hidden" name="period" />
 
-
-
-
-
+                            <input id="Type" value="column" type="hidden" />
 
 
 
                             <!--  <div class="form-row mt-2">
 
-            <div class="form-group">
-                <label for="AnalyticsTwelve_Period">@L("Period")</label>
-            </div>-->
+    <div class="form-group">
+        <label for="AnalyticsTwelve_Period">@L("Period")</label>
+    </div>-->
                             @*<div class="col-md-2 ">
-                    <div class="form-group position-relative">
-                        <label class="form-label" for="HSEMain_ReportingPeriod">@L("From")</label>
-                        <input class="form-control form-control-sm m-input date-picker" required id="HSEMain_ReportingPeriod" type="text" name="reportingPeriod" value="@Model.AnalyticsTwelve.StartDate" />
-                    </div>
-                </div>
-                <div class="col-md-2">
-                    <div class="form-group position-relative">
-                        <label class="form-label" for="AnalyticsTwelve_EndDate">@L("To")</label>
-                        <input class="form-control m-input date-picker" id="AnalyticsTwelve_EndDate" type="text" name="endDate" value="@Model.AnalyticsTwelve.EndDate" />
-                    </div>
-                </div>*@
+            <div class="form-group position-relative">
+                <label class="form-label" for="HSEMain_ReportingPeriod">@L("From")</label>
+                <input class="form-control form-control-sm m-input date-picker" required id="HSEMain_ReportingPeriod" type="text" name="reportingPeriod" value="@Model.AnalyticsTwelve.StartDate" />
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group position-relative">
+                <label class="form-label" for="AnalyticsTwelve_EndDate">@L("To")</label>
+                <input class="form-control m-input date-picker" id="AnalyticsTwelve_EndDate" type="text" name="endDate" value="@Model.AnalyticsTwelve.EndDate" />
+            </div>
+        </div>*@
 
                             @*</div>-->*@
 
@@ -148,19 +140,23 @@
                             @*<div class="form-row mt-2">
 
 
-                    <div class="col-md-2">
-                        <div class="form-group position-relative">
-                            <label class="form-label" for="hseSiteId">@L("Site")</label>
-                            @Html.DropDownList("hseSiteId", new SelectList(Model.AnalyticsTwelveHSESiteList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.HSESiteId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <div class="form-group position-relative">
-                            <label class="form-label" for="analyticReportId">@L("AnalyticReport")</label>
-                            @Html.DropDownList("analyticReportId", new SelectList(Model.AnalyticsTwelveAnalyticReportList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.AnalyticReportId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
-                        </div>
-                    </div>
-                </div>*@
+            <div class="col-md-2">
+                <div class="form-group position-relative">
+                    <label class="form-label" for="hseSiteId">@L("Site")</label>
+                    @Html.DropDownList("hseSiteId", new SelectList(Model.AnalyticsTwelveHSESiteList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.HSESiteId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group position-relative">
+                    <label class="form-label" for="analyticReportId">@L("AnalyticReport")</label>
+                    @Html.DropDownList("analyticReportId", new SelectList(Model.AnalyticsTwelveAnalyticReportList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.AnalyticReportId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+                </div>
+            </div>
+        </div>*@
+                            @*<div class="form-row mt-6">
+            <div class="col-md-12" id="PivotTable"></div>
+
+        </div>*@
                             <div class="form-row mt-6" id="ReportTemplate" @*style="display:none"*@>
 
 
@@ -169,24 +165,70 @@
 
                     </div>
                     @*<input type="file" name="file" id='file' onchange="load(event)" style='display:none'>
-        <input type='button' value='Load XLSX file' onclick="document.getElementById('file').click()">*@
-                    <button type="button" id="saveBtn" class="btn btn-success  mb-4"><i class="fa fa-save"></i> @L("Save")</button>
-                    @if (Model.IsEditMode)
-                    {
-                        <a href="#" id="showBtn" class="btn btn-primary  mb-4 float-right"><i class="fal fa-analytics"></i> @L("ShowCharts")</a>
-                    }
+                        <input type='button' value='Load XLSX file' onclick="document.getElementById('file').click()">*@
+                    @*@if (Model.IsEditMode)
+                        {
+                        <a href="#" id="saveBtn" class="btn btn-success  mb-4 float-right"><i class="fa fa-save"></i> @L("Save")</a>
 
-                    @*<p><a href="#" id='download'>Export my spreadsheet as CSV</a></p>*@
+                        <a href="#" id="showBtn" class="btn btn-primary  mb-4 float-right"><i class="fal fa-analytics"></i> @L("ShowCharts")</a>
+                        }
+                        else
+                        {
+                        <a href="#" id="saveBtn" class="btn btn-success  mb-4 float-right"><i class="fa fa-save"></i> @L("Save")</a>
+
+                        }*@
+
+                    <a href="#" id="saveBtn" class="btn btn-success  mb-4"><i class="fa fa-save"></i> @L("Save")</a>
 
                 </form>
 
-                <div class="mt-6" id="ChartTemplate" @*style="display:none"*@>
+                <div class="mt-6" id="ChartTemplate" style="display:none">
 
 
-                </div>
+                    </div>
             </div>
         </div>
+        <div class="demo-toolbar" id="buttons-toolbar">
+            <a class="btn-theme striped-blue" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/stripedblue/webdatarocks.min.css')">
+                <span class="theme-name-short">Sb</span>
+                <span class="theme-name">Striped-Blue</span>
+            </a>
+            <a class="btn-theme light-blue" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/lightblue/webdatarocks.min.css')">
+                <span class="theme-name-short">Lb</span>
+                <span class="theme-name">Light-Blue</span>
+            </a>
+            <a class="btn-theme striped-teal" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/stripedteal/webdatarocks.min.css')">
+                <span class="theme-name-short">St</span>
+                <span class="theme-name">Striped-Teal</span>
+            </a>
+            <a class="btn-theme teal" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/teal/webdatarocks.min.css')">
+                <span class="theme-name-short">Te</span>
+                <span class="theme-name">Teal</span>
+            </a>
+            <a class="btn-theme green" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/green/webdatarocks.min.css')">
+                <span class="theme-name-short">Ge</span>
+                <span class="theme-name">Green</span>
+            </a>
+            <a class="btn-theme orange" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/orange/webdatarocks.min.css')">
+                <span class="theme-name-short">Or</span>
+                <span class="theme-name">Orange</span>
+            </a>
+            <a class="btn-theme dark" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/dark/webdatarocks.min.css')">
+                <span class="theme-name-short">Da</span>
+                <span class="theme-name">Dark</span>
+            </a>
+            <a class="btn-theme default" onclick="setTheme('https://cdn.webdatarocks.com/latest/webdatarocks.min.css')">
+                <span class="theme-name-short">De</span>
+                <span class="theme-name">Default</span>
+            </a>
+        </div>
 
+
+        <div class="form-row">
+            <div class="col-md-4" id="PivotTable"></div>
+            <div class="col-md-8" id="PivotChart"></div>
+
+        </div>
     </div>
 </div>
 
