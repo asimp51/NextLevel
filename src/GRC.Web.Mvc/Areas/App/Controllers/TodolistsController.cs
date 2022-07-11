@@ -66,7 +66,7 @@ namespace GRC.Web.Areas.App.Controllers
 				{
 					Todolist = getTodolistForEditOutput.Todolist,
 					UserName = getTodolistForEditOutput.UserName,
-					TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),                
+					TodolistUserList = await _todolistsAppService.UserListWithDepartment(),                
 				};
             ViewBag.User = new SelectList(await _todolistsAppService.UserListWithDepartment(), "Id", "FullName", getTodolistForEditOutput.Todolist.AssignedTo, "Department");
 
@@ -99,9 +99,8 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 Todolist = getTodolistForEditOutput.Todolist,
                 UserName = getTodolistForEditOutput.UserName,
-                TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
+                TodolistUserList = await _todolistsAppService.UserListWithDepartment(),
             };
-            ViewBag.User = new SelectList(await _todolistsAppService.UserListWithDepartment(), "Id", "FullName", getTodolistForEditOutput.Todolist.AssignedTo, "Department");
 
             return PartialView("_CreateOrEditModal", viewModel);
         }

@@ -42,7 +42,7 @@ public List<DocumentManagementDocumentCategoryLookupTableDto> DocumentManagement
 
 public List<DocumentManagementOrganizationUnitLookupTableDto> DocumentManagementOrganizationUnitList { get; set;}
 
-public List<DocumentManagementUserLookupTableDto> DocumentManagementUserList { get; set;}
+public List<dynamic> DocumentManagementUserList { get; set;}
 
 		public List<DocumentManagementUserLookupTableDto> DocumentManagementControllerList { get; set; }
 

@@ -2,15 +2,17 @@
 
 @using Abp.Json
 @using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Models.FiveWhies
+@model FiveWhyForEditOutput
 
 
 @{
 
-    var data = ViewBag.data;
-    var Type = ViewBag.Type;
+    //var data = ViewBag.data;
+    //var Type = ViewBag.Type;
 
 }
-@if (Type == 1)
+@if (Model.Type == 1)
 {
     <style type="text/css">
 
@@ -30,12 +32,12 @@
             */
             width: 10em;
             height: auto;
-            padding: 0.5em 0em;
-            text-align: center;
-            z-index: 20;
+            padding: 0.5em 0em .5em .5em;
+            /*            text-align: center;
+          z-index: 20;*/
             position: absolute;
-            background-color: #eeeeef;
-            color: black;
+            /*            background-color: #eeeeef;
+*/ color: black;
             font-family: helvetica;
             font-size: 0.9em;
             word-wrap: break-word;
@@ -74,7 +76,7 @@
         }
 
         #treemain {
-            height: 500px;
+            height: 800px;
             width: 100%;
             position: relative;
             overflow: auto;
@@ -83,53 +85,69 @@
     <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/demo/jsplumb-1.7.10.js" asp-append-version="true"></script>
     <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/jsplumb-tree.js" asp-append-version="true"></script>
 
-    <div class="card border mb-g">
-        <!-- notice the additions of utility paddings and display properties on .card-header -->
-        <!--<div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">-->
-        <!-- we wrap header title inside a span tag with utility padding -->
-        <!--<div class="card-title">
-                <i class="fal fa-file-alt"></i>
-                Attach Evidence
+    <div id="panel-15" class="panel">
+        <div class="panel-hdr text-primary">
+            <h2>
+
+                @L("5WhysAnalysis")
+            </h2>
+            <div class="panel-toolbar">
+                <button class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-collapse" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"><i class="fal fa-window-minimize"></i></button>
+                <button class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-offset="0,10" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
             </div>
+        </div>
+        <div class="panel-container collapse show" style="">
+            <div class="panel-content">
+                <div class="zoom-tool-bar"></div>
 
-        </div>-->
-        <div class="card-body">
-
-            @*<div class="panel-tag">
-                    Please Describe
-                </div>*@
-            <label class="form-label"> @L("5WhysAnalysis") </label>
-
-            <div class="row">
-                <div class="col-md-12">
-                    <div id="treemain">
+                <div id="treemain">
 
 
-                        @*<div id='node_1' class='window hidden' data-id='1' data-myid='76' data-parent='' data-first-child='2' data-next-sibling=''>this is test</div>
-                            <div id='node_2' class='window hidden' data-id='2' data-myid='77' data-parent='1' data-first-child='5' data-next-sibling='3'>Y1 this is test this is test this is test</div>
-                            <div id='node_3' class='window hidden' data-id='3' data-myid='78' data-parent='1' data-first-child='' data-next-sibling='4'>Y2 this is test this is test this is test</div>
-                            <div id='node_4' class='window hidden' data-id='4' data-myid='79' data-parent='1' data-first-child='' data-next-sibling=''>Y3 this is test this is test this is test</div>
-                            <div id='node_5' class='window hidden' data-id='5' data-myid='80' data-parent='2' data-first-child='7' data-next-sibling='6'>Y1.1 this is test this is test this is test</div>
-                            <div id='node_6' class='window hidden' data-id='6' data-myid='81' data-parent='2' data-first-child='' data-next-sibling=''>Y1.2 this is test this is test this is test</div>
-                            <div id='node_7' class='window hidden' data-id='7' data-myid='82' data-parent='5' data-first-child='' data-next-sibling=''>Y1.1.1 this is test this is test this is test</div>*@
+                    @*<div id='node_1' class='window hidden' data-id='1' data-myid='76' data-parent='' data-first-child='2' data-next-sibling=''>this is test</div>
+            <div id='node_2' class='window hidden' data-id='2' data-myid='77' data-parent='1' data-first-child='5' data-next-sibling='3'>Y1 this is test this is test this is test</div>
+            <div id='node_3' class='window hidden' data-id='3' data-myid='78' data-parent='1' data-first-child='' data-next-sibling='4'>Y2 this is test this is test this is test</div>
+            <div id='node_4' class='window hidden' data-id='4' data-myid='79' data-parent='1' data-first-child='' data-next-sibling=''>Y3 this is test this is test this is test</div>
+            <div id='node_5' class='window hidden' data-id='5' data-myid='80' data-parent='2' data-first-child='7' data-next-sibling='6'>Y1.1 this is test this is test this is test</div>
+            <div id='node_6' class='window hidden' data-id='6' data-myid='81' data-parent='2' data-first-child='' data-next-sibling=''>Y1.2 this is test this is test this is test</div>
+            <div id='node_7' class='window hidden' data-id='7' data-myid='82' data-parent='5' data-first-child='' data-next-sibling=''>Y1.1.1 this is test this is test this is test</div>*@
 
-                        @Html.Raw(data)
+                    @Html.Raw(Model.Html)
 
 
-                    </div>
                 </div>
-
-
             </div>
-
-
-
         </div>
     </div>
 
 
 
+
     <script type="text/javascript">
+        $("#treemain").contentZoomSlider({
+            toolContainer: ".zoom-tool-bar"
+        });
+        var _fiveWhiesService = abp.services.app.fiveWhies;
+
+        
+        $('.dropdown-multilevel a').on('click', function () {
+            var theadColor = $(this).attr("data-bg");
+            var Id = $(this).closest(".mynode").attr('id');
+            var MyId = $(this).closest(".mynode").attr('data-myid');
+
+            console.log(theadColor);
+
+            $('#' + Id).removeClassPrefix('bg-').addClass(theadColor);
+
+            _fiveWhiesService.updateData({
+                id: MyId,
+                color: theadColor
+            }).done(function (data) {
+
+            }).always(function () {
+            });
+        });
+
+      
         jsPlumb.ready(function () {
 
             // connection lines style
@@ -196,63 +214,63 @@
 else
 {
     <style>
-                /*
+        /*
             Example fishbone styling... note that you can't actually change
             line markers here, which is annoying
         */
         #gtid {
             overflow: scroll;
         }
-                /*html, body {
+        /*html, body {
                     margin: 0;
                     padding: 0;
                     overflow: hidden;
                 }*/
 
-                /* get it? gill? */
-                /** {
+        /* get it? gill? */
+        /** {
                     font-family: "Gill Sans", "Gill Sans MT";
                 }*/
 
 
-                .label-0 {
-                    font-size: 2em;
-                }
+        .label-0 {
+            font-size: 2em;
+        }
 
-                .label-1 {
-                    font-size: 1.5em;
-                    fill: #111;
-                }
+        .label-1 {
+            font-size: 1.5em;
+            fill: #111;
+        }
 
-                .label-2 {
-                    font-size: 1em;
-                    fill: #444;
-                }
+        .label-2 {
+            font-size: 1em;
+            fill: #444;
+        }
 
-                .label-3 {
-                    font-size: .9em;
-                    fill: #888;
-                }
+        .label-3 {
+            font-size: .9em;
+            fill: #888;
+        }
 
-                .label-4 {
-                    font-size: .8em;
-                    fill: #aaa;
-                }
+        .label-4 {
+            font-size: .8em;
+            fill: #aaa;
+        }
 
-                .link-0 {
-                    stroke: #000;
-                    stroke-width: 2px
-                }
+        .link-0 {
+            stroke: #000;
+            stroke-width: 2px
+        }
 
-                .link-1 {
-                    stroke: #333;
-                    stroke-width: 1px
-                }
+        .link-1 {
+            stroke: #333;
+            stroke-width: 1px
+        }
 
-                .link-2, .link-3, .link-4 {
-                    stroke: #666;
-                    stroke-width: .5px;
-                }
+        .link-2, .link-3, .link-4 {
+            stroke: #666;
+            stroke-width: .5px;
+        }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.4.1/d3.min.js" charset="utf-8"></script>
     <script src="~/lib/d3.fishbone/d3.fishbone.js" charset="utf-8" asp-append-version="true"></script>
@@ -389,7 +407,7 @@ else
                         svg.attr(size())
                         // set the data so the reusable chart can find it
                         //var data = { "name": "This is test", "children": [{ "name": "sdf sdf sf s", "children": [{ "name": "ohs ofih", "children": [] }, { "name": "sdf dsf", "children": [{ "name": "sdfsdf", "children": [] }, { "name": "sdfdsfdsf", "children": [] }] }, { "name": "sdf sd", "children": [] }] }, { "name": "dfgsf a a d", "children": [] }, { "name": "sfd sf sdf", "children": [] }] }
-                        svg.datum(@Html.Raw(data))
+                        svg.datum(@Html.Raw(Model.Html))
                         // set up the default arrowhead
                         svg.call(fishbone.defaultArrow)
                         // call the selection modifier

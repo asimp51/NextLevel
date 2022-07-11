@@ -12,8 +12,7 @@
     int New = ViewBag.New;
 }
 
-@if (Favorite)
-{
+
 <div class="row">
     <div class="col-sm-2 col-xl-3" title="@L("New")">
         <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
@@ -97,9 +96,7 @@
 
 
 </div>
-}
-else
-{
+
     <div class="row">
         <div class="col-lg-12">
             <div class="col-lg-6 sortable-grid ui-sortable">
@@ -378,4 +375,3 @@ else
             });
         </script>
     }
-}

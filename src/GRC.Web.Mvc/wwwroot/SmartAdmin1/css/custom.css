@@ -11,6 +11,11 @@
     overflow-y: scroll;
 }*/
 
+.scroll-y {
+    overflow-y: scroll;
+    position: relative;
+}
+
 .sparkler {
     position: relative
 }

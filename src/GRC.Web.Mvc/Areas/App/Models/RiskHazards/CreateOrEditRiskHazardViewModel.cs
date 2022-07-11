@@ -12,6 +12,7 @@ namespace GRC.Web.Areas.App.Models.RiskHazards
     {
        public CreateOrEditRiskHazardDto RiskHazard { get; set; }
         public List<CreateOrEditRiskHazardDto> RiskHazards { get; set; }
+        //public List<dynamic> Participant { get; set; }
         public List<User> Participant { get; set; }
 
         public string RiskImpactTitle { get; set;}

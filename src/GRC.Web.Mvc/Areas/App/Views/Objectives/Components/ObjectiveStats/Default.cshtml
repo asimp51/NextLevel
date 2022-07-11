@@ -35,31 +35,26 @@
                     <div class="panel-container show" role="content">
 
                         <div class="panel-content">
-                            <div id="barChart5" style="width:100%; height:300px;">
-                                <div id="dashboard_div7">
-                                    <table class="columns">
-                                        <tbody>
-                                            <tr>
-                                                <td>
-                                                    <div id="slider_div7" style="padding-left: 15px"></div>
-                                                </td>
-                                                <td>
-                                                    <div id="categoryPicker_div7"></div>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
-                                                    <div id="chart_div7" style="padding-top: 15px"></div>
-                                                </td>
-                                                <td>
-                                                    <div id="table_div7" style="padding-top: 30px"></div>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                            <div id="dashboard_div7">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div id="slider_div7" style="padding-left: 15px"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div id="categoryPicker_div7"></div>
+                                    </div>
                                 </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div id="chart_div7" style="padding-left: 15px"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div id="table_div7" style="padding-left: 15px"></div>
+                                    </div>
 
+                                </div>
                             </div>
+
                         </div>
                     </div>
                 </div>
@@ -70,31 +65,23 @@
                     <div class="panel-container show" role="content">
 
                         <div class="panel-content">
-                            <div id="barChart6" style="width:100%; height:300px;">
                                 <div id="dashboard_div8">
-                                    <table class="columns">
-                                        <tbody>
-                                            <tr>
-                                                <td>
-                                                    <div id="slider_div8" style="padding-left: 15px"></div>
-                                                </td>
-                                                <td>
-                                                    <div id="categoryPicker_div8"></div>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
-                                                    <div id="chart_div8" style="padding-top: 15px"></div>
-                                                </td>
-                                                <td>
-                                                    <div id="table_div8" style="padding-top: 30px"></div>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                      <div class="row">
+                                            <div class="col-md-6">
+                                                <div id="slider_div8" style="padding-left: 15px"></div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div id="categoryPicker_div8"></div>
+                                            </div>
+                                        </div>
+                                      <div class="row">
+                                          <div class="col-md-12">
+                                              <div id="chart_div8" style="padding-left: 15px"></div>
+                                          </div>
+                                        
+                                      </div>
                                 </div>
 
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -143,8 +130,8 @@
                 'ui': {
                     'labelStacking': 'vertical',
                     'label': 'Department Selection:',
-                    'allowTyping': false,
-                    'allowMultiple': false
+                    'allowTyping': true,
+                    'allowMultiple': true
                 }
             }
         });
@@ -171,7 +158,6 @@
                 //          },
                 //  is3D: true,
             },
-            'view': { 'columns': [0, 1] }
         });
         //var table = new google.visualization.ChartWrapper({
         //    'chartType': 'Table',
@@ -217,8 +203,8 @@
                 'ui': {
                     'labelStacking': 'vertical',
                     'label': 'Level Selection:',
-                    'allowTyping': false,
-                    'allowMultiple': false
+                    'allowTyping': true,
+                    'allowMultiple': true
                 }
             }
         });

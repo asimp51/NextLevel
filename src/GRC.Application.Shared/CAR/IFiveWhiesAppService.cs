@@ -17,8 +17,9 @@ namespace GRC.CAR
 		Task<GetFiveWhyForEditOutput> GetFiveWhyForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditFiveWhyDto input);
+        Task UpdateData(CreateOrEditFiveWhyDto input);
 
-		Task Delete(EntityDto input);
+        Task Delete(EntityDto input);
 
 		Task<FileDto> GetFiveWhiesToExcel(GetAllFiveWhiesForExcelInput input);
 

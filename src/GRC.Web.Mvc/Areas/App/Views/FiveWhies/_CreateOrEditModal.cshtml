@@ -17,7 +17,7 @@
             {
                 <input type="hidden" name="id" id="Wid" value="@Model.FiveWhy.Id" />
 
-                <input type="hidden" id="ParentLeadid" value="@Model.FiveWhy.Id" />
+                <input type="hidden" id="ParentLeadid" value="@(Model.FiveWhy.ParentId==null? Model.FiveWhy.Id : Model.FiveWhy.ParentId)" />
 
             }
             else
@@ -29,6 +29,7 @@
 
             <input type="hidden" id="CARId" value="" />
             <input type="hidden" id="Code" name="code" value="@Model.FiveWhy.Code" />
+            <input type="hidden" id="Color" name="color" value="@Model.FiveWhy.Color" />
 
             <input type="hidden" id="Parentid" name="parentId" value="" />
             <input type="hidden" id="Type" value="@Type" />

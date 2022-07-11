@@ -458,6 +458,7 @@ var KTKanbanBoardDemo = function () {
     var _demo4 = function () {
         var Kdata;
         debugger;
+        kanbanEl = document.querySelector('#kt_kanban_4');
         abp.ui.setBusy();
 
         $.ajax({
@@ -471,6 +472,7 @@ var KTKanbanBoardDemo = function () {
             success: function (data) {
                 debugger;
                 abp.ui.clearBusy();
+
                 // var array = JSON.parse(@Newtonsoft.Json.JsonConvert.SerializeObject('+data+')'.replace(/&quot;/g, "\""));
 
                 //  Kdata = JSON.parse(data.result);
@@ -594,168 +596,59 @@ var KTKanbanBoardDemo = function () {
                 // when a board stops dragging
             },
             boards: Kdata
-            //[{
-            //    'id': '_backlog',
-            //    'title': 'Backlog',
-            //    'class': 'light-dark',
-            //    'item': [{
-            //        'title': `
-            //                    <div class="d-flex align-items-center">
-            //            	        <div class="symbol symbol-success mr-3">
-            //            	            <img alt="Pic" src="assets/media/users/300_24.jpg" />
-            //            	        </div>
-            //            	        <div class="d-flex flex-column align-items-start">
-            //            	            <span class="text-dark-50 font-weight-bold mb-1">SEO Optimization</span>
-            //            	            <span class="label label-inline label-light-success font-weight-bold">In progress</span>
-            //            	        </div>
-            //            	    </div>
-            //                `,
-            //    },
-            //    {
-            //        'title': `
-            //                    <div class="d-flex align-items-center">
-            //            	        <div class="symbol symbol-success mr-3">
-            //            	            <span class="symbol-label font-size-h4">A.D</span>
-            //            	        </div>
-            //            	        <div class="d-flex flex-column align-items-start">
-            //            	            <span class="text-dark-50 font-weight-bold mb-1">Finance</span>
-            //            	            <span class="label label-inline label-light-danger font-weight-bold">Pending</span>
-            //            	        </div>
-            //            	    </div>
-            //                `,
-            //    }
-            //    ]
-            //},
-            //{
-            //    'id': '_todo',
-            //    'title': 'To Do',
-            //    'class': 'light-danger',
-            //    'item': [{
-            //        'title': `
-            //                    <div class="d-flex align-items-center">
-            //            	        <div class="symbol symbol-success mr-3">
-            //            	            <img alt="Pic" src="assets/media/users/300_16.jpg" />
-            //            	        </div>
-            //            	        <div class="d-flex flex-column align-items-start">
-            //            	            <span class="text-dark-50 font-weight-bold mb-1">Server Setup</span>
-            //            	            <span class="label label-inline label-light-dark font-weight-bold">Completed</span>
-            //            	        </div>
-            //            	    </div>
-            //                `,
-            //    },
-            //    {
-            //        'title': `
-            //                    <div class="d-flex align-items-center">
-            //            	        <div class="symbol symbol-success mr-3">
-            //            	            <img alt="Pic" src="assets/media/users/300_15.jpg" />
-            //            	        </div>
-            //            	        <div class="d-flex flex-column align-items-start">
-            //            	            <span class="text-dark-50 font-weight-bold mb-1">Report Generation</span>
-            //            	            <span class="label label-inline label-light-warning font-weight-bold">Due</span>
-            //            	        </div>
-            //            	    </div>
-            //                `,
-            //    }
-            //    ]
-            //},
-            //{
-            //    'id': '_working',
-            //    'title': 'Working',
-            //    'class': 'light-primary',
-            //    'item': [{
-            //        'title': `
-            //                    <div class="d-flex align-items-center">
-            //            	        <div class="symbol symbol-success mr-3">
-            //                	         <img alt="Pic" src="assets/media/users/300_24.jpg" />
-            //            	        </div>
-            //            	        <div class="d-flex flex-column align-items-start">
-            //            	            <span class="text-dark-50 font-weight-bold mb-1">Marketing</span>
-            //            	            <span class="label label-inline label-light-danger font-weight-bold">Planning</span>
-            //            	        </div>
-            //            	    </div>
-            //                `,
-            //    },
-            //    {
-            //        'title': `
-            //                    <div class="d-flex align-items-center">
-            //            	        <div class="symbol symbol-light-info mr-3">
-            //            	            <span class="symbol-label font-size-h4">A.P</span>
-            //            	        </div>
-            //            	        <div class="d-flex flex-column align-items-start">
-            //            	            <span class="text-dark-50 font-weight-bold mb-1">Finance</span>
-            //            	            <span class="label label-inline label-light-primary font-weight-bold">Done</span>
-            //            	        </div>
-            //            	    </div>
-            //                `,
-            //    }
-            //    ]
-            //},
-            //{
-            //    'id': '_done',
-            //    'title': 'Done',
-            //    'class': 'light-success',
-            //    'item': [{
-            //        'title': `
-            //                    <div class="d-flex align-items-center">
-            //            	        <div class="symbol symbol-success mr-3">
-            //            	            <img alt="Pic" src="assets/media/users/300_11.jpg" />
-            //            	        </div>
-            //            	        <div class="d-flex flex-column align-items-start">
-            //            	            <span class="text-dark-50 font-weight-bold mb-1">SEO Optimization</span>
-            //            	            <span class="label label-inline label-light-success font-weight-bold">In progress</span>
-            //            	        </div>
-            //            	    </div>
-            //                `,
-            //    },
-            //    {
-            //        'title': `
-            //                    <div class="d-flex align-items-center">
-            //            	        <div class="symbol symbol-success mr-3">
-            //            	            <img alt="Pic" src="assets/media/users/300_20.jpg" />
-            //            	        </div>
-            //            	        <div class="d-flex flex-column align-items-start">
-            //            	            <span class="text-dark-50 font-weight-bold mb-1">Product Team</span>
-            //            	            <span class="label label-inline label-light-danger font-weight-bold">In progress</span>
-            //            	        </div>
-            //            	    </div>
-            //                `,
-            //    }
-            //    ]
-            //},
-            //{
-            //    'id': '_deploy',
-            //    'title': 'Deploy',
-            //    'class': 'light-primary',
-            //    'item': [{
-            //        'title': `
-            //                    <div class="d-flex align-items-center">
-            //            	        <div class="symbol symbol-light-warning mr-3">
-            //            	            <span class="symbol-label font-size-h4">D.L</span>
-            //            	        </div>
-            //            	        <div class="d-flex flex-column align-items-start">
-            //            	            <span class="text-dark-50 font-weight-bold mb-1">SEO Optimization</span>
-            //            	            <span class="label label-inline label-light-success font-weight-bold">In progress</span>
-            //            	        </div>
-            //            	    </div>
-            //                `,
-            //    },
-            //    {
-            //        'title': `
-            //                    <div class="d-flex align-items-center">
-            //            	        <div class="symbol symbol-light-danger mr-3">
-            //            	            <span class="symbol-label font-size-h4">E.K</span>
-            //            	        </div>
-            //            	        <div class="d-flex flex-column align-items-start">
-            //            	            <span class="text-dark-50 font-weight-bold mb-1">Requirement Study</span>
-            //            	            <span class="label label-inline label-light-warning font-weight-bold">Scheduled</span>
-            //            	        </div>
-            //            	    </div>
-            //                `,
-            //    }
-            //    ]
-            //}
-            //    ]
+
         });
+        const kanbanHeight = kanbanEl.getAttribute('data-kt-jkanban-height');
+
+        const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
+        allBoards.forEach(board => {
+            board.style.maxHeight = kanbanHeight + 'px';
+        });
+
+        const isDragging = (e) => {
+            const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
+            allBoards.forEach(board => {
+                // Get inner item element
+                const dragItem = board.querySelector('.gu-transit');
+
+                // Stop drag on inactive board
+                if (!dragItem) {
+                    return;
+                }
+
+                // Get jKanban drag container
+                const containerRect = board.getBoundingClientRect();
+
+                // Get inner item size
+                const itemSize = dragItem.offsetHeight;
+
+                // Get dragging element position
+                const dragMirror = document.querySelector('.gu-mirror');
+                const mirrorRect = dragMirror.getBoundingClientRect();
+
+                // Calculate drag element vs jKanban container
+                const topDiff = mirrorRect.top - containerRect.top;
+                const bottomDiff = containerRect.bottom - mirrorRect.bottom;
+
+                // Scroll container
+                if (topDiff <= itemSize) {
+                    // Scroll up if item at top of container
+                    board.scroll({
+                        top: board.scrollTop - 3,
+                    });
+                } else if (bottomDiff <= itemSize) {
+                    // Scroll down if item at bottom of container
+                    board.scroll({
+                        top: board.scrollTop + 3,
+                    });
+                } else {
+                    // Stop scroll if item in middle of container
+                    board.scroll({
+                        top: board.scrollTop,
+                    });
+                }
+            });
+        }
         debugger
         // kanban.findBoard(2).innerText("auohdoaihdi ");
         //var toDoButton = document.getElementById('addToDo');
@@ -821,8 +714,11 @@ var KTKanbanBoardDemo = function () {
     // Public functions
     return {
         init: function () {
-
+            element = '#kt_docs_jkanban_fixed_height';
+            kanbanEl = document.querySelector(element);
             _demo4();
+
+
             debugger;
             //alert(kanban.getBoardElements(2));
             // if ($(".kanban-board").data("id") == 2 || $(".kanban-board").data("id") == 3 || $(".kanban-board").data("id") == 4) {

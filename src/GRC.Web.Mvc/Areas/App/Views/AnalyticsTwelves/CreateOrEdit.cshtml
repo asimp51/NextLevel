@@ -56,12 +56,7 @@
 <div class="row border">
     <div class="col-lg-12">
         <div id="panel-1" class="">
-            @*<div class="videos">
-                <video poster="~/SmartAdmin1/img/backgrounds/clouds.png" id="bgvid" playsinline autoplay muted loop>
-                    <source src="media/video/cc.webm" type="video/webm">
-                    <source src="media/video/cc.mp4" type="video/mp4">
-                </video>
-                </div>*@
+
 
             <div class="panel-container show">
                 <form name="AnalyticsTwelveInformationsForm" id="AnalyticsTwelveInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/AnalyticsTwelves/AddFile">
@@ -96,7 +91,8 @@
                                 <div class="col-md-2">
                                     <div class="form-group position-relative">
                                         <label class="form-label" for="userId">@L("Responsibility")</label>
-                                        @Html.DropDownList("userId", ViewBag.User , @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                                        @Html.DropDownList("userId", new SelectList(Model.AnalyticsTwelveUserList, "Id", "FullName", (Model.IsEditMode ? Model.AnalyticsTwelve.UserId.ToString() : ""),"Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+
                                     </div>
                                 </div>
                                 <div class="col-md-2">
@@ -109,54 +105,11 @@
 
 
 
-                            <input id="Period" value="@Period" type="hidden" name="period" />
+                            <input id="Period1" value="@Period" type="hidden" name="period" />
 
-                            <input id="Type" value="column" type="hidden" />
-
-
-
-                            <!--  <div class="form-row mt-2">
-
-    <div class="form-group">
-        <label for="AnalyticsTwelve_Period">@L("Period")</label>
-    </div>-->
-                            @*<div class="col-md-2 ">
-            <div class="form-group position-relative">
-                <label class="form-label" for="HSEMain_ReportingPeriod">@L("From")</label>
-                <input class="form-control form-control-sm m-input date-picker" required id="HSEMain_ReportingPeriod" type="text" name="reportingPeriod" value="@Model.AnalyticsTwelve.StartDate" />
-            </div>
-        </div>
-        <div class="col-md-2">
-            <div class="form-group position-relative">
-                <label class="form-label" for="AnalyticsTwelve_EndDate">@L("To")</label>
-                <input class="form-control m-input date-picker" id="AnalyticsTwelve_EndDate" type="text" name="endDate" value="@Model.AnalyticsTwelve.EndDate" />
-            </div>
-        </div>*@
-
-                            @*</div>-->*@
+                            <input id="Type1" value="column" type="hidden" />
 
 
-
-                            @*<div class="form-row mt-2">
-
-
-            <div class="col-md-2">
-                <div class="form-group position-relative">
-                    <label class="form-label" for="hseSiteId">@L("Site")</label>
-                    @Html.DropDownList("hseSiteId", new SelectList(Model.AnalyticsTwelveHSESiteList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.HSESiteId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
-                </div>
-            </div>
-            <div class="col-md-2">
-                <div class="form-group position-relative">
-                    <label class="form-label" for="analyticReportId">@L("AnalyticReport")</label>
-                    @Html.DropDownList("analyticReportId", new SelectList(Model.AnalyticsTwelveAnalyticReportList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticsTwelve.AnalyticReportId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
-                </div>
-            </div>
-        </div>*@
-                            @*<div class="form-row mt-6">
-            <div class="col-md-12" id="PivotTable"></div>
-
-        </div>*@
                             <div class="form-row mt-6" id="ReportTemplate" @*style="display:none"*@>
 
 
@@ -164,69 +117,16 @@
                         </div>
 
                     </div>
-                    @*<input type="file" name="file" id='file' onchange="load(event)" style='display:none'>
-                        <input type='button' value='Load XLSX file' onclick="document.getElementById('file').click()">*@
-                    @*@if (Model.IsEditMode)
-                        {
-                        <a href="#" id="saveBtn" class="btn btn-success  mb-4 float-right"><i class="fa fa-save"></i> @L("Save")</a>
 
-                        <a href="#" id="showBtn" class="btn btn-primary  mb-4 float-right"><i class="fal fa-analytics"></i> @L("ShowCharts")</a>
-                        }
-                        else
-                        {
-                        <a href="#" id="saveBtn" class="btn btn-success  mb-4 float-right"><i class="fa fa-save"></i> @L("Save")</a>
-
-                        }*@
 
                     <a href="#" id="saveBtn" class="btn btn-success  mb-4"><i class="fa fa-save"></i> @L("Save")</a>
 
                 </form>
 
-                <div class="mt-6" id="ChartTemplate" style="display:none">
-
-
-                    </div>
+               
             </div>
         </div>
-        <div class="demo-toolbar" id="buttons-toolbar">
-            <a class="btn-theme striped-blue" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/stripedblue/webdatarocks.min.css')">
-                <span class="theme-name-short">Sb</span>
-                <span class="theme-name">Striped-Blue</span>
-            </a>
-            <a class="btn-theme light-blue" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/lightblue/webdatarocks.min.css')">
-                <span class="theme-name-short">Lb</span>
-                <span class="theme-name">Light-Blue</span>
-            </a>
-            <a class="btn-theme striped-teal" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/stripedteal/webdatarocks.min.css')">
-                <span class="theme-name-short">St</span>
-                <span class="theme-name">Striped-Teal</span>
-            </a>
-            <a class="btn-theme teal" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/teal/webdatarocks.min.css')">
-                <span class="theme-name-short">Te</span>
-                <span class="theme-name">Teal</span>
-            </a>
-            <a class="btn-theme green" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/green/webdatarocks.min.css')">
-                <span class="theme-name-short">Ge</span>
-                <span class="theme-name">Green</span>
-            </a>
-            <a class="btn-theme orange" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/orange/webdatarocks.min.css')">
-                <span class="theme-name-short">Or</span>
-                <span class="theme-name">Orange</span>
-            </a>
-            <a class="btn-theme dark" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/dark/webdatarocks.min.css')">
-                <span class="theme-name-short">Da</span>
-                <span class="theme-name">Dark</span>
-            </a>
-            <a class="btn-theme default" onclick="setTheme('https://cdn.webdatarocks.com/latest/webdatarocks.min.css')">
-                <span class="theme-name-short">De</span>
-                <span class="theme-name">Default</span>
-            </a>
-        </div>
-
-
-        <div class="form-row">
-            <div class="col-md-4" id="PivotTable"></div>
-            <div class="col-md-8" id="PivotChart"></div>
+        <div id="ChartTemplate">
 
         </div>
     </div>

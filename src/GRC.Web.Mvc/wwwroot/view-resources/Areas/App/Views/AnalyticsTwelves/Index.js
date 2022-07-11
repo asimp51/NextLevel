@@ -19,6 +19,7 @@
 
         var _viewAnalyticsTwelveModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/AnalyticsTwelves/GetReportTemplate',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AnalyticsTwelves/_Report.js',
             modalClass: 'ViewAnalyticsTwelveModal'
         });
 

@@ -12,72 +12,22 @@
 
     bool IsModal = ViewBag.IsModal;
     var Period = Model.AnalyticsTwelve.Period == null ? null : JsonConvert.DeserializeObject(Model.AnalyticsTwelve.Period);
+    var Type = "column";
 
 }
-<input id="Period" value="@Period" type="hidden" name="period" />
+<input id="Period1" value="@Period" type="hidden" name="period" />
+<input id="Type1" value="@Type" type="hidden" name="period" />
 
 @if (IsModal)
 {
 
 
-    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.AnalyticsTwelve.Title))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.AnalyticsTwelve.Title))
+<input id="AnalyticsTwelve_Title" value="@Model.AnalyticsTwelve.Title" type="hidden" />
 
-    <div class="modal-body">
-        <input id="AnalyticsTwelve_Title" value="@Model.AnalyticsTwelve.Title" type="hidden" />
+<div class="modal-body">
 
-
-
-        @*<div class="demo-toolbar" id="buttons-toolbar">
-            <a class="btn-theme striped-blue" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/stripedblue/webdatarocks.min.css')">
-                <span class="theme-name-short">Sb</span>
-                <span class="theme-name">Striped-Blue</span>
-            </a>
-            <a class="btn-theme light-blue" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/lightblue/webdatarocks.min.css')">
-                <span class="theme-name-short">Lb</span>
-                <span class="theme-name">Light-Blue</span>
-            </a>
-            <a class="btn-theme striped-teal" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/stripedteal/webdatarocks.min.css')">
-                <span class="theme-name-short">St</span>
-                <span class="theme-name">Striped-Teal</span>
-            </a>
-            <a class="btn-theme teal" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/teal/webdatarocks.min.css')">
-                <span class="theme-name-short">Te</span>
-                <span class="theme-name">Teal</span>
-            </a>
-            <a class="btn-theme green" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/green/webdatarocks.min.css')">
-                <span class="theme-name-short">Ge</span>
-                <span class="theme-name">Green</span>
-            </a>
-            <a class="btn-theme orange" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/orange/webdatarocks.min.css')">
-                <span class="theme-name-short">Or</span>
-                <span class="theme-name">Orange</span>
-            </a>
-            <a class="btn-theme dark" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/dark/webdatarocks.min.css')">
-                <span class="theme-name-short">Da</span>
-                <span class="theme-name">Dark</span>
-            </a>
-            <a class="btn-theme default" onclick="setTheme('https://cdn.webdatarocks.com/latest/webdatarocks.min.css')">
-                <span class="theme-name-short">De</span>
-                <span class="theme-name">Default</span>
-            </a>
-        </div>*@
-        <div class="form-row mt-6" id="ReportTemplate">
-            <div class="col-md-4" id="PivotTable"></div>
-            <div class="col-md-8" id="PivotChart"></div>
-
-        </div>
-
-
-    </div>
-
-    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
-
-}
-else
-{
-
-
-    @*<div class="demo-toolbar" id="buttons-toolbar">
+    <div class="demo-toolbar" id="buttons-toolbar">
         <a class="btn-theme striped-blue" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/stripedblue/webdatarocks.min.css')">
             <span class="theme-name-short">Sb</span>
             <span class="theme-name">Striped-Blue</span>
@@ -110,20 +60,125 @@ else
             <span class="theme-name-short">De</span>
             <span class="theme-name">Default</span>
         </a>
-    </div>*@
+    </div>
+
+
+    <div class="form-row">
         <div class="col-md-4" id="PivotTable"></div>
         <div class="col-md-8" id="PivotChart"></div>
+    </div>
+
+
+
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 
 }
-<script type="text/javascript">
-    var Period = $("#Period").val();
+else
+{
 
-    var pivot = new WebDataRocks({
+<button onclick="getReport()">Get report</button>
+
+<div class="demo-toolbar" id="buttons-toolbar">
+    <a class="btn-theme striped-blue" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/stripedblue/webdatarocks.min.css')">
+        <span class="theme-name-short">Sb</span>
+        <span class="theme-name">Striped-Blue</span>
+    </a>
+    <a class="btn-theme light-blue" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/lightblue/webdatarocks.min.css')">
+        <span class="theme-name-short">Lb</span>
+        <span class="theme-name">Light-Blue</span>
+    </a>
+    <a class="btn-theme striped-teal" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/stripedteal/webdatarocks.min.css')">
+        <span class="theme-name-short">St</span>
+        <span class="theme-name">Striped-Teal</span>
+    </a>
+    <a class="btn-theme teal" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/teal/webdatarocks.min.css')">
+        <span class="theme-name-short">Te</span>
+        <span class="theme-name">Teal</span>
+    </a>
+    <a class="btn-theme green" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/green/webdatarocks.min.css')">
+        <span class="theme-name-short">Ge</span>
+        <span class="theme-name">Green</span>
+    </a>
+    <a class="btn-theme orange" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/orange/webdatarocks.min.css')">
+        <span class="theme-name-short">Or</span>
+        <span class="theme-name">Orange</span>
+    </a>
+    <a class="btn-theme dark" onclick="setTheme('https://cdn.webdatarocks.com/latest/theme/dark/webdatarocks.min.css')">
+        <span class="theme-name-short">Da</span>
+        <span class="theme-name">Dark</span>
+    </a>
+    <a class="btn-theme default" onclick="setTheme('https://cdn.webdatarocks.com/latest/webdatarocks.min.css')">
+        <span class="theme-name-short">De</span>
+        <span class="theme-name">Default</span>
+    </a>
+</div>
+
+<div class="form-row">
+    <div class="col-md-4" id="PivotTable"></div>
+    <div class="col-md-8" id="PivotChart"></div>
+</div>
+
+<script type="text/javascript">
+    debugger;
+    var Period = $("#Period1").val();
+    var type = $("#Type1").val();
+    var pivot;
+    pivot = new WebDataRocks({
         container: "#PivotTable",
         toolbar: true,
         report: {
             dataSource: {
                 data: JSON.parse(Period),
+            },
+            "slice": {
+                "rows": [{
+                    "uniqueName": "Date.Month"
+                }],
+                "columns": [{
+                    "uniqueName": "[Measures]"
+                }],
+                "measures": [{
+                    "uniqueName": "Income",
+                    "formula": "sum(\"Sales\") * sum(\"Unit Price\")",
+                    "individual": true,
+                    "caption": "Income",
+                    "format": "currency"
+                },
+                {
+                    "uniqueName": "Sales",
+                    "active": false,
+                    "format": "currency"
+                },
+                {
+                    "uniqueName": "Expenses",
+                    "format": "currency"
+                },
+                {
+                    "uniqueName": "Profit",
+                    "formula": "sum(\"Income\") - sum(\"Expenses\")",
+                    "individual": true,
+                    "caption": "Profit",
+                    "format": "currency"
+                }
+                ]
+            },
+            "formats": [{
+                "name": "",
+                "maxDecimalPlaces": 2
+            },
+            {
+                "name": "currency",
+                "decimalPlaces": 1,
+                "currencySymbol": "$"
+            }
+            ],
+            "options": {
+                "grid": {
+                    "showHeaders": false
+                },
+                "showAggregationLabels": false
             }
         },
         reportcomplete: function () {
@@ -134,6 +189,7 @@ else
 
     });
 
+
     var pivotTableReportComplete = false;
     var googleChartsLoaded = false;
 
@@ -141,7 +197,6 @@ else
         'packages': ['corechart']
     });
     google.charts.setOnLoadCallback(onGoogleChartsLoaded);
-    var type = $("#Type").val();
     function onGoogleChartsLoaded() {
         googleChartsLoaded = true;
         if (pivotTableReportComplete) {
@@ -176,10 +231,181 @@ else
         chart.draw(data, options);
     }
 
+    function setTheme(cssUrl) {
+        var prevThemeTags = getPrevTheme();
+        var link = document.createElement('link');
+        link.href = cssUrl;
+        link.rel = "stylesheet";
+        link.type = "text/css";
+        link["onload"] = function () {
+            if (prevThemeTags != null) {
+                for (var i = 0; i < prevThemeTags.length; i++) {
+                    if (window.ActiveXObject || "ActiveXObject" in window) {
+                        prevThemeTags[i].removeNode(true);
+                    } else {
+                        prevThemeTags[i].remove();
+                    }
+                }
+            }
+        };
+        document.body.appendChild(link);
+    }
+
+    function getPrevTheme() {
+        var linkTags = document.head.getElementsByTagName("link");
+        var prevThemeTags = [];
+        for (var i = 0; i < linkTags.length; i++) {
+            if (linkTags[i].href.indexOf("webdatarocks.min.css") > -1 || linkTags[i].href.indexOf("webdatarocks.css") > -1) {
+                prevThemeTags.push(linkTags[i]);
+            }
+        }
+        linkTags = document.body.getElementsByTagName("link");
+        for (var i = 0; i < linkTags.length; i++) {
+            if (linkTags[i].href.indexOf("webdatarocks.min.css") > -1 || linkTags[i].href.indexOf("webdatarocks.css") > -1) {
+                prevThemeTags.push(linkTags[i]);
+            }
+        }
+        return prevThemeTags;
+    }
+    var header = document.getElementById("buttons-toolbar");
+    var btns = header.getElementsByClassName("btn-theme");
+    for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener("click", buttonHandler);
+    }
+
+    function buttonHandler() {
+        var current = document.getElementsByClassName("btn-active");
+        current[0].className = current[0].className.replace(" btn-active", "");
+        this.className += " btn-active";
+    }
 
 
+    $(document).on('click', "li", function (e) {
+        e.stopImmediatePropagation()
+        debugger;
+        if ($(this).parent().parent().parent().attr('id') === "wdr-tab-charts");
+        {
+            var Period = $("#Period1").val();
+            var type = $("#Type1").val();
+            //    var pivot = $("#PivotTable").data("webdatarocks");
 
+            //var pivot = new WebDataRocks({
+            //    container: "#PivotTable",
+            //    toolbar: true,
+            //    report: {
+            //        dataSource: {
+            //            data: JSON.parse(Period),
+            //        }
+            //    },
+            //    reportcomplete: function () {
+            //        pivot.off("reportcomplete");
+            //        pivotTableReportComplete = true;
+            //        createGoogleChart(type);
+            //    },
+
+            //});
+
+            //var pivotTableReportComplete = false;
+            //var googleChartsLoaded = false;
+
+            google.charts.load('current', {
+                'packages': ['corechart']
+            });
+            google.charts.setOnLoadCallback(onGoogleChartsLoaded);
+            function onGoogleChartsLoaded() {
+                googleChartsLoaded = true;
+                if (pivotTableReportComplete) {
+                    createGoogleChart(type);
+                }
+            }
+
+            function createGoogleChart(type) {
+                debugger;
+                if (googleChartsLoaded) {
+                    debugger;
+                    pivot.googlecharts.getData({
+                        type: type
+                    },
+                        drawChart,
+                        drawChart
+                    );
+                }
+            }
+
+            function drawChart(_data) {
+                var data = google.visualization.arrayToDataTable(_data.data);
+
+                var options;
+                var chart;
+                debugger;
+                if (type == "column") {
+                    options = {
+                        title: $("#AnalyticsTwelve_Title").val(),
+                        legend: {
+                            position: 'top'
+                        },
+                        is3D: true,
+                    };
+                    chart = new google.visualization.ColumnChart(document.getElementById('PivotChart'));
+
+                }
+                else if (type == "bar") {
+                    options = {
+                        title: $("#AnalyticsTwelve_Title").val(),
+                        legend: {
+                            position: 'top'
+                        },
+                        is3D: true,
+                    };
+                    chart = new google.visualization.BarChart(document.getElementById('PivotChart'));
+
+                }
+                else if (type == "line") {
+                    options = {
+                        title: $("#AnalyticsTwelve_Title").val(),
+                        legend: {
+                            position: 'top'
+                        },
+                        is3D: true,
+                    };
+                    chart = new google.visualization.LineChart(document.getElementById('PivotChart'));
+
+                }
+                else if (type == "pie") {
+                    options = {
+                        title: $("#AnalyticsTwelve_Title").val(),
+                        legend: {
+                            position: 'top'
+                        },
+                        is3D: true,
+                    };
+                    chart = new google.visualization.PieChart(document.getElementById('PivotChart'));
+
+                }
+                else if (type == "stacked_column") {
+                    options = {
+                        title: $("#AnalyticsTwelve_Title").val(),
+                        legend: {
+                            position: 'top'
+                        },
+                        is3D: true,
+                        isStacked: true,
+                    };
+                    chart = new google.visualization.ColumnChart(document.getElementById('PivotChart'));
+
+                }
+                chart.draw(data, options);
+            }
+        }
+    });
+    function getReport() {
+        debugger;
+        alert(pivot.getReport());
+    }
 </script>
+
+    }
+
 
 
 

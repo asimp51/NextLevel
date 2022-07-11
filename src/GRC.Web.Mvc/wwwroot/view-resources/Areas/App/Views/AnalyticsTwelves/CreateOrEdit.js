@@ -1,4 +1,7 @@
 ﻿var MyTable;
+var id = $("#id").val();
+var type = $("#Type1").val();
+var Period = $("#Period1").val();
 
 (function () {
     $(function () {
@@ -111,10 +114,10 @@
             templateSelection: formatState,
 
         });
+
         //jexcel.setLicense('YWYwOWM1NjYzNzRiNWYzOWU5N2RmOTkzMzdhOGI4MWM4ZGZlZDk4ZmQwNWM4ZmE1ZmZjZWE0MTk1YWY4ZTQxNzhlZGYwNTdjNTg1OTRmZTY1YTMzY2M0M2IwNWM2MGRmMmMzNTkwMWZmMjFiZTBkMjA5MDVlY2RhNDVhYWY0ZmIsZXlKdVlXMWxJam9pU25Od2NtVmhaSE5vWldWMElpd2laR0YwWlNJNk1UWTRNelF4TkRBd01Dd2laRzl0WVdsdUlqcGJJbXB6YUdWc2JDNXVaWFFpTENKcWMzQnlaV0ZrYzJobFpYUXVZMjl0SWl3aVkzTmlMbUZ3Y0NJc0luVmxMbU52YlM1aWNpSXNJblZ1YVhSbFpDNWxaSFZqWVhScGIyNGlMQ0p6WVc5eWIyTnJMbU52YlNJc0luVmxMbU52YlM1aWNpSXNJblZ1YVhSbFpDNWxaSFZqWVhScGIyNGlMQ0pzYjJOaGJHaHZjM1FpWFN3aWNHeGhiaUk2SWpNaUxDSnpZMjl3WlNJNld5SjJOeUlzSW5ZNElpd2lkamtpTENKd1lYSnpaWElpTENKemFHVmxkSE1pTENKbWIzSnRjeUlzSW5KbGJtUmxjaUlzSW1admNtMTFiR0VpTENKamFHRnlkSE1pTENKcGJYQnZjblJsY2lJc0luWmhiR2xrWVhScGIyNXpJaXdpWm05eWJYTWlMQ0ptYjNKdGRXeGhJaXdpY21WdVpHVnlJaXdpY0dGeWMyVnlJaXdpYVcxd2IzSjBaWElpWFgwPQ==');
         //jexcel.setExtensions({ parser, render });
-        var id = $("#id").val();
-        var Period = $("#Period").val();
+
 
         debugger;
         if (id == "") {
@@ -125,7 +128,7 @@
                 //     worksheetName: 'Employees',
                 columnDrag: true,
                 tableOverflow: true,
-                tableWidth: '1000px',
+                tableWidth: '1570px',
                 //    freezeColumns: 1,
                 //  allowComments: true,
                 columnSorting: false,
@@ -379,6 +382,8 @@
                 //}
 
             });
+
+
         }
         else if (Period != "") {
             MyTable = jexcel(document.getElementById('ReportTemplate'), {
@@ -646,77 +651,26 @@
                 //}
 
             });
-            //   MyTable.loadData(Period)
-            //google.load("visualization", "1", { packages: ["corechart", "charteditor"] });
 
-            //var derivers = $.pivotUtilities.derivers;
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/AnalyticsTwelves/GetReportTemplate',
+                dataType: "html",
+                data: { Id: $("#id").val() },
+                async: false,
+                success: function (data) {
+                    debugger
+                    abp.ui.clearBusy();
 
-            //var renderers = $.extend(
-            //    $.pivotUtilities.renderers,
-            // //   $.pivotUtilities.plotly_renderers,
-            //    $.pivotUtilities.gchart_renderers,
-            //    $.pivotUtilities.d3_renderers,
-            //    $.pivotUtilities.export_renderers
-            //);
+                    $("#ChartTemplate").html("");
+                    $("#ChartTemplate").html(data);
 
-            //$("#PivotTable").pivotUI(JSON.parse(Period),{
-            //    renderers: renderers,
 
-            //});
-            var pivot = new WebDataRocks({
-                container: "#PivotTable",
-                toolbar: true,
-                report: {
-                    dataSource: {
-                        data: JSON.parse(Period)
-                    }
                 },
-                reportcomplete: function () {
-                    pivot.off("reportcomplete");
-                    pivotTableReportComplete = true;
-                    createGoogleChart();
-                }
+                error: function (data) {
+                    console.log(data)
+                },
             });
-            var pivotTableReportComplete = false;
-            var googleChartsLoaded = false;
-
-            google.charts.load('current', {
-                'packages': ['corechart']
-            });
-            google.charts.setOnLoadCallback(onGoogleChartsLoaded);
-            var type = "bar";
-            function onGoogleChartsLoaded() {
-                googleChartsLoaded = true;
-                if (pivotTableReportComplete) {
-                    createGoogleChart(type);
-                }
-            }
-
-            function createGoogleChart(type) {
-                if (googleChartsLoaded) {
-                    pivot.googlecharts.getData({
-                        type: type
-                    },
-                        drawChart,
-                        drawChart
-                    );
-                }
-            }
-
-            function drawChart(_data) {
-                var data = google.visualization.arrayToDataTable(_data.data);
-
-                var options = {
-                    title: $("#AnalyticsTwelve_Title").val(),
-                    legend: {
-                        position: 'top'
-                    },
-                    is3D: true,
-                };
-
-                var chart = new google.visualization.BarChart(document.getElementById('PivotChart'));
-                chart.draw(data, options);
-            }
         }
         else {
             MyTable = jexcel(document.getElementById('ReportTemplate'), {
@@ -730,7 +684,7 @@
                 columnSorting: false,
 
                 tableOverflow: true,
-                tableWidth: '1000px',
+                tableWidth: '1570px',
                 // freezeColumns: 1,
                 //  allowComments: true,
 
@@ -985,6 +939,8 @@
 
             });
 
+
+
         }
         //document.getElementById('download').onclick = function () {
         //    jexcel.render(document.getElementById('ReportTemplate'), {
@@ -1135,18 +1091,18 @@
             //var files = fileUpload.files;
             //fdata.append(files[0].name, files[0]);
 
-            $("#Period").val(fileUpload);
+            $("#Period1").val(fileUpload);
             var analyticsTwelve = _$analyticsTwelveInformationForm.serializeFormToObject();
 
             abp.ui.setBusy();
             _analyticsTwelvesService.createOrEdit(
                 analyticsTwelve
-            ).done(function () {
+            ).done(function (result) {
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditAnalyticsTwelveModalSaved');
 
                 if (typeof (successCallback) === 'function') {
-                    successCallback();
+                    successCallback(result);
                 }
             }).always(function () {
                 abp.ui.clearBusy();
@@ -1188,25 +1144,20 @@
 
         //    return false;
         //});
-        $(document).on('click', "#combochart", function (e) {
-            google.charts.load('current', { packages: ['corechart', 'bar'] });
-            google.charts.setOnLoadCallback(drawChart);
-        });
-        $(document).on('click', "#combochart", function (e) {
-            google.charts.load('current', { packages: ['corechart', 'bar'] });
-            google.charts.setOnLoadCallback(drawChart);
-        });
+
+
         function clearForm() {
             _$analyticsTwelveInformationForm[0].reset();
         }
 
         $('#saveBtn').click(function () {
-            save(function () {
+            save(function (result) {
+                debugger;
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/AnalyticsTwelves/GetReportTemplate',
                     dataType: "html",
-                    data: { Id: $("#id").val() },
+                    data: { Id: result },
                     async: true,
                     success: function (data) {
                         debugger
@@ -1214,7 +1165,63 @@
                         $("#ChartTemplate").html("");
                         $("#ChartTemplate").html(data);
 
+                        var pivot = new WebDataRocks({
+                            container: "#PivotTable",
+                            toolbar: true,
+                            report: {
+                                dataSource: {
+                                    data: JSON.parse(Period)
+                                }
+                            },
+                            reportcomplete: function () {
+                                pivot.off("reportcomplete");
+                                pivotTableReportComplete = true;
+                                createGoogleChart();
+                            },
 
+                        });
+
+                        var pivotTableReportComplete = false;
+                        var googleChartsLoaded = false;
+
+                        google.charts.load('current', {
+                            'packages': ['corechart']
+                        });
+                        google.charts.setOnLoadCallback(onGoogleChartsLoaded);
+                        var type = $("#Type").val();
+                        function onGoogleChartsLoaded() {
+                            googleChartsLoaded = true;
+                            if (pivotTableReportComplete) {
+                                createGoogleChart(type);
+                            }
+                        }
+
+                        function createGoogleChart(type) {
+                            if (googleChartsLoaded) {
+                                debugger;
+                                pivot.googlecharts.getData({
+                                    type: type
+                                },
+                                    drawChart,
+                                    drawChart
+                                );
+                            }
+                        }
+
+                        function drawChart(_data) {
+                            var data = google.visualization.arrayToDataTable(_data.data);
+
+                            var options = {
+                                title: $("#AnalyticsTwelve_Title").val(),
+                                legend: {
+                                    position: 'top'
+                                },
+                                is3D: true,
+                            };
+
+                            var chart = new google.visualization.ColumnChart(document.getElementById('PivotChart'));
+                            chart.draw(data, options);
+                        }
                     },
                     error: function (data) {
                         console.log(data)
@@ -1300,50 +1307,4 @@ var update = function () {
 }
 
 
-function setTheme(cssUrl) {
-    var prevThemeTags = getPrevTheme();
-    var link = document.createElement('link');
-    link.href = cssUrl;
-    link.rel = "stylesheet";
-    link.type = "text/css";
-    link["onload"] = function () {
-        if (prevThemeTags != null) {
-            for (var i = 0; i < prevThemeTags.length; i++) {
-                if (window.ActiveXObject || "ActiveXObject" in window) {
-                    prevThemeTags[i].removeNode(true);
-                } else {
-                    prevThemeTags[i].remove();
-                }
-            }
-        }
-    };
-    document.body.appendChild(link);
-}
 
-function getPrevTheme() {
-    var linkTags = document.head.getElementsByTagName("link");
-    var prevThemeTags = [];
-    for (var i = 0; i < linkTags.length; i++) {
-        if (linkTags[i].href.indexOf("webdatarocks.min.css") > -1 || linkTags[i].href.indexOf("webdatarocks.css") > -1) {
-            prevThemeTags.push(linkTags[i]);
-        }
-    }
-    linkTags = document.body.getElementsByTagName("link");
-    for (var i = 0; i < linkTags.length; i++) {
-        if (linkTags[i].href.indexOf("webdatarocks.min.css") > -1 || linkTags[i].href.indexOf("webdatarocks.css") > -1) {
-            prevThemeTags.push(linkTags[i]);
-        }
-    }
-    return prevThemeTags;
-}
-var header = document.getElementById("buttons-toolbar");
-var btns = header.getElementsByClassName("btn-theme");
-for (var i = 0; i < btns.length; i++) {
-    btns[i].addEventListener("click", buttonHandler);
-}
-
-function buttonHandler() {
-    var current = document.getElementsByClassName("btn-active");
-    current[0].className = current[0].className.replace(" btn-active", "");
-    this.className += " btn-active";
-}

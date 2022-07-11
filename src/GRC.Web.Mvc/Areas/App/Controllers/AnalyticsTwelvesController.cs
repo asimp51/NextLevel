@@ -87,12 +87,11 @@ namespace GRC.Web.Areas.App.Controllers
 					OrganizationUnitDisplayName = getAnalyticsTwelveForEditOutput.OrganizationUnitDisplayName,
 					HSESiteSiteName = getAnalyticsTwelveForEditOutput.HSESiteSiteName,
 					AnalyticReportReportName = getAnalyticsTwelveForEditOutput.AnalyticReportReportName,
-					AnalyticsTwelveUserList = await _analyticsTwelvesAppService.GetAllUserForTableDropdown(),
+					AnalyticsTwelveUserList = await _analyticsTwelvesAppService.UserListWithDepartment(),
 					AnalyticsTwelveOrganizationUnitList = await _analyticsTwelvesAppService.GetAllOrganizationUnitForTableDropdown(),
 					AnalyticsTwelveHSESiteList = await _analyticsTwelvesAppService.GetAllHSESiteForTableDropdown(),
 					AnalyticsTwelveAnalyticReportList = await _analyticsTwelvesAppService.GetAllAnalyticReportForTableDropdown(),                
 				};
-            ViewBag.User = new SelectList(await _analyticsTwelvesAppService.UserListWithDepartment(), "Id", "FullName", getAnalyticsTwelveForEditOutput.AnalyticsTwelve.UserId, "Department");
 
             return View(viewModel);
 			}
@@ -234,12 +233,11 @@ namespace GRC.Web.Areas.App.Controllers
                 OrganizationUnitDisplayName = getAnalyticsTwelveForEditOutput.OrganizationUnitDisplayName,
                 HSESiteSiteName = getAnalyticsTwelveForEditOutput.HSESiteSiteName,
                 AnalyticReportReportName = getAnalyticsTwelveForEditOutput.AnalyticReportReportName,
-                AnalyticsTwelveUserList = await _analyticsTwelvesAppService.GetAllUserForTableDropdown(),
+                AnalyticsTwelveUserList = await _analyticsTwelvesAppService.UserListWithDepartment(),
                 AnalyticsTwelveOrganizationUnitList = await _analyticsTwelvesAppService.GetAllOrganizationUnitForTableDropdown(),
                 AnalyticsTwelveHSESiteList = await _analyticsTwelvesAppService.GetAllHSESiteForTableDropdown(),
                 AnalyticsTwelveAnalyticReportList = await _analyticsTwelvesAppService.GetAllAnalyticReportForTableDropdown(),
             };
-            ViewBag.User = new SelectList(await _analyticsTwelvesAppService.UserListWithDepartment(), "Id", "FullName", getAnalyticsTwelveForEditOutput.AnalyticsTwelve.UserId, "Department");
 
             //if (getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period != "")
             //{

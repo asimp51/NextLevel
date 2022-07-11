@@ -267,6 +267,13 @@
 
 
         });
+        $(document).on('click', ".mynode", function () {
+            debugger;
+            var Id = $(this).data("myid");
+            _createOrEditModal.open({ id: Id, Type: 1 });
+
+
+        });
 
         $('input:radio[name="isConclusion"]').on('change', function (e) {
             var id = this.value;
@@ -449,25 +456,30 @@
             });
         });
 
-        if ($("#FiveId").val() != "") {
+        //$(document).on("click", '#treemain',function() {
+        //    screenfull.toggle($('#treemain')[0]);
+        //});
+        $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href") // activated tab
+            debugger;
+            if (target == "#js_pill_border_icon-4" && $("#FiveId").val() != "") {
+                $.ajax({
+                    url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
+                    type: 'POST',
+                    datatype: 'html',
+                    async: false,
+                    data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
+                    success: function (data) {
 
-            $.ajax({
-                url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
-                type: 'POST',
-                datatype: 'html',
-                async:false,
-                data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
-                success: function (data) {
-                    abp.ui.clearBusy();
+                        $("#WhysTables").html("");
+                        $("#WhysTables").html(data);
+                    }
 
-                    $("#WhysTables").html("");
-                    $("#WhysTables").html(data);
-                    //$("#CorrectiveAction_NCSignature").val(id);
-                }
+                });
 
-            });
+            }
+        });
 
-        }
 
         $('#ClearUserName3Button').click(function () {
             _$correctiveActionInformationForm.find('input[name=userName3]').val('');

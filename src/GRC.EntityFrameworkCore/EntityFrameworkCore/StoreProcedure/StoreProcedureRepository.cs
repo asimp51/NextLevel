@@ -42,6 +42,7 @@ namespace GRC.EntityFrameworkCore.StoreProcedure
 
             command.CommandText = commandText;
             command.CommandType = commandType;
+            command.CommandTimeout = 300;
             command.Transaction = GetActiveTransaction();
             if (parameters != null)
             {
@@ -96,12 +97,12 @@ namespace GRC.EntityFrameworkCore.StoreProcedure
                         {
                             result.Add(SqlDataReaderToExpando(dataReader));
                         }
-                        dataReader.NextResult();
+                        //dataReader.NextResult();
 
-                        while (dataReader.Read())
-                        {
-                            result.Add(SqlDataReaderToExpando(dataReader));
-                        }
+                        //while (dataReader.Read())
+                        //{
+                        //    result.Add(SqlDataReaderToExpando(dataReader));
+                        //}
 
                         return result;
                     }

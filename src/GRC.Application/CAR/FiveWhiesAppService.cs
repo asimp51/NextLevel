@@ -185,6 +185,15 @@ namespace GRC.CAR
 
 		}
 
+		public async Task UpdateData(CreateOrEditFiveWhyDto input)
+		{
+
+			var fiveWhy = await _fiveWhyRepository.FirstOrDefaultAsync((int)input.Id);
+			fiveWhy.Color = input.Color;
+			await _fiveWhyRepository.UpdateAsync(fiveWhy);
+		}
+		
+
 		public virtual async Task<string> GetNextChildCodeAsync(int? parentId)
 		{
 			FiveWhy fiveWhy = await GetLastChildOrNullAsync(parentId);

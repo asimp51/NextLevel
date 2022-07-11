@@ -31,7 +31,7 @@ namespace GRC.Web.Areas.App.Models.Objectives
 
         public List<ObjectiveOrganizationUnitLookupTableDto> ObjectiveOrganizationUnitList { get; set;}
 
-public List<ObjectiveUserLookupTableDto> ObjectiveUserList { get; set;}
+public List<dynamic> ObjectiveUserList { get; set;}
 
 public List<ObjectiveTblTeamLookupTableDto> ObjectiveTblTeamList { get; set;}
 

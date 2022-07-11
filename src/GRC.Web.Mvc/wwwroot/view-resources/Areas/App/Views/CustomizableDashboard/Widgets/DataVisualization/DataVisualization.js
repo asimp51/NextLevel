@@ -11,7 +11,7 @@
             success: function (data) {
                 $(".DataVisualization").html(data);
 
-
+                $("#SelectedReport").select2();
             },
             error: function (data) {
 

@@ -78,7 +78,7 @@
                                         </div>
                                         <div class="col-md-6 mb-3">
                                             <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
-                                            @Html.DropDownList("assignedTo", new SelectList(Model.TodolistUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Todolist.AssignedTo.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                                            @Html.DropDownList("assignedTo", new SelectList(Model.TodolistUserList, "Id", "FullName", (Model.IsEditMode ? Model.Todolist.AssignedTo.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                                         </div>
 
                                     </div>

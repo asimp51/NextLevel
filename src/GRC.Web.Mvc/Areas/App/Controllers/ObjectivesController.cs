@@ -90,7 +90,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 			if (id.HasValue){
 					getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int) id });
-				ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
+				//ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
 				task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
 																		 where m.MasterRecordId == id
 																		 select m).ToList();
@@ -118,7 +118,7 @@ namespace GRC.Web.Areas.App.Controllers
 				TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
 				ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(),
 				ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
-				ObjectiveUserList = ObjectiveUserList,// await _objectivesAppService.GetAllUserForTableDropdown(),
+				ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
 				ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
 				KeyResult = task,
 				CorporateObjectiveList= await _objectivesAppService.GetAllCorporateObjectiveForTableDropdown(),
@@ -126,7 +126,6 @@ namespace GRC.Web.Areas.App.Controllers
 				LinkedCorporateObjective = CorporateObjective
 
 			};
-			ViewBag.User = new SelectList(await _objectivesAppService.UserListWithDepartment(), "Id", "FullName", getObjectiveForEditOutput.Objective.UserId, "Department");
 
 			return View(viewModel);
 			}
@@ -145,7 +144,7 @@ namespace GRC.Web.Areas.App.Controllers
             var TodoList = new CreateOrEditTodolistViewModel()
             {
                 Todolist = new CreateOrEditTodolistDto(),
-                TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
+                TodolistUserList = await _todolistsAppService.UserListWithDepartment(),
             };
             var viewModel = new CreateOrEditObjectiveViewModel()
 			{

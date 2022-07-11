@@ -21,7 +21,7 @@ namespace GRC.Web.Areas.App.Models.AnalyticsTwelves
 		public string AnalyticReportReportName { get; set;}
 
 
-       public List<AnalyticsTwelveUserLookupTableDto> AnalyticsTwelveUserList { get; set;}
+       public List<dynamic> AnalyticsTwelveUserList { get; set;}
 
 public List<AnalyticsTwelveOrganizationUnitLookupTableDto> AnalyticsTwelveOrganizationUnitList { get; set;}
 

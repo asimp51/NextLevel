@@ -12,4 +12,11 @@ namespace GRC.Web.Areas.App.Models.FiveWhies
        
 	   public bool IsEditMode => FiveWhy.Id.HasValue;
     }
+    public class FiveWhyForEditOutput
+    {
+        public string Html { get; set; }
+        public int Type { get; set; }
+
+
+    }
 }

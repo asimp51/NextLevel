@@ -133,10 +133,9 @@ namespace GRC.Web.Areas.App.Controllers
                 CorrectiveActionOrganizationUnitList = await _correctiveActionsAppService.GetAllOrganizationUnitForTableDropdown(),
                 CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
                 CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
-              //      CorrectiveActionUserList = await _correctiveActionsAppService.GetAllUserForTableDropdown(),                
+                CorrectiveActionUserList = await _correctiveActionsAppService.GetAllUserForTableDropdown(),                
 				};
-            ViewBag.Users = new MultiSelectList(viewModel.CorrectiveActionUserList, "Id", "FullName", "", "Department");
-            ViewBag.User = new SelectList(viewModel.CorrectiveActionUserList, "Id", "FullName", "", "Department");
+           
 
             return View(viewModel);
 			}

@@ -185,18 +185,21 @@ namespace GRC.Analytics
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditAnalyticsTwelveDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditAnalyticsTwelveDto input)
          {
+			int Id ;
             if(input.Id == null){
-				await Create(input);
+				Id=await Create(input);
 			}
 			else{
 				await Update(input);
+				Id = input.Id.Value;
 			}
+			return Id;
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves_Create)]
-		 protected virtual async Task Create(CreateOrEditAnalyticsTwelveDto input)
+		 protected virtual async Task<int> Create(CreateOrEditAnalyticsTwelveDto input)
          {
             var analyticsTwelve = ObjectMapper.Map<AnalyticsTwelve>(input);
 
@@ -207,7 +210,7 @@ namespace GRC.Analytics
 			}
 		
 
-            await _analyticsTwelveRepository.InsertAsync(analyticsTwelve);
+           return await _analyticsTwelveRepository.InsertAndGetIdAsync(analyticsTwelve);
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves_Edit)]
@@ -215,6 +218,7 @@ namespace GRC.Analytics
          {
             var analyticsTwelve = await _analyticsTwelveRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, analyticsTwelve);
+			
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves_Delete)]

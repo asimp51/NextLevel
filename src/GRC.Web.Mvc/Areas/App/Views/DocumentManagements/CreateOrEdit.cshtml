@@ -614,11 +614,11 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
                                             if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(flag.Id))
                                             {
-                                                <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                <option value="@flag.Id" selected="selected">@flag.FullName</option>
                                             }
                                             else
                                             {
-                                                <option value="@flag.Id">@flag.DisplayName</option>
+                                                <option value="@flag.Id">@flag.FullName</option>
                                             }
 
                                         }
@@ -630,7 +630,7 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                 <div class="form-group">
 
                                     <label class="">@L("DocumentManagement_Approver")*</label>
-                                    @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                                    @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "FullName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : ""),"Department"), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
                                 </div>
                             </div>
                             <div class="col-md-3 mt-3">
@@ -663,11 +663,11 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
                                     if (Model.MemberedViewer != null && Model.MemberedViewer.Contains(flag.Id))
                                     {
-                                        <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                        <option value="@flag.Id" selected="selected">@flag.FullName</option>
                                     }
                                     else
                                     {
-                                        <option value="@flag.Id">@flag.DisplayName</option>
+                                        <option value="@flag.Id">@flag.FullName</option>
                                     }
 
                                 }
@@ -685,11 +685,11 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
                                     if (Model.MemberedEditor != null && Model.MemberedEditor.Contains(flag.Id))
                                     {
-                                        <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                        <option value="@flag.Id" selected="selected">@flag.FullName</option>
                                     }
                                     else
                                     {
-                                        <option value="@flag.Id">@flag.DisplayName</option>
+                                        <option value="@flag.Id">@flag.FullName</option>
                                     }
 
                                 }
@@ -1489,11 +1489,11 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
                                                                         if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(flag.Id))
                                                                         {
-                                                                            <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                                            <option value="@flag.Id" selected="selected">@flag.FullName</option>
                                                                         }
                                                                         else
                                                                         {
-                                                                            <option value="@flag.Id">@flag.DisplayName</option>
+                                                                            <option value="@flag.Id">@flag.FullName</option>
                                                                         }
 
                                                                     }
@@ -1505,7 +1505,7 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                                             <div class="form-group">
 
                                                                 <label class="">@L("DocumentManagement_Approver")*</label>
-                                                                @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                                                                @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "FullName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3 mt-3">
@@ -1532,11 +1532,11 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
                                                                 if (Model.MemberedViewer != null && Model.MemberedViewer.Contains(flag.Id))
                                                                 {
-                                                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
                                                                 }
                                                                 else
                                                                 {
-                                                                    <option value="@flag.Id">@flag.DisplayName</option>
+                                                                    <option value="@flag.Id">@flag.FullName</option>
                                                                 }
 
                                                             }
@@ -1554,11 +1554,11 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
                                                                 if (Model.MemberedEditor != null && Model.MemberedEditor.Contains(flag.Id))
                                                                 {
-                                                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                                    <option value="@flag.Id" selected="selected">@flag.FullName</option>
                                                                 }
                                                                 else
                                                                 {
-                                                                    <option value="@flag.Id">@flag.DisplayName</option>
+                                                                    <option value="@flag.Id">@flag.FullName</option>
                                                                 }
 
                                                             }

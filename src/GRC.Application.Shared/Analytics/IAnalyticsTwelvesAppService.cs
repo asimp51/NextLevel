@@ -18,7 +18,7 @@ namespace GRC.Analytics
 
 		Task<GetAnalyticsTwelveForEditOutput> GetAnalyticsTwelveForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditAnalyticsTwelveDto input);
+		Task<object> CreateOrEdit(CreateOrEditAnalyticsTwelveDto input);
 		Task<List<dynamic>> UserListWithDepartment();
 
 		Task Delete(EntityDto input);

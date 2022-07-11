@@ -876,7 +876,7 @@ namespace GRC.Web.Areas.App.Controllers
                 DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
                 DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
                 DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
-                DocumentManagementUserList = await _documentManagementsAppService.GetAllUserForTableDropdown(),
+                DocumentManagementUserList = await _documentManagementsAppService.UserListWithDepartment(),
                 DocumentManagementControllerList= await _documentManagementsAppService.GetAllDocumentControllerForTableDropdown(),
                 MemberedEditor = MemberedEditor,
                 MemberedReviewer = MemberedReviewer,
@@ -884,11 +884,6 @@ namespace GRC.Web.Areas.App.Controllers
                 LoginUserName=Username
             };
 
-            ViewBag.MemberedReviewer = new MultiSelectList(await _documentManagementsAppService.UserListWithDepartment(), "Id", "FullName", MemberedReviewer.ToArray(), "Department");
-            ViewBag.MemberedEditor = new MultiSelectList(await _documentManagementsAppService.UserListWithDepartment(), "Id", "FullName", MemberedEditor.ToArray(), "Department");
-
-            ViewBag.MemberedViewer = new MultiSelectList(await _documentManagementsAppService.UserListWithDepartment(), "Id", "FullName", MemberedViewer.ToArray(), "Department");
-            ViewBag.User = new SelectList(await _documentManagementsAppService.UserListWithDepartment(), "Id", "FullName", "", "Department");
 
 
             return View(viewModel);
@@ -945,7 +940,7 @@ namespace GRC.Web.Areas.App.Controllers
                 DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
                 DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
                 DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
-                DocumentManagementUserList = await _documentManagementsAppService.GetAllUserForTableDropdown(),
+                DocumentManagementUserList = await _documentManagementsAppService.UserListWithDepartment(),
                 MemberedEditor = MemberedEditor,
                 MemberedReviewer = MemberedReviewer,
                 MemberedViewer = MemberedViewer,

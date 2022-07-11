@@ -39,7 +39,7 @@ namespace GRC.Web.Areas.App.Views.ImprovementProjects.Components.BudgetListing
             var TodoList = new CreateOrEditTodolistViewModel()
             {
                 Todolist = new CreateOrEditTodolistDto(),
-                TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
+                TodolistUserList = await _todolistsAppService.UserListWithDepartment(),
             };
             var viewModel = new CreateOrEditProjectBudgetModalViewModel()
             {

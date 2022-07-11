@@ -42,7 +42,7 @@ namespace GRC.MRM.Dtos
 
 
 
-		public List<TodolistUserLookupTableDto> TodolistUserList { get; set; }
+		public List<dynamic> TodolistUserList { get; set; }
 
 	}
 	public class TaskKanban
