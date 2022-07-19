@@ -89,7 +89,7 @@ namespace GRC.RiskManagement
             return output;
          }
 
-		public async Task<GetRiskActivityForViewDto> GetRiskActivity(int id)
+		public async Task<GetRiskActivityForViewDto> GetRiskActivity(int? id)
 		{
 			var filteredRiskActivities = _riskActivityRepository.GetAll()
 				.Include(e => e.RiskFk)

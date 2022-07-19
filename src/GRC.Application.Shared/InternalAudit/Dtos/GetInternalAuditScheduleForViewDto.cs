@@ -19,6 +19,7 @@ namespace GRC.InternalAudit.Dtos
 		public InternalAuditPlanDto InternalAuditPlan { get; set; }
 		public List<UserListDto> Auditor { get; set; }
 		public List<UserListDto> AuditTeam { get; set; }
+		public Task<dynamic> ComplianceMeter { get; set; }
 
 		public InternalAuditPlanAuditorDto InternalAuditPlanAuditor { get; set; }
 		public InternalAuditPlanAuditTeamDto InternalAuditPlanAuditTeam { get; set; }

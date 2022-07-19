@@ -205,17 +205,17 @@
                                         </div>
                                     </div>
                                     <!--<div class="form-row">
-        <div class="col-md-6 mb-3">
-            <label class="form-label" for="ManagementReview_Department">@L("DueDate")<span class="text-danger">*</span></label>
-            <div class="input-group">
-                <div class="input-group-prepend">
-                    <span class="input-group-text fs-xl">
-                        <i class="fal fa-calendar"></i>
-                    </span>
-                </div>
-                <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="dueDate" value="@(Model.Todolist.DueDate != null ? Model.Todolist.DueDate.Value.ToString("dd'/'MM'/'yyyy") : "")" />
+    <div class="col-md-6 mb-3">
+        <label class="form-label" for="ManagementReview_Department">@L("DueDate")<span class="text-danger">*</span></label>
+        <div class="input-group">
+            <div class="input-group-prepend">
+                <span class="input-group-text fs-xl">
+                    <i class="fal fa-calendar"></i>
+                </span>
+            </div>
+            <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="dueDate" value="@(Model.Todolist.DueDate != null ? Model.Todolist.DueDate.Value.ToString("dd'/'MM'/'yyyy") : "")" />
 
-            </div>-->
+        </div>-->
                                     @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
                                     <!--<div class="invalid-feedback">
                 Please provide a Department.
@@ -223,7 +223,7 @@
         </div>
         <div class="col-md-6 mb-3">
             <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
-            @Html.DropDownList("assignedTo", ViewBag.User, @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                                            @Html.DropDownList("assignedTo", new SelectList(Model.TodolistUserList, "Id", "FullName", (Model.IsEditMode ? Model.Todolist.AssignedTo.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
         </div>
 
     </div>

@@ -312,7 +312,6 @@
 
                 dropEl: function (el, target, source, sibling) {
                     // when an item is dropped
-                    debugger;
                     var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                         targetId = $(target).closest("div.kanban-board").attr("data-id");
                     var data = parseInt(el.getAttribute('data-userid'));
@@ -350,6 +349,64 @@
                 boards: Kdata
 
             });
+
+            $('.kanban-drag').slimScroll({
+                position: 'right',
+                height: '500px',
+                railVisible: true,
+                alwaysVisible: true
+            });
+            const kanbanHeight = kanbanEl.getAttribute('data-kt-jkanban-height');
+
+            const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
+            allBoards.forEach(board => {
+                board.style.maxHeight = kanbanHeight + 'px';
+            });
+
+            const isDragging = (e) => {
+                const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
+                allBoards.forEach(board => {
+                    // Get inner item element
+                    const dragItem = board.querySelector('.gu-transit');
+
+                    // Stop drag on inactive board
+                    if (!dragItem) {
+                        return;
+                    }
+
+                    // Get jKanban drag container
+                    const containerRect = board.getBoundingClientRect();
+
+                    // Get inner item size
+                    const itemSize = dragItem.offsetHeight;
+
+                    // Get dragging element position
+                    const dragMirror = document.querySelector('.gu-mirror');
+                    const mirrorRect = dragMirror.getBoundingClientRect();
+
+                    // Calculate drag element vs jKanban container
+                    const topDiff = mirrorRect.top - containerRect.top;
+                    const bottomDiff = containerRect.bottom - mirrorRect.bottom;
+
+                    // Scroll container
+                    if (topDiff <= itemSize) {
+                        // Scroll up if item at top of container
+                        board.scroll({
+                            top: board.scrollTop - 3,
+                        });
+                    } else if (bottomDiff <= itemSize) {
+                        // Scroll down if item at bottom of container
+                        board.scroll({
+                            top: board.scrollTop + 3,
+                        });
+                    } else {
+                        // Stop scroll if item in middle of container
+                        board.scroll({
+                            top: board.scrollTop,
+                        });
+                    }
+                });
+            }
         });
 
         function deleteTodolist(todolist) {
@@ -597,6 +654,13 @@ var KTKanbanBoardDemo = function () {
             },
             boards: Kdata
 
+        });
+
+        $('.kanban-drag').slimScroll({
+            position: 'right',
+            height: '500px',
+            railVisible: false,
+            alwaysVisible: true
         });
         const kanbanHeight = kanbanEl.getAttribute('data-kt-jkanban-height');
 

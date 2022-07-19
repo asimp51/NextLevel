@@ -16,9 +16,13 @@
         </div>
     </div>*@
     <table id="LK" class="table m-0 table-striped">
+        @{
+                   int i=4;
+
+        }
         @foreach (var it in Model.LegendKeyList)
-        {
-            <input type="hidden" id="Min@(@it.Id)" value="@it.Min" />
+        { 
+            <input type="hidden" id="Min@(@it.Id)" value="@it.Min" data-loop="@(i)" />
             <input type="hidden" id="Max@(@it.Id)" value="@it.Max" />
             <input type="hidden" id="Name@(@it.Id)" value="@it.Name" />
 
@@ -28,5 +32,6 @@
                 <td id="@it.Id" class="lkaclass"><div class="custom-control custom-switch"> <input type="checkbox" value="@it.Id" id="IsActive@(it.Id)" class="custom-control-input" @Html.Raw(it.IsActive ? "checked=\"checked\"" : "")>    <label class="custom-control-label fw-500" for="IsActive@(it.Id)"></label></div></td>
 
             </tr>
+            i--;
         }
     </table>

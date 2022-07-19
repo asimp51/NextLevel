@@ -197,10 +197,14 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_CreateOrEditByAudit", viewModel);
 		}
 
+		public async Task<ViewComponentResult> GetCompliance(int auditPlanId)
+		{
+			var data= ViewComponent("ByAudit", new { auditPlanId = auditPlanId, IsList = true });
+			return data;
+		}
 		[HttpPost]
 		public async Task<ViewComponentResult> GetSignature()
 		{
-
 			return ViewComponent("UserSignature");
 		}
 		[HttpPost]

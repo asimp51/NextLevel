@@ -18,7 +18,27 @@
 @section Styles
 {
     <link rel="stylesheet" href="/lib/kanban/kanban.css" asp-append-version="true" />
+    <style>
+        .full-height {
+            min-height: 100%;
+            height: 100%;
+            max-height: 100%;
+        }
 
+        .board-full-height {
+            min-height: 100%;
+            height: 100%;
+            max-height: 100%;
+            overflow-y: hidden;
+        }
+
+        .drag-full-height {
+            min-height: 100%;
+            height: 100%;
+            max-height: 100%;
+            overflow-y: auto;
+        }
+    </style>
 }
 <div class="subheader">
     <h1 class="subheader-title">

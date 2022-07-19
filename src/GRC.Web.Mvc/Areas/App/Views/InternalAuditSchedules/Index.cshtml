@@ -14,8 +14,255 @@
 @section Scripts
 {
     @*<script src="~/SmartAdmin1/js/notifications/sweetalert2/sweetalert2.bundle.js" asp-append-version="true"></script>*@
-    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<script>
+        var _$internalAuditSchedulesTable = $('#InternalAuditSchedulesTable');
+        var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
 
+        var dataTable = _$internalAuditSchedulesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            bFilter: false,
+
+
+
+            listAction: {
+                ajaxFunction: _internalAuditSchedulesService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#InternalAuditSchedulesTableFilter').val(),
+                        identityNumFilter: $('#IdentityNumFilterId').val(),
+                        minAuditTypeIdFilter: $('#MinAuditTypeIdFilterId').val(),
+                        maxAuditTypeIdFilter: $('#MaxAuditTypeIdFilterId').val(),
+                        auditLocationFilter: $('#AuditLocationFilterId').val(),
+                        auditPurposeFilter: $('#AuditPurposeFilterId').val(),
+                        minCustomerIdFilter: $('#MinCustomerIdFilterId').val(),
+                        maxCustomerIdFilter: $('#MaxCustomerIdFilterId').val(),
+                        //    minDateFilter: getDateFilter($('#MinDateFilterId')),
+                        //    maxDateFilter: getDateFilter($('#MaxDateFilterId')),
+                        organizationNameFilter: $('#OrganizationNameFilterId').val(),
+                        minSupplierIdFilter: $('#MinSupplierIdFilterId').val(),
+                        maxSupplierIdFilter: $('#MaxSupplierIdFilterId').val()
+                    };
+                }
+            },
+            responsive: true,
+            fixedHeader: true,
+            dom:
+                /*	--- Layout Structure
+                    --- Options
+                    l	-	length changing input control
+                    f	-	filtering input
+                    t	-	The table!
+                    i	-	Table information summary
+                    p	-	pagination control
+                    r	-	processing display element
+                    B	-	buttons
+                    R	-	ColReorder
+                    S	-	Select
+
+                    --- Markup
+                    < and >				- div element
+                    <"class" and >		- div with a class
+                    <"#id" and >		- div with an ID
+                    <"#id.class" and >	- div with an ID and a class
+
+                    --- Further reading
+                    https://datatables.net/reference/option/dom
+                    --------------------------------------
+                 */
+                "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            buttons: [
+                {
+                    extend: 'colvis',
+                    text: 'Column Visibility',
+                    titleAttr: 'Col visibility',
+                    className: 'btn-outline-default'
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: 'PDF',
+                    titleAttr: 'Generate PDF',
+                    className: 'btn-outline-danger btn-sm mr-1'
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: 'Excel',
+                    titleAttr: 'Generate Excel',
+                    className: 'btn-outline-success btn-sm mr-1'
+                },
+                //{
+                //    extend: 'csvHtml5',
+                //    text: 'CSV',
+                //    titleAttr: 'Generate CSV',
+                //    className: 'btn-outline-primary btn-sm mr-1'
+                //},
+                //{
+                //    extend: 'copyHtml5',
+                //    text: 'Copy',
+                //    titleAttr: 'Copy to clipboard',
+                //    className: 'btn-outline-primary btn-sm mr-1'
+                //},
+                {
+                    extend: 'print',
+                    text: 'Print',
+                    titleAttr: 'Print Table',
+                    className: 'btn-outline-primary btn-sm'
+                }
+
+            ],
+            columnDefs: [
+                {
+
+                    width: 120,
+                    targets: 6,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    render: function (data, type, full, meta) {
+                        var link = "/App/InternalAuditPlans/CreateOrEdit/?Id=" + (full.internalAuditPlan == null ? "" : full.internalAuditPlan.id) + "&InternalAuditScheduleId=" + full.internalAuditSchedule.id;
+                        var chklink;
+                        if (data.internalAuditPlanChecklist != null && data.internalAuditPlanChecklist.type == 1) {
+                            chklink = '<a class="dropdown-item checklistClause" href="#" data-id="' + data.internalAuditSchedule.id + '" id="' + data.internalAuditPlan.id + '" >' + app.localize("ByClause") + '<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>';
+
+                        }
+                        else if (data.internalAuditPlanChecklist != null && data.internalAuditPlanChecklist.type == 2) {
+                            chklink = '<a class="dropdown-item checklistProcess" href="#" data-id="' + data.internalAuditSchedule.id + '" id="' + data.internalAuditPlan.id + '" >' + app.localize("ByProcess") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>';
+
+                        }
+                        else {
+                            chklink = '<a class="dropdown-item checklistClause" href="#" data-id="' + data.internalAuditSchedule.id + '">' + app.localize("ByClause") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>' +
+                                '<a class="dropdown-item checklistProcess" href="#" data-id="' + data.internalAuditSchedule.id + '" >' + app.localize("ByProcess") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>'
+
+                        }
+                        return `
+                                 <div class='d-flex flex-row'>
+                                            <a data-toggle='tooltip' data-placement='auto'  data-original-title='${app.localize("GotoAuditPlan")}' ${full.internalAuditSchedule.isAuditor == false ? 'href=#' : 'href=' + link}  id='${data.internalAuditSchedule.id}' class='btn btn-sm  btn-icon btn-inline-block edit' ${data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.auditTypeId == 5 || data.internalAuditSchedule.auditTypeId == 6 ? "style=display:none" : "style=display:block"}><i class="flaticon-edit"></i> </a>
+<div class="btn-group" role="group">
+                                                <a class="btn btn-sm  btn-icon btn-inline-block " data-toggle="dropdown" aria-expanded="false" ${data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.auditTypeId == 3 || data.internalAuditSchedule.auditTypeId == 6 || data.internalAuditSchedule.auditTypeId == 5 ? "style=display:none" : "style=display:block"} href="#" id="${data.internalAuditPlan == null ? "" : data.internalAuditPlan.id}">
+                                                    <i class="flaticon-list"></i>
+                                                </a>
+                                                <div data-toggle="tooltip" data-placement="auto" title="" data-original-title="${app.localize("Checklist")}" class="dropdown-menu" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 37px; left: 0px;">
+                                                   ${chklink}
+                                                </div>
+                                            </div>
+                                            <a data-toggle="tooltip" data-type="${data.internalAuditPlanChecklist == null ? '' : data.internalAuditPlanChecklist.type}" data-placement="auto" title="" data-original-title="${app.localize("GenerateReport")}" class="btn btn-sm  btn-icon btn-inline-block jsplanreport" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}" id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="fas fa-file-alt"></i> </a>
+                                            <a data-toggle="tooltip" data-placement="auto" title="" data-original-title="${app.localize("Delete")}" class="btn btn-sm  btn-icon btn-inline-block jsdelete" ${(data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.status >= 2) ? "style=display:none" : "style=display:block"} id="${data.internalAuditSchedule.id}" href="#"><i class="flaticon-delete"></i> </a>
+
+                                            <a data-toggle="tooltip" data-type="${data.internalAuditPlanChecklist == null ? '' : data.internalAuditPlanChecklist.type}" data-placement="auto" title="" data-original-title="${app.localize("Analytics")}" class="btn btn-sm  btn-icon btn-inline-block jschart" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}" id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="fal fa-analytics"></i> </a>
+                                            <a data-toggle="tooltip" data-placement="auto" title="" data-original-title="${app.localize("AuditFinding")}" class="btn btn-sm  btn-icon btn-inline-block jsfinding" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}" id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="flaticon-eye"></i> </a>
+                                            <a data-toggle="tooltip" data-placement="auto" title="" data-original-title="${app.localize("EmailReport")}" class="btn btn-sm  btn-icon btn-inline-block jsemail" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}"  id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="fas fa-envelope"></i> </a>
+
+
+                                        </div>
+
+                                        </div>
+
+                                        </div>
+                                        </div>
+
+                                        </div>`;
+
+                    }
+
+                },
+
+                {
+                    targets: 0,
+                    data: "internalAuditSchedule.auditTypeId",
+                    name: "auditTypeId",
+                    render: function (data, type, full, meta) {
+                        return full.internalAuditSchedule.auditType + " (" + full.internalAuditSchedule.auditCode + ")";
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "internalAuditSchedule.date",
+                    name: "date",
+                    render: function (date) {
+                        if (date) {
+                            return moment(date).format('MMMM Do YYYY');
+                        }
+                        return "";
+                    }
+
+                },
+                {
+                    targets: 2,
+                    "sortable": false,
+                    data: "organizationUnit",
+                    name: "organizationUnit"
+                },
+
+                {
+                    targets: 3,
+                    "sortable": false,
+
+                    data: "auditCriteria",
+                    name: "auditCriteria"
+                },
+                {
+                    targets: 4,
+                    data: "internalAuditSchedule.status",
+                    name: "status",
+                    render: function (data, type, full, meta) {
+                        if (full.internalAuditSchedule.status == 1) {
+                            return '<h4> <span class="badge  border-info text-info">' + app.localize("New") + '</span></h4>'
+                        }
+                        else if (full.internalAuditSchedule.status == 2) {
+                            return '<h4> <span class="badge  border-primary text-primary">' + app.localize("InPlanning") + '</span></h4>'
+                        }
+                        else if (full.internalAuditSchedule.status == 3) {
+                            return '<h4> <span class="badge  border-secondary text-secondary">' + app.localize("PlannedNotified") + '</span></h4>'
+                        }
+                        else if (full.internalAuditSchedule.status == 4) {
+                            return '<h4> <span class="badge  border-danger text-danger">' + app.localize("Cancelled") + '</span></h4>(' + full.internalAuditSchedule.cancelReason + ')'
+                        }
+                        else if (full.internalAuditSchedule.status == 5) {
+                            return '<h4> <span class="badge  border-warning text-warning">' + app.localize("InProgress") + '</span></h4>'
+                        } else if (full.internalAuditSchedule.status == 6) {
+                            return '<h4> <span class="badge  border-success text-success">' + app.localize("Completed") + '</span></h4>'
+                        }
+                    }
+                },
+                {
+                    targets: 5,
+                    "sortable": false,
+                    data: "auditCriteria",
+                    name: "auditCriteria",
+                    render: function (data, type, full, meta) {
+                        if (full.internalAuditPlan == null) {
+                            var result;
+                            `${$.ajax({
+                                url: abp.appPath + 'App/InternalAuditSchedules/GetCompliance/?auditPlanId=' + 0, type: "get", async: false,
+                                success: function (response) {
+                                    result = response;
+                                }
+                            })}`
+                            return `${result}`;
+                        }
+                        else {
+                            var result;
+                            `${$.ajax({
+                                url: abp.appPath + 'App/InternalAuditSchedules/GetCompliance/?auditPlanId=' + full.internalAuditPlan.id,type: "get",async: false,
+                                success: function (response) {
+                                result = response;
+                                }
+                            })}`
+                            return `${result}`;
+                        }
+
+                    }
+
+                },
+
+            ]
+        });
+
+</script>
     <script abp-src="/view-resources/Areas/App/Views/InternalAuditSchedules/Index.js" asp-append-version="true"></script>
 
 }
@@ -31,11 +278,11 @@
         <i class="subheader-icon fal fa-calendar"></i>@L("AuditDashboard") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
     </h1>
     @if (IsGranted(AppPermissions.Pages_InternalAuditSchedules_Create))
-        {
-    <a href="\App\InternalAuditSchedules\CreateOrEdit" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-pen"></i> @L("CreateNewInternalAuditSchedule")</a>
+    {
+        <a href="\App\InternalAuditSchedules\CreateOrEdit" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-pen"></i> @L("CreateNewInternalAuditSchedule")</a>
 
-        }
-   
+    }
+
 </div>
 @await Component.InvokeAsync(typeof(AuditStatsViewComponent), new { IsFavorite = true })
 
@@ -67,243 +314,26 @@
                                 </div>*@
                             <div class="panel-container show">
                                 <div class="panel-content">
-                                    <div class="row">
-                                        <div class="col-xl-3">
-                                         
-                                        </div>
-                                        <div class="col-xl-6">
-                                          
-                                        </div>
-                                        <div class="col-xl-3">
-                                            <div class="p-3 d-flex">
-                                                <input type="text" id="js-filter-contacts" name="filter-contacts" class="form-control shadow-inset-2 form-control-sm" placeholder="Filter audits">
-                                                <div class="btn-group btn-group-sm btn-group-toggle hidden-lg-down ml-3" data-toggle="buttons">
-                                                    <label class="btn btn-default waves-effect waves-themed active">
-                                                        <input type="radio" name="contactview" id="grid" checked="" value="grid"><i class="fas fa-table"></i>
-                                                    </label>
-                                                    <label class="btn btn-default waves-effect waves-themed">
-                                                        <input type="radio" name="contactview" id="table" value="table"><i class="fas fa-th-list"></i>
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                        <div class="js-list-filter row " id="js-contacts">
-                                            @if(Model.Items.Count > 0)
-                                        {
-                                            int i = 1;
-                                            foreach(var itm in Model.Items)
-                                            {
-                                            <div class="col-xl-6">
-                                                <div id="c_@(i)" class="card border shadow-0 shadow-sm-hover mb-g ribbon ribbon-left" data-filter-tags="@itm.InternalAuditSchedule.AuditType">
-                                                    <div class="ribbon-target bg-primary">@itm.InternalAuditSchedule.Date.ToString("ddd dd MMM yyyy")</div>
+                                        <table id="InternalAuditSchedulesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                            <thead>
+                                                <tr>
+                                                    <th>@L("AuditTypeId")</th>
 
-                                                    <div class="card-body border-faded border-top-0 border-left-0 border-right-0 rounded-top">
-                                                        <div class="d-flex flex-row align-items-center mt-2">
-                                                            @*<time class="icon">
-                                <em>@itm.InternalAuditSchedule.Date.ToString("ddd")</em>
-                                <strong>@itm.InternalAuditSchedule.Date.ToString("MMM")<br /> @itm.InternalAuditSchedule.Date.ToString("yyyy")</strong>
-                                <span>@itm.InternalAuditSchedule.Date.ToString("dd")</span>
-                            </time>*@
-                                                            @*<span class="status status-success mr-3">
-                                <span class="rounded-circle profile-image d-block " style="background-image:url('img/demo/avatars/avatar-b.png'); background-size: cover;"></span>
-                            </span>*@
-                                                            <div class="info-card-text flex-1">
-                                                                <a href="javascript:void(0);" class="fs-xl text-truncate text-truncate-lg text-primary" data-toggle="dropdown" aria-expanded="false">
-                                                                    @itm.InternalAuditSchedule.AuditType (@itm.InternalAuditSchedule.AuditCode)
-                                                                    <i class="d-inline-block ml-1 fs-md"></i>
-                                                                </a>
-                                                                @*<div class="dropdown-menu">
-            <a class="dropdown-item" href="#">Send Email</a>
-            <a class="dropdown-item" href="#">Create Appointment</a>
-            <a class="dropdown-item" href="#">Block User</a>
-        </div>*@
-                                                                <span class="fs-sm ">@((itm.InternalAuditSchedule.AuditTypeId==1 || itm.InternalAuditSchedule.AuditTypeId==2 ||itm.InternalAuditSchedule.AuditTypeId==3 ||itm.InternalAuditSchedule.AuditTypeId==6 ||itm.InternalAuditSchedule.AuditTypeId==5) ? itm.OrganizationUnit : itm.InternalAuditSchedule.AuditLocation)</span>
-                                                                @if (itm.InternalAuditPlan != null && itm.InternalAuditSchedule.Status.Value >= (int?)GRC.Status.ModuleStatusNames.Audit.InPlanning)
-                                                                {
-                                                                    @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = itm.InternalAuditPlan.Id, IsList = true })
-                                                                }
-                                                                else
-                                                                {
-                                                                    @await Component.InvokeAsync(typeof(ByAuditViewComponent), new { auditPlanId = 0, IsList = true })
+                                                    <th>@L("Date")</th>
+                                                    <th>@L("Departments")</th>
 
-                                                                }
-                                                            </div>
-                                                            <input type="hidden" id="S@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" value="@(itm.InternalAuditSchedule.Status.Value)" />
-                                                            @if (itm.InternalAuditSchedule.Status.Value == (int?)GRC.Status.ModuleStatusNames.Audit.New)
-                                                                {
-                                                            <h4 style="margin-bottom:89px"> <span class="badge border border-info text-info">@L("New")</span></h4>
-                                                                }
-                                                                else if (itm.InternalAuditSchedule.Status.Value == (int?)GRC.Status.ModuleStatusNames.Audit.InPlanning)
-                                                                {
-                                                            <h4 style="margin-bottom:89px"> <span class="badge border border-primary text-primary">@L("InPlanning")</span></h4>
-                                                                }
-                                                                else if (itm.InternalAuditSchedule.Status.Value == (int?)GRC.Status.ModuleStatusNames.Audit.PlannedNotified)
-                                                                {
-                                                            <h4 style="margin-bottom:89px"> <span class="badge border border-secondary text-secondary">@L("PlannedNotified")</span></h4>
-                                                                }
+                                                    <th>@L("LTAuditCriterias")</th>
+                                                    <th>@L("Status")</th>
+                                                    <th>@L("CompliantMeter")</th>
 
-                                                                else if (itm.InternalAuditSchedule.Status.Value == (int?)GRC.Status.ModuleStatusNames.Audit.Cancelled)
-                                                                {
-                                                            <h4 style="margin-bottom:89px"><span class="badge border border-danger text-danger">@L("Cancelled")</span></h4>
-                                                                }
-                                                                else if (itm.InternalAuditSchedule.Status.Value == (int?)GRC.Status.ModuleStatusNames.Audit.InProgress)
-                                                                {
-                                                            <h4 style="margin-bottom:89px"> <span class="badge border border-secondary text-secondary">@L("InProgress")</span></h4>
-                                                                }
-                                                                else if (itm.InternalAuditSchedule.Status.Value == (int?)GRC.Status.ModuleStatusNames.Audit.Completed)
-                                                                {
-                                                            <h4 style="margin-bottom:89px">   <span class="badge border border-success text-success">@L("Completed")</span></h4>
-                                                                }
+                                                    <th>@L("Actions")</th>
 
-                                                          
-                                                            <button class="js-expand-btn btn btn-sm btn-default waves-effect waves-themed d-none" data-toggle="collapse" data-target="#c_@(i) > .card-body + .card-body" aria-expanded="false">
-                                                                <span class="collapsed-hidden">+</span>
-                                                                <span class="collapsed-reveal">-</span>
-                                                            </button>
-
-                                                        </div>
-
-                                                    </div>
-                                                    <div class="card-body p-0 collapse show">
-                                                        <div class="p-3">
-                                                            <div class="row">
-
-                                                                <div class="col-sm-5">
-                                                                    <div class="project-label">@L("AuditCriteria")</div>
-                                                                    <small>@itm.AuditCriteria</small>
-                                                                </div>
-
-
-
-
-
-
-
-                                                                    @if (itm.InternalAuditSchedule.AuditTypeId == 4 || itm.InternalAuditSchedule.AuditTypeId == 6 || itm.InternalAuditSchedule.AuditTypeId == 5)
-                                                                    {
-                                                                        <!--<div class="col-sm-3">
-                                                                            <div class="project-label">@L("AuditPurpose")</div>
-
-                                                                            <small>@itm.InternalAuditSchedule.AuditPurpose </small>-->
-                                                                        @*<small>2.5.2</small>*@
-                                                                        <!--</div>-->
-                                                                    }
-                                                                    @if (itm.InternalAuditSchedule.AuditTypeId == 6)
-                                                                    {
-                                                                <div class="col-sm-3">
-                                                                    <div class="project-label">@L("OrganizationName")</div>
-                                                                    <small>@itm.InternalAuditSchedule.OrganizationName</small>
-                                                                </div>
-
-                                                                    }
-                                    @if (itm.InternalAuditSchedule.AuditTypeId == 5)
-                                                                    {
-                                    <div class="col-sm-3">
-                                        <div class="project-label">@L("CustomerName")</div>
-                                        <small>@itm.InternalAuditSchedule.CustomerName</small>
-                                    </div>
-
-                                                                    }
-                                    @if (itm.InternalAuditSchedule.AuditTypeId == 4)
-                                                                    {
-                                    <div class="col-sm-3">
-                                        <div class="project-label">@L("SupplierName")</div>
-                                        <small>@itm.InternalAuditSchedule.SupplierName</small>
-                                    </div>
-
-                                                                    }
-                                    @*@if (itm.InternalAuditSchedule.Status == 4)
-    {
-        <div class="panel-tag">
-            @itm.InternalAuditSchedule.CancelReason
-        </div>
-    }*@
-                                    </div>
-
-                                    @*<p class="mt-1 d-block fs-sm fw-400 text-dark">
-        <i class="fas fa-mobile-alt text-muted mr-2"></i> +1 317-456-2564
-    </p>
-    <p href="mailto:oliver.kopyov@smartadminwebapp.com" class="mt-1 d-block fs-sm fw-400 text-dark">
-        <i class="fas fa-mouse-pointer text-muted mr-2"></i> oliver.kopyov@smartadminwebapp.com
-    </p>
-    <address class="fs-sm fw-400 mt-4 text-muted">
-        <i class="fas fa-map-pin mr-2"></i> 15 Charist St, Detroit, MI, 48212, USA
-    </address>*@
-                                                            @{ 
-                                                                var link= "/App/InternalAuditPlans/CreateOrEdit/?Id="+(@itm.InternalAuditPlan==null ? "": @itm.InternalAuditPlan.Id.ToString())+"&InternalAuditScheduleId="+@itm.InternalAuditSchedule.Id;
-                                                            }
-                                    <div class="d-flex flex-row">
-                                        <a data-toggle="tooltip" data-placement="auto" title="" data-original-title="@L("GotoAuditPlan")" @(Auditor == false ? "href=#" : "href="+@link)  id="@itm.InternalAuditSchedule.Id" class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm edit" @((itm.InternalAuditSchedule.Status == (int?)GRC.Status.ModuleStatusNames.Audit.Cancelled ||itm.InternalAuditSchedule.AuditTypeId==5 ||itm.InternalAuditSchedule.AuditTypeId==6) ? "style=display:none" : "style=display:block")><i class="flaticon-edit"></i> </a>
-
-                                        <div class="btn-group" role="group">
-                                            <a class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm" data-toggle="dropdown" aria-expanded="false" @((itm.InternalAuditSchedule.Status == (int?)GRC.Status.ModuleStatusNames.Audit.Cancelled ||itm.InternalAuditSchedule.AuditTypeId==3 ||itm.InternalAuditSchedule.AuditTypeId==6 ||itm.InternalAuditSchedule.AuditTypeId==5) ? "style=display:none" : "style=display:block") href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">
-                                                <i class="flaticon-list"></i>
-                                            </a>
-                                            <div data-toggle="tooltip" data-placement="auto" title="" data-original-title="@L("Checklist")" class="dropdown-menu" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 37px; left: 0px;">
-                                                @if (itm.InternalAuditPlanChecklist != null && itm.InternalAuditPlanChecklist.Type == 1)
-                                                                            {
-                                                <a class="dropdown-item checklistClause" href="#" data-id="@itm.InternalAuditSchedule.Id" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByClause")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>
-
-                                                                            }
-                                                                            else if (itm.InternalAuditPlanChecklist != null && itm.InternalAuditPlanChecklist.Type == 2)
-                                                                            {
-                                                <a class="dropdown-item checklistProcess" href="#" data-id="@itm.InternalAuditSchedule.Id" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByProcess")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>
-
-                                                                            }
-                                                                            else
-                                                                            {
-                                                <a class="dropdown-item checklistClause" href="#" data-id="@itm.InternalAuditSchedule.Id" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByClause")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>
-                                                <a class="dropdown-item checklistProcess" href="#" data-id="@itm.InternalAuditSchedule.Id" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByProcess")<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>
-
-                                                                            }
-                                            </div>
-                                        </div>
-                                        <a data-toggle="tooltip" data-type="@(itm.InternalAuditPlanChecklist==null ?  "": itm.InternalAuditPlanChecklist.Type.ToString())" data-placement="auto" title="" data-original-title="@L("GenerateReport")" class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm jsplanreport" @(itm.InternalAuditSchedule.Status == (int?)GRC.Status.ModuleStatusNames.Audit.Cancelled ? "style=display:none" : "style=display:block") data-status="@itm.InternalAuditSchedule.Status" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" href="#"><i class="fas fa-file-alt"></i> </a>
-                                        <a data-toggle="tooltip" data-placement="auto" title="" data-original-title="@L("Delete")" class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm jsdelete" @((itm.InternalAuditSchedule.Status == (int?)GRC.Status.ModuleStatusNames.Audit.Cancelled || itm.InternalAuditSchedule.Status >= (int?)GRC.Status.ModuleStatusNames.Audit.InPlanning) ? "style=display:none" : "style=display:block") id="@(itm.InternalAuditSchedule.Id)" href="#"><i class="flaticon-delete"></i> </a>
-
-                                        <a data-toggle="tooltip" data-type="@(itm.InternalAuditPlanChecklist==null ?  "": itm.InternalAuditPlanChecklist.Type.ToString())" data-placement="auto" title="" data-original-title="@L("Analytics")" class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm jschart" @(itm.InternalAuditSchedule.Status == (int?)GRC.Status.ModuleStatusNames.Audit.Cancelled ? "style=display:none" : "style=display:block") data-status="@itm.InternalAuditSchedule.Status" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" href="#"><i class="fal fa-analytics"></i> </a>
-                                        <a data-toggle="tooltip" data-placement="auto" title="" data-original-title="@L("AuditFinding")" class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm jsfinding" @(itm.InternalAuditSchedule.Status == (int?)GRC.Status.ModuleStatusNames.Audit.Cancelled ? "style=display:none" : "style=display:block") data-status="@itm.InternalAuditSchedule.Status" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" href="#"><i class="flaticon-eye"></i> </a>
-                                        <a data-toggle="tooltip" data-placement="auto" title="" data-original-title="@L("EmailReport")" class="btn btn-default btn-sm waves-effect waves-themed mr-2 fs-sm jsemail" @(itm.InternalAuditSchedule.Status == (int?)GRC.Status.ModuleStatusNames.Audit.Cancelled ? "style=display:none" : "style=display:block") data-status="@itm.InternalAuditSchedule.Status" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())" href="#"><i class="fas fa-envelope"></i> </a>
-
-                                        <!--<div class="btn-group" role="group">
-    <a class="btn btn-primary btn-sm waves-effect waves-themed mr-2 fs-sm" data-toggle="dropdown" aria-expanded="false" @(itm.InternalAuditSchedule.Status == (int?)GRC.Status.ModuleStatusNames.Audit.Cancelled ? "style=display:none" : "style=display:block") href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">
-        <i class="flaticon2-chart"></i>
-    </a>-->
-                                        <!--<div class="dropdown-menu" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 37px; left: 0px;">
-            <a class="dropdown-item byaudit" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByAudit") </a>
-            <a class="dropdown-item byclause" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("ByClause")</a>
-            <a class="dropdown-item bysubclause" href="#" id="@(itm.InternalAuditPlan==null ?  "": itm.InternalAuditPlan.Id.ToString())">@L("BySubClause")</a>
-
-        </div>
-    </div>-->
-                                        @if (itm.InternalAuditSchedule.Status == (int?)GRC.Status.ModuleStatusNames.Audit.Cancelled)
-                                                                    {
-                                        <p>@itm.InternalAuditSchedule.CancelReason</p>
-                                                                    }
-
-
-                                    </div>
-
-                                    </div>
-
-                                    </div>
-                                    </div>
-                                    </div>
-                                                i++;
-                                            }
-
-                                        }
-                                        else
-                                        {
-                                    <a href="javascript:void(0);" class="height-2 d-inline-flex align-items-center justify-content-center position-relative m-0 text-primary h2">
-                                        No record found
-                                        @*<span class="badge badge-icon position-relative ml-2">9999</span>*@
-                                    </a>
-                                        }
-
-                                        </div>
-                                    </div>
+                                                    @*<th>@L("OrganizationName")</th>*@
+                                                    @*<th>@L("SupplierId")</th>*@
+                                                </tr>
+                                            </thead>
+                                        </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -312,9 +342,7 @@
 
 
                     </div>
-                    @*<div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
-                            Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
-                        </div>*@
+
                 </div>
             </div>
         </div>

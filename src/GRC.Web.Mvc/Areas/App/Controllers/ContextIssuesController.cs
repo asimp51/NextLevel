@@ -46,9 +46,7 @@ namespace GRC.Web.Areas.App.Controllers
             if (id.HasValue)
             {
                 getContextIssueForEditOutput = await _contextIssuesAppService.GetContextIssueForEdit(new EntityDto { Id = (int)id });
-                contextImpact = ObjectMapper.Map<List<ContextImpactDto>>(from o in _contextImpactRepository.GetAll()
-                                                                         where o.ContextIssueId == id
-                                                                         select o).ToList();
+                contextImpact = await _contextIssuesAppService.GetAllContextImpact((int)id);
 
             }
             else
@@ -72,7 +70,39 @@ namespace GRC.Web.Areas.App.Controllers
             return View(viewModel);
         }
 
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        {
+            GetContextIssueForEditOutput getContextIssueForEditOutput;
+            List<ContextImpactDto> contextImpact = null;
+            if (id.HasValue)
+            {
+                getContextIssueForEditOutput = await _contextIssuesAppService.GetContextIssueForEdit(new EntityDto { Id = (int)id });
+                contextImpact = await _contextIssuesAppService.GetAllContextImpact((int)id);
 
+
+            }
+            else
+            {
+                getContextIssueForEditOutput = new GetContextIssueForEditOutput
+                {
+                    ContextIssue = new CreateOrEditContextIssueDto()
+                };
+            }
+
+            var viewModel = new CreateOrEditContextIssueViewModel()
+            {
+                ContextIssue = getContextIssueForEditOutput.ContextIssue,
+                IssueTypeIssueTypeName = getContextIssueForEditOutput.IssueTypeIssueTypeName,
+                IssueCategoryIssueCategoryName = getContextIssueForEditOutput.IssueCategoryIssueCategoryName,
+                ContextIssueIssueTypeList = await _contextIssuesAppService.GetAllIssueTypeForTableDropdown(),
+                ContextIssueIssueCategoryList = await _contextIssuesAppService.GetAllIssueCategoryForTableDropdown(),
+                ContextImpactList = contextImpact
+            };
+
+
+
+            return PartialView("_CreateOrEditModal", viewModel);
+        }
         public async Task<ActionResult> ViewContextIssue(int id)
         {
             var getContextIssueForViewDto = await _contextIssuesAppService.GetContextIssueForView(id);

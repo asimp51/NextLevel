@@ -151,6 +151,10 @@ namespace GRC.OrganizationContext
 
                     var ContextImpactList = ObjectMapper.Map<ContextImpact>(input.ContextIssueList[i].ContextImpactList[j]);
                     ContextImpactList.ContextIssueId = clmId;
+                    if (AbpSession.TenantId != null)
+                    {
+                        ContextImpactList.TenantId = (int?)AbpSession.TenantId;
+                    }
 
                     await _contextImpactRepository.InsertOrUpdateAsync(ContextImpactList);
 
@@ -230,6 +234,14 @@ namespace GRC.OrganizationContext
                     Id = issueType.Id,
                     DisplayName = issueType == null || issueType.IssueTypeName == null ? "" : issueType.IssueTypeName.ToString()
                 }).ToListAsync();
+        }
+
+
+        public async Task<List<ContextImpactDto>> GetAllContextImpact(int id)
+        {
+            return  ObjectMapper.Map<List<ContextImpactDto>>(from o in _contextImpactRepository.GetAll()
+                                                                  where o.ContextIssueId == id
+                                                                  select o).ToList();
         }
 
         [AbpAuthorize(AppPermissions.Pages_ContextIssues)]

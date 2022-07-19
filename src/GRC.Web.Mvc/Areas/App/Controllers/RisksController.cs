@@ -67,8 +67,10 @@ namespace GRC.Web.Areas.App.Controllers
 				{
 					Risk = getRiskForEditOutput.Risk,
 					OrganizationUnitDisplayName = getRiskForEditOutput.OrganizationUnitDisplayName,
-					RiskOrganizationUnitList = await _risksAppService.GetAllOrganizationUnitForTableDropdown(),                
-				};
+					RiskOrganizationUnitList = await _risksAppService.GetAllOrganizationUnitForTableDropdown(),
+                    ContextIssueIssueTypeList = await _risksAppService.GetAllIssueTypeForTableDropdown(),
+                    ContextIssueIssueCategoryList = await _risksAppService.GetAllIssueCategoryForTableDropdown(),
+                };
 
 				return View(viewModel);
 			}
@@ -133,10 +135,10 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View();
         }
-        public async Task<ViewComponentResult> UpdateRiskActivityVC(int? RiskId)
+        public async Task<ViewComponentResult> UpdateRiskActivityVC(int? RiskId,int? TypeId, int? CategoryId)
         {
 
-            return ViewComponent("RiskActivity",new{ RiskId= RiskId });
+            return ViewComponent("RiskActivity",new{ RiskId= RiskId , TypeId = TypeId , CategoryId = CategoryId });
         }
 
         public async Task<ViewComponentResult> RiskMatrixTool()

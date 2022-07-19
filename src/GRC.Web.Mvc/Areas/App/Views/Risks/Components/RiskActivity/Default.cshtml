@@ -8,6 +8,7 @@
 @model RiskActivityViewModel
 @{
     bool IsView = ViewBag.IsView;
+    bool IsContext = ViewBag.IsContext;
 
 }
 @if (IsView)
@@ -16,67 +17,67 @@
 
     {
         int j = 0;
-<table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
-    <thead style="background-color: #cbc3c7f7">
-        <tr>
-            <th>@L("Activity")</th>
-            <th>@L("Hazard")</th>
-            <th>@L("BaseRiskRatingName")</th>
-            <th>@L("ResidualRiskRatingName")</th>
-            <th>@L("Trend")</th>
+        <table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+            <thead style="background-color: #cbc3c7f7">
+                <tr>
+                    <th>@L("Activity")</th>
+                    <th>@L("Hazard")</th>
+                    <th>@L("BaseRiskRatingName")</th>
+                    <th>@L("ResidualRiskRatingName")</th>
+                    <th>@L("Trend")</th>
 
-        </tr>
-    </thead>
-    @foreach (var itm in Model.RiskActivities)
-    {
-        int i = 0;
+                </tr>
+            </thead>
+            @foreach (var itm in Model.RiskActivities)
+            {
+                int i = 0;
 
-        @foreach (var itm1 in Model.RiskActivities[j].RiskHazards)
-        {
+                @foreach (var itm1 in Model.RiskActivities[j].RiskHazards)
+                {
 
-<tr>
-    @if (i == 0)
-    {
-        <td rowspan="@Model.RiskActivities[j].RiskHazards.Count">@itm.Activity</td>
-    }
-    <td>@itm1.Description</td>
-    <td><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
-    @if (itm1.IsBaseRiskAcceptable == 1)
-    {
-        <td><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
+                    <tr>
+                        @if (i == 0)
+                        {
+                            <td rowspan="@Model.RiskActivities[j].RiskHazards.Count">@itm.Activity</td>
+                        }
+                        <td>@itm1.Description</td>
+                        <td><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
+                        @if (itm1.IsBaseRiskAcceptable == 1)
+                        {
+                            <td><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
 
-    }
-    else
-    {
-        <td><span class="color-d mr-2" style="background-color:@itm1.ResidualRiskRatingColor"></span>@itm1.ResidualRiskRatingName</td>
+                        }
+                        else
+                        {
+                            <td><span class="color-d mr-2" style="background-color:@itm1.ResidualRiskRatingColor"></span>@itm1.ResidualRiskRatingName</td>
 
-    }
-    <td>
-        @if (itm1.BaseMatrixScore > itm1.ResidualMatrixScore)
-        {
-            <i class="fal fa-arrow-alt-down"></i>
+                        }
+                        <td>
+                            @if (itm1.BaseMatrixScore > itm1.ResidualMatrixScore)
+                            {
+                                <i class="fal fa-arrow-alt-down"></i>
 
-        }
-        else if (itm1.BaseMatrixScore < itm1.ResidualMatrixScore)
-        {
-            <i class="fal fa-arrow-alt-up"></i>
-        }
-        else
-        {
-            <i class="fal fa-arrow-alt-right"></i>
-        }
-    </td>
+                            }
+                            else if (itm1.BaseMatrixScore < itm1.ResidualMatrixScore)
+                            {
+                                <i class="fal fa-arrow-alt-up"></i>
+                            }
+                            else
+                            {
+                                <i class="fal fa-arrow-alt-right"></i>
+                            }
+                        </td>
 
-</tr>
-            i = i + 1;
-        }
-            
+                    </tr>
+                    i = i + 1;
+                }
 
 
-            j = j + 1;
 
-        }
-    </table>
+                j = j + 1;
+
+            }
+        </table>
     }
 
 
@@ -84,7 +85,91 @@
 
 
 
+else if (IsContext)
+{
+<div id="kt_repeater_1">
 
+    <div data-repeater-list="Repeated" class="repeat">
+
+        <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Activities")</label>
+
+        @if (Model.RiskActivities.Count() > 0)
+
+        {
+            int i = 1;
+            int j = 0;
+
+            @foreach (var itm in Model.RiskActivities)
+            {
+                <div data-repeater-item="">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                            <span class="icon-stack fs-xxl">
+                                                <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                                <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity">@itm.Activity</textarea>
+                                    <div class="input-group-text R">
+                                        <div class="custom-control custom-radio">
+                                            <input type="radio" id="customRadio1@(i)" value="1" name="activiyType" @Html.Raw(itm.ActiviyType == 1 ? "checked=\"checked\"" : "") class="custom-control-input">
+                                            <label class="custom-control-label" for="customRadio1@(i)">Routine</label>
+                                        </div>
+                                    </div>
+                                    <div class="input-group-text N">
+                                        <div class="custom-control custom-radio">
+                                            <input type="radio" id="customRadio2@(i)" value="2" @Html.Raw(itm.ActiviyType == 2 ? "checked=\"checked\"" : "") name="activiyType" class="custom-control-input">
+                                            <label class="custom-control-label" for="customRadio2@(i)">Non Routine</label>
+                                        </div>
+                                    </div>
+                                    <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
+                                        <span class="input-group-text bg-transparent border-left-0">
+                                            <i class="fal fa-trash"></i>
+                                        </span>
+                                    </div>
+                                    @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
+                                        <i class="fal fa-sticky-note"></i> Add Notes
+                                    </a>*@
+
+                                </div>
+                            </div>
+                        </div>
+                        <!--<div class="col-md-2 mb-3">
+                        <div class="form-group">-->
+                        @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                        <!--@Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text", itm.ActiviyType.ToString()), @L("ActivityFrequency"), new { @class = "form-control" })
+
+                        </div>
+                    </div>-->
+
+
+
+                    </div>
+                </div>
+
+                i = i + 1;
+                j = j + 1;
+
+            }
+        }
+
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div data-repeater-create="" class="deletebutton btn btn-primary">
+                <i class="la la-plus"></i>Add another activity
+            </div>
+        </div>
+    </div>
+
+</div>
+}
 
 else
 {

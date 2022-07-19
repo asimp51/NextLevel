@@ -19,6 +19,8 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
+using GRC.OrganizationContext;
+using GRC.OrganizationContext.Dtos;
 
 namespace GRC.RiskManagement
 {
@@ -31,14 +33,17 @@ namespace GRC.RiskManagement
 
 		private readonly IRisksExcelExporter _risksExcelExporter;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
-		 
+		private readonly IRepository<IssueType, int> _lookup_issueTypeRepository;
+		private readonly IRepository<IssueCategory, int> _lookup_issueCategoryRepository;
 
-		  public RisksAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+		public RisksAppService(IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
 		  {
 			_riskRepository = riskRepository;
 			_risksExcelExporter = risksExcelExporter;
 			_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 			_riskActivityRepository = riskActivityRepository;
+			_lookup_issueTypeRepository = lookup_issueTypeRepository;
+			_lookup_issueCategoryRepository = lookup_issueCategoryRepository;
 			_storeProcedureRepository = storeProcedureRepository;
 		  }
 
@@ -345,6 +350,30 @@ namespace GRC.RiskManagement
 						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
 					}).ToListAsync();
 			}
-							
-    }
+
+
+		public async Task<List<ContextIssueIssueTypeLookupTableDto>> GetAllIssueTypeForTableDropdown()
+		{
+			return await _lookup_issueTypeRepository.GetAll()
+				.Select(issueType => new ContextIssueIssueTypeLookupTableDto
+				{
+					Id = issueType.Id,
+					DisplayName = issueType == null || issueType.IssueTypeName == null ? "" : issueType.IssueTypeName.ToString()
+				}).ToListAsync();
+		}
+
+
+		
+		[AbpAuthorize(AppPermissions.Pages_ContextIssues)]
+		public async Task<List<ContextIssueIssueCategoryLookupTableDto>> GetAllIssueCategoryForTableDropdown()
+		{
+			return await _lookup_issueCategoryRepository.GetAll()
+				.Select(issueCategory => new ContextIssueIssueCategoryLookupTableDto
+				{
+					Id = issueCategory.Id,
+					DisplayName = issueCategory == null || issueCategory.IssueCategoryName == null ? "" : issueCategory.IssueCategoryName.ToString()
+				}).ToListAsync();
+		}
+
+	}
 }

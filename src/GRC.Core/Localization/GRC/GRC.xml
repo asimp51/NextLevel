@@ -1583,7 +1583,7 @@
     <text name="TblQMSIssueCategory">Tbl q m s issue category</text>
     <text name="GRC.OrganizationContext.TblQMSIssueCategory">TblQMSIssueCategory</text>
     <text name="TblQMSIssueCategoriesHeaderInfo">Tbl q m s issue categories header info</text>
-    <text name="CreateNewTblQMSIssueCategory">Create new tbl q m s issue category</text>
+    <text name="CreateNewTblQMSIssueCategory">Create new issue category</text>
     <text name="EditTblQMSIssueCategory">Edit tbl q m s issue category</text>
     <text name="DeleteTblQMSIssueCategory">Delete tbl q m s issue category</text>
     <text name="TblQMSIssueCategories">Tbl q m s issue categories</text>
@@ -2640,7 +2640,7 @@
     <text name="PickLTMeetingType">Pick l t meeting type</text>
     <text name="InterAudit">Inter audit</text>
     <text name="GRC.InterAudit.InternalAuditSchedule">Audit Schedule</text>
-    <text name="AuditTypeId">Audit type id</text>
+    <text name="AuditTypeId">Audit Type</text>
     <text name="AuditLocation">Audit location</text>
     <text name="AuditPurpose">Audit purpose</text>
     <text name="CustomerId">Customer id</text>
@@ -2703,6 +2703,8 @@
     <text name="EditLTAuditCriteria">Edit audit criteria</text>
     <text name="DeleteLTAuditCriteria">Delete audit criteria</text>
     <text name="LTAuditCriterias">Audit Criteria</text>
+    <text name="CompliantMeter">Compliance %</text>
+
     <text name="LTAuditTypeAuditTypeName">Audit type name</text>
     <text name="PickLTAuditType">Pick audit type</text>
     <text name="LTAuditType">Audit type</text>

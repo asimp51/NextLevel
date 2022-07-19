@@ -68,7 +68,7 @@ namespace GRC.Web.Areas.App.Controllers
 					UserName = getTodolistForEditOutput.UserName,
 					TodolistUserList = await _todolistsAppService.UserListWithDepartment(),                
 				};
-            ViewBag.User = new SelectList(await _todolistsAppService.UserListWithDepartment(), "Id", "FullName", getTodolistForEditOutput.Todolist.AssignedTo, "Department");
+        //    ViewBag.User = new SelectList(await _todolistsAppService.UserListWithDepartment(), "Id", "FullName", getTodolistForEditOutput.Todolist.AssignedTo, "Department");
 
             return PartialView("_CreateOrEdit", viewModel);
         }

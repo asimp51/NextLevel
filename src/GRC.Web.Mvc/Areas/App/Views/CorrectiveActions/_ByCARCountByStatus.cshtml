@@ -1,0 +1,124 @@
+﻿@using Newtonsoft.Json;
+
+@{
+
+    var CARCountByStatus = ViewBag.CARCountByStatus == null ? null : JsonConvert.DeserializeObject(ViewBag.CARCountByStatus);
+
+
+}
+
+
+<div id="barChart4" style="width:100%; height:400px;">
+    <div id="dashboard_div221">
+        <div class="row">
+            <div class="col-md-6">
+                <div id="slider_div221" style="padding-left: 15px"></div>
+            </div>
+            <div class="col-md-6">
+                <div id="categoryPicker_div221"></div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div id="chart_div221" style="padding-left: 15px"></div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+
+
+<script>
+
+    var ByCARCountByStatus=      @Html.Raw(CARCountByStatus);
+
+    if (ByCARCountByStatus != null) {
+
+            google.charts.load('current', { 'packages': ['corechart', 'table', 'gauge', 'controls'] });
+            google.charts.setOnLoadCallback(drawChart221);
+        }
+    function drawChart221() {
+        var data = google.visualization.arrayToDataTable(ByCARCountByStatus);
+
+        var dashboard = new google.visualization.Dashboard(
+            document.getElementById('dashboard_div221'));
+
+
+
+
+        var slider = new google.visualization.ControlWrapper({
+            'controlType': 'NumberRangeFilter',
+            'containerId': 'slider_div221',
+            'options': {
+                'filterColumnIndex': 1,
+                'ui': {
+                    'labelStacking': 'vertical',
+                    'label': 'Count Filter:'
+                }
+            }
+        });
+        var categoryPicker = new google.visualization.ControlWrapper({
+            'controlType': 'CategoryFilter',
+            'containerId': 'categoryPicker_div221',
+            'options': {
+                'filterColumnIndex': 0,
+                'ui': {
+                    'labelStacking': 'vertical',
+                    'label': 'Type Selection:',
+                    'allowTyping': true,
+                    'allowMultiple': true
+                }
+            }
+        });
+        var ComboChart = new google.visualization.ChartWrapper({
+            'chartType': 'PieChart',
+            'containerId': 'chart_div221',
+            'options': {
+                title: 'CAR Count By Status',
+                //  vAxis: { title: 'No Of CAR by Category' },
+                //  hAxis: { title: 'Departments' },
+                //    seriesType: 'bars',
+                //backgroundColor: {
+                //    fill: '#f2f2f2'
+                //},
+                'pieSliceText': 'value',
+                pieHole: 0.4,
+                height: '300',
+                 legend: {
+                    position: 'top'
+                },
+                //backgroundColor: {
+                //    fill: '#f2f2f2'
+                //},
+            }
+        });
+        //var table = new google.visualization.ChartWrapper({
+        //    'chartType': 'Table',
+        //    'containerId': 'table_div6',
+        //    'options': {
+        //    }
+        //});
+
+        dashboard.bind([slider, categoryPicker], [ComboChart]);
+        dashboard.draw(data);
+
+
+       
+
+
+
+    }
+
+     $(window).resize(function () {
+      
+        drawChart22();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+       
+        drawChart22();
+
+    });
+</script>

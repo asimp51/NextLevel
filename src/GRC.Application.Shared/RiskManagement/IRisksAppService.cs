@@ -5,7 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.RiskManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-
+using GRC.OrganizationContext.Dtos;
 
 namespace GRC.RiskManagement
 {
@@ -38,6 +38,8 @@ namespace GRC.RiskManagement
 
 		
 		Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
-		
-    }
+		Task<List<ContextIssueIssueTypeLookupTableDto>> GetAllIssueTypeForTableDropdown();
+
+		Task<List<ContextIssueIssueCategoryLookupTableDto>> GetAllIssueCategoryForTableDropdown();
+	}
 }

@@ -28,6 +28,8 @@ namespace GRC.OrganizationContext
 		Task<List<ContextIssueIssueTypeLookupTableDto>> GetAllIssueTypeForTableDropdown();
 		
 		Task<List<ContextIssueIssueCategoryLookupTableDto>> GetAllIssueCategoryForTableDropdown();
-		
-    }
+		Task<List<ContextImpactDto>> GetAllContextImpact(int id);
+
+
+	}
 }

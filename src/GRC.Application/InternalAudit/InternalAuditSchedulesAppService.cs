@@ -22,6 +22,10 @@ using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.QMS.App.InternalAudit;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
+using GRC.Authorization.Roles;
+using GRC.Authorization.Users;
+using Abp.Authorization.Users;
+using GRC.QMS.InternalAudit.Question;
 
 namespace GRC.InternalAudit
 {
@@ -38,8 +42,12 @@ namespace GRC.InternalAudit
 		private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
 		private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
+		private readonly IRepository<User, long> _userRepository;
+		private readonly IRepository<UserRole, long> _userRoleRepository;
+		private readonly IRepository<Role> _roleRepository;
+		private readonly IRepository<AuditQuestion> _auditQuestionRepository;
 
-		public InternalAuditSchedulesAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository)
+		public InternalAuditSchedulesAppService(IRepository<AuditQuestion> auditQuestionRepository,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<User, long> userRepository, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository)
 		{
 			_internalAuditScheduleRepository = internalAuditScheduleRepository;
 			_internalAuditSchedulesExcelExporter = internalAuditSchedulesExcelExporter;
@@ -51,6 +59,10 @@ namespace GRC.InternalAudit
 			_internalAuditPlanRepository = internalAuditPlanRepository;
 			_internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
 			_storeProcedureRepository = storeProcedureRepository;
+			_userRepository = userRepository;
+			_userRoleRepository = userRoleRepository;
+			_roleRepository = roleRepository;
+			_auditQuestionRepository = auditQuestionRepository;
 		}
 
 		public async Task<PagedResultDto<GetInternalAuditScheduleForViewDto>> GetAll(GetAllInternalAuditSchedulesInput input)
@@ -73,27 +85,30 @@ namespace GRC.InternalAudit
 			var pagedAndFilteredInternalAuditSchedules = filteredInternalAuditSchedules
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
-				
+			var AuditorRole = (from u in _userRepository.GetAllList()
+							   join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
+							   join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+							   where (r.Name == StaticRoleNames.Tenants.Auditor || r.Name == StaticRoleNames.Tenants.ManagementRepresentative) && u.Id == AbpSession.UserId
+							   select u).FirstOrDefault();
 
-		var internalAuditSchedules = from o in pagedAndFilteredInternalAuditSchedules
-									 join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
-									 from ia in ps1.DefaultIfEmpty()
-									 join iac in _internalAuditPlanChecklistRepository.GetAll() on ia.Id equals iac.InternalAuditPlanId into ps2
-									 from iac in ps2.DefaultIfEmpty()
-									 let Department = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
-														  join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
-														  where o.Id == o1.InternalAuditScheduleId
-														  select o2.DisplayName).ToList()
+			var internalAuditSchedules = from o in pagedAndFilteredInternalAuditSchedules
+										 join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
+										 from ia in ps1.DefaultIfEmpty()
+										 join iac in _internalAuditPlanChecklistRepository.GetAll() on ia.Id equals iac.InternalAuditPlanId into ps2
+										 from iac in ps2.DefaultIfEmpty()
+										 let Department = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+														   join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
+														   where o.Id == o1.InternalAuditScheduleId
+														   select o2.DisplayName).ToList()
 										 let Criteria = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
-														join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
-														where o.Id == o1.InternalAuditScheduleId
-														select o2.AuditCriteriaName).ToList()
-														// join o1 in _internalAuditScheduleDepartmentRepository.GetAll() on o.Id equals o1.InternalAuditScheduleId
-														//join o2 in _internalAuditScheduleAuditCriteriaRepository.GetAll() on o.Id equals o2.InternalAuditScheduleId
+														 join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
+														 where o.Id == o1.InternalAuditScheduleId
+														 select o2.AuditCriteriaName).ToList()
+										 // join o1 in _internalAuditScheduleDepartmentRepository.GetAll() on o.Id equals o1.InternalAuditScheduleId
+										 //join o2 in _internalAuditScheduleAuditCriteriaRepository.GetAll() on o.Id equals o2.InternalAuditScheduleId
 										 let InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia)
-									 let InternalAuditPlansCheckList = ObjectMapper.Map<InternalAuditPlanChecklistDto>(iac)
-
-									 select new GetInternalAuditScheduleForViewDto()
+										 let InternalAuditPlansCheckList = ObjectMapper.Map<InternalAuditPlanChecklistDto>(iac)
+										 select new GetInternalAuditScheduleForViewDto()
 										 {
 											 InternalAuditSchedule = new InternalAuditScheduleDto
 											 {
@@ -108,26 +123,30 @@ namespace GRC.InternalAudit
 												 AuditCode = o.AuditCode,
 												 SupplierId = o.SupplierId,
 												 Id = o.Id,
-												 AuditTypeId=o.AuditTypeId,
-												 Status=o.Status,
-												 CancelReason=o.CancelReason
+												 AuditTypeId = o.AuditTypeId,
+												 Status = o.Status,
+												 CancelReason = o.CancelReason,
+												 isAuditor = AuditorRole == null ? false : true
 											 },
 											 AuditCriteria = string.Join(", ", Criteria),
 											 OrganizationUnit = string.Join(", ", Department),
 											 InternalAuditPlan = InternalAuditPlans,
-										    InternalAuditPlanChecklist= InternalAuditPlansCheckList,
-										 //LTAuditCriteria = new LTAuditCriteriaDto
-										 //{
-										 // AuditCriteriaName = (from o1 in _ltAuditCriteriaRepository.GetAll() where (o1.Id == o2.LTAuditCriteriaId) select o1.AuditCriteriaName).FirstOrDefault()
-										 //},
-										 //OrganizationUnit = new OrganizationUnitDto
-										 //{
-										 // DisplayName = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o1.Id select o1.DisplayName).FirstOrDefault()
-										 //}
+											 InternalAuditPlanChecklist = InternalAuditPlansCheckList,
+											// ComplianceMeter = InternalAuditPlans == null ? null : GetByAuditFor(ia.Id)
 
-									 };
+				//LTAuditCriteria = new LTAuditCriteriaDto
+				//{
+				// AuditCriteriaName = (from o1 in _ltAuditCriteriaRepository.GetAll() where (o1.Id == o2.LTAuditCriteriaId) select o1.AuditCriteriaName).FirstOrDefault()
+				//},
+				//OrganizationUnit = new OrganizationUnitDto
+				//{
+				// DisplayName = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o1.Id select o1.DisplayName).FirstOrDefault()
+				//}
+
+			};
 
 			var totalCount = await filteredInternalAuditSchedules.CountAsync();
+			
 
 			return new PagedResultDto<GetInternalAuditScheduleForViewDto>(
 				totalCount,
@@ -365,7 +384,14 @@ namespace GRC.InternalAudit
             return _internalAuditSchedulesExcelExporter.ExportToFile(internalAuditScheduleListDtos);
          }
 
-		public async Task<dynamic> GetByAudit(int? planId)
+   //     public static async Task<dynamic> GetByAuditFor(int? planId)
+   //     {
+			
+			//return test.GetByAudit(planId);
+
+   //     }
+
+        public async Task<dynamic> GetByAudit(int? planId)
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@PlanId", planId),
@@ -468,4 +494,6 @@ namespace GRC.InternalAudit
 
 		}
 	}
+	 
+	
 }
