@@ -15,23 +15,36 @@
 
         </div>
     </div>*@
-    <table id="LK" class="table m-0 table-striped">
-        @{
+<table id="LK" class="table m-0 table-striped">
+    @{
                    int i=4;
 
-        }
-        @foreach (var it in Model.LegendKeyList)
-        { 
-            <input type="hidden" id="Min@(@it.Id)" value="@it.Min" data-loop="@(i)" />
-            <input type="hidden" id="Max@(@it.Id)" value="@it.Max" />
-            <input type="hidden" id="Name@(@it.Id)" value="@it.Name" />
+    }
+    @foreach (var it in Model.LegendKeyList)
+        {
+    <input type="hidden" id="Min@(i)" value="@it.Min" data-loop="@(i)" />
+    <input type="hidden" id="Max@(i)" value="@it.Max" />
+    <input type="hidden" id="Name@(i)" value="@it.Name" />
+    <input type="hidden" id="Color@(i)" value="@it.Color" />
+    <input type="hidden" id="Id@(i)" value="@it.Id" />
+    <input type="hidden" id="to4" value="@it.Id" />
+    <input type="hidden" id="from4" value="@it.Id" />
+    <input type="hidden" id="to3" value="@it.Id" />
+    <input type="hidden" id="from3" value="@it.Id" />
+    <input type="hidden" id="to2" value="@it.Id" />
+    <input type="hidden" id="from2" value="@it.Id" />
+    <input type="hidden" id="to1" value="@it.Id" />
+    <input type="hidden" id="from1" value="@it.Id" />
+    <input type="hidden" id="to0" value="@it.Id" />
+    <input type="hidden" id="from0" value="@it.Id" />
+    <input type="hidden" id="to" value="" />
+    <input type="hidden" id="from" value="@it.Id" />
+    <tr>
+        <td id="@(i)" class="lknclass"><div><button id="LB@(i)" class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@it.Name</button></div></td>
+        <td id="@(i)" class="lkrclass"><div><button id="SB@(i)" style="background:@it.Color" class="btn  btn-md btn-block waves-effect waves-themed" href="#"  data-min="@it.Min" data-max="@it.Max">@it.Min - @it.Max</button></div></td>
+        <td id="@(i)" class="lkaclass"><div class="custom-control custom-switch"> <input type="checkbox" value="@it.Id" id="IsActive@(i)" class="custom-control-input" @Html.Raw(it.IsActive ? "checked=\"checked\"" : "")>    <label class="custom-control-label fw-500" for="IsActive@(i)"></label></div></td>
 
-            <tr id="@it.Id">
-                <td id="@it.Id" class="lknclass"><div><button class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@it.Name</button></div></td>
-                <td id="@it.Id" class="lkrclass"><div><button style="background:@it.Color" class="btn  btn-md btn-block waves-effect waves-themed" href="#">@it.Min - @it.Max</button></div></td>
-                <td id="@it.Id" class="lkaclass"><div class="custom-control custom-switch"> <input type="checkbox" value="@it.Id" id="IsActive@(it.Id)" class="custom-control-input" @Html.Raw(it.IsActive ? "checked=\"checked\"" : "")>    <label class="custom-control-label fw-500" for="IsActive@(it.Id)"></label></div></td>
-
-            </tr>
+    </tr>
             i--;
         }
-    </table>
+</table>
