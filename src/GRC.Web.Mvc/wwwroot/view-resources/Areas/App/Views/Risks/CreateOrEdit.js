@@ -526,36 +526,6 @@
             ////    IsReset: true,
             ////});
         });
-        $(document).on("click", 'tr td:last-child input[type="checkbox"]', function () {
-            // alert($(this).is(':checked'))
-            var countchecked = $("#LK input[type=checkbox]:checked").length;
-            if (countchecked >= 3) {
-                //enable/disable all except checkboxes, based on the row is checked or not
-                $(this).closest('tr').find(":input:not(:last)").prop('disabled', !this.checked);
-                // var cnt = $(this).closest('tr').find(":input:not(:last)").attr('disabled').length;
-                // alert(cnt);
-                abp.ui.setBusy();
-
-                _legendKeysService.update({
-                    id: $(this).closest('tr').prop('id'),
-                    isActive: $(this).is(':checked')
-
-                }).done(function () {
-                    abp.notify.info(app.localize('SavedSuccessfully'));
-
-                    abp.event.trigger('app.UpdateLegendKey');
-                    abp.event.trigger('app.UpdateRiskMatrixTool');
-
-
-                }).always(function () {
-                    abp.ui.clearBusy();
-                });
-            }
-            else {
-                $(this).prop('checked', true);
-                bootbox.alert("This is the default alert!");
-            }
-        });
         abp.event.on('app.UpdateLegendKey', function () {
 
             abp.ui.setBusy();
@@ -573,6 +543,40 @@
             $.get(abp.appPath + "App/Common/UpdateRiskMatrixToolVC", { IsTool: false }, function (data) { $(".RiskMatrixTool").html(data); });
 
         });
+
+        $(document).on("click", 'tr td:last-child input[type="checkbox"]', function () {
+            // alert($(this).is(':checked'))
+            var countchecked = $("#LK input[type=checkbox]:checked").length;
+            if (countchecked >= 3) {
+                //enable/disable all except checkboxes, based on the row is checked or not
+                $(this).closest('tr').find(":input:not(:last)").prop('disabled', !this.checked);
+                //// var cnt = $(this).closest('tr').find(":input:not(:last)").attr('disabled').length;
+                //// alert(cnt);
+                //abp.ui.setBusy();
+
+                //_legendKeysService.update({
+                //    id: $(this).closest('tr').prop('id'),
+                //    isActive: $(this).is(':checked')
+
+                //}).done(function () {
+                //    abp.notify.info(app.localize('SavedSuccessfully'));
+
+                //    abp.event.trigger('app.UpdateLegendKey');
+                //    abp.event.trigger('app.UpdateRiskMatrixTool');
+
+
+                //}).always(function () {
+                //    abp.ui.clearBusy();
+                //});
+            }
+            else {
+                $(this).prop('checked', true);
+                bootbox.alert("Cannot disable! A minimum of three legend keys are required.");
+            }
+        });
+
+
+
         $("input:radio[name=likelihood]").click(function () {
 
             $('#lh').val($(this).val());
@@ -612,17 +616,17 @@
                     '</div> ' +
                     '</div>' +
                     '</form> </div>  </div>',
-                buttons: {
-                    success: {
-                        label: "Save",
-                        className: "btn-success",
-                        callback: function () {
-                            var name = $('#name').val();
-                            var answer = $("input[name='awesomeness']:checked").val()
-                            console.log("Hello " + name + ". You've chosen " + answer + "")
-                        }
-                    }
-                }
+                //    buttons: {
+                //        success: {
+                //            label: "Save",
+                //            className: "btn-success",
+                //            callback: function () {
+                //                var name = $('#name').val();
+                //                var answer = $("input[name='awesomeness']:checked").val()
+                //                console.log("Hello " + name + ". You've chosen " + answer + "")
+                //            }
+                //        }
+                //    }
             });
         });
 
@@ -635,7 +639,6 @@
             var loop = parseInt($("#Min" + id).attr("data-loop"));
             var rowCount = $("#LK tr").length;
 
-            debugger
             bootbox.dialog({
                 title: "",
                 centerVertical: true,
@@ -647,17 +650,17 @@
 
  </div>  
 </div>`,
-                buttons: {
-                    success: {
-                        label: "Save",
-                        className: "btn-success",
-                        callback: function () {
-                            var name = $('#name').val();
-                            var answer = $("input[name='awesomeness']:checked").val()
-                            console.log("Hello " + name + ". You've chosen " + answer + "")
-                        }
-                    }
-                }
+                //    buttons: {
+                //        success: {
+                //            label: "Save",
+                //            className: "btn-success",
+                //            callback: function () {
+                //                var name = $('#name').val();
+                //                var answer = $("input[name='awesomeness']:checked").val()
+                //                console.log("Hello " + name + ". You've chosen " + answer + "")
+                //            }
+                //        }
+                //    }
             });
 
             $(".js-range-slider").ionRangeSlider({
@@ -668,8 +671,197 @@
                 from: min,
                 to: max,
                 to_fixed: max == 25 ? true : false,
+                from_fixed: min == 1 ? true : false,
+                grid: true,
+                onFinish: function (data) {
+                    //  $("#SB" + id).html(data.from + " - " + data.to);
+                    $("#Min" + id).val(data.from);
+                    $("#Max" + id).val(data.to);
+                    var count = rowCount - loop;
+                    if (loop == 4) {
+                        for (i = loop; i >= 0; i--) {
+                            if (i == 4) {
+                                $("#SB" + i).html(data.from + " - " + data.to);
+                                $("#SB" + i).data("min", data.from);
+                                $("#SB" + i).data("max", data.to);
+                            }
+                            else if (i == 3) {
+                                debugger
 
-                grid: true
+                                if (data.to < 11) {
+                                    var max = parseInt($("#SB4").data("max"));
+                                    $("#SB" + i).html((max + 1) + " - " + 11);
+                                    $("#SB" + i).data("min", (max + 1));
+                                    if ($("#SB" + i).data("max") > 11) {
+                                        $("#SB" + i).data("max", $("#to").val());
+                                    }
+                                    else {
+                                        $("#to").val((data.to + 1));
+                                    }
+
+                                }
+                                else {
+                                    var max = parseInt($("#SB4").data("max"));
+                                    var to = parseInt($("#to").val());
+                                    //if ($("#to").val() == "") {
+                                    //    $("#to").val((max + 1));
+                                    //}
+                                    //$("#SB" + i).html((max + 1) + " - " + $("#to").val());
+                                    //$("#SB" + i).data("min", (max + 1));
+                                    //$("#SB" + i).data("max", $("#to").val());
+                                    if (max > data.to) {
+                                        $("#SB" + i).html((data.to + 1) + " - " + (to + 1));
+
+                                    }
+                                    else {
+                                        $("#SB" + i).html((data.to + 1) + " - " + (data.to + 1));
+                                        $("#to").val((data.to + 1));
+
+                                    }
+                                }
+
+                            }
+                            //else if (i == 3) {
+                            //    var to = parseInt($("#to").val());
+
+                            //    if (data.to < 10) {
+                            //        $("#SB" + i).html((data.to + 1) + " - " + to);
+
+                            //    }
+                            //    else {
+                            //        var to = parseInt($("#to").val());
+                            //        if (to > data.to) {
+                            //            $("#SB" + i).html((data.to + 1) + " - " + to);
+
+                            //        }
+                            //        else {
+                            //            $("#SB" + i).html((data.to + 1) + " - " + (data.to + 1));
+                            //            $("#to").val((data.to + 1));
+
+                            //        }
+
+                            //    }
+
+                            //}
+                            else if (i == 2) {
+                                debugger;
+
+                                var to = parseInt($("#to").val());
+                                if (data.to < 14) {
+                                    if (to < 14) {
+                                        $("#SB" + i).html((to + 1) + " - " + 15);
+                                        $("#from").val(15);
+
+                                    }
+                                    else {
+                                        $("#SB" + i).html((to + 1) + " - " + (to + 1));
+                                        $("#from").val(15);
+
+                                    }
+
+                                }
+                                else {
+                                    var to = parseInt($("#to").val());
+                                    if (to > data.to) {
+                                        $("#SB" + i).html((to + 1) + " - " + (to + 1));
+                                    }
+                                    else {
+                                        $("#SB" + i).html((to + 1) + " - " + (to + 1));
+                                        $("#to").val((data.to + 1));
+                                        $("#from").val((to + 1));
+
+
+                                    }
+
+                                }
+
+
+                            }
+                            else if (i == 1) {
+                                debugger;
+
+                                var to = parseInt($("#to").val());
+                                var from = parseInt($("#from").val());
+                                if (data.to < 14) {
+                                    if (to < 14) {
+
+                                        $("#SB" + i).html((from + 2) + " - " + 19);
+                                        $("#from").val(19);
+
+                                    }
+                                    else {
+                                        $("#SB" + i).html((to + 2) + " - " + (to + 2));
+
+                                    }
+
+                                }
+                                else if (data.to < 18) {
+                                    if (to < 18) {
+
+                                        $("#SB" + i).html((to + 2) + " - " + 19);
+                                        $("#from").val(19);
+
+                                    }
+                                    else {
+                                        $("#SB" + i).html((to + 2) + " - " + (to + 2));
+
+                                    }
+
+                                }
+                                else {
+                                    var to = parseInt($("#to").val());
+                                    if (to > data.to) {
+                                        $("#SB" + i).html((to + 2) + " - " + (to + 2));
+                                    }
+                                    else {
+                                        $("#SB" + i).html((to + 2) + " - " + (to + 2));
+                                        $("#to").val((data.to + 2));
+
+                                    }
+
+                                }
+                            }
+                            else if (i == 0) {
+                                debugger;
+                                var to = parseInt($("#to").val());
+                                var from = parseInt($("#from").val());
+
+                                if (data.to < 24) {
+                                    if (to < 24) {
+                                        $("#SB" + i).html((to + 3) + " - " + 25);
+                                        $("#from").val(25);
+
+                                    }
+                                    else {
+                                        $("#SB" + i).html((to + 3) + " - " + (to + 3));
+
+                                    }
+
+                                }
+                                else {
+                                    var to = parseInt($("#to").val());
+                                    if (to > data.to) {
+                                        $("#SB" + i).html((to + 3) + " - " + (to + 3));
+                                    }
+                                    else {
+                                        $("#SB" + i).html((to + 3) + " - " + (to + 3));
+                                        $("#to").val((data.to + 3));
+
+                                    }
+
+                                }
+                            }
+
+                        }
+
+                    }
+
+                    // Called every time handle position is changed
+                    // alert(data.input[0].dataset.reverse);
+
+
+                },
+
             });
 
 
