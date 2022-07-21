@@ -2118,6 +2118,146 @@ var KTWizard = function(elementId, options) {
     return the;
 };
 
+var KTScroll = function (e, t) {
+    var n = this;
+    document.getElementsByTagName("BODY")[0];
+    if (e) {
+        var i = {
+            saveState: !0
+        },
+            r = function () {
+                n.options = KTUtil.deepExtend({}, i, t), n.element = e, n.id = n.element.getAttribute("id"), n.element.setAttribute("data-kt-scroll", "true"), a(), KTUtil.data(n.element).set("scroll", n)
+            },
+            o = function () {
+                KTCookie.set(n.id + "st", n.element.scrollTop)
+            },
+            a = function () {
+                var e, t;
+                !0 === u("activate") || !1 === n.element.hasAttribute("data-kt-scroll-activate") ? (e = d(), null !== (t = l()) && t.length > 0 ? KTUtil.css(n.element, e, t) : KTUtil.css(n.element, e, ""), !0 === u("save-state") && void 0 !== KTCookie && n.id ? n.element.addEventListener("scroll", o) : n.element.removeEventListener("scroll", o), function () {
+                    if (!0 === u("save-state") && void 0 !== KTCookie && n.id && KTCookie.get(n.id + "st")) {
+                        var e = parseInt(KTCookie.get(n.id + "st"));
+                        e > 0 && (n.element.scrollTop = e)
+                    }
+                }()) : (KTUtil.css(n.element, d(), ""), n.element.removeEventListener("scroll", o))
+            },
+            l = function () {
+                var e = u(d());
+                return e instanceof Function ? e.call() : null !== e && "string" == typeof e && "auto" === e.toLowerCase() ? s() : e
+            },
+            s = function () {
+                var e, t = KTUtil.getViewPort().height,
+                    i = u("dependencies"),
+                    r = u("wrappers"),
+                    o = u("offset");
+                if (null !== i && ((e = document.querySelectorAll(i)) && e.length > 0))
+                    for (var a = 0, l = e.length; a < l; a++) {
+                        var s = e[a];
+                        !1 !== KTUtil.visible(s) && (t -= parseInt(KTUtil.css(s, "height")), t -= parseInt(KTUtil.css(s, "margin-top")), t -= parseInt(KTUtil.css(s, "margin-bottom")), KTUtil.css(s, "border-top") && (t -= parseInt(KTUtil.css(s, "border-top"))), KTUtil.css(s, "border-bottom") && (t -= parseInt(KTUtil.css(s, "border-bottom"))))
+                    }
+                if (null !== r && ((e = document.querySelectorAll(r)) && e.length > 0))
+                    for (a = 0, l = e.length; a < l; a++) {
+                        s = e[a];
+                        !1 !== KTUtil.visible(s) && (t -= parseInt(KTUtil.css(s, "margin-top")), t -= parseInt(KTUtil.css(s, "margin-bottom")), t -= parseInt(KTUtil.css(s, "padding-top")), t -= parseInt(KTUtil.css(s, "padding-bottom")), KTUtil.css(s, "border-top") && (t -= parseInt(KTUtil.css(s, "border-top"))), KTUtil.css(s, "border-bottom") && (t -= parseInt(KTUtil.css(s, "border-bottom"))))
+                    }
+                return null !== o && (t -= parseInt(o)), t -= parseInt(KTUtil.css(n.element, "margin-top")), t -= parseInt(KTUtil.css(n.element, "margin-bottom")), KTUtil.css(s, "border-top") && (t -= parseInt(KTUtil.css(s, "border-top"))), KTUtil.css(s, "border-bottom") && (t -= parseInt(KTUtil.css(s, "border-bottom"))), t = String(t) + "px"
+            },
+            u = function (e) {
+                if (!0 === n.element.hasAttribute("data-kt-scroll-" + e)) {
+                    var t = n.element.getAttribute("data-kt-scroll-" + e),
+                        i = KTUtil.getResponsiveValue(t);
+                    return null !== i && "true" === String(i) ? i = !0 : null !== i && "false" === String(i) && (i = !1), i
+                }
+                var r = KTUtil.snakeToCamel(e);
+                return n.options[r] ? KTUtil.getResponsiveValue(n.options[r]) : null
+            },
+            d = function () {
+                return u("height") ? "height" : u("min-height") ? "min-height" : u("max-height") ? "max-height" : void 0
+            };
+        KTUtil.data(e).has("scroll") ? n = KTUtil.data(e).get("scroll") : r(), n.update = function () {
+            return a()
+        }, n.getHeight = function () {
+            return l()
+        }, n.getElement = function () {
+            return n.element
+        }, n.destroy = function () {
+            KTUtil.data(n.element).remove("scroll")
+        }
+    }
+};
+KTScroll.getInstance = function (e) {
+    return null !== e && KTUtil.data(e).has("scroll") ? KTUtil.data(e).get("scroll") : null
+}, KTScroll.createInstances = function (e = '[data-kt-scroll="true"]') {
+    var t = document.getElementsByTagName("BODY")[0].querySelectorAll(e);
+    if (t && t.length > 0)
+        for (var n = 0, i = t.length; n < i; n++) new KTScroll(t[n])
+}, window.addEventListener("resize", (function () {
+    var e = document.getElementsByTagName("BODY")[0];
+    KTUtil.throttle(undefined, (function () {
+        var t = e.querySelectorAll('[data-kt-scroll="true"]');
+        if (t && t.length > 0)
+            for (var n = 0, i = t.length; n < i; n++) {
+                var r = KTScroll.getInstance(t[n]);
+                r && r.update()
+            }
+    }), 200)
+})), KTScroll.init = function () {
+    KTScroll.createInstances()
+}, "loading" === document.readyState ? document.addEventListener("DOMContentLoaded", KTScroll.init) : KTScroll.init(), "undefined" != typeof module && void 0 !== module.exports && (module.exports = KTScroll);
+var KTScrolltop = function (e, t) {
+    var n = this,
+        i = document.getElementsByTagName("BODY")[0];
+    if (null != e) {
+        var r = {
+            offset: 300,
+            speed: 600
+        },
+            o = function () {
+                n.options = KTUtil.deepExtend({}, r, t), n.uid = KTUtil.getUniqueId("scrolltop"), n.element = e, n.element.setAttribute("data-kt-scrolltop", "true"), a(), KTUtil.data(n.element).set("scrolltop", n)
+            },
+            a = function () {
+                window.addEventListener("scroll", (function () {
+                    KTUtil.throttle(undefined, (function () {
+                        l()
+                    }), 200)
+                })), KTUtil.addEvent(n.element, "click", (function (e) {
+                    e.preventDefault(), s()
+                }))
+            },
+            l = function () {
+                var e = parseInt(u("offset"));
+                KTUtil.getScrollTop() > e ? !1 === i.hasAttribute("data-kt-scrolltop") && i.setAttribute("data-kt-scrolltop", "on") : !0 === i.hasAttribute("data-kt-scrolltop") && i.removeAttribute("data-kt-scrolltop")
+            },
+            s = function () {
+                var e = parseInt(u("speed"));
+                KTUtil.scrollTop(0, e)
+            },
+            u = function (e) {
+                if (!0 === n.element.hasAttribute("data-kt-scrolltop-" + e)) {
+                    var t = n.element.getAttribute("data-kt-scrolltop-" + e),
+                        i = KTUtil.getResponsiveValue(t);
+                    return null !== i && "true" === String(i) ? i = !0 : null !== i && "false" === String(i) && (i = !1), i
+                }
+                var r = KTUtil.snakeToCamel(e);
+                return n.options[r] ? KTUtil.getResponsiveValue(n.options[r]) : null
+            };
+        KTUtil.data(e).has("scrolltop") ? n = KTUtil.data(e).get("scrolltop") : o(), n.go = function () {
+            return s()
+        }, n.getElement = function () {
+            return n.element
+        }, n.destroy = function () {
+            KTUtil.data(n.element).remove("scrolltop")
+        }
+    }
+};
+KTScrolltop.getInstance = function (e) {
+    return e && KTUtil.data(e).has("scrolltop") ? KTUtil.data(e).get("scrolltop") : null
+}, KTScrolltop.createInstances = function (e = '[data-kt-scrolltop="true"]') {
+    var t = document.getElementsByTagName("BODY")[0].querySelectorAll(e);
+    if (t && t.length > 0)
+        for (var n = 0, i = t.length; n < i; n++) new KTScrolltop(t[n])
+}, KTScrolltop.init = function () {
+    KTScrolltop.createInstances()
+}, "loading" === document.readyState ? document.addEventListener("DOMContentLoaded", KTScrolltop.init) : KTScrolltop.init(), "undefined" != typeof module && void 0 !== module.exports && (module.exports = KTScrolltop);
 
 
 //var KTAppInboxCompose = function() {

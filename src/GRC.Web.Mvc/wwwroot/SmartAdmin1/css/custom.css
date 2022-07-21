@@ -11,9 +11,210 @@
     overflow-y: scroll;
 }*/
 
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+    box-shadow: inset 0 0 5px white;
+    border-radius: 10px;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+    background: #868e96;
+    border-radius: 10px;
+}
+
+@media (max-width: 991.98px) {
+    .scroll {
+        overflow: auto;
+    }
+}
+
+.scroll-x {
+    overflow-x: scroll;
+    position: relative;
+}
+
+@media (max-width: 991.98px) {
+    .scroll-x {
+        overflow-x: auto;
+    }
+}
+
 .scroll-y {
     overflow-y: scroll;
     position: relative;
+}
+
+@media (max-width: 991.98px) {
+    .scroll-y {
+        overflow-y: auto;
+    }
+}
+
+.hover-scroll {
+    position: relative;
+}
+
+@media (min-width: 992px) {
+    .hover-scroll {
+        overflow: hidden;
+        border-right: var(--kt-scrollbar-width) solid transparent;
+        border-bottom: var(--kt-scrollbar-height) transparent;
+        margin-right: calc(-1 * var(--kt-scrollbar-width));
+        margin-bottom: calc(-1 * var(--kt-scrollbar-height));
+    }
+
+        .hover-scroll:hover {
+            overflow: scroll;
+            border-right: 0;
+            border-bottom: 0;
+        }
+
+    @-moz-document url-prefix() {
+        .hover-scroll {
+            overflow: scroll;
+            position: relative;
+            border-right: 0;
+            border-bottom: 0;
+        }
+    }
+}
+
+@media (max-width: 991.98px) {
+    .hover-scroll {
+        overflow: auto;
+    }
+}
+
+.hover-scroll-y {
+    position: relative;
+}
+
+@media (min-width: 992px) {
+    .hover-scroll-y {
+        overflow-y: hidden;
+        border-right: var(--kt-scrollbar-width) solid transparent;
+        margin-right: calc(-1 * var(--kt-scrollbar-width));
+    }
+
+        .hover-scroll-y:hover {
+            overflow-y: scroll;
+            border-right: 0;
+        }
+
+    @-moz-document url-prefix() {
+        .hover-scroll-y {
+            overflow-y: scroll;
+            position: relative;
+            border-right: 0;
+        }
+    }
+}
+
+@media (max-width: 991.98px) {
+    .hover-scroll-y {
+        overflow-y: auto;
+    }
+}
+
+.hover-scroll-x {
+    position: relative;
+}
+
+@media (min-width: 992px) {
+    .hover-scroll-x {
+        overflow-x: hidden;
+        border-bottom: var(--kt-scrollbar-height) solid transparent;
+    }
+
+        .hover-scroll-x:hover {
+            overflow-x: scroll;
+            border-bottom: 0;
+        }
+
+    @-moz-document url-prefix() {
+        .hover-scroll-x {
+            overflow-x: scroll;
+            position: relative;
+            border-bottom: 0;
+        }
+    }
+}
+
+@media (max-width: 991.98px) {
+    .hover-scroll-x {
+        overflow-x: auto;
+    }
+}
+
+.hover-scroll-overlay-y {
+    position: relative;
+}
+
+@media (min-width: 992px) {
+    .hover-scroll-overlay-y {
+        overflow-y: hidden;
+    }
+
+        .hover-scroll-overlay-y::-webkit-scrollbar {
+            width: calc(var(--kt-scrollbar-width) + var(--kt-scrollbar-space));
+        }
+
+        .hover-scroll-overlay-y::-webkit-scrollbar-thumb {
+            background-clip: content-box;
+            border-right: var(--kt-scrollbar-space) solid transparent;
+        }
+
+        .hover-scroll-overlay-y:hover {
+            overflow-y: overlay;
+        }
+
+    @-moz-document url-prefix() {
+        .hover-scroll-overlay-y {
+            overflow-y: scroll;
+            position: relative;
+        }
+    }
+}
+
+@media (max-width: 991.98px) {
+    .hover-scroll-overlay-y {
+        overflow-y: auto;
+    }
+}
+
+.scroll-ps {
+    padding-left: var(--kt-scrollbar-width) !important;
+}
+
+.scroll-ms {
+    margin-left: var(--kt-scrollbar-width) !important;
+}
+
+.scroll-mb {
+    margin-bottom: var(--kt-scrollbar-height) !important;
+}
+
+.scroll-pe {
+    padding-right: var(--kt-scrollbar-width) !important;
+}
+
+.scroll-me {
+    margin-right: var(--kt-scrollbar-width) !important;
+}
+
+.scroll-px {
+    padding-left: var(--kt-scrollbar-width) !important;
+    padding-right: var(--kt-scrollbar-width) !important;
+}
+
+.scroll-mx {
+    margin-left: var(--kt-scrollbar-width) !important;
+    margin-right: var(--kt-scrollbar-width) !important;
 }
 
 .sparkler {
