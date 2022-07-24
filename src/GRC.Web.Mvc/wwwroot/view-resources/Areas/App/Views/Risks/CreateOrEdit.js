@@ -602,6 +602,8 @@
         })
 
         $(".lknclass").on("click", function () {
+            debugger;
+
             var id = this.id;
             var Name = $("#Name" + id).val();
             bootbox.dialog({
@@ -616,21 +618,24 @@
                     '</div> ' +
                     '</div>' +
                     '</form> </div>  </div>',
-                //    buttons: {
-                //        success: {
-                //            label: "Save",
-                //            className: "btn-success",
-                //            callback: function () {
-                //                var name = $('#name').val();
-                //                var answer = $("input[name='awesomeness']:checked").val()
-                //                console.log("Hello " + name + ". You've chosen " + answer + "")
-                //            }
-                //        }
-                //    }
+                buttons: {
+                    success: {
+                        label: "Save",
+                        className: "btn-success",
+                        callback: function () {
+                            debugger;
+                            var name = $('#name').val();
+                            $("#Name" + id).val(name)
+                            $("#LB" + id).html(name)
+
+
+                            //  var answer = $("input[name='awesomeness']:checked").val()
+                            //  console.log("Hello " + name + ". You've chosen " + answer + "")
+                        }
+                    }
+                }
             });
         });
-
-
 
         $(".lkrclass").on("click", function () {
             var id = this.id;
@@ -1280,6 +1285,80 @@
 
 
         });
+
+        $(".rmcclass").on("click", function () {
+            debugger;
+
+            var id = this.id;
+            var Name = $("#CTName" + id).val();
+            bootbox.dialog({
+                title: "",
+                message: '<div class="row">  ' +
+                    '<div class="col-md-12"> ' +
+                    '<form class="form-horizontal"> ' +
+                    '<div class="form-group"> ' +
+                    '<label class="form-label" for="name">Name</label> ' +
+                    '<input id="name" name="name" type="search" placeholder="Your name" value="' + Name + '" class="form-control input-md"> ' +
+
+                    '</div> ' +
+                    '</div>' +
+                    '</form> </div>  </div>',
+                buttons: {
+                    success: {
+                        label: "Save",
+                        className: "btn-success",
+                        callback: function () {
+                            debugger;
+                            var name = $('#name').val();
+                            $("#CTName" + id).val(name)
+                            $("#C" + id).html(name)
+
+
+                            //  var answer = $("input[name='awesomeness']:checked").val()
+                            //  console.log("Hello " + name + ". You've chosen " + answer + "")
+                        }
+                    }
+                }
+            });
+        });
+
+        $(".rmlclass").on("click", function () {
+            debugger;
+
+            var id = this.id;
+            var Name = $("#LHTName" + id).val();
+            bootbox.dialog({
+                title: "",
+                message: '<div class="row">  ' +
+                    '<div class="col-md-12"> ' +
+                    '<form class="form-horizontal"> ' +
+                    '<div class="form-group"> ' +
+                    '<label class="form-label" for="name">Name</label> ' +
+                    '<input id="name" name="name" type="search" placeholder="Your name" value="' + Name + '" class="form-control input-md"> ' +
+
+                    '</div> ' +
+                    '</div>' +
+                    '</form> </div>  </div>',
+                buttons: {
+                    success: {
+                        label: "Save",
+                        className: "btn-success",
+                        callback: function () {
+                            debugger;
+                            var name = $('#name').val();
+                            $("#LHTName" + id).val(name)
+                            $("#L" + id).html(name)
+
+
+                            //  var answer = $("input[name='awesomeness']:checked").val()
+                            //  console.log("Hello " + name + ". You've chosen " + answer + "")
+                        }
+                    }
+                }
+            });
+        });
+
+
         $('#kt_repeater_1').repeater({
             initEmpty: false,
 
