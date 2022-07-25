@@ -57,6 +57,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<RiskMatrix> RiskMatrixes { get; set; }
+
         public virtual DbSet<AnalyticsTwelveDetail> AnalyticsTwelveDetails { get; set; }
 
         public virtual DbSet<AnalyticsTwelve> AnalyticsTwelves { get; set; }
@@ -853,7 +855,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<AnalyticsTwelveDetail>(a =>
+           
+            modelBuilder.Entity<RiskMatrix>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<AnalyticsTwelveDetail>(a =>
             {
                 a.HasIndex(e => new { e.TenantId });
             });

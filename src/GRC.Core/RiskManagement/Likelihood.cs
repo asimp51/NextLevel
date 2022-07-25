@@ -10,7 +10,8 @@ namespace GRC.RiskManagement
     public class Likelihood : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+		public int? RiskMatrixId { get; set; }
+
 
 		[Required]
 		public virtual string Name { get; set; }

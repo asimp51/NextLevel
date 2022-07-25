@@ -233,7 +233,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                 //ViewBag.data = JsonConvert.SerializeObject(SP.FirstOrDefault(), Formatting.Indented);
                 //ViewBag.Type = 2;
-                FW.Html = JsonConvert.SerializeObject(SP.FirstOrDefault(), Formatting.Indented); ;
+                FW.Html = JsonConvert.SerializeObject(SP.FirstOrDefault(), Formatting.Indented);
                 FW.Type = 2;
 
             }

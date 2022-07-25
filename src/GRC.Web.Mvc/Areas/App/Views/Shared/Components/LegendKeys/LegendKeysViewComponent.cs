@@ -34,10 +34,55 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.LegendKeys
             _legendKeyRepository = legendKeyRepository;
             _unitOfWorkManager = unitOfWorkManager;
         }
-        public async Task<IViewComponentResult> InvokeAsync()
+        public async Task<IViewComponentResult> InvokeAsync(int? id,bool IsReset=false)
         {
-            List<LegendKeyDto> LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(await _legendKeyRepository.GetAllListAsync()) ;
-            if (LegendKeyList.Count == 0)
+            List<LegendKeyDto> LegendKeyList = new List<LegendKeyDto>();
+            if (!IsReset)
+            {
+                LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
+                                                                     where lk.RiskMatrixId == id
+                                                                     select lk).ToList();
+
+
+                if (LegendKeyList.Count == 0)
+                {
+                    using (var unitOfWork = _unitOfWorkManager.Begin())
+                    {
+                        using (_unitOfWorkManager.Current.SetTenantId(null))
+                        {
+                            LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(await _legendKeyRepository.GetAllListAsync());
+
+                        }
+                        await unitOfWork.CompleteAsync();
+                    }
+
+                    foreach (var itm in LegendKeyList)
+                    {
+                        itm.Id = 0;
+                        var LegendKey = ObjectMapper.Map<LegendKey>(itm);
+                        if (AbpSession.TenantId != null)
+                        {
+                            LegendKey.TenantId = (int?)AbpSession.TenantId;
+                        }
+
+                        await _legendKeyRepository.InsertOrUpdateAndGetIdAsync(LegendKey);
+                    }
+                    if (id != null)
+                    {
+                        LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
+                                                                             where lk.RiskMatrixId == id
+                                                                             select lk).ToList();
+                    }
+                    else
+                    {
+                        LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
+                                                                             where lk.RiskMatrixId == null
+                                                                             select lk).ToList();
+                    }
+
+                }
+            }
+            else
             {
                 using (var unitOfWork = _unitOfWorkManager.Begin())
                 {
@@ -48,19 +93,6 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.LegendKeys
                     }
                     await unitOfWork.CompleteAsync();
                 }
-
-                foreach (var itm in LegendKeyList)
-                {
-                    itm.Id = 0;
-                    var LegendKey = ObjectMapper.Map<LegendKey>(itm);
-                    if (AbpSession.TenantId != null)
-                    {
-                        LegendKey.TenantId = (int?)AbpSession.TenantId;
-                    }
-
-                    await _legendKeyRepository.InsertOrUpdateAndGetIdAsync(LegendKey);
-                }
-                LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(await _legendKeyRepository.GetAllListAsync());
 
             }
             var model = new RiskMatrixViewModel()

@@ -117,6 +117,25 @@ namespace GRC.Authorization.Users
                 userListDtos
                 );
         }
+        public async Task<List<UserListDto>> GetUsers(string input)
+        {
+            var query = UserManager.Users
+              .Include(e => e.LTDesignationFk)
+              .WhereIf(
+                  !input.IsNullOrWhiteSpace(),
+                  u =>
+                      u.Name.Contains(input) ||
+                      u.Surname.Contains(input) ||
+                      u.UserName.Contains(input) ||
+                      u.EmailAddress.Contains(input) 
+                   //   u.LTDesignationFk.DesignationTitle.Contains(input)
+              );
+
+            var userListDtos = ObjectMapper.Map<List<UserListDto>>(query);
+
+            return userListDtos;
+        }
+       
 
         public async Task<FileDto> GetUsersToExcel(GetUsersToExcelInput input)
         {

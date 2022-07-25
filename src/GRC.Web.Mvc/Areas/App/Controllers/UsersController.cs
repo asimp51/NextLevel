@@ -14,6 +14,8 @@ using GRC.Security;
 using GRC.Web.Areas.App.Models.Roles;
 using GRC.Web.Areas.App.Models.Users;
 using GRC.Web.Controllers;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -97,6 +99,14 @@ namespace GRC.Web.Areas.App.Controllers
                 LoginAttempts = output.Items.ToList()
             };
             return PartialView("_LoginAttemptsModal", model);
+        }
+
+
+
+        public async Task<JsonResult> GetUsers(string name)
+        {
+            var output = await _userAppService.GetUsers(name);
+            return Json(output);
         }
     }
 }

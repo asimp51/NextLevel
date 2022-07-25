@@ -10,7 +10,8 @@ namespace GRC.RiskManagement
     public class LegendKey : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+
+		public int? RiskMatrixId { get; set; }
 
 		public virtual string Name { get; set; }
 		

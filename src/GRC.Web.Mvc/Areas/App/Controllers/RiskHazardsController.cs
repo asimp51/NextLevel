@@ -23,10 +23,13 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRiskHazardsAppService _riskHazardsAppService;
 		private readonly IRepository<User, long> _userRepository;
 
-		public RiskHazardsController(IRepository<User, long> userRepository,IRiskHazardsAppService riskHazardsAppService)
+		private readonly IRepository<RiskMatrix> _riskMatrixRepository;
+
+		public RiskHazardsController(IRepository<RiskMatrix> riskMatrixRepository,IRepository<User, long> userRepository,IRiskHazardsAppService riskHazardsAppService)
         {
             _riskHazardsAppService = riskHazardsAppService;
 			_userRepository = userRepository;
+			_riskMatrixRepository = riskMatrixRepository;
 		}
 
         public ActionResult Index()
@@ -108,10 +111,19 @@ namespace GRC.Web.Areas.App.Controllers
 		}
 
 
-		public async Task<ViewComponentResult> GetTool(bool IsTool=true)
+		public async Task<ViewComponentResult> GetTool(int? id,bool IsTool=true)
 		{
+			if (id == null)
+			{
+				var data = _riskMatrixRepository.GetAll().Where(c => c.IsDefault == true).FirstOrDefault();
+				return ViewComponent("RiskMatrixTool", new { IsTool = IsTool, id = data.Id });
 
-			return ViewComponent("RiskMatrixTool",new { IsTool=IsTool });
+			}
+            else
+            {
+				var data = _riskMatrixRepository.GetAll().Where(c => c.Id == id).FirstOrDefault();
+				return ViewComponent("RiskMatrixTool", new { IsTool = IsTool, id = data.Id });
+			}
 		}
 
 

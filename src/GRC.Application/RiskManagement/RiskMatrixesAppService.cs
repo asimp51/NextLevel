@@ -1,0 +1,270 @@
+﻿
+
+using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.RiskManagement.Exporting;
+using GRC.RiskManagement.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Abp.Domain.Uow;
+
+namespace GRC.RiskManagement
+{
+	[AbpAuthorize(AppPermissions.Pages_RiskMatrixes)]
+    public class RiskMatrixesAppService : GRCAppServiceBase, IRiskMatrixesAppService
+    {
+		 private readonly IRepository<RiskMatrix> _riskMatrixRepository;
+		 private readonly IRiskMatrixesExcelExporter _riskMatrixesExcelExporter;
+		private readonly IUnitOfWorkManager _unitOfWorkManager;
+		private readonly IRepository<Likelihood> _likelihoodRepository;
+		private readonly IRepository<Consequence> _consequenceRepository;
+		private readonly IRepository<LegendKey> _legendKeyRepository;
+
+		public RiskMatrixesAppService(IRepository<LegendKey> legendKeyRepository, IRepository<Consequence> consequenceRepository, IRepository<Likelihood> likelihoodRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskMatrix> riskMatrixRepository, IRiskMatrixesExcelExporter riskMatrixesExcelExporter ) 
+		  {
+			_riskMatrixRepository = riskMatrixRepository;
+			_riskMatrixesExcelExporter = riskMatrixesExcelExporter;
+			_unitOfWorkManager = unitOfWorkManager;
+			_likelihoodRepository = likelihoodRepository;
+			_consequenceRepository = consequenceRepository;
+			_legendKeyRepository = legendKeyRepository;
+
+		}
+
+		 public async Task<PagedResultDto<GetRiskMatrixForViewDto>> GetAll(GetAllRiskMatrixesInput input)
+         {
+
+			var filteredRiskMatrixes = _riskMatrixRepository.GetAll()
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter);
+						//WhereIf(!string.IsNullOrWhiteSpace(input.IsDefaultFilter),  e => e.IsDefault == input.IsDefaultFilter);
+			if(filteredRiskMatrixes==null)
+            {
+				using (var unitOfWork = _unitOfWorkManager.Begin())
+				{
+					using (_unitOfWorkManager.Current.SetTenantId(null))
+					{
+						var riskMatrix = await _riskMatrixRepository.FirstOrDefaultAsync(1);
+						if (AbpSession.TenantId != null)
+						{
+							riskMatrix.TenantId = (int?)AbpSession.TenantId;
+						}
+
+
+						await _riskMatrixRepository.InsertAsync(riskMatrix);
+					}
+					
+					await unitOfWork.CompleteAsync();
+				}
+				filteredRiskMatrixes = _riskMatrixRepository.GetAll()
+					   .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter) )
+					   .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter);
+						//.WhereIf(!string.IsNullOrWhiteSpace(input.IsDefaultFilter), e => e.IsDefault == input.IsDefaultFilter);
+			}
+
+			var pagedAndFilteredRiskMatrixes = filteredRiskMatrixes
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+			var riskMatrixes = from o in pagedAndFilteredRiskMatrixes
+                         select new GetRiskMatrixForViewDto() {
+							RiskMatrix = new RiskMatrixDto
+							{
+                                Name = o.Name,
+                                IsDefault = o.IsDefault,
+                                Id = o.Id
+							}
+						};
+
+            var totalCount = await filteredRiskMatrixes.CountAsync();
+
+            return new PagedResultDto<GetRiskMatrixForViewDto>(
+                totalCount,
+                await riskMatrixes.ToListAsync()
+            );
+         }
+		 
+		 public async Task<GetRiskMatrixForViewDto> GetRiskMatrixForView(int id)
+         {
+            var riskMatrix = await _riskMatrixRepository.GetAsync(id);
+
+            var output = new GetRiskMatrixForViewDto { RiskMatrix = ObjectMapper.Map<RiskMatrixDto>(riskMatrix) };
+			
+            return output;
+         }
+		 
+		 [AbpAuthorize(AppPermissions.Pages_RiskMatrixes_Edit)]
+		 public async Task<GetRiskMatrixForEditOutput> GetRiskMatrixForEdit(EntityDto input)
+         {
+            var riskMatrix = await _riskMatrixRepository.FirstOrDefaultAsync(input.Id);
+           
+		    var output = new GetRiskMatrixForEditOutput {RiskMatrix = ObjectMapper.Map<CreateOrEditRiskMatrixDto>(riskMatrix)};
+			
+            return output;
+         }
+
+		 public async Task CreateOrEdit(CreateOrEditRiskMatrixDto input)
+         {
+            if(input.Id == null){
+				await Create(input);
+			}
+			else{
+				await Update(input);
+			}
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_RiskMatrixes_Create)]
+		 protected virtual async Task Create(CreateOrEditRiskMatrixDto input)
+         {
+		var data = await _riskMatrixRepository.GetAll().Where(c=>c.IsDefault==true).FirstOrDefaultAsync();
+			data.IsDefault = false;
+			await _riskMatrixRepository.UpdateAsync(data);
+			var riskMatrix = ObjectMapper.Map<RiskMatrix>(input);
+
+			
+			if (AbpSession.TenantId != null)
+			{
+				riskMatrix.TenantId = (int?) AbpSession.TenantId;
+			}
+		
+
+           var id= await _riskMatrixRepository.InsertAndGetIdAsync(riskMatrix);
+			foreach (var itm in input.ConsequencesList)
+			{
+				var Consequences = ObjectMapper.Map<Consequence>(itm);
+				if (AbpSession.TenantId != null)
+				{
+					Consequences.TenantId = (int?)AbpSession.TenantId;
+				}
+				Consequences.RiskMatrixId = id;
+
+				await _consequenceRepository.InsertOrUpdateAndGetIdAsync(Consequences);
+			}
+			foreach (var itm in input.LikelihoodList)
+			{
+				var Likelihood = ObjectMapper.Map<Likelihood>(itm);
+				if (AbpSession.TenantId != null)
+				{
+					Likelihood.TenantId = (int?)AbpSession.TenantId;
+				}
+				Likelihood.RiskMatrixId = id;
+
+				await _likelihoodRepository.InsertOrUpdateAndGetIdAsync(Likelihood);
+			}
+			foreach (var itm in input.LegendKeyList)
+			{
+				var LegendKey = ObjectMapper.Map<LegendKey>(itm);
+				if (AbpSession.TenantId != null)
+				{
+					LegendKey.TenantId = (int?)AbpSession.TenantId;
+				}
+				LegendKey.RiskMatrixId = id;
+
+				await _legendKeyRepository.InsertOrUpdateAndGetIdAsync(LegendKey);
+			}
+		}
+
+		 [AbpAuthorize(AppPermissions.Pages_RiskMatrixes_Edit)]
+		 protected virtual async Task Update(CreateOrEditRiskMatrixDto input)
+         {
+            var riskMatrix = await _riskMatrixRepository.FirstOrDefaultAsync((int)input.Id);
+             ObjectMapper.Map(input, riskMatrix);
+
+			var cdata = _consequenceRepository.GetAll().Where(c => c.RiskMatrixId == (int)input.Id).ToList();
+			foreach (var itm in cdata)
+			{
+				await _consequenceRepository.HardDeleteAsync(itm);
+
+			}
+
+			foreach (var itm in input.ConsequencesList)
+			{
+				var Consequences = ObjectMapper.Map<Consequence>(itm);
+				if (AbpSession.TenantId != null)
+				{
+					Consequences.TenantId = (int?)AbpSession.TenantId;
+				}
+				Consequences.RiskMatrixId = input.Id;
+
+				await _consequenceRepository.InsertOrUpdateAndGetIdAsync(Consequences);
+			}
+
+			var lhdata = _likelihoodRepository.GetAll().Where(c => c.RiskMatrixId == (int)input.Id).ToList();
+			foreach (var itm in lhdata)
+			{
+				await _likelihoodRepository.HardDeleteAsync(itm);
+
+			}
+			foreach (var itm in input.LikelihoodList)
+			{
+				var Likelihood = ObjectMapper.Map<Likelihood>(itm);
+				if (AbpSession.TenantId != null)
+				{
+					Likelihood.TenantId = (int?)AbpSession.TenantId;
+				}
+				Likelihood.RiskMatrixId = input.Id;
+
+				await _likelihoodRepository.InsertOrUpdateAndGetIdAsync(Likelihood);
+			}
+
+			var lkdata =  _legendKeyRepository.GetAll().Where(c => c.RiskMatrixId == (int)input.Id).ToList();
+			foreach (var itm in lkdata)
+			{
+				await _legendKeyRepository.HardDeleteAsync(itm);
+
+			}
+			foreach (var itm in input.LegendKeyList)
+			{
+				var LegendKey = ObjectMapper.Map<LegendKey>(itm);
+				if (AbpSession.TenantId != null)
+				{
+					LegendKey.TenantId = (int?)AbpSession.TenantId;
+				}
+				LegendKey.RiskMatrixId = input.Id;
+
+				await _legendKeyRepository.InsertOrUpdateAndGetIdAsync(LegendKey);
+			}
+		}
+
+		 [AbpAuthorize(AppPermissions.Pages_RiskMatrixes_Delete)]
+         public async Task Delete(EntityDto input)
+         {
+            await _riskMatrixRepository.DeleteAsync(input.Id);
+         } 
+
+		public async Task<FileDto> GetRiskMatrixesToExcel(GetAllRiskMatrixesForExcelInput input)
+         {
+
+			var filteredRiskMatrixes = _riskMatrixRepository.GetAll()
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter) )
+						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter);
+						//.WhereIf(!string.IsNullOrWhiteSpace(input.IsDefaultFilter),  e => e.IsDefault == input.IsDefaultFilter);
+
+			var query = (from o in filteredRiskMatrixes
+                         select new GetRiskMatrixForViewDto() { 
+							RiskMatrix = new RiskMatrixDto
+							{
+                                Name = o.Name,
+                                IsDefault = o.IsDefault,
+                                Id = o.Id
+							}
+						 });
+
+
+            var riskMatrixListDtos = await query.ToListAsync();
+
+            return _riskMatrixesExcelExporter.ExportToFile(riskMatrixListDtos);
+         }
+
+
+    }
+}

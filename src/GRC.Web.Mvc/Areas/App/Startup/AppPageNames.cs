@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string RiskMatrixes = "RiskManagement.RiskMatrixes";
             public const string AnalyticsTwelveDetails = "Analytics.AnalyticsTwelveDetails";
             public const string AnalyticsTwelves = "Analytics.AnalyticsTwelves";
             public const string AnalyticReportDetails = "Analytics.AnalyticReportDetails";

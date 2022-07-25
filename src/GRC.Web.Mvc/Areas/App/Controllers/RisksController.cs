@@ -146,15 +146,6 @@ namespace GRC.Web.Areas.App.Controllers
 
             return ViewComponent("RiskMatrixTool");
         }
-        public async Task<ViewComponentResult> UpdateLegendKeysVC()
-        {
-
-            return ViewComponent("LegendKeys");
-        }
-        public async Task<ViewComponentResult> UpdateRiskMatrixToolVC()
-        {
-
-            return ViewComponent("RiskMatrixTool");
-        }
+       
     }
 }

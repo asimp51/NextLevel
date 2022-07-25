@@ -8,7 +8,10 @@
 @model RiskMatrixViewModel
 @using GRC.Web.Areas.App.Models.Common.Modals
 
-
+@{
+    int? MatrixId = ViewBag.MatrixId;
+}
+<input type="hidden" id="MatrixId" value="@MatrixId" />
 @if (!Model.IsTool)
 {
     <table id="MG" class="table m-0 table-bordered table-sm">
@@ -22,13 +25,18 @@
             }
             @foreach (var it in Model.ConsequencesList)
             {
-                <input type="hidden" id="CTName@(j)" value="@it.Name"/>
+                <input type="hidden" id="CTId@(j)" value="@it.Id" />
+
+                <input type="hidden" id="CTName@(j)" value="@it.Name" />
+                <input type="hidden" id="CTDesc@(j)" value="@it.Description" />
+
                 <td class="rmcclass" id="@(j)" style="font-size: medium;"><a id="C@(j)" class="btn  btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a></td>
                 j++;
             }
         </tr>
         @{
             int i = 0;
+            int l = 0;
         }
         @foreach (var it in Model.LikelihoodList)
         {
@@ -40,10 +48,12 @@
             int[] R = { 10, 16, 20, 23, 25, 7, 12, 17, 21, 24, 5, 6, 13, 18, 22, 2, 4, 9, 14, 19, 1, 3, 8, 11, 15 };
 
     <tr class="LHL">
-        <input type="hidden" id="LHTName@(i)" value="@it.Name" />
+        <input type="hidden" id="LHTId@(l)" value="@it.Id" />
 
-        <td class="rmlclass" id="@(i)"><a id="L@(i)" class="btn btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a></td>
+        <input type="hidden" id="LHTName@(l)" value="@it.Name" />
+        <input type="hidden" id="LHTDesc@(l)" value="@it.Description" />
 
+        <td class="rmlclass" id="@(l)"><a id="L@(l)" class="btn btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a></td>
         @foreach (var itm in Model.LegendKeyList)
         {
             int k = itm.Min.Value;
@@ -64,12 +74,14 @@
 
 
     </tr>
+            l++;
+
         }
     </table>
 
-}
-else
-{
+            }
+            else
+            {
                 <style>
                     .modal-content2 .modal-body {
                         padding-bottom: 0;

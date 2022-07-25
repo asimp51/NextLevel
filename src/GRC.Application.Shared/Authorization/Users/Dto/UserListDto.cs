@@ -30,5 +30,10 @@ namespace GRC.Authorization.Users.Dto
         public bool IsActive { get; set; }
 
         public DateTime CreationTime { get; set; }
+        //
+        // Summary:
+        //     Return full name (Name Surname )
+        public  string FullName => Name + " " + Surname;
+
     }
 }

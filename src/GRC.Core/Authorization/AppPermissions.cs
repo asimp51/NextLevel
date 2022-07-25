@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_RiskMatrixes = "Pages.RiskMatrixes";
+        public const string Pages_RiskMatrixes_Create = "Pages.RiskMatrixes.Create";
+        public const string Pages_RiskMatrixes_Edit = "Pages.RiskMatrixes.Edit";
+        public const string Pages_RiskMatrixes_Delete = "Pages.RiskMatrixes.Delete";
+
         public const string Pages_AnalyticsTwelveDetails = "Pages.AnalyticsTwelveDetails";
         public const string Pages_AnalyticsTwelveDetails_Create = "Pages.AnalyticsTwelveDetails.Create";
         public const string Pages_AnalyticsTwelveDetails_Edit = "Pages.AnalyticsTwelveDetails.Edit";
