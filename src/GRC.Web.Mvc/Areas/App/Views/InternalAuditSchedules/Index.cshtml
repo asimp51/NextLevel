@@ -123,6 +123,7 @@
                     autoWidth: false,
                     defaultContent: '',
                     render: function (data, type, full, meta) {
+                        debugger;
                         var link = "/App/InternalAuditPlans/CreateOrEdit/?Id=" + (full.internalAuditPlan == null ? "" : full.internalAuditPlan.id) + "&InternalAuditScheduleId=" + full.internalAuditSchedule.id;
                         var chklink;
                         if (data.internalAuditPlanChecklist != null && data.internalAuditPlanChecklist.type == 1) {
