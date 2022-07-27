@@ -104,14 +104,14 @@
                     render: (data, type, row, meta) => {
                         if (data) {
                             return `  <div class="custom-control custom-switch">
-            <input id='s${row.riskMatrix.id}' class="custom-control-input" value="false" type="checkbox" name="isDeafult" checked=\"checked\")>
+            <input id='s${row.riskMatrix.id}' class="custom-control-input" value="false" type="checkbox" name="IsDefault1" checked=\"checked\")>
 
             <label class="custom-control-label" for='s${row.riskMatrix.id}'></label>
         </div>`
                         }
                         else {
                             return `  <div class="custom-control custom-switch">
-            <input id='s${row.riskMatrix.id}' class="custom-control-input" value="false" type="checkbox" name="isDeafult" )>
+            <input id='s${row.riskMatrix.id}' class="custom-control-input" value="false" type="checkbox" name="IsDefault1" )>
 
             <label class="custom-control-label" for='s${row.riskMatrix.id}'></label>
         </div>`
@@ -126,6 +126,46 @@
 
         function getRiskMatrixes() {
             dataTable.ajax.reload();
+        }
+
+        $(document).on('change', "input[name='IsDefault1']", function (event, state) {
+            var id = this.id
+            id = id.substring(1);
+            if (event.target.checked) {
+
+                abp.event.trigger('app.UpdateStatus', {
+                    id: id,
+                    IsDefault: true
+                });
+
+            }
+            //else {
+
+            //    abp.event.trigger('app.UpdateStatus', {
+            //        id: id,
+            //        isDeafult: false,
+            //    });
+            //}
+        })
+
+
+        abp.event.on('app.UpdateStatus', function (data) {
+            UpdateStatus(data);
+        });
+
+
+        function UpdateStatus(data) {
+
+            _riskMatrixesService.updateStatus({
+
+                id: data.id,
+                IsDefault: data.IsDefault
+            }).done(function (data) {
+                debugger;
+                getRiskMatrixes(true);
+
+            })
+
         }
 
         function deleteRiskMatrix(riskMatrix) {

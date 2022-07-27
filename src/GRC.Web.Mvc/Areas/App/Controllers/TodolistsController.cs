@@ -213,7 +213,7 @@ namespace GRC.Web.Areas.App.Controllers
                     var kanban1 = new TaskKanban();
                     kanban1.id = sta.RId.ToString();
                     kanban1.creatorid = sta.Creator.ToString();
-                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + sta.User;
+                    var profilePicture = sta.User==null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + sta.User;
                     var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
                     var user = _userManager.GetUserById(sta.Creator.Value);
 
@@ -227,7 +227,9 @@ namespace GRC.Web.Areas.App.Controllers
                                   " <div class='d-flex flex-column align-items-start'>" +
                                        "<span class='text-dark-50 font-weight-bold mb-1' >" + sta.Title + "</span>" +
 
-                                       "<span class='label label-inline label-light-primary font-weight-bold'>" + sta.DueDate + "</span>" +
+                              (sta.DueDate=="" ? " " :"<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate + "</span>") +
+                              (sta.Prioriy == null ? " " : sta.Prioriy ==1 ? "<span style='background: rgb(169, 255, 193); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span style='background: rgb(198, 217, 255); color: rgb(32, 68, 141)'>Medium</span>" : "<span style='background: rgb(251, 240, 209); color: rgb(130, 96, 18)'>High</span>") +
+
                                    "</div>" +
                                "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>";
                     }
@@ -240,8 +242,10 @@ namespace GRC.Web.Areas.App.Controllers
                                   " <div class='d-flex flex-column align-items-start'>" +
                                        "<span class='text-dark-50 font-weight-bold mb-1 text-blur' >" + Encoding.UTF8.GetBytes(sta.Title) + "</span>" +
 
-                                       "<span class='label label-inline label-light-primary font-weight-bold'>" + sta.DueDate + "</span>" +
-                                   "</div>" +
+                                 (sta.DueDate == "" ? "" : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate + "</span>") +
+                                                              (sta.Prioriy == null ? " " : sta.Prioriy == 1 ? "<span style='background: rgb(169, 255, 193); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span style='background: rgb(198, 217, 255); color: rgb(32, 68, 141)'>Medium</span>" : "<span style='background: rgb(251, 240, 209); color: rgb(130, 96, 18)'>High</span>") +
+
+                                 "</div>" +
                                "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>";
                     }
 

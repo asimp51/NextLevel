@@ -75,7 +75,7 @@
         }
 
 
-        $(".select2-employee").select2({
+        $("#assignedTo1").select2({
             templateResult: formatState,
             templateSelection: formatState
 
@@ -220,7 +220,7 @@
                 traditional: true,
                 async: false,
                 // contentType: "application/json; charset=utf-8",
-                data: { Assignedto: $("#assignedTo").val(), Status: $("#status").val(), Priority: $("#priority").val() },
+                data: { Assignedto: $("#assignedTo1").val(), Status: $("#status").val(), Priority: $("#priority").val() },
                 success: function (data) {
                     debugger;
                     abp.ui.clearBusy();

@@ -124,7 +124,20 @@
                 dropdownParent: $('#' + modalId)
             });
         };
+        $(document).on("click", ".addKR", function (e) {
+            debugger;
+            e.stopImmediatePropagation();
 
+            _createOrEditModal.open({ MasterRecordId: this.id, ModuleId: 10 });
+        });
+
+
+
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTaskModal'
+        });
         $('#OpenUserLookupTableButton').click(function () {
 
             var todolist = _$todolistInformationForm.serializeFormToObject();

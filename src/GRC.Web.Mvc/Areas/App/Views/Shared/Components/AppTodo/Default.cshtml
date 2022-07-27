@@ -79,6 +79,9 @@
             </ul>
 <script>
     // check and uncheck
+
+    var _todolistsService = abp.services.app.todolists;
+
     $('.todo .checkbox > input[type="checkbox"]').click(function () {
         debugger;
         var todoId = $(this)[0].id;

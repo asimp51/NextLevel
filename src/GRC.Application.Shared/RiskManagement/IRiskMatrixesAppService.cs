@@ -17,8 +17,9 @@ namespace GRC.RiskManagement
 		Task<GetRiskMatrixForEditOutput> GetRiskMatrixForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditRiskMatrixDto input);
+        Task<object> UpdateStatus(CreateOrEditRiskMatrixDto input);
 
-		Task Delete(EntityDto input);
+        Task Delete(EntityDto input);
 
 		Task<FileDto> GetRiskMatrixesToExcel(GetAllRiskMatrixesForExcelInput input);
 

@@ -173,7 +173,20 @@ namespace GRC.RiskManagement
 			}
 		}
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskMatrixes_Edit)]
+		public async Task<object> UpdateStatus(CreateOrEditRiskMatrixDto input)
+		{
+			var data = await _riskMatrixRepository.GetAll().Where(c => c.IsDefault == true).FirstOrDefaultAsync();
+			data.IsDefault = false;
+			await _riskMatrixRepository.UpdateAsync(data);
+
+			var riskMatrix = await _riskMatrixRepository.FirstOrDefaultAsync((int)input.Id);
+			riskMatrix.IsDefault = input.IsDefault;
+		    return await _riskMatrixRepository.InsertOrUpdateAsync(riskMatrix);
+			
+		}
+
+
+		[AbpAuthorize(AppPermissions.Pages_RiskMatrixes_Edit)]
 		 protected virtual async Task Update(CreateOrEditRiskMatrixDto input)
          {
             var riskMatrix = await _riskMatrixRepository.FirstOrDefaultAsync((int)input.Id);

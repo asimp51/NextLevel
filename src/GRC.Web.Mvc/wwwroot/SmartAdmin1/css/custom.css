@@ -1,15 +1,142 @@
-/*.modal {
-    display: block !important;
-}
-*/
-/*.modal-dialog {
-    overflow-y: initial !important
+.modal.modal-sticky.modal-sticky-bottom-right {
+    padding: 0 !important;
+    max-width: 500px;
+    height: auto;
+    position: fixed;
+    left: auto;
+    top: auto;
+    bottom: 25px;
+    right: 25px;
+    margin: 0;
+    box-shadow: 0 0 60px -15px rgba(0, 0, 0, .2);
+    border-radius: .65rem
 }
 
-.modal-body {
-   
-    overflow-y: scroll;
+    .modal.modal-sticky.modal-sticky-bottom-right .modal-dialog {
+        position: static;
+        max-width: 500px;
+        width: auto;
+        margin: 0;
+        border-radius: .65rem
+    }
+
+        .modal.modal-sticky.modal-sticky-bottom-right .modal-dialog .modal-content {
+            border: 0;
+            border-radius: .65rem
+        }
+
+    .modal.modal-sticky.modal-sticky-bottom-right.modal-sticky-lg {
+        max-width: 600px
+    }
+
+        .modal.modal-sticky.modal-sticky-bottom-right.modal-sticky-lg .modal-dialog {
+            max-width: 600px
+        }
+
+.ps-8 {
+    padding-left: 2rem !important
+}
+.pe-5 {
+    padding-right: 1.25rem !important
+}
+.py-5 {
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.25rem !important
+}
+.align-items-center {
+    align-items: center !important
+}
+.justify-content-between {
+    justify-content: space-between !important
+}
+.border-bottom {
+    border-bottom: 1px solid #eff2f5 !important
+}
+.d-flex {
+    display: flex !important
+}
+.fw-bold {
+    font-weight: 500 !important;
+}
+.m-0 {
+    margin: 0 !important
+}
+/*.h5,
+h5 {
+    font-size: 1.15rem
 }*/
+.ms-2 {
+    margin-left: .5rem !important
+}
+.d-block {
+    display: block !important
+}
+.min-h-45px {
+    min-height: 45px !important
+}
+.px-8 {
+    padding-right: 2rem !important;
+    padding-left: 2rem !important
+}
+.text-gray-600 {
+    color: #7e8299 !important
+}
+.w-75px {
+    width: 75px !important
+}
+.flex-grow-1 {
+    flex-grow: 1 !important;
+}
+.ms-2 {
+    margin-left: 0.5rem !important;
+}
+.h-lg-250px {
+    height: 250px !important
+}
+.border-0 {
+    border-width: 0 !important
+}
+.dropzone.dropzone-multi {
+    border: 0;
+    padding: 0;
+}
+.py-4 {
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+}
+.px-8 {
+    padding-right: 2rem !important;
+    padding-left: 2rem !important;
+}
+.dropzone {
+    min-height: auto;
+}
+.dropzone {
+    min-height: 150px;
+    border: 2px solid rgba(0,0,0,.3);
+    background: #fff !important;
+    padding: 20px 20px;
+}
+    .dropzone, .dropzone * {
+        box-sizing: border-box;
+    }
+        .dropzone.dropzone-multi .dz-message {
+            display: none;
+        }
+        .dropzone .dz-message {
+            text-align: center;
+            margin: 2em 0;
+        }
+
+@media (max-width:767.98px) {
+    .modal.modal-sticky.modal-sticky-bottom-right {
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        width: auto
+    }
+}
+
 
 ::-webkit-scrollbar {
     width: 8px;
@@ -9721,10 +9848,10 @@ button, select {
     margin: 0;
     line-height: 31px;
     padding: 0 0 0 10px;
-    background: #1DD1A1;
+    /* background: #1DD1A1; */
     border-bottom: 1px solid #e7e7e7;
     border-top: 1px solid #f4f4f4;
-    color: #fff !important
+    /* color: #fff !important; */
 }
 
 .todo {
@@ -23184,4 +23311,2284 @@ button.swiper-pagination-bullet {
 
     .demo-toolbar .btn-theme.black-orange:hover .theme-name-short, .demo-toolbar .btn-theme.black-orange.btn-active .theme-name-short, .demo-toolbar .btn-theme.striped-teal:hover .theme-name-short, .demo-toolbar .btn-theme.striped-teal.btn-active .theme-name-short, .demo-toolbar .btn-theme.striped-blue:hover .theme-name-short, .demo-toolbar .btn-theme.striped-blue.btn-active .theme-name-short {
         background: transparent
+    }
+
+
+
+
+
+
+
+* Quill Editor v1.3.7
+* https://quilljs.com/
+* Copyright (c) 2014, Jason Chen
+* Copyright (c) 2013, salesforce.com
+*/.ql-container {
+    box-sizing: border-box;
+    font-family: Helvetica,Arial,sans-serif;
+    font-size: 13px;
+    height: 100%;
+    margin: 0;
+    position: relative
+}
+
+.ql-container.ql-disabled .ql-tooltip {
+    visibility: hidden
+}
+
+.ql-container.ql-disabled .ql-editor ul[data-checked] > li::before {
+    pointer-events: none
+}
+
+.ql-clipboard {
+    left: -100000px;
+    height: 1px;
+    overflow-y: hidden;
+    position: absolute;
+    top: 50%
+}
+
+    .ql-clipboard p {
+        margin: 0;
+        padding: 0
+    }
+
+.ql-editor {
+    box-sizing: border-box;
+    line-height: 1.42;
+    height: 100%;
+    outline: 0;
+    overflow-y: auto;
+    padding: 12px 15px;
+    tab-size: 4;
+    -moz-tab-size: 4;
+    text-align: left;
+    white-space: pre-wrap;
+    word-wrap: break-word
+}
+
+    .ql-editor > * {
+        cursor: text
+    }
+
+    .ql-editor blockquote, .ql-editor h1, .ql-editor h2, .ql-editor h3, .ql-editor h4, .ql-editor h5, .ql-editor h6, .ql-editor ol, .ql-editor p, .ql-editor pre, .ql-editor ul {
+        margin: 0;
+        padding: 0;
+        counter-reset: list-1 list-2 list-3 list-4 list-5 list-6 list-7 list-8 list-9
+    }
+
+    .ql-editor ol, .ql-editor ul {
+        padding-left: 1.5em
+    }
+
+        .ql-editor ol > li, .ql-editor ul > li {
+            list-style-type: none
+        }
+
+            .ql-editor ul > li::before {
+                content: '\2022'
+            }
+
+        .ql-editor ul[data-checked=false], .ql-editor ul[data-checked=true] {
+            pointer-events: none
+        }
+
+            .ql-editor ul[data-checked=false] > li *, .ql-editor ul[data-checked=true] > li * {
+                pointer-events: all
+            }
+
+            .ql-editor ul[data-checked=false] > li::before, .ql-editor ul[data-checked=true] > li::before {
+                color: #777;
+                cursor: pointer;
+                pointer-events: all
+            }
+
+            .ql-editor ul[data-checked=true] > li::before {
+                content: '\2611'
+            }
+
+            .ql-editor ul[data-checked=false] > li::before {
+                content: '\2610'
+            }
+
+    .ql-editor li::before {
+        display: inline-block;
+        white-space: nowrap;
+        width: 1.2em
+    }
+
+    .ql-editor li:not(.ql-direction-rtl)::before {
+        margin-left: -1.5em;
+        margin-right: .3em;
+        text-align: right
+    }
+
+    .ql-editor li.ql-direction-rtl::before {
+        margin-left: .3em;
+        margin-right: -1.5em
+    }
+
+    .ql-editor ol li:not(.ql-direction-rtl), .ql-editor ul li:not(.ql-direction-rtl) {
+        padding-left: 1.5em
+    }
+
+    .ql-editor ol li.ql-direction-rtl, .ql-editor ul li.ql-direction-rtl {
+        padding-right: 1.5em
+    }
+
+    .ql-editor ol li {
+        counter-reset: list-1 list-2 list-3 list-4 list-5 list-6 list-7 list-8 list-9;
+        counter-increment: list-0
+    }
+
+        .ql-editor ol li:before {
+            content: counter(list-0,decimal) ". "
+        }
+
+        .ql-editor ol li.ql-indent-1 {
+            counter-increment: list-1
+        }
+
+            .ql-editor ol li.ql-indent-1:before {
+                content: counter(list-1,lower-alpha) ". "
+            }
+
+        .ql-editor ol li.ql-indent-1 {
+            counter-reset: list-2 list-3 list-4 list-5 list-6 list-7 list-8 list-9
+        }
+
+        .ql-editor ol li.ql-indent-2 {
+            counter-increment: list-2
+        }
+
+            .ql-editor ol li.ql-indent-2:before {
+                content: counter(list-2,lower-roman) ". "
+            }
+
+        .ql-editor ol li.ql-indent-2 {
+            counter-reset: list-3 list-4 list-5 list-6 list-7 list-8 list-9
+        }
+
+        .ql-editor ol li.ql-indent-3 {
+            counter-increment: list-3
+        }
+
+            .ql-editor ol li.ql-indent-3:before {
+                content: counter(list-3,decimal) ". "
+            }
+
+        .ql-editor ol li.ql-indent-3 {
+            counter-reset: list-4 list-5 list-6 list-7 list-8 list-9
+        }
+
+        .ql-editor ol li.ql-indent-4 {
+            counter-increment: list-4
+        }
+
+            .ql-editor ol li.ql-indent-4:before {
+                content: counter(list-4,lower-alpha) ". "
+            }
+
+        .ql-editor ol li.ql-indent-4 {
+            counter-reset: list-5 list-6 list-7 list-8 list-9
+        }
+
+        .ql-editor ol li.ql-indent-5 {
+            counter-increment: list-5
+        }
+
+            .ql-editor ol li.ql-indent-5:before {
+                content: counter(list-5,lower-roman) ". "
+            }
+
+        .ql-editor ol li.ql-indent-5 {
+            counter-reset: list-6 list-7 list-8 list-9
+        }
+
+        .ql-editor ol li.ql-indent-6 {
+            counter-increment: list-6
+        }
+
+            .ql-editor ol li.ql-indent-6:before {
+                content: counter(list-6,decimal) ". "
+            }
+
+        .ql-editor ol li.ql-indent-6 {
+            counter-reset: list-7 list-8 list-9
+        }
+
+        .ql-editor ol li.ql-indent-7 {
+            counter-increment: list-7
+        }
+
+            .ql-editor ol li.ql-indent-7:before {
+                content: counter(list-7,lower-alpha) ". "
+            }
+
+        .ql-editor ol li.ql-indent-7 {
+            counter-reset: list-8 list-9
+        }
+
+        .ql-editor ol li.ql-indent-8 {
+            counter-increment: list-8
+        }
+
+            .ql-editor ol li.ql-indent-8:before {
+                content: counter(list-8,lower-roman) ". "
+            }
+
+        .ql-editor ol li.ql-indent-8 {
+            counter-reset: list-9
+        }
+
+        .ql-editor ol li.ql-indent-9 {
+            counter-increment: list-9
+        }
+
+            .ql-editor ol li.ql-indent-9:before {
+                content: counter(list-9,decimal) ". "
+            }
+
+    .ql-editor .ql-indent-1:not(.ql-direction-rtl) {
+        padding-left: 3em
+    }
+
+    .ql-editor li.ql-indent-1:not(.ql-direction-rtl) {
+        padding-left: 4.5em
+    }
+
+    .ql-editor .ql-indent-1.ql-direction-rtl.ql-align-right {
+        padding-right: 3em
+    }
+
+    .ql-editor li.ql-indent-1.ql-direction-rtl.ql-align-right {
+        padding-right: 4.5em
+    }
+
+    .ql-editor .ql-indent-2:not(.ql-direction-rtl) {
+        padding-left: 6em
+    }
+
+    .ql-editor li.ql-indent-2:not(.ql-direction-rtl) {
+        padding-left: 7.5em
+    }
+
+    .ql-editor .ql-indent-2.ql-direction-rtl.ql-align-right {
+        padding-right: 6em
+    }
+
+    .ql-editor li.ql-indent-2.ql-direction-rtl.ql-align-right {
+        padding-right: 7.5em
+    }
+
+    .ql-editor .ql-indent-3:not(.ql-direction-rtl) {
+        padding-left: 9em
+    }
+
+    .ql-editor li.ql-indent-3:not(.ql-direction-rtl) {
+        padding-left: 10.5em
+    }
+
+    .ql-editor .ql-indent-3.ql-direction-rtl.ql-align-right {
+        padding-right: 9em
+    }
+
+    .ql-editor li.ql-indent-3.ql-direction-rtl.ql-align-right {
+        padding-right: 10.5em
+    }
+
+    .ql-editor .ql-indent-4:not(.ql-direction-rtl) {
+        padding-left: 12em
+    }
+
+    .ql-editor li.ql-indent-4:not(.ql-direction-rtl) {
+        padding-left: 13.5em
+    }
+
+    .ql-editor .ql-indent-4.ql-direction-rtl.ql-align-right {
+        padding-right: 12em
+    }
+
+    .ql-editor li.ql-indent-4.ql-direction-rtl.ql-align-right {
+        padding-right: 13.5em
+    }
+
+    .ql-editor .ql-indent-5:not(.ql-direction-rtl) {
+        padding-left: 15em
+    }
+
+    .ql-editor li.ql-indent-5:not(.ql-direction-rtl) {
+        padding-left: 16.5em
+    }
+
+    .ql-editor .ql-indent-5.ql-direction-rtl.ql-align-right {
+        padding-right: 15em
+    }
+
+    .ql-editor li.ql-indent-5.ql-direction-rtl.ql-align-right {
+        padding-right: 16.5em
+    }
+
+    .ql-editor .ql-indent-6:not(.ql-direction-rtl) {
+        padding-left: 18em
+    }
+
+    .ql-editor li.ql-indent-6:not(.ql-direction-rtl) {
+        padding-left: 19.5em
+    }
+
+    .ql-editor .ql-indent-6.ql-direction-rtl.ql-align-right {
+        padding-right: 18em
+    }
+
+    .ql-editor li.ql-indent-6.ql-direction-rtl.ql-align-right {
+        padding-right: 19.5em
+    }
+
+    .ql-editor .ql-indent-7:not(.ql-direction-rtl) {
+        padding-left: 21em
+    }
+
+    .ql-editor li.ql-indent-7:not(.ql-direction-rtl) {
+        padding-left: 22.5em
+    }
+
+    .ql-editor .ql-indent-7.ql-direction-rtl.ql-align-right {
+        padding-right: 21em
+    }
+
+    .ql-editor li.ql-indent-7.ql-direction-rtl.ql-align-right {
+        padding-right: 22.5em
+    }
+
+    .ql-editor .ql-indent-8:not(.ql-direction-rtl) {
+        padding-left: 24em
+    }
+
+    .ql-editor li.ql-indent-8:not(.ql-direction-rtl) {
+        padding-left: 25.5em
+    }
+
+    .ql-editor .ql-indent-8.ql-direction-rtl.ql-align-right {
+        padding-right: 24em
+    }
+
+    .ql-editor li.ql-indent-8.ql-direction-rtl.ql-align-right {
+        padding-right: 25.5em
+    }
+
+    .ql-editor .ql-indent-9:not(.ql-direction-rtl) {
+        padding-left: 27em
+    }
+
+    .ql-editor li.ql-indent-9:not(.ql-direction-rtl) {
+        padding-left: 28.5em
+    }
+
+    .ql-editor .ql-indent-9.ql-direction-rtl.ql-align-right {
+        padding-right: 27em
+    }
+
+    .ql-editor li.ql-indent-9.ql-direction-rtl.ql-align-right {
+        padding-right: 28.5em
+    }
+
+    .ql-editor .ql-video {
+        display: block;
+        max-width: 100%
+    }
+
+        .ql-editor .ql-video.ql-align-center {
+            margin: 0 auto
+        }
+
+        .ql-editor .ql-video.ql-align-right {
+            margin: 0 0 0 auto
+        }
+
+    .ql-editor .ql-bg-black {
+        background-color: #000
+    }
+
+    .ql-editor .ql-bg-red {
+        background-color: #e60000
+    }
+
+    .ql-editor .ql-bg-orange {
+        background-color: #f90
+    }
+
+    .ql-editor .ql-bg-yellow {
+        background-color: #ff0
+    }
+
+    .ql-editor .ql-bg-green {
+        background-color: #008a00
+    }
+
+    .ql-editor .ql-bg-blue {
+        background-color: #06c
+    }
+
+    .ql-editor .ql-bg-purple {
+        background-color: #93f
+    }
+
+    .ql-editor .ql-color-white {
+        color: #fff
+    }
+
+    .ql-editor .ql-color-red {
+        color: #e60000
+    }
+
+    .ql-editor .ql-color-orange {
+        color: #f90
+    }
+
+    .ql-editor .ql-color-yellow {
+        color: #ff0
+    }
+
+    .ql-editor .ql-color-green {
+        color: #008a00
+    }
+
+    .ql-editor .ql-color-blue {
+        color: #06c
+    }
+
+    .ql-editor .ql-color-purple {
+        color: #93f
+    }
+
+    .ql-editor .ql-font-serif {
+        font-family: Georgia,Times New Roman,serif
+    }
+
+    .ql-editor .ql-font-monospace {
+        font-family: Monaco,Courier New,monospace
+    }
+
+    .ql-editor .ql-size-small {
+        font-size: .75em
+    }
+
+    .ql-editor .ql-size-large {
+        font-size: 1.5em
+    }
+
+    .ql-editor .ql-size-huge {
+        font-size: 2.5em
+    }
+
+    .ql-editor .ql-direction-rtl {
+        direction: rtl;
+        text-align: inherit
+    }
+
+    .ql-editor .ql-align-center {
+        text-align: center
+    }
+
+    .ql-editor .ql-align-justify {
+        text-align: justify
+    }
+
+    .ql-editor .ql-align-right {
+        text-align: right
+    }
+
+    .ql-editor.ql-blank::before {
+        color: rgba(0,0,0,.6);
+        content: attr(data-placeholder);
+        font-style: italic;
+        left: 15px;
+        pointer-events: none;
+        position: absolute;
+        right: 15px
+    }
+
+.ql-snow .ql-toolbar:after, .ql-snow.ql-toolbar:after {
+    clear: both;
+    content: '';
+    display: table
+}
+
+.ql-snow .ql-toolbar button, .ql-snow.ql-toolbar button {
+    background: 0 0;
+    border: none;
+    cursor: pointer;
+    display: inline-block;
+    float: left;
+    height: 24px;
+    padding: 3px 5px;
+    width: 28px
+}
+
+    .ql-snow .ql-toolbar button svg, .ql-snow.ql-toolbar button svg {
+        float: left;
+        height: 100%
+    }
+
+    .ql-snow .ql-toolbar button:active:hover, .ql-snow.ql-toolbar button:active:hover {
+        outline: 0
+    }
+
+.ql-snow .ql-toolbar input.ql-image[type=file], .ql-snow.ql-toolbar input.ql-image[type=file] {
+    display: none
+}
+
+.ql-snow .ql-toolbar .ql-picker-item.ql-selected, .ql-snow .ql-toolbar .ql-picker-item:hover, .ql-snow .ql-toolbar .ql-picker-label.ql-active, .ql-snow .ql-toolbar .ql-picker-label:hover, .ql-snow .ql-toolbar button.ql-active, .ql-snow .ql-toolbar button:focus, .ql-snow .ql-toolbar button:hover, .ql-snow.ql-toolbar .ql-picker-item.ql-selected, .ql-snow.ql-toolbar .ql-picker-item:hover, .ql-snow.ql-toolbar .ql-picker-label.ql-active, .ql-snow.ql-toolbar .ql-picker-label:hover, .ql-snow.ql-toolbar button.ql-active, .ql-snow.ql-toolbar button:focus, .ql-snow.ql-toolbar button:hover {
+    color: #06c
+}
+
+    .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-fill, .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke.ql-fill, .ql-snow .ql-toolbar .ql-picker-item:hover .ql-fill, .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke.ql-fill, .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-fill, .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke.ql-fill, .ql-snow .ql-toolbar .ql-picker-label:hover .ql-fill, .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke.ql-fill, .ql-snow .ql-toolbar button.ql-active .ql-fill, .ql-snow .ql-toolbar button.ql-active .ql-stroke.ql-fill, .ql-snow .ql-toolbar button:focus .ql-fill, .ql-snow .ql-toolbar button:focus .ql-stroke.ql-fill, .ql-snow .ql-toolbar button:hover .ql-fill, .ql-snow .ql-toolbar button:hover .ql-stroke.ql-fill, .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-fill, .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke.ql-fill, .ql-snow.ql-toolbar .ql-picker-item:hover .ql-fill, .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke.ql-fill, .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-fill, .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke.ql-fill, .ql-snow.ql-toolbar .ql-picker-label:hover .ql-fill, .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke.ql-fill, .ql-snow.ql-toolbar button.ql-active .ql-fill, .ql-snow.ql-toolbar button.ql-active .ql-stroke.ql-fill, .ql-snow.ql-toolbar button:focus .ql-fill, .ql-snow.ql-toolbar button:focus .ql-stroke.ql-fill, .ql-snow.ql-toolbar button:hover .ql-fill, .ql-snow.ql-toolbar button:hover .ql-stroke.ql-fill {
+        fill: #06c
+    }
+
+    .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke, .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter, .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke, .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke-miter, .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke, .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke-miter, .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke, .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke-miter, .ql-snow .ql-toolbar button.ql-active .ql-stroke, .ql-snow .ql-toolbar button.ql-active .ql-stroke-miter, .ql-snow .ql-toolbar button:focus .ql-stroke, .ql-snow .ql-toolbar button:focus .ql-stroke-miter, .ql-snow .ql-toolbar button:hover .ql-stroke, .ql-snow .ql-toolbar button:hover .ql-stroke-miter, .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke, .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter, .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke, .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke-miter, .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke, .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke-miter, .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke, .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke-miter, .ql-snow.ql-toolbar button.ql-active .ql-stroke, .ql-snow.ql-toolbar button.ql-active .ql-stroke-miter, .ql-snow.ql-toolbar button:focus .ql-stroke, .ql-snow.ql-toolbar button:focus .ql-stroke-miter, .ql-snow.ql-toolbar button:hover .ql-stroke, .ql-snow.ql-toolbar button:hover .ql-stroke-miter {
+        stroke: #06c
+    }
+
+@media (pointer:coarse) {
+    .ql-snow .ql-toolbar button:hover:not(.ql-active), .ql-snow.ql-toolbar button:hover:not(.ql-active) {
+        color: #444
+    }
+
+        .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-fill, .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-stroke.ql-fill, .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-fill, .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke.ql-fill {
+            fill: #444
+        }
+
+        .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-stroke, .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-stroke-miter, .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke, .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke-miter {
+            stroke: #444
+        }
+}
+
+.ql-snow {
+    box-sizing: border-box
+}
+
+    .ql-snow * {
+        box-sizing: border-box
+    }
+
+    .ql-snow .ql-hidden {
+        display: none
+    }
+
+    .ql-snow .ql-out-bottom, .ql-snow .ql-out-top {
+        visibility: hidden
+    }
+
+    .ql-snow .ql-tooltip {
+        position: absolute;
+        transform: translateY(10px)
+    }
+
+        .ql-snow .ql-tooltip a {
+            cursor: pointer;
+            text-decoration: none
+        }
+
+        .ql-snow .ql-tooltip.ql-flip {
+            transform: translateY(-10px)
+        }
+
+    .ql-snow .ql-formats {
+        display: inline-block;
+        vertical-align: middle
+    }
+
+        .ql-snow .ql-formats:after {
+            clear: both;
+            content: '';
+            display: table
+        }
+
+    .ql-snow .ql-stroke {
+        fill: none;
+        stroke: #444;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2
+    }
+
+    .ql-snow .ql-stroke-miter {
+        fill: none;
+        stroke: #444;
+        stroke-miterlimit: 10;
+        stroke-width: 2
+    }
+
+    .ql-snow .ql-fill, .ql-snow .ql-stroke.ql-fill {
+        fill: #444
+    }
+
+    .ql-snow .ql-empty {
+        fill: none
+    }
+
+    .ql-snow .ql-even {
+        fill-rule: evenodd
+    }
+
+    .ql-snow .ql-stroke.ql-thin, .ql-snow .ql-thin {
+        stroke-width: 1
+    }
+
+    .ql-snow .ql-transparent {
+        opacity: .4
+    }
+
+    .ql-snow .ql-direction svg:last-child {
+        display: none
+    }
+
+    .ql-snow .ql-direction.ql-active svg:last-child {
+        display: inline
+    }
+
+    .ql-snow .ql-direction.ql-active svg:first-child {
+        display: none
+    }
+
+    .ql-snow .ql-editor h1 {
+        font-size: 2em
+    }
+
+    .ql-snow .ql-editor h2 {
+        font-size: 1.5em
+    }
+
+    .ql-snow .ql-editor h3 {
+        font-size: 1.17em
+    }
+
+    .ql-snow .ql-editor h4 {
+        font-size: 1em
+    }
+
+    .ql-snow .ql-editor h5 {
+        font-size: .83em
+    }
+
+    .ql-snow .ql-editor h6 {
+        font-size: .67em
+    }
+
+    .ql-snow .ql-editor a {
+        text-decoration: underline
+    }
+
+    .ql-snow .ql-editor blockquote {
+        border-left: 4px solid #ccc;
+        margin-bottom: 5px;
+        margin-top: 5px;
+        padding-left: 16px
+    }
+
+    .ql-snow .ql-editor code, .ql-snow .ql-editor pre {
+        background-color: #f0f0f0;
+        border-radius: 3px
+    }
+
+    .ql-snow .ql-editor pre {
+        white-space: pre-wrap;
+        margin-bottom: 5px;
+        margin-top: 5px;
+        padding: 5px 10px
+    }
+
+    .ql-snow .ql-editor code {
+        font-size: 85%;
+        padding: 2px 4px
+    }
+
+    .ql-snow .ql-editor pre.ql-syntax {
+        background-color: #23241f;
+        color: #f8f8f2;
+        overflow: visible
+    }
+
+    .ql-snow .ql-editor img {
+        max-width: 100%
+    }
+
+    .ql-snow .ql-picker {
+        color: #444;
+        display: inline-block;
+        float: left;
+        font-size: 14px;
+        font-weight: 500;
+        height: 24px;
+        position: relative;
+        vertical-align: middle
+    }
+
+    .ql-snow .ql-picker-label {
+        cursor: pointer;
+        display: inline-block;
+        height: 100%;
+        padding-left: 8px;
+        padding-right: 2px;
+        position: relative;
+        width: 100%
+    }
+
+        .ql-snow .ql-picker-label::before {
+            display: inline-block;
+            line-height: 22px
+        }
+
+    .ql-snow .ql-picker-options {
+        background-color: #fff;
+        display: none;
+        min-width: 100%;
+        padding: 4px 8px;
+        position: absolute;
+        white-space: nowrap
+    }
+
+        .ql-snow .ql-picker-options .ql-picker-item {
+            cursor: pointer;
+            display: block;
+            padding-bottom: 5px;
+            padding-top: 5px
+        }
+
+    .ql-snow .ql-picker.ql-expanded .ql-picker-label {
+        color: #ccc;
+        z-index: 2
+    }
+
+        .ql-snow .ql-picker.ql-expanded .ql-picker-label .ql-fill {
+            fill: #ccc
+        }
+
+        .ql-snow .ql-picker.ql-expanded .ql-picker-label .ql-stroke {
+            stroke: #ccc
+        }
+
+    .ql-snow .ql-picker.ql-expanded .ql-picker-options {
+        display: block;
+        margin-top: -1px;
+        top: 100%;
+        z-index: 1
+    }
+
+    .ql-snow .ql-color-picker, .ql-snow .ql-icon-picker {
+        width: 28px
+    }
+
+        .ql-snow .ql-color-picker .ql-picker-label, .ql-snow .ql-icon-picker .ql-picker-label {
+            padding: 2px 4px
+        }
+
+            .ql-snow .ql-color-picker .ql-picker-label svg, .ql-snow .ql-icon-picker .ql-picker-label svg {
+                right: 4px
+            }
+
+        .ql-snow .ql-icon-picker .ql-picker-options {
+            padding: 4px 0
+        }
+
+        .ql-snow .ql-icon-picker .ql-picker-item {
+            height: 24px;
+            width: 24px;
+            padding: 2px 4px
+        }
+
+        .ql-snow .ql-color-picker .ql-picker-options {
+            padding: 3px 5px;
+            width: 152px
+        }
+
+        .ql-snow .ql-color-picker .ql-picker-item {
+            border: 1px solid transparent;
+            float: left;
+            height: 16px;
+            margin: 2px;
+            padding: 0;
+            width: 16px
+        }
+
+    .ql-snow .ql-picker:not(.ql-color-picker):not(.ql-icon-picker) svg {
+        position: absolute;
+        margin-top: -9px;
+        right: 0;
+        top: 50%;
+        width: 18px
+    }
+
+    .ql-snow .ql-picker.ql-font .ql-picker-item[data-label]:not([data-label=''])::before, .ql-snow .ql-picker.ql-font .ql-picker-label[data-label]:not([data-label=''])::before, .ql-snow .ql-picker.ql-header .ql-picker-item[data-label]:not([data-label=''])::before, .ql-snow .ql-picker.ql-header .ql-picker-label[data-label]:not([data-label=''])::before, .ql-snow .ql-picker.ql-size .ql-picker-item[data-label]:not([data-label=''])::before, .ql-snow .ql-picker.ql-size .ql-picker-label[data-label]:not([data-label=''])::before {
+        content: attr(data-label)
+    }
+
+    .ql-snow .ql-picker.ql-header {
+        width: 98px
+    }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item::before, .ql-snow .ql-picker.ql-header .ql-picker-label::before {
+            content: 'Normal'
+        }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"]::before, .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="1"]::before {
+            content: 'Heading 1'
+        }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before, .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before {
+            content: 'Heading 2'
+        }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before, .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before {
+            content: 'Heading 3'
+        }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="4"]::before, .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="4"]::before {
+            content: 'Heading 4'
+        }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="5"]::before, .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="5"]::before {
+            content: 'Heading 5'
+        }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="6"]::before, .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="6"]::before {
+            content: 'Heading 6'
+        }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"]::before {
+            font-size: 2em
+        }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before {
+            font-size: 1.5em
+        }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before {
+            font-size: 1.17em
+        }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="4"]::before {
+            font-size: 1em
+        }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="5"]::before {
+            font-size: .83em
+        }
+
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="6"]::before {
+            font-size: .67em
+        }
+
+    .ql-snow .ql-picker.ql-font {
+        width: 108px
+    }
+
+        .ql-snow .ql-picker.ql-font .ql-picker-item::before, .ql-snow .ql-picker.ql-font .ql-picker-label::before {
+            content: 'Sans Serif'
+        }
+
+        .ql-snow .ql-picker.ql-font .ql-picker-item[data-value=serif]::before, .ql-snow .ql-picker.ql-font .ql-picker-label[data-value=serif]::before {
+            content: 'Serif'
+        }
+
+        .ql-snow .ql-picker.ql-font .ql-picker-item[data-value=monospace]::before, .ql-snow .ql-picker.ql-font .ql-picker-label[data-value=monospace]::before {
+            content: 'Monospace'
+        }
+
+        .ql-snow .ql-picker.ql-font .ql-picker-item[data-value=serif]::before {
+            font-family: Georgia,Times New Roman,serif
+        }
+
+        .ql-snow .ql-picker.ql-font .ql-picker-item[data-value=monospace]::before {
+            font-family: Monaco,Courier New,monospace
+        }
+
+    .ql-snow .ql-picker.ql-size {
+        width: 98px
+    }
+
+        .ql-snow .ql-picker.ql-size .ql-picker-item::before, .ql-snow .ql-picker.ql-size .ql-picker-label::before {
+            content: 'Normal'
+        }
+
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value=small]::before, .ql-snow .ql-picker.ql-size .ql-picker-label[data-value=small]::before {
+            content: 'Small'
+        }
+
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value=large]::before, .ql-snow .ql-picker.ql-size .ql-picker-label[data-value=large]::before {
+            content: 'Large'
+        }
+
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value=huge]::before, .ql-snow .ql-picker.ql-size .ql-picker-label[data-value=huge]::before {
+            content: 'Huge'
+        }
+
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value=small]::before {
+            font-size: 10px
+        }
+
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value=large]::before {
+            font-size: 18px
+        }
+
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value=huge]::before {
+            font-size: 32px
+        }
+
+    .ql-snow .ql-color-picker.ql-background .ql-picker-item {
+        background-color: #fff
+    }
+
+    .ql-snow .ql-color-picker.ql-color .ql-picker-item {
+        background-color: #000
+    }
+
+.ql-toolbar.ql-snow {
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-family: 'Helvetica Neue',Helvetica,Arial,sans-serif;
+    padding: 8px
+}
+
+    .ql-toolbar.ql-snow .ql-formats {
+        margin-right: 15px
+    }
+
+    .ql-toolbar.ql-snow .ql-picker-label {
+        border: 1px solid transparent
+    }
+
+    .ql-toolbar.ql-snow .ql-picker-options {
+        border: 1px solid transparent;
+        box-shadow: rgba(0,0,0,.2) 0 2px 8px
+    }
+
+    .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-label {
+        border-color: #ccc
+    }
+
+    .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-options {
+        border-color: #ccc
+    }
+
+    .ql-toolbar.ql-snow .ql-color-picker .ql-picker-item.ql-selected, .ql-toolbar.ql-snow .ql-color-picker .ql-picker-item:hover {
+        border-color: #000
+    }
+
+    .ql-toolbar.ql-snow + .ql-container.ql-snow {
+        border-top: 0
+    }
+
+.ql-snow .ql-tooltip {
+    background-color: #fff;
+    border: 1px solid #ccc;
+    box-shadow: 0 0 5px #ddd;
+    color: #444;
+    padding: 5px 12px;
+    white-space: nowrap
+}
+
+    .ql-snow .ql-tooltip::before {
+        content: "Visit URL:";
+        line-height: 26px;
+        margin-right: 8px
+    }
+
+    .ql-snow .ql-tooltip input[type=text] {
+        display: none;
+        border: 1px solid #ccc;
+        font-size: 13px;
+        height: 26px;
+        margin: 0;
+        padding: 3px 5px;
+        width: 170px
+    }
+
+    .ql-snow .ql-tooltip a.ql-preview {
+        display: inline-block;
+        max-width: 200px;
+        overflow-x: hidden;
+        text-overflow: ellipsis;
+        vertical-align: top
+    }
+
+    .ql-snow .ql-tooltip a.ql-action::after {
+        border-right: 1px solid #ccc;
+        content: 'Edit';
+        margin-left: 16px;
+        padding-right: 8px
+    }
+
+    .ql-snow .ql-tooltip a.ql-remove::before {
+        content: 'Remove';
+        margin-left: 8px
+    }
+
+    .ql-snow .ql-tooltip a {
+        line-height: 26px
+    }
+
+    .ql-snow .ql-tooltip.ql-editing a.ql-preview, .ql-snow .ql-tooltip.ql-editing a.ql-remove {
+        display: none
+    }
+
+    .ql-snow .ql-tooltip.ql-editing input[type=text] {
+        display: inline-block
+    }
+
+    .ql-snow .ql-tooltip.ql-editing a.ql-action::after {
+        border-right: 0;
+        content: 'Save';
+        padding-right: 0
+    }
+
+    .ql-snow .ql-tooltip[data-mode=link]::before {
+        content: "Enter link:"
+    }
+
+    .ql-snow .ql-tooltip[data-mode=formula]::before {
+        content: "Enter formula:"
+    }
+
+    .ql-snow .ql-tooltip[data-mode=video]::before {
+        content: "Enter video:"
+    }
+
+.ql-snow a {
+    color: #06c
+}
+
+.ql-container.ql-snow {
+    border: 1px solid #ccc
+}
+
+:root {
+    --tagify-dd-color-primary: rgb(53,149,246);
+    --tagify-dd-bg-color: white
+}
+
+.tagify {
+    --tags-border-color: #DDD;
+    --tags-hover-border-color: #CCC;
+    --tags-focus-border-color: #3595f6;
+    --tag-bg: #E5E5E5;
+    --tag-hover: #D3E2E2;
+    --tag-text-color: black;
+    --tag-text-color--edit: black;
+    --tag-pad: 0.3em 0.5em;
+    --tag-inset-shadow-size: 1.1em;
+    --tag-invalid-color: #D39494;
+    --tag-invalid-bg: rgba(211, 148, 148, 0.5);
+    --tag-remove-bg: rgba(211, 148, 148, 0.3);
+    --tag-remove-btn-color: black;
+    --tag-remove-btn-bg: none;
+    --tag-remove-btn-bg--hover: #c77777;
+    --input-color: inherit;
+    --tag--min-width: 1ch;
+    --tag--max-width: auto;
+    --tag-hide-transition: 0.3s;
+    --placeholder-color: rgba(0, 0, 0, 0.4);
+    --placeholder-color-focus: rgba(0, 0, 0, 0.25);
+    --loader-size: .8em;
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    border: 1px solid #ddd;
+    border: 1px solid var(--tags-border-color);
+    padding: 0;
+    line-height: 1.1;
+    cursor: text;
+    outline: 0;
+    position: relative;
+    box-sizing: border-box;
+    transition: .1s
+}
+
+@keyframes tags--bump {
+    30% {
+        transform: scale(1.2)
+    }
+}
+
+@keyframes rotateLoader {
+    to {
+        transform: rotate(1turn)
+    }
+}
+
+.tagify:hover {
+    border-color: #ccc;
+    border-color: var(--tags-hover-border-color)
+}
+
+.tagify.tagify--focus {
+    transition: 0s;
+    border-color: #3595f6;
+    border-color: var(--tags-focus-border-color)
+}
+
+.tagify[readonly]:not(.tagify--mix) {
+    cursor: default
+}
+
+    .tagify[readonly]:not(.tagify--mix) > .tagify__input {
+        visibility: hidden;
+        width: 0;
+        margin: 5px 0
+    }
+
+    .tagify[readonly]:not(.tagify--mix) .tagify__tag > div {
+        padding: .3em .5em;
+        padding: var(--tag-pad)
+    }
+
+        .tagify[readonly]:not(.tagify--mix) .tagify__tag > div::before {
+            background: linear-gradient(45deg,var(--tag-bg) 25%,transparent 25%,transparent 50%,var(--tag-bg) 50%,var(--tag-bg) 75%,transparent 75%,transparent) 0/5px 5px;
+            box-shadow: none;
+            filter: brightness(.95)
+        }
+
+.tagify[readonly] .tagify__tag__removeBtn {
+    display: none
+}
+
+.tagify--loading .tagify__input::before {
+    content: none
+}
+
+.tagify--loading .tagify__input::after {
+    content: '';
+    vertical-align: middle;
+    opacity: 1;
+    width: .7em;
+    height: .7em;
+    width: var(--loader-size);
+    height: var(--loader-size);
+    border: 3px solid;
+    border-color: #eee #bbb #888 transparent;
+    border-radius: 50%;
+    animation: rotateLoader .4s infinite linear;
+    margin: -2px 0 -2px .5em
+}
+
+.tagify--loading .tagify__input:empty::after {
+    margin-left: 0
+}
+
+.tagify + input, .tagify + textarea {
+    display: none !important
+}
+
+.tagify__tag {
+    display: inline-flex;
+    align-items: center;
+    margin: 5px 0 5px 5px;
+    position: relative;
+    z-index: 1;
+    outline: 0;
+    cursor: default;
+    transition: .13s ease-out
+}
+
+    .tagify__tag > div {
+        vertical-align: top;
+        box-sizing: border-box;
+        max-width: 100%;
+        padding: .3em .5em;
+        padding: var(--tag-pad,.3em .5em);
+        color: #000;
+        color: var(--tag-text-color,#000);
+        line-height: inherit;
+        border-radius: 3px;
+        white-space: nowrap;
+        transition: .13s ease-out
+    }
+
+        .tagify__tag > div > * {
+            white-space: pre-wrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: inline-block;
+            vertical-align: top;
+            min-width: 1ch;
+            max-width: auto;
+            min-width: var(--tag--min-width,1ch);
+            max-width: var(--tag--max-width,auto);
+            transition: .8s ease,.1s color
+        }
+
+        .tagify__tag > div > [contenteditable] {
+            outline: 0;
+            -webkit-user-select: text;
+            user-select: text;
+            cursor: text;
+            margin: -2px;
+            padding: 2px;
+            max-width: 350px
+        }
+
+        .tagify__tag > div::before {
+            content: '';
+            position: absolute;
+            border-radius: inherit;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            pointer-events: none;
+            transition: 120ms ease;
+            animation: tags--bump .3s ease-out 1;
+            box-shadow: 0 0 0 1.1em #e5e5e5 inset;
+            box-shadow: 0 0 0 var(--tag-inset-shadow-size,1.1em) var(--tag-bg,#e5e5e5) inset
+        }
+
+    .tagify__tag:hover:not([readonly]) div::before {
+        top: -2px;
+        right: -2px;
+        bottom: -2px;
+        left: -2px;
+        box-shadow: 0 0 0 1.1em #d3e2e2 inset;
+        box-shadow: 0 0 0 var(--tag-inset-shadow-size,1.1em) var(--tag-hover,#d3e2e2) inset
+    }
+
+.tagify__tag--loading {
+    pointer-events: none
+}
+
+    .tagify__tag--loading .tagify__tag__removeBtn {
+        display: none
+    }
+
+    .tagify__tag--loading::after {
+        --loader-size: .4em;
+        content: '';
+        vertical-align: middle;
+        opacity: 1;
+        width: .7em;
+        height: .7em;
+        width: var(--loader-size);
+        height: var(--loader-size);
+        border: 3px solid;
+        border-color: #eee #bbb #888 transparent;
+        border-radius: 50%;
+        animation: rotateLoader .4s infinite linear;
+        margin: 0 .5em 0 -.1em
+    }
+
+.tagify__tag--flash div::before {
+    animation: none
+}
+
+.tagify__tag--hide {
+    width: 0 !important;
+    padding-left: 0;
+    padding-right: 0;
+    margin-left: 0;
+    margin-right: 0;
+    opacity: 0;
+    transform: scale(0);
+    transition: .3s;
+    transition: var(--tag-hide-transition,.3s);
+    pointer-events: none
+}
+
+    .tagify__tag--hide > div > * {
+        white-space: nowrap
+    }
+
+.tagify__tag.tagify--noAnim > div::before {
+    animation: none
+}
+
+.tagify__tag.tagify--notAllowed:not(.tagify__tag--editable) div > span {
+    opacity: .5
+}
+
+.tagify__tag.tagify--notAllowed:not(.tagify__tag--editable) div::before {
+    box-shadow: 0 0 0 1.1em rgba(211,148,148,.5) inset !important;
+    box-shadow: 0 0 0 var(--tag-inset-shadow-size,1.1em) var(--tag-invalid-bg,rgba(211,148,148,.5)) inset !important;
+    transition: .2s
+}
+
+.tagify__tag[readonly] .tagify__tag__removeBtn {
+    display: none
+}
+
+.tagify__tag[readonly] > div::before {
+    background: linear-gradient(45deg,var(--tag-bg) 25%,transparent 25%,transparent 50%,var(--tag-bg) 50%,var(--tag-bg) 75%,transparent 75%,transparent) 0/5px 5px;
+    box-shadow: none;
+    filter: brightness(.95)
+}
+
+.tagify__tag--editable > div {
+    color: #000;
+    color: var(--tag-text-color--edit,#000)
+}
+
+    .tagify__tag--editable > div::before {
+        box-shadow: 0 0 0 2px #d3e2e2 inset !important;
+        box-shadow: 0 0 0 2px var(--tag-hover,#d3e2e2) inset !important
+    }
+
+.tagify__tag--editable > .tagify__tag__removeBtn {
+    pointer-events: none
+}
+
+    .tagify__tag--editable > .tagify__tag__removeBtn::after {
+        opacity: 0;
+        transform: translateX(100%) translateX(5px)
+    }
+
+.tagify__tag--editable.tagify--invalid > div::before {
+    box-shadow: 0 0 0 2px #d39494 inset !important;
+    box-shadow: 0 0 0 2px var(--tag-invalid-color,#d39494) inset !important
+}
+
+.tagify__tag__removeBtn {
+    order: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50px;
+    cursor: pointer;
+    font: 14px/1 Arial;
+    background: 0 0;
+    background: var(--tag-remove-btn-bg,none);
+    color: #000;
+    color: var(--tag-remove-btn-color,#000);
+    width: 14px;
+    height: 14px;
+    margin-right: 4.66667px;
+    margin-left: -4.66667px;
+    overflow: hidden;
+    transition: .2s ease-out
+}
+
+    .tagify__tag__removeBtn::after {
+        content: "\00D7";
+        transition: .3s,color 0s
+    }
+
+    .tagify__tag__removeBtn:hover {
+        color: #fff;
+        background: #c77777;
+        background: var(--tag-remove-btn-bg--hover,#c77777)
+    }
+
+        .tagify__tag__removeBtn:hover + div > span {
+            opacity: .5
+        }
+
+        .tagify__tag__removeBtn:hover + div::before {
+            box-shadow: 0 0 0 1.1em rgba(211,148,148,.3) inset !important;
+            box-shadow: 0 0 0 var(--tag-inset-shadow-size,1.1em) var(--tag-remove-bg,rgba(211,148,148,.3)) inset !important;
+            transition: box-shadow .2s
+        }
+
+.tagify:not(.tagify--mix) .tagify__input br {
+    display: none
+}
+
+.tagify:not(.tagify--mix) .tagify__input * {
+    display: inline;
+    white-space: nowrap
+}
+
+.tagify__input {
+    flex-grow: 1;
+    display: inline-block;
+    min-width: 110px;
+    margin: 5px;
+    padding: .3em .5em;
+    padding: var(--tag-pad,.3em .5em);
+    line-height: inherit;
+    position: relative;
+    white-space: pre-wrap;
+    color: inherit;
+    color: var(--input-color,inherit);
+    box-sizing: inherit
+}
+
+    .tagify__input:empty::before {
+        transition: .2s ease-out;
+        opacity: 1;
+        transform: none;
+        display: inline-block;
+        width: auto
+    }
+
+.tagify--mix .tagify__input:empty::before {
+    display: inline-block
+}
+
+.tagify__input:focus {
+    outline: 0
+}
+
+    .tagify__input:focus::before {
+        transition: .2s ease-out;
+        opacity: 0;
+        transform: translatex(6px)
+    }
+
+@media all and (-ms-high-contrast:none),(-ms-high-contrast:active) {
+    .tagify__input:focus::before {
+        display: none
+    }
+}
+
+@supports (-ms-ime-align:auto) {
+    .tagify__input:focus::before {
+        display: none
+    }
+}
+
+.tagify__input:focus:empty::before {
+    transition: .2s ease-out;
+    opacity: 1;
+    transform: none;
+    color: rgba(0,0,0,.25);
+    color: var(--placeholder-color-focus)
+}
+
+@-moz-document url-prefix() {
+    .tagify__input:focus:empty::after {
+        display: none
+    }
+}
+
+.tagify__input::before {
+    content: attr(data-placeholder);
+    height: 1em;
+    line-height: 1em;
+    margin: auto 0;
+    z-index: 1;
+    color: rgba(0,0,0,.4);
+    color: var(--placeholder-color);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    position: absolute
+}
+
+.tagify--mix .tagify__input::before {
+    display: none;
+    position: static;
+    line-height: inherit
+}
+
+.tagify__input::after {
+    content: attr(data-suggest);
+    display: inline-block;
+    white-space: pre;
+    color: #000;
+    opacity: .3;
+    pointer-events: none;
+    max-width: 100px
+}
+
+.tagify__input .tagify__tag {
+    margin: 0
+}
+
+    .tagify__input .tagify__tag > div {
+        padding-top: 0;
+        padding-bottom: 0
+    }
+
+.tagify--mix {
+    display: block
+}
+
+    .tagify--mix .tagify__input {
+        padding: 5px;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        line-height: 1.5
+    }
+
+        .tagify--mix .tagify__input::before {
+            height: auto
+        }
+
+        .tagify--mix .tagify__input::after {
+            content: none
+        }
+
+.tagify--select::after {
+    content: '>';
+    opacity: .5;
+    position: absolute;
+    top: 50%;
+    right: 0;
+    bottom: 0;
+    font: 16px monospace;
+    line-height: 8px;
+    height: 8px;
+    pointer-events: none;
+    transform: translate(-150%,-50%) scaleX(1.2) rotate(90deg);
+    transition: .2s ease-in-out
+}
+
+.tagify--select[aria-expanded=true]::after {
+    transform: translate(-150%,-50%) rotate(270deg) scaleY(1.2)
+}
+
+.tagify--select .tagify__tag {
+    position: absolute;
+    top: 0;
+    right: 1.8em;
+    bottom: 0
+}
+
+    .tagify--select .tagify__tag div {
+        display: none
+    }
+
+.tagify--select .tagify__input {
+    width: 100%
+}
+
+.tagify--invalid {
+    --tags-border-color: #D39494
+}
+
+.tagify__dropdown {
+    position: absolute;
+    z-index: 9999;
+    transform: translateY(1px);
+    overflow: hidden
+}
+
+    .tagify__dropdown[placement=top] {
+        margin-top: 0;
+        transform: translateY(-100%)
+    }
+
+        .tagify__dropdown[placement=top] .tagify__dropdown__wrapper {
+            border-top-width: 1px;
+            border-bottom-width: 0
+        }
+
+    .tagify__dropdown[position=text] {
+        box-shadow: 0 0 0 3px rgba(var(--tagify-dd-color-primary),.1);
+        font-size: .9em
+    }
+
+        .tagify__dropdown[position=text] .tagify__dropdown__wrapper {
+            border-width: 1px
+        }
+
+.tagify__dropdown__wrapper {
+    max-height: 300px;
+    overflow: hidden;
+    background: #fff;
+    background: var(--tagify-dd-bg-color);
+    border: 1px solid #3595f6;
+    border-color: var(--tagify-dd-color-primary);
+    border-top-width: 0;
+    box-shadow: 0 2px 4px -2px rgba(0,0,0,.2);
+    transition: .25s cubic-bezier(0,1,.5,1)
+}
+
+    .tagify__dropdown__wrapper:hover {
+        overflow: auto
+    }
+
+.tagify__dropdown--initial .tagify__dropdown__wrapper {
+    max-height: 20px;
+    transform: translateY(-1em)
+}
+
+.tagify__dropdown--initial[placement=top] .tagify__dropdown__wrapper {
+    transform: translateY(2em)
+}
+
+.tagify__dropdown__item {
+    box-sizing: inherit;
+    padding: .3em .5em;
+    margin: 1px;
+    cursor: pointer;
+    border-radius: 2px;
+    position: relative;
+    outline: 0
+}
+
+.tagify__dropdown__item--active {
+    background: #3595f6;
+    background: var(--tagify-dd-color-primary);
+    color: #fff
+}
+
+.tagify__dropdown__item:active {
+    filter: brightness(105%)
+}
+
+.md-editor {
+    display: block;
+    border: 1px solid #ddd
+}
+
+    .md-editor .md-footer, .md-editor > .md-header {
+        display: block;
+        padding: 6px 4px;
+        background: #f5f5f5
+    }
+
+    .md-editor > .md-header {
+        margin: 0
+    }
+
+    .md-editor > .md-preview {
+        background: #fff;
+        border-top: 1px dashed #ddd;
+        border-bottom: 1px dashed #ddd;
+        min-height: 10px;
+        overflow: auto
+    }
+
+    .md-editor > textarea {
+        font-family: Menlo,Monaco,Consolas,"Courier New",monospace;
+        font-size: 14px;
+        outline: 0;
+        margin: 0;
+        display: block;
+        padding: 0;
+        width: 100%;
+        border: 0;
+        border-top: 1px dashed #ddd;
+        border-bottom: 1px dashed #ddd;
+        border-radius: 0;
+        box-shadow: none;
+        background: #eee
+    }
+
+        .md-editor > textarea:focus {
+            box-shadow: none;
+            background: #fff
+        }
+
+    .md-editor.active {
+        border-color: #66afe9;
+        outline: 0;
+        -webkit-box-shadow: inset 0 1px 1px rgba(0,0,0,.075),0 0 8px rgba(102,175,233,.6);
+        box-shadow: inset 0 1px 1px rgba(0,0,0,.075),0 0 8px rgba(102,175,233,.6)
+    }
+
+    .md-editor .md-controls {
+        float: right;
+        padding: 3px
+    }
+
+        .md-editor .md-controls .md-control {
+            right: 5px;
+            color: #bebebe;
+            padding: 3px 3px 3px 10px
+        }
+
+            .md-editor .md-controls .md-control:hover {
+                color: #333
+            }
+
+    .md-editor.md-fullscreen-mode {
+        width: 100%;
+        height: 100%;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 99999;
+        padding: 60px 30px 15px;
+        background: #fff !important;
+        border: 0 !important
+    }
+
+        .md-editor.md-fullscreen-mode .md-footer {
+            display: none
+        }
+
+        .md-editor.md-fullscreen-mode .md-input, .md-editor.md-fullscreen-mode .md-preview {
+            margin: 0 auto !important;
+            height: 100% !important;
+            font-size: 20px !important;
+            padding: 20px !important;
+            color: #999;
+            line-height: 1.6em !important;
+            resize: none !important;
+            box-shadow: none !important;
+            background: #fff !important;
+            border: 0 !important
+        }
+
+        .md-editor.md-fullscreen-mode .md-preview {
+            color: #333;
+            overflow: auto
+        }
+
+        .md-editor.md-fullscreen-mode .md-input:focus, .md-editor.md-fullscreen-mode .md-input:hover {
+            color: #333;
+            background: #fff !important
+        }
+
+        .md-editor.md-fullscreen-mode .md-header {
+            background: 0 0;
+            text-align: center;
+            position: fixed;
+            width: 100%;
+            top: 20px
+        }
+
+        .md-editor.md-fullscreen-mode .btn-group {
+            float: none
+        }
+
+        .md-editor.md-fullscreen-mode .btn {
+            border: 0;
+            background: 0 0;
+            color: #b3b3b3
+        }
+
+            .md-editor.md-fullscreen-mode .btn.active, .md-editor.md-fullscreen-mode .btn:active, .md-editor.md-fullscreen-mode .btn:focus, .md-editor.md-fullscreen-mode .btn:hover {
+                box-shadow: none;
+                color: #333
+            }
+
+        .md-editor.md-fullscreen-mode .md-fullscreen-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            text-align: right;
+            z-index: 1002;
+            display: block
+        }
+
+            .md-editor.md-fullscreen-mode .md-fullscreen-controls a {
+                color: #b3b3b3;
+                clear: right;
+                margin: 10px;
+                width: 30px;
+                height: 30px;
+                text-align: center
+            }
+
+                .md-editor.md-fullscreen-mode .md-fullscreen-controls a:hover {
+                    color: #333;
+                    text-decoration: none
+                }
+
+        .md-editor.md-fullscreen-mode .md-editor {
+            height: 100% !important;
+            position: relative
+        }
+
+    .md-editor .md-fullscreen-controls {
+        display: none
+    }
+
+.md-nooverflow {
+    overflow: hidden;
+    position: fixed;
+    width: 100%
+}
+
+
+.dropzone, .dropzone * {
+    box-sizing: border-box
+}
+
+.dropzone {
+    min-height: 150px;
+    border: 2px solid rgba(0,0,0,.3);
+    background: #fff;
+    padding: 20px 20px
+}
+
+    .dropzone.dz-clickable {
+        cursor: pointer
+    }
+
+        .dropzone.dz-clickable * {
+            cursor: default
+        }
+
+        .dropzone.dz-clickable .dz-message, .dropzone.dz-clickable .dz-message * {
+            cursor: pointer
+        }
+
+    .dropzone.dz-started .dz-message {
+        display: none
+    }
+
+    .dropzone.dz-drag-hover {
+        border-style: solid
+    }
+
+        .dropzone.dz-drag-hover .dz-message {
+            opacity: .5
+        }
+
+    .dropzone .dz-message {
+        text-align: center;
+        margin: 2em 0
+    }
+
+        .dropzone .dz-message .dz-button {
+            background: 0 0;
+            color: inherit;
+            border: none;
+            padding: 0;
+            font: inherit;
+            cursor: pointer;
+            outline: inherit
+        }
+
+    .dropzone .dz-preview {
+        position: relative;
+        display: inline-block;
+        vertical-align: top;
+        margin: 16px;
+        min-height: 100px
+    }
+
+        .dropzone .dz-preview:hover {
+            z-index: 1000
+        }
+
+            .dropzone .dz-preview:hover .dz-details {
+                opacity: 1
+            }
+
+        .dropzone .dz-preview.dz-file-preview .dz-image {
+            border-radius: 20px;
+            background: #999;
+            background: linear-gradient(to bottom,#eee,#ddd)
+        }
+
+        .dropzone .dz-preview.dz-file-preview .dz-details {
+            opacity: 1
+        }
+
+        .dropzone .dz-preview.dz-image-preview {
+            background: #fff
+        }
+
+            .dropzone .dz-preview.dz-image-preview .dz-details {
+                -webkit-transition: opacity .2s linear;
+                -moz-transition: opacity .2s linear;
+                -ms-transition: opacity .2s linear;
+                -o-transition: opacity .2s linear;
+                transition: opacity .2s linear
+            }
+
+        .dropzone .dz-preview .dz-remove {
+            font-size: 14px;
+            text-align: center;
+            display: block;
+            cursor: pointer;
+            border: none
+        }
+
+            .dropzone .dz-preview .dz-remove:hover {
+                text-decoration: underline
+            }
+
+        .dropzone .dz-preview:hover .dz-details {
+            opacity: 1
+        }
+
+        .dropzone .dz-preview .dz-details {
+            z-index: 20;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            font-size: 13px;
+            min-width: 100%;
+            max-width: 100%;
+            padding: 2em 1em;
+            text-align: center;
+            color: rgba(0,0,0,.9);
+            line-height: 150%
+        }
+
+            .dropzone .dz-preview .dz-details .dz-size {
+                margin-bottom: 1em;
+                font-size: 16px
+            }
+
+            .dropzone .dz-preview .dz-details .dz-filename {
+                white-space: nowrap
+            }
+
+                .dropzone .dz-preview .dz-details .dz-filename:hover span {
+                    border: 1px solid rgba(200,200,200,.8);
+                    background-color: rgba(255,255,255,.8)
+                }
+
+                .dropzone .dz-preview .dz-details .dz-filename:not(:hover) {
+                    overflow: hidden;
+                    text-overflow: ellipsis
+                }
+
+                    .dropzone .dz-preview .dz-details .dz-filename:not(:hover) span {
+                        border: 1px solid transparent
+                    }
+
+                .dropzone .dz-preview .dz-details .dz-filename span, .dropzone .dz-preview .dz-details .dz-size span {
+                    background-color: rgba(255,255,255,.4);
+                    padding: 0 .4em;
+                    border-radius: 3px
+                }
+
+        .dropzone .dz-preview:hover .dz-image img {
+            -webkit-transform: scale(1.05,1.05);
+            -moz-transform: scale(1.05,1.05);
+            -ms-transform: scale(1.05,1.05);
+            -o-transform: scale(1.05,1.05);
+            transform: scale(1.05,1.05);
+            -webkit-filter: blur(8px);
+            filter: blur(8px)
+        }
+
+        .dropzone .dz-preview .dz-image {
+            border-radius: 20px;
+            overflow: hidden;
+            width: 120px;
+            height: 120px;
+            position: relative;
+            display: block;
+            z-index: 10
+        }
+
+            .dropzone .dz-preview .dz-image img {
+                display: block
+            }
+
+        .dropzone .dz-preview.dz-success .dz-success-mark {
+            -webkit-animation: passing-through 3s cubic-bezier(.77,0,.175,1);
+            -moz-animation: passing-through 3s cubic-bezier(.77,0,.175,1);
+            -ms-animation: passing-through 3s cubic-bezier(.77,0,.175,1);
+            -o-animation: passing-through 3s cubic-bezier(.77,0,.175,1);
+            animation: passing-through 3s cubic-bezier(.77,0,.175,1)
+        }
+
+        .dropzone .dz-preview.dz-error .dz-error-mark {
+            opacity: 1;
+            -webkit-animation: slide-in 3s cubic-bezier(.77,0,.175,1);
+            -moz-animation: slide-in 3s cubic-bezier(.77,0,.175,1);
+            -ms-animation: slide-in 3s cubic-bezier(.77,0,.175,1);
+            -o-animation: slide-in 3s cubic-bezier(.77,0,.175,1);
+            animation: slide-in 3s cubic-bezier(.77,0,.175,1)
+        }
+
+        .dropzone .dz-preview .dz-error-mark, .dropzone .dz-preview .dz-success-mark {
+            pointer-events: none;
+            opacity: 0;
+            z-index: 500;
+            position: absolute;
+            display: block;
+            top: 50%;
+            left: 50%;
+            margin-left: -27px;
+            margin-top: -27px
+        }
+
+            .dropzone .dz-preview .dz-error-mark svg, .dropzone .dz-preview .dz-success-mark svg {
+                display: block;
+                width: 54px;
+                height: 54px
+            }
+
+        .dropzone .dz-preview.dz-processing .dz-progress {
+            opacity: 1;
+            -webkit-transition: all .2s linear;
+            -moz-transition: all .2s linear;
+            -ms-transition: all .2s linear;
+            -o-transition: all .2s linear;
+            transition: all .2s linear
+        }
+
+        .dropzone .dz-preview.dz-complete .dz-progress {
+            opacity: 0;
+            -webkit-transition: opacity .4s ease-in;
+            -moz-transition: opacity .4s ease-in;
+            -ms-transition: opacity .4s ease-in;
+            -o-transition: opacity .4s ease-in;
+            transition: opacity .4s ease-in
+        }
+
+        .dropzone .dz-preview:not(.dz-processing) .dz-progress {
+            -webkit-animation: pulse 6s ease infinite;
+            -moz-animation: pulse 6s ease infinite;
+            -ms-animation: pulse 6s ease infinite;
+            -o-animation: pulse 6s ease infinite;
+            animation: pulse 6s ease infinite
+        }
+
+        .dropzone .dz-preview .dz-progress {
+            opacity: 1;
+            z-index: 1000;
+            pointer-events: none;
+            position: absolute;
+            height: 16px;
+            left: 50%;
+            top: 50%;
+            margin-top: -8px;
+            width: 80px;
+            margin-left: -40px;
+            background: rgba(255,255,255,.9);
+            -webkit-transform: scale(1);
+            border-radius: 8px;
+            overflow: hidden
+        }
+
+            .dropzone .dz-preview .dz-progress .dz-upload {
+                background: #333;
+                background: linear-gradient(to bottom,#666,#444);
+                position: absolute;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: 0;
+                -webkit-transition: width .3s ease-in-out;
+                -moz-transition: width .3s ease-in-out;
+                -ms-transition: width .3s ease-in-out;
+                -o-transition: width .3s ease-in-out;
+                transition: width .3s ease-in-out
+            }
+
+        .dropzone .dz-preview.dz-error .dz-error-message {
+            display: block
+        }
+
+        .dropzone .dz-preview.dz-error:hover .dz-error-message {
+            opacity: 1;
+            pointer-events: auto
+        }
+
+        .dropzone .dz-preview .dz-error-message {
+            pointer-events: none;
+            z-index: 1000;
+            position: absolute;
+            display: block;
+            display: none;
+            opacity: 0;
+            -webkit-transition: opacity .3s ease;
+            -moz-transition: opacity .3s ease;
+            -ms-transition: opacity .3s ease;
+            -o-transition: opacity .3s ease;
+            transition: opacity .3s ease;
+            border-radius: 8px;
+            font-size: 13px;
+            top: 130px;
+            left: -10px;
+            width: 140px;
+            background: #be2626;
+            background: linear-gradient(to bottom,#be2626,#a92222);
+            padding: .5em 1.2em;
+            color: #fff
+        }
+
+            .dropzone .dz-preview .dz-error-message:after {
+                content: '';
+                position: absolute;
+                top: -6px;
+                left: 64px;
+                width: 0;
+                height: 0;
+                border-left: 6px solid transparent;
+                border-right: 6px solid transparent;
+                border-bottom: 6px solid #be2626
+            }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.dropzone {
+    min-height: auto
+}
+
+    .dropzone.dropzone-default {
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        border: 2px dashed #eff2f5;
+        border-radius: .65rem
+    }
+
+        .dropzone.dropzone-default .dropzone-msg-title {
+            color: #3f4254;
+            margin: 0 0 5px 0;
+            padding: 0;
+            font-weight: 500;
+            font-size: 1.2rem
+        }
+
+        .dropzone.dropzone-default .dropzone-msg-desc {
+            color: #a1a5b7;
+            font-weight: 400;
+            font-size: 1rem
+        }
+
+        .dropzone.dropzone-default .dz-preview .dz-image {
+            border-radius: .65rem
+        }
+
+        .dropzone.dropzone-default .dz-remove {
+            color: #7e8299;
+            font-size: 1px;
+            font-weight: 500;
+            transition: color .2s ease,background-color .2s ease
+        }
+
+            .dropzone.dropzone-default .dz-remove:hover {
+                transition: color .2s ease,background-color .2s ease;
+                color: #20d489
+            }
+
+        .dropzone.dropzone-default.dropzone-white {
+            border-color: #fff
+        }
+
+        .dropzone.dropzone-default.dropzone-primary {
+            border-color: #20d489
+        }
+
+        .dropzone.dropzone-default.dropzone-light {
+            border-color: #f5f8fa
+        }
+
+        .dropzone.dropzone-default.dropzone-secondary {
+            border-color: #e4e6ef
+        }
+
+        .dropzone.dropzone-default.dropzone-success {
+            border-color: #00a3ff
+        }
+
+        .dropzone.dropzone-default.dropzone-info {
+            border-color: #5710b2
+        }
+
+        .dropzone.dropzone-default.dropzone-warning {
+            border-color: #ffc700
+        }
+
+        .dropzone.dropzone-default.dropzone-danger {
+            border-color: #f1416c
+        }
+
+        .dropzone.dropzone-default.dropzone-dark {
+            border-color: #181c32
+        }
+
+    .dropzone.dropzone-multi {
+        border: 0;
+        padding: 0
+    }
+
+        .dropzone.dropzone-multi .dz-message {
+            display: none
+        }
+
+        .dropzone.dropzone-multi .dropzone-panel .dropzone-remove-all, .dropzone.dropzone-multi .dropzone-panel .dropzone-upload {
+            display: none
+        }
+
+        .dropzone.dropzone-multi .dropzone-item {
+            display: flex;
+            align-items: center;
+            margin-top: .75rem;
+            border-radius: .65rem;
+            padding: .5rem 1rem;
+            background-color: #f5f8fa
+        }
+
+            .dropzone.dropzone-multi .dropzone-item .dropzone-file {
+                flex-grow: 1
+            }
+
+                .dropzone.dropzone-multi .dropzone-item .dropzone-file .dropzone-filename {
+                    font-size: .9rem;
+                    font-weight: 500;
+                    color: #7e8299;
+                    text-overflow: ellipsis;
+                    margin-right: .5rem
+                }
+
+                    .dropzone.dropzone-multi .dropzone-item .dropzone-file .dropzone-filename b {
+                        font-size: .9rem;
+                        font-weight: 500;
+                        color: #a1a5b7
+                    }
+
+                .dropzone.dropzone-multi .dropzone-item .dropzone-file .dropzone-error {
+                    margin-top: .25rem;
+                    font-size: .9rem;
+                    font-weight: 400;
+                    color: #f1416c;
+                    text-overflow: ellipsis
+                }
+
+            .dropzone.dropzone-multi .dropzone-item .dropzone-progress {
+                width: 15%
+            }
+
+                .dropzone.dropzone-multi .dropzone-item .dropzone-progress .progress {
+                    height: 5px;
+                    transition: all .2s ease
+                }
+
+@media (prefers-reduced-motion:reduce) {
+    .dropzone.dropzone-multi .dropzone-item .dropzone-progress .progress {
+        transition: none
+    }
+}
+
+.dropzone.dropzone-multi .dropzone-item .dropzone-toolbar {
+    margin-left: 8rem;
+    display: flex;
+    flex-wrap: nowrap
+}
+
+    .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-cancel, .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-delete, .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-start {
+        /*height: 25px;
+        width: 25px;*/
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: color .2s ease,background-color .2s ease
+    }
+
+        .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-cancel i, .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-delete i, .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-start i {
+            transition: color .2s ease,background-color .2s ease;
+            font-size: .8rem;
+            color: #7e8299
+        }
+
+        .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-cancel:hover, .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-delete:hover, .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-start:hover {
+            transition: color .2s ease,background-color .2s ease
+        }
+
+            .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-cancel:hover i, .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-delete:hover i, .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-start:hover i {
+                color: #20d489
+            }
+
+    .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-start {
+        transition: color .2s ease,background-color .2s ease
     }

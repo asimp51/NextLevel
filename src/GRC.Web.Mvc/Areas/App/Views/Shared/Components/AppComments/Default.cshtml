@@ -18,7 +18,7 @@
 }
 
 
-@if (ModuleId == 2)
+@if (ModuleId == 2 || ModuleId==10)
 {
     <script>
         $("#commnetscounts").html(@Model.Count())
@@ -81,7 +81,7 @@
                 <div class="custom-control custom-checkbox custom-control-inline ml-auto hidden-sm-down">
                     <input type="checkbox" class="custom-control-input" id="defaultInline1">
                 </div>
-                <a id="submitreply" class="btn btn-info shadow-0 ml-auto waves-effect waves-themed Myreply">
+                <a id="submitreply" href="#" class="btn btn-success shadow-0 ml-auto waves-effect waves-themed Myreply">
                     @L("Post")
                 </a>
             </div>
@@ -306,9 +306,9 @@ else
     $('.custom-scroll').slimScroll(
         {
             position: 'right',
-            height: '300px',
+            height: '150px',
             railVisible: true,
-            alwaysVisible: true
+            alwaysVisible: false
         });
     CKEDITOR.replace('comment', {
       plugins: 'mentions,emoji,basicstyles,undo,link,wysiwygarea,toolbar, pastefromgdocs, pastefromlibreoffice, pastefromword',
@@ -316,7 +316,7 @@ else
         'http://cdn.ckeditor.com/4.19.1/full-all/contents.css',
         'https://ckeditor.com/docs/ckeditor4/4.19.1/examples/assets/mentions/contents.css'
       ],
-      height: 150,
+      height: 100,
       toolbar: [{
           name: 'document',
           items: ['Undo', 'Redo']
