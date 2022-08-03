@@ -290,6 +290,7 @@ namespace GRC.ObjectiveManagement
 
 			var filteredRiskActivities = (from o in _objectiveRepository.GetAll()
 										  join lo in _linkedObjectiveRepository.GetAll() on o.Id equals lo.LinkedObjectiveId
+										  where lo.ObjectiveId== id
 										  select new ObjectiveDto
 										  {
 											  Description = o.Description,

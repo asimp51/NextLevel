@@ -1606,13 +1606,14 @@ namespace GRC.Web.Areas.App.Startup
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.MRM, L("Meetings"), icon: "fal fa-handshake", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementReviews, L("Dashboard"), url: "App/ManagementReviews", icon: "fal fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MeetingSetup, L("Setup"), url: "App/ManagementReviews/Setup", icon: "fa fa-wrench")))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MeetingSetup, L("Setup"), url: "App/ManagementReviews/Setup", icon: "fa fa-wrench"))
               
             
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.QHSE, L("HSEMains"), icon: "fal fa-monitor-heart-rate", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSEMains))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.QHSE, L("HSEMains"), icon: "fal fa-monitor-heart-rate", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSEMains))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.HSEMains, L("Dashboard"), url: "App/HSEMains", icon: "fal fa-heart-rate", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSEMains)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.QHSESetup, L("Setup"), url: "App/HSEMains/Setup", icon: "fa fa-wrench")));
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEMains, L("Dashboard"), url: "App/HSEMains", icon: "fal fa-heart-rate", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSEMains)))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Application.QHSESetup, L("Setup"), url: "App/HSEMains/Setup", icon: "fa fa-wrench"))
+                          );
 
 
             //.AddItem(new MenuItemDefinition(AppPageNames.Common.LTMonitoringFrequencies, L("MonitoringFrequencies"), url: "App/LTMonitoringFrequencies", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LTMonitoringFrequencies)))

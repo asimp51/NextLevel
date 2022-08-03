@@ -197,7 +197,8 @@ namespace GRC.Web.Areas.App.Controllers
                 var kanban = new TaskKanban();
 
                 kanban.id = itm.Id.ToString();
-                kanban.title = itm.StatusName;
+                kanban.title1 = itm.StatusName;
+                kanban.title = (itm.StatusName == "New" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>"+ viewModel.Where(c => c.StatusName == "New").Count() + "</span>" : itm.StatusName == "In Progress" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "In Progress").Count() + "</span>" : itm.StatusName == "On Hold" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "On Hold").Count() + "</span>" : itm.StatusName == "Overdue" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Overdue").Count() + "</span>" : itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Completed").Count() + "</span>");
                 kanban.@class = (itm.StatusName == "New" ? "light-primary" : itm.StatusName == "In Progress" ? "light-danger" : itm.StatusName == "On Hold" ? "light-dark" :  itm.StatusName == "Overdue" ? "light-warning" : "light-success");
                 Datakanban.Add(kanban);
 
@@ -255,7 +256,7 @@ namespace GRC.Web.Areas.App.Controllers
                 }
 
                 var task = (from tk in Datakanban
-                            where tk.title == group1.Key.StatusName
+                            where tk.title1 == group1.Key.StatusName
                             select tk).FirstOrDefault();
                                                               
                  task.item = kanbanlist;

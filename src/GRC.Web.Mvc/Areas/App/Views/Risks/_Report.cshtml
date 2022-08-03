@@ -85,110 +85,119 @@
 
                 @foreach (var itm1 in itm.RiskHazards)
                 {
-                    <div class="row mt-4">
+        <div class="row mt-4">
 
-                        <div class="col-4 mb-3">
-                            <h6 class="form-label">@L("RiskImpact") :</h6>
-                            @if (itm1.RiskImpactFk != null)
-                            {
-                                @itm1.RiskImpactFk.Title
-                            }
-                            else
-                            {
-                                @string.Empty
-                            }
-                        </div>
-                        <div class="col-4 mb-3">
-                            <h6 class="form-label">@L("RiskType") :</h6>
-                            @if (itm1.RiskTypeFk != null)
-                            {
-                                @itm1.RiskTypeFk.Title
-                            }
-                            else
-                            {
-                                @string.Empty
-                            }
-                        </div>
-                        <div class="col-4 mb-3">
-                            <h6 class="form-label">@L("IsLegelConcern") :</h6>
-                            @(itm1.IsLegelConcern==1 ? "Yes" :"No")
-                        </div>
+            <div class="col-12">
+                <h6 class="form-label">@L("Hazard") :</h6>
+                
+                    @itm1.Description
+               
+            </div>
+        </div>
+                        <div class="row mt-4">
 
-                        <div class="col-12 mb-3">
-                            <h6 class="form-label">@L("ExistingControls") :</h6>
-                            @itm1.ExistingControls
-                        </div>
-                        <div class="col-6 mb-3">
-                            <h6 class="form-label">@L("BaseRiskRatingName") :</h6>
-                            <div class="col-6 col-xl-3 d-sm-flex align-items-center">
-                                <div class="p-2 mr-3  rounded" style="background-color:@itm1.BaseRiskRatingColor">
-                                    <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">5,3,1,7,9</span><svg class="peity" height="27" width="27"><rect data-value="5" fill="#fff" x="0.54" y="12" width="4.32" height="15"></rect><rect data-value="3" fill="#fff" x="5.94" y="18" width="4.319999999999999" height="9"></rect><rect data-value="1" fill="#fff" x="11.34" y="24" width="4.32" height="3"></rect><rect data-value="7" fill="#fff" x="16.740000000000002" y="6" width="4.319999999999997" height="21"></rect><rect data-value="9" fill="#fff" x="22.139999999999997" y="0" width="4.320000000000004" height="27"></rect></svg>
-                                </div>
-                                <div>
-                                    <label class="fs-sm mb-0" style="white-space: nowrap;"> @itm1.BaseRiskRatingName</label>
-                                </div>
+                            <div class="col-4 mb-3">
+                                <h6 class="form-label">@L("RiskImpact") :</h6>
+                                @if (itm1.RiskImpactFk != null)
+                                {
+                                    @itm1.RiskImpactFk.Title
+                                }
+                                else
+                                {
+                                    @string.Empty
+                                }
+                            </div>
+                            <div class="col-4 mb-3">
+                                <h6 class="form-label">@L("RiskType") :</h6>
+                                @if (itm1.RiskTypeFk != null)
+                                {
+                                    @itm1.RiskTypeFk.Title
+                                }
+                                else
+                                {
+                                    @string.Empty
+                                }
+                            </div>
+                            <div class="col-4 mb-3">
+                                <h6 class="form-label">@L("IsLegelConcern") :</h6>
+                                @(itm1.IsLegelConcern==1 ? "Yes" :"No")
                             </div>
 
-                        </div>
-
-
-                        <div class="col-6 mb-3">
-                            <h6 class="form-label">@L("IsBaseRiskAcceptable") :</h6>
-                            @(itm1.IsBaseRiskAcceptable == 1 ?"Yes" :"No")
-                        </div>
-                        @*<div class="col-6 mb-3">
-                                <h6 class="form-label">@L("IsContigencyPlan") :</h6>
-                                @(Model.RiskHazard.IsContigencyPlan
+                            <div class="col-12 mb-3">
+                                <h6 class="form-label">@L("ExistingControls") :</h6>
+                                @itm1.ExistingControls
                             </div>
+                            <div class="col-6 mb-3">
+                                <h6 class="form-label">@L("BaseRiskRatingName") :</h6>
+                                <div class="col-6 col-xl-3 d-sm-flex align-items-center">
+                                    <div class="p-2 mr-3  rounded" style="background-color:@itm1.BaseRiskRatingColor">
+                                        <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">5,3,1,7,9</span><svg class="peity" height="27" width="27"><rect data-value="5" fill="#fff" x="0.54" y="12" width="4.32" height="15"></rect><rect data-value="3" fill="#fff" x="5.94" y="18" width="4.319999999999999" height="9"></rect><rect data-value="1" fill="#fff" x="11.34" y="24" width="4.32" height="3"></rect><rect data-value="7" fill="#fff" x="16.740000000000002" y="6" width="4.319999999999997" height="21"></rect><rect data-value="9" fill="#fff" x="22.139999999999997" y="0" width="4.320000000000004" height="27"></rect></svg>
+                                    </div>
+                                    <div>
+                                        <label class="fs-sm mb-0" style="white-space: nowrap;"> @itm1.BaseRiskRatingName</label>
+                                    </div>
+                                </div>
+
+                            </div>
+
 
                             <div class="col-6 mb-3">
-                                <h6 class="form-label">@L("ContigencyPlan") :</h6>
-                                @Model.RiskHazard.ContigencyPlan
-                            </div>*@
+                                <h6 class="form-label">@L("IsBaseRiskAcceptable") :</h6>
+                                @(itm1.IsBaseRiskAcceptable == 1 ?"Yes" :"No")
+                            </div>
+                            @*<div class="col-6 mb-3">
+                            <h6 class="form-label">@L("IsContigencyPlan") :</h6>
+                            @(Model.RiskHazard.IsContigencyPlan
+                        </div>
+
                         <div class="col-6 mb-3">
-                            <h6 class="form-label">@L("ResidualRiskRatingName") :</h6>
-                            <div class="col-6 col-xl-3 d-sm-flex align-items-center">
-                                <div class="p-2 mr-3  rounded" style="background-color:@itm1.ResidualRiskRatingColor">
-                                    <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">5,3,1,7,9</span><svg class="peity" height="27" width="27"><rect data-value="5" fill="#fff" x="0.54" y="12" width="4.32" height="15"></rect><rect data-value="3" fill="#fff" x="5.94" y="18" width="4.319999999999999" height="9"></rect><rect data-value="1" fill="#fff" x="11.34" y="24" width="4.32" height="3"></rect><rect data-value="7" fill="#fff" x="16.740000000000002" y="6" width="4.319999999999997" height="21"></rect><rect data-value="9" fill="#fff" x="22.139999999999997" y="0" width="4.320000000000004" height="27"></rect></svg>
+                            <h6 class="form-label">@L("ContigencyPlan") :</h6>
+                            @Model.RiskHazard.ContigencyPlan
+                        </div>*@
+                            <div class="col-6 mb-3">
+                                <h6 class="form-label">@L("ResidualRiskRatingName") :</h6>
+                                <div class="col-6 col-xl-3 d-sm-flex align-items-center">
+                                    <div class="p-2 mr-3  rounded" style="background-color:@itm1.ResidualRiskRatingColor">
+                                        <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">5,3,1,7,9</span><svg class="peity" height="27" width="27"><rect data-value="5" fill="#fff" x="0.54" y="12" width="4.32" height="15"></rect><rect data-value="3" fill="#fff" x="5.94" y="18" width="4.319999999999999" height="9"></rect><rect data-value="1" fill="#fff" x="11.34" y="24" width="4.32" height="3"></rect><rect data-value="7" fill="#fff" x="16.740000000000002" y="6" width="4.319999999999997" height="21"></rect><rect data-value="9" fill="#fff" x="22.139999999999997" y="0" width="4.320000000000004" height="27"></rect></svg>
+                                    </div>
+                                    <div>
+                                        <label class="fs-sm mb-0" style="white-space: nowrap;"> @itm1.ResidualRiskRatingName</label>
+                                    </div>
                                 </div>
-                                <div>
-                                    <label class="fs-sm mb-0" style="white-space: nowrap;"> @itm1.ResidualRiskRatingName</label>
-                                </div>
+
                             </div>
 
+
+                            <div class="col-6 mb-3">
+                                <h6 class="form-label">@L("IsResidualRiskAcceptable") :</h6>
+                                @(itm1.IsResidualRiskAcceptable ==1 ?"Yes" :"No")
+                            </div>
+
+
+
+
                         </div>
 
+                        }
+                        }
 
-                        <div class="col-6 mb-3">
-                            <h6 class="form-label">@L("IsResidualRiskAcceptable") :</h6>
-                            @(itm1.IsResidualRiskAcceptable ==1 ?"Yes" :"No")
+                        <div class="row mt-3">
+                            @await Component.InvokeAsync(typeof(RiskAnalyticsViewComponent), new { RiskId = Model.Risks[0].Id })
+
                         </div>
 
+                        <div class="row mt-3">
+                            <div class="col-md-12">
+                                @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent))
+
+
+                            </div>
+                        </div>
 
 
 
                     </div>
-
-                }
-            }
-
-        <div class="row mt-3">
-            @await Component.InvokeAsync(typeof(RiskAnalyticsViewComponent),new { RiskId= Model.Risks[0].Id })
-
-        </div>
-
-            <div class="row mt-3">
-                <div class="col-md-12">
-                    @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent))
-
-
                 </div>
-            </div>
-
-
-
-        </div>
-    </div>
 
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 </div>

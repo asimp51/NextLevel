@@ -125,9 +125,9 @@ namespace GRC.RiskManagement
 		 [AbpAuthorize(AppPermissions.Pages_RiskMatrixes_Create)]
 		 protected virtual async Task Create(CreateOrEditRiskMatrixDto input)
          {
-		var data = await _riskMatrixRepository.GetAll().Where(c=>c.IsDefault==true).FirstOrDefaultAsync();
-			data.IsDefault = false;
-			await _riskMatrixRepository.UpdateAsync(data);
+		//var data = await _riskMatrixRepository.GetAll().Where(c=>c.IsDefault==true).FirstOrDefaultAsync();
+		//	data.IsDefault = false;
+		//	await _riskMatrixRepository.UpdateAsync(data);
 			var riskMatrix = ObjectMapper.Map<RiskMatrix>(input);
 
 			

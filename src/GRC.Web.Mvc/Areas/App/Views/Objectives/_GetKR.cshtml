@@ -103,14 +103,14 @@
         });
 
         }
-        //$(document).on('click','.addKR',function (e) {
-        //    debugger
-        //    e.stopImmediatePropagation();
-        //    var button = $(this);
-        //    _createOrEditModalKr.open();
+        $(document).on('click','.addKR',function (e) {
+            debugger
+            e.stopImmediatePropagation();
+            var button = $(this);
+            _createOrEditModalKr.open();
 
 
-        //});
+        });
 
         var _createOrEditModalKr = new app.ModalManager({
             viewUrl: abp.appPath + 'App/KeyResults/CreateOrEditModal',

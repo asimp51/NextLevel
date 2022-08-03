@@ -10,7 +10,7 @@
     <div class="panel-container show">
         <div class="panel-content">
 
-            <table id="ObjectivesTable" class="table table-striped table-bordered  table-sm table-hover w-100">
+            <table id="ObjectivesTable1" class="table table-striped table-bordered  table-sm table-hover w-100">
                 <thead>
                     <tr>
                         <th><input name="select_all" type="checkbox"></th>
@@ -32,12 +32,12 @@
 
 </div>
 <script>
-    var _$objectivesTable = $('#ObjectivesTable');
+    var _$objectivesTable = $('#ObjectivesTable1');
 
     var _objectivesService = abp.services.app.objectives;
     var rows_selected = [];
 
-    var dataTable = _$objectivesTable.DataTable({
+    var dataTable1 = _$objectivesTable.DataTable({
         paging: true,
         serverSide: true,
         processing: true,
@@ -80,7 +80,7 @@
                 if (last !== group) {
 
                     $(rows).eq(i).before(
-                        '<tr class="group"><td colspan="5" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + group + '</td></tr>'
+                        '<tr class="group"><td colspan="5" style="font-weight:700;">' + group + '</td></tr>'
                     );
 
                     last = group;
@@ -219,21 +219,21 @@
 
 
 
-    $('#ObjectivesTable tbody').on('click', 'tr.group', function () {
-        var currentOrder = dataTable.order()[0];
+    $('#ObjectivesTable1 tbody').on('click', 'tr.group', function () {
+        var currentOrder = dataTable1.order()[0];
         if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
-            dataTable.order([groupColumn, 'desc']).draw();
+            dataTable1.order([groupColumn, 'desc']).draw();
         }
         else {
-            dataTable.order([groupColumn, 'asc']).draw();
+            dataTable1.order([groupColumn, 'asc']).draw();
         }
     });
 
-    $('#ObjectivesTable tbody').on('click', 'input[type="checkbox"]', function (e) {
+    $('#ObjectivesTable1 tbody').on('click', 'input[type="checkbox"]', function (e) {
         debugger;
         var $row = $(this).closest('tr');
         // Get row data
-        var data = dataTable.row($row).data();
+        var data = dataTable1.row($row).data();
 
         // Get row ID
         var rowId = data.objective.id;
@@ -312,22 +312,22 @@
         //populate Destination grid
         //  InventoryStockDestination(rows_selected)
         // Update state of "Select all" control
-        updateDataTableSelectAllCtrl(dataTable);
+        updateDataTableSelectAllCtrl(dataTable1);
 
         // Prevent click event from propagating to parent
         e.stopPropagation();
     });
     // Handle click on table cells with checkboxes
-    $('#ObjectivesTable').on('click', 'tbody td, thead th:first-child', function (e) {
+    $('#ObjectivesTable1').on('click', 'tbody td, thead th:first-child', function (e) {
         $(this).parent().find('input[type="checkbox"]').trigger('click');
     });
 
     // Handle click on "Select all" control
-    $('thead input[name="select_all"]', dataTable.table().container()).on('click', function (e) {
+    $('thead input[name="select_all"]', dataTable1.table().container()).on('click', function (e) {
         if (this.checked) {
-            $('#ObjectivesTable tbody input[type="checkbox"]:not(:checked)').trigger('click');
+            $('#ObjectivesTable1 tbody input[type="checkbox"]:not(:checked)').trigger('click');
         } else {
-            $('#ObjectivesTable tbody input[type="checkbox"]:checked').trigger('click');
+            $('#ObjectivesTable1 tbody input[type="checkbox"]:checked').trigger('click');
         }
 
         // Prevent click event from propagating to parent
@@ -335,9 +335,9 @@
     });
 
     // Handle table draw event
-    dataTable.on('draw', function () {
+    dataTable1.on('draw', function () {
         // Update state of "Select all" control
-        updateDataTableSelectAllCtrl(dataTable);
+        updateDataTableSelectAllCtrl(dataTable1);
     });
 
 
@@ -345,32 +345,6 @@
 
 
 
-    $('#CreateRiskReport').click(function () {
-        debugger
-        var IdsObj = rows_selected;// $(".riskspec").filter(":checked").map(function () { return this.id });
-
-        $.ajax({
-            type: "POST",
-            url: abp.appPath + 'App/Risks/GetRiskRegister',
-            dataType: "html",
-            data: { RiskId: IdsObj },
-            async: false,
-            success: function (data) {
-                //debugger
-                abp.ui.clearBusy();
-
-                $("#SelectedRegister").html("");
-                $("#SelectedRegister").html(data);
-                // record= data;
-
-
-            },
-            error: function (data) {
-
-            },
-        });
-
-    });
 
 
     // Updates "Select all" control in a data table

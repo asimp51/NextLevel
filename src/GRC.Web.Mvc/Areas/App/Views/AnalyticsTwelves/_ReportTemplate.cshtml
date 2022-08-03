@@ -124,7 +124,6 @@ else
     debugger;
     var Period = $("#Period1").val();
     var type = $("#Type1").val();
-    var pivot;
     pivot = new WebDataRocks({
         container: "#PivotTable",
         toolbar: true,
@@ -132,54 +131,54 @@ else
             dataSource: {
                 data: JSON.parse(Period),
             },
-            "slice": {
-                "rows": [{
-                    "uniqueName": "Date.Month"
-                }],
-                "columns": [{
-                    "uniqueName": "[Measures]"
-                }],
-                "measures": [{
-                    "uniqueName": "Income",
-                    "formula": "sum(\"Sales\") * sum(\"Unit Price\")",
-                    "individual": true,
-                    "caption": "Income",
-                    "format": "currency"
-                },
-                {
-                    "uniqueName": "Sales",
-                    "active": false,
-                    "format": "currency"
-                },
-                {
-                    "uniqueName": "Expenses",
-                    "format": "currency"
-                },
-                {
-                    "uniqueName": "Profit",
-                    "formula": "sum(\"Income\") - sum(\"Expenses\")",
-                    "individual": true,
-                    "caption": "Profit",
-                    "format": "currency"
-                }
-                ]
-            },
-            "formats": [{
-                "name": "",
-                "maxDecimalPlaces": 2
-            },
-            {
-                "name": "currency",
-                "decimalPlaces": 1,
-                "currencySymbol": "$"
-            }
-            ],
-            "options": {
-                "grid": {
-                    "showHeaders": false
-                },
-                "showAggregationLabels": false
-            }
+            //"slice": {
+            //    "rows": [{
+            //        "uniqueName": "Date.Month"
+            //    }],
+            //    "columns": [{
+            //        "uniqueName": "[Measures]"
+            //    }],
+            //    "measures": [{
+            //        "uniqueName": "Income",
+            //        "formula": "sum(\"Sales\") * sum(\"Unit Price\")",
+            //        "individual": true,
+            //        "caption": "Income",
+            //        "format": "currency"
+            //    },
+            //    {
+            //        "uniqueName": "Sales",
+            //        "active": false,
+            //        "format": "currency"
+            //    },
+            //    {
+            //        "uniqueName": "Expenses",
+            //        "format": "currency"
+            //    },
+            //    {
+            //        "uniqueName": "Profit",
+            //        "formula": "sum(\"Income\") - sum(\"Expenses\")",
+            //        "individual": true,
+            //        "caption": "Profit",
+            //        "format": "currency"
+            //    }
+            //    ]
+            //},
+            //"formats": [{
+            //    "name": "",
+            //    "maxDecimalPlaces": 2
+            //},
+            //{
+            //    "name": "currency",
+            //    "decimalPlaces": 1,
+            //    "currencySymbol": "$"
+            //}
+            //],
+            //"options": {
+            //    "grid": {
+            //        "showHeaders": false
+            //    },
+            //    "showAggregationLabels": false
+            //}
         },
         reportcomplete: function () {
             pivot.off("reportcomplete");
@@ -398,10 +397,7 @@ else
             }
         }
     });
-    function getReport() {
-        debugger;
-        alert(pivot.getReport());
-    }
+   
 </script>
 
     }

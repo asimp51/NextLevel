@@ -186,7 +186,7 @@
                             <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.objective.id}">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/Objectives/CreateOrEdit/${full.objective.id}' title='Click To Edit'>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='#' data-id="${full.objective.id}" title='Click To Edit'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
                        
@@ -412,6 +412,14 @@
             }
         });
 
+        $(document).on('click', '.editdata', function () {
+            var Id = $(this).attr("data-id");
+
+            _createOrEditObjective.open({ id: Id })
+        });
+
+
+
         function format(rowData) {
             debugger;
             var id = rowData.objective.id;
@@ -544,6 +552,11 @@
 
         });
 
+        var _createOrEditObjective = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/Objectives/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditObjectiveModal'
+        });
 
         var _createOrEditKR = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/Objectives/GetKR',

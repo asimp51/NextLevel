@@ -23,13 +23,13 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRiskHazardsAppService _riskHazardsAppService;
 		private readonly IRepository<User, long> _userRepository;
 
-		private readonly IRepository<RiskMatrix> _riskMatrixRepository;
+		private readonly IRiskMatrixesAppService _riskMatrixesAppService;
 
-		public RiskHazardsController(IRepository<RiskMatrix> riskMatrixRepository,IRepository<User, long> userRepository,IRiskHazardsAppService riskHazardsAppService)
+		public RiskHazardsController(IRiskMatrixesAppService riskMatrixesAppService, IRepository<User, long> userRepository,IRiskHazardsAppService riskHazardsAppService)
         {
             _riskHazardsAppService = riskHazardsAppService;
 			_userRepository = userRepository;
-			_riskMatrixRepository = riskMatrixRepository;
+			_riskMatrixesAppService = riskMatrixesAppService;
 		}
 
         public ActionResult Index()
@@ -103,27 +103,25 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("AddOrEdit", viewModel);
 		}
 
-		public async Task<PartialViewResult> RiskMatrixTool(bool IsTool = true)
+		public async Task<PartialViewResult> RiskMatrixTool(int id)
 		{
-			
-
-			return PartialView("RiskMatrixTool");
+			var MatrixList = await _riskHazardsAppService.GetAllMatrixDropdown();
+			ViewData["Matrix"] = MatrixList.Select(x => new SelectListItem()
+			{
+				Text = x.DisplayName,
+				Value = x.Id.ToString(),
+			}).ToList();
+			ViewBag.Id = id;
+			return PartialView("RiskMatrix");
 		}
 
 
 		public async Task<ViewComponentResult> GetTool(int? id,bool IsTool=true)
 		{
-			if (id == null)
-			{
-				var data = _riskMatrixRepository.GetAll().Where(c => c.IsDefault == true).FirstOrDefault();
-				return ViewComponent("RiskMatrixTool", new { IsTool = IsTool, id = data.Id });
+			
+				return ViewComponent("RiskMatrixTool", new { IsTool = IsTool, id = id });
 
-			}
-            else
-            {
-				var data = _riskMatrixRepository.GetAll().Where(c => c.Id == id).FirstOrDefault();
-				return ViewComponent("RiskMatrixTool", new { IsTool = IsTool, id = data.Id });
-			}
+		
 		}
 
 

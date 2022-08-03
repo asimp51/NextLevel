@@ -91,9 +91,9 @@ namespace GRC.Web.Areas.App.Controllers
 			if (id.HasValue){
 					getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int) id });
 				//ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
-				task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
-																		 where m.MasterRecordId == id
-																		 select m).ToList();
+				//task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
+				//														 where m.MasterRecordId == id
+				//														 select m).ToList();
 				//CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
 				//					  where m.ObjectiveId == id
 				//					  select m.Id).ToList();
@@ -129,6 +129,62 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return View(viewModel);
 			}
+
+
+		[AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
+		public async Task<ActionResult> CreateOrEditModal(int? id)
+		{
+			GetObjectiveForEditOutput getObjectiveForEditOutput;
+			List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
+			List<CreateOrEditKeyResultDto> task = new List<CreateOrEditKeyResultDto>();
+			CreateOrEditKeyResultDto Singletask = new CreateOrEditKeyResultDto();
+			List<int> CorporateObjective = null;
+
+
+			if (id.HasValue)
+			{
+				getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
+				//ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
+				//task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
+				//														 where m.MasterRecordId == id
+				//														 select m).ToList();
+				//CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
+				//					  where m.ObjectiveId == id
+				//					  select m.Id).ToList();
+			}
+			else
+			{
+				getObjectiveForEditOutput = new GetObjectiveForEditOutput
+				{
+					Objective = new CreateOrEditObjectiveDto()
+				};
+				ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdown();
+				getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
+				getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
+
+			}
+
+
+			var viewModel = new CreateOrEditObjectiveViewModel()
+			{
+				Objective = getObjectiveForEditOutput.Objective,
+				ObjectiveLevelLevelName = getObjectiveForEditOutput.ObjectiveLevelLevelName,
+				OrganizationUnitDisplayName = getObjectiveForEditOutput.OrganizationUnitDisplayName,
+				UserName = getObjectiveForEditOutput.UserName,
+				TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
+				ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(),
+				ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
+				ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
+				ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
+				KeyResult = task,
+				CorporateObjectiveList = await _objectivesAppService.GetAllCorporateObjectiveForTableDropdown(),
+				KeyResultSingle = Singletask,
+				LinkedCorporateObjective = CorporateObjective
+
+			};
+
+			return PartialView("CreateOrEditModal", viewModel);
+		}
 
 		[HttpPost]
 		public async Task<PartialViewResult> GetKR(int? id)

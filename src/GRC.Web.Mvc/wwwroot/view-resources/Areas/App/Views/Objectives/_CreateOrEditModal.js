@@ -19,27 +19,292 @@
 
             _$objectiveInformationForm = _modalManager.getModal().find('form[name=ObjectiveInformationsForm]');
             _$objectiveInformationForm.validate();
+            $('#Objective_FromDate').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L',
+                useCurrent: true
+            }).on("dp.change", function (e) {
+                $('#Objective_ToDate').data("DateTimePicker").minDate(e.date);
+            });
+
+            $('#Objective_ToDate').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L',
+            }).on("dp.change", function (e) {
+                $('#Objective_FromDate').data("DateTimePicker").maxDate(e.date);
+            });;
+
+            CKEDITOR.replace('description', {
+                /**
+       Configure CKWebSpeech default settings, if this line is not added 
+       by default starts with English-United States (en-us)
+       **/
+                //ckwebspeech = {
+                //    'culture': 'en-us',
+                //    'commandvoice': 'okay', // trigger command listener
+                //    'commands': [            // action list
+                //        // {'[action]': '['text to trigger action']'}
+                //        { 'newline': 'new line' },
+                //        { 'newparagraph': 'new paragraph' },
+                //        { 'undo': 'undo' },
+                //        { 'redo': 'redo' }
+                //    ]
+                //}
+            });
+
+
+            $.fn.datepicker.dates['qtrs'] = {
+                days: ["Sunday", "Moonday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                daysShort: ["Sun", "Moon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+                daysMin: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+                months: ["Q1", "Q2", "Q3", "Q4", "", "", "", "", "", "", "", ""],
+                monthsShort: ["Q1", "Q2", "Q3", "Q4", "", "", "", "", "", "", "", ""],
+                today: "Today",
+                clear: "Clear",
+                format: "dd/mm/yyyy",
+                titleFormat: "MM yyyy",
+                /* Leverages same syntax as 'format' */
+                weekStart: 0
+            };
+
+            $('.date-picker1').datepicker({
+                format: "MM yyyy",
+                minViewMode: 1,
+                autoclose: true,
+                language: "qtrs",
+                forceParse: false
+            }).on("show", function (event) {
+
+                $(".month").each(function (index, element) {
+                    if (index > 3) $(element).hide();
+                });
+
+            });
+
+
+
+            $('.date-picker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'DD/MM/YYYY'
+            });
+
+
+            function formatState(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var profileId = (state.element.title == "" ? null : state.element.title)
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+                var $state = $(
+                    '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+                );
+                return $state;
+
+            }
+
+            $(".select2").select2({
+                templateResult: formatState,
+                templateSelection: formatState
+
+            });
+            $("#objectiveLevelId").select2();
+
+
+            $("#organizationUnitId").select2().on('select2:open', () => {
+
+
+                //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+                $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+            })
+            //$("#userId").select2().on('select2:open', () => {
+
+
+            //    //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            //    $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+            //})
+            $("#teamId").select2().on('select2:open', () => {
+
+                //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+                $(".select2-results:not(:has(a))").append('<a id="addTeam" style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add Team</a>');
+            })
+
         };
 
+        var _AddObjectiveModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/objectives/LinkedObjectiveModal',
+            // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTblTeamModal'
+        });
 
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/TblTeams/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTblTeamModal'
+        });
+
+       
+
+        $(document).on("change", "#teamId", function () {
+            //alert($(this).val())
+            $(".myTeam").html($("select[id='teamId'] option:selected").html())
+
+            debugger;
+            $this = this.value;
+
+            var teamid = $("#TeamIdsave").val()
+            $.ajax({
+                url: abp.appPath + "App/objectives/GetTeamPic",
+                type: 'POST',
+                datatype: 'html',
+                data: { id: $this },
+                success: function (data) {
+                    $(".team").show();
+                    $(".team").html("");
+                    $(".team").html(data);
+                }
+
+            });
+
+        });
+
+        $(document).on("change", '#isLinked', function (e) {
+            e.stopImmediatePropagation();
+            if (this.checked) {
+                _AddObjectiveModal.open();
+            }
+        });
+
+        // switch style change
+        $('input[name="isTeam"]').change(function () {
+            $this = $(this);
+            debugger;
+            if ($this.attr('value') === "1") {
+                $("#Department").show();
+                //   $("#User").show();
+                $("#Team").hide();
+                $(".team").hide();
+
+            } else if ($this.attr('value') === "2") {
+                $("#Department").hide();
+                //   $("#User").hide();
+                $("#Team").show();
+                $(".team").show();
+
+            }
+
+        });
+        $(document).on("click", '#addTeam', function () {
+            _createOrEditModal.open();
+        });
+        if ($("input[id='isTeam1']").attr('value') === "1") {
+            $("#Department").show();
+            //   $("#User").show();
+            $("#Team").hide();
+            $(".team").hide();
+
+        } else if ($("input[id='isTeam1']").attr('value')  === "2") {
+            $("#Department").hide();
+            //   $("#User").hide();
+            $("#Team").show();
+            $(".team").show();
+
+        }
+
+
+        if ($("input[id='isQuarterly1']").attr('value') === "1") {
+            $("#From").hide();
+            $("#To").hide();
+            $("#Period").show();
+
+        } else if ($("input[id='isQuarterly1']").attr('value') === "2") {
+            $("#From").show();
+            $("#To").show();
+            $("#Period").hide();
+
+        }
+
+
+        $('input[name="isQuarterly"]').change(function () {
+            //alert($(this).val())
+            $this = $(this);
+            debugger;
+
+            if ($this.attr('value') === "2") {
+                $("#From").show();
+                $("#To").show();
+                $("#Period").hide();
+            } else if ($this.attr('value') === "1") {
+                $("#From").hide();
+                $("#To").hide();
+                $("#Period").show();
+            }
+
+        });
 
         this.save = function () {
             if (!_$objectiveInformationForm.valid()) {
                 return;
             }
+            debugger;
+            $("#description").val(CKEDITOR.instances.description.getData())
 
-            var objectiveHint = _$objectiveInformationForm.serializeFormToObject();
+
+            var IsQuar = $('input[type="radio"][id="Objective_IsQuarterly"]:checked').val();
+            var period = $("#Objective_ObjectivePeriod").val();
+            if (IsQuar == "1") {
+                const myArray = period.split(" ");
+                if (myArray[0] == "Q1") {
+
+                    $("#Objective_FromDate").data("DateTimePicker").date("01/01/" + myArray[1]);
+                    $("#Objective_ToDate").data("DateTimePicker").date("03/31/" + myArray[1]);
+
+                }
+                else if (myArray[0] == "Q2") {
+                    $("#Objective_FromDate").data("DateTimePicker").date("04/01/" + myArray[1]);
+                    $("#Objective_ToDate").data("DateTimePicker").date("06/30/" + myArray[1]);
+                }
+                else if (myArray[0] == "Q3") {
+                    $("#Objective_FromDate").data("DateTimePicker").date("07/01" + myArray[1]);
+                    $("#Objective_ToDate").data("DateTimePicker").date("09/30/" + myArray[1]);
+                }
+                else {
+                    $("#Objective_FromDate").data("DateTimePicker").date("10/01" + myArray[1]);
+                    $("#Objective_ToDate").data("DateTimePicker").date("12/31/" + myArray[1]);
+                }
+
+
+            }
+            else {
+
+
+            }
+            var objective = _$objectiveInformationForm.serializeFormToObject();
+            var checkboxes = $('#lnkobj').val();
+            //var data = [];
+            if (checkboxes != "") {
+                var len = checkboxes.split(",");
+                //for (var i = 0; i < len.length; i++) {
+                //	data.push(len[i]);
+
+                //}
+                objective.linkedObjective = len
+            }
+
+            //objective.LinkedObjective = $("#lnkobj").val();
 
             _modalManager.setBusy(true);
             _objectivesService.createOrEdit(
-                objectiveHint
+                objective
             ).done(function () {
-                abp.notify.info(app.localize('SavedSuccessfully'));
                 _modalManager.close();
-                abp.event.trigger('app.createOrEditObjectiveHintModalSaved');
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.createOrEditObjectiveModalSaved');
+
             }).always(function () {
-                _modalManager.setBusy(false);
+                _modalManager.close();
             });
+           
         };
     };
 })(jQuery);

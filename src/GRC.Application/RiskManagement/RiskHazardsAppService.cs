@@ -33,12 +33,13 @@ namespace GRC.RiskManagement
 		 private readonly IRepository<RiskType,int> _lookup_riskTypeRepository;
 		private readonly IRepository<RiskMitigation> _riskMitigationRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
+		private readonly IRepository<RiskMatrix> _riskMatrixRepository;
 
 		private readonly IRepository<RiskHazardResponsibilty> _riskHazardResponsibiltyRepository;
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
 		private readonly UserManager _userManager;
-		public RiskHazardsAppService(IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
+		public RiskHazardsAppService(IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
 		  {
 			_riskHazardRepository = riskHazardRepository;
 			_riskHazardsExcelExporter = riskHazardsExcelExporter;
@@ -50,6 +51,7 @@ namespace GRC.RiskManagement
 			_appNotifier = appNotifier;
 			_userManager = userManager;
 			_storeProcedureRepository = storeProcedureRepository;
+			_riskMatrixRepository = riskMatrixRepository;
 		}
 
 		public async Task<PagedResultDto<GetRiskHazardForViewDto>> GetAll(GetAllRiskHazardsInput input)
@@ -432,8 +434,17 @@ namespace GRC.RiskManagement
 						DisplayName = riskImpact == null || riskImpact.Title == null ? "" : riskImpact.Title.ToString()
 					}).ToListAsync();
 			}
-							
-			public async Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllRiskTypeForTableDropdown()
+
+		public async Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllMatrixDropdown()
+		{
+			return await _riskMatrixRepository.GetAll()
+				.Select(analyticReport => new RiskHazardRiskTypeLookupTableDto
+				{
+					Id = analyticReport.Id,
+					DisplayName = analyticReport == null || analyticReport.Name == null ? "" : analyticReport.Name.ToString()
+				}).ToListAsync();
+		}
+		public async Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllRiskTypeForTableDropdown()
 			{
 				return await _lookup_riskTypeRepository.GetAll()
 					.Select(riskType => new RiskHazardRiskTypeLookupTableDto

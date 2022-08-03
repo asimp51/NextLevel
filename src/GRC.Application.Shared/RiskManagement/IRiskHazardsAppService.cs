@@ -34,8 +34,10 @@ namespace GRC.RiskManagement
 		Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllRiskImpactForTableDropdown();
 		
 		Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllRiskTypeForTableDropdown();
-		
+
+		Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllMatrixDropdown();
+
 		//Task<List<RiskHazardRiskActivityLookupTableDto>> GetAllRiskActivityForTableDropdown();
-		
-    }
+
+	}
 }

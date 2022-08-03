@@ -97,30 +97,30 @@
                     data: "riskMatrix.name",
                     name: "name"
                 },
-                {
-                    targets: 2,
-                    data: "riskMatrix.isDefault",
-                    name: "isDefault",
-                    render: (data, type, row, meta) => {
-                        if (data) {
-                            return `  <div class="custom-control custom-switch">
-            <input id='s${row.riskMatrix.id}' class="custom-control-input" value="false" type="checkbox" name="IsDefault1" checked=\"checked\")>
+                //        {
+                //            targets: 2,
+                //            data: "riskMatrix.isDefault",
+                //            name: "isDefault",
+                //            render: (data, type, row, meta) => {
+                //                if (data) {
+                //                    return `  <div class="custom-control custom-switch">
+                //    <input id='s${row.riskMatrix.id}' class="custom-control-input" value="false" type="checkbox" name="IsDefault1" checked=\"checked\")>
 
-            <label class="custom-control-label" for='s${row.riskMatrix.id}'></label>
-        </div>`
-                        }
-                        else {
-                            return `  <div class="custom-control custom-switch">
-            <input id='s${row.riskMatrix.id}' class="custom-control-input" value="false" type="checkbox" name="IsDefault1" )>
+                //    <label class="custom-control-label" for='s${row.riskMatrix.id}'></label>
+                //</div>`
+                //                }
+                //                else {
+                //                    return `  <div class="custom-control custom-switch">
+                //    <input id='s${row.riskMatrix.id}' class="custom-control-input" value="false" type="checkbox" name="IsDefault1" )>
 
-            <label class="custom-control-label" for='s${row.riskMatrix.id}'></label>
-        </div>`
-                        }
+                //    <label class="custom-control-label" for='s${row.riskMatrix.id}'></label>
+                //</div>`
+                //                }
 
 
-                    }
+                //            }
 
-                }
+                //        }
             ]
         });
 

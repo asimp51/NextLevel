@@ -73,7 +73,7 @@
     <text name="EditIncidentHarm">Edit incident harm</text>
     <text name="DeleteIncidentHarm">Delete incident harm</text>
     <text name="IncidentHarms">Incident harms</text>
-    <text name="LinkedObjective">Linked objective</text>
+    <text name="LinkedObjective">Linked objective(s)</text>
     <text name="GRC.ObjectiveManagement.LinkedObjective">LinkedObjective</text>
     <text name="LinkedObjectivesHeaderInfo">Linked objectives header info</text>
     <text name="CreateNewLinkedObjective">Create new linked objective</text>
@@ -919,6 +919,7 @@
     <text name="SetupYourProject">Setup Your Project</text>
 
     <text name="SetupYourObjectives">Setup Your Objectives</text>
+    <text name="SelectObjective">Select Objective(s)</text>
 
     <text name="AddHazard">Add Hazard / Potential Threat</text>
     <text name="EditHazard">Edit Hazard / Potential Threat</text>
@@ -3974,7 +3975,7 @@
     <text name="FinalInpectionQualityRecord">Final Inpection Quality Record</text>
         <text name="Improvement">Improvement</text>
 
-    <text name="DocumentedInformation">Documented Management</text>
+    <text name="DocumentedInformation">Document Management</text>
     <text name="Manuals">Manuals</text>
     <text name="DraftDocuments">Draft Documents</text>
     <text name="MasterDocumentsList">Master Documents List</text>

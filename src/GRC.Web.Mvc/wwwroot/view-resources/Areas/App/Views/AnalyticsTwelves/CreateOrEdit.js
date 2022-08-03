@@ -2,6 +2,7 @@
 var id = $("#id").val();
 var type = $("#Type1").val();
 var Period = $("#Period1").val();
+var pivot;
 
 (function () {
     $(function () {
@@ -390,9 +391,33 @@ var Period = $("#Period1").val();
                 // tabs: true,
                 minDimensions: [10, 10],
                 colWidths: [150, 150, 150, 150, 150, 150, 150, 150, 150, 150],
-
                 data: JSON.parse(Period),
+
+
                 //     worksheetName: 'Employees',
+
+                //columns: [
+                //    {
+                //        "Period": {
+                //            "type": "year/quarter/month/day"
+                //        },
+                //        "Customer Country": {
+                //            "type": "string"
+                //        },
+                //        "Incremental Sales": {
+                //            "type": "number"
+                //        },
+                //        "Leads": {
+                //            "type": "number"
+                //        },
+                //        "New Customers": {
+                //            "type": "number"
+                //        },
+                //        "Marketing investment": {
+                //            "type": "number"
+                //        }
+                //    }
+                //],
                 columnDrag: true,
                 columnSorting: false,
 
@@ -1097,12 +1122,12 @@ var Period = $("#Period1").val();
             abp.ui.setBusy();
             _analyticsTwelvesService.createOrEdit(
                 analyticsTwelve
-            ).done(function (result) {
+            ).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditAnalyticsTwelveModalSaved');
 
                 if (typeof (successCallback) === 'function') {
-                    successCallback(result);
+                    successCallback();
                 }
             }).always(function () {
                 abp.ui.clearBusy();
@@ -1304,6 +1329,29 @@ var update = function () {
     table[0].setFooterValue(0, 0, 'Avarage');
     table[0].setFooterValue(1, 0, '=AVERAGE(B:B)');
     table[0].setFooterValue(2, 0, '=AVERAGE(C:C)');
+}
+
+
+function getReport() {
+    debugger;
+    var count = $("#ReportTemplate").find('.jexcel')[0].rows[0].cells.length;
+    var firstRow = [];
+    var firstCol = [];
+    for (i = 0; i <= count; i++) {
+        //   firstRow.push(MyTable.getRowData(i));
+        firstCol.push(MyTable.getColumnData(i));
+    }
+    for (i = 0; i <= count; i++) {
+        //  MyTable.setColumnData(i, firstRow);
+        MyTable.setRowData(i, firstCol[i]);
+    }
+
+    webdatarocks.updateData({
+
+        data: MyTable.getData(false),
+
+    });
+     webdatarocks.refresh();
 }
 
 
