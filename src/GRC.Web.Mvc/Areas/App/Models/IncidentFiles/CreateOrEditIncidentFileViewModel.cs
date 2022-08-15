@@ -1,0 +1,20 @@
+﻿using GRC.Inspection.Dtos;
+using System.Collections.Generic;
+
+using Abp.Extensions;
+
+namespace GRC.Web.Areas.App.Models.IncidentFiles
+{
+    public class CreateOrEditIncidentFileViewModel
+    {
+       public CreateOrEditIncidentFileDto IncidentFile { get; set; }
+
+	   		public string IncidentIncidentName { get; set;}
+
+
+       public List<IncidentFileIncidentLookupTableDto> IncidentFileIncidentList { get; set;}
+
+
+	   public bool IsEditMode => IncidentFile.Id.HasValue;
+    }
+}

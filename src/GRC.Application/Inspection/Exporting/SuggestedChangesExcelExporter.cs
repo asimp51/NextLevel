@@ -36,13 +36,15 @@ namespace GRC.Inspection.Exporting
                     AddHeader(
                         sheet,
                         L("Name"),
-                        L("Description")
+                        L("Description"),
+                        (L("Incident")) + L("IncidentName")
                         );
 
                     AddObjects(
                         sheet, 2, suggestedChanges,
                         _ => _.SuggestedChange.Name,
-                        _ => _.SuggestedChange.Description
+                        _ => _.SuggestedChange.Description,
+                        _ => _.IncidentIncidentName
                         );
 
 					

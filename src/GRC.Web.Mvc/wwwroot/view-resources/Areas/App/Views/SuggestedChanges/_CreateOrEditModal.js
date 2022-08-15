@@ -6,7 +6,11 @@
         var _modalManager;
         var _$suggestedChangeInformationForm = null;
 
-		
+		        var _SuggestedChangeincidentLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/SuggestedChanges/IncidentLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SuggestedChanges/_SuggestedChangeIncidentLookupTableModal.js',
+            modalClass: 'IncidentLookupTableModal'
+        });
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -21,10 +25,29 @@
             _$suggestedChangeInformationForm.validate();
         };
 
-		  
+		          $('#OpenIncidentLookupTableButton').click(function () {
+
+            var suggestedChange = _$suggestedChangeInformationForm.serializeFormToObject();
+
+            _SuggestedChangeincidentLookupTableModal.open({ id: suggestedChange.incidentId, displayName: suggestedChange.incidentIncidentName }, function (data) {
+                _$suggestedChangeInformationForm.find('input[name=incidentIncidentName]').val(data.displayName); 
+                _$suggestedChangeInformationForm.find('input[name=incidentId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearIncidentIncidentNameButton').click(function () {
+                _$suggestedChangeInformationForm.find('input[name=incidentIncidentName]').val(''); 
+                _$suggestedChangeInformationForm.find('input[name=incidentId]').val(''); 
+        });
+		
+
 
         this.save = function () {
             if (!_$suggestedChangeInformationForm.valid()) {
+                return;
+            }
+            if ($('#SuggestedChange_IncidentId').prop('required') && $('#SuggestedChange_IncidentId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('Incident')));
                 return;
             }
 

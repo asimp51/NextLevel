@@ -2,6 +2,7 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace GRC.Inspection.Dtos
 {
@@ -17,7 +18,6 @@ namespace GRC.Inspection.Dtos
 		public DateTime DueDate { get; set; }
 		
 		
-		[Required]
 		public string IncidentName { get; set; }
 		
 		
@@ -149,7 +149,19 @@ namespace GRC.Inspection.Dtos
 		 		 public int? IncidentUnsafePeopleId { get; set; }
 		 
 		 		 public int? IncidentPreventionId { get; set; }
-		 
-		 
-    }
+
+		public List<int> Incidentharm { get; set; }
+		public List<IncidentInjuryDto> Repeated { get; set; }
+		public List<int> UnsafeWorkplaces { get; set; }
+
+		public List<int> Prevention { get; set; }
+
+		public List<int> UnsafePractices { get; set; }
+
+		public List<long> IncidentCollaborations { get; set; }
+
+		
+
+
+	}
 }

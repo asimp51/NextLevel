@@ -117,7 +117,7 @@ namespace GRC.Authorization.Users
                 userListDtos
                 );
         }
-        public async Task<List<UserListDto>> GetUsers(string input)
+        public async Task<List<UserListDto>> GetUser(string input)
         {
             var query = UserManager.Users
               .Include(e => e.LTDesignationFk)

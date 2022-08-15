@@ -31,11 +31,11 @@
 
         @if (Model.IsEditMode)
         {
-            <input type="hidden" name="id" value="@Model.RiskMatrix.Id" />
+            <input type="hidden" id="id" name="id" value="@Model.RiskMatrix.Id" />
         }
         else
         {
-            <input type="hidden" name="id" value="" />
+            <input type="hidden" id="id" name="id" value="" />
 
         }
 
@@ -46,7 +46,7 @@
         <input  id="RiskMatrix_Name" value="@Model.RiskMatrix.Name" type="hidden" name="name" />
 
 
-        <input  id="RiskMatrix_IsDefault" value="@Model.RiskMatrix.IsDefault" type="hidden" name="isDefault" />
+        <input  id="RiskMatrix_IsDefault" value="false" type="hidden" name="isDefault" />
     </form>
 
 </div>

@@ -75,44 +75,89 @@
             _$riskMatrixInformationForm[0].reset();
         }
         $("#saveBtn").on("click", function () {
-            var dialog = bootbox.dialog({
-                // title: 'A custom dialog with buttons and callbacks',
-                message: '<div class="row">  ' +
-                    '<div class="col-md-12"> ' +
-                    '<form class="form-horizontal"> ' +
-                    '<div class="form-group"> ' +
-                    '<label class="form-label" for="name">Matrix name</label> ' +
-                    '<input id="name" name="name" type="search" placeholder="Matrix name"  class="form-control input-md"> ' +
+            var Name = $("#RiskMatrix_Name").val();
 
-                    '</div> ' +
-                    '</div>' +
-                    '</form> </div>  </div>',
-                size: 'large',
-                buttons: {
-                    Cancel: {
-                        label: "Cancel",
-                        className: 'btn-danger',
-                        callback: function () {
-                            console.log('Custom cancel clicked');
-                        }
-                    },
-                    Save: {
-                        label: "Save",
-                        className: 'btn-success',
-                        callback: function () {
-                            var name = $('#name').val();
+            if ($("#id").val() == "") {
+                var dialog = bootbox.dialog({
+                    // title: 'A custom dialog with buttons and callbacks',
+                    message: '<div class="row">  ' +
+                        '<div class="col-md-12"> ' +
+                        '<form class="form-horizontal"> ' +
+                        '<div class="form-group"> ' +
+                        '<label class="form-label" for="name">Matrix name</label> ' +
+                        '<input id="name" name="name" type="search" placeholder="Matrix name"  class="form-control input-md"> ' +
 
-                            $("#RiskMatrix_Name").val(name)
-                            $("#RiskMatrix_IsDefault").val(true)
+                        '</div> ' +
+                        '</div>' +
+                        '</form> </div>  </div>',
+                    size: 'large',
+                    buttons: {
+                        Cancel: {
+                            label: "Cancel",
+                            className: 'btn-danger',
+                            callback: function () {
+                                console.log('Custom cancel clicked');
+                            }
+                        },
+                        Save: {
+                            label: "Save",
+                            className: 'btn-success',
+                            callback: function () {
+                                var name = $('#name').val();
+
+                                $("#RiskMatrix_Name").val(name)
+                                $("#RiskMatrix_IsDefault").val(true)
 
 
-                            save(function () {
-                                window.location = "/App/RiskMatrixes";
-                            });
+                                save(function () {
+                                    window.location = "/App/RiskMatrixes";
+                                });
+                            }
                         }
                     }
-                }
-            });
+                });
+            }
+            else {
+                var dialog = bootbox.dialog({
+                    // title: 'A custom dialog with buttons and callbacks',
+                    message: '<div class="row">  ' +
+                        '<div class="col-md-12"> ' +
+                        '<form class="form-horizontal"> ' +
+                        '<div class="form-group"> ' +
+                        '<label class="form-label" for="name">Matrix name</label> ' +
+                        '<input id="name" name="name" type="search" placeholder="Matrix name" value="' + Name + '"  class="form-control input-md"> ' +
+
+                        '</div> ' +
+                        '</div>' +
+                        '</form> </div>  </div>',
+                    size: 'large',
+                    buttons: {
+                        Cancel: {
+                            label: "Cancel",
+                            className: 'btn-danger',
+                            callback: function () {
+                                console.log('Custom cancel clicked');
+                            }
+                        },
+                        Save: {
+                            label: "Save",
+                            className: 'btn-success',
+                            callback: function () {
+                                var name = $('#name').val();
+
+                                $("#RiskMatrix_Name").val(name)
+                                $("#RiskMatrix_IsDefault").val(false)
+
+
+                                save(function () {
+                                    window.location = "/App/RiskMatrixes";
+                                });
+                            }
+                        }
+                    }
+                });
+
+            }
         });
         //$('#saveBtn').click(function(){
         //    save(function(){
@@ -188,6 +233,7 @@
         $(document).on("click", 'tr td:last-child input[type="checkbox"]', function () {
             // alert($(this).is(':checked'))
             var countchecked = $("#LK input[type=checkbox]:checked").length;
+            debugger;
             if (countchecked >= 3) {
                 //enable/disable all except checkboxes, based on the row is checked or not
                 $(this).closest('tr').find(":input:not(:last)").prop('disabled', !this.checked);

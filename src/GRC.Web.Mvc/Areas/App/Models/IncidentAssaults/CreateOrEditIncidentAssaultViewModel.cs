@@ -18,7 +18,7 @@ namespace GRC.Web.Areas.App.Models.IncidentAssaults
 		public string IncidentIncidentName { get; set;}
 
 
-       public List<IncidentAssaultUserLookupTableDto> IncidentAssaultUserList { get; set;}
+       public List<dynamic> IncidentAssaultUserList { get; set;}
 
 public List<IncidentAssaultOrganizationUnitLookupTableDto> IncidentAssaultOrganizationUnitList { get; set;}
 

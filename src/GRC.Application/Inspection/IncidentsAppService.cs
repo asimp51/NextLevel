@@ -662,8 +662,19 @@ namespace GRC.Inspection
 						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
 					}).ToListAsync();
 			}
-							
-			[AbpAuthorize(AppPermissions.Pages_Incidents)]
+
+
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+
+
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_Incidents)]
 			public async Task<List<IncidentIncidentCategoryLookupTableDto>> GetAllIncidentCategoryForTableDropdown()
 			{
 				return await _lookup_incidentClassificationRepository.GetAll()
@@ -718,15 +729,7 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 
-		public async Task<List<dynamic>> UserListWithDepartment()
-		{
-			var parameters = new SqlParameter[] {
-				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
-			};
-			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
-
-
-		}
+		
 		[AbpAuthorize(AppPermissions.Pages_Incidents)]
 			public async Task<List<IncidentIncidentUnsafeConditionLookupTableDto>> GetAllIncidentUnsafeConditionForTableDropdown()
 			{

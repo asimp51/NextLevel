@@ -15,12 +15,12 @@
                 <div class="col-lg-6 col-md-12 col-sm-12">
                     <div class="form-group">
                         <label for="userId">@L("WhoInjured")</label>
-                        @Html.DropDownList("userId", new SelectList(Model.IncidentInjuryUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                        @Html.DropDownList("userId", new SelectList(Model.IncidentInjuryUserList, "Id", "FullName", (Model.IsEditMode ? Model.IncidentInjury.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                     </div>
-                    <div class="form-group">
+                    @*<div class="form-group">
                         <label for="IncidentInjury_EmployeeName">@L("InjuredName")</label>
                         <input class="form-control" id="IncidentInjury_EmployeeName" value="@Model.IncidentInjury.EmployeeName" type="text" name="employeeName" />
-                    </div>
+                    </div>*@
                     <div class="form-group">
                         <label for="IncidentInjury_Sex">@L("Sex")</label>
                         @Html.DropDownList("sex", new SelectList(Model.SexType, "Value", "Text", (Model.IsEditMode ? Model.IncidentInjury.Sex.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
@@ -67,21 +67,21 @@
                         <div class="checkbox-wrapper">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="1">
+                                <input type="checkbox" value="1" name="injurypart" data-name="Head">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper1">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="2">
+                                <input type="checkbox" value="2" name="injurypart" data-name="Neck">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="3">
+                                <input type="checkbox" value="3" name="injurypart" data-name="Face">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -90,21 +90,21 @@
                         <div class="checkbox-wrapper">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="4">
+                                <input type="checkbox" value="4" name="injurypart" data-name="Left Shoulder">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper1">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="5">
+                                <input type="checkbox" value="5" name="injurypart" data-name="Chest">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="6">
+                                <input type="checkbox" value="6" name="injurypart" data-name="Right Shoulder">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -115,21 +115,21 @@
                         <div class="checkbox-wrapper">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="7">
+                                <input type="checkbox" value="7" name="injurypart" data-name="Left Arm">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper1">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="8">
+                                <input type="checkbox" value="8" name="injurypart" data-name="Back">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="9">
+                                <input type="checkbox" value="9" name="injurypart" data-name="Right Arm">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -139,14 +139,14 @@
                         <div class="checkbox-wrapper checkbox-wrapper-left">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="10">
+                                <input type="checkbox" value="10" name="injurypart" data-name="Left Hand">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="11">
+                                <input type="checkbox" value="11" name="injurypart" data-name="Right Hand">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -156,14 +156,14 @@
                         <div class="checkbox-wrapper checkbox-wrapper-left">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="12">
+                                <input type="checkbox" value="12" name="injurypart" data-name="Left Thigh">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="13">
+                                <input type="checkbox" value="13" name="injurypart" data-name="Right Thigh">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -173,14 +173,14 @@
                         <div class="checkbox-wrapper checkbox-wrapper-left">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="14">
+                                <input type="checkbox" value="14" name="injurypart" data-name="Left Knee">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="15">
+                                <input type="checkbox" value="15" name="injurypart" data-name="Right Knee">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -190,14 +190,14 @@
                         <div class="checkbox-wrapper checkbox-wrapper-left">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="16">
+                                <input type="checkbox" value="16" name="injurypart" data-name="Left Leg">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="17">
+                                <input type="checkbox" value="17" name="injurypart" data-name="Right Leg">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -207,23 +207,23 @@
                         <div class="checkbox-wrapper checkbox-wrapper-left">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="18">
+                                <input type="checkbox" value="18" name="injurypart" data-name="Lft Foot">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
                         <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="19">
+                                <input type="checkbox" value="19" name="injurypart" data-name="Right Foot">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
 
-                        <div class="form-group">
-                            <label for="bodyPartId">@L("AffectedBodyPart")</label>
-                            <textarea class="form-control" id="bodyPartId"></textarea>
-                            @*@Html.DropDownList("bodyPartId", new SelectList(Model.IncidentInjuryBodyPartList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.BodyPartId.ToString() : "")), @L("SelectABodyPart"), new { @class = "form-control" })*@
-                        </div>
+                        <!--<div class="form-group">
+    <label for="bodyPartId">@L("AffectedBodyPart")</label>
+    <textarea class="form-control" id="bodyPartId"></textarea>-->
+                        @*@Html.DropDownList("bodyPartId", new SelectList(Model.IncidentInjuryBodyPartList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.BodyPartId.ToString() : "")), @L("SelectABodyPart"), new { @class = "form-control" })*@
+                        <!--</div>-->
 
                         <div class="form-group">
                             <label for="injuryNatureId">@L("InjuryNature")</label>
@@ -239,7 +239,14 @@
                             <label for="injuryClassificationId">@L("InjuryClassification")</label>
                             @Html.DropDownList("injuryClassificationId", new SelectList(Model.IncidentInjuryInjuryClassificationList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryClassificationId.ToString() : "")), @L("SelectAInjuryClassification"), new { @class = "form-control" })
                         </div>
-
+                        <div class="form-group">
+                            <div class="input-group-append" data-repeater-delete="">
+                                <span class="input-group-text bg-transparent">
+                                    <i class="fal fa-trash"></i>
+                                </span>
+                            </div>
+                        </div>
+                        
                     </div>
                 </div>
             </div>

@@ -540,6 +540,14 @@
 
             _reportModal.open({ id: Id });
         });
+        $(document).on('click', '.renotify', function (e) {
+            e.preventDefault()
+
+            var Id = $(this).attr("data-id");
+            abp.notify.success(app.localize('NotificationHasBeenSent'));
+
+            //  _reportModal.open({ id: Id });
+        });
         abp.event.on('app.createOrEditManagementReviewModalSaved', function () {
             getManagementReviews();
         });

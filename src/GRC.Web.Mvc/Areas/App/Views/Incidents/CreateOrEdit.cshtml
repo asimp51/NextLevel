@@ -332,6 +332,7 @@
                                                     </div>
                                                 </div>
                                             </div>
+
                                             <div class="row" id="AllAccidentdiv">
                                                 <div class="col-md-12">
                                                     <label class="form-label" for="Incident_PossibleCause">@L("ProEquip")</label>
@@ -340,15 +341,15 @@
                                                         <label class="form-label" for="Incident_EquipSpecified">@L("EquipSpecified")</label>
                                                         <div class="frame-wrap">
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="Incident_EquipSpecified1" name="equipSpecified">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipSpecified1" name="equipSpecified" value="1">
                                                                 <label class="custom-control-label" for="Incident_EquipSpecified1">@L("Yes")</label>
                                                             </div>
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="Incident_EquipSpecified2" name="equipSpecified">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipSpecified2" name="equipSpecified" value="2">
                                                                 <label class="custom-control-label" for="Incident_EquipSpecified2">@L("No")</label>
                                                             </div>
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="Incident_EquipSpecified3" name="equipSpecified">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipSpecified3" name="equipSpecified" value="3">
                                                                 <label class="custom-control-label" for="Incident_EquipSpecified3">@L("NA")</label>
                                                             </div>
                                                         </div>
@@ -359,15 +360,15 @@
                                                         <label class="form-label" for="Incident_EquipAvailable">@L("EquipAvailable")</label>
                                                         <div class="frame-wrap">
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="Incident_EquipAvailable" name="equipAvailable">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipAvailable" name="equipAvailable" value="1">
                                                                 <label class="custom-control-label" for="Incident_EquipAvailable">@L("Yes")</label>
                                                             </div>
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="Incident_EquipAvailable1" name="equipAvailable">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipAvailable1" name="equipAvailable" value="2">
                                                                 <label class="custom-control-label" for="Incident_EquipAvailable1">@L("No")</label>
                                                             </div>
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="Incident_EquipAvailable2" name="equipAvailable">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipAvailable2" name="equipAvailable" value="3">
                                                                 <label class="custom-control-label" for="Incident_EquipAvailable2">@L("NA")</label>
                                                             </div>
                                                         </div>
@@ -378,15 +379,15 @@
                                                         <label class="form-label" for="Incident_EquipUsed">@L("EquipUsed")</label>
                                                         <div class="frame-wrap">
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="Incident_EquipUsed" name="equipUsed">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipUsed" name="equipUsed" value="1">
                                                                 <label class="custom-control-label" for="Incident_EquipUsed">@L("Yes")</label>
                                                             </div>
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="Incident_EquipUsed1" name="equipUsed">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipUsed1" name="equipUsed" value="2">
                                                                 <label class="custom-control-label" for="Incident_EquipUsed1">@L("No")</label>
                                                             </div>
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="Incident_EquipUsed2" name="equipUsed">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipUsed2" name="equipUsed" value="3">
                                                                 <label class="custom-control-label" for="Incident_EquipUsed2">@L("NA")</label>
                                                             </div>
                                                         </div>
@@ -400,7 +401,7 @@
                                                     <div class="form-group">
                                                         <label class="form-label" for="Incident_ObservationNotification">@L("IncidentNotified")</label>
                                                         <div class="custom-control custom-radio custom-control-inline">
-                                                            <input type="radio" class="custom-control-input" value="1" id="Incident_ObservationNotification" name="incidentNotified">
+                                                            <input type="radio" class="custom-control-input" value="1" id="Incident_ObservationNotification" name="incidentNotified" >
                                                             <label class="custom-control-label" for="Incident_ObservationNotification">@L("Yes")</label>
                                                         </div>
                                                         <div class="custom-control custom-radio custom-control-inline">
@@ -437,20 +438,40 @@
                                                 </div>
                                             </div>
                                             <div class="row" style="display:none" id="IncidentWitnessName">
-                                                    <div class="col-md-6">
-                                                        <div class="form-group">
-                                                            <label class="form-label" for="Incident_IncidentWitnessName">@L("IncidentWitnessName")</label>
-                                                            <input class="form-control" id="Incident_IncidentWitnessName" value="@Model.Incident.IncidentWitnessName" type="text" name="incidentWitnessName" />
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_IncidentWitnessName">@L("IncidentWitnessName")</label>
+                                                        <input class="form-control" id="Incident_IncidentWitnessName" value="@Model.Incident.IncidentWitnessName" type="text" name="incidentWitnessName" />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_IncidentAnyWitness">@L("PoliceCalled")</label>
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" value="1" id="Incident_PoliceCalled" name="policeCalled">
+                                                            <label class="custom-control-label" for="Incident_PoliceCalled">@L("Yes")</label>
+                                                        </div>
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" value="2" id="Incident_PoliceCalled1" name="policeCalled">
+                                                            <label class="custom-control-label" for="Incident_PoliceCalled1">@L("No")</label>
                                                         </div>
                                                     </div>
                                                 </div>
-
-
-
-
-
-
                                             </div>
+                                          
+
+                                            <div class="row" style="display:none" id="PoliceDescription">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_IncidentWitnessName">@L("PoliceDescription")</label>
+                                                        <input class="form-control" id="Incident_PoliceDescription" value="@Model.Incident.PoliceDescription" type="text" name="policeDescription" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                         </div>
                                 </div>
                                 <div class="card" id="injuryDetail" style="display:none">
@@ -493,12 +514,32 @@
                                         <div class="card-body">
                                             <div class="form-group">
                                                 <label class="form-label" for="incidentUnsafeConditionId">@L("IncidentUnsafeCondition")</label>
-                                                @Html.DropDownList("incidentUnsafeConditionId", new SelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafeConditionId.ToString() : "")), @L("SelectAIncidentUnsafeCondition"), new { @class = "form-control", @multiple = "multiple" })
+                                                <select id="UnsafeWorkplaces" name="UnsafeWorkplaces[]" class="form-control" multiple>
+                                                    <option value="" disabled>Please Select</option>
+                                                    @foreach (var flag in Model.IncidentIncidentUnsafeConditionList)
+                                                    {
+
+                                                            <option value="@flag.Id">@flag.DisplayName</option>
+                                                     }
+
+                                                </select>
+
+                                                @*@Html.DropDownList("UnsafeWorkplaces", new SelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafeConditionId.ToString() : "")), @L("SelectAIncidentUnsafeCondition"), new { @class = "form-control", @multiple = "multiple" })*@
                                             </div>
 
                                             <div class="form-group">
                                                 <label class="form-label" for="incidentUnsafePeopleId">@L("IncidentUnsafePeople")</label>
-                                                @Html.DropDownList("incidentUnsafePeopleId", new SelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafePeopleId.ToString() : "")), @L("SelectAIncidentUnsafePeople"), new { @class = "form-control", @multiple = "multiple" })
+                                                <select id="UnsafePractices" name="UnsafePractices[]" class="form-control" multiple>
+                                                    <option value="" disabled>Please Select</option>
+                                                    @foreach (var flag in Model.IncidentIncidentUnsafePeopleList)
+                                                    {
+
+                                                        <option value="@flag.Id">@flag.DisplayName</option>
+                                                    }
+
+                                                </select>
+                                                
+                                                @*@Html.DropDownList("UnsafePractices", new SelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafePeopleId.ToString() : "")), @L("SelectAIncidentUnsafePeople"), new { @class = "form-control", @multiple = "multiple" })*@
                                             </div>
                                             <div class="form-group">
                                                 <label class="form-label" for="Incident_PossibleCause">@L("PossibleCause")</label>
@@ -506,7 +547,16 @@
                                             </div>
                                             <div class="form-group">
                                                 <label class="form-label" for="incidentPreventionId">@L("IncidentPrevention")</label>
-                                                @Html.DropDownList("incidentPreventionId", new SelectList(Model.IncidentIncidentPreventionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentPreventionId.ToString() : "")), @L("SelectAIncidentPrevention"), new { @class = "form-control", @multiple = "multiple" })
+                                                <select id="Prevention" name="Prevention[]" class="form-control" multiple>
+                                                    <option value="" disabled>Please Select</option>
+                                                    @foreach (var flag in Model.IncidentIncidentPreventionList)
+                                                    {
+
+                                                        <option value="@flag.Id">@flag.DisplayName</option>
+                                                    }
+
+                                                </select>
+                                                @*@Html.DropDownList("incidentPreventionId", new SelectList(Model.IncidentIncidentPreventionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentPreventionId.ToString() : "")), @L("SelectAIncidentPrevention"), new { @class = "form-control", @multiple = "multiple" })*@
                                             </div>
                                             <div class="form-group">
                                                 <label class="form-label" for="Incident_PossibleAction">@L("PossibleAction")</label>
@@ -773,7 +823,16 @@
                         <h3>Safty is everyone's responsibility- Thankyou for your time to report this incident.</h3>
                         <div class="form-group">
                             <label class="form-label" for="Incident_EquipSpecified">@L("CommunicatedToIncident")</label>
-                            @Html.DropDownList("communicatedTo", new SelectList(Model.IncidentUserList, "Id", "DisplayName", ""), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+                            <select id="IncidentCollaborations" name="IncidentCollaborations[]" class="form-control select2-employee" multiple>
+                                <option value="" disabled>Please Select</option>
+                                @foreach (var flag in Model.IncidentUserList)
+                                                    {
+
+                                <option value="@flag.Id">@flag.FullName</option>
+                                                     }
+
+                            </select>
+                            @*@Html.DropDownList("communicatedTo", new SelectList(Model.IncidentUserList, "Id", "FullName", ""), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })*@
 
                         </div>
                     </div>

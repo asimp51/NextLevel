@@ -119,6 +119,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditIncidentFileDto, IncidentFile>().ReverseMap();
+            configuration.CreateMap<IncidentFileDto, IncidentFile>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskMatrixDto, RiskMatrix>().ReverseMap();
             configuration.CreateMap<RiskMatrixDto, RiskMatrix>().ReverseMap();
             configuration.CreateMap<CreateOrEditAnalyticsTwelveDetailDto, AnalyticsTwelveDetail>().ReverseMap();

@@ -6557,7 +6557,6 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("IncidentName")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("IncidentNotified")
@@ -7028,6 +7027,64 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("IncidentEstimators");
+                });
+
+            modelBuilder.Entity("GRC.Inspection.IncidentFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("FileSize")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("IncidentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IncidentId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("IncidentFiles");
                 });
 
             modelBuilder.Entity("GRC.Inspection.IncidentHarm", b =>
@@ -7906,8 +7963,32 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("IncidentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
@@ -7916,6 +7997,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IncidentId");
 
                     b.HasIndex("TenantId");
 
@@ -13534,6 +13617,13 @@ namespace GRC.Migrations
                         .HasForeignKey("IncidentEstimatorId");
                 });
 
+            modelBuilder.Entity("GRC.Inspection.IncidentFile", b =>
+                {
+                    b.HasOne("GRC.Inspection.Incident", "IncidentFk")
+                        .WithMany()
+                        .HasForeignKey("IncidentId");
+                });
+
             modelBuilder.Entity("GRC.Inspection.IncidentHarm", b =>
                 {
                     b.HasOne("GRC.Inspection.Incident", "IncidentFk")
@@ -13664,6 +13754,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Inspection.InjuryNature", "InjuryNatureFk")
                         .WithMany()
                         .HasForeignKey("InjuryNatureId");
+                });
+
+            modelBuilder.Entity("GRC.Inspection.SuggestedChange", b =>
+                {
+                    b.HasOne("GRC.Inspection.Incident", "IncidentFk")
+                        .WithMany()
+                        .HasForeignKey("IncidentId");
                 });
 
             modelBuilder.Entity("GRC.InternalAudit.AuditFinding", b =>

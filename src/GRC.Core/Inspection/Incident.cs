@@ -31,7 +31,6 @@ namespace GRC.Inspection
 		
 		public virtual DateTime DueDate { get; set; }
 		
-		[Required]
 		public virtual string IncidentName { get; set; }
 		
 		public virtual string IncidentDescription { get; set; }

@@ -50,7 +50,9 @@ namespace GRC.Web.Areas.App.Controllers
 
 				var viewModel = new CreateOrEditSuggestedChangeModalViewModel()
 				{
-					SuggestedChange = getSuggestedChangeForEditOutput.SuggestedChange,                
+					SuggestedChange = getSuggestedChangeForEditOutput.SuggestedChange,
+					IncidentIncidentName = getSuggestedChangeForEditOutput.IncidentIncidentName,
+					SuggestedChangeIncidentList = await _suggestedChangesAppService.GetAllIncidentForTableDropdown(),                
 				};
 
 				return PartialView("_CreateOrEditModal", viewModel);
@@ -64,6 +66,8 @@ namespace GRC.Web.Areas.App.Controllers
             var model = new SuggestedChangeViewModel()
             {
                 SuggestedChange = getSuggestedChangeForViewDto.SuggestedChange
+                , IncidentIncidentName = getSuggestedChangeForViewDto.IncidentIncidentName 
+
             };
 
             return PartialView("_ViewSuggestedChangeModal", model);

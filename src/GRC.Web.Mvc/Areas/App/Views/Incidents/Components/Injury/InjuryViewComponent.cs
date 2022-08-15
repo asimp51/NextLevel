@@ -51,7 +51,7 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.Injury
 				IncidentTreatmentName = getIncidentInjuryForEditOutput.IncidentTreatmentName,
 				InjuryClassificationName = getIncidentInjuryForEditOutput.InjuryClassificationName,
 				IncidentIncidentName = getIncidentInjuryForEditOutput.IncidentIncidentName,
-				IncidentInjuryUserList = await _incidentInjuriesAppService.GetAllUserForTableDropdown(),
+				IncidentInjuryUserList = await _incidentInjuriesAppService.UserListWithDepartment(),
 				IncidentInjuryOrganizationUnitList = await _incidentInjuriesAppService.GetAllOrganizationUnitForTableDropdown(),
 				IncidentInjuryLTDesignationList = await _incidentInjuriesAppService.GetAllLTDesignationForTableDropdown(),
 				IncidentInjuryBodyPartList = await _incidentInjuriesAppService.GetAllBodyPartForTableDropdown(),

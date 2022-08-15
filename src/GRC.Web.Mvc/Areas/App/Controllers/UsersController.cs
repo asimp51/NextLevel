@@ -105,7 +105,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<JsonResult> GetUsers(string name)
         {
-            var output = await _userAppService.GetUsers(name);
+            var output = await _userAppService.GetUser(name);
             return Json(output);
         }
     }

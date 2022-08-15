@@ -1,4 +1,6 @@
-﻿
+﻿using GRC.Inspection;
+					using System.Collections.Generic;
+
 
 using System;
 using System.Linq;
@@ -23,35 +25,43 @@ namespace GRC.Inspection
     {
 		 private readonly IRepository<SuggestedChange> _suggestedChangeRepository;
 		 private readonly ISuggestedChangesExcelExporter _suggestedChangesExcelExporter;
+		 private readonly IRepository<Incident,int> _lookup_incidentRepository;
 		 
 
-		  public SuggestedChangesAppService(IRepository<SuggestedChange> suggestedChangeRepository, ISuggestedChangesExcelExporter suggestedChangesExcelExporter ) 
+		  public SuggestedChangesAppService(IRepository<SuggestedChange> suggestedChangeRepository, ISuggestedChangesExcelExporter suggestedChangesExcelExporter , IRepository<Incident, int> lookup_incidentRepository) 
 		  {
 			_suggestedChangeRepository = suggestedChangeRepository;
 			_suggestedChangesExcelExporter = suggestedChangesExcelExporter;
-			
+			_lookup_incidentRepository = lookup_incidentRepository;
+		
 		  }
 
 		 public async Task<PagedResultDto<GetSuggestedChangeForViewDto>> GetAll(GetAllSuggestedChangesInput input)
          {
 			
 			var filteredSuggestedChanges = _suggestedChangeRepository.GetAll()
+						.Include( e => e.IncidentFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter) || e.Description.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter),  e => e.Name == input.NameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentIncidentNameFilter), e => e.IncidentFk != null && e.IncidentFk.IncidentName == input.IncidentIncidentNameFilter);
 
 			var pagedAndFilteredSuggestedChanges = filteredSuggestedChanges
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
 			var suggestedChanges = from o in pagedAndFilteredSuggestedChanges
+                         join o1 in _lookup_incidentRepository.GetAll() on o.IncidentId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
                          select new GetSuggestedChangeForViewDto() {
 							SuggestedChange = new SuggestedChangeDto
 							{
                                 Name = o.Name,
                                 Description = o.Description,
                                 Id = o.Id
-							}
+							},
+                         	IncidentIncidentName = s1 == null || s1.IncidentName == null ? "" : s1.IncidentName.ToString()
 						};
 
             var totalCount = await filteredSuggestedChanges.CountAsync();
@@ -67,6 +77,12 @@ namespace GRC.Inspection
             var suggestedChange = await _suggestedChangeRepository.GetAsync(id);
 
             var output = new GetSuggestedChangeForViewDto { SuggestedChange = ObjectMapper.Map<SuggestedChangeDto>(suggestedChange) };
+
+		    if (output.SuggestedChange.IncidentId != null)
+            {
+                var _lookupIncident = await _lookup_incidentRepository.FirstOrDefaultAsync((int)output.SuggestedChange.IncidentId);
+                output.IncidentIncidentName = _lookupIncident?.IncidentName?.ToString();
+            }
 			
             return output;
          }
@@ -77,6 +93,12 @@ namespace GRC.Inspection
             var suggestedChange = await _suggestedChangeRepository.FirstOrDefaultAsync(input.Id);
            
 		    var output = new GetSuggestedChangeForEditOutput {SuggestedChange = ObjectMapper.Map<CreateOrEditSuggestedChangeDto>(suggestedChange)};
+
+		    if (output.SuggestedChange.IncidentId != null)
+            {
+                var _lookupIncident = await _lookup_incidentRepository.FirstOrDefaultAsync((int)output.SuggestedChange.IncidentId);
+                output.IncidentIncidentName = _lookupIncident?.IncidentName?.ToString();
+            }
 			
             return output;
          }
@@ -123,18 +145,24 @@ namespace GRC.Inspection
          {
 			
 			var filteredSuggestedChanges = _suggestedChangeRepository.GetAll()
+						.Include( e => e.IncidentFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter) || e.Description.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter),  e => e.Name == input.NameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentIncidentNameFilter), e => e.IncidentFk != null && e.IncidentFk.IncidentName == input.IncidentIncidentNameFilter);
 
 			var query = (from o in filteredSuggestedChanges
+                         join o1 in _lookup_incidentRepository.GetAll() on o.IncidentId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+                         
                          select new GetSuggestedChangeForViewDto() { 
 							SuggestedChange = new SuggestedChangeDto
 							{
                                 Name = o.Name,
                                 Description = o.Description,
                                 Id = o.Id
-							}
+							},
+                         	IncidentIncidentName = s1 == null || s1.IncidentName == null ? "" : s1.IncidentName.ToString()
 						 });
 
 
@@ -144,5 +172,16 @@ namespace GRC.Inspection
          }
 
 
+			[AbpAuthorize(AppPermissions.Pages_SuggestedChanges)]
+			public async Task<List<SuggestedChangeIncidentLookupTableDto>> GetAllIncidentForTableDropdown()
+			{
+				return await _lookup_incidentRepository.GetAll()
+					.Select(incident => new SuggestedChangeIncidentLookupTableDto
+					{
+						Id = incident.Id,
+						DisplayName = incident == null || incident.IncidentName == null ? "" : incident.IncidentName.ToString()
+					}).ToListAsync();
+			}
+							
     }
 }

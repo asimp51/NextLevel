@@ -42,20 +42,51 @@
         });
         $(document).on("click", "#download", function () {
             abp.ui.setBusy();
+            debugger
+            var HTML_Width = $(".google-visualization-orgchart-table").width();
+            var HTML_Height = $(".google-visualization-orgchart-table").height();
+            var top_left_margin = 15;
+            var PDF_Width = HTML_Width + (top_left_margin * 2);
+            var PDF_Height = (PDF_Width * 1.5) + (top_left_margin * 2);
+            var canvas_image_width = HTML_Width;
+            var canvas_image_height = HTML_Height;
 
-            html2canvas(document.getElementById("chart_div"),
-                {
-                    allowTaint: true,
-                    //     useCORS: true
-                }).then(function (canvas) {
-                    var anchorTag = document.createElement("a");
-                    document.body.appendChild(anchorTag);
-                    //  document.getElementById("previewImg").appendChild(canvas);
-                    anchorTag.download = "OrganizationChart.png";
-                    anchorTag.href = canvas.toDataURL();
-                    anchorTag.target = '_blank';
-                    anchorTag.click();
-                });
+            var totalPDFPages = Math.ceil(HTML_Height / PDF_Height) - 1;
+
+
+            html2canvas(document.querySelector(".google-visualization-orgchart-table"), { allowTaint: true }).then(function (canvas) {
+                canvas.getContext('2d');
+
+                console.log(canvas.height + "  " + canvas.width);
+
+
+                var imgData = canvas.toDataURL("image/jpeg", 1.0);
+                var pdf = new jsPDF('p', 'pt', [PDF_Width, PDF_Height]);
+                pdf.addImage(imgData, 'JPG', top_left_margin, top_left_margin, canvas_image_width, canvas_image_height);
+
+
+                //for (var i = 1; i <= totalPDFPages; i++) {
+                //    pdf.addPage(PDF_Width, PDF_Height);
+                //    pdf.addImage(imgData, 'JPG', top_left_margin, -(PDF_Height * i) + (top_left_margin * 4), canvas_image_width, canvas_image_height);
+                //}
+
+                pdf.save("OrganizationChart.pdf");
+            });
+
+            //html2canvas(document.getElementById("chart_div"),
+            //    {
+            //        allowTaint: true,
+            //   //     useCORS: true
+            //    }).then(function (canvas) {
+            //        var anchorTag = document.createElement("a");
+            //        document.body.appendChild(anchorTag);
+            //      //  document.getElementById("previewImg").appendChild(canvas);
+            //        anchorTag.download = "OrganizationChart.png";
+            //        anchorTag.href = canvas.toDataURL();
+            //        anchorTag.target = '_blank';
+            //        anchorTag.click();
+            //    });
+
             abp.ui.clearBusy();
         });
         $(document).on("click", '.add', function () {
@@ -93,28 +124,6 @@
         zoomOutButton.addEventListener('click', panzoom.zoomOut)
         resetButton.addEventListener('click', panzoom.reset)
 
-        function oc_print(options) {
-            var content = $("#" + options.container).html();
-            if (navigator.appName == 'Microsoft Internet Explorer') {
-                content = content.replace(
-                    /xmlns=\"http:\/\/www\.w3\.org\/2000\/svg\"/, ''
-                );
-                content = content.replace(
-                    /<defs \/>/, '<defs></defs><rect width="' + options.oc_zdp_width_internal + '" height="' + options.oc_zdp_height_internal + '" style="fill:rgb(255,255,255);"/>'
-                );
-            } else {
-                var regexp = RegExp('<defs[^><]*>|<.defs[^><]*>', 'g');
-                content = content.replace(regexp,
-                    '<rect width="' + options.oc_zdp_width_internal + '" height="' + options.oc_zdp_height_internal + '" style="fill:rgb(255,255,255);"/>'
-                );
-            }
-            canvg(options.pdf_canvas, content, { ignoreMouse: true, ignoreAnimation: true });
-            var canvas = document.getElementById(options.pdf_canvas);
-            var canvas_data = canvas.toDataURL("image/jpeg");
-            var pdf_document = new jsPDF('landscape', 'pt', 'ggorgchart');
-            pdf_document.addImage(canvas_data, 'JPEG', 8, 0, 0, 0);   // begin at x=8 in order to left space for lines of staffleft nodes
-            pdf_document.save(options.pdf_filename);
-        }
 
 
         function drawChart() {

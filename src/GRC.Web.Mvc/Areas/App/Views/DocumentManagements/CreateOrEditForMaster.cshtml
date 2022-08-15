@@ -266,21 +266,8 @@
                     @if (Model.MemberedReviewer != null && Model.MemberedReviewer.Contains(AbpSession.UserId.Value) || Model.DocumentManagement.Approver == AbpSession.UserId || Model.DocumentManagement.CreatorUserId == AbpSession.UserId)
                     {
                         <div class="col-xl-12">
-                            <div class="card border mb-g">
                                 <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
-                                    <!-- we wrap header title inside a div tag with utility padding -->
-                                    <div class="card-title">
-                                        <i class="fal fa-pen"></i>
-                                        @L("DocumentViewer")
-                                    </div>
-                                    @*<button class="btn btn-xs btn-info ml-auto waves-effect waves-themed">
-                                            Add new
-                                        </button>
-                                        <button class="btn btn-xs btn-icon width-1 fs-xl btn-success ml-1 waves-effect waves-themed">
-                                            <i class="fal fa-arrow-down"></i>
-                                        </button>*@
-                                </div>
+                           
                                 <div class="card-body">
                                     <div class="form-group">
 
@@ -332,7 +319,6 @@
                                     </div>
 
                                 </div>
-                            </div>
 
                         </div>
                        

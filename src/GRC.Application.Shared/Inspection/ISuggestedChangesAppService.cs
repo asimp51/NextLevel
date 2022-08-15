@@ -4,6 +4,7 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.Inspection.Dtos;
 using GRC.Dto;
+using System.Collections.Generic;
 
 
 namespace GRC.Inspection
@@ -22,6 +23,8 @@ namespace GRC.Inspection
 
 		Task<FileDto> GetSuggestedChangesToExcel(GetAllSuggestedChangesForExcelInput input);
 
+		
+		Task<List<SuggestedChangeIncidentLookupTableDto>> GetAllIncidentForTableDropdown();
 		
     }
 }

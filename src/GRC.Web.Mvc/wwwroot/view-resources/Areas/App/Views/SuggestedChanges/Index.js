@@ -46,7 +46,8 @@
                     return {
 					filter: $('#SuggestedChangesTableFilter').val(),
 					nameFilter: $('#NameFilterId').val(),
-					descriptionFilter: $('#DescriptionFilterId').val()
+					descriptionFilter: $('#DescriptionFilterId').val(),
+					incidentIncidentNameFilter: $('#IncidentIncidentNameFilterId').val()
                     };
                 }
             },
@@ -97,6 +98,11 @@
 						targets: 2,
 						 data: "suggestedChange.description",
 						 name: "description"   
+					},
+					{
+						targets: 3,
+						 data: "incidentIncidentName" ,
+						 name: "incidentFk.incidentName" 
 					}
             ]
         });
@@ -143,7 +149,8 @@
                 .getSuggestedChangesToExcel({
 				filter : $('#SuggestedChangesTableFilter').val(),
 					nameFilter: $('#NameFilterId').val(),
-					descriptionFilter: $('#DescriptionFilterId').val()
+					descriptionFilter: $('#DescriptionFilterId').val(),
+					incidentIncidentNameFilter: $('#IncidentIncidentNameFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

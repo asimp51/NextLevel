@@ -1,12 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="GRC.RiskManagement.RiskMatrix">RiskMatrix</text>
+  <texts>    <text name="IncidentFile">Incident file</text>
+    <text name="GRC.Inspection.IncidentFile">IncidentFile</text>
+    <text name="IncidentFilesHeaderInfo">Incident files header info</text>
+    <text name="CreateNewIncidentFile">Create new incident file</text>
+    <text name="EditIncidentFile">Edit incident file</text>
+    <text name="DeleteIncidentFile">Delete incident file</text>
+    <text name="IncidentFiles">Incident files</text>
+    <text name="GRC.RiskManagement.RiskMatrix">RiskMatrix</text>
     <text name="IsDefault">Default</text>
     <text name="RiskMatrixesHeaderInfo">Risk matrixes header info</text>
-    <text name="CreateNewRiskMatrix">Create new risk matrix</text>
-    <text name="EditRiskMatrix">Edit risk matrix</text>
-    <text name="DeleteRiskMatrix">Delete risk matrix</text>
-    <text name="RiskMatrixes">Risk matrixes</text>
+    <text name="CreateNewRiskMatrix">Create new risk matrics</text>
+    <text name="EditRiskMatrix">Edit risk matrics</text>
+    <text name="DeleteRiskMatrix">Delete risk matrics</text>
+    <text name="RiskMatrixes">Risk matrices</text>
     <text name="StartPeriod">Start period</text>
     <text name="FromRange">From range</text>
     <text name="ToRange">To range</text>

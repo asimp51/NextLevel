@@ -22,7 +22,7 @@ namespace GRC.Web.Areas.App.Models.Layout
 
         public string GetShownLoginName()
         {
-            var userName = "<span id=\"HeaderCurrentUserName\">" + LoginInformations.User.UserName + "</span>";
+            var userName = "<span id=\"HeaderCurrentUserName\">" + LoginInformations.User.Name +" " +LoginInformations.User.Surname + "</span>";
 
             if (!IsMultiTenancyEnabled)
             {

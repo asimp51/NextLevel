@@ -5,13 +5,6 @@ using Abp.Application.Services.Dto;
 using GRC.Inspection.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
 
 
 namespace GRC.Inspection
@@ -30,7 +23,8 @@ namespace GRC.Inspection
 
 		Task<FileDto> GetIncidentInjuriesToExcel(GetAllIncidentInjuriesForExcelInput input);
 
-		
+		Task<List<dynamic>> UserListWithDepartment();
+
 		Task<List<IncidentInjuryUserLookupTableDto>> GetAllUserForTableDropdown();
 		
 		Task<List<IncidentInjuryOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();

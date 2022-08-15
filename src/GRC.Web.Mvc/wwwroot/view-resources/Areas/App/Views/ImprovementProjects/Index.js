@@ -42,6 +42,8 @@
 			paging: true,
 			serverSide: true,
 			processing: true,
+			bFilter: false,
+
 			listAction: {
 				ajaxFunction: _improvementProjectsService.getAll,
 				inputFilter: function () {
@@ -56,10 +58,10 @@
 						maxPriorityFilter: $('#MaxPriorityFilterId').val(),
 						minBudgetFilter: $('#MinBudgetFilterId').val(),
 						maxBudgetFilter: $('#MaxBudgetFilterId').val(),
-						minStartDateFilter: getDateFilter($('#MinStartDateFilterId')),
-						maxStartDateFilter: getDateFilter($('#MaxStartDateFilterId')),
-						minEndDateFilter: getDateFilter($('#MinEndDateFilterId')),
-						maxEndDateFilter: getDateFilter($('#MaxEndDateFilterId')),
+						//minStartDateFilter: getDateFilter($('#MinStartDateFilterId')),
+						//maxStartDateFilter: getDateFilter($('#MaxStartDateFilterId')),
+						//minEndDateFilter: getDateFilter($('#MinEndDateFilterId')),
+						//maxEndDateFilter: getDateFilter($('#MaxEndDateFilterId')),
 						minProgressFilter: $('#MinProgressFilterId').val(),
 						maxProgressFilter: $('#MaxProgressFilterId').val(),
 						isApprovedFilter: $('#IsApprovedFilterId').val(),
@@ -77,7 +79,7 @@
 			columnDefs: [
 				{
 					width: 120,
-					targets: 0,
+					targets: 9,
 					data: null,
 					orderable: false,
 					autoWidth: false,
@@ -125,37 +127,65 @@
 					}
 				},
 				{
+					'targets': 0,
+					"class": 'details-control',
+					"orderable": false,
+					"data": null,
+					"defaultContent": ''
+
+					// 'targets': 0,
+
+					//'render': function (data, type, row, meta) {
+					//    if (type === 'display') {
+					//        data = '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>';
+					//    }
+
+					//    return data;
+					//},
+					//'checkboxes': {
+					//    'selectRow': true,
+					//    'selectAllRender': '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>'
+					//}
+				},
+
+				{
 					targets: 1,
 					data: "improvementProject.title",
 					name: "title"
 				},
+
 				{
 					targets: 2,
-					data: "improvementProject.filePath",
-					name: "filePath"
-				},
-				{
-					targets: 3,
 					data: "improvementProject.description",
 					name: "description"
 				},
 				{
-					targets: 4,
-					data: "improvementProject.status",
-					name: "status"
+					targets: 3,
+					data: "projectTypeName",
+					name: "projectTypeFk.name"
 				},
+				{
+					targets: 4,
+					data: "projectSubTypeName",
+					name: "projectSubTypeFk.name"
+				},
+				//{
+				//	targets: 4,
+				//	data: "improvementProject.status",
+				//	name: "status"
+				//},
+				//{
+				//	targets: 5,
+				//	data: "improvementProject.priority",
+				//	name: "priority"
+				//},
+				//{
+				//	targets: 6,
+				//	data: "improvementProject.budget",
+				//	name: "budget"
+				//},
 				{
 					targets: 5,
-					data: "improvementProject.priority",
-					name: "priority"
-				},
-				{
-					targets: 6,
-					data: "improvementProject.budget",
-					name: "budget"
-				},
-				{
-					targets: 7,
 					data: "improvementProject.startDate",
 					name: "startDate",
 					render: function (startDate) {
@@ -167,7 +197,7 @@
 
 				},
 				{
-					targets: 8,
+					targets: 6,
 					data: "improvementProject.endDate",
 					name: "endDate",
 					render: function (endDate) {
@@ -178,73 +208,346 @@
 					}
 
 				},
-				{
-					targets: 9,
-					data: "improvementProject.progress",
-					name: "progress"
-				},
-				{
-					targets: 10,
-					data: "improvementProject.isApproved",
-					name: "isApproved",
-					render: function (isApproved) {
-						if (isApproved) {
-							return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
-						}
-						return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
-					}
+				//{
+				//	targets: 9,
+				//	data: "improvementProject.progress",
+				//	name: "progress"
+				//},
+				//{
+				//	targets: 10,
+				//	data: "improvementProject.isApproved",
+				//	name: "isApproved",
+				//	render: function (isApproved) {
+				//		if (isApproved) {
+				//			return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+				//		}
+				//		return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+				//	}
 
-				},
+				//},
 				{
-					targets: 11,
-					data: "improvementProject.isTeam",
-					name: "isTeam",
-					render: function (isTeam) {
-						if (isTeam) {
-							return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
-						}
-						return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
-					}
+					targets: 7,
+					data: "",
+					//	render: function (userName2, type, row, meta) {
+					//		debugger;
+					//		var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
+					//		var html = '<a href="#" class="btn-m-s"><img src = "' + profilePicture + '"}" class="profile-image-sm rounded-circle">  </a >';
+					//		if (row.tblTeamId.length > 0) {
+					//			for (i = 0; i < row.tblTeamId.length; i++) {
+					//				var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.tblTeamId[i];
+					//				html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '"}" class="profile-image-sm rounded-circle">  </a >';
+					//			}
+					//		}
+					//		`<div class="fs-sm d-flex align-items-center flex-row-reverse">
+					//                            ${html}
+					//                     </div>`
+					//		//var $container = $("<span/>");
+					//		//var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
 
+					//		// if (profilePicture) {
+					//		//     var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+					//		//     var $img = $("<img/>")
+					//		//         .addClass("profile-image-sm rounded-circle")
+					//		//         .attr("src", profilePicture);
+
+					//		//     $link.append($img);
+					//		//     $container.append($link);
+					//		// }
+
+					//		// $container.append(userName2);
+					//		return html;
+					//	}
 				},
+
+				//{
+				//	targets: 11,
+				//	data: "improvementProject.isTeam",
+				//	name: "isTeam",
+				//	render: function (isTeam) {
+				//		if (isTeam) {
+				//			return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+				//		}
+				//		return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+				//	}
+
+				//},
+				//{
+				//	targets: 12,
+				//	data: "tblTeamTeamName",
+				//	name: "teamFk.teamName"
+				//},
+				//{
+				//	targets: 13,
+				//	data: "userName",
+				//	name: "projectManagerFk.name"
+				//},
+				//{
+				//	targets: 14,
+				//	data: "userName2",
+				//	name: "projectApproverFk.name"
+				//},
 				{
-					targets: 12,
-					data: "tblTeamTeamName",
-					name: "teamFk.teamName"
-				},
-				{
-					targets: 13,
-					data: "userName",
-					name: "projectManagerFk.name"
-				},
-				{
-					targets: 14,
-					data: "userName2",
-					name: "projectApproverFk.name"
-				},
-				{
-					targets: 15,
+					targets: 8,
 					data: "organizationUnitDisplayName",
 					name: "departmentFk.displayName"
 				},
-				{
-					targets: 16,
-					data: "userName3",
-					name: "responsibilityFk.name"
-				},
-				{
-					targets: 17,
-					data: "projectTypeName",
-					name: "projectTypeFk.name"
-				},
-				{
-					targets: 18,
-					data: "projectSubTypeName",
-					name: "projectSubTypeFk.name"
-				}
+				//{
+				//	targets: 16,
+				//	data: "userName3",
+				//	name: "responsibilityFk.name"
+				//},
+
 			]
 		});
 
+
+
+		$('#ImprovementProjectsTable tbody').on('click', 'tr.group-start', function () {
+			var name = $(this).data('name');
+			collapsedGroups[name] = !collapsedGroups[name];
+			dataTable.draw(false);
+		});
+
+		$('#ImprovementProjectsTable tbody').on('click', 'td.details-control', function () {
+			var tr = $(this).closest('tr');
+			var row = dataTable.row(tr);
+
+			if (row.child.isShown()) {
+				row.child.hide();
+				tr.removeClass('shown');
+			}
+			else {
+				if (dataTable.row('.shown').length) {
+					$('.details-control', dataTable.row('.shown').node()).click();
+				}
+
+				row.child(format(row.data())).show();
+				tr.addClass('shown');
+				//    $(".Prog").ionRangeSlider({
+				//        min: 0,
+				//        max: 100,
+				//        // from: 550
+				//        grid: true,
+				//        prefix: "%",
+				//        onChange: function (data) {
+				//            // Called every time handle position is changed
+				//            debugger;
+				//            // alert(data.input[0].id)
+				//            //console.log(data.from);
+				//            //alert("change"+data.from)
+				//            //alert("change" + data.to)
+				//            //alert("change" + data.from_percent)
+				//            _keyResultsService.update({
+				//                id: data.input[0].id,
+				//                progress: data.from,
+				//                // contentType: "application/json; charset=utf-8",
+				//                //data: JSON.stringify({
+				//                //    "Progress": data.from,
+
+				//                //}),
+
+				//            }).done(function (data) {
+				//                //  abp.notify.info(app.localize('SavedSuccessfully'));
+				//                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+				//                var dataR = $("#MasterRecordId").val();
+				//                $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
+
+				//            })
+
+				//        },
+
+				//        //onFinish: function (data) {
+				//        //    // Called then action is done and mouse is released
+
+				//        //    console.log(data.to);
+				//        //    alert("finish" +data.to)
+
+				//        //},
+
+				//        //onUpdate: function (data) {
+				//        //    // Called then slider is changed using Update public method
+
+				//        //    console.log(data.from_percent);
+				//        //    alert("update" +data.from_percent)
+
+				//        //}
+				//    });
+			}
+		});
+
+		$(document).on('click', '.editdata', function () {
+			var Id = $(this).attr("data-id");
+
+			_createOrEditObjective.open({ id: Id })
+		});
+
+
+
+		function format(rowData) {
+			debugger;
+			var id = rowData.objective.id;
+			$("#MasterRecordId").val(id);
+			$("#Description").val(rowData.objective.description);
+
+
+			var div = $('<div/>')
+				.addClass('loading')
+				.text('Loading...');
+			$.ajax({
+				type: "POST",
+				url: abp.appPath + 'App/Objectives/GetKR',
+				dataType: "html",
+				data: { id: id },
+				async: false,
+				success: function (data) {
+					div.html(data).removeClass('loading');
+
+
+				},
+				error: function (data) {
+
+				},
+			});
+			return div;
+
+		}
+
+		$('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+			var target = $(e.target).attr("href") // activated tab
+			debugger;
+
+			if (target == "#js_pill_border_icon-12") {
+				abp.ui.setBusy();
+
+				$.ajax({
+					type: "POST",
+					url: abp.appPath + 'App/Risks/GetRiskRegister',
+					dataType: "html",
+					//  data: { RiskId: id },
+					async: false,
+					success: function (data) {
+						//debugger
+						abp.ui.clearBusy();
+
+						$("#FullRegister").html("");
+						$("#FullRegister").html(data);
+						// record= data;
+
+
+					},
+					error: function (data) {
+
+					},
+				});
+
+
+			}
+
+			if (target == "#js_pill_border_icon-13") {
+				abp.ui.setBusy();
+
+				$.ajax({
+					type: "POST",
+					url: abp.appPath + 'App/Objectives/GetTree',
+					dataType: "html",
+					//  data: { IsList: true },
+					async: false,
+					success: function (data) {
+						//debugger
+						abp.ui.clearBusy();
+
+						$("#nestable").html("");
+						$("#nestable").html(data);
+						// activate Nestable for list 1
+						$('#nestable').nestable();
+						//$('.dd').on('change', function () {
+						//    return false;
+						//});
+
+
+						$('#nestable-menu').on('click', function (e) {
+							var target = $(e.target), action = target.data('action');
+							if (action === 'expand-all') {
+								$('.dd').nestable('expandAll');
+							}
+							if (action === 'collapse-all') {
+								$('.dd').nestable('collapseAll');
+							}
+						});
+
+
+					},
+					error: function (data) {
+
+					},
+				});
+
+
+			}
+
+			if (target == "#js_pill_border_icon-14") {
+				abp.ui.setBusy();
+
+				$.ajax({
+					type: "POST",
+					url: abp.appPath + 'App/Objectives/GetStatsVC',
+					dataType: "html",
+					//  data: { IsList: true },
+					async: false,
+					success: function (data) {
+						//debugger
+						abp.ui.clearBusy();
+
+						$("#js_pill_border_icon-14").html("");
+						$("#js_pill_border_icon-14").html(data);
+						// activate Nestable for list 1
+
+
+
+					},
+					error: function (data) {
+
+					},
+				});
+
+
+			}
+
+		});
+
+		var _createOrEditObjective = new app.XLModalManager({
+			viewUrl: abp.appPath + 'App/Objectives/CreateOrEditModal',
+			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_CreateOrEditModal.js',
+			modalClass: 'CreateOrEditObjectiveModal'
+		});
+
+		var _createOrEditKR = new app.RightModalManager({
+			viewUrl: abp.appPath + 'App/Objectives/GetKR',
+			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/GetKR.js',
+			modalClass: 'EditKeyResult'
+		});
+		$('.edit').click(function (e) {
+			e.stopPropagation();
+			var id = this.id;
+			$("#MasterRecordId").val(id);
+			_createOrEditKR.open({ id: id });
+
+			//    $.ajax({
+			//        type: "POST",
+			//        url: abp.appPath + 'App/Objectives/GetKR',
+			//        dataType: "html",
+			//        data: { id: id },
+			//        async: false,
+			//        success: function (data) {
+			//            $(".panel-footer" + id).html(data);
+
+
+			//        },
+			//        error: function (data) {
+
+			//        },
+			//    });
+		});
 		function getImprovementProjects() {
 			dataTable.ajax.reload();
 		}

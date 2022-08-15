@@ -23,6 +23,8 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.Inspection
 {
@@ -39,9 +41,10 @@ namespace GRC.Inspection
 		 private readonly IRepository<IncidentTreatment,int> _lookup_incidentTreatmentRepository;
 		 private readonly IRepository<InjuryClassification,int> _lookup_injuryClassificationRepository;
 		 private readonly IRepository<Incident,int> _lookup_incidentRepository;
-		 
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-		  public IncidentInjuriesAppService(IRepository<IncidentInjury> incidentInjuryRepository, IIncidentInjuriesExcelExporter incidentInjuriesExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTDesignation, int> lookup_ltDesignationRepository, IRepository<BodyPart, int> lookup_bodyPartRepository, IRepository<InjuryNature, int> lookup_injuryNatureRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<InjuryClassification, int> lookup_injuryClassificationRepository, IRepository<Incident, int> lookup_incidentRepository) 
+
+		public IncidentInjuriesAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<IncidentInjury> incidentInjuryRepository, IIncidentInjuriesExcelExporter incidentInjuriesExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTDesignation, int> lookup_ltDesignationRepository, IRepository<BodyPart, int> lookup_bodyPartRepository, IRepository<InjuryNature, int> lookup_injuryNatureRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<InjuryClassification, int> lookup_injuryClassificationRepository, IRepository<Incident, int> lookup_incidentRepository) 
 		  {
 			_incidentInjuryRepository = incidentInjuryRepository;
 			_incidentInjuriesExcelExporter = incidentInjuriesExcelExporter;
@@ -53,7 +56,9 @@ namespace GRC.Inspection
 		_lookup_incidentTreatmentRepository = lookup_incidentTreatmentRepository;
 		_lookup_injuryClassificationRepository = lookup_injuryClassificationRepository;
 		_lookup_incidentRepository = lookup_incidentRepository;
-		
+			_storeProcedureRepository = storeProcedureRepository;
+
+
 		  }
 
 		 public async Task<PagedResultDto<GetIncidentInjuryForViewDto>> GetAll(GetAllIncidentInjuriesInput input)
@@ -293,8 +298,17 @@ namespace GRC.Inspection
          public async Task Delete(EntityDto input)
          {
             await _incidentInjuryRepository.DeleteAsync(input.Id);
-         } 
+         }
 
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+
+
+		}
 		public async Task<FileDto> GetIncidentInjuriesToExcel(GetAllIncidentInjuriesForExcelInput input)
          {
 			
@@ -376,18 +390,18 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
-			public async Task<List<IncidentInjuryUserLookupTableDto>> GetAllUserForTableDropdown()
-			{
-				return await _lookup_userRepository.GetAll()
-					.Select(user => new IncidentInjuryUserLookupTableDto
-					{
-						Id = user.Id,
-						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
-					}).ToListAsync();
-			}
-							
-			[AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
+        [AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
+        public async Task<List<IncidentInjuryUserLookupTableDto>> GetAllUserForTableDropdown()
+        {
+            return await _lookup_userRepository.GetAll()
+                .Select(user => new IncidentInjuryUserLookupTableDto
+                {
+                    Id = user.Id,
+                    DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
 			public async Task<List<IncidentInjuryOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
 			{
 				return await _lookup_organizationUnitRepository.GetAll()

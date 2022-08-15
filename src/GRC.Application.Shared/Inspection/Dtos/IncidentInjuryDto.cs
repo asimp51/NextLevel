@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.Inspection.Dtos
@@ -32,7 +33,13 @@ namespace GRC.Inspection.Dtos
 		 		 public int? InjuryClassificationId { get; set; }
 
 		 		 public int? IncidentId { get; set; }
+		public List<int> injuryNatureId { get; set; }
+		public List<int> incidentTreatmentId { get; set; }
 
-		 
-    }
+		public List<int> injurypart { get; set; }
+
+
+
+
+	}
 }

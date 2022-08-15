@@ -21,6 +21,8 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.Inspection
 {
@@ -31,16 +33,19 @@ namespace GRC.Inspection
 		 private readonly IRepository<User,long> _lookup_userRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		 private readonly IRepository<Incident,int> _lookup_incidentRepository;
-		 
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-		  public IncidentAssaultsAppService(IRepository<IncidentAssault> incidentAssaultRepository, IIncidentAssaultsExcelExporter incidentAssaultsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<Incident, int> lookup_incidentRepository) 
+
+		public IncidentAssaultsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<IncidentAssault> incidentAssaultRepository, IIncidentAssaultsExcelExporter incidentAssaultsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<Incident, int> lookup_incidentRepository) 
 		  {
 			_incidentAssaultRepository = incidentAssaultRepository;
 			_incidentAssaultsExcelExporter = incidentAssaultsExcelExporter;
 			_lookup_userRepository = lookup_userRepository;
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 		_lookup_incidentRepository = lookup_incidentRepository;
-		
+			_storeProcedureRepository = storeProcedureRepository;
+
+
 		  }
 
 		 public async Task<PagedResultDto<GetIncidentAssaultForViewDto>> GetAll(GetAllIncidentAssaultsInput input)
@@ -225,8 +230,18 @@ namespace GRC.Inspection
 						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
 					}).ToListAsync();
 			}
-							
-			public async Task<List<IncidentAssaultOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+
+
+		}
+
+		public async Task<List<IncidentAssaultOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
 			{
 				return await _lookup_organizationUnitRepository.GetAll()
 					.Select(organizationUnit => new IncidentAssaultOrganizationUnitLookupTableDto

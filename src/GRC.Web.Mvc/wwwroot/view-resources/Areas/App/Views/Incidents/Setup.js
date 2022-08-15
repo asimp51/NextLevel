@@ -1208,8 +1208,8 @@
         /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-        var _$suggestedChangesTable = $('#SuggestedChangesTable');
-        var _suggestedChangesService = abp.services.app.suggestedChanges;
+        var _$incidentPreventionsTable = $('#IncidentPreventionsTable');
+        var _incidentPreventionsService = abp.services.app.incidentPreventions;
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -1217,20 +1217,20 @@
         });
 
         var _permissions = {
-            create: abp.auth.hasPermission('Pages.SuggestedChanges.Create'),
-            edit: abp.auth.hasPermission('Pages.SuggestedChanges.Edit'),
-            'delete': abp.auth.hasPermission('Pages.SuggestedChanges.Delete')
+            create: abp.auth.hasPermission('Pages.IncidentPreventions.Create'),
+            edit: abp.auth.hasPermission('Pages.IncidentPreventions.Edit'),
+            'delete': abp.auth.hasPermission('Pages.IncidentPreventions.Delete')
         };
 
         var _createOrEditModal7 = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/SuggestedChanges/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SuggestedChanges/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditSuggestedChangeModal'
+            viewUrl: abp.appPath + 'App/IncidentPreventions/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentPreventions/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditIncidentPreventionModal'
         });
 
-        var _viewSuggestedChangeModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/SuggestedChanges/ViewsuggestedChangeModal',
-            modalClass: 'ViewSuggestedChangeModal'
+        var _viewIncidentPreventionModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/IncidentPreventions/ViewincidentPreventionModal',
+            modalClass: 'ViewIncidentPreventionModal'
         });
 
 
@@ -1243,18 +1243,18 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable7 = _$suggestedChangesTable.DataTable({
+        var dataTable7 = _$incidentPreventionsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
             bFilter: false,
+
             listAction: {
-                ajaxFunction: _suggestedChangesService.getAll,
+                ajaxFunction: _incidentPreventionsService.getAll,
                 inputFilter: function () {
                     return {
-                        filter: $('#SuggestedChangesTableFilter').val(),
-                        nameFilter: $('#NameFilterId').val(),
-                        descriptionFilter: $('#DescriptionFilterId').val()
+                        filter: $('#IncidentPreventionsTableFilter').val(),
+                        nameFilter: $('#NameFilterId').val()
                     };
                 }
             },
@@ -1273,7 +1273,7 @@
                             {
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    _viewSuggestedChangeModal.open({ id: data.record.suggestedChange.id });
+                                    _viewIncidentPreventionModal.open({ id: data.record.incidentPrevention.id });
                                 }
                             },
                             {
@@ -1282,7 +1282,7 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    _createOrEditModal7.open({ id: data.record.suggestedChange.id });
+                                    _createOrEditModal7.open({ id: data.record.incidentPrevention.id });
                                 }
                             },
                             {
@@ -1291,38 +1291,33 @@
                                     return _permissions.delete;
                                 },
                                 action: function (data) {
-                                    deleteSuggestedChange(data.record.suggestedChange);
+                                    deleteIncidentPrevention(data.record.incidentPrevention);
                                 }
                             }]
                     }
                 },
                 {
                     targets: 1,
-                    data: "suggestedChange.name",
+                    data: "incidentPrevention.name",
                     name: "name"
-                },
-                //{
-                //    targets: 2,
-                //    data: "suggestedChange.description",
-                //    name: "description"
-                //}
+                }
             ]
         });
 
-        function getSuggestedChanges() {
+        function getIncidentPreventions() {
             dataTable7.ajax.reload();
         }
 
-        function deleteSuggestedChange(suggestedChange) {
+        function deleteIncidentPrevention(incidentPrevention) {
             abp.message.confirm(
                 '',
                 app.localize('AreYouSure'),
                 function (isConfirmed) {
                     if (isConfirmed) {
-                        _suggestedChangesService.delete({
-                            id: suggestedChange.id
+                        _incidentPreventionsService.delete({
+                            id: incidentPrevention.id
                         }).done(function () {
-                            getSuggestedChanges(true);
+                            getIncidentPreventions(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                         });
                     }
@@ -1342,34 +1337,33 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-        $('#CreateNewSuggestedChangeButton').click(function () {
+        $('#CreateNewIncidentPreventionButton').click(function () {
             _createOrEditModal7.open();
         });
 
         $('#ExportToExcelButton').click(function () {
-            _suggestedChangesService
-                .getSuggestedChangesToExcel({
-                    filter: $('#SuggestedChangesTableFilter').val(),
-                    nameFilter: $('#NameFilterId').val(),
-                    descriptionFilter: $('#DescriptionFilterId').val()
+            _incidentPreventionsService
+                .getIncidentPreventionsToExcel({
+                    filter: $('#IncidentPreventionsTableFilter').val(),
+                    nameFilter: $('#NameFilterId').val()
                 })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
         });
 
-        abp.event.on('app.createOrEditSuggestedChangeModalSaved', function () {
-            getSuggestedChanges();
+        abp.event.on('app.createOrEditIncidentPreventionModalSaved', function () {
+            getIncidentPreventions();
         });
 
-        $('#GetSuggestedChangesButton').click(function (e) {
+        $('#GetIncidentPreventionsButton').click(function (e) {
             e.preventDefault();
-            getSuggestedChanges();
+            getIncidentPreventions();
         });
 
         $(document).keypress(function (e) {
             if (e.which === 13) {
-                getSuggestedChanges();
+                getIncidentPreventions();
             }
         });
 

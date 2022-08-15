@@ -11,7 +11,7 @@ namespace GRC.Authorization.Users
     {
         Task<PagedResultDto<UserListDto>> GetUsers(GetUsersInput input);
 
-        Task<List<UserListDto>> GetUsers(string input);
+        Task<List<UserListDto>> GetUser(string input);
 
         Task<FileDto> GetUsersToExcel(GetUsersToExcelInput input);
 

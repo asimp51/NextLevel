@@ -293,6 +293,15 @@
                         _createOrEditModal.open({ id: el.getAttribute('data-eid') });
 
                 },
+                //context: function (el, event) {
+                //    // when an item is clicked
+                //    debugger;
+                //    var data = parseInt(el.getAttribute('data-creatorid'))
+
+                //    if (data == abp.session.userId)
+                //        deleteTodolist(el.getAttribute('data-eid'))
+
+                //},
 
                 dragEl: function (el, source) {
                     //  when an item is dragging
@@ -328,9 +337,10 @@
                                 id: id,
                                 status: targetId
                             }).done(function (data) {
-                                abp.notify.info(app.localize('SavedSuccessfully'));
+                                abp.notify.success(app.localize('SavedSuccessfully'));
                                 debugger;
                                 abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
                             }).always(function () {
                                 abp.ui.clearBusy();
@@ -350,12 +360,85 @@
 
             });
 
-            $('.kanban-drag').slimScroll({
-                position: 'right',
-                height: '500px',
-                railVisible: true,
-                alwaysVisible: true
+            var x = document.getElementsByClassName("kanban-container");
+            var i;
+            for (i = 0; i < x.length; i++) {
+                var _attribute = x[i].getAttribute("class");
+                x[i].setAttribute("class", _attribute + " full-height");
+            }
+
+            var x = document.getElementsByClassName("kanban-board");
+            var i;
+            for (i = 0; i < x.length; i++) {
+                var _attribute = x[i].getAttribute("class");
+                x[i].setAttribute("class", _attribute + " board-full-height");
+            }
+
+            var x = document.getElementsByClassName("kanban-drag");
+            var i;
+            for (i = 0; i < x.length; i++) {
+                var _attribute = x[i].getAttribute("class");
+                x[i].setAttribute("class", _attribute + " drag-full-height");
+            }
+            const kanbanHeight = kanbanEl.getAttribute('data-kt-jkanban-height');
+
+            const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
+            allBoards.forEach(board => {
+                board.style.maxHeight = kanbanHeight + 'px';
             });
+
+            const isDragging = (e) => {
+                const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
+                allBoards.forEach(board => {
+                    // Get inner item element
+                    debugger;
+                    const dragItem = board.querySelector('.gu-transit');
+
+                    // Stop drag on inactive board
+                    if (!dragItem) {
+                        return;
+                    }
+
+                    // Get jKanban drag container
+                    const containerRect = board.getBoundingClientRect();
+
+                    // Get inner item size
+                    const itemSize = dragItem.offsetHeight;
+
+                    // Get dragging element position
+                    const dragMirror = document.querySelector('.gu-mirror');
+                    const mirrorRect = dragMirror.getBoundingClientRect();
+
+                    // Calculate drag element vs jKanban container
+                    const topDiff = mirrorRect.top - containerRect.top;
+                    const bottomDiff = containerRect.bottom - mirrorRect.bottom;
+
+                    // Scroll container
+                    if (topDiff <= itemSize) {
+                        // Scroll up if item at top of container
+                        board.scroll({
+                            top: board.scrollTop - 3,
+                        });
+                    } else if (bottomDiff <= itemSize) {
+                        // Scroll down if item at bottom of container
+                        board.scroll({
+                            top: board.scrollTop + 3,
+                        });
+                    } else {
+                        // Stop scroll if item in middle of container
+                        board.scroll({
+                            top: board.scrollTop,
+                        });
+                    }
+                });
+            }
+
+            //$('.kanban-drag').slimScroll({
+            //    position: 'right',
+            //    height: '500px',
+            //    railVisible: true,
+            //    alwaysVisible: false
+            //});
             //const kanbanHeight = kanbanEl.getAttribute('data-kt-jkanban-height');
 
             //const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
@@ -409,22 +492,30 @@
             //}
         });
 
-        function deleteTodolist(todolist) {
+        function deleteTodolist(id) {
             abp.message.confirm(
                 '',
                 app.localize('AreYouSure'),
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _todolistsService.delete({
-                            id: todolist.id
+                            id: id
                         }).done(function () {
-                            getTodolists(true);
+                            //getTodolists(true);
+                            abp.event.trigger('app.UpdateKanbanBoard');
+
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                         });
                     }
                 }
             );
         }
+
+
+        //$(document).on("click", ".deletedata", function (e) {
+        //    if($(this).val())
+        //    deleteTodolist(this.id)
+        //});
 
         $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
@@ -599,6 +690,15 @@ var KTKanbanBoardDemo = function () {
                     _createOrEditModal.open({ id: el.getAttribute('data-eid') });
 
             },
+            //context: function (el, event) {
+            //    // when an item is clicked
+            //    debugger;
+            //    var data = parseInt(el.getAttribute('data-creatorid'))
+
+            //    if (data == abp.session.userId)
+            //        deleteTodolist(el.getAttribute('data-eid'))
+
+            //},
 
             dragEl: function (el, source) {
                 //  when an item is dragging
@@ -639,9 +739,11 @@ var KTKanbanBoardDemo = function () {
                             id: id,
                             status: targetId
                         }).done(function (data) {
-                            abp.notify.info(app.localize('SavedSuccessfully'));
+                            abp.notify.success(app.localize('SavedSuccessfully'));
                             debugger;
                             abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
+                            abp.event.trigger('app.UpdateKanbanBoard');
+
 
                         }).always(function () {
                             abp.ui.clearBusy();
@@ -740,6 +842,7 @@ var KTKanbanBoardDemo = function () {
             });
         }
 
+
         debugger
         // kanban.findBoard(2).innerText("auohdoaihdi ");
         //var toDoButton = document.getElementById('addToDo');
@@ -821,4 +924,5 @@ var KTKanbanBoardDemo = function () {
 
 jQuery(document).ready(function () {
     KTKanbanBoardDemo.init();
+
 });

@@ -27,18 +27,22 @@
     <Compile Remove="App_Data\Logs\**" />
     <Compile Remove="Areas\App\Views\Shared\Components\ApplicationCommentses\**" />
     <Compile Remove="WebAPI\**" />
+    <Compile Remove="wwwroot\lib\lib-gg-orgchart\**" />
     <Compile Remove="wwwroot\SmartAdmin1\js\dependency\NewFolder\**" />
     <Content Remove="App_Data\Logs\**" />
     <Content Remove="Areas\App\Views\Shared\Components\ApplicationCommentses\**" />
     <Content Remove="WebAPI\**" />
+    <Content Remove="wwwroot\lib\lib-gg-orgchart\**" />
     <Content Remove="wwwroot\SmartAdmin1\js\dependency\NewFolder\**" />
     <EmbeddedResource Remove="App_Data\Logs\**" />
     <EmbeddedResource Remove="Areas\App\Views\Shared\Components\ApplicationCommentses\**" />
     <EmbeddedResource Remove="WebAPI\**" />
+    <EmbeddedResource Remove="wwwroot\lib\lib-gg-orgchart\**" />
     <EmbeddedResource Remove="wwwroot\SmartAdmin1\js\dependency\NewFolder\**" />
     <None Remove="App_Data\Logs\**" />
     <None Remove="Areas\App\Views\Shared\Components\ApplicationCommentses\**" />
     <None Remove="WebAPI\**" />
+    <None Remove="wwwroot\lib\lib-gg-orgchart\**" />
     <None Remove="wwwroot\SmartAdmin1\js\dependency\NewFolder\**" />
   </ItemGroup>
 

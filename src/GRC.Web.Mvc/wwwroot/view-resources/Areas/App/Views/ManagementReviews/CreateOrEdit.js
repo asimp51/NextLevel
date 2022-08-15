@@ -194,6 +194,8 @@
                         },
 
                         hide: function (deleteElement) {
+                            debugger;
+
                             if (confirm('Are you sure you want to delete this element?')) {
                                 $(this).slideUp(deleteElement);
                             }
@@ -311,6 +313,7 @@
             },
 
             hide: function (deleteElement) {
+                debugger
                 var params = [this];
                 var id = $(this).find("a")[1].id;
                 var repeaterItems = $(".repeat").find('span[id="increment"]').length;
@@ -320,29 +323,35 @@
                     app.localize('AreYouSure'),
                     function (isConfirmed) {
                         if (isConfirmed) {
-                            _managementReviewAgendasService.delete({
-                                id: id
-                            }).done(function () {
+                            if (id == "0") {
                                 $(this).slideUp(deleteElement);
-                                abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                for (let i = 0; i < repeaterItems; i++) {
-                                    if ((parseInt(innettext) - 1) == i) {
-                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
 
-                                    }
-                                    else if ((parseInt(innettext) - 1) < i) {
-                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+                            }
+                            else {
+                                _managementReviewAgendasService.delete({
+                                    id: id
+                                }).done(function () {
+                                    $(this).slideUp(deleteElement);
+                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                    for (let i = 0; i < repeaterItems; i++) {
+                                        if ((parseInt(innettext) - 1) == i) {
+                                            //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
 
-                                    }
-                                    else {
-                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+                                        }
+                                        else if ((parseInt(innettext) - 1) < i) {
+                                            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
 
+                                        }
+                                        else {
+                                            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                        }
+                                        // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
                                     }
-                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                }
-                            });
+                                });
+                            }
                         }
                     }
                 );

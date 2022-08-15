@@ -15,6 +15,7 @@ using GRC.Authorization.Users;
 using Microsoft.Extensions.Hosting;
 using System.IO;
 using Abp.Runtime.Session;
+using System.Linq;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -26,12 +27,15 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly UserManager _userManager;
         private readonly TenantManager _tenantManager;
         private readonly IHostEnvironment _env;
-        public IncidentsController(TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
+        private readonly IIncidentFilesAppService _incidentFilesAppService;
+
+        public IncidentsController(IIncidentFilesAppService incidentFilesAppService,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
         {
             _incidentsAppService = incidentsAppService;
             _env = env;
             _userManager = userManager;
             _tenantManager = tenantManager;
+            _incidentFilesAppService = incidentFilesAppService;
         }
 
         public ActionResult Index()
@@ -120,7 +124,7 @@ namespace GRC.Web.Areas.App.Controllers
 					IncidentUnsafeConditionName = getIncidentForEditOutput.IncidentUnsafeConditionName,
 					IncidentUnsafePeopleName = getIncidentForEditOutput.IncidentUnsafePeopleName,
 					IncidentPreventionName = getIncidentForEditOutput.IncidentPreventionName,
-					IncidentUserList = await _incidentsAppService.GetAllUserForTableDropdown(),
+					IncidentUserList = await _incidentsAppService.UserListWithDepartment(),
 					IncidentIncidentCategoryList = await _incidentsAppService.GetAllIncidentCategoryForTableDropdown(),
 					IncidentIncidentSubCategoryList = await _incidentsAppService.GetAllIncidentSubCategoryForTableDropdown(EventId),
 					IncidentIncidentAnalysisList = await _incidentsAppService.GetAllIncidentAnalysisForTableDropdown(),
@@ -169,38 +173,46 @@ namespace GRC.Web.Areas.App.Controllers
             string DirPathWithFileName = string.Empty;
             string fileName = string.Empty;
             string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "CAR\\" + id);
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "Incident\\" + id);
 
-            //if (Request.Form.Files.Count > 0)
-            //{
-            //    CreateOrEditCorrectiveActionFileDto CorectiveFile = new CreateOrEditCorrectiveActionFileDto();
-            //    CorectiveFile.CorrectiveActionId = (int)id;
-            //    CorectiveFile.StatusName = obj.StatusName;
-            //    CorectiveFile.Status = obj.Status;
+            if (Request.Form.Files.Count > 0)
+            {
+                CreateOrEditIncidentFileDto IncidentFile = new CreateOrEditIncidentFileDto();
+                IncidentFile.IncidentId = (int)id;
+               // IncidentFile.StatusName = obj.StatusName;
+                IncidentFile.Status = obj.Status;
 
-            //    var file = Request.Form.Files.First();
-            //    var uniqueFileName = GetUniqueFileName(file.FileName);
+                var file = Request.Form.Files.First();
+                var uniqueFileName = GetUniqueFileName(file.FileName);
 
-            //    CorectiveFile.FilePath = DirPath + uniqueFileName;
-            //    DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
-            //    CorectiveFile.FileName = Path.GetFileName(DirPathWithFileName);
-            //    CorectiveFile.FileExtension = Path.GetExtension(DirPathWithFileName);
-            //    if (!Directory.Exists(dir))
-            //    {
-            //        Directory.CreateDirectory(dir);
-            //    }
-            //    filePath = Path.Combine(dir, uniqueFileName);
-            //    //  fileName = Path.GetFileNameWithoutExtension(file.FileName);
-            //    //  fileExt = Path.GetExtension(file.FileName);
-            //    await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-            //    CorectiveFile.FileSize = (int)new System.IO.FileInfo(filePath).Length;
+                IncidentFile.FilePath = DirPath + uniqueFileName;
+                DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+                IncidentFile.FileName = Path.GetFileName(DirPathWithFileName);
+                IncidentFile.FileExtension = Path.GetExtension(DirPathWithFileName);
+                if (!Directory.Exists(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+                filePath = Path.Combine(dir, uniqueFileName);
+                //  fileName = Path.GetFileNameWithoutExtension(file.FileName);
+                //  fileExt = Path.GetExtension(file.FileName);
+                await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+                IncidentFile.FileSize = (int)new System.IO.FileInfo(filePath).Length;
 
-            //    await _correctiveActionFilesAppService.CreateOrEdit(CorectiveFile);
-            //}
+                await _incidentFilesAppService.CreateOrEdit(IncidentFile);
+            }
 
             return Json(true);
         }
 
+        private string GetUniqueFileName(string fileName)
+        {
+            fileName = Path.GetFileName(fileName);
+            return Path.GetFileNameWithoutExtension(fileName)
+                   + "_"
+                   + Guid.NewGuid().ToString().Substring(0, 4)
+                   + Path.GetExtension(fileName);
+        }
 
         public async Task<ActionResult> ViewIncident(int id)
         {

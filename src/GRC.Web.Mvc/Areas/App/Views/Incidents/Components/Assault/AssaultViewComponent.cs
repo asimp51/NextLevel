@@ -46,7 +46,7 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.Assault
 				UserName = getIncidentAssaultForEditOutput.UserName,
 				OrganizationUnitDisplayName = getIncidentAssaultForEditOutput.OrganizationUnitDisplayName,
 				IncidentIncidentName = getIncidentAssaultForEditOutput.IncidentIncidentName,
-				IncidentAssaultUserList = await _incidentAssaultsAppService.GetAllUserForTableDropdown(),
+				IncidentAssaultUserList = await _incidentAssaultsAppService.UserListWithDepartment(),
 				IncidentAssaultOrganizationUnitList = await _incidentAssaultsAppService.GetAllOrganizationUnitForTableDropdown(),
 				IncidentAssaultIncidentList = await _incidentAssaultsAppService.GetAllIncidentForTableDropdown(),
 			};

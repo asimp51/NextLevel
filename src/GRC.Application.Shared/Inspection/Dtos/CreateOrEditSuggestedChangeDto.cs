@@ -14,6 +14,8 @@ namespace GRC.Inspection.Dtos
 		public string Description { get; set; }
 		
 		
-
+		 public int? IncidentId { get; set; }
+		 
+		 
     }
 }

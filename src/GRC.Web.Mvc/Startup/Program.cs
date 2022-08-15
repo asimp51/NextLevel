@@ -21,7 +21,7 @@ namespace GRC.Web.Startup
                 {
                     opt.AddServerHeader = false;
                     opt.Limits.MaxRequestLineSize = 16 * 1024;
-                    opt.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(30);
+                    //opt.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(30);
                 })
                 .UseContentRoot(Directory.GetCurrentDirectory())
                 .UseIIS()

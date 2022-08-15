@@ -24,7 +24,7 @@
         border-top-right-radius: 20px;
         text-align: center;
         align-items: center;
-        padding: 0.65rem 1.25rem;
+        padding: 0.2rem 1.25rem;
     }
 
         .modal-header1 .modal-title {
@@ -209,7 +209,7 @@
         list-style: none;
         /*    padding: 20px;*/
         display: block;
-        margin-bottom: 18px;
+        margin-bottom: 10px;
     }
 
         .ks-cboxtags label {
@@ -243,8 +243,8 @@
         list-style: none;
         /*    padding: 20px;*/
         display: block;
-        margin-bottom: 18px;
-    }
+/*        margin-bottom: 18px;
+*/    }
 
         .ks-cboxtags1 label {
             color: #adadad;
@@ -260,16 +260,16 @@
             background-color: rgb(255, 255, 255);
             box-shadow: 0px 0px 7px 0px rgb(0 0 0 / 24%);
             color: #1f135b;
-            padding: 15px 10px;
-            text-align: center;
+/*            padding: 15px 10px;
+*/            text-align: center;
             display: block;
             overflow: hidden;
             width: 100%;
         }
 
         .ks-cboxtags1 label {
-            padding: 10px 12px;
-            cursor: pointer;
+/*            padding: 10px 12px;
+*/            cursor: pointer;
         }
 
     .ks-cboxtags input[type="checkbox"]:checked + label {
@@ -338,7 +338,7 @@
 </style>
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader1.cshtml", new ModalHeaderViewModel(L("RiskMatrixTool")))
 <div class="modal-body">
-    @Html.DropDownList("SelectedMatrix", ViewData["Matrix"] as List<SelectListItem>, new { @class = "form-control mb-4" })
+    @Html.DropDownList("SelectedMatrix", ViewData["Matrix"] as List<SelectListItem>, new { @class = "form-control mb-1" })
     <div id="matrixTool">
 
     </div>

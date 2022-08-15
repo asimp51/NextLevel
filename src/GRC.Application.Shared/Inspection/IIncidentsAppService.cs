@@ -37,7 +37,8 @@ namespace GRC.Inspection
 		Task<List<dynamic>> UserListWithDepartment();
 
 		Task<List<IncidentUserLookupTableDto>> GetAllUserForTableDropdown();
-		
+
+
 		Task<List<IncidentIncidentCategoryLookupTableDto>> GetAllIncidentCategoryForTableDropdown();
 		
 		Task<List<IncidentIncidentSubCategoryLookupTableDto>> GetAllIncidentSubCategoryForTableDropdown(int id);

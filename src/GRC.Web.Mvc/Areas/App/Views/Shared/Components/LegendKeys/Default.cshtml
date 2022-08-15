@@ -6,8 +6,7 @@
 @using GRC.Web.Areas.App.Models.Risks
 @using GRC.Web.Areas.App.Startup
 @model RiskMatrixViewModel
-
-    @*<div class="frame-wrap">
+@*<div class="frame-wrap">
         <div class="demo">
             <button type="button" class="btn btn-primary waves-effect waves-themed">Primary</button>
             <button type="button" class="btn btn-secondary waves-effect waves-themed">Secondary</button>
@@ -15,6 +14,13 @@
 
         </div>
     </div>*@
+<input type="hidden" id="Low" value="#07deed" />
+<input type="hidden" id="Moderate" value="#51e203" />
+<input type="hidden" id="Significant" value="#f7ef08" />
+<input type="hidden" id="High" value="#f6b709" />
+<input type="hidden" id="Extreme" value="#f10909" />
+
+
 <table id="LK" class="table m-0 table-striped">
     @{
         int i = 4;
@@ -32,8 +38,8 @@
         <input type="hidden" id="to" value="0" />
         <tr>
             <td id="@(i)" class="lknclass"><div><button id="LB@(i)" class="btn btn-outline-primary btn-md btn-block waves-effect waves-themed" href="#">@it.Name</button></div></td>
-            <td id="@(i)" class="lkrclass"><div><button id="SB@(i)" style="background:@it.Color" class="btn  btn-md btn-block waves-effect waves-themed" href="#" data-color="@it.Color" data-min="@it.Min" data-max="@it.Max">@it.Min - @it.Max</button></div></td>
-            <td id="@(i)" class="lkaclass"><div class="custom-control custom-switch"> <input type="checkbox" value="@it.Id" id="IsActive@(i)" class="custom-control-input" @Html.Raw(it.IsActive ? "checked=\"checked\"" : "")>    <label class="custom-control-label fw-500" for="IsActive@(i)"></label></div></td>
+            <td id="@(i)" class="lkrclass"><div><button id="SB@(i)" style="background:@it.Color" class="btn  btn-md btn-block waves-effect waves-themed" href="#" data-color="@it.Color" data-min="@it.Min" data-max="@it.Max">@Html.Raw(it.IsActive ? it.Min+ " - " + it.Max : "not in use") </button></div></td>
+            <td id="@(i)" class="lkaclass"><div class="custom-control custom-switch"> <input type="checkbox" value="@(i)" id="IsActive@(i)" class="custom-control-input" @Html.Raw(it.IsActive ? "checked=\"checked\"" : "")>    <label class="custom-control-label fw-500" for="IsActive@(i)"></label></div></td>
 
         </tr>
         i--;

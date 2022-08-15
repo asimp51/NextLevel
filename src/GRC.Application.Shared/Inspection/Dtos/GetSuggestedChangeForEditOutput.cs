@@ -8,6 +8,8 @@ namespace GRC.Inspection.Dtos
     {
 		public CreateOrEditSuggestedChangeDto SuggestedChange { get; set; }
 
+		public string IncidentIncidentName { get; set;}
+
 
     }
 }

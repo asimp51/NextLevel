@@ -84,8 +84,12 @@
 
         }
 
-        $("#injuryNatureId,#incidentTreatmentId,#injuryClassificationId,#sex,#userId,#userId1,#ltDesignationId,#organizationUnitId,#assaultDepartmentId,#incidentUnsafeConditionId,#incidentUnsafePeopleId,#incidentPreventionId,#incidentSubCategoryId,#classification,#weatherCondition").select2();
+        //$("#injuryNatureId,#incidentTreatmentId,#injuryClassificationId,#sex,#userId,#userId1,#ltDesignationId,#organizationUnitId,#assaultDepartmentId,#incidentUnsafeConditionId,#incidentUnsafePeopleId,#incidentPreventionId,#incidentSubCategoryId,#classification,#weatherCondition").select2();
 
+        $('select').select2({
+            width: '100%'
+            //theme: "bootstrap"
+        });
         const dropzones = []
         $('.dropzone').each(function (i, el) {
             const name = 'g_' + $(el).data('field')
@@ -296,46 +300,40 @@
                 //  $(this).find("a[class='addNote'").val(0);
 
                 $(this).slideDown();
+
+                $(this).find('.select2-container').remove();
+                $(this).find('select').select2({
+                    width: '100%',
+                });
+
+                ////$(this).find('.select2').removeClass('select2-hidden-accessible');
+                ////$(this).find('.select2-container').remove();
+                //$(this).find('.select2').select2();
+                //$(this).find('.select2-employee').select2();
             },
 
             hide: function (deleteElement) {
-                var params = [this];
-                var id = $(this).find("a")[1].id;
-                var repeaterItems = $(".repeat").find('span[id="increment"]').length;
-                var innettext = this.innerText;
+
                 abp.message.confirm(
                     '',
                     app.localize('AreYouSure'),
                     function (isConfirmed) {
                         if (isConfirmed) {
-                            _managementReviewAgendasService.delete({
-                                id: id
-                            }).done(function () {
-                                $(this).slideUp(deleteElement);
-                                abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                for (let i = 0; i < repeaterItems; i++) {
-                                    if ((parseInt(innettext) - 1) == i) {
-                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
-
-                                    }
-                                    else if ((parseInt(innettext) - 1) < i) {
-                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
-
-                                    }
-                                    else {
-                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
-
-                                    }
-                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                }
-                            });
+                            $(this).slideUp(deleteElement);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
                         }
                     }
                 );
 
-            }
+            },
+            //ready: function () {
+            //    // Init select
+            //    //$('.select2').select2();
+            //    //$('.select2-employee').select2();
+
+            //    // Init flatpickr
+
+            //}
         });
 
         $('#OpenIncidentSubCategoryLookupTableButton').click(function () {
@@ -511,12 +509,19 @@
 
         });
         $('input:checkbox[name="incidentharm"]').on('change', function (e) {
-            if (this.checked && (this.id == 2 || this.id == 3)) {
+            var testval = $('input[type=checkbox][name=incidentharm]:checked').map(function () {
+                return this.value;
+            }).get().join(",");
+            if (testval.indexOf('2') != -1 || testval.indexOf('3') != -1) {
                 $("#injuryDetail").show();
             }
             else {
                 $("#injuryDetail").hide();
+
             }
+
+
+
         });
         $('input:radio[name="incidentAnyWitness"]').on('change', function (e) {
             var id = this.value;
@@ -563,6 +568,20 @@
             templateSelection: formatState
 
         });
+
+        $('input:checkbox[name="incidentAnyWitness"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#IncidentWitnessName").show();
+            }
+            else {
+                $("#IncidentWitnessName").hide();
+            }
+
+
+        });
+
+
         function formatState(state) {
             if (!state.id) {
                 return state.text;
@@ -653,14 +672,49 @@
             if (!_$incidentInformationForm.valid()) {
                 return;
             }
+            var incident = _$incidentInformationForm.serializeFormToObject();
 
-            var selected = new Array();
+            //var incidentharm = [];
+            //var UnsafeWorkplaces = [];
+            //var UnsafePractices = [];
+            //var IncidentCollaborations = [];
 
-            $("input:checkbox[name=incidentharm]:checked").each(function () {
+            //$("input:checkbox[name=incidentharm]:checked").each(function () {
 
-                selected.push(this.value);
+            //    incidentharm.push(this.value);
 
-            });
+            //});
+            //$("input:checkbox[name=incidentharm]:checked").each(function () {
+
+            //    incidentharm.push(this.value);
+
+            //});
+            //$("input:checkbox[name=injurypart]:checked").each(function () {
+
+            //    for (i in incident.Repeated) {
+            //    var json = {};
+            //        json["userId"] = incident.Repeated[i].userId || '';
+            //        json["sex"] = incident.Repeated[i].sex || '';
+            //        json["age"] = incident.Repeated[i].age || '';
+            //        json["organizationUnitId"] = incident.Repeated[i].organizationUnitId || '';
+            //        json["ltDesignationId"] = incident.Repeated[i].ltDesignationId || '';
+            //        json["organizationname"] = incident.Repeated[i].organizationname || '';
+            //        json["description"] = incident.Repeated[i].description || '';
+
+            //    ChecklistMasters.push(json);
+            //    ChecklistSubClause = [];
+
+            //    for (j in checklistDetail.Repeated0[i].Repeated1) {
+            //        var json1 = {};
+            //        json1["SubClause"] = checklistDetail.Repeated0[i].Repeated1[j].ClauseNo || '';
+            //        ChecklistSubClause.push(json1);
+            //        ChecklistMasters[i].ChecklistSubClauses = ChecklistSubClause;
+            //        ChecklistQuestion = [];
+
+            //    }
+            //}
+
+            //});
             debugger;
             abp.ui.setBusy();
 
